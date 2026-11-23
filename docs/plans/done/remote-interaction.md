@@ -14,7 +14,7 @@ cached profile."
 | 2 | `/authorize_interaction?uri=` in the web app: whoever or whatever is named, looked up and opened, after signing in if need be | ✅ 2026-11-23: `utils/afterSignIn.js` brings them back after signing in |
 | 3 | The lookup takes a post's address too, keeping a public post from elsewhere as a repost's is kept | ✅ 2026-11-23 |
 | 4 | Somebody from elsewhere on a page here: their handle, their server's own page to follow, like, reply or repost from | ✅ 2026-11-23: + Follow on a profile; on a post, an icon in its row of actions, as a text button wrapped on a mobile |
-| 5 | The docs; tried with Mastodon's and Pixelfed's own pages where possible; changelogs | ✅ 2026-11-23, not with a real Mastodon or Pixelfed |
+| 5 | The docs; tried with Mastodon's and Pixelfed's own pages where possible; changelogs | ✅ 2026-11-23; tried with a real Mastodon on banu.io the same day |
 
 ### Notes
 
@@ -26,9 +26,13 @@ cached profile."
    `/authorize_interaction` with a handle on `example.invalid` sent the
    visitor to sign in, brought them back, and said it could not be found;
    an address of this site opened as it is.
-2. Not tried against a real Mastodon or Pixelfed, so that the dev stack
-   did not reach out under its own domain: the tests use mastodon.social's
-   templates as they were read on 2026-11-22.
+2. Not tried from the dev stack against a real Mastodon or Pixelfed, so
+   that it did not reach out under its own domain: the tests use
+   mastodon.social's templates as they were read on 2026-11-22. **Tried on
+   banu.io on 2026-11-23, with v1.8.1:** the user pressed Follow on a
+   profile on mstdn.social, gave their handle on banu.io in Mastodon's own
+   dialog, signed in at banu.io, was brought back, and followed. Pixelfed
+   is still untried.
 3. On the dev stack the web app asks WebFinger at `localhost` while handles
    are at the public domain, so + Follow does not show there for visitors,
    nor does the About card's handle; on a site, both are one domain.
