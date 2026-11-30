@@ -201,6 +201,12 @@ Anybody who can see a photo can save what their browser was shown. The
 download is something else: a proper file, at the largest size kept, with a
 sensible name, **where whoever posted it has said so**.
 
+The switch is about this site's own download. A post that goes to the
+fediverse is a copy there, shown by that server its own way: Mastodon, for
+one, offers a download of every picture, video and sound, and ActivityPub
+has nothing to ask it not to (the user, 2026-11-29: keep sending them, and
+say so). The setting's help says so too.
+
 1. **The switch.** `allow_download` on a photo post, off unless turned on.
    Sent when the post is made, and changed with
    `PATCH /photos/:id/download` `{ "allow": true }` by whoever may edit the
