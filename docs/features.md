@@ -88,7 +88,7 @@ is gathered at the end, [for planning](#not-built).
 | Image descriptions (alt text) | yes | |
 | Image focal point | no | |
 | Sensitive media | yes | Pictures blurred behind a post's warning, here, as sent to both networks, and as received from them and each reader's choice of Show, Warn or Hide for each kind ([Content warnings](content-warnings.md#what-each-reader-chooses)) |
-| Removes location data from photos | yes | Every image is written out again without its metadata |
+| Removes location data from photos | yes | Every image is written out again without its metadata, keeping only its colour profile |
 | Albums or collections | planned | [Collections](plans/collections.md) |
 | Photo filters | no | |
 

@@ -125,7 +125,7 @@ func CorrectOrientation(input []byte) ([]byte, error) {
 		}
 	}
 
-	return output.Bytes(), nil
+	return keepProfile(output.Bytes(), input), nil
 }
 
 // decodeImage reads a JPEG or PNG and says which it was.
@@ -175,7 +175,8 @@ func encodeImage(img image.Image, contentType string) ([]byte, error) {
 //
 // An image already narrower is written out at its own size, never enlarged:
 // enlarging adds bytes and no detail. Either way the result is a fresh
-// encoding of the picture alone, so nothing else a file carried survives.
+// encoding of the picture alone and its colour profile (icc.go), so nothing
+// else a file carried survives.
 func FitImage(input []byte, maxWidth int) ([]byte, error) {
 	img, contentType, err := decodeImage(input)
 	if err != nil {
@@ -187,7 +188,7 @@ func FitImage(input []byte, maxWidth int) ([]byte, error) {
 		img = imaging.Resize(img, maxWidth, 0, imaging.Lanczos)
 	}
 
-	return encodeImage(img, contentType)
+	return written(encodeImage(img, contentType))(input)
 }
 
 // FitLongest writes the image out again with its longest side no longer
@@ -209,7 +210,7 @@ func FitLongest(input []byte, maxSide int) ([]byte, error) {
 		}
 	}
 
-	return encodeImage(img, contentType)
+	return written(encodeImage(img, contentType))(input)
 }
 
 // AsPhoto is a picture as a photo is kept: a PNG with nothing see-through
@@ -231,7 +232,7 @@ func AsPhoto(input []byte, contentType string) ([]byte, string, error) {
 	if err := jpeg.Encode(&buf, img, jpegOptions); err != nil {
 		return nil, "", fmt.Errorf("failed to encode jpeg: %w", err)
 	}
-	return buf.Bytes(), "image/jpeg", nil
+	return keepProfile(buf.Bytes(), input), "image/jpeg", nil
 }
 
 // SquareImage writes out the middle of the image as a square of this side.
@@ -250,7 +251,18 @@ func SquareImage(input []byte, side int) ([]byte, error) {
 		side = shorter
 	}
 
-	return encodeImage(imaging.Fill(img, side, side, imaging.Center, imaging.Lanczos), contentType)
+	return written(encodeImage(imaging.Fill(img, side, side, imaging.Center, imaging.Lanczos), contentType))(input)
+}
+
+// written is what was encoded, with the colour profile of what was read
+// carried over (icc.go), or the encoder's error.
+func written(out []byte, err error) func(read []byte) ([]byte, error) {
+	return func(read []byte) ([]byte, error) {
+		if err != nil {
+			return nil, err
+		}
+		return keepProfile(out, read), nil
+	}
 }
 
 // Why an uploaded file was not accepted as an image.

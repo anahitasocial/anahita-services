@@ -106,8 +106,13 @@ it, by the sweeper (`graph-grpc-service/sweeper/uploads.go`).
 
 What arrives is never stored as it is. Each image is turned the right way up
 and written out again at each size, so nothing a file carries besides its
-picture reaches storage. What a file is, is decided from its bytes, not its
-name.
+picture and its colour profile reaches storage: not where it was taken,
+nor anything else of its EXIF. The colour profile is carried to every size
+as the file had it (`anahita-libs/images/icc.go`), so that a photo taken in
+Display P3, as an iPhone takes one, keeps its colours; Go's encoders wrote
+none, and such a photo was shown as sRGB, duller (the user, 2026-11-29).
+Profile photos, cover photos and pictures from other servers are written
+the same way. What a file is, is decided from its bytes, not its name.
 
 Each size is measured by the picture's longest side, its height when it
 stands up and its width when it lies down, as Bluesky and Pixelfed measure

@@ -31,6 +31,11 @@ Releases before v1.0.17 are described on GitHub, under
 1. **An audio post's picture on Mastodon:** the fediverse is sent its
    square picture (`/videos/:id/files/picture.jpg`), the cover or the
    author's photo; Mastodon cut the wide listening card to its grey middle.
+2. **A photo keeps its colours:** every size written of a picture carries
+   its colour profile, so a photo taken in Display P3, as an iPhone takes
+   one, is no longer shown duller, as if it were sRGB. Photos, profile and
+   cover photos, and pictures from other servers; for what is uploaded from
+   now on ([Photos](docs/photos.md#what-is-stored)).
 
 ## v1.9.1 Birth, 2026-11-29
 
