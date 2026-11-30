@@ -44,7 +44,10 @@ type BrowseNeighboursRequest struct {
 	EdgeMetaNot string `protobuf:"bytes,13,opt,name=edge_meta_not,json=edgeMetaNot,proto3" json:"edge_meta_not,omitempty"`
 	// Only neighbours who neither follow this actor nor have asked to:
 	// who could still be invited to it.
-	NotFollowing  int64 `protobuf:"varint,14,opt,name=not_following,json=notFollowing,proto3" json:"not_following,omitempty"`
+	NotFollowing int64 `protobuf:"varint,14,opt,name=not_following,json=notFollowing,proto3" json:"not_following,omitempty"`
+	// Only neighbours of this kind: people with an account here, say, of
+	// whom the followers of somebody are any kind of profile.
+	NodeType      string `protobuf:"bytes,15,opt,name=node_type,json=nodeType,proto3" json:"node_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -177,6 +180,13 @@ func (x *BrowseNeighboursRequest) GetNotFollowing() int64 {
 	return 0
 }
 
+func (x *BrowseNeighboursRequest) GetNodeType() string {
+	if x != nil {
+		return x.NodeType
+	}
+	return ""
+}
+
 type BrowseNeighboursResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Nodes         []*Node                `protobuf:"bytes,1,rep,name=nodes,proto3" json:"nodes,omitempty"`
@@ -252,7 +262,10 @@ type BrowseConnectionNodesRequest struct {
 	EdgeMetaNot string `protobuf:"bytes,15,opt,name=edge_meta_not,json=edgeMetaNot,proto3" json:"edge_meta_not,omitempty"`
 	// Only the ones who neither follow this actor nor have asked to: the
 	// viewer's followers who could still be invited to it.
-	NotFollowing  int64 `protobuf:"varint,16,opt,name=not_following,json=notFollowing,proto3" json:"not_following,omitempty"`
+	NotFollowing int64 `protobuf:"varint,16,opt,name=not_following,json=notFollowing,proto3" json:"not_following,omitempty"`
+	// Only the ones of this kind: people with an account here, who are the
+	// only ones an invitation reaches.
+	NodeType      string `protobuf:"bytes,17,opt,name=node_type,json=nodeType,proto3" json:"node_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -397,6 +410,13 @@ func (x *BrowseConnectionNodesRequest) GetNotFollowing() int64 {
 		return x.NotFollowing
 	}
 	return 0
+}
+
+func (x *BrowseConnectionNodesRequest) GetNodeType() string {
+	if x != nil {
+		return x.NodeType
+	}
+	return ""
 }
 
 type BrowseConnectionNodesResponse struct {
@@ -1309,7 +1329,7 @@ var File_proto_graphpb_graph_proto protoreflect.FileDescriptor
 
 const file_proto_graphpb_graph_proto_rawDesc = "" +
 	"\n" +
-	"\x19proto/graphpb/graph.proto\x12\x05graph\x1a\x18proto/graphpb/node.proto\x1a\x18proto/graphpb/edge.proto\x1a\x1bproto/graphpb/context.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc5\x03\n" +
+	"\x19proto/graphpb/graph.proto\x12\x05graph\x1a\x18proto/graphpb/node.proto\x1a\x18proto/graphpb/edge.proto\x1a\x1bproto/graphpb/context.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe2\x03\n" +
 	"\x17BrowseNeighboursRequest\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\x03R\x06nodeId\x12\x1d\n" +
 	"\n" +
@@ -1327,10 +1347,11 @@ const file_proto_graphpb_graph_proto_rawDesc = "" +
 	"followedBy\x12\x1b\n" +
 	"\tedge_meta\x18\f \x01(\tR\bedgeMeta\x12\"\n" +
 	"\redge_meta_not\x18\r \x01(\tR\vedgeMetaNot\x12#\n" +
-	"\rnot_following\x18\x0e \x01(\x03R\fnotFollowing\"S\n" +
+	"\rnot_following\x18\x0e \x01(\x03R\fnotFollowing\x12\x1b\n" +
+	"\tnode_type\x18\x0f \x01(\tR\bnodeType\"S\n" +
 	"\x18BrowseNeighboursResponse\x12!\n" +
 	"\x05nodes\x18\x01 \x03(\v2\v.graph.NodeR\x05nodes\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x04R\x05total\"\xf8\x03\n" +
+	"\x05total\x18\x02 \x01(\x04R\x05total\"\x95\x04\n" +
 	"\x1cBrowseConnectionNodesRequest\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\x03R\x06nodeId\x12\x1b\n" +
 	"\tedge_type\x18\x02 \x01(\tR\bedgeType\x12\x1c\n" +
@@ -1349,7 +1370,8 @@ const file_proto_graphpb_graph_proto_rawDesc = "" +
 	"followedBy\x12\x1b\n" +
 	"\tedge_meta\x18\x0e \x01(\tR\bedgeMeta\x12\"\n" +
 	"\redge_meta_not\x18\x0f \x01(\tR\vedgeMetaNot\x12#\n" +
-	"\rnot_following\x18\x10 \x01(\x03R\fnotFollowing\"X\n" +
+	"\rnot_following\x18\x10 \x01(\x03R\fnotFollowing\x12\x1b\n" +
+	"\tnode_type\x18\x11 \x01(\tR\bnodeType\"X\n" +
 	"\x1dBrowseConnectionNodesResponse\x12!\n" +
 	"\x05nodes\x18\x01 \x03(\v2\v.graph.NodeR\x05nodes\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x04R\x05total\"\x93\x02\n" +

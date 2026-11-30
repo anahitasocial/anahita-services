@@ -10,6 +10,17 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+1. **Who could be invited lists only people with an account here:**
+   `GET /socialgraph/:actor_id/invites/candidates/` left in followers from
+   the fediverse and Bluesky, whom an invitation cannot reach; they were
+   answered "unavailable" when ticked. A `node_type` filter on the graph's
+   neighbour queries leaves them out
+   ([Permissions](docs/permissions.md#invitations)).
+
 ## v1.9.0 Birth, 2026-11-29
 
 ### Added

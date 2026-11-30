@@ -181,7 +181,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	socialgraph.GET("/:actor_id/invites/candidates/", r.handler.Invite.BrowseCandidates, r.authorize).
 		Summary("Who could be invited to follow a group or an event").
-		Describe("The viewer's followers who neither follow it nor have asked to, the latest "+
+		Describe("The viewer's followers with an account here who neither follow it nor have asked to, the latest "+
 			"follower first. Whoever has an invitation waiting, or declined lately, is listed "+
 			"with why they cannot be invited again yet.").
 		Viewer(apidoc.SignedIn).

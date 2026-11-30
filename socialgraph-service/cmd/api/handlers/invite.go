@@ -163,8 +163,9 @@ func (h *inviteHandler) Add(c echo.Context) error {
 }
 
 // BrowseCandidates lists the viewer's followers who could be invited to an
-// actor: the ones who neither follow it nor have asked to, latest follower
-// first. Whoever has an invitation waiting, or declined lately, is in the
+// actor: the people with an account here who neither follow it nor have
+// asked to, latest follower first. Followers from the fediverse and
+// Bluesky are left out: an invitation is answered here. Whoever has an invitation waiting, or declined lately, is in the
 // list with why they cannot be asked again yet.
 //
 // GET /socialgraph/:actor_id/invites/candidates/
@@ -196,6 +197,9 @@ func (h *inviteHandler) BrowseCandidates(c echo.Context) error {
 	graphReq.EdgeType = constants.EdgeFollowEntityType
 	graphReq.Direction = constants.GraphQueryDirectionInbound
 	graphReq.NotFollowing = actor.ID
+	// People with an account here: an invitation is answered here, and
+	// another server has no way to be told of one.
+	graphReq.NodeType = constants.NodeActorPersonEntityType
 	graphReq.Search = req.Search
 	graphReq.Offset = req.Offset
 	graphReq.Limit = req.Limit

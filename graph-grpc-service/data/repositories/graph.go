@@ -72,6 +72,9 @@ func (r *graphRepo) BrowseNeighbours(req *graphpb.BrowseNeighboursRequest, viewe
 	query = setNeighbourSearchQuery(query, req.Search)
 	query = setFollowedByQuery(query, req.FollowedBy)
 	query = setNotFollowingQuery(query, req.NotFollowing)
+	if req.NodeType != "" {
+		query = query.Where(sq.Eq{"node.type": req.NodeType})
+	}
 	query = setEdgeMetaQuery(query, req.EdgeMeta, req.EdgeMetaNot)
 
 	// ALWAYS, not `if req.AccessCheck` — see the note in nodes.go. The flag is
@@ -178,6 +181,9 @@ func (r *graphRepo) CountNeighbours(req *graphpb.BrowseNeighboursRequest, viewer
 	query = setNeighbourSearchQuery(query, req.Search)
 	query = setFollowedByQuery(query, req.FollowedBy)
 	query = setNotFollowingQuery(query, req.NotFollowing)
+	if req.NodeType != "" {
+		query = query.Where(sq.Eq{"node.type": req.NodeType})
+	}
 	query = setEdgeMetaQuery(query, req.EdgeMeta, req.EdgeMetaNot)
 
 	// countQuery = countQuery.Where(sq.Eq{"node.enabled": req.Enabled})
@@ -234,6 +240,7 @@ func (r *graphRepo) BrowseConnectionNodes(req *graphpb.BrowseConnectionNodesRequ
 		EdgeMeta:     req.EdgeMeta,
 		EdgeMetaNot:  req.EdgeMetaNot,
 		NotFollowing: req.NotFollowing,
+		NodeType:     req.NodeType,
 	}
 	return r.BrowseNeighbours(req2, viewer)
 }
@@ -374,6 +381,7 @@ func (r *graphRepo) CountConnectionNodes(req *graphpb.BrowseConnectionNodesReque
 		EdgeMeta:     req.EdgeMeta,
 		EdgeMetaNot:  req.EdgeMetaNot,
 		NotFollowing: req.NotFollowing,
+		NodeType:     req.NodeType,
 	}
 	return r.CountNeighbours(req2, viewer)
 }

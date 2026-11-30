@@ -1673,7 +1673,7 @@
     },
     "/socialgraph/{actor_id}/invites/candidates/": {
       "get": {
-        "description": "The viewer's followers who neither follow it nor have asked to, the latest follower first. Whoever has an invitation waiting, or declined lately, is listed with why they cannot be invited again yet.\n\nWho may call it: somebody signed in.",
+        "description": "The viewer's followers with an account here who neither follow it nor have asked to, the latest follower first. Whoever has an invitation waiting, or declined lately, is listed with why they cannot be invited again yet.\n\nWho may call it: somebody signed in.",
         "operationId": "getSocialgraphByActorIdInvitesCandidates",
         "parameters": [
           {

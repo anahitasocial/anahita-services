@@ -127,6 +127,7 @@ func (srv *GraphGRPC) BrowseConnectionNodes(req *GraphBrowseConnectionNodesReque
 		Search:       req.Search,
 		FollowedBy:   req.FollowedBy,
 		NotFollowing: req.NotFollowing,
+		NodeType:     req.NodeType,
 		EdgeMeta:     req.EdgeMeta,
 		EdgeMetaNot:  req.EdgeMetaNot,
 		Viewer: &graphpb.Viewer{

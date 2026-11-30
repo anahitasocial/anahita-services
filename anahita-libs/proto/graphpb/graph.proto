@@ -31,6 +31,9 @@ message BrowseNeighboursRequest {
     // Only neighbours who neither follow this actor nor have asked to:
     // who could still be invited to it.
     int64 not_following = 14;
+    // Only neighbours of this kind: people with an account here, say, of
+    // whom the followers of somebody are any kind of profile.
+    string node_type = 15;
 }
 
 message BrowseNeighboursResponse {
@@ -61,6 +64,9 @@ message BrowseConnectionNodesRequest {
     // Only the ones who neither follow this actor nor have asked to: the
     // viewer's followers who could still be invited to it.
     int64 not_following = 16;
+    // Only the ones of this kind: people with an account here, who are the
+    // only ones an invitation reaches.
+    string node_type = 17;
 }
 
 message BrowseConnectionNodesResponse {

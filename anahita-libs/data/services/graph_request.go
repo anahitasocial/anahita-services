@@ -83,6 +83,8 @@ type GraphBrowseConnectionNodesRequest struct {
 	// Only the ones who neither follow this actor nor have asked to: who
 	// could still be invited to it.
 	NotFollowing int64
+	// Only the ones of this kind: people with an account here.
+	NodeType string
 	// Only the ones whose name or alias holds this.
 	Search      string
 	Limit       uint64 `validate:"omitempty,numeric,max=100"`
