@@ -2855,7 +2855,7 @@
             }
           },
           {
-            "description": "Not the viewer, nor whoever they follow or asked to follow, for Explore (the user, 2026-11-30). Nothing for a visitor.",
+            "description": "Not the viewer, nor whoever they follow, asked to follow or muted, nor anybody on a server they blocked for themselves, for Explore (the user, 2026-11-30). Nothing for a visitor.",
             "in": "query",
             "name": "unfollowed",
             "schema": {
@@ -5133,7 +5133,7 @@
             }
           },
           {
-            "description": "Not the viewer, nor whoever they follow or asked to follow, for Explore (the user, 2026-11-30). Nothing for a visitor.",
+            "description": "Not the viewer, nor whoever they follow, asked to follow or muted, nor anybody on a server they blocked for themselves, for Explore (the user, 2026-11-30). Nothing for a visitor.",
             "in": "query",
             "name": "unfollowed",
             "schema": {
@@ -7413,7 +7413,7 @@
             }
           },
           {
-            "description": "Not the viewer, nor whoever they follow or asked to follow, for Explore (the user, 2026-11-30). Nothing for a visitor.",
+            "description": "Not the viewer, nor whoever they follow, asked to follow or muted, nor anybody on a server they blocked for themselves, for Explore (the user, 2026-11-30). Nothing for a visitor.",
             "in": "query",
             "name": "unfollowed",
             "schema": {
@@ -9578,7 +9578,7 @@
             }
           },
           {
-            "description": "Not the viewer, nor whoever they follow or asked to follow, for Explore (the user, 2026-11-30). Nothing for a visitor.",
+            "description": "Not the viewer, nor whoever they follow, asked to follow or muted, nor anybody on a server they blocked for themselves, for Explore (the user, 2026-11-30). Nothing for a visitor.",
             "in": "query",
             "name": "unfollowed",
             "schema": {

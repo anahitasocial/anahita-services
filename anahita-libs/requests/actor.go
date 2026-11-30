@@ -70,8 +70,9 @@ type ActorBrowseRequest struct {
 	// ask to be hidden from visitors (roadmap row 185 of anahita-web).
 	// Left out, everybody here, as before.
 	From string `query:"from" validate:"omitempty,oneof=local remote"`
-	// Not the viewer, nor whoever they follow or asked to follow, for
-	// Explore (the user, 2026-11-30). Nothing for a visitor.
+	// Not the viewer, nor whoever they follow, asked to follow or muted, nor
+	// anybody on a server they blocked for themselves, for Explore (the
+	// user, 2026-11-30). Nothing for a visitor.
 	Unfollowed bool `query:"unfollowed" validate:"omitempty"`
 	IDs        []int64
 }
