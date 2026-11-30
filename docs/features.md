@@ -89,7 +89,7 @@ is gathered at the end, [for planning](#not-built).
 | Image focal point | no | |
 | Sensitive media | yes | Pictures blurred behind a post's warning, here, as sent to both networks, and as received from them and each reader's choice of Show, Warn or Hide for each kind ([Content warnings](content-warnings.md#what-each-reader-chooses)) |
 | Removes location data from photos | yes | Every image is written out again without its metadata, keeping only its colour profile |
-| Albums or collections | planned | [Collections](plans/collections.md) |
+| Albums or collections | planned | [Collections and timelines](plans/collections.md) |
 | Photo filters | no | |
 
 ## Video and audio
@@ -218,7 +218,7 @@ Every **no** and **planned** above, gathered for planning.
 
 1. Direct messages: [Direct messages](plans/direct-messages.md)
 2. Translating posts: [Translation](plans/translation.md)
-3. Albums or collections: [Collections](plans/collections.md)
+3. Albums or collections: [Collections and timelines](plans/collections.md)
 4. Verified profile links: [Verified domains](plans/verified-domains.md)
 5. Importing server blocklists:
    [Refusing servers from a file](plans/domain-block-import.md)
