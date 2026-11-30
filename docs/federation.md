@@ -448,7 +448,10 @@ a person's own choice, written there by the same setting
 (`SetDiscoverable`); and for somebody on another server, what their server
 sends in their actor, kept each time it is read. A profile read before this
 counts as not discoverable until it is read again. Bluesky has no such
-choice, so nobody from there is listed.
+choice, so a profile from there is listed unless its owner asked Bluesky
+not to show it to people who are not signed in, the `!no-unauthenticated`
+label on it (the user, 2026-11-30): public, as far as Bluesky can say,
+and kept each time atproto-service reads it (`bsky.Public`).
 
 ## Looking somebody up on another server
 

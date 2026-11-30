@@ -10,6 +10,18 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Changed
+
+1. **Public Bluesky profiles are listed too:** `GET /people/?from=remote`
+   takes in profiles from Bluesky, as well as those from the fediverse
+   that chose to be discovered, unless their owner asked Bluesky not to
+   show them to people who are not signed in (the `!no-unauthenticated`
+   label). Bluesky has no choice of being discovered; this is the nearest
+   ([Federation](docs/federation.md#listed-and-found)). Profiles kept before
+   count as not listed until they are read again.
+
 ## v1.9.2 Birth, 2026-11-30
 
 ### Added

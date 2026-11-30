@@ -188,11 +188,12 @@ type Notification struct {
 	// The record of what they did: their like, their repost, their reply.
 	URI    string `json:"uri"`
 	Author struct {
-		DID         string `json:"did"`
-		Handle      string `json:"handle"`
-		DisplayName string `json:"displayName"`
-		Description string `json:"description"`
-		Avatar      string `json:"avatar"`
+		DID         string         `json:"did"`
+		Handle      string         `json:"handle"`
+		DisplayName string         `json:"displayName"`
+		Description string         `json:"description"`
+		Avatar      string         `json:"avatar"`
+		Labels      []ProfileLabel `json:"labels"`
 	} `json:"author"`
 	// "like", "repost", "reply", "follow", and others that are left.
 	Reason string `json:"reason"`

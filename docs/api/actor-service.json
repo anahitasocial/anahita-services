@@ -2843,7 +2843,7 @@
             }
           },
           {
-            "description": "People only: those with an account here, `local`, or the profiles from the fediverse this site has met, `remote`; either way only those that chose to be discovered (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
+            "description": "People only: those with an account here, `local`, or the profiles from the fediverse and Bluesky this server has met, `remote`; either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
             "in": "query",
             "name": "from",
             "schema": {
@@ -5113,7 +5113,7 @@
             }
           },
           {
-            "description": "People only: those with an account here, `local`, or the profiles from the fediverse this site has met, `remote`; either way only those that chose to be discovered (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
+            "description": "People only: those with an account here, `local`, or the profiles from the fediverse and Bluesky this server has met, `remote`; either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
             "in": "query",
             "name": "from",
             "schema": {
@@ -7385,7 +7385,7 @@
             }
           },
           {
-            "description": "People only: those with an account here, `local`, or the profiles from the fediverse this site has met, `remote`; either way only those that chose to be discovered (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
+            "description": "People only: those with an account here, `local`, or the profiles from the fediverse and Bluesky this server has met, `remote`; either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
             "in": "query",
             "name": "from",
             "schema": {
@@ -9542,7 +9542,7 @@
             }
           },
           {
-            "description": "People only: those with an account here, `local`, or the profiles from the fediverse this site has met, `remote`; either way only those that chose to be discovered (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
+            "description": "People only: those with an account here, `local`, or the profiles from the fediverse and Bluesky this server has met, `remote`; either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
             "in": "query",
             "name": "from",
             "schema": {

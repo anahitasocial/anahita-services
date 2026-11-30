@@ -216,6 +216,7 @@ func (h *Handlers) reactor(person *entities.AnahitaNode, told *bsky.Notification
 	node, err := h.keep(&bsky.Profile{
 		DID: told.Author.DID, Handle: told.Author.Handle, DisplayName: told.Author.DisplayName,
 		Description: told.Author.Description, Avatar: told.Author.Avatar,
+		Labels: told.Author.Labels,
 	})
 	if errors.Is(err, errConnectedHere) {
 		return nil, nil

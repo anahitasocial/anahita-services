@@ -17,6 +17,31 @@ type Profile struct {
 	Banner string `json:"banner"`
 	// How many accounts it follows.
 	FollowsCount int `json:"followsCount"`
+	// The labels on it, its own among them: `!no-unauthenticated` is its
+	// owner asking not to be shown to people who are not signed in.
+	Labels []ProfileLabel `json:"labels"`
+}
+
+// ProfileLabel is one label on a profile, by its value.
+type ProfileLabel struct {
+	Val string `json:"val"`
+}
+
+// NotToVisitors is the label by which somebody on Bluesky asks not to be
+// shown to people who are not signed in.
+const NotToVisitors = "!no-unauthenticated"
+
+// Public tells whether a profile may be listed for anybody: it is, unless
+// its owner asked not to be shown to people who are not signed in (the
+// user, 2026-11-30, for the Remote tab of Explore and People). Bluesky has
+// no choice of being discovered as the fediverse has; this is the nearest.
+func Public(labels []ProfileLabel) bool {
+	for _, label := range labels {
+		if label.Val == NotToVisitors {
+			return false
+		}
+	}
+	return true
 }
 
 // FeedItem is one thing in the list of what an account posted.

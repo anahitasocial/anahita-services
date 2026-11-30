@@ -65,8 +65,9 @@ type ActorBrowseRequest struct {
 	// caller asks for an ordering; see the browse handlers.
 	Featured bool `query:"featured" validate:"omitempty"`
 	// People only: those with an account here, `local`, or the profiles
-	// from the fediverse this site has met, `remote`; either way only
-	// those that chose to be discovered (roadmap row 185 of anahita-web).
+	// from the fediverse and Bluesky this server has met, `remote`; either
+	// way only those that chose to be discovered, or on Bluesky did not
+	// ask to be hidden from visitors (roadmap row 185 of anahita-web).
 	// Left out, everybody here, as before.
 	From string `query:"from" validate:"omitempty,oneof=local remote"`
 	IDs  []int64

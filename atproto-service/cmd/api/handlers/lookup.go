@@ -236,6 +236,9 @@ func (h *Handlers) keep(profile *bsky.Profile) (*entities.AnahitaNode, error) {
 	node.Body = federation.ToMarkdown(bsky.PlainHTML(profile.Description))
 	// Their page on Bluesky: where they are looked at in full.
 	node.WebsiteURL = bsky.ProfilePage(profile.DID)
+	// Listed in Remote unless they asked Bluesky not to show them to people
+	// who are not signed in (roadmap row 185 of anahita-web).
+	node.Discoverable = bsky.Public(profile.Labels)
 
 	// What was known of them before, to tell whether a picture changed.
 	before, _ := h.Actors.ReadByDID(profile.DID)
