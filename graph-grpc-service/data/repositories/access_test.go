@@ -164,6 +164,30 @@ func TestAdminBypassesAccessGates(t *testing.T) {
 	}
 }
 
+// An administrator's own blocks hold in a list of profiles: every other
+// gate is passed, and somebody they blocked, or who blocked them, is still
+// left out (the user, 2026-11-30).
+func TestAdminListOfProfilesLeavesOutTheirBlocks(t *testing.T) {
+	admin := entities.NewViewer()
+	admin.ID = 7
+	admin.PersonType = "administrator"
+
+	for name, gate := range map[string]func(sq.SelectBuilder, *entities.Viewer) sq.SelectBuilder{
+		"actor":   SetActorAccessQuery,
+		"askable": SetActorAccessOrAskableQuery,
+	} {
+		query := generatedSQL(t, func(b sq.SelectBuilder) sq.SelectBuilder {
+			return gate(b, admin)
+		})
+		if !strings.Contains(query, "NOT EXISTS") {
+			t.Errorf("%s: an administrator's list of profiles leaves their blocks in:\n%s", name, query)
+		}
+		if strings.Contains(query, "access") {
+			t.Errorf("%s: an administrator's list of profiles is held to profiles' access:\n%s", name, query)
+		}
+	}
+}
+
 // blockPredicate extracts the NOT EXISTS clause covering block edges.
 func blockPredicate(t *testing.T, query string) string {
 	t.Helper()

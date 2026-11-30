@@ -7,9 +7,14 @@ import (
 	sq "github.com/Masterminds/squirrel"
 )
 
+// SetActorAccessQuery is the gate for a list of profiles. An administrator
+// sees every profile but those blocked either way: their own blocks are
+// theirs, as anybody's are (the user, 2026-11-30, who blocked a profile and
+// still found it on Explore). Opening one profile is not a list, and an
+// administrator still may.
 func SetActorAccessQuery(sb sq.SelectBuilder, viewer *entities.Viewer) sq.SelectBuilder {
 	if viewer.IsAdmin() {
-		return sb
+		return sb.Where(relNotBlockedEitherWay(viewer.ID, "node.id"))
 	}
 
 	return sb.Where(actorAccessCondition(viewer))
@@ -37,8 +42,10 @@ func actorAccessCondition(viewer *entities.Viewer) sq.Sqlizer {
 // lists of people and of groups, and nothing else: every other listing keeps
 // SetActorAccessQuery.
 func SetActorAccessOrAskableQuery(sb sq.SelectBuilder, viewer *entities.Viewer) sq.SelectBuilder {
+	// An administrator sees every profile but those blocked either way, as
+	// in SetActorAccessQuery.
 	if viewer.IsAdmin() {
-		return sb
+		return sb.Where(relNotBlockedEitherWay(viewer.ID, "node.id"))
 	}
 
 	// Asking is for somebody signed in, so a visitor's list is unchanged.

@@ -10,6 +10,16 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+1. **An administrator's blocks hold in lists of profiles:** People,
+   Explore and followers left in, for an administrator, a profile they had
+   blocked or that had blocked them, every gate being passed for them. They
+   still see every other profile, and can open a blocked one by itself
+   ([Permissions](docs/permissions.md#seeing-posts)).
+
 ## v1.9.3 Birth, 2026-11-30
 
 ### Changed

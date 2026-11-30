@@ -115,7 +115,11 @@ Two people see a post without its own access being consulted:
   it is on.
 
 Nobody sees a post by, or on the profile of, somebody they have blocked or
-been blocked by.
+been blocked by. In a list of profiles (People, Explore, followers), nobody
+sees a profile they have blocked or been blocked by, an administrator
+included: an administrator passes every other gate of a list, but their
+own blocks are theirs. They can still open such a profile by itself, to
+lift the block or to look after it.
 
 A block also takes out of sight, for **every** reader, what the blocked
 person has left on what is the blocker's:
