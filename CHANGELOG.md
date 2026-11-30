@@ -24,6 +24,9 @@ Releases before v1.0.17 are described on GitHub, under
    makes it, and the API sends `audio.peaks`, 100 numbers from 0 to 255,
    for a player to draw ([Videos](docs/videos.md)). A sound posted before
    has none.
+3. **A video or audio post is sent with its cover:** video-service signs
+   `cover_urls`, as text-service does, so that a cover its author gave an
+   audio post (`POST /covers/:id/`) is shown with it.
 
 ### Fixed
 

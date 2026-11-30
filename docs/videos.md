@@ -286,7 +286,10 @@ make it.
    files are. `peaks` is its waveform, 100 numbers from 0 to 255, each the
    loudest moment of its share of the sound, measured by the worker when it
    is made (`encode.Peaks`, roadmap row 184 of anahita-web); a sound from
-   before has none. A profile's audio posts are `GET /videos/:owner_id/?type=audio`,
+   before has none. Its author may give it a cover of their own, kept by
+   identity-image-service as any post's cover is (`POST /covers/:id/`), and
+   sent with it as `cover_urls`; a player shows that before the picture
+   the file carried. A profile's audio posts are `GET /videos/:owner_id/?type=audio`,
    under an Audio tab.
 4. **Downloaded** as a video is, its M4A, where downloading is allowed.
 5. **To the fediverse** as a note with Mastodon's `Audio` attachment, its

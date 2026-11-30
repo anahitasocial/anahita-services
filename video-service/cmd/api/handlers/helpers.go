@@ -18,18 +18,30 @@ func getViewer(c echo.Context) *entities.Viewer {
 }
 
 // batchPresignPaths signs the pictures of whoever posted each video and
-// of the profile it is on. A video's own files are not signed here: they
-// are asked for at addresses of this service's. See files.go.
+// of the profile it is on, and the cover its author gave an audio post
+// (identity-image-service, roadmap row 184 of anahita-web). A video's own
+// files are not signed here: they are asked for at addresses of this
+// service's. See files.go.
 func batchPresignPaths(env *Env, items []*entities.AnahitaNode) {
 	var ownerAvatarNodes []entities.AnahitaNodeAvatarInterface
 	var authorAvatarNodes []entities.AnahitaNodeAvatarInterface
+	var coverNodes []entities.AnahitaNodeCoverInterface
 	for _, item := range items {
+		if item == nil {
+			continue
+		}
 		ownerAvatarNodes = append(ownerAvatarNodes, item.Owner)
 		authorAvatarNodes = append(authorAvatarNodes, item.Author)
+		if item.CoverFilename != "" {
+			coverNodes = append(coverNodes, item)
+		}
 	}
 
 	services.BatchPresignAvatar(env.Srv.FilesGRPC, ownerAvatarNodes)
 	services.BatchPresignAvatar(env.Srv.FilesGRPC, authorAvatarNodes)
+	if len(coverNodes) > 0 {
+		services.BatchPresignCover(env.Srv.FilesGRPC, coverNodes)
+	}
 }
 
 // deleteStored removes a video's files from storage. A file that cannot be
