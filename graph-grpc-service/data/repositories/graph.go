@@ -345,9 +345,12 @@ func setNotFollowingQuery(query sq.SelectBuilder, actorID int64) sq.SelectBuilde
 	))
 }
 
-// setUnfollowedQuery leaves out the viewer and whoever they follow or asked
-// to follow: Explore shows somebody signed in what they have not found yet
-// (the user, 2026-11-30). A follow runs from follower (a) to followed (b).
+// setUnfollowedQuery leaves out the viewer, whoever they follow or asked to
+// follow, whoever they muted, and every profile on a server they blocked
+// for themselves: Explore shows somebody signed in what they have not found
+// yet, and nothing they turned away (the user, 2026-11-30). A follow runs
+// from follower (a) to followed (b). Other lists of profiles keep the muted
+// and those on a blocked server, to be found again (mutedCondition).
 // Nothing for a visitor.
 func setUnfollowedQuery(query sq.SelectBuilder, viewerID int64) sq.SelectBuilder {
 	if viewerID <= 0 {
@@ -365,6 +368,18 @@ func setUnfollowedQuery(query sq.SelectBuilder, viewerID int64) sq.SelectBuilder
         )`,
 			constants.EdgeFollowEntityType, constants.EdgeFollowRequestEntityType, viewerID,
 		),
+		sq.Expr(`
+        NOT EXISTS (
+          SELECT 1 FROM edges m
+          WHERE `+muteEdgeLasting+`
+            AND m.node_b_id = node.id
+        )`, constants.EdgeMuteEntityType, viewerID),
+		sq.Expr(`
+        NOT EXISTS (
+          SELECT 1 FROM person_domain_blocks b
+          WHERE b.person_id = ?
+            AND `+onBlockedServer("node.origin_domain")+`
+        )`, viewerID),
 	})
 }
 

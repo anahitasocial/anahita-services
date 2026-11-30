@@ -41,7 +41,8 @@ Bluesky ([Federation](federation.md#groups-events-and-the-rest)).
 ## The API
 
 Under `/groups/`: listing groups (`unfollowed=1` leaves out those the
-viewer follows or asked to follow, as Explore asks, and as `/channels/` takes
+viewer follows, asked to follow or muted, and those on a server they
+blocked, as Explore asks, and as `/channels/` takes
 too) and reading one, making one (`POST
 /groups/`, with `access`), changing it, its rules (`GET` and `PUT
 /groups/:id/rules`, `POST /groups/:id/rules/agree`), the events it hosts
