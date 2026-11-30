@@ -76,7 +76,8 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <ul>
 <li><a href="#text-service">Notes, articles and topics</a> <span class="count">49</span></li>
 <li><a href="#photo-service">Photo posts</a> <span class="count">17</span></li>
-<li><a href="#video-service">Video posts</a> <span class="count">23</span></li>
+<li><a href="#video-service">Video and audio posts</a> <span class="count">22</span></li>
+<li><a href="#audio">Audio posts</a> <span class="count">1</span></li>
 <li><a href="#like-service">Likes</a> <span class="count">3</span></li>
 <li><a href="#link-preview-service">Link previews</a> <span class="count">4</span></li>
 <li><a href="#hashtag-service">Hashtags</a> <span class="count">10</span></li>
@@ -8635,8 +8636,8 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </section>
 <section id="video-service" class="service">
 <p class="group">Posts</p>
-<h2>Video posts <code>video-service</code></h2>
-<p>Posts of a video, a GIF or an animated PNG, sent straight to storage in parts and made ready by a worker in several sizes; and replies with one (<a href="../videos.md">videos.md</a>). Optional: off until the installation turns video on.</p>
+<h2>Video and audio posts <code>video-service</code></h2>
+<p>Posts of a video, a GIF or an animated PNG, sent straight to storage in parts and made ready by a worker in several sizes; and replies with one. Audio posts too: a sound uploaded or recorded, made one M4A at an even loudness, with its cover, its waveform and a listening card for Bluesky, at <code>/audio/{id}</code> in the web app and <code>/videos/{id}</code> here (<a href="../audio.md">audio.md</a>). Optional: off until the installation turns video on (<code>AUDIO_UPLOADS</code> for sound).</p>
 <details class="route" id="getVideosElsewhereById" data-search="get /videos/elsewhere/{id} how a video from another network stands waiting or working while it is copied; ready, with `video`; failed, with why, when the post is to lead to its page instead; removed when there is no copy, and it is to be asked for again.
 
 who may call it: somebody signed in.">
@@ -8772,32 +8773,6 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).UploadComplete</code></p>
 </details>
-<details class="route" id="postVideosUploadsByIdCover" data-search="post /videos/uploads/{id}/cover a sound&#39;s cover, while it is sent a picture, jpeg, png, webp or gif, at most 15 mb, as the multipart field `cover`, before the upload is complete. the worker makes it the post&#39;s cover, in place of a picture the file carries, so it is there when the post first goes out.
-
-who may call it: somebody signed in.">
-<summary><span class="method post">POST</span> <code class="path">/videos/uploads/{id}/cover</code> <span class="summary">A sound&#39;s cover, while it is sent</span></summary>
-<div class="description"><p>A picture, JPEG, PNG, WebP or GIF, at most 15 MB, as the multipart field <code>cover</code>, before the upload is complete. The worker makes it the post&#39;s cover, in place of a picture the file carries, so it is there when the post first goes out.</p></div>
-<p class="who"><strong>Who:</strong> somebody signed in</p>
-<h4>Takes</h4>
-<table>
-<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
-<tbody>
-<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>string (uuid)</td><td>The upload&#39;s id, as its start answered.</td></tr>
-</tbody>
-</table>
-<h4>Answers</h4>
-<table class="answers">
-<tbody>
-<tr><td class="status s2">204</td><td>No Content</td></tr>
-<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">404</td><td>there is no such upload of the viewer&#39;s</td></tr>
-<tr><td class="status s4">409</td><td><code>not_a_sound</code>: it is a video; <code>not_uploading</code>: it is not being sent any more<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">413</td><td><code>too_large</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">415</td><td><code>not_a_picture</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-</tbody>
-</table>
-<p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).UploadCover</code></p>
-</details>
 <details class="route" id="postVideosUploadsByIdParts" data-search="post /videos/uploads/{id}/parts where to send some parts signed addresses, good for an hour, each part sent to its own with put.
 
 who may call it: somebody signed in.">
@@ -8830,8 +8805,8 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).UploadParts</code></p>
 </details>
-<details class="route" id="getVideosById" data-search="get /videos/{id} one video post who may call it: anyone, signed in or not.">
-<summary><span class="method get">GET</span> <code class="path">/videos/{id}</code> <span class="summary">One video post</span></summary>
+<details class="route" id="getVideosById" data-search="get /videos/{id} one video or audio post who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/videos/{id}</code> <span class="summary">One video or audio post</span></summary>
 <p class="who"><strong>Who:</strong> anyone, signed in or not</p>
 <h4>Takes</h4>
 <table>
@@ -8851,11 +8826,11 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).Read</code></p>
 </details>
-<details class="route" id="patchVideosById" data-search="patch /videos/{id} change a video post&#39;s words a video needs a title, and may have nothing more said of it.
+<details class="route" id="patchVideosById" data-search="patch /videos/{id} change a video or audio post&#39;s words a video or a sound needs a title, and may have nothing more said of it.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
-<summary><span class="method patch">PATCH</span> <code class="path">/videos/{id}</code> <span class="summary">Change a video post&#39;s words</span></summary>
-<div class="description"><p>A video needs a title, and may have nothing more said of it.</p></div>
+<summary><span class="method patch">PATCH</span> <code class="path">/videos/{id}</code> <span class="summary">Change a video or audio post&#39;s words</span></summary>
+<div class="description"><p>A video or a sound needs a title, and may have nothing more said of it.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -8885,8 +8860,8 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).Edit</code></p>
 </details>
-<details class="route" id="deleteVideosById" data-search="delete /videos/{id} delete a video post who may call it: somebody signed in, with a token that carries `media:write`.">
-<summary><span class="method delete">DELETE</span> <code class="path">/videos/{id}</code> <span class="summary">Delete a video post</span></summary>
+<details class="route" id="deleteVideosById" data-search="delete /videos/{id} delete a video or audio post who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method delete">DELETE</span> <code class="path">/videos/{id}</code> <span class="summary">Delete a video or audio post</span></summary>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -9021,11 +8996,11 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).EditDownload</code></p>
 </details>
-<details class="route" id="getVideosByIdFilesByName" data-search="get /videos/{id}/files/{name} a file of a video post a redirect to it in storage, at an address good for a short while. who may see the post is asked each time; nothing in between keeps it.
+<details class="route" id="getVideosByIdFilesByName" data-search="get /videos/{id}/files/{name} a file of a video or audio post of a sound: `audio.m4a`, `cover.jpg`, `picture.jpg` (square, for the fediverse) and `card.jpg` (for bluesky). a redirect to it in storage, at an address good for a short while. who may see the post is asked each time; nothing in between keeps it.
 
 who may call it: anyone, signed in or not.">
-<summary><span class="method get">GET</span> <code class="path">/videos/{id}/files/{name}</code> <span class="summary">A file of a video post</span></summary>
-<div class="description"><p>A redirect to it in storage, at an address good for a short while. Who may see the post is asked each time; nothing in between keeps it.</p></div>
+<summary><span class="method get">GET</span> <code class="path">/videos/{id}/files/{name}</code> <span class="summary">A file of a video or audio post</span></summary>
+<div class="description"><p>Of a sound: <code>audio.m4a</code>, <code>cover.jpg</code>, <code>picture.jpg</code> (square, for the fediverse) and <code>card.jpg</code> (for Bluesky). A redirect to it in storage, at an address good for a short while. Who may see the post is asked each time; nothing in between keeps it.</p></div>
 <p class="who"><strong>Who:</strong> anyone, signed in or not</p>
 <h4>Takes</h4>
 <table>
@@ -9218,10 +9193,10 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).Browse</code></p>
 </details>
-<details class="route" id="postVideosByOwnerIdUploads" data-search="post /videos/{owner_id}/uploads begin a video post everything about the post is settled here, as when any post is made, and the file is then sent straight to storage in parts (`post /videos/uploads/{id}/parts`). with `parent_id`, a reply with a video, on its author&#39;s own profile. in a thread written in one go (roadmap row 143), `thread_after` is the notes after it, made once its post is, and `after_upload` the viewer&#39;s earlier upload in the same thread, which this one waits for and answers the notes after.
+<details class="route" id="postVideosByOwnerIdUploads" data-search="post /videos/{owner_id}/uploads begin a video or audio post everything about the post is settled here, as when any post is made, and the file is then sent straight to storage in parts (`post /videos/uploads/{id}/parts`). with `parent_id`, a reply with a video, on its author&#39;s own profile. in a thread written in one go (roadmap row 143), `thread_after` is the notes after it, made once its post is, and `after_upload` the viewer&#39;s earlier upload in the same thread, which this one waits for and answers the notes after.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
-<summary><span class="method post">POST</span> <code class="path">/videos/{owner_id}/uploads</code> <span class="summary">Begin a video post</span></summary>
+<summary><span class="method post">POST</span> <code class="path">/videos/{owner_id}/uploads</code> <span class="summary">Begin a video or audio post</span></summary>
 <div class="description"><p>Everything about the post is settled here, as when any post is made, and the file is then sent straight to storage in parts (<code>POST /videos/uploads/{id}/parts</code>). With <code>parent_id</code>, a reply with a video, on its author&#39;s own profile. In a thread written in one go (roadmap row 143), <code>thread_after</code> is the notes after it, made once its post is, and <code>after_upload</code> the viewer&#39;s earlier upload in the same thread, which this one waits for and answers the notes after.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
@@ -9288,6 +9263,37 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).UploadStart</code></p>
+</details>
+</section>
+<section id="audio" class="service">
+<p class="group">Posts</p>
+<h2>Audio posts <code>video-service</code></h2>
+<p>A sound posted or recorded: one M4A at an even loudness, with its cover, its waveform and its listening card (<a href="../audio.md">audio.md</a>). It is begun, read, changed and deleted at the routes a video is, <code>/videos/...</code>; <code>GET /videos/{owner_id}/?type=audio</code> is a profile&#39;s audio posts, and <code>GET /videos/{id}/files/{name}</code> its <code>audio.m4a</code>, <code>cover.jpg</code>, <code>picture.jpg</code> and <code>card.jpg</code>. What is a sound&#39;s alone is here.</p>
+<details class="route" id="postVideosUploadsByIdCover" data-search="post /videos/uploads/{id}/cover a sound&#39;s cover, while it is sent a picture, jpeg, png, webp or gif, at most 15 mb, as the multipart field `cover`, before the upload is complete. the worker makes it the post&#39;s cover, in place of a picture the file carries, so it is there when the post first goes out.
+
+who may call it: somebody signed in.">
+<summary><span class="method post">POST</span> <code class="path">/videos/uploads/{id}/cover</code> <span class="summary">A sound&#39;s cover, while it is sent</span></summary>
+<div class="description"><p>A picture, JPEG, PNG, WebP or GIF, at most 15 MB, as the multipart field <code>cover</code>, before the upload is complete. The worker makes it the post&#39;s cover, in place of a picture the file carries, so it is there when the post first goes out.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>string (uuid)</td><td>The upload&#39;s id, as its start answered.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>No Content</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">404</td><td>there is no such upload of the viewer&#39;s</td></tr>
+<tr><td class="status s4">409</td><td><code>not_a_sound</code>: it is a video; <code>not_uploading</code>: it is not being sent any more<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">413</td><td><code>too_large</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">415</td><td><code>not_a_picture</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).UploadCover</code></p>
 </details>
 </section>
 <section id="like-service" class="service">

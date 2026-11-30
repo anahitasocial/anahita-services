@@ -1329,12 +1329,12 @@
     }
   },
   "info": {
-    "description": "Posts of a video, a GIF or an animated PNG, sent straight to storage in parts and made ready by a worker in several sizes; and replies with one (videos.md). Optional: off until the installation turns video on.",
+    "description": "Posts of a video, a GIF or an animated PNG, sent straight to storage in parts and made ready by a worker in several sizes; and replies with one. Audio posts too: a sound uploaded or recorded, made one M4A at an even loudness, with its cover, its waveform and a listening card for Bluesky, at `/audio/{id}` in the web app and `/videos/{id}` here (audio.md). Optional: off until the installation turns video on (`AUDIO_UPLOADS` for sound).",
     "license": {
       "identifier": "AGPL-3.0-only",
       "name": "GNU Affero General Public License v3.0 only"
     },
-    "title": "Video posts",
+    "title": "Video and audio posts",
     "version": "dev"
   },
   "openapi": "3.1.0",
@@ -1715,7 +1715,7 @@
         ],
         "summary": "A sound's cover, while it is sent",
         "tags": [
-          "video-service"
+          "audio"
         ],
         "x-handler": "video/cmd/api/handlers.(*videoHandler).UploadCover",
         "x-viewer": "signed_in"
@@ -1860,7 +1860,7 @@
             ]
           }
         ],
-        "summary": "Delete a video post",
+        "summary": "Delete a video or audio post",
         "tags": [
           "video-service"
         ],
@@ -1909,7 +1909,7 @@
             "bearer": []
           }
         ],
-        "summary": "One video post",
+        "summary": "One video or audio post",
         "tags": [
           "video-service"
         ],
@@ -1917,7 +1917,7 @@
         "x-viewer": "anyone"
       },
       "patch": {
-        "description": "A video needs a title, and may have nothing more said of it.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A video or a sound needs a title, and may have nothing more said of it.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "patchVideosById",
         "parameters": [
           {
@@ -2043,7 +2043,7 @@
             ]
           }
         ],
-        "summary": "Change a video post's words",
+        "summary": "Change a video or audio post's words",
         "tags": [
           "video-service"
         ],
@@ -2401,7 +2401,7 @@
     },
     "/videos/{id}/files/{name}": {
       "get": {
-        "description": "A redirect to it in storage, at an address good for a short while. Who may see the post is asked each time; nothing in between keeps it.\n\nWho may call it: anyone, signed in or not.",
+        "description": "Of a sound: `audio.m4a`, `cover.jpg`, `picture.jpg` (square, for the fediverse) and `card.jpg` (for Bluesky). A redirect to it in storage, at an address good for a short while. Who may see the post is asked each time; nothing in between keeps it.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getVideosByIdFilesByName",
         "parameters": [
           {
@@ -2438,7 +2438,7 @@
             "bearer": []
           }
         ],
-        "summary": "A file of a video post",
+        "summary": "A file of a video or audio post",
         "tags": [
           "video-service"
         ],
@@ -3467,7 +3467,7 @@
             ]
           }
         ],
-        "summary": "Begin a video post",
+        "summary": "Begin a video or audio post",
         "tags": [
           "video-service"
         ],
@@ -3490,8 +3490,14 @@
   ],
   "tags": [
     {
-      "description": "Video posts",
+      "description": "Video and audio posts",
       "name": "video-service"
+    },
+    {
+      "description": "Audio posts",
+      "name": "audio",
+      "x-about": "A sound posted or recorded: one M4A at an even loudness, with its cover, its waveform and its listening card (audio.md). It is begun, read, changed and deleted at the routes a video is, `/videos/...`; `GET /videos/{owner_id}/?type=audio` is a profile's audio posts, and `GET /videos/{id}/files/{name}` its `audio.m4a`, `cover.jpg`, `picture.jpg` and `card.jpg`. What is a sound's alone is here.",
+      "x-service": "video-service"
     }
   ]
 }

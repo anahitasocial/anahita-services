@@ -131,7 +131,7 @@ GIF made into a clip, its first picture), an audio post's listening card,
 or the picture of the link card a note carries; failing those, the site's
 own. The listening card is the one picture given at the API's address,
 `/videos/<id>/files/card.jpg`, which draws it when it is first asked for
-and asks each time who may see it ([Audio posts](videos.md#audio-posts)).
+and asks each time who may see it ([Audio posts](audio.md#the-listening-card)).
 
 Stored pictures are read through signed addresses that stop working after a
 few minutes, and a crawler keeps a picture's address for days. So a page's

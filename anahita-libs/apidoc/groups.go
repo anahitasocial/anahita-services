@@ -33,6 +33,9 @@ var Groups = []Group{
 		"text-service",
 		"photo-service",
 		"video-service",
+		// video-service's own section (video-service/cmd/api/routes.go):
+		// what is a sound's alone.
+		"audio",
 		"like-service",
 		"link-preview-service",
 		"hashtag-service",

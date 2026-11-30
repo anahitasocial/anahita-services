@@ -34,10 +34,22 @@ func NewRoutes(
 // Init registers the routes, each with its description, and answers with
 // the descriptions: docs/api/video-service.json is made of them.
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
-	doc := apidoc.NewService("video-service", "Video posts",
+	doc := apidoc.NewService("video-service", "Video and audio posts",
 		"Posts of a video, a GIF or an animated PNG, sent straight to storage in parts and made "+
-			"ready by a worker in several sizes; and replies with one (videos.md). Optional: off "+
-			"until the installation turns video on.")
+			"ready by a worker in several sizes; and replies with one. Audio posts too: a sound "+
+			"uploaded or recorded, made one M4A at an even loudness, with its cover, its "+
+			"waveform and a listening card for Bluesky, at `/audio/{id}` in the web app and "+
+			"`/videos/{id}` here (audio.md). Optional: off until the installation "+
+			"turns video on (`AUDIO_UPLOADS` for sound).").
+		// A page of their own in the reference (the user, 2026-11-30): what
+		// is a sound's alone. Read, changed and deleted at the routes a
+		// video is.
+		Section("audio", "Audio posts",
+			"A sound posted or recorded: one M4A at an even loudness, with its cover, its "+
+				"waveform and its listening card (audio.md). It is begun, read, changed and "+
+				"deleted at the routes a video is, `/videos/...`; `GET /videos/{owner_id}/?type=audio` "+
+				"is a profile's audio posts, and `GET /videos/{id}/files/{name}` its `audio.m4a`, "+
+				"`cover.jpg`, `picture.jpg` and `card.jpg`. What is a sound's alone is here.")
 	api := doc.On(e)
 
 	// write is the scope every route that changes a post asks for.
@@ -91,7 +103,9 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusConflict, responses.Refusal{},
 			"`not_uploading`: it is not being sent any more")
 
-	videos.POST("/uploads/:id/cover", r.handler.Video.UploadCover, r.authorize).
+	// What is a sound's alone, on its own page of the reference.
+	sounds := api.In("audio").Group("videos")
+	sounds.POST("/uploads/:id/cover", r.handler.Video.UploadCover, r.authorize).
 		Summary("A sound's cover, while it is sent").
 		Describe("A picture, JPEG, PNG, WebP or GIF, at most 15 MB, as the multipart field "+
 			"`cover`, before the upload is complete. The worker makes it the post's cover, in "+
@@ -129,7 +143,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusConflict, responses.Refusal{}, "`finished`: it is a post already")
 
 	videos.POST("/:owner_id/uploads", r.handler.Video.UploadStart, r.authorize).
-		Summary("Begin a video post").
+		Summary("Begin a video or audio post").
 		Describe("Everything about the post is settled here, as when any post is made, and the "+
 			"file is then sent straight to storage in parts (`POST /videos/uploads/{id}/parts`). "+
 			"With `parent_id`, a reply with a video, on its author's own profile. In a thread "+
@@ -167,7 +181,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusOK, responses.List[*responses.MediumNodeItem]{})
 
 	videos.GET("/:id", r.handler.Video.Read, r.setViewer).
-		Summary("One video post").
+		Summary("One video or audio post").
 		Viewer(apidoc.Anyone).
 		Takes(media.Read).
 		Sends(http.StatusOK, responses.MediumNode{}).
@@ -175,8 +189,8 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusNotFound, "there is no such post")
 
 	videos.PATCH("/:id", r.handler.Video.Edit, r.authorize).
-		Summary("Change a video post's words").
-		Describe("A video needs a title, and may have nothing more said of it.").
+		Summary("Change a video or audio post's words").
+		Describe("A video or a sound needs a title, and may have nothing more said of it.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
 		Takes(&handlers.VideoEditRequest{}).
@@ -187,7 +201,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusNotFound, "there is no such post")
 
 	videos.DELETE("/:id", r.handler.Video.Delete, r.authorize).
-		Summary("Delete a video post").
+		Summary("Delete a video or audio post").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
 		Takes(media.Delete).
@@ -199,8 +213,9 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	// A video's files: each size of it, and its poster. Public: no token
 	// is needed, and when one is sent the caller is known (r.setViewer).
 	videos.GET("/:id/files/:name", r.handler.Video.File, r.setViewer).
-		Summary("A file of a video post").
-		Describe("A redirect to it in storage, at an address good for a short while. Who may see "+
+		Summary("A file of a video or audio post").
+		Describe("Of a sound: `audio.m4a`, `cover.jpg`, `picture.jpg` (square, for the "+
+			"fediverse) and `card.jpg` (for Bluesky). A redirect to it in storage, at an address good for a short while. Who may see "+
 			"the post is asked each time; nothing in between keeps it.").
 		Viewer(apidoc.Anyone).
 		Takes(&handlers.VideoFileRequest{}).

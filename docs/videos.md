@@ -254,71 +254,8 @@ As for a photo, and by the same rules: see
 
 ## Audio posts
 
-A sound is a post of its own kind, `node.medium.video-service.audio.v1`,
-made and kept by video-service, which has the worker and ffmpeg (roadmap
-row 137, [Audio and video from everywhere](plans/audio-and-video.md)). It
-is posted where videos may be (`VIDEO_UPLOADS`), unless `AUDIO_UPLOADS` is
-`off`, and recorded in the composer only where `AUDIO_RECORDING` is `on`:
-the same two containers
-make it.
-
-1. **Sent as a video is,** in parts straight to storage, through the same
-   routes, chosen as a file or recorded in the web app's composer, which
-   records M4A or WebM as the browser does. What the browser says the file
-   is decides: MP3, M4A and AAC, Ogg and Opus, WAV, FLAC and WebM sound make
-   an audio post; the upload
-   keeps its kind (`video_uploads.kind`). Held to `AUDIO_MAX_BYTES` and
-   `AUDIO_MAX_SECONDS` (500 MB and an hour unless said), and to
-   `VIDEO_DAILY_UPLOADS` with videos.
-2. **The worker** reads the file by its first bytes, as it reads a video,
-   wants a sound in it, and keeps **one file,** AAC at 128 kbit/s in an M4A
-   (`audio.m4a`), made to start at once, with nothing else of the file,
-   brought to the loudness podcasts are made at (-16 LUFS, peaks under
-   -1.5 dB, ffmpeg's `loudnorm`), so that a quiet voice note is heard as
-   easily as any sound (the user, 2026-11-29). It is labelled an M4A in its first bytes (`ftyp M4A `, ffmpeg's `ipod`
-   muxer): Mastodon goes by them, and took the generic MP4 label for a
-   video with no picture, a file of no known kind (roadmap row 184 of
-   anahita-web). The
-   picture a file carries, an album's cover, becomes its cover
-   (`cover.jpg`); a file with none has no cover. A cover its author chose
-   while sending it comes first: sent with `POST /videos/uploads/:id/cover`
-   before the upload is complete (JPEG, PNG, WebP or GIF, at most 15 MB),
-   kept beside it as `cover-given`, and made by the worker its cover, a
-   JPEG no wider than 1600 pixels, so that it is there when the post first
-   goes out (roadmap row 184 of anahita-web).
-3. **The post** has a title, words and the rest as a video post has; its
-   meta holds `audio`: how long it plays, its file, and its cover. The API
-   sends it as `audio: { duration, url, type, cover, peaks }`, at
-   `/videos/:id/files/audio.m4a` and `cover.jpg`, answered as a video's
-   files are. `peaks` is its waveform, 100 numbers from 0 to 255, each the
-   loudest moment of its share of the sound, measured by the worker when it
-   is made (`encode.Peaks`, roadmap row 184 of anahita-web); a sound from
-   before has none. Its author may give it a cover of their own, kept by
-   identity-image-service as any post's cover is (`POST /covers/:id/`), and
-   sent with it as `cover_urls`; a player shows that before the picture
-   the file carried. Its **listening card,** `card` (`card.jpg`), is one
-   picture, 1200 × 630, for wherever a link to it goes and the sound
-   cannot: its cover, the file's picture or its author's profile photo,
-   square, on flat dark grey, with a round play button over it and how
-   long it plays in large type (DejaVu Sans, the one font the images that
-   draw it carry). The worker draws it before the post is made; it is
-   named by the picture it was drawn from (`videos.CardKey`), so a new
-   cover makes a new one, which the API draws when it is first asked for.
-   Older ones stay beside the sound until the post goes (roadmap row 184
-   of anahita-web). A profile's audio posts are `GET /videos/:owner_id/?type=audio`,
-   under an Audio tab.
-4. **Downloaded** as a video is, its M4A, where downloading is allowed.
-5. **To the fediverse** as a note with Mastodon's `Audio` attachment, its
-   square picture as its `icon` (`picture.jpg`: its cover, the file's
-   picture or its author's photo; Mastodon's player cuts a picture to a
-   square from its middle, which of the wide card is only grey), its title first; **to Bluesky,** which has
-   no sound, as its words with a card that leads to it here, "Listen on
-   <site> · 0:20", its title under that and its listening card the card's
-   picture; **anywhere else** a link goes, its listening card is the page's
-   picture ([Federation](federation.md#posts-going-out),
-   [Web shell](web-shell.md#pictures)).
-6. **Kept and removed** as a video's files are: named for the nightly file
-   sweep, removed with the post, with its profile, and in the download.
+A sound is a post of its own kind, made by this service and its worker and
+sent as a video is: see [Audio posts](audio.md).
 
 ## Videos from other networks
 
@@ -363,7 +300,7 @@ the uploads'. The worker takes what was posted here first.
 | --- | --- | --- |
 | `POST /videos/:owner_id/uploads` | signed in, may post there | Begin an upload. With `parent_id`, a reply with a video or a GIF: `owner_id` is the uploader's own, no title is needed, and audience, reply rule and quoting are the thread's. The thread is asked before anything is sent, and the worker asks it again before making the reply; a thread closed meanwhile fails the upload as `closed`. With `thread_after` and `after_upload`, a file in a thread's note ([In a thread](#in-a-thread)) |
 | `POST /videos/uploads/:id/parts` | the uploader | Addresses for some of its parts |
-| `POST /videos/uploads/:id/cover` | the uploader | A sound's cover, before it is complete ([Audio posts](#audio-posts)) |
+| `POST /videos/uploads/:id/cover` | the uploader | A sound's cover, before it is complete ([Audio posts](audio.md#covers)) |
 | `POST /videos/uploads/:id/complete` | the uploader | All sent: hand it to the worker |
 | `GET /videos/uploads/:id` | the uploader | How it is getting on |
 | `GET /videos/uploads` | signed in | What they have in hand: being sent, being made, or failed in the last day |

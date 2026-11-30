@@ -740,7 +740,7 @@ it so.
 `icon` at `/videos/<id>/files/picture.jpg` on the API (its cover, the
 file's picture or its author's photo: Mastodon's player cuts a picture to
 a square from its middle), and its title as the first line, as a video post's are
-([Audio posts](videos.md#audio-posts)).
+([Audio posts](audio.md#elsewhere)).
 
 **A post goes with its locations,** the ones its author chose for it (the
 user, 2026-10-19: choosing one is their consent, for that post), and goes

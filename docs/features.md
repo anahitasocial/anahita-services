@@ -82,7 +82,7 @@ is gathered at the end, [for planning](#not-built).
 | Upload AVIF images | yes | Kept as JPEG, or PNG where see-through ([Photo posts](photos.md#what-is-stored)) |
 | Upload MP4 video | yes | [Videos](videos.md) |
 | Upload WebM video | yes | [Videos](videos.md) |
-| Upload audio | yes | Audio posts, up to an hour, with a cover, a waveform and a listening card for wherever a link goes ([Videos](videos.md#audio-posts)) |
+| Upload audio | yes | Audio posts, up to an hour, with a cover, a waveform and a listening card for wherever a link goes ([Audio posts](audio.md)) |
 | Several attachments per post | yes | [Photo posts](photos.md) |
 | More than four attachments per post | yes | Up to 20, set by the operator |
 | Image descriptions (alt text) | yes | |
