@@ -272,7 +272,11 @@ make it.
    `VIDEO_DAILY_UPLOADS` with videos.
 2. **The worker** reads the file by its first bytes, as it reads a video,
    wants a sound in it, and keeps **one file,** AAC at 128 kbit/s in an M4A
-   (`audio.m4a`), made to start at once, with nothing else of the file. The
+   (`audio.m4a`), made to start at once, with nothing else of the file. It
+   is labelled an M4A in its first bytes (`ftyp M4A `, ffmpeg's `ipod`
+   muxer): Mastodon goes by them, and took the generic MP4 label for a
+   video with no picture, a file of no known kind (roadmap row 184 of
+   anahita-web). The
    picture a file carries, an album's cover, becomes its cover
    (`cover.jpg`); a file with none has no cover.
 3. **The post** has a title, words and the rest as a video post has; its

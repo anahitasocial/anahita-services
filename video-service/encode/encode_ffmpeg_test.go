@@ -260,3 +260,42 @@ func TestFfmpegMakesALoopOfAMovingPicture(t *testing.T) {
 		}
 	}
 }
+
+// An audio post's file says it is a sound in its first bytes, as an M4A:
+// Mastodon goes by them, and took the generic `isom` for a video with no
+// picture (roadmap row 184 of anahita-web).
+func TestFfmpegLabelsASoundAnM4A(t *testing.T) {
+	ffmpegOrSkip(t)
+	dir := t.TempDir()
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+
+	source := filepath.Join(dir, "tone.wav")
+	if output, err := exec.Command("ffmpeg", "-nostdin", "-loglevel", "error", "-y",
+		"-f", "lavfi", "-i", "sine=frequency=440:duration=2", source).CombinedOutput(); err != nil {
+		t.Fatalf("making a sample: %v: %s", err, output)
+	}
+	container, err := AudioContainerOf(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(dir, "audio.m4a")
+	if err := EncodeSound(ctx, container, source, out, 60); err != nil {
+		t.Fatal(err)
+	}
+	head := make([]byte, 12)
+	file, err := os.Open(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	if _, err := file.Read(head); err != nil {
+		t.Fatal(err)
+	}
+	if got := string(head[4:12]); got != "ftypM4A " {
+		t.Fatalf("the file begins %q, not ftypM4A", got)
+	}
+	if _, _, err := ProbeSound(ctx, out, 60); err != nil {
+		t.Fatalf("what was made is not read back as a sound: %v", err)
+	}
+}

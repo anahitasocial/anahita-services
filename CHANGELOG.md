@@ -21,6 +21,13 @@ Releases before v1.0.17 are described on GitHub, under
    with that as `standing`, so that a client can show them and not offer
    them ([Permissions](docs/permissions.md#invitations)).
 
+### Fixed
+
+1. **An audio post plays on Mastodon:** its file is labelled an M4A in its
+   first bytes, where it was labelled as a generic MP4, which Mastodon took
+   for a video with no picture and showed as a file of no known kind. For
+   what is posted from now on ([Videos](docs/videos.md)).
+
 ## v1.8.1 Birth, 2026-11-23
 
 ### Added

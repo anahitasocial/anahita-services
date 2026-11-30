@@ -137,6 +137,12 @@ func ProbeSound(ctx context.Context, path string, maxSeconds int) (*SoundInfo, s
 // EncodeSound makes the one file an audio post keeps: its first sound, as
 // AAC at 128 kbit/s in an M4A, made to start playing before it has all
 // arrived, and nothing else of the file.
+//
+// It is written by ffmpeg's ipod muxer, which labels the file an M4A
+// (`ftyp M4A `). The mp4 muxer labelled it `isom`, a video's label, and
+// Mastodon, which reads what a file is from its first bytes, took it for a
+// video with no picture and showed it as a file of no known kind (roadmap
+// row 184 of anahita-web).
 func EncodeSound(ctx context.Context, container, in, out string, maxSeconds int) error {
 	args := []string{"-nostdin", "-hide_banner", "-loglevel", "error", "-y"}
 	args = append(args, input(container, in)...)
@@ -150,7 +156,7 @@ func EncodeSound(ctx context.Context, container, in, out string, maxSeconds int)
 	if maxSeconds > 0 {
 		args = append(args, "-t", strconv.Itoa(maxSeconds+1))
 	}
-	args = append(args, "-f", "mp4", out)
+	args = append(args, "-f", "ipod", out)
 	_, err := run(ctx, "ffmpeg", args...)
 	return err
 }
