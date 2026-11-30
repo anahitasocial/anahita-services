@@ -123,6 +123,9 @@ func (r *nodesRepo) Browse(req *requests.NodeBrowseRequest) ([]*entities.Anahita
 	if req.Discoverable {
 		query = query.Where(sq.Eq{"node.discoverable": true})
 	}
+	if req.Unfollowed && req.Viewer != nil {
+		query = setUnfollowedQuery(query, req.Viewer.ID)
+	}
 
 	if req.Limit == 0 {
 		req.Limit = constants.DefaultPageSize
@@ -248,6 +251,9 @@ func (r *nodesRepo) Count(req *requests.NodeCountRequest) (uint64, error) {
 	}
 	if req.Discoverable {
 		query = query.Where(sq.Eq{"node.discoverable": true})
+	}
+	if req.Unfollowed && req.Viewer != nil {
+		query = setUnfollowedQuery(query, req.Viewer.ID)
 	}
 
 	sql, args, err := query.ToSql()

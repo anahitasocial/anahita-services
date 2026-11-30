@@ -136,6 +136,7 @@ func (srv *ActorsGRPC) Count(req *ActorGRPCBrowseRequest, viewer *entities.Viewe
 		Search:         req.Search,
 		Featured:       req.Featured,
 		Discoverable:   req.Discoverable,
+		Unfollowed:     req.Unfollowed,
 		IncludeAskable: req.IncludeAskable,
 		Viewer: &graphpb.Viewer{
 			Id:         viewer.ID,
@@ -170,6 +171,7 @@ func (srv *ActorsGRPC) Browse(req *ActorGRPCBrowseRequest, viewer *entities.View
 		Search:         req.Search,
 		Featured:       req.Featured,
 		Discoverable:   req.Discoverable,
+		Unfollowed:     req.Unfollowed,
 		IncludeAskable: req.IncludeAskable,
 		Viewer: &graphpb.Viewer{
 			Id:         viewer.ID,

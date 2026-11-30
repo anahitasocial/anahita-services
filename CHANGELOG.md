@@ -12,6 +12,14 @@ Releases before v1.0.17 are described on GitHub, under
 
 ## Embryo
 
+### Added
+
+1. **Lists of profiles without the ones you follow:** `unfollowed=1` on
+   `GET /people/`, `/groups/` and `/channels/` leaves out the viewer and
+   whoever they follow or asked to follow, for a server's Explore page,
+   which shows somebody signed in what they have not found yet
+   ([People](docs/people.md#the-api)). Nothing changes for a visitor.
+
 ### Fixed
 
 1. **An administrator's blocks hold in lists of profiles:** People,

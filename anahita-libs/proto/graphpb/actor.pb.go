@@ -77,7 +77,9 @@ type ActorCountRequest struct {
 	// As on ActorBrowseRequest. The two must agree.
 	IncludeAskable bool `protobuf:"varint,6,opt,name=include_askable,json=includeAskable,proto3" json:"include_askable,omitempty"`
 	// As on ActorBrowseRequest. The two must agree.
-	Discoverable  bool `protobuf:"varint,7,opt,name=discoverable,proto3" json:"discoverable,omitempty"`
+	Discoverable bool `protobuf:"varint,7,opt,name=discoverable,proto3" json:"discoverable,omitempty"`
+	// As on ActorBrowseRequest. The two must agree.
+	Unfollowed    bool `protobuf:"varint,8,opt,name=unfollowed,proto3" json:"unfollowed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -161,6 +163,13 @@ func (x *ActorCountRequest) GetDiscoverable() bool {
 	return false
 }
 
+func (x *ActorCountRequest) GetUnfollowed() bool {
+	if x != nil {
+		return x.Unfollowed
+	}
+	return false
+}
+
 type ActorCountResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Total         uint64                 `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"`
@@ -223,7 +232,10 @@ type ActorBrowseRequest struct {
 	IncludeAskable bool `protobuf:"varint,10,opt,name=include_askable,json=includeAskable,proto3" json:"include_askable,omitempty"`
 	// Only those that chose to be discovered: Explore and the People page
 	// (roadmap row 185 of anahita-web).
-	Discoverable  bool `protobuf:"varint,11,opt,name=discoverable,proto3" json:"discoverable,omitempty"`
+	Discoverable bool `protobuf:"varint,11,opt,name=discoverable,proto3" json:"discoverable,omitempty"`
+	// Not the viewer, nor whoever the viewer follows or asked to follow:
+	// Explore, for somebody signed in (the user, 2026-11-30).
+	Unfollowed    bool `protobuf:"varint,12,opt,name=unfollowed,proto3" json:"unfollowed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -331,6 +343,13 @@ func (x *ActorBrowseRequest) GetIncludeAskable() bool {
 func (x *ActorBrowseRequest) GetDiscoverable() bool {
 	if x != nil {
 		return x.Discoverable
+	}
+	return false
+}
+
+func (x *ActorBrowseRequest) GetUnfollowed() bool {
+	if x != nil {
+		return x.Unfollowed
 	}
 	return false
 }
@@ -3048,7 +3067,7 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\n" +
 	"\x19proto/graphpb/actor.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x18proto/graphpb/node.proto\"-\n" +
 	"\x06Actors\x12#\n" +
-	"\x06actors\x18\x01 \x03(\v2\v.graph.NodeR\x06actors\"\xf4\x01\n" +
+	"\x06actors\x18\x01 \x03(\v2\v.graph.NodeR\x06actors\"\x94\x02\n" +
 	"\x11ActorCountRequest\x12\x14\n" +
 	"\x05types\x18\x01 \x03(\tR\x05types\x12\x16\n" +
 	"\x06search\x18\x02 \x01(\tR\x06search\x12%\n" +
@@ -3056,9 +3075,12 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\faccess_check\x18\x04 \x01(\bR\vaccessCheck\x12\x1a\n" +
 	"\bfeatured\x18\x05 \x01(\bR\bfeatured\x12'\n" +
 	"\x0finclude_askable\x18\x06 \x01(\bR\x0eincludeAskable\x12\"\n" +
-	"\fdiscoverable\x18\a \x01(\bR\fdiscoverable\"*\n" +
+	"\fdiscoverable\x18\a \x01(\bR\fdiscoverable\x12\x1e\n" +
+	"\n" +
+	"unfollowed\x18\b \x01(\bR\n" +
+	"unfollowed\"*\n" +
 	"\x12ActorCountResponse\x12\x14\n" +
-	"\x05total\x18\x01 \x01(\x04R\x05total\"\xdd\x02\n" +
+	"\x05total\x18\x01 \x01(\x04R\x05total\"\xfd\x02\n" +
 	"\x12ActorBrowseRequest\x12\x14\n" +
 	"\x05types\x18\x01 \x03(\tR\x05types\x12\x1a\n" +
 	"\bordering\x18\x02 \x01(\tR\bordering\x12\x1c\n" +
@@ -3071,7 +3093,10 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\bfeatured\x18\t \x01(\bR\bfeatured\x12'\n" +
 	"\x0finclude_askable\x18\n" +
 	" \x01(\bR\x0eincludeAskable\x12\"\n" +
-	"\fdiscoverable\x18\v \x01(\bR\fdiscoverable\":\n" +
+	"\fdiscoverable\x18\v \x01(\bR\fdiscoverable\x12\x1e\n" +
+	"\n" +
+	"unfollowed\x18\f \x01(\bR\n" +
+	"unfollowed\":\n" +
 	"\x13ActorBrowseResponse\x12#\n" +
 	"\x06actors\x18\x01 \x03(\v2\v.graph.NodeR\x06actors\"f\n" +
 	"\x10ActorReadRequest\x12\x0e\n" +

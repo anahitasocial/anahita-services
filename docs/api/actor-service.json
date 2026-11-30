@@ -2853,6 +2853,14 @@
               ],
               "type": "string"
             }
+          },
+          {
+            "description": "Not the viewer, nor whoever they follow or asked to follow, for Explore (the user, 2026-11-30). Nothing for a visitor.",
+            "in": "query",
+            "name": "unfollowed",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -5122,6 +5130,14 @@
                 "remote"
               ],
               "type": "string"
+            }
+          },
+          {
+            "description": "Not the viewer, nor whoever they follow or asked to follow, for Explore (the user, 2026-11-30). Nothing for a visitor.",
+            "in": "query",
+            "name": "unfollowed",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -7395,6 +7411,14 @@
               ],
               "type": "string"
             }
+          },
+          {
+            "description": "Not the viewer, nor whoever they follow or asked to follow, for Explore (the user, 2026-11-30). Nothing for a visitor.",
+            "in": "query",
+            "name": "unfollowed",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -9551,6 +9575,14 @@
                 "remote"
               ],
               "type": "string"
+            }
+          },
+          {
+            "description": "Not the viewer, nor whoever they follow or asked to follow, for Explore (the user, 2026-11-30). Nothing for a visitor.",
+            "in": "query",
+            "name": "unfollowed",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],

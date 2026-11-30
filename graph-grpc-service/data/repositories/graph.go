@@ -345,6 +345,29 @@ func setNotFollowingQuery(query sq.SelectBuilder, actorID int64) sq.SelectBuilde
 	))
 }
 
+// setUnfollowedQuery leaves out the viewer and whoever they follow or asked
+// to follow: Explore shows somebody signed in what they have not found yet
+// (the user, 2026-11-30). A follow runs from follower (a) to followed (b).
+// Nothing for a visitor.
+func setUnfollowedQuery(query sq.SelectBuilder, viewerID int64) sq.SelectBuilder {
+	if viewerID <= 0 {
+		return query
+	}
+
+	return query.Where(sq.And{
+		sq.NotEq{"node.id": viewerID},
+		sq.Expr(`
+        NOT EXISTS (
+          SELECT 1 FROM edges followed
+          WHERE followed.type IN (?, ?)
+            AND followed.node_a_id = ?
+            AND followed.node_b_id = node.id
+        )`,
+			constants.EdgeFollowEntityType, constants.EdgeFollowRequestEntityType, viewerID,
+		),
+	})
+}
+
 // setEdgeMetaQuery keeps the neighbours whose edge says exactly this in its
 // meta, or the ones whose edge does not.
 //

@@ -23,6 +23,8 @@ message ActorCountRequest {
     bool include_askable = 6;
     // As on ActorBrowseRequest. The two must agree.
     bool discoverable = 7;
+    // As on ActorBrowseRequest. The two must agree.
+    bool unfollowed = 8;
 }
 
 message ActorCountResponse {
@@ -47,6 +49,9 @@ message ActorBrowseRequest {
     // Only those that chose to be discovered: Explore and the People page
     // (roadmap row 185 of anahita-web).
     bool discoverable = 11;
+    // Not the viewer, nor whoever the viewer follows or asked to follow:
+    // Explore, for somebody signed in (the user, 2026-11-30).
+    bool unfollowed = 12;
 }
 
 message ActorBrowseResponse {

@@ -49,6 +49,7 @@ func (h *actorHandler) Count(ctx context.Context, req *graphpb.ActorCountRequest
 	rReq.AccessCheck = req.AccessCheck
 	rReq.Featured = req.Featured
 	rReq.Discoverable = req.Discoverable
+	rReq.Unfollowed = req.Unfollowed
 	rReq.IncludeAskable = req.IncludeAskable
 
 	total, err := h.env.Repos.Nodes.Count(rReq)
@@ -82,6 +83,7 @@ func (h *actorHandler) Browse(ctx context.Context, req *graphpb.ActorBrowseReque
 	rReq.AccessCheck = req.AccessCheck
 	rReq.Featured = req.Featured
 	rReq.Discoverable = req.Discoverable
+	rReq.Unfollowed = req.Unfollowed
 	rReq.IncludeAskable = req.IncludeAskable
 
 	actors, err := h.env.Repos.Nodes.Browse(rReq)

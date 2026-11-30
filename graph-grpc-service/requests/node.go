@@ -65,6 +65,9 @@ type NodeBrowseRequest struct {
 	// Only those that chose to be discovered (roadmap row 185 of
 	// anahita-web).
 	Discoverable bool
+	// Not the viewer, nor whoever they follow or asked to follow: Explore,
+	// for somebody signed in (the user, 2026-11-30).
+	Unfollowed bool
 	// Actors only: also the ones the viewer may not see but may ask to
 	// follow. Whoever asks for this has to send them on as restricted.
 	IncludeAskable bool
@@ -125,6 +128,9 @@ type NodeCountRequest struct {
 	// Only those that chose to be discovered (roadmap row 185 of
 	// anahita-web).
 	Discoverable bool
+	// Not the viewer, nor whoever they follow or asked to follow: Explore,
+	// for somebody signed in (the user, 2026-11-30).
+	Unfollowed bool
 	// Actors only: also the ones the viewer may not see but may ask to
 	// follow. Whoever asks for this has to send them on as restricted.
 	IncludeAskable bool
