@@ -486,6 +486,9 @@ func (r *nodesRepo) addRemote(ctx context.Context, node *entities.AnahitaNode) (
 	// followed (roadmap row 130).
 	if IsRemoteActorType(node.Type) {
 		columns["allow_follow_request"] = node.AllowFollowRequest
+		// Whether they chose to be discovered, as their server says now
+		// (roadmap row 185 of anahita-web).
+		columns["discoverable"] = node.Discoverable
 	}
 	if !IsRemoteActorType(node.Type) {
 		columns["owner_id"] = nullableID(node.OwnerID)
@@ -554,6 +557,9 @@ func (r *nodesRepo) editRemote(ctx context.Context, id int64, node *entities.Ana
 	// can be changed there at any time (roadmap row 130).
 	if IsRemoteActorType(node.Type) {
 		columns["allow_follow_request"] = node.AllowFollowRequest
+		// Whether they chose to be discovered, as their server says now
+		// (roadmap row 185 of anahita-web).
+		columns["discoverable"] = node.Discoverable
 	}
 	// A warning added or taken off there is followed here; one a moderator
 	// here gave it stays, whatever its author's server says.

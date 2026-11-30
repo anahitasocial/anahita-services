@@ -38,7 +38,10 @@ account has thirty days to come back by signing in
 ## The API
 
 Under `/people/`: listing people and reading one (`GET /people/`,
-`GET /people/:username`), changing their profile, their quote policy and
+`GET /people/:username`; `GET /people/?from=local|remote` for those that
+chose to be discovered, people here or profiles from the fediverse this
+site has met, as Explore lists them: see
+[Listed and found](federation.md#listed-and-found)), changing their profile, their quote policy and
 whether reposts are among their posts, tags in photos and videos
 (`/people/:id/tags/:post_id`, `GET /people/tagged-in/:post_id`), removing
 one as spam, and purging many at once. What every profile has is there too,

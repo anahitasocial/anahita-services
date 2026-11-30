@@ -441,6 +441,15 @@ what another server has already copied cannot be taken back from here.
 A person's choices go in their actor (`ap/actor.go`), read from
 `activitypub_accounts`.
 
+**Here, too** (roadmap row 185 of anahita-web): `discoverable` lists a
+profile on the site's own Explore page and People page, in their Local
+and Remote tabs. It is kept on the profile itself, `nodes.discoverable`:
+a person's own choice, written there by the same setting
+(`SetDiscoverable`); and for somebody on another server, what their server
+sends in their actor, kept each time it is read. A profile read before this
+counts as not discoverable until it is read again. Bluesky has no such
+choice, so nobody from there is listed.
+
 ## Looking somebody up on another server
 
 A person here types a handle, `@alice@mastodon.example`, or pastes the

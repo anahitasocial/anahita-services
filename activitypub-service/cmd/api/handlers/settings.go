@@ -180,6 +180,13 @@ func (h *Handlers) changeListing(personID int64, settings *Settings, req *Settin
 	if err := h.Accounts.SetListing(personID, settings.Discoverable, settings.Indexable); err != nil {
 		return err
 	}
+	// The same choice lists them on Explore and the People page here, or
+	// not (roadmap row 185 of anahita-web).
+	if h.Listing != nil && req.Discoverable != nil {
+		if _, err := h.Listing.SetDiscoverable(personID, settings.Discoverable); err != nil {
+			return err
+		}
+	}
 	if settings.Enabled {
 		h.later(func() {
 			if err := h.listingChanged(context.Background(), personID); err != nil {

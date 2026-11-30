@@ -48,6 +48,11 @@ type Actor struct {
 	Header string
 	// Locked says a follow of theirs waits to be approved.
 	Locked bool
+	// Discoverable is whether they chose to be found and listed
+	// (`discoverable`, "Feature profile and posts in discovery algorithms"
+	// on Mastodon): listed on Explore and the People page here only when
+	// they did (roadmap row 185 of anahita-web).
+	Discoverable bool
 	// AlsoKnownAs is the other accounts they say they hold
 	// (`alsoKnownAs`): what a Move to them from one of those is checked
 	// against.
@@ -93,6 +98,7 @@ type wire struct {
 	Icon                      json.RawMessage `json:"icon"`
 	Image                     json.RawMessage `json:"image"`
 	ManuallyApprovesFollowers bool            `json:"manuallyApprovesFollowers"`
+	Discoverable              bool            `json:"discoverable"`
 	AlsoKnownAs               json.RawMessage `json:"alsoKnownAs"`
 }
 
@@ -163,6 +169,7 @@ func read(w *wire, from string, isOurs func(string) bool) (*Actor, error) {
 		KeyID:        w.PublicKey.ID,
 		PublicKeyPEM: w.PublicKey.PublicKeyPem,
 		Locked:       w.ManuallyApprovesFollowers,
+		Discoverable: w.Discoverable,
 	}
 	if actor.Name == "" {
 		actor.Name = username

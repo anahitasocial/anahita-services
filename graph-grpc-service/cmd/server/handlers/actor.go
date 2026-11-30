@@ -48,6 +48,7 @@ func (h *actorHandler) Count(ctx context.Context, req *graphpb.ActorCountRequest
 	rReq.Search = req.Search
 	rReq.AccessCheck = req.AccessCheck
 	rReq.Featured = req.Featured
+	rReq.Discoverable = req.Discoverable
 	rReq.IncludeAskable = req.IncludeAskable
 
 	total, err := h.env.Repos.Nodes.Count(rReq)
@@ -80,6 +81,7 @@ func (h *actorHandler) Browse(ctx context.Context, req *graphpb.ActorBrowseReque
 	rReq.OrderingDir = req.Direction
 	rReq.AccessCheck = req.AccessCheck
 	rReq.Featured = req.Featured
+	rReq.Discoverable = req.Discoverable
 	rReq.IncludeAskable = req.IncludeAskable
 
 	actors, err := h.env.Repos.Nodes.Browse(rReq)
@@ -957,6 +959,16 @@ func (h *actorHandler) SetEnabled(ctx context.Context, req *graphpb.ActorSetEnab
 // No audit entry and no event. Featuring is not a lifecycle change — nothing
 // about the actor's own state moves, and nothing downstream indexes it — and
 // the node_deletion_logs actions are all lifecycle.
+// SetDiscoverable says whether a profile chose to be discovered (roadmap
+// row 185 of anahita-web). Who may is the caller's to decide.
+func (h *actorHandler) SetDiscoverable(ctx context.Context, req *graphpb.ActorSetDiscoverableRequest) (*graphpb.ActorSetDiscoverableResponse, error) {
+	changed, err := h.env.Repos.Nodes.SetDiscoverable(req.Id, req.Discoverable)
+	if err != nil {
+		return nil, err
+	}
+	return &graphpb.ActorSetDiscoverableResponse{Changed: changed}, nil
+}
+
 func (h *actorHandler) SetFeatured(ctx context.Context, req *graphpb.ActorSetFeaturedRequest) (*graphpb.ActorSetFeaturedResponse, error) {
 
 	actor, err := h.env.Repos.Nodes.Read(req.Id)

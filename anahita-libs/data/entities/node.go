@@ -209,7 +209,10 @@ type AnahitaNode struct {
 	GraphAccess string
 	// Whether search engines may index the profile and its posts (roadmap
 	// row 174).
-	SearchEngines  bool
+	SearchEngines bool
+	// Whether it chose to be discovered: listed on Explore and the People
+	// page (roadmap row 185 of anahita-web).
+	Discoverable   bool
 	PermissionsRaw string
 	Permissions    map[string]string
 	Features       []*AnahitaNodeFeature

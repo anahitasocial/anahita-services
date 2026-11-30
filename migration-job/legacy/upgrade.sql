@@ -525,6 +525,12 @@ ALTER TABLE nodes ADD COLUMN `graph_access` varchar(32) NOT NULL DEFAULT '' AFTE
 -- already here, so they keep being found.
 ALTER TABLE nodes ADD COLUMN `search_engines` tinyint(1) NOT NULL DEFAULT 1 AFTER `graph_access`;
 
+-- nodes.discoverable: whether a profile chose to be discovered
+-- (20261129000001_discoverable). Everybody from the PHP site is a person
+-- here, listed unless they say otherwise.
+ALTER TABLE nodes ADD COLUMN `discoverable` tinyint(1) NOT NULL DEFAULT 0 AFTER `search_engines`;
+UPDATE nodes SET discoverable = 1 WHERE type = 'node.actor.person-service.person.v1';
+
 -- nodes.citation_count.
 -- Nothing on the PHP site cited anything, so every count starts at 0.
 ALTER TABLE nodes ADD COLUMN `citation_count` int(11) unsigned NOT NULL DEFAULT 0 AFTER `quote_count`;

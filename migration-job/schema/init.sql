@@ -113,6 +113,9 @@ CREATE TABLE nodes (
   -- Whether search engines may index the profile and its posts (roadmap row
   -- 174): on for every profile, off for a person who signs up.
   `search_engines` tinyint(1) NOT NULL DEFAULT 1,
+  -- Whether the profile chose to be discovered: listed on Explore and the
+  -- People page (roadmap row 185 of anahita-web).
+  `discoverable` tinyint(1) NOT NULL DEFAULT 0,
   -- The per-node-type optional feature set, as JSON. Named `features` because
   -- that is what the code selects; this file called it
   -- `enabled_optional_features`, which nothing has ever read.

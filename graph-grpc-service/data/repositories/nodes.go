@@ -120,6 +120,9 @@ func (r *nodesRepo) Browse(req *requests.NodeBrowseRequest) ([]*entities.Anahita
 	if req.Featured {
 		query = setFeaturedQuery(query)
 	}
+	if req.Discoverable {
+		query = query.Where(sq.Eq{"node.discoverable": true})
+	}
 
 	if req.Limit == 0 {
 		req.Limit = constants.DefaultPageSize
@@ -242,6 +245,9 @@ func (r *nodesRepo) Count(req *requests.NodeCountRequest) (uint64, error) {
 	// from the page it is paginating.
 	if req.Featured {
 		query = setFeaturedQuery(query)
+	}
+	if req.Discoverable {
+		query = query.Where(sq.Eq{"node.discoverable": true})
 	}
 
 	sql, args, err := query.ToSql()

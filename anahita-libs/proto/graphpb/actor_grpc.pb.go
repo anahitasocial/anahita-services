@@ -35,6 +35,7 @@ const (
 	ActorService_Archive_FullMethodName                = "/graph.ActorService/Archive"
 	ActorService_SetEnabled_FullMethodName             = "/graph.ActorService/SetEnabled"
 	ActorService_SetFeatured_FullMethodName            = "/graph.ActorService/SetFeatured"
+	ActorService_SetDiscoverable_FullMethodName        = "/graph.ActorService/SetDiscoverable"
 	ActorService_SetPersonType_FullMethodName          = "/graph.ActorService/SetPersonType"
 	ActorService_TouchLastVisit_FullMethodName         = "/graph.ActorService/TouchLastVisit"
 	ActorService_ReadRules_FullMethodName              = "/graph.ActorService/ReadRules"
@@ -80,6 +81,7 @@ type ActorServiceClient interface {
 	// Features or unfeatures an actor. Super administrators only; the caller
 	// enforces that.
 	SetFeatured(ctx context.Context, in *ActorSetFeaturedRequest, opts ...grpc.CallOption) (*ActorSetFeaturedResponse, error)
+	SetDiscoverable(ctx context.Context, in *ActorSetDiscoverableRequest, opts ...grpc.CallOption) (*ActorSetDiscoverableResponse, error)
 	// A person's type. Super administrators only, enforced by the caller.
 	SetPersonType(ctx context.Context, in *ActorSetPersonTypeRequest, opts ...grpc.CallOption) (*ActorSetPersonTypeResponse, error)
 	// Records that this actor just signed in.
@@ -263,6 +265,16 @@ func (c *actorServiceClient) SetFeatured(ctx context.Context, in *ActorSetFeatur
 	return out, nil
 }
 
+func (c *actorServiceClient) SetDiscoverable(ctx context.Context, in *ActorSetDiscoverableRequest, opts ...grpc.CallOption) (*ActorSetDiscoverableResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ActorSetDiscoverableResponse)
+	err := c.cc.Invoke(ctx, ActorService_SetDiscoverable_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *actorServiceClient) SetPersonType(ctx context.Context, in *ActorSetPersonTypeRequest, opts ...grpc.CallOption) (*ActorSetPersonTypeResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ActorSetPersonTypeResponse)
@@ -378,6 +390,7 @@ type ActorServiceServer interface {
 	// Features or unfeatures an actor. Super administrators only; the caller
 	// enforces that.
 	SetFeatured(context.Context, *ActorSetFeaturedRequest) (*ActorSetFeaturedResponse, error)
+	SetDiscoverable(context.Context, *ActorSetDiscoverableRequest) (*ActorSetDiscoverableResponse, error)
 	// A person's type. Super administrators only, enforced by the caller.
 	SetPersonType(context.Context, *ActorSetPersonTypeRequest) (*ActorSetPersonTypeResponse, error)
 	// Records that this actor just signed in.
@@ -448,6 +461,9 @@ func (UnimplementedActorServiceServer) SetEnabled(context.Context, *ActorSetEnab
 }
 func (UnimplementedActorServiceServer) SetFeatured(context.Context, *ActorSetFeaturedRequest) (*ActorSetFeaturedResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SetFeatured not implemented")
+}
+func (UnimplementedActorServiceServer) SetDiscoverable(context.Context, *ActorSetDiscoverableRequest) (*ActorSetDiscoverableResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetDiscoverable not implemented")
 }
 func (UnimplementedActorServiceServer) SetPersonType(context.Context, *ActorSetPersonTypeRequest) (*ActorSetPersonTypeResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SetPersonType not implemented")
@@ -782,6 +798,24 @@ func _ActorService_SetFeatured_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ActorService_SetDiscoverable_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ActorSetDiscoverableRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActorServiceServer).SetDiscoverable(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActorService_SetDiscoverable_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActorServiceServer).SetDiscoverable(ctx, req.(*ActorSetDiscoverableRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ActorService_SetPersonType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ActorSetPersonTypeRequest)
 	if err := dec(in); err != nil {
@@ -996,6 +1030,10 @@ var ActorService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetFeatured",
 			Handler:    _ActorService_SetFeatured_Handler,
+		},
+		{
+			MethodName: "SetDiscoverable",
+			Handler:    _ActorService_SetDiscoverable_Handler,
 		},
 		{
 			MethodName: "SetPersonType",

@@ -58,6 +58,16 @@ func (h *personHandler) Browse(c echo.Context) error {
 	resp.Pagination.Offset = req.Offset
 
 	gReq.Types = []string{constants.NodeActorPersonEntityType}
+	// Explore and the People page (roadmap row 185 of anahita-web): people
+	// here, or profiles from the fediverse, that chose to be discovered.
+	// None from Bluesky, which has no way to say so.
+	switch req.From {
+	case "local":
+		gReq.Discoverable = true
+	case "remote":
+		gReq.Types = []string{constants.NodeActorActivityPubPersonEntityType}
+		gReq.Discoverable = true
+	}
 	gReq.Limit = req.Limit
 	gReq.Offset = req.Offset
 	gReq.Ordering = req.Ordering

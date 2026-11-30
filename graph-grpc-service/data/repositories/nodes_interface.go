@@ -107,6 +107,8 @@ type NodesRepoInterface interface {
 	// SetFeatured features or unfeatures an actor. Refuses to feature one that
 	// is disabled, archived or deleted with ErrNotFeaturable.
 	SetFeatured(id int64, featured bool) (bool, error)
+	// SetDiscoverable says whether a profile chose to be discovered.
+	SetDiscoverable(id int64, discoverable bool) (bool, error)
 
 	// ClearFile takes an avatar or a cover off a node, which Edit cannot
 	// do. See nodes_clear_file.go.

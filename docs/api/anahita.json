@@ -13992,6 +13992,18 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "description": "People only: those with an account here, `local`, or the profiles from the fediverse this site has met, `remote`; either way only those that chose to be discovered (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "enum": [
+                "local",
+                "remote"
+              ],
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -17533,6 +17545,18 @@
             "name": "featured",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "description": "People only: those with an account here, `local`, or the profiles from the fediverse this site has met, `remote`; either way only those that chose to be discovered (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "enum": [
+                "local",
+                "remote"
+              ],
+              "type": "string"
             }
           }
         ],
@@ -21084,6 +21108,18 @@
             "name": "featured",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "description": "People only: those with an account here, `local`, or the profiles from the fediverse this site has met, `remote`; either way only those that chose to be discovered (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "enum": [
+                "local",
+                "remote"
+              ],
+              "type": "string"
             }
           }
         ],
@@ -31253,6 +31289,18 @@
             "name": "featured",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "description": "People only: those with an account here, `local`, or the profiles from the fediverse this site has met, `remote`; either way only those that chose to be discovered (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "enum": [
+                "local",
+                "remote"
+              ],
+              "type": "string"
             }
           }
         ],

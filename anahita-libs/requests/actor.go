@@ -64,7 +64,12 @@ type ActorBrowseRequest struct {
 	// new member to follow. Ordered most recently featured first unless the
 	// caller asks for an ordering; see the browse handlers.
 	Featured bool `query:"featured" validate:"omitempty"`
-	IDs      []int64
+	// People only: those with an account here, `local`, or the profiles
+	// from the fediverse this site has met, `remote`; either way only
+	// those that chose to be discovered (roadmap row 185 of anahita-web).
+	// Left out, everybody here, as before.
+	From string `query:"from" validate:"omitempty,oneof=local remote"`
+	IDs  []int64
 }
 
 // GraphOrdering is the ordering to ask the graph for.

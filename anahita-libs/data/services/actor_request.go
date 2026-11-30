@@ -35,6 +35,9 @@ type ActorGRPCBrowseRequest struct {
 	// Only featured actors. An empty Ordering then means most recently
 	// featured first.
 	Featured bool `validate:"omitempty"`
+	// Only those that chose to be discovered (roadmap row 185 of
+	// anahita-web).
+	Discoverable bool
 	// Also list the actors the viewer may not see but may ask to follow.
 	// They come back marked Restricted, with a name and a picture only.
 	IncludeAskable bool

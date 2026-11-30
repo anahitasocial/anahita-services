@@ -46,6 +46,8 @@ type ActorsGRPCInterface interface {
 	// disabled, archived or deleted actor is refused with an error carrying
 	// "not_featurable"; see IsNotFeaturable.
 	SetFeatured(id int64, featured bool, viewer *entities.Viewer) (bool, error)
+	// SetDiscoverable says whether a profile chose to be discovered.
+	SetDiscoverable(id int64, discoverable bool) (bool, error)
 
 	// TouchLastVisit records that an actor just signed in.
 	TouchLastVisit(id int64) (bool, error)
@@ -133,6 +135,7 @@ func (srv *ActorsGRPC) Count(req *ActorGRPCBrowseRequest, viewer *entities.Viewe
 		Types:          req.Types,
 		Search:         req.Search,
 		Featured:       req.Featured,
+		Discoverable:   req.Discoverable,
 		IncludeAskable: req.IncludeAskable,
 		Viewer: &graphpb.Viewer{
 			Id:         viewer.ID,
@@ -166,6 +169,7 @@ func (srv *ActorsGRPC) Browse(req *ActorGRPCBrowseRequest, viewer *entities.View
 		Direction:      req.Direction,
 		Search:         req.Search,
 		Featured:       req.Featured,
+		Discoverable:   req.Discoverable,
 		IncludeAskable: req.IncludeAskable,
 		Viewer: &graphpb.Viewer{
 			Id:         viewer.ID,
@@ -607,6 +611,26 @@ func (srv *ActorsGRPC) SetPersonType(id int64, personType string, viewer *entiti
 	}
 
 	return resp.Changed, resp.Previous, nil
+}
+
+// SetDiscoverable says whether a profile chose to be discovered (roadmap
+// row 185 of anahita-web).
+func (srv *ActorsGRPC) SetDiscoverable(id int64, discoverable bool) (bool, error) {
+	client, err := srv.getClient()
+	if err != nil {
+		return false, err
+	}
+	if client == nil {
+		return false, nil
+	}
+	resp, err := client.SetDiscoverable(context.Background(), &graphpb.ActorSetDiscoverableRequest{
+		Id:           id,
+		Discoverable: discoverable,
+	})
+	if err != nil {
+		return false, err
+	}
+	return resp.Changed, nil
 }
 
 // SetFeatured features or unfeatures an actor.

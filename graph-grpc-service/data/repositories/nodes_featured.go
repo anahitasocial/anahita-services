@@ -31,6 +31,24 @@ var ErrNotFeaturable = errors.New("not_featurable")
 // always allowed.
 //
 // Returns false when nothing changed: already in that state, or absent.
+const setDiscoverable = `
+UPDATE nodes
+SET discoverable = ?
+WHERE id = ?
+  AND discoverable <> ?;
+`
+
+// SetDiscoverable says whether a profile chose to be discovered (roadmap
+// row 185 of anahita-web); true when that changed it.
+func (r *nodesRepo) SetDiscoverable(id int64, discoverable bool) (bool, error) {
+	if id <= 0 {
+		return false, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
+	defer cancel()
+	return r.execChanged(ctx, setDiscoverable, discoverable, id, discoverable)
+}
+
 func (r *nodesRepo) SetFeatured(id int64, featured bool) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
 	defer cancel()

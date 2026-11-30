@@ -237,6 +237,10 @@ func (h *Handlers) keep(actor *remote.Actor) (*entities.AnahitaNode, error) {
 	// them is asking, and the request waits for their server's answer
 	// (roadmap row 130).
 	node.AllowFollowRequest = actor.Locked
+	// Listed on Explore and the People page only when they chose to be
+	// discovered, as their server says now (roadmap row 185 of
+	// anahita-web).
+	node.Discoverable = actor.Discoverable
 
 	// What was known of them before, to tell whether their picture changed.
 	before, _ := h.Actors.ReadByURI(actor.ID)

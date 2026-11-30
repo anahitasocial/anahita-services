@@ -25,6 +25,13 @@ import (
 )
 
 // QuoteDetacher takes a quoted post out of a note that quotes it.
+// Listing says whether a person here is listed on Explore and the People
+// page, as their Fediverse setting `discoverable` says (roadmap row 185 of
+// anahita-web).
+type Listing interface {
+	SetDiscoverable(id int64, discoverable bool) (bool, error)
+}
+
 type QuoteDetacher interface {
 	DetachQuote(noteID int64, viewer *entities.Viewer) error
 }
@@ -48,6 +55,9 @@ type Env struct {
 	// Runs what need not hold up an answer: copying a picture, reading
 	// somebody's recent posts. Nil runs it at once, which tests want.
 	Later func(func())
+	// Lists a person here on Explore and the People page, or not, as their
+	// Fediverse setting says. Nil in tests that are not of it.
+	Listing Listing
 	// Takes a quoted post out of a quote here, when its author on another
 	// server refused it (roadmap row 162). Nil in tests that are not of it.
 	Detacher QuoteDetacher

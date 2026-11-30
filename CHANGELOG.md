@@ -19,6 +19,13 @@ Releases before v1.0.17 are described on GitHub, under
    worker makes it the post's cover, in place of a picture the file
    carries, so that Bluesky's card and the fediverse have it from the
    moment the post is made ([Videos](docs/videos.md#audio-posts)).
+2. **Who chose to be discovered, kept on each profile:**
+   `nodes.discoverable` (migration `20261129000001`), a person's own Federated
+   setting, on unless they turned it off, and what another server says of a
+   profile from there; `GET /people/?from=local|remote` lists only those, for
+   a site's Explore and People pages
+   ([Federation](docs/federation.md#listed-and-found)). Nobody from Bluesky,
+   which has no such choice.
 
 ### Changed
 

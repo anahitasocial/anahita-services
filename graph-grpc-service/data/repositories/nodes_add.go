@@ -90,6 +90,7 @@ func (r *nodesRepo) insert(ctx context.Context, db execer, node *entities.Anahit
 		"language",
 		"access",
 		"search_engines",
+		"discoverable",
 		"features",
 	).Values(
 		node.Type,
@@ -146,6 +147,7 @@ func (r *nodesRepo) insert(ctx context.Context, db execer, node *entities.Anahit
 		node.Language,
 		node.Access,
 		searchEnginesAtFirst(node),
+		discoverableAtFirst(node),
 		text(node.FeaturesRaw),
 	)
 
@@ -160,6 +162,14 @@ func (r *nodesRepo) insert(ctx context.Context, db execer, node *entities.Anahit
 	}
 
 	return result.LastInsertId()
+}
+
+// discoverableAtFirst is whether what is being made is listed on Explore
+// and the People page (roadmap row 185 of anahita-web): a person here, as
+// the profile sent to other servers says until they turn it off (Settings ›
+// Fediverse); anything else only when it says so itself.
+func discoverableAtFirst(node *entities.AnahitaNode) bool {
+	return node.Type == constants.NodeActorPersonEntityType || node.Discoverable
 }
 
 // searchEnginesAtFirst is whether search engines may index what is being

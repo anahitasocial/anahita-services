@@ -62,6 +62,9 @@ type NodeBrowseRequest struct {
 	Enabled         bool
 	// Only featured actors. See setFeaturedQuery.
 	Featured bool
+	// Only those that chose to be discovered (roadmap row 185 of
+	// anahita-web).
+	Discoverable bool
 	// Actors only: also the ones the viewer may not see but may ask to
 	// follow. Whoever asks for this has to send them on as restricted.
 	IncludeAskable bool
@@ -119,6 +122,9 @@ type NodeCountRequest struct {
 	Enabled         bool
 	// Only featured actors. See setFeaturedQuery.
 	Featured bool
+	// Only those that chose to be discovered (roadmap row 185 of
+	// anahita-web).
+	Discoverable bool
 	// Actors only: also the ones the viewer may not see but may ask to
 	// follow. Whoever asks for this has to send them on as restricted.
 	IncludeAskable bool

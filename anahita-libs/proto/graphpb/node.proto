@@ -194,6 +194,10 @@ message Node {
     // Whether search engines may index the profile and its posts (roadmap
     // row 174).
     bool search_engines = 105;
+
+    // Whether it chose to be discovered: listed on Explore and the People
+    // page (roadmap row 185 of anahita-web).
+    bool discoverable = 106;
 }
 
 message Nodes {

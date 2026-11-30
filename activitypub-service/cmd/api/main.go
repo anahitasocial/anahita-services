@@ -68,6 +68,7 @@ func main() {
 	env := &handlers.Env{
 		Site:     addresses,
 		Nodes:    services.NewGraphNodeGRPC(config),
+		Listing:  services.NewActorsGRPC(config),
 		Accounts: repositories.NewAccounts(db),
 		Keys:     repositories.NewKeys(db),
 		Actors:   repositories.NewActors(db),

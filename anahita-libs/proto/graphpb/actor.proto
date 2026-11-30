@@ -21,6 +21,8 @@ message ActorCountRequest {
     bool featured = 5;
     // As on ActorBrowseRequest. The two must agree.
     bool include_askable = 6;
+    // As on ActorBrowseRequest. The two must agree.
+    bool discoverable = 7;
 }
 
 message ActorCountResponse {
@@ -42,6 +44,9 @@ message ActorBrowseRequest {
     // Also list the actors the viewer may not see but may ask to follow.
     // They come back marked restricted, with their name and picture only.
     bool include_askable = 10;
+    // Only those that chose to be discovered: Explore and the People page
+    // (roadmap row 185 of anahita-web).
+    bool discoverable = 11;
 }
 
 message ActorBrowseResponse {
@@ -321,6 +326,17 @@ message ActorSetFeaturedRequest {
     Viewer viewer = 3;
 }
 
+// Whether a profile chose to be discovered (roadmap row 185 of
+// anahita-web), set by itself: the Fediverse setting of a person here.
+message ActorSetDiscoverableRequest {
+    int64 id = 1;
+    bool discoverable = 2;
+}
+
+message ActorSetDiscoverableResponse {
+    bool changed = 1;
+}
+
 message ActorSetFeaturedResponse {
     // False when nothing changed — already featured, or already not.
     bool changed = 1;
@@ -452,6 +468,7 @@ service ActorService {
     // Features or unfeatures an actor. Super administrators only; the caller
     // enforces that.
     rpc SetFeatured(ActorSetFeaturedRequest) returns (ActorSetFeaturedResponse) {}
+    rpc SetDiscoverable(ActorSetDiscoverableRequest) returns (ActorSetDiscoverableResponse) {}
     // A person's type. Super administrators only, enforced by the caller.
     rpc SetPersonType(ActorSetPersonTypeRequest) returns (ActorSetPersonTypeResponse) {}
     // Records that this actor just signed in.
