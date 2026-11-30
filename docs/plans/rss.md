@@ -31,9 +31,18 @@ none: its own server offers one.
 
 ## What is in it
 
-1. RSS 2.0, the newest 20 posts, as a visitor sees them: public posts only,
-   nothing a visitor of a members-only site (`SITE_READ_ACCESS`) could not
-   read, and nothing at all from a profile a visitor cannot open.
+1. RSS 2.0, the newest 20 posts, as a visitor sees them, by the same
+   audiences as everywhere else ([privacy](../privacy.md)): a reader is
+   never signed in, so `public` is in a feed and `registered` is not (the
+   user, 2026-11-29).
+   1. **A post:** only those whose audience is `public`. One for
+      `registered`, followers or anybody narrower is left out, as it is
+      for a visitor on its page.
+   2. **A profile:** a feed only while the profile itself is `public`. A
+      profile made `registered` answers 404 at its `.rss`, and its
+      `<link rel="alternate">` goes.
+   3. **A site:** none on a members-only site (`SITE_READ_ACCESS` of
+      `registered`).
 2. Each item: a title from the post's title, or its opening for a note;
    its words as HTML; its first picture, video or sound as an
    `<enclosure>`; its address, its date, and its author for a list of
@@ -61,9 +70,9 @@ Mastodon and Bluesky show none: the address is found from the page.
    fediverse.
 3. Atom and JSON Feed: RSS 2.0 alone is read by every reader.
 
-Open, for the user: whether a profile that asked search engines not to
-index it (Settings › Privacy, `search_engines`) has a feed. Proposed: it
-does, as a reader is not a search engine, and what is in it is public.
+A profile that asked search engines not to index it (Settings › Privacy,
+`search_engines`) still has a feed (the user, 2026-11-29): a reader is not
+a search engine, and what is in it is public.
 
 ## Phases
 
