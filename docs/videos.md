@@ -363,13 +363,14 @@ the uploads'. The worker takes what was posted here first.
 | --- | --- | --- |
 | `POST /videos/:owner_id/uploads` | signed in, may post there | Begin an upload. With `parent_id`, a reply with a video or a GIF: `owner_id` is the uploader's own, no title is needed, and audience, reply rule and quoting are the thread's. The thread is asked before anything is sent, and the worker asks it again before making the reply; a thread closed meanwhile fails the upload as `closed`. With `thread_after` and `after_upload`, a file in a thread's note ([In a thread](#in-a-thread)) |
 | `POST /videos/uploads/:id/parts` | the uploader | Addresses for some of its parts |
+| `POST /videos/uploads/:id/cover` | the uploader | A sound's cover, before it is complete ([Audio posts](#audio-posts)) |
 | `POST /videos/uploads/:id/complete` | the uploader | All sent: hand it to the worker |
 | `GET /videos/uploads/:id` | the uploader | How it is getting on |
 | `GET /videos/uploads` | signed in | What they have in hand: being sent, being made, or failed in the last day |
 | `DELETE /videos/uploads/:id` | the uploader | Give it up |
 | `GET /videos/:owner_id/` | anybody | A profile's videos; with `?type=audio`, its audio posts |
 | `GET /videos/:id` | whoever may see it | A video post |
-| `GET /videos/:id/files/:name` | whoever may see it | Redirect to `1080.mp4`, `720.mp4`, `360.mp4` or `poster.jpg`; an audio post's `audio.m4a`, `cover.jpg` or `card.jpg`, its listening card, drawn when first asked for |
+| `GET /videos/:id/files/:name` | whoever may see it | Redirect to `1080.mp4`, `720.mp4`, `360.mp4` or `poster.jpg`; an audio post's `audio.m4a`, `cover.jpg`, `card.jpg`, its listening card, drawn when first asked for, or `picture.jpg`, its square picture (cover, file's picture or author's photo) |
 | `PATCH /videos/:id`, `DELETE /videos/:id` | whoever may edit or delete it | Change its title and text; delete it and its files |
 | `PATCH /videos/:id/access`, `/comment-status`, `/reply-access`, `/quote-policy`; `PUT`/`DELETE /videos/:id/pin` | as for any post | As for any post |
 | `PATCH /videos/:id/download` | whoever may edit it | Whether it may be downloaded |
@@ -441,7 +442,7 @@ it.
 | Where | What | Who writes | Who reads |
 | --- | --- | --- | --- |
 | `assets/v1/video-service/uploads/<person>/<upload>/source` | What was uploaded, kept as `application/octet-stream` whatever it is | The browser, in parts | The worker. **Never a viewer**: no address is signed for one |
-| `assets/v1/video-service/videos/<profile>/<upload>/` | Each size and the poster, or an audio post's `audio.m4a`, `cover.jpg` and its listening cards, `card-<name>.jpg` | The worker | Viewers, as `video/mp4`, `audio/mp4` or `image/jpeg` by its name, whatever it was stored as |
+| `assets/v1/video-service/videos/<profile>/<upload>/` | Each size and the poster, or an audio post's `audio.m4a`, `cover.jpg` and its listening cards, `card-<name>.jpg`; while it is sent, `cover-given`, the cover its author chose | The worker | Viewers, as `video/mp4`, `audio/mp4` or `image/jpeg` by its name, whatever it was stored as |
 | `assets/v1/video-service/videos/<profile>/elsewhere-<post>/720.mp4` | The copy of a video from another network | The worker | Viewers, as above, until `REMOTE_VIDEO_DAYS` after it was last played |
 
 A lifecycle rule on the bucket that aborts unfinished multipart uploads
