@@ -41,3 +41,33 @@ func TestASoundIsReadWithItsCover(t *testing.T) {
 		t.Errorf("too long: %v", err)
 	}
 }
+
+// A waveform is the loudest moment of each share of the sound, the loudest
+// of all at 255 (roadmap row 184 of anahita-web).
+func TestPeaksAreTheLoudestOfEachShare(t *testing.T) {
+	sample := func(values ...int16) []byte {
+		out := []byte{}
+		for _, v := range values {
+			out = append(out, byte(uint16(v)), byte(uint16(v)>>8))
+		}
+		return out
+	}
+
+	got := PeaksOf(sample(100, -400, 0, 0, 200, 50, -800, 10), 4)
+	want := []int{127, 0, 63, 255}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("got %v, want %v", got, want)
+		}
+	}
+
+	if got := PeaksOf(sample(0, 0, 0), 3); got[0] != 0 || got[1] != 0 || got[2] != 0 {
+		t.Errorf("silence: %v", got)
+	}
+	if got := PeaksOf(nil, 5); len(got) != 5 {
+		t.Errorf("nothing: %v", got)
+	}
+	if got := PeaksOf(sample(1000), 0); got != nil {
+		t.Errorf("no bars: %v", got)
+	}
+}

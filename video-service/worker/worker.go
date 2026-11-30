@@ -41,6 +41,8 @@ type Encoder interface {
 	ProbeSound(ctx context.Context, path string, maxSeconds int) (*encode.SoundInfo, string, error)
 	EncodeSound(ctx context.Context, container, in, out string, maxSeconds int) error
 	Cover(ctx context.Context, container, in, out string) error
+	// Its waveform, measured from the file the post keeps.
+	Peaks(ctx context.Context, path string, bars int) ([]int, error)
 }
 
 // FFmpeg is the Encoder that runs ffmpeg.
@@ -68,6 +70,10 @@ func (FFmpeg) EncodeSound(ctx context.Context, container, in, out string, maxSec
 
 func (FFmpeg) Cover(ctx context.Context, container, in, out string) error {
 	return encode.Cover(ctx, container, in, out)
+}
+
+func (FFmpeg) Peaks(ctx context.Context, path string, bars int) ([]int, error) {
+	return encode.Peaks(ctx, path, bars)
 }
 
 func (FFmpeg) Poster(ctx context.Context, container, in, out string, info *encode.Info) error {
@@ -459,6 +465,14 @@ func (w *Worker) makeAudio(ctx context.Context, upload *repositories.Upload, dir
 		return audio, err
 	}
 	audio.Key, audio.Bytes, audio.Duration = key, size, info.Duration
+
+	// Its waveform. A sound with none is still a sound: its player draws
+	// even bars.
+	if peaks, err := w.Encoder.Peaks(ctx, out, encode.PeakBars); err != nil {
+		log.Printf("video %s: no waveform: %v", upload.ID, err)
+	} else {
+		audio.Peaks = peaks
+	}
 
 	if info.HasCover {
 		cover := filepath.Join(dir, videos.CoverFile)

@@ -161,6 +161,62 @@ func EncodeSound(ctx context.Context, container, in, out string, maxSeconds int)
 	return err
 }
 
+// PeakBars is how many bars an audio post's waveform has (roadmap row 184
+// of anahita-web).
+const PeakBars = 100
+
+// peakRate is how many samples a second the waveform is measured from:
+// plenty for 100 bars, and little to hold for the longest sound allowed.
+const peakRate = 2000
+
+// Peaks measures a sound for its waveform: `bars` numbers from 0 to 255,
+// each the loudest moment of its share of the sound, the loudest of all at
+// 255. Read from the file the post keeps, mixed to one channel.
+func Peaks(ctx context.Context, path string, bars int) ([]int, error) {
+	out, err := run(ctx, "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error",
+		"-i", path, "-vn", "-ac", "1", "-ar", strconv.Itoa(peakRate),
+		"-f", "s16le", "-acodec", "pcm_s16le", "-")
+	if err != nil {
+		return nil, err
+	}
+	return PeaksOf(out, bars), nil
+}
+
+// PeaksOf is Peaks over samples already read: signed 16-bit, little-endian,
+// one channel. Silence, or nothing, is bars of 0.
+func PeaksOf(samples []byte, bars int) []int {
+	if bars <= 0 {
+		return nil
+	}
+	peaks := make([]int, bars)
+	count := len(samples) / 2
+	if count == 0 {
+		return peaks
+	}
+	loudest := 0
+	raw := make([]int, bars)
+	for i := 0; i < count; i++ {
+		v := int(int16(uint16(samples[2*i]) | uint16(samples[2*i+1])<<8))
+		if v < 0 {
+			v = -v
+		}
+		bar := i * bars / count
+		if v > raw[bar] {
+			raw[bar] = v
+		}
+		if v > loudest {
+			loudest = v
+		}
+	}
+	if loudest == 0 {
+		return peaks
+	}
+	for i, v := range raw {
+		peaks[i] = v * 255 / loudest
+	}
+	return peaks
+}
+
 // Cover takes out the picture a sound file carries, as a JPEG no wider
 // than a poster is.
 func Cover(ctx context.Context, container, in, out string) error {

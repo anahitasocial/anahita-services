@@ -281,9 +281,12 @@ make it.
    (`cover.jpg`); a file with none has no cover.
 3. **The post** has a title, words and the rest as a video post has; its
    meta holds `audio`: how long it plays, its file, and its cover. The API
-   sends it as `audio: { duration, url, type, cover }`, at
+   sends it as `audio: { duration, url, type, cover, peaks }`, at
    `/videos/:id/files/audio.m4a` and `cover.jpg`, answered as a video's
-   files are. A profile's audio posts are `GET /videos/:owner_id/?type=audio`,
+   files are. `peaks` is its waveform, 100 numbers from 0 to 255, each the
+   loudest moment of its share of the sound, measured by the worker when it
+   is made (`encode.Peaks`, roadmap row 184 of anahita-web); a sound from
+   before has none. A profile's audio posts are `GET /videos/:owner_id/?type=audio`,
    under an Audio tab.
 4. **Downloaded** as a video is, its M4A, where downloading is allowed.
 5. **To the fediverse** as a note with Mastodon's `Audio` attachment, its

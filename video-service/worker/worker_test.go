@@ -211,6 +211,14 @@ func (f *fakeEncoder) Cover(ctx context.Context, container, in, out string) erro
 	return os.WriteFile(out, []byte("a cover"), 0o644)
 }
 
+func (f *fakeEncoder) Peaks(ctx context.Context, path string, bars int) ([]int, error) {
+	peaks := make([]int, bars)
+	for i := range peaks {
+		peaks[i] = i % 256
+	}
+	return peaks, nil
+}
+
 func (f *fakeEncoder) Poster(ctx context.Context, container, in, out string, info *encode.Info) error {
 	return os.WriteFile(out, []byte("a still"), 0o644)
 }
@@ -560,6 +568,10 @@ func TestASoundBecomesAnAudioPost(t *testing.T) {
 	audio := videos.AudioFromMeta(post.Meta)
 	if post.Type != videos.AudioNodeType || audio == nil || audio.Duration != 183.4 || audio.Cover == "" || videos.FromMeta(post.Meta) != nil {
 		t.Errorf("the post: %s %s", post.Type, post.Meta)
+	}
+	// Its waveform, kept with it (roadmap row 184 of anahita-web).
+	if len(audio.Peaks) != encode.PeakBars || audio.Peaks[99] != 99 {
+		t.Errorf("its waveform: %v", audio.Peaks)
 	}
 	if f.encoder.limits[0] != 3600 {
 		t.Errorf("held to %v seconds", f.encoder.limits)

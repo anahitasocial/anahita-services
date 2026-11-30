@@ -37,6 +37,9 @@ type Audio struct {
 	Key      string  `json:"key"`
 	Bytes    int64   `json:"bytes"`
 	Cover    string  `json:"cover,omitempty"`
+	// Its waveform: 100 bars from 0 to 255, measured when it was made
+	// (roadmap row 184 of anahita-web). None for what was made before.
+	Peaks []int `json:"peaks,omitempty"`
 }
 
 const audioKey = "audio"

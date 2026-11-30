@@ -20,6 +20,10 @@ Releases before v1.0.17 are described on GitHub, under
    `?q=`. Whoever has an invitation waiting, or declined lately, is listed
    with that as `standing`, so that a client can show them and not offer
    them ([Permissions](docs/permissions.md#invitations)).
+2. **An audio post's waveform:** the worker measures each sound as it
+   makes it, and the API sends `audio.peaks`, 100 numbers from 0 to 255,
+   for a player to draw ([Videos](docs/videos.md)). A sound posted before
+   has none.
 
 ### Fixed
 

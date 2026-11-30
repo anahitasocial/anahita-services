@@ -11946,7 +11946,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-Audio" data-search="audio cover duration type url">
+<div class="route schema" id="schema-Audio" data-search="audio cover duration peaks type url">
 <h3>Audio</h3>
 <p>What an audio post plays (roadmap row 137): its one file, how long it plays, and its cover when it has one.</p>
 <table>
@@ -11954,6 +11954,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>cover</code></td><td>string</td><td>Its cover, a path under the API, when the file carried one.</td></tr>
 <tr><td><code>duration</code> <span class="required">always</span></td><td>number</td><td>How long it plays, in seconds.</td></tr>
+<tr><td><code>peaks</code></td><td>list of integer</td><td>Its waveform: 100 bars from 0 to 255, each the loudest of its part of the sound. Absent for a sound made before they were measured.</td></tr>
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>The kind of file: <code>audio/mp4</code>.</td></tr>
 <tr><td><code>url</code> <span class="required">always</span></td><td>string</td><td>Where it is read from: a path under the API, answered for whoever may see the post.</td></tr>
 </tbody>

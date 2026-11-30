@@ -108,6 +108,9 @@ type Audio struct {
 	Type string `json:"type"`
 	// Its cover, a path under the API, when the file carried one.
 	Cover string `json:"cover,omitempty"`
+	// Its waveform: 100 bars from 0 to 255, each the loudest of its part
+	// of the sound. Absent for a sound made before they were measured.
+	Peaks []int `json:"peaks,omitempty"`
 }
 
 // NewAudio reads an audio post's sound out of its meta, or nil when it is
@@ -124,6 +127,7 @@ func NewAudio(node *entities.AnahitaNode) *Audio {
 		Duration: audio.Duration,
 		URL:      videos.NamedPath(node.ID, videos.AudioFile),
 		Type:     videos.MimeAudio,
+		Peaks:    audio.Peaks,
 	}
 	if audio.Cover != "" {
 		out.Cover = videos.NamedPath(node.ID, videos.CoverFile)

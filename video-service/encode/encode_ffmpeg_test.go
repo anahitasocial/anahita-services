@@ -298,4 +298,17 @@ func TestFfmpegLabelsASoundAnM4A(t *testing.T) {
 	if _, _, err := ProbeSound(ctx, out, 60); err != nil {
 		t.Fatalf("what was made is not read back as a sound: %v", err)
 	}
+	peaks, err := Peaks(ctx, out, PeakBars)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loudest := 0
+	for _, p := range peaks {
+		if p > loudest {
+			loudest = p
+		}
+	}
+	if len(peaks) != PeakBars || loudest != 255 || peaks[50] < 128 {
+		t.Errorf("a steady tone's waveform: %v", peaks)
+	}
 }

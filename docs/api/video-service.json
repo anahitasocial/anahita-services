@@ -36,6 +36,14 @@
             "description": "How long it plays, in seconds.",
             "type": "number"
           },
+          "peaks": {
+            "description": "Its waveform: 100 bars from 0 to 255, each the loudest of its part of the sound. Absent for a sound made before they were measured.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "type": {
             "description": "The kind of file: `audio/mp4`.",
             "type": "string"
