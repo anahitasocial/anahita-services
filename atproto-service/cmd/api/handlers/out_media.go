@@ -175,6 +175,35 @@ func (h *Handlers) coverPicture(note *entities.AnahitaNode, upload uploader) *bs
 	return blob
 }
 
+// listenTitle is the title of an audio post's card on Bluesky: where it is
+// listened to, and for how long.
+func listenTitle(domain string, note *entities.AnahitaNode) string {
+	title := "Listen on " + domain
+	if audio := videos.AudioFromMeta(note.Meta); audio != nil && audio.Duration > 0 {
+		title += " · " + videos.Clock(audio.Duration)
+	}
+	return title
+}
+
+// audioCard is an audio post's listening card, which the worker drew when
+// it made the post, sent to Bluesky as its card's picture; its cover when
+// there is no card, or nil.
+func (h *Handlers) audioCard(note *entities.AnahitaNode, upload uploader) *bsky.OutBlob {
+	audio := videos.AudioFromMeta(note.Meta)
+	if audio == nil || h.Keeper == nil || h.Keeper.Files == nil {
+		return nil
+	}
+	author, _ := h.Nodes.Read(note.CreatedBy)
+	if key := videos.CardKey(audio, videos.CardSource(note, author, audio)); key != "" {
+		if content, mimeType := h.stored(key); content != nil {
+			if blob, err := upload(content, mimeType); err == nil {
+				return blob
+			}
+		}
+	}
+	return h.audioCover(note, upload)
+}
+
 // audioCover is an audio post's cover, sent to Bluesky for its card, or nil.
 func (h *Handlers) audioCover(note *entities.AnahitaNode, upload uploader) *bsky.OutBlob {
 	audio := videos.AudioFromMeta(note.Meta)

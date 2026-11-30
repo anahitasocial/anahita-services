@@ -1,6 +1,7 @@
 package shell
 
 import (
+	"fmt"
 	"regexp"
 	"strconv"
 	"strings"
@@ -41,6 +42,10 @@ type Subject struct {
 	ImageKey string
 	// The name its picture is asked for by, under ImagePath.
 	ImageName string
+	// Or a path under the API its picture is at, which the API makes when
+	// it is first asked for: an audio post's listening card (roadmap row
+	// 184 of anahita-web).
+	APIImage string
 	// Its own address, when the page was reached by another: a profile is
 	// at its alias, /@ana, however it was reached.
 	Path string
@@ -59,10 +64,10 @@ var (
 	handlePath = regexp.MustCompile(`^/@([^/]+)(?:/.*)?$`)
 	// /tags/<name> is what other servers are given for a hashtag's page:
 	// see activitypub-service/ap/addresses.go. The web app sends it on.
-	tagPath   = regexp.MustCompile(`^/(?:hashtags|tags)/([^/]+)/?$`)
+	tagPath = regexp.MustCompile(`^/(?:hashtags|tags)/([^/]+)/?$`)
 	// A custom feed, /feeds/12-arts-design or /feeds/12 (roadmap row 176);
 	// not its edit page.
-	feedPath = regexp.MustCompile(`^/feeds/(\d+)(?:-[^/]*)?/?$`)
+	feedPath  = regexp.MustCompile(`^/feeds/(\d+)(?:-[^/]*)?/?$`)
 	imageName = regexp.MustCompile(`^(person|group|event|channel|website|post)-(\d+)$`)
 )
 
@@ -353,9 +358,11 @@ func post(reader Reader, id int64, kind string) *Subject {
 	switch {
 	case node.Type == videos.NodeType && videos.FromMeta(node.Meta) != nil && videos.FromMeta(node.Meta).Poster != "":
 		subject.ImageKey = videos.FromMeta(node.Meta).Poster
-	// An audio post's cover (roadmap row 137).
-	case node.Type == videos.AudioNodeType && videos.AudioFromMeta(node.Meta) != nil && videos.AudioFromMeta(node.Meta).Cover != "":
-		subject.ImageKey = videos.AudioFromMeta(node.Meta).Cover
+	// An audio post's listening card, its cover or its author's photo with
+	// a play button and its length, drawn by video-service (roadmap row
+	// 184 of anahita-web).
+	case node.Type == videos.AudioNodeType && videos.AudioFromMeta(node.Meta) != nil:
+		subject.APIImage = fmt.Sprintf("/videos/%d/files/%s", node.ID, videos.CardFile)
 	case pathOf(node.Portrait, entities.PortraitSizeLarge) != "":
 		subject.ImageKey = pathOf(node.Portrait, entities.PortraitSizeLarge)
 	case pathOf(node.Cover, entities.CoverSizeLarge) != "":

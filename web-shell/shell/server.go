@@ -153,6 +153,11 @@ func (s *Server) page(w http.ResponseWriter, r *http.Request, clean string) {
 		if subject.ImageKey != "" {
 			tags.Image = base + ImagePath + subject.ImageName
 		}
+		if subject.APIImage != "" && s.APIURL != "" {
+			tags.Image = s.APIURL + subject.APIImage
+			// The card is the wide shape link cards are shown in.
+			tags.LargeImage = true
+		}
 	}
 	if tags.Image == "" {
 		tags.Image = base + "/statics/media/ogimage.jpg"

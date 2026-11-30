@@ -102,8 +102,8 @@ func (n *Note) WithVideo(a Addresses, post *entities.AnahitaNode, video *videos.
 }
 
 // WithAudio gives the note the sound of the audio post it is, as Mastodon's
-// Audio, with its cover, and the page an audio post is read at (roadmap
-// row 137). The sound is sent from the same address a video's file is.
+// Audio, with its listening card, and the page an audio post is read at
+// (roadmap rows 137 and 184). The sound is sent from the same address a video's file is.
 func (n *Note) WithAudio(a Addresses, post *entities.AnahitaNode, audio *videos.Audio) *Note {
 	if audio == nil {
 		return n
@@ -113,8 +113,15 @@ func (n *Note) WithAudio(a Addresses, post *entities.AnahitaNode, audio *videos.
 		MediaType: videos.MimeAudio,
 		URL:       a.Video(post.UUID),
 	}
-	if audio.Cover != "" {
-		sent.Icon = &SentIcon{Type: "Image", MediaType: videos.MimePoster, URL: a.VideoPoster(post.UUID)}
+	// Its picture, the listening card (roadmap row 184 of anahita-web):
+	// the cover, the file's picture or the author's photo, with a play
+	// button and the length, which video-service draws when it is first
+	// asked for. Every audio post has one, so Mastodon's player shows it
+	// in place of a blank square.
+	sent.Icon = &SentIcon{
+		Type:      "Image",
+		MediaType: videos.MimePoster,
+		URL:       a.Site.API(fmt.Sprintf("/videos/%d/files/%s", post.ID, videos.CardFile)),
 	}
 	n.Attachment = append(n.Attachment, sent)
 	return n

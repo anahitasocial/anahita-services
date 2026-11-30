@@ -21,6 +21,7 @@ import (
 	"anahita-libs/threads"
 	"anahita-libs/videos"
 
+	"video/cards"
 	"video/constants"
 	"video/data/repositories"
 	"video/encode"
@@ -76,6 +77,10 @@ func (FFmpeg) Peaks(ctx context.Context, path string, bars int) ([]int, error) {
 	return encode.Peaks(ctx, path, bars)
 }
 
+func (FFmpeg) Card(ctx context.Context, picture, out, length string) error {
+	return encode.Card(ctx, picture, out, length)
+}
+
 func (FFmpeg) Poster(ctx context.Context, container, in, out string, info *encode.Info) error {
 	return encode.Poster(ctx, container, in, out, info)
 }
@@ -106,6 +111,9 @@ type Worker struct {
 	Files     Remover
 	Posts     Posts
 	Owners    Owners
+	// Draws an audio post's listening card (roadmap row 184 of
+	// anahita-web). None, and no card is drawn.
+	Cards *cards.Maker
 	// Asked before a reply is made. Nil where replies are not made.
 	Replies Replies
 	// What the notes after a video in a thread are made and checked with
@@ -487,7 +495,32 @@ func (w *Worker) makeAudio(ctx context.Context, upload *repositories.Upload, dir
 		}
 		audio.Cover = key
 	}
+	w.drawCard(ctx, upload, audio)
 	return audio, nil
+}
+
+// drawCard draws an audio post's listening card before the post is made,
+// so that it is there when the post goes to Bluesky and the fediverse:
+// from the picture the file carried, or the author's profile photo. A post
+// with none is still a post; its card is drawn when it is first asked for.
+func (w *Worker) drawCard(ctx context.Context, upload *repositories.Upload, audio *videos.Audio) {
+	if w.Cards == nil {
+		return
+	}
+	var author *entities.AnahitaNode
+	if audio.Cover == "" && w.Owners != nil {
+		viewer := entities.NewViewer()
+		viewer.ID = upload.PersonID
+		viewer.Authenticated = true
+		viewer.Enabled = true
+		if person, err := w.Owners.Read(upload.PersonID, viewer); err == nil {
+			author = person
+		}
+	}
+	source := videos.CardSource(nil, author, audio)
+	if err := w.Cards.Make(ctx, source, videos.CardKey(audio, source), audio.Duration); err != nil {
+		log.Printf("video %s: no listening card: %v", upload.ID, err)
+	}
 }
 
 // post makes the post, as the person who uploaded the video, on the

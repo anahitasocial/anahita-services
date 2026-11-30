@@ -68,11 +68,14 @@ func TestStoredFileKeysAreRead(t *testing.T) {
 // cover is kept under its author's (AnahitaNode.GetCoverURL).
 func TestAFileIsNamedByItsRow(t *testing.T) {
 	n := named{
-		avatars:   map[string]bool{portraitPair(5, "new.jpg"): true},
-		covers:    map[string]bool{portraitPair(5, "article.jpg"): true, portraitPair(77, "article.jpg"): true},
-		photos:    map[string]bool{"posted.jpg": true},
-		uploads:   map[string]bool{"in-progress": true},
-		videoKeys: map[string]bool{videos.StoragePrefix + "5/done/720.mp4": true},
+		avatars: map[string]bool{portraitPair(5, "new.jpg"): true},
+		covers:  map[string]bool{portraitPair(5, "article.jpg"): true, portraitPair(77, "article.jpg"): true},
+		photos:  map[string]bool{"posted.jpg": true},
+		uploads: map[string]bool{"in-progress": true},
+		videoKeys: map[string]bool{
+			videos.StoragePrefix + "5/done/720.mp4":                true,
+			cardFolder(videos.StoragePrefix + "5/sound/audio.m4a"): true,
+		},
 	}
 	cases := []struct {
 		file storedFile
@@ -92,6 +95,9 @@ func TestAFileIsNamedByItsRow(t *testing.T) {
 		{storedFile{folder: folderVideos, key: videos.StoragePrefix + "5/done/720.mp4", uploadID: "done"}, true},
 		{storedFile{folder: folderVideos, key: videos.StoragePrefix + "5/in-progress/720.mp4", uploadID: "in-progress"}, true},
 		{storedFile{folder: folderVideos, key: videos.StoragePrefix + "5/gone/720.mp4", uploadID: "gone"}, false},
+		// A live audio post's cards are kept; a gone one's are not.
+		{storedFile{folder: folderVideos, key: videos.StoragePrefix + "5/sound/card-0a1b2c3d4e5f.jpg", uploadID: "sound"}, true},
+		{storedFile{folder: folderVideos, key: videos.StoragePrefix + "5/gone/card-0a1b2c3d4e5f.jpg", uploadID: "gone"}, false},
 	}
 	for _, each := range cases {
 		if got := n.isNamed(each.file); got != each.want {

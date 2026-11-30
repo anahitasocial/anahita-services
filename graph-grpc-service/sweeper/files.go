@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"log"
+	"path"
 	"regexp"
 	"sort"
 	"strconv"
@@ -169,8 +170,11 @@ func (n named) isNamed(file storedFile) bool {
 		return n.uploads[file.uploadID]
 	case folderVideos:
 		// A video's files: named by the post they were made for, or, still
-		// being made, by their upload.
-		return n.videoKeys[file.key] || n.uploads[file.uploadID]
+		// being made, by their upload. An audio post's listening cards are
+		// named by no post: one beside a sound a post has is its own
+		// (roadmap row 184 of anahita-web).
+		return n.videoKeys[file.key] || n.uploads[file.uploadID] ||
+			(isCard(file.key) && n.videoKeys[cardFolder(file.key)])
 	}
 	return true
 }
@@ -479,8 +483,24 @@ func readVideoKeys(db *sql.DB) (map[string]bool, error) {
 		for _, key := range videos.FilesOf(meta) {
 			keys[key] = true
 		}
+		// The folder of an audio post's sound, where its cards are.
+		if audio := videos.AudioFromMeta(meta); audio != nil {
+			keys[cardFolder(audio.Key)] = true
+		}
 	}
 	return keys, closeRows(rows)
+}
+
+// isCard says whether a key is an audio post's listening card
+// (anahita-libs/videos/card.go).
+func isCard(key string) bool {
+	return strings.HasPrefix(path.Base(key), "card-") && strings.HasSuffix(key, ".jpg")
+}
+
+// cardFolder is the folder a sound and its cards are in, as it is kept
+// among the keys in use: not a key itself, so that no file is taken for it.
+func cardFolder(key string) string {
+	return "folder:" + path.Dir(key)
 }
 
 // portraitPair is a picture's file name under the id its key carries.

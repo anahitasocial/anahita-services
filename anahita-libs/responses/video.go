@@ -111,6 +111,10 @@ type Audio struct {
 	// Its waveform: 100 bars from 0 to 255, each the loudest of its part
 	// of the sound. Absent for a sound made before they were measured.
 	Peaks []int `json:"peaks,omitempty"`
+	// Its listening card, a path under the API: 1200 × 630, its cover or
+	// its author's photo with a play button and its length, for wherever
+	// a link to it goes (roadmap row 184 of anahita-web).
+	Card string `json:"card"`
 }
 
 // NewAudio reads an audio post's sound out of its meta, or nil when it is
@@ -128,6 +132,7 @@ func NewAudio(node *entities.AnahitaNode) *Audio {
 		URL:      videos.NamedPath(node.ID, videos.AudioFile),
 		Type:     videos.MimeAudio,
 		Peaks:    audio.Peaks,
+		Card:     videos.NamedPath(node.ID, videos.CardFile),
 	}
 	if audio.Cover != "" {
 		out.Cover = videos.NamedPath(node.ID, videos.CoverFile)

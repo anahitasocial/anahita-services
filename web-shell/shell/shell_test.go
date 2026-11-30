@@ -469,6 +469,32 @@ func TestAVideoPostIsShownByItsPoster(t *testing.T) {
 	}
 }
 
+// An audio post is shown where it is shared by its listening card, drawn
+// by video-service when it is first asked for (roadmap row 184 of
+// anahita-web).
+func TestAnAudioPostIsShownByItsListeningCard(t *testing.T) {
+	s, reader := newServer(t)
+	s.APIURL = "https://api.example.org"
+
+	sound := note(22, constants.AnahitaAccessPublic, reader.people["ana"])
+	sound.Type = videos.AudioNodeType
+	sound.Name = "Morning on Ceres"
+	sound.Meta, _ = videos.AudioIntoMeta(nil, &videos.Audio{
+		Duration: 20, Key: "assets/v1/video-service/videos/1/abc/audio.m4a",
+	})
+	reader.media[22] = sound
+
+	page := get(s, "/audio/22").Body.String()
+	for _, want := range []string{
+		`<meta property="og:image" content="https://api.example.org/videos/22/files/card.jpg"/>`,
+		`<meta name="twitter:card" content="summary_large_image"/>`,
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("missing %s in\n%s", want, page)
+		}
+	}
+}
+
 func TestAPostWithAWarningShowsNothingOfItself(t *testing.T) {
 	s, reader := newServer(t)
 

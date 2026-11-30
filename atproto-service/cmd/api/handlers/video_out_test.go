@@ -138,3 +138,18 @@ func TestAVideoPostWithNoVideoYetIsNotWritten(t *testing.T) {
 		t.Errorf("waiting %d", len(w.queue.waiting))
 	}
 }
+
+// An audio post's card on Bluesky says where it is listened to and for how
+// long; its own words are the post's text, said once (roadmap row 184 of
+// anahita-web).
+func TestAnAudioCardSaysWhereAndHowLong(t *testing.T) {
+	note := &entities.AnahitaNode{Type: videos.AudioNodeType, Body: "Morning on Ceres"}
+	note.Meta, _ = videos.AudioIntoMeta(nil, &videos.Audio{Key: "k/audio.m4a", Duration: 20.2})
+	if got := listenTitle("banu.io", note); got != "Listen on banu.io · 0:20" {
+		t.Errorf("title: %q", got)
+	}
+	note.Meta = nil
+	if got := listenTitle("banu.io", note); got != "Listen on banu.io" {
+		t.Errorf("with no length: %q", got)
+	}
+}

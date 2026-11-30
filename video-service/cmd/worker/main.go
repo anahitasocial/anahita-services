@@ -17,6 +17,7 @@ import (
 	"anahita-libs/safehttp"
 	"anahita-libs/threads"
 	"anahita-libs/videos"
+	"video/cards"
 	vconfig "video/config"
 	"video/data/repositories"
 	"video/worker"
@@ -66,7 +67,13 @@ func main() {
 			Media:  services.NewMediaGRPC(config),
 			Actors: services.NewActorsGRPC(config),
 		},
-		Encoder:             worker.FFmpeg{},
+		Encoder: worker.FFmpeg{},
+		// An audio post's listening card (roadmap row 184 of anahita-web).
+		Cards: &cards.Maker{
+			Transfers: services.NewFileTransfersGRPC(config),
+			Draw:      worker.FFmpeg{}.Card,
+			Dir:       os.Getenv("VIDEO_WORK_DIR"),
+		},
 		Dir:                 os.Getenv("VIDEO_WORK_DIR"),
 		Heights:             heights,
 		MaxBytes:            config.VideoMaxBytes,

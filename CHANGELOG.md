@@ -27,6 +27,13 @@ Releases before v1.0.17 are described on GitHub, under
 3. **A video or audio post is sent with its cover:** video-service signs
    `cover_urls`, as text-service does, so that a cover its author gave an
    audio post (`POST /covers/:id/`) is shown with it.
+4. **An audio post's listening card:** one picture, 1200 × 630, its
+   cover or its author's profile photo with a play button and its length,
+   sent to Bluesky as its card's picture (titled "Listen on <site> ·
+   0:20"), to the fediverse as the sound's picture, and given as the page's
+   picture everywhere else; `audio.card` in the API
+   ([Videos](docs/videos.md#audio-posts)). The video-service image now
+   carries ffmpeg and DejaVu Sans to draw it.
 
 ### Fixed
 

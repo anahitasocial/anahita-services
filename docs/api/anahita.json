@@ -355,6 +355,10 @@
       "Audio": {
         "description": "Audio is what an audio post plays (roadmap row 137): its one file, how long it plays, and its cover when it has one.",
         "properties": {
+          "card": {
+            "description": "Its listening card, a path under the API: 1200 × 630, its cover or its author's photo with a play button and its length, for wherever a link to it goes (roadmap row 184 of anahita-web).",
+            "type": "string"
+          },
           "cover": {
             "description": "Its cover, a path under the API, when the file carried one.",
             "type": "string"
@@ -383,7 +387,8 @@
         "required": [
           "duration",
           "url",
-          "type"
+          "type",
+          "card"
         ],
         "type": "object"
       },

@@ -3,6 +3,10 @@ package ap
 import (
 	"encoding/json"
 	"testing"
+
+	"anahita-libs/data/entities"
+	"anahita-libs/site"
+	"anahita-libs/videos"
 )
 
 func TestAPostWithAVideo(t *testing.T) {
@@ -64,5 +68,23 @@ func TestAPostsVideoOrSoundIsReadWithItsPicture(t *testing.T) {
 	_ = json.Unmarshal([]byte(`{"attachment":{"type":"Video","url":"http://plain.example/v.mp4"}}`), &note)
 	if note.Media() != nil {
 		t.Errorf("a video at a plain address was taken")
+	}
+}
+
+// An audio post goes with its sound and, as its picture, its listening
+// card at the API, which is drawn when first asked for (roadmap row 184 of
+// anahita-web).
+func TestASoundGoesWithItsListeningCard(t *testing.T) {
+	a := Addresses{Site: site.Addresses{Domain: "example.org", WebURL: "https://example.org", APIURL: "https://api.example.org"}}
+	post := &entities.AnahitaNode{ID: 42, UUID: "u-42", Type: videos.AudioNodeType}
+	note := (&Note{}).WithAudio(a, post, &videos.Audio{Key: "k/audio.m4a", Duration: 20})
+
+	if len(note.Attachment) != 1 {
+		t.Fatalf("attachments: %+v", note.Attachment)
+	}
+	sent := note.Attachment[0]
+	if sent.Type != "Audio" || sent.Icon == nil ||
+		sent.Icon.URL != "https://api.example.org/videos/42/files/card.jpg" || sent.Icon.MediaType != "image/jpeg" {
+		t.Errorf("sent: %+v %+v", sent, sent.Icon)
 	}
 }

@@ -289,13 +289,25 @@ make it.
    before has none. Its author may give it a cover of their own, kept by
    identity-image-service as any post's cover is (`POST /covers/:id/`), and
    sent with it as `cover_urls`; a player shows that before the picture
-   the file carried. A profile's audio posts are `GET /videos/:owner_id/?type=audio`,
+   the file carried. Its **listening card,** `card` (`card.jpg`), is one
+   picture, 1200 × 630, for wherever a link to it goes and the sound
+   cannot: its cover, the file's picture or its author's profile photo,
+   square, on flat dark grey, with a round play button over it and how
+   long it plays in large type (DejaVu Sans, the one font the images that
+   draw it carry). The worker draws it before the post is made; it is
+   named by the picture it was drawn from (`videos.CardKey`), so a new
+   cover makes a new one, which the API draws when it is first asked for.
+   Older ones stay beside the sound until the post goes (roadmap row 184
+   of anahita-web). A profile's audio posts are `GET /videos/:owner_id/?type=audio`,
    under an Audio tab.
 4. **Downloaded** as a video is, its M4A, where downloading is allowed.
 5. **To the fediverse** as a note with Mastodon's `Audio` attachment, its
-   cover as its `icon`, its title first; **to Bluesky,** which has no sound,
-   as its title and opening with a card that leads to it here, its cover the
-   card's picture ([Federation](federation.md#posts-going-out)).
+   listening card as its `icon`, its title first; **to Bluesky,** which has
+   no sound, as its words with a card that leads to it here, "Listen on
+   <site> · 0:20", its title under that and its listening card the card's
+   picture; **anywhere else** a link goes, its listening card is the page's
+   picture ([Federation](federation.md#posts-going-out),
+   [Web shell](web-shell.md#pictures)).
 6. **Kept and removed** as a video's files are: named for the nightly file
    sweep, removed with the post, with its profile, and in the download.
 
@@ -348,7 +360,7 @@ the uploads'. The worker takes what was posted here first.
 | `DELETE /videos/uploads/:id` | the uploader | Give it up |
 | `GET /videos/:owner_id/` | anybody | A profile's videos; with `?type=audio`, its audio posts |
 | `GET /videos/:id` | whoever may see it | A video post |
-| `GET /videos/:id/files/:name` | whoever may see it | Redirect to `1080.mp4`, `720.mp4`, `360.mp4` or `poster.jpg`; an audio post's `audio.m4a` or `cover.jpg` |
+| `GET /videos/:id/files/:name` | whoever may see it | Redirect to `1080.mp4`, `720.mp4`, `360.mp4` or `poster.jpg`; an audio post's `audio.m4a`, `cover.jpg` or `card.jpg`, its listening card, drawn when first asked for |
 | `PATCH /videos/:id`, `DELETE /videos/:id` | whoever may edit or delete it | Change its title and text; delete it and its files |
 | `PATCH /videos/:id/access`, `/comment-status`, `/reply-access`, `/quote-policy`; `PUT`/`DELETE /videos/:id/pin` | as for any post | As for any post |
 | `PATCH /videos/:id/download` | whoever may edit it | Whether it may be downloaded |
@@ -420,7 +432,7 @@ it.
 | Where | What | Who writes | Who reads |
 | --- | --- | --- | --- |
 | `assets/v1/video-service/uploads/<person>/<upload>/source` | What was uploaded, kept as `application/octet-stream` whatever it is | The browser, in parts | The worker. **Never a viewer**: no address is signed for one |
-| `assets/v1/video-service/videos/<profile>/<upload>/` | Each size and the poster, or an audio post's `audio.m4a` and `cover.jpg` | The worker | Viewers, as `video/mp4`, `audio/mp4` or `image/jpeg` by its name, whatever it was stored as |
+| `assets/v1/video-service/videos/<profile>/<upload>/` | Each size and the poster, or an audio post's `audio.m4a`, `cover.jpg` and its listening cards, `card-<name>.jpg` | The worker | Viewers, as `video/mp4`, `audio/mp4` or `image/jpeg` by its name, whatever it was stored as |
 | `assets/v1/video-service/videos/<profile>/elsewhere-<post>/720.mp4` | The copy of a video from another network | The worker | Viewers, as above, until `REMOTE_VIDEO_DAYS` after it was last played |
 
 A lifecycle rule on the bucket that aborts unfinished multipart uploads

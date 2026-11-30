@@ -236,10 +236,12 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader) (any, 
 	if note.Type == constants.NodeMediumArticleEntityType {
 		post.WithCard(h.Site.Web(webPathOf(note)), cutTitle(note), articleOpening(note), h.coverPicture(note, upload))
 	}
-	// An audio post is listened to here: its card leads to it, with its
-	// title, its opening and its cover.
+	// An audio post is listened to here: its card leads to it, "Listen on
+	// banu.io · 0:20", with its own title under that, and its listening
+	// card for its picture (roadmap row 184 of anahita-web). Its words are
+	// the post's own text, said once.
 	if note.Type == videos.AudioNodeType {
-		post.WithCard(h.Site.Web(webPathOf(note)), cutTitle(note), articleOpening(note), h.audioCover(note, upload))
+		post.WithCard(h.Site.Web(webPathOf(note)), listenTitle(h.Site.Domain, note), strings.TrimSpace(note.Name), h.audioCard(note, upload))
 	}
 	// The post it quotes, quoted there as a quote made there is (roadmap
 	// row 156). One not on Bluesky is not carried there: the quote is not

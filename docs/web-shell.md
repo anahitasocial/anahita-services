@@ -55,6 +55,7 @@ twice.
 | `/groups/<id>`, `/events/<id>`, `/channels/<id>` and their tabs | Its name | What it says of itself | Its avatar |
 | `/photos/<id>` | The photo's title | Its text | The photo |
 | `/videos/<id>` | The video's title | Its text | Its poster: for a GIF, its first picture |
+| `/audio/<id>` | Its title | Its text | Its listening card, at the API |
 | `/articles/<id>`, `/topics/<id>` | Its title | The start of its text | Its cover |
 | `/notes/<id>` | Its writer's name | The start of the note | The picture of the link it carries a card for |
 | `/hashtags/<tag>`, and `/tags/<tag>`, the address other servers are given | `#tag` | The site's | The site's |
@@ -126,8 +127,11 @@ header `X-Robots-Tag: noindex`.
 ## Pictures
 
 A post's picture is its photo, an article's cover, a video's poster (for a
-GIF made into a clip, its first picture), or the picture of the link card a
-note carries; failing those, the site's own.
+GIF made into a clip, its first picture), an audio post's listening card,
+or the picture of the link card a note carries; failing those, the site's
+own. The listening card is the one picture given at the API's address,
+`/videos/<id>/files/card.jpg`, which draws it when it is first asked for
+and asks each time who may see it ([Audio posts](videos.md#audio-posts)).
 
 Stored pictures are read through signed addresses that stop working after a
 few minutes, and a crawler keeps a picture's address for days. So a page's
