@@ -7298,6 +7298,30 @@
         ],
         "type": "object"
       },
+      "socialgraph.InviteCandidate": {
+        "description": "InviteCandidate is one of the viewer's followers who could be invited.",
+        "properties": {
+          "person": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActorNodeItem"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who."
+          },
+          "standing": {
+            "description": "Empty when they can be invited now; or why not yet: `pending` (an invitation waits for them) or `cooldown` (they declined lately).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "person"
+        ],
+        "type": "object"
+      },
       "socialgraph.InviteItem": {
         "description": "InviteItem is one invitation as it is sent: who, to what, by whom, and until when.",
         "properties": {
@@ -37581,6 +37605,108 @@
           "socialgraph-service"
         ],
         "x-handler": "socialgraph/cmd/api/handlers.(*inviteHandler).Accept",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/socialgraph/{actor_id}/invites/candidates/": {
+      "get": {
+        "description": "The viewer's followers who neither follow it nor have asked to, the latest follower first. Whoever has an invitation waiting, or declined lately, is listed with why they cannot be invited again yet.\n\nWho may call it: somebody signed in.",
+        "operationId": "getSocialgraphByActorIdInvitesCandidates",
+        "parameters": [
+          {
+            "description": "The group's or the event's id.",
+            "in": "path",
+            "name": "actor_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only those whose name or handle holds this.",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "maxLength": 100,
+              "type": "string",
+              "x-validate": "name_search_query"
+            }
+          },
+          {
+            "description": "How many to pass over.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The most to send.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 20,
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/socialgraph.InviteCandidate"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not invite people to it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Who could be invited to follow a group or an event",
+        "tags": [
+          "socialgraph-service"
+        ],
+        "x-handler": "socialgraph/cmd/api/handlers.(*inviteHandler).BrowseCandidates",
         "x-viewer": "signed_in"
       }
     },

@@ -19,14 +19,15 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	SocialgraphFollowService_Edit_FullMethodName         = "/graph.SocialgraphFollowService/Edit"
-	SocialgraphFollowService_Add_FullMethodName          = "/graph.SocialgraphFollowService/Add"
-	SocialgraphFollowService_Delete_FullMethodName       = "/graph.SocialgraphFollowService/Delete"
-	SocialgraphFollowService_InviteAdd_FullMethodName    = "/graph.SocialgraphFollowService/InviteAdd"
-	SocialgraphFollowService_InviteBrowse_FullMethodName = "/graph.SocialgraphFollowService/InviteBrowse"
-	SocialgraphFollowService_InviteRead_FullMethodName   = "/graph.SocialgraphFollowService/InviteRead"
-	SocialgraphFollowService_InviteAnswer_FullMethodName = "/graph.SocialgraphFollowService/InviteAnswer"
-	SocialgraphFollowService_InviteDelete_FullMethodName = "/graph.SocialgraphFollowService/InviteDelete"
+	SocialgraphFollowService_Edit_FullMethodName           = "/graph.SocialgraphFollowService/Edit"
+	SocialgraphFollowService_Add_FullMethodName            = "/graph.SocialgraphFollowService/Add"
+	SocialgraphFollowService_Delete_FullMethodName         = "/graph.SocialgraphFollowService/Delete"
+	SocialgraphFollowService_InviteAdd_FullMethodName      = "/graph.SocialgraphFollowService/InviteAdd"
+	SocialgraphFollowService_InviteStanding_FullMethodName = "/graph.SocialgraphFollowService/InviteStanding"
+	SocialgraphFollowService_InviteBrowse_FullMethodName   = "/graph.SocialgraphFollowService/InviteBrowse"
+	SocialgraphFollowService_InviteRead_FullMethodName     = "/graph.SocialgraphFollowService/InviteRead"
+	SocialgraphFollowService_InviteAnswer_FullMethodName   = "/graph.SocialgraphFollowService/InviteAnswer"
+	SocialgraphFollowService_InviteDelete_FullMethodName   = "/graph.SocialgraphFollowService/InviteDelete"
 )
 
 // SocialgraphFollowServiceClient is the client API for SocialgraphFollowService service.
@@ -37,6 +38,7 @@ type SocialgraphFollowServiceClient interface {
 	Add(ctx context.Context, in *SocialgraphFollowAddRequest, opts ...grpc.CallOption) (*SocialgraphFollowAddResponse, error)
 	Delete(ctx context.Context, in *SocialgraphFollowDeleteRequest, opts ...grpc.CallOption) (*SocialgraphFollowDeleteResponse, error)
 	InviteAdd(ctx context.Context, in *InviteAddRequest, opts ...grpc.CallOption) (*InviteAddResponse, error)
+	InviteStanding(ctx context.Context, in *InviteStandingRequest, opts ...grpc.CallOption) (*InviteStandingResponse, error)
 	InviteBrowse(ctx context.Context, in *InviteBrowseRequest, opts ...grpc.CallOption) (*InviteBrowseResponse, error)
 	InviteRead(ctx context.Context, in *InviteReadRequest, opts ...grpc.CallOption) (*InviteReadResponse, error)
 	InviteAnswer(ctx context.Context, in *InviteAnswerRequest, opts ...grpc.CallOption) (*InviteAnswerResponse, error)
@@ -91,6 +93,16 @@ func (c *socialgraphFollowServiceClient) InviteAdd(ctx context.Context, in *Invi
 	return out, nil
 }
 
+func (c *socialgraphFollowServiceClient) InviteStanding(ctx context.Context, in *InviteStandingRequest, opts ...grpc.CallOption) (*InviteStandingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InviteStandingResponse)
+	err := c.cc.Invoke(ctx, SocialgraphFollowService_InviteStanding_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *socialgraphFollowServiceClient) InviteBrowse(ctx context.Context, in *InviteBrowseRequest, opts ...grpc.CallOption) (*InviteBrowseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(InviteBrowseResponse)
@@ -139,6 +151,7 @@ type SocialgraphFollowServiceServer interface {
 	Add(context.Context, *SocialgraphFollowAddRequest) (*SocialgraphFollowAddResponse, error)
 	Delete(context.Context, *SocialgraphFollowDeleteRequest) (*SocialgraphFollowDeleteResponse, error)
 	InviteAdd(context.Context, *InviteAddRequest) (*InviteAddResponse, error)
+	InviteStanding(context.Context, *InviteStandingRequest) (*InviteStandingResponse, error)
 	InviteBrowse(context.Context, *InviteBrowseRequest) (*InviteBrowseResponse, error)
 	InviteRead(context.Context, *InviteReadRequest) (*InviteReadResponse, error)
 	InviteAnswer(context.Context, *InviteAnswerRequest) (*InviteAnswerResponse, error)
@@ -164,6 +177,9 @@ func (UnimplementedSocialgraphFollowServiceServer) Delete(context.Context, *Soci
 }
 func (UnimplementedSocialgraphFollowServiceServer) InviteAdd(context.Context, *InviteAddRequest) (*InviteAddResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method InviteAdd not implemented")
+}
+func (UnimplementedSocialgraphFollowServiceServer) InviteStanding(context.Context, *InviteStandingRequest) (*InviteStandingResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method InviteStanding not implemented")
 }
 func (UnimplementedSocialgraphFollowServiceServer) InviteBrowse(context.Context, *InviteBrowseRequest) (*InviteBrowseResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method InviteBrowse not implemented")
@@ -271,6 +287,24 @@ func _SocialgraphFollowService_InviteAdd_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SocialgraphFollowService_InviteStanding_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InviteStandingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SocialgraphFollowServiceServer).InviteStanding(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SocialgraphFollowService_InviteStanding_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SocialgraphFollowServiceServer).InviteStanding(ctx, req.(*InviteStandingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _SocialgraphFollowService_InviteBrowse_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(InviteBrowseRequest)
 	if err := dec(in); err != nil {
@@ -365,6 +399,10 @@ var SocialgraphFollowService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "InviteAdd",
 			Handler:    _SocialgraphFollowService_InviteAdd_Handler,
+		},
+		{
+			MethodName: "InviteStanding",
+			Handler:    _SocialgraphFollowService_InviteStanding_Handler,
 		},
 		{
 			MethodName: "InviteBrowse",

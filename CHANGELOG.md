@@ -10,6 +10,17 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+1. **Who could be invited to a group or an event:**
+   `GET /socialgraph/:actor_id/invites/candidates/` lists the inviter's
+   followers who neither follow it nor have asked to, found by name with
+   `?q=`. Whoever has an invitation waiting, or declined lately, is listed
+   with that as `standing`, so that a client can show them and not offer
+   them ([Permissions](docs/permissions.md#invitations)).
+
 ## v1.8.1 Birth, 2026-11-23
 
 ### Added

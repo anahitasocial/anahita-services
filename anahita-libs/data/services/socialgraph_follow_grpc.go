@@ -19,6 +19,7 @@ type SocialgraphFollowGRPCInterface interface {
 
 	// Invitations to follow an actor. See the methods.
 	InviteAdd(actorID int64, inviteeIDs []int64, viewer *entities.Viewer) (map[int64]string, bool, error)
+	InviteStanding(actorID int64, inviteeIDs []int64) (map[int64]string, error)
 	InvitesForActor(actorID int64, limit uint64, offset uint64) ([]*Invite, uint64, error)
 	InvitesForPerson(personID int64, limit uint64, offset uint64) ([]*Invite, uint64, error)
 	InviteRead(actorID int64, personID int64) (*Invite, error)
@@ -165,6 +166,29 @@ func (srv *SocialgraphFollowGRPC) InviteAdd(actorID int64, inviteeIDs []int64, v
 	}
 
 	return resp.Results, resp.OverDailyLimit, nil
+}
+
+// InviteStanding says which of these people cannot be invited to an actor
+// yet: pending or cooldown, by id. The others are left out.
+func (srv *SocialgraphFollowGRPC) InviteStanding(actorID int64, inviteeIDs []int64) (map[int64]string, error) {
+	if len(inviteeIDs) == 0 {
+		return map[int64]string{}, nil
+	}
+
+	client, err := srv.getClient()
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := client.InviteStanding(context.Background(), &graphpb.InviteStandingRequest{
+		ActorId:    actorID,
+		InviteeIds: inviteeIDs,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return resp.Results, nil
 }
 
 // InvitesForActor lists the invitations waiting to an actor.

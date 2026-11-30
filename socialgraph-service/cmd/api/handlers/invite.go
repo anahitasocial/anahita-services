@@ -56,6 +56,26 @@ type InviteMineRequest struct {
 	Limit uint64 `query:"limit" validate:"omitempty,max=100"`
 }
 
+type InviteCandidatesRequest struct {
+	// The group's or the event's id.
+	ActorID int64 `param:"actor_id" validate:"required,numeric"`
+	// Only those whose name or handle holds this.
+	Search string `query:"q" validate:"max=100,omitempty,name_search_query"`
+	// How many to pass over.
+	Offset uint64 `query:"start"`
+	// The most to send.
+	Limit uint64 `query:"limit" validate:"omitempty,max=100"`
+}
+
+// InviteCandidate is one of the viewer's followers who could be invited.
+type InviteCandidate struct {
+	// Who.
+	Person *responses.ActorNodeItem `json:"person"`
+	// Empty when they can be invited now; or why not yet: `pending` (an
+	// invitation waits for them) or `cooldown` (they declined lately).
+	Standing string `json:"standing,omitempty"`
+}
+
 // InviteResult is what became of one person invited.
 type InviteResult struct {
 	// Who.
@@ -137,6 +157,80 @@ func (h *inviteHandler) Add(c echo.Context) error {
 		}
 		seen[id] = true
 		resp.Data = append(resp.Data, InviteResult{PersonID: id, Result: results[id]})
+	}
+
+	return c.JSON(http.StatusOK, resp)
+}
+
+// BrowseCandidates lists the viewer's followers who could be invited to an
+// actor: the ones who neither follow it nor have asked to, latest follower
+// first. Whoever has an invitation waiting, or declined lately, is in the
+// list with why they cannot be asked again yet.
+//
+// GET /socialgraph/:actor_id/invites/candidates/
+func (h *inviteHandler) BrowseCandidates(c echo.Context) error {
+	var (
+		req    = &InviteCandidatesRequest{Limit: constants.RequestLimitDefault}
+		viewer = getViewer(c)
+	)
+
+	if !an_handlers.Bound(c, req) {
+		return c.NoContent(http.StatusBadRequest)
+	}
+
+	if !viewer.HasScope(constants.OAuthScopeSocialgraphRead) {
+		return c.NoContent(http.StatusForbidden)
+	}
+
+	actor, rel, status := h.actorAndRelation(req.ActorID, viewer)
+	if status != 0 {
+		return c.NoContent(status)
+	}
+
+	if !permissions.CanInvite(viewer, actor, rel) {
+		return c.NoContent(http.StatusForbidden)
+	}
+
+	graphReq := services.NewGraphRequest().BrowseConnectionNodes
+	graphReq.NodeId = viewer.ID
+	graphReq.EdgeType = constants.EdgeFollowEntityType
+	graphReq.Direction = constants.GraphQueryDirectionInbound
+	graphReq.NotFollowing = actor.ID
+	graphReq.Search = req.Search
+	graphReq.Offset = req.Offset
+	graphReq.Limit = req.Limit
+	graphReq.Ordering = constants.OrderingConnected
+	graphReq.OrderingDir = "desc"
+	graphReq.Viewer = viewer
+	graphReq.AccessCheck = true
+	people, total, err := h.Srv.GraphGRPC.BrowseConnectionNodes(graphReq)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+
+	standing, err := h.Srv.SocialgraphFollowGRPC.InviteStanding(actor.ID, extractNodeIDs(people))
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+
+	onAfterActorFetched(h.Env, people)
+
+	resp := responses.List[*InviteCandidate]{
+		Data: []*InviteCandidate{},
+		Pagination: responses.Pagination{
+			Limit:  req.Limit,
+			Offset: req.Offset,
+			Total:  total,
+		},
+	}
+	actorResp := &responses.ActorResponse{}
+	for _, person := range people {
+		resp.Data = append(resp.Data, &InviteCandidate{
+			Person:   actorResp.MapNodeItem(person),
+			Standing: standing[person.ID],
+		})
 	}
 
 	return c.JSON(http.StatusOK, resp)

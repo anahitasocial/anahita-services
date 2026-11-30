@@ -60,6 +60,19 @@ message InviteAddResponse {
     bool over_daily_limit = 2;
 }
 
+// Where each of these people stands with an actor's invitations, before
+// anybody is invited: for a list to show who cannot be asked again yet.
+message InviteStandingRequest {
+    int64 actor_id = 1;
+    repeated int64 invitee_ids = 2;
+}
+
+message InviteStandingResponse {
+    // By id, only the people who cannot be invited yet: pending (an
+    // invitation waits) or cooldown (they declined lately).
+    map<int64, string> results = 1;
+}
+
 // One of the two: the invitations waiting to an actor, or for a person.
 message InviteBrowseRequest {
     int64 actor_id = 1;
@@ -111,6 +124,7 @@ service SocialgraphFollowService {
     rpc Delete(SocialgraphFollowDeleteRequest) returns (SocialgraphFollowDeleteResponse);
 
     rpc InviteAdd(InviteAddRequest) returns (InviteAddResponse);
+    rpc InviteStanding(InviteStandingRequest) returns (InviteStandingResponse);
     rpc InviteBrowse(InviteBrowseRequest) returns (InviteBrowseResponse);
     rpc InviteRead(InviteReadRequest) returns (InviteReadResponse);
     rpc InviteAnswer(InviteAnswerRequest) returns (InviteAnswerResponse);

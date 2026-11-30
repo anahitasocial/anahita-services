@@ -179,6 +179,16 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusOK, responses.List[*handlers.InviteItem]{}).
 		Refuses(http.StatusForbidden, "the viewer does not look after it")
 
+	socialgraph.GET("/:actor_id/invites/candidates/", r.handler.Invite.BrowseCandidates, r.authorize).
+		Summary("Who could be invited to follow a group or an event").
+		Describe("The viewer's followers who neither follow it nor have asked to, the latest "+
+			"follower first. Whoever has an invitation waiting, or declined lately, is listed "+
+			"with why they cannot be invited again yet.").
+		Viewer(apidoc.SignedIn).
+		Takes(&handlers.InviteCandidatesRequest{Limit: 20}).
+		Sends(http.StatusOK, responses.List[*handlers.InviteCandidate]{}).
+		Refuses(http.StatusForbidden, "the viewer may not invite people to it")
+
 	socialgraph.POST("/:actor_id/invites", r.handler.Invite.Add, r.authorize).
 		Summary("Invite people to follow a group or an event").
 		Describe("People who follow the viewer. Each is told, and chooses. Answers with what "+

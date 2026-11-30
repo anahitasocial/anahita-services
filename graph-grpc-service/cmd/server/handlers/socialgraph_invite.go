@@ -95,6 +95,22 @@ func (h *socialgraphFollowGrpcHandler) InviteAdd(ctx context.Context, req *graph
 	return &graphpb.InviteAddResponse{Results: results}, nil
 }
 
+// InviteStanding says which of these people cannot be invited to an actor
+// yet, and why, without inviting anybody.
+func (h *socialgraphFollowGrpcHandler) InviteStanding(ctx context.Context, req *graphpb.InviteStandingRequest) (*graphpb.InviteStandingResponse, error) {
+	if len(req.InviteeIds) > constants.MaxPageSize {
+		return nil, errors.New("too many people at once")
+	}
+
+	results, err := h.env.Repos.Invites.Standing(req.ActorId, req.InviteeIds)
+	if err != nil {
+		log.Println(err)
+		return nil, err
+	}
+
+	return &graphpb.InviteStandingResponse{Results: results}, nil
+}
+
 // InviteBrowse lists the invitations waiting to an actor, or for a person.
 func (h *socialgraphFollowGrpcHandler) InviteBrowse(ctx context.Context, req *graphpb.InviteBrowseRequest) (*graphpb.InviteBrowseResponse, error) {
 	var (

@@ -373,7 +373,8 @@ now one, `actor-service`.
 7. **An invitation is an edge,** `edge.actor.invite.v1`, from the person
    invited to the group or event, so every kind of actor can have them. They
    are made and answered through `socialgraph-service`
-   (`/socialgraph/<actor>/invites` and its `accept` and `decline`, and
+   (`/socialgraph/<actor>/invites` and its `accept` and `decline`,
+   `/socialgraph/<actor>/invites/candidates/` for who could be invited, and
    `/socialgraph/invites/` for the ones waiting for the viewer), and each is
    announced on the bus so that the notification for it can be answered where
    it is read. The rules are in [Permissions](permissions.md#invitations).

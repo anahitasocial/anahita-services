@@ -71,6 +71,7 @@ func (r *graphRepo) BrowseNeighbours(req *graphpb.BrowseNeighboursRequest, viewe
 
 	query = setNeighbourSearchQuery(query, req.Search)
 	query = setFollowedByQuery(query, req.FollowedBy)
+	query = setNotFollowingQuery(query, req.NotFollowing)
 	query = setEdgeMetaQuery(query, req.EdgeMeta, req.EdgeMetaNot)
 
 	// ALWAYS, not `if req.AccessCheck` — see the note in nodes.go. The flag is
@@ -176,6 +177,7 @@ func (r *graphRepo) CountNeighbours(req *graphpb.BrowseNeighboursRequest, viewer
 	// The same narrowing as the list, or the total is of a different list.
 	query = setNeighbourSearchQuery(query, req.Search)
 	query = setFollowedByQuery(query, req.FollowedBy)
+	query = setNotFollowingQuery(query, req.NotFollowing)
 	query = setEdgeMetaQuery(query, req.EdgeMeta, req.EdgeMetaNot)
 
 	// countQuery = countQuery.Where(sq.Eq{"node.enabled": req.Enabled})
@@ -219,18 +221,19 @@ func (r *graphRepo) CountNeighbours(req *graphpb.BrowseNeighboursRequest, viewer
 // of a specific group.
 func (r *graphRepo) BrowseConnectionNodes(req *graphpb.BrowseConnectionNodesRequest, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
 	req2 := &graphpb.BrowseNeighboursRequest{
-		NodeId:      req.NodeId,
-		EdgeTypes:   []string{req.EdgeType},
-		Direction:   req.Direction,
-		Limit:       req.Limit,
-		Offset:      req.Offset,
-		AccessCheck: req.AccessCheck,
-		Ordering:    req.Ordering,
-		OrderingDir: req.OrderingDir,
-		Search:      req.Search,
-		FollowedBy:  req.FollowedBy,
-		EdgeMeta:    req.EdgeMeta,
-		EdgeMetaNot: req.EdgeMetaNot,
+		NodeId:       req.NodeId,
+		EdgeTypes:    []string{req.EdgeType},
+		Direction:    req.Direction,
+		Limit:        req.Limit,
+		Offset:       req.Offset,
+		AccessCheck:  req.AccessCheck,
+		Ordering:     req.Ordering,
+		OrderingDir:  req.OrderingDir,
+		Search:       req.Search,
+		FollowedBy:   req.FollowedBy,
+		EdgeMeta:     req.EdgeMeta,
+		EdgeMetaNot:  req.EdgeMetaNot,
+		NotFollowing: req.NotFollowing,
 	}
 	return r.BrowseNeighbours(req2, viewer)
 }
@@ -315,6 +318,26 @@ func setFollowedByQuery(query sq.SelectBuilder, actorID int64) sq.SelectBuilder 
 	))
 }
 
+// setNotFollowingQuery keeps the neighbours who neither follow one actor nor
+// have asked to: of the viewer's followers, the ones who could still be
+// invited to a group or an event. In the query, so that a page is whole and
+// the count is right.
+func setNotFollowingQuery(query sq.SelectBuilder, actorID int64) sq.SelectBuilder {
+	if actorID <= 0 {
+		return query
+	}
+
+	return query.Where(sq.Expr(`
+        NOT EXISTS (
+          SELECT 1 FROM edges already
+          WHERE already.type IN (?, ?)
+            AND already.node_a_id = node.id
+            AND already.node_b_id = ?
+        )`,
+		constants.EdgeFollowEntityType, constants.EdgeFollowRequestEntityType, actorID,
+	))
+}
+
 // setEdgeMetaQuery keeps the neighbours whose edge says exactly this in its
 // meta, or the ones whose edge does not.
 //
@@ -342,14 +365,15 @@ func setEdgeMetaQuery(query sq.SelectBuilder, is string, isNot string) sq.Select
 // of a specific group.
 func (r *graphRepo) CountConnectionNodes(req *graphpb.BrowseConnectionNodesRequest, viewer *entities.Viewer) (uint64, error) {
 	req2 := &graphpb.BrowseNeighboursRequest{
-		NodeId:      req.NodeId,
-		EdgeTypes:   []string{req.EdgeType},
-		Direction:   req.Direction,
-		AccessCheck: req.AccessCheck,
-		Search:      req.Search,
-		FollowedBy:  req.FollowedBy,
-		EdgeMeta:    req.EdgeMeta,
-		EdgeMetaNot: req.EdgeMetaNot,
+		NodeId:       req.NodeId,
+		EdgeTypes:    []string{req.EdgeType},
+		Direction:    req.Direction,
+		AccessCheck:  req.AccessCheck,
+		Search:       req.Search,
+		FollowedBy:   req.FollowedBy,
+		EdgeMeta:     req.EdgeMeta,
+		EdgeMetaNot:  req.EdgeMetaNot,
+		NotFollowing: req.NotFollowing,
 	}
 	return r.CountNeighbours(req2, viewer)
 }

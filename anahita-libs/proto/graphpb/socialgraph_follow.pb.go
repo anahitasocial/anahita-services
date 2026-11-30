@@ -536,6 +536,106 @@ func (x *InviteAddResponse) GetOverDailyLimit() bool {
 	return false
 }
 
+// Where each of these people stands with an actor's invitations, before
+// anybody is invited: for a list to show who cannot be asked again yet.
+type InviteStandingRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ActorId       int64                  `protobuf:"varint,1,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	InviteeIds    []int64                `protobuf:"varint,2,rep,packed,name=invitee_ids,json=inviteeIds,proto3" json:"invitee_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InviteStandingRequest) Reset() {
+	*x = InviteStandingRequest{}
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InviteStandingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InviteStandingRequest) ProtoMessage() {}
+
+func (x *InviteStandingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InviteStandingRequest.ProtoReflect.Descriptor instead.
+func (*InviteStandingRequest) Descriptor() ([]byte, []int) {
+	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *InviteStandingRequest) GetActorId() int64 {
+	if x != nil {
+		return x.ActorId
+	}
+	return 0
+}
+
+func (x *InviteStandingRequest) GetInviteeIds() []int64 {
+	if x != nil {
+		return x.InviteeIds
+	}
+	return nil
+}
+
+type InviteStandingResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// By id, only the people who cannot be invited yet: pending (an
+	// invitation waits) or cooldown (they declined lately).
+	Results       map[int64]string `protobuf:"bytes,1,rep,name=results,proto3" json:"results,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InviteStandingResponse) Reset() {
+	*x = InviteStandingResponse{}
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InviteStandingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InviteStandingResponse) ProtoMessage() {}
+
+func (x *InviteStandingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InviteStandingResponse.ProtoReflect.Descriptor instead.
+func (*InviteStandingResponse) Descriptor() ([]byte, []int) {
+	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *InviteStandingResponse) GetResults() map[int64]string {
+	if x != nil {
+		return x.Results
+	}
+	return nil
+}
+
 // One of the two: the invitations waiting to an actor, or for a person.
 type InviteBrowseRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -549,7 +649,7 @@ type InviteBrowseRequest struct {
 
 func (x *InviteBrowseRequest) Reset() {
 	*x = InviteBrowseRequest{}
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[9]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -561,7 +661,7 @@ func (x *InviteBrowseRequest) String() string {
 func (*InviteBrowseRequest) ProtoMessage() {}
 
 func (x *InviteBrowseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[9]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -574,7 +674,7 @@ func (x *InviteBrowseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InviteBrowseRequest.ProtoReflect.Descriptor instead.
 func (*InviteBrowseRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{9}
+	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *InviteBrowseRequest) GetActorId() int64 {
@@ -615,7 +715,7 @@ type InviteBrowseResponse struct {
 
 func (x *InviteBrowseResponse) Reset() {
 	*x = InviteBrowseResponse{}
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[10]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -627,7 +727,7 @@ func (x *InviteBrowseResponse) String() string {
 func (*InviteBrowseResponse) ProtoMessage() {}
 
 func (x *InviteBrowseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[10]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -640,7 +740,7 @@ func (x *InviteBrowseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InviteBrowseResponse.ProtoReflect.Descriptor instead.
 func (*InviteBrowseResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{10}
+	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *InviteBrowseResponse) GetInvites() []*Invite {
@@ -667,7 +767,7 @@ type InviteReadRequest struct {
 
 func (x *InviteReadRequest) Reset() {
 	*x = InviteReadRequest{}
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[11]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -679,7 +779,7 @@ func (x *InviteReadRequest) String() string {
 func (*InviteReadRequest) ProtoMessage() {}
 
 func (x *InviteReadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[11]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -692,7 +792,7 @@ func (x *InviteReadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InviteReadRequest.ProtoReflect.Descriptor instead.
 func (*InviteReadRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{11}
+	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *InviteReadRequest) GetActorId() int64 {
@@ -719,7 +819,7 @@ type InviteReadResponse struct {
 
 func (x *InviteReadResponse) Reset() {
 	*x = InviteReadResponse{}
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[12]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -731,7 +831,7 @@ func (x *InviteReadResponse) String() string {
 func (*InviteReadResponse) ProtoMessage() {}
 
 func (x *InviteReadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[12]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -744,7 +844,7 @@ func (x *InviteReadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InviteReadResponse.ProtoReflect.Descriptor instead.
 func (*InviteReadResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{12}
+	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *InviteReadResponse) GetInvite() *Invite {
@@ -766,7 +866,7 @@ type InviteAnswerRequest struct {
 
 func (x *InviteAnswerRequest) Reset() {
 	*x = InviteAnswerRequest{}
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[13]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -778,7 +878,7 @@ func (x *InviteAnswerRequest) String() string {
 func (*InviteAnswerRequest) ProtoMessage() {}
 
 func (x *InviteAnswerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[13]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -791,7 +891,7 @@ func (x *InviteAnswerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InviteAnswerRequest.ProtoReflect.Descriptor instead.
 func (*InviteAnswerRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{13}
+	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *InviteAnswerRequest) GetActorId() int64 {
@@ -832,7 +932,7 @@ type InviteAnswerResponse struct {
 
 func (x *InviteAnswerResponse) Reset() {
 	*x = InviteAnswerResponse{}
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[14]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -844,7 +944,7 @@ func (x *InviteAnswerResponse) String() string {
 func (*InviteAnswerResponse) ProtoMessage() {}
 
 func (x *InviteAnswerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[14]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -857,7 +957,7 @@ func (x *InviteAnswerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InviteAnswerResponse.ProtoReflect.Descriptor instead.
 func (*InviteAnswerResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{14}
+	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *InviteAnswerResponse) GetFound() bool {
@@ -878,7 +978,7 @@ type InviteDeleteRequest struct {
 
 func (x *InviteDeleteRequest) Reset() {
 	*x = InviteDeleteRequest{}
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[15]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -890,7 +990,7 @@ func (x *InviteDeleteRequest) String() string {
 func (*InviteDeleteRequest) ProtoMessage() {}
 
 func (x *InviteDeleteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[15]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -903,7 +1003,7 @@ func (x *InviteDeleteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InviteDeleteRequest.ProtoReflect.Descriptor instead.
 func (*InviteDeleteRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{15}
+	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *InviteDeleteRequest) GetActorId() int64 {
@@ -936,7 +1036,7 @@ type InviteDeleteResponse struct {
 
 func (x *InviteDeleteResponse) Reset() {
 	*x = InviteDeleteResponse{}
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[16]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -948,7 +1048,7 @@ func (x *InviteDeleteResponse) String() string {
 func (*InviteDeleteResponse) ProtoMessage() {}
 
 func (x *InviteDeleteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[16]
+	mi := &file_proto_graphpb_socialgraph_follow_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -961,7 +1061,7 @@ func (x *InviteDeleteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InviteDeleteResponse.ProtoReflect.Descriptor instead.
 func (*InviteDeleteResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{16}
+	return file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *InviteDeleteResponse) GetFound() bool {
@@ -1014,6 +1114,15 @@ const file_proto_graphpb_socialgraph_follow_proto_rawDesc = "" +
 	"\x10over_daily_limit\x18\x02 \x01(\bR\x0eoverDailyLimit\x1a:\n" +
 	"\fResultsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x03R\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"S\n" +
+	"\x15InviteStandingRequest\x12\x19\n" +
+	"\bactor_id\x18\x01 \x01(\x03R\aactorId\x12\x1f\n" +
+	"\vinvitee_ids\x18\x02 \x03(\x03R\n" +
+	"inviteeIds\"\x9a\x01\n" +
+	"\x16InviteStandingResponse\x12D\n" +
+	"\aresults\x18\x01 \x03(\v2*.graph.InviteStandingResponse.ResultsEntryR\aresults\x1a:\n" +
+	"\fResultsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\x03R\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"}\n" +
 	"\x13InviteBrowseRequest\x12\x19\n" +
 	"\bactor_id\x18\x01 \x01(\x03R\aactorId\x12\x1d\n" +
@@ -1044,12 +1153,13 @@ const file_proto_graphpb_socialgraph_follow_proto_rawDesc = "" +
 	"invitee_id\x18\x02 \x01(\x03R\tinviteeId\x12%\n" +
 	"\x06viewer\x18\x03 \x01(\v2\r.graph.ViewerR\x06viewer\",\n" +
 	"\x14InviteDeleteResponse\x12\x14\n" +
-	"\x05found\x18\x01 \x01(\bR\x05found2\xf4\x04\n" +
+	"\x05found\x18\x01 \x01(\bR\x05found2\xc3\x05\n" +
 	"\x18SocialgraphFollowService\x12Q\n" +
 	"\x04Edit\x12#.graph.SocialgraphFollowEditRequest\x1a$.graph.SocialgraphFollowEditResponse\x12N\n" +
 	"\x03Add\x12\".graph.SocialgraphFollowAddRequest\x1a#.graph.SocialgraphFollowAddResponse\x12W\n" +
 	"\x06Delete\x12%.graph.SocialgraphFollowDeleteRequest\x1a&.graph.SocialgraphFollowDeleteResponse\x12>\n" +
-	"\tInviteAdd\x12\x17.graph.InviteAddRequest\x1a\x18.graph.InviteAddResponse\x12G\n" +
+	"\tInviteAdd\x12\x17.graph.InviteAddRequest\x1a\x18.graph.InviteAddResponse\x12M\n" +
+	"\x0eInviteStanding\x12\x1c.graph.InviteStandingRequest\x1a\x1d.graph.InviteStandingResponse\x12G\n" +
 	"\fInviteBrowse\x12\x1a.graph.InviteBrowseRequest\x1a\x1b.graph.InviteBrowseResponse\x12A\n" +
 	"\n" +
 	"InviteRead\x12\x18.graph.InviteReadRequest\x1a\x19.graph.InviteReadResponse\x12G\n" +
@@ -1069,7 +1179,7 @@ func file_proto_graphpb_socialgraph_follow_proto_rawDescGZIP() []byte {
 	return file_proto_graphpb_socialgraph_follow_proto_rawDescData
 }
 
-var file_proto_graphpb_socialgraph_follow_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_proto_graphpb_socialgraph_follow_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_proto_graphpb_socialgraph_follow_proto_goTypes = []any{
 	(*SocialgraphFollowEditRequest)(nil),    // 0: graph.SocialgraphFollowEditRequest
 	(*SocialgraphFollowEditResponse)(nil),   // 1: graph.SocialgraphFollowEditResponse
@@ -1080,56 +1190,62 @@ var file_proto_graphpb_socialgraph_follow_proto_goTypes = []any{
 	(*Invite)(nil),                          // 6: graph.Invite
 	(*InviteAddRequest)(nil),                // 7: graph.InviteAddRequest
 	(*InviteAddResponse)(nil),               // 8: graph.InviteAddResponse
-	(*InviteBrowseRequest)(nil),             // 9: graph.InviteBrowseRequest
-	(*InviteBrowseResponse)(nil),            // 10: graph.InviteBrowseResponse
-	(*InviteReadRequest)(nil),               // 11: graph.InviteReadRequest
-	(*InviteReadResponse)(nil),              // 12: graph.InviteReadResponse
-	(*InviteAnswerRequest)(nil),             // 13: graph.InviteAnswerRequest
-	(*InviteAnswerResponse)(nil),            // 14: graph.InviteAnswerResponse
-	(*InviteDeleteRequest)(nil),             // 15: graph.InviteDeleteRequest
-	(*InviteDeleteResponse)(nil),            // 16: graph.InviteDeleteResponse
-	nil,                                     // 17: graph.InviteAddResponse.ResultsEntry
-	(*Target)(nil),                          // 18: graph.Target
-	(*Source)(nil),                          // 19: graph.Source
-	(*Viewer)(nil),                          // 20: graph.Viewer
+	(*InviteStandingRequest)(nil),           // 9: graph.InviteStandingRequest
+	(*InviteStandingResponse)(nil),          // 10: graph.InviteStandingResponse
+	(*InviteBrowseRequest)(nil),             // 11: graph.InviteBrowseRequest
+	(*InviteBrowseResponse)(nil),            // 12: graph.InviteBrowseResponse
+	(*InviteReadRequest)(nil),               // 13: graph.InviteReadRequest
+	(*InviteReadResponse)(nil),              // 14: graph.InviteReadResponse
+	(*InviteAnswerRequest)(nil),             // 15: graph.InviteAnswerRequest
+	(*InviteAnswerResponse)(nil),            // 16: graph.InviteAnswerResponse
+	(*InviteDeleteRequest)(nil),             // 17: graph.InviteDeleteRequest
+	(*InviteDeleteResponse)(nil),            // 18: graph.InviteDeleteResponse
+	nil,                                     // 19: graph.InviteAddResponse.ResultsEntry
+	nil,                                     // 20: graph.InviteStandingResponse.ResultsEntry
+	(*Target)(nil),                          // 21: graph.Target
+	(*Source)(nil),                          // 22: graph.Source
+	(*Viewer)(nil),                          // 23: graph.Viewer
 }
 var file_proto_graphpb_socialgraph_follow_proto_depIdxs = []int32{
-	18, // 0: graph.SocialgraphFollowEditRequest.target:type_name -> graph.Target
-	19, // 1: graph.SocialgraphFollowEditRequest.source:type_name -> graph.Source
-	20, // 2: graph.SocialgraphFollowEditRequest.viewer:type_name -> graph.Viewer
-	18, // 3: graph.SocialgraphFollowAddRequest.target:type_name -> graph.Target
-	19, // 4: graph.SocialgraphFollowAddRequest.source:type_name -> graph.Source
-	20, // 5: graph.SocialgraphFollowAddRequest.viewer:type_name -> graph.Viewer
-	18, // 6: graph.SocialgraphFollowDeleteRequest.target:type_name -> graph.Target
-	19, // 7: graph.SocialgraphFollowDeleteRequest.source:type_name -> graph.Source
-	20, // 8: graph.SocialgraphFollowDeleteRequest.viewer:type_name -> graph.Viewer
-	20, // 9: graph.InviteAddRequest.viewer:type_name -> graph.Viewer
-	17, // 10: graph.InviteAddResponse.results:type_name -> graph.InviteAddResponse.ResultsEntry
-	6,  // 11: graph.InviteBrowseResponse.invites:type_name -> graph.Invite
-	6,  // 12: graph.InviteReadResponse.invite:type_name -> graph.Invite
-	20, // 13: graph.InviteAnswerRequest.viewer:type_name -> graph.Viewer
-	20, // 14: graph.InviteDeleteRequest.viewer:type_name -> graph.Viewer
-	0,  // 15: graph.SocialgraphFollowService.Edit:input_type -> graph.SocialgraphFollowEditRequest
-	2,  // 16: graph.SocialgraphFollowService.Add:input_type -> graph.SocialgraphFollowAddRequest
-	4,  // 17: graph.SocialgraphFollowService.Delete:input_type -> graph.SocialgraphFollowDeleteRequest
-	7,  // 18: graph.SocialgraphFollowService.InviteAdd:input_type -> graph.InviteAddRequest
-	9,  // 19: graph.SocialgraphFollowService.InviteBrowse:input_type -> graph.InviteBrowseRequest
-	11, // 20: graph.SocialgraphFollowService.InviteRead:input_type -> graph.InviteReadRequest
-	13, // 21: graph.SocialgraphFollowService.InviteAnswer:input_type -> graph.InviteAnswerRequest
-	15, // 22: graph.SocialgraphFollowService.InviteDelete:input_type -> graph.InviteDeleteRequest
-	1,  // 23: graph.SocialgraphFollowService.Edit:output_type -> graph.SocialgraphFollowEditResponse
-	3,  // 24: graph.SocialgraphFollowService.Add:output_type -> graph.SocialgraphFollowAddResponse
-	5,  // 25: graph.SocialgraphFollowService.Delete:output_type -> graph.SocialgraphFollowDeleteResponse
-	8,  // 26: graph.SocialgraphFollowService.InviteAdd:output_type -> graph.InviteAddResponse
-	10, // 27: graph.SocialgraphFollowService.InviteBrowse:output_type -> graph.InviteBrowseResponse
-	12, // 28: graph.SocialgraphFollowService.InviteRead:output_type -> graph.InviteReadResponse
-	14, // 29: graph.SocialgraphFollowService.InviteAnswer:output_type -> graph.InviteAnswerResponse
-	16, // 30: graph.SocialgraphFollowService.InviteDelete:output_type -> graph.InviteDeleteResponse
-	23, // [23:31] is the sub-list for method output_type
-	15, // [15:23] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	21, // 0: graph.SocialgraphFollowEditRequest.target:type_name -> graph.Target
+	22, // 1: graph.SocialgraphFollowEditRequest.source:type_name -> graph.Source
+	23, // 2: graph.SocialgraphFollowEditRequest.viewer:type_name -> graph.Viewer
+	21, // 3: graph.SocialgraphFollowAddRequest.target:type_name -> graph.Target
+	22, // 4: graph.SocialgraphFollowAddRequest.source:type_name -> graph.Source
+	23, // 5: graph.SocialgraphFollowAddRequest.viewer:type_name -> graph.Viewer
+	21, // 6: graph.SocialgraphFollowDeleteRequest.target:type_name -> graph.Target
+	22, // 7: graph.SocialgraphFollowDeleteRequest.source:type_name -> graph.Source
+	23, // 8: graph.SocialgraphFollowDeleteRequest.viewer:type_name -> graph.Viewer
+	23, // 9: graph.InviteAddRequest.viewer:type_name -> graph.Viewer
+	19, // 10: graph.InviteAddResponse.results:type_name -> graph.InviteAddResponse.ResultsEntry
+	20, // 11: graph.InviteStandingResponse.results:type_name -> graph.InviteStandingResponse.ResultsEntry
+	6,  // 12: graph.InviteBrowseResponse.invites:type_name -> graph.Invite
+	6,  // 13: graph.InviteReadResponse.invite:type_name -> graph.Invite
+	23, // 14: graph.InviteAnswerRequest.viewer:type_name -> graph.Viewer
+	23, // 15: graph.InviteDeleteRequest.viewer:type_name -> graph.Viewer
+	0,  // 16: graph.SocialgraphFollowService.Edit:input_type -> graph.SocialgraphFollowEditRequest
+	2,  // 17: graph.SocialgraphFollowService.Add:input_type -> graph.SocialgraphFollowAddRequest
+	4,  // 18: graph.SocialgraphFollowService.Delete:input_type -> graph.SocialgraphFollowDeleteRequest
+	7,  // 19: graph.SocialgraphFollowService.InviteAdd:input_type -> graph.InviteAddRequest
+	9,  // 20: graph.SocialgraphFollowService.InviteStanding:input_type -> graph.InviteStandingRequest
+	11, // 21: graph.SocialgraphFollowService.InviteBrowse:input_type -> graph.InviteBrowseRequest
+	13, // 22: graph.SocialgraphFollowService.InviteRead:input_type -> graph.InviteReadRequest
+	15, // 23: graph.SocialgraphFollowService.InviteAnswer:input_type -> graph.InviteAnswerRequest
+	17, // 24: graph.SocialgraphFollowService.InviteDelete:input_type -> graph.InviteDeleteRequest
+	1,  // 25: graph.SocialgraphFollowService.Edit:output_type -> graph.SocialgraphFollowEditResponse
+	3,  // 26: graph.SocialgraphFollowService.Add:output_type -> graph.SocialgraphFollowAddResponse
+	5,  // 27: graph.SocialgraphFollowService.Delete:output_type -> graph.SocialgraphFollowDeleteResponse
+	8,  // 28: graph.SocialgraphFollowService.InviteAdd:output_type -> graph.InviteAddResponse
+	10, // 29: graph.SocialgraphFollowService.InviteStanding:output_type -> graph.InviteStandingResponse
+	12, // 30: graph.SocialgraphFollowService.InviteBrowse:output_type -> graph.InviteBrowseResponse
+	14, // 31: graph.SocialgraphFollowService.InviteRead:output_type -> graph.InviteReadResponse
+	16, // 32: graph.SocialgraphFollowService.InviteAnswer:output_type -> graph.InviteAnswerResponse
+	18, // 33: graph.SocialgraphFollowService.InviteDelete:output_type -> graph.InviteDeleteResponse
+	25, // [25:34] is the sub-list for method output_type
+	16, // [16:25] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_proto_graphpb_socialgraph_follow_proto_init() }
@@ -1144,7 +1260,7 @@ func file_proto_graphpb_socialgraph_follow_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_graphpb_socialgraph_follow_proto_rawDesc), len(file_proto_graphpb_socialgraph_follow_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   18,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

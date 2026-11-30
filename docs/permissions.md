@@ -521,6 +521,14 @@ each person named is one of:
 Limits: 50 people in one request (400), and 200 invitations made in the last
 day that are still waiting (429).
 
+**Who could be invited** is asked before anybody is: `GET
+/socialgraph/:actor_id/invites/candidates/` lists the inviter's followers who
+neither follow the group nor have asked to, latest follower first, found by
+name with `?q=` (roadmap row 183 of anahita-web). Whoever would be answered
+`pending` or `cooldown` is in the list with that answer as `standing`, so
+that they can be shown and not ticked. The same rule as inviting decides who
+may ask (403 otherwise).
+
 **An invitation** waits 30 days, then lapses. While it waits, the person
 invited:
 

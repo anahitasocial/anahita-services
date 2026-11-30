@@ -80,6 +80,9 @@ type GraphBrowseConnectionNodesRequest struct {
 	// Only the ones this actor follows. Asked of a profile's followers, it
 	// gives who that actor and the profile have in common.
 	FollowedBy int64
+	// Only the ones who neither follow this actor nor have asked to: who
+	// could still be invited to it.
+	NotFollowing int64
 	// Only the ones whose name or alias holds this.
 	Search      string
 	Limit       uint64 `validate:"omitempty,numeric,max=100"`

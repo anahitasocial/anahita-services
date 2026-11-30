@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 
@@ -34,6 +35,11 @@ type InvitesRepoInterface interface {
 	// Add invites each of these people, and says what became of each one.
 	// maxWaiting is how many invitations to this actor may be waiting.
 	Add(actor *entities.AnahitaNode, inviterID int64, inviteeIDs []int64, maxWaiting uint64) (map[int64]string, error)
+
+	// Standing says, of these people, who cannot be invited to this actor
+	// yet, and why: pending (an invitation waits) or cooldown (they declined
+	// lately). The others are left out. Nothing is changed.
+	Standing(actorID int64, inviteeIDs []int64) (map[int64]string, error)
 
 	// Read returns the invitation waiting for this person to this actor, or
 	// nil.
@@ -280,6 +286,52 @@ func idPlaceholders(ids []int64) (string, []any) {
 	}
 
 	return strings.TrimSuffix(strings.Repeat("?,", len(ids)), ","), args
+}
+
+const selectInviteStanding = `
+SELECT node_a_id,
+       meta,
+       COALESCE(ends_at, NOW()) <= NOW(),
+       updated_at
+FROM edges
+WHERE type = ?
+  AND node_b_id = ?
+  AND node_a_id IN (%s)`
+
+func (r *invitesRepo) Standing(actorID int64, inviteeIDs []int64) (map[int64]string, error) {
+	results := map[int64]string{}
+	if actorID <= 0 || len(inviteeIDs) == 0 {
+		return results, nil
+	}
+
+	in, ids := idPlaceholders(inviteeIDs)
+	rows, err := r.db.Query(fmt.Sprintf(selectInviteStanding, in),
+		append([]any{constants.EdgeActorInviteEntityType, actorID}, ids...)...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var (
+			id      int64
+			meta    string
+			ended   bool
+			refused time.Time
+		)
+		if err := rows.Scan(&id, &meta, &ended, &refused); err != nil {
+			return nil, err
+		}
+		// The same two rules Add keeps.
+		switch {
+		case meta == constants.InviteMetaPending && !ended:
+			results[id] = constants.InviteResultPending
+		case meta == constants.InviteMetaDeclined && time.Since(refused) < constants.InviteCooldown:
+			results[id] = constants.InviteResultCooldown
+		}
+	}
+
+	return results, rows.Err()
 }
 
 func (r *invitesRepo) Read(actorID int64, inviteeID int64) (*Invite, error) {

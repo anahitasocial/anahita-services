@@ -174,7 +174,7 @@ type Node struct {
 	// Who may see a profile's followers and whom it follows (roadmap row
 	// 151): an access level, or empty for whoever may see the profile.
 	GraphAccess string `protobuf:"bytes,104,opt,name=graph_access,json=graphAccess,proto3" json:"graph_access,omitempty"`
-	// Whether search engines may show the profile and its posts (roadmap
+	// Whether search engines may index the profile and its posts (roadmap
 	// row 174).
 	SearchEngines bool `protobuf:"varint,105,opt,name=search_engines,json=searchEngines,proto3" json:"search_engines,omitempty"`
 	unknownFields protoimpl.UnknownFields

@@ -28,6 +28,9 @@ message BrowseNeighboursRequest {
     // not. For the people going to an event, and the ones who said maybe.
     string edge_meta = 12;
     string edge_meta_not = 13;
+    // Only neighbours who neither follow this actor nor have asked to:
+    // who could still be invited to it.
+    int64 not_following = 14;
 }
 
 message BrowseNeighboursResponse {
@@ -55,6 +58,9 @@ message BrowseConnectionNodesRequest {
     // Only the ones whose edge says exactly this in its meta, or does not.
     string edge_meta = 14;
     string edge_meta_not = 15;
+    // Only the ones who neither follow this actor nor have asked to: the
+    // viewer's followers who could still be invited to it.
+    int64 not_following = 16;
 }
 
 message BrowseConnectionNodesResponse {
