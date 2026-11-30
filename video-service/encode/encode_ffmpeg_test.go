@@ -7,6 +7,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"testing"
 	"time"
 )
@@ -272,7 +274,7 @@ func TestFfmpegLabelsASoundAnM4A(t *testing.T) {
 
 	source := filepath.Join(dir, "tone.wav")
 	if output, err := exec.Command("ffmpeg", "-nostdin", "-loglevel", "error", "-y",
-		"-f", "lavfi", "-i", "sine=frequency=440:duration=2", source).CombinedOutput(); err != nil {
+		"-f", "lavfi", "-i", "sine=frequency=440:duration=2", "-af", "volume=0.05", source).CombinedOutput(); err != nil {
 		t.Fatalf("making a sample: %v: %s", err, output)
 	}
 	container, err := AudioContainerOf(source)
@@ -310,5 +312,20 @@ func TestFfmpegLabelsASoundAnM4A(t *testing.T) {
 	}
 	if len(peaks) != PeakBars || loudest != 255 || peaks[50] < 128 {
 		t.Errorf("a steady tone's waveform: %v", peaks)
+	}
+
+	// A quiet sound is made louder: the tone at a twentieth of its
+	// strength comes out near the loudness a podcast has.
+	out2, err := exec.Command("ffmpeg", "-nostdin", "-hide_banner", "-i", out,
+		"-af", "volumedetect", "-f", "null", "-").CombinedOutput()
+	if err != nil {
+		t.Fatal(err)
+	}
+	mean := regexp.MustCompile(`mean_volume: (-?[0-9.]+) dB`).FindSubmatch(out2)
+	if mean == nil {
+		t.Fatalf("no loudness in %s", out2)
+	}
+	if level, _ := strconv.ParseFloat(string(mean[1]), 64); level < -22 {
+		t.Errorf("still quiet: %v dB", level)
 	}
 }

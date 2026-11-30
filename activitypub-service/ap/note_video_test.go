@@ -71,10 +71,10 @@ func TestAPostsVideoOrSoundIsReadWithItsPicture(t *testing.T) {
 	}
 }
 
-// An audio post goes with its sound and, as its picture, its listening
-// card at the API, which is drawn when first asked for (roadmap row 184 of
-// anahita-web).
-func TestASoundGoesWithItsListeningCard(t *testing.T) {
+// An audio post goes with its sound and, as its picture, its square
+// picture at the API: the wide card would be cut to its grey middle
+// (roadmap row 184 of anahita-web).
+func TestASoundGoesWithItsSquarePicture(t *testing.T) {
 	a := Addresses{Site: site.Addresses{Domain: "example.org", WebURL: "https://example.org", APIURL: "https://api.example.org"}}
 	post := &entities.AnahitaNode{ID: 42, UUID: "u-42", Type: videos.AudioNodeType}
 	note := (&Note{}).WithAudio(a, post, &videos.Audio{Key: "k/audio.m4a", Duration: 20})
@@ -84,7 +84,7 @@ func TestASoundGoesWithItsListeningCard(t *testing.T) {
 	}
 	sent := note.Attachment[0]
 	if sent.Type != "Audio" || sent.Icon == nil ||
-		sent.Icon.URL != "https://api.example.org/videos/42/files/card.jpg" || sent.Icon.MediaType != "image/jpeg" {
+		sent.Icon.URL != "https://api.example.org/videos/42/files/picture.jpg" || sent.Icon.MediaType != "image/jpeg" {
 		t.Errorf("sent: %+v %+v", sent, sent.Icon)
 	}
 }

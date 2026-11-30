@@ -76,7 +76,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <ul>
 <li><a href="#text-service">Notes, articles and topics</a> <span class="count">49</span></li>
 <li><a href="#photo-service">Photo posts</a> <span class="count">17</span></li>
-<li><a href="#video-service">Video posts</a> <span class="count">22</span></li>
+<li><a href="#video-service">Video posts</a> <span class="count">23</span></li>
 <li><a href="#like-service">Likes</a> <span class="count">3</span></li>
 <li><a href="#link-preview-service">Link previews</a> <span class="count">4</span></li>
 <li><a href="#hashtag-service">Hashtags</a> <span class="count">10</span></li>
@@ -8763,6 +8763,32 @@ who may call it: somebody signed in.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).UploadComplete</code></p>
+</details>
+<details class="route" id="postVideosUploadsByIdCover" data-search="post /videos/uploads/{id}/cover a sound&#39;s cover, while it is sent a picture, jpeg, png, webp or gif, at most 15 mb, as the multipart field `cover`, before the upload is complete. the worker makes it the post&#39;s cover, in place of a picture the file carries, so it is there when the post first goes out.
+
+who may call it: somebody signed in.">
+<summary><span class="method post">POST</span> <code class="path">/videos/uploads/{id}/cover</code> <span class="summary">A sound&#39;s cover, while it is sent</span></summary>
+<div class="description"><p>A picture, JPEG, PNG, WebP or GIF, at most 15 MB, as the multipart field <code>cover</code>, before the upload is complete. The worker makes it the post&#39;s cover, in place of a picture the file carries, so it is there when the post first goes out.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>string (uuid)</td><td>The upload&#39;s id, as its start answered.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>No Content</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">404</td><td>there is no such upload of the viewer&#39;s</td></tr>
+<tr><td class="status s4">409</td><td><code>not_a_sound</code>: it is a video; <code>not_uploading</code>: it is not being sent any more<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">413</td><td><code>too_large</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">415</td><td><code>not_a_picture</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).UploadCover</code></p>
 </details>
 <details class="route" id="postVideosUploadsByIdParts" data-search="post /videos/uploads/{id}/parts where to send some parts signed addresses, good for an hour, each part sent to its own with put.
 

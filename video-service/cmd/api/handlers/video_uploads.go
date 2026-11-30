@@ -5,8 +5,10 @@ import (
 	"anahita-libs/photos"
 	"anahita-libs/responses"
 	"anahita-libs/threads"
+	"bytes"
 	"encoding/json"
 	"errors"
+	"io"
 	"log"
 	"net/http"
 	"slices"
@@ -458,6 +460,76 @@ func (h *videoHandler) UploadParts(c echo.Context) error {
 		parts = append(parts, UploadPart{Number: req.Numbers[i], URL: url})
 	}
 	return c.JSON(http.StatusOK, responses.Unpaged[UploadPart]{Data: parts})
+}
+
+// coverTypes are the pictures taken as a sound's cover while it is
+// uploaded, told by their first bytes.
+var coverTypes = map[string]bool{"image/jpeg": true, "image/png": true, "image/webp": true, "image/gif": true}
+
+// UploadCover takes the cover its author chose for a sound while it is
+// being sent (roadmap row 184 of anahita-web): kept beside it, as it is,
+// until the worker makes the post and makes this its cover, in place of a
+// picture the file carries. So the cover is there from the moment the post
+// is, when it goes to Bluesky and the fediverse. Sent again, the last one
+// is kept.
+//
+//	POST /videos/uploads/:id/cover   multipart, the picture as "cover"
+func (h *videoHandler) UploadCover(c echo.Context) error {
+	upload, refused := h.ownUpload(c)
+	if refused != 0 {
+		return c.NoContent(refused)
+	}
+	if upload.Kind != videos.KindAudio {
+		return refuseUpload(c, http.StatusConflict, "not_a_sound")
+	}
+	if upload.Status != videos.StatusUploading {
+		return refuseUpload(c, http.StatusConflict, "not_uploading")
+	}
+
+	field, err := c.FormFile("cover")
+	if err != nil {
+		return c.NoContent(http.StatusBadRequest)
+	}
+	if field.Size > videos.GivenCoverMax {
+		return refuseUpload(c, http.StatusRequestEntityTooLarge, "too_large")
+	}
+	file, err := field.Open()
+	if err != nil {
+		return c.NoContent(http.StatusBadRequest)
+	}
+	defer file.Close()
+	picture, err := io.ReadAll(io.LimitReader(file, videos.GivenCoverMax+1))
+	if err != nil || int64(len(picture)) > videos.GivenCoverMax {
+		return refuseUpload(c, http.StatusRequestEntityTooLarge, "too_large")
+	}
+	kind := http.DetectContentType(picture)
+	if !coverTypes[kind] {
+		return refuseUpload(c, http.StatusUnsupportedMediaType, "not_a_picture")
+	}
+
+	key := videos.GivenCoverKey(videos.Folder(upload.OwnerID, upload.ID))
+	address, err := h.Srv.Transfers.StoreURL(key, kind)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	req, err := http.NewRequestWithContext(c.Request().Context(), http.MethodPut, address, bytes.NewReader(picture))
+	if err != nil {
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	req.ContentLength = int64(len(picture))
+	req.Header.Set("Content-Type", kind)
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	res.Body.Close()
+	if res.StatusCode >= 300 {
+		log.Printf("upload %s: its cover answered %d", upload.ID, res.StatusCode)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	return c.NoContent(http.StatusNoContent)
 }
 
 // UploadComplete makes one file of what was sent and hands it to the

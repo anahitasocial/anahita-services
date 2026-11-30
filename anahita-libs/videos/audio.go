@@ -83,6 +83,22 @@ func (a *Audio) Keys() []string {
 func AudioKey(folder string) string { return folder + AudioFile }
 func CoverKey(folder string) string { return folder + CoverFile }
 
+// GivenCoverFile is the picture its author chose for an audio post while
+// uploading it (roadmap row 184 of anahita-web), kept beside the upload as
+// it was sent until the worker makes the post's cover of it.
+const GivenCoverFile = "cover-given"
+
+func GivenCoverKey(folder string) string { return folder + GivenCoverFile }
+
+// GivenCoverMax is the most a cover chosen while uploading may be.
+const GivenCoverMax = 15 << 20
+
+// PictureFile is the square picture of an audio post, asked for by name
+// under its files: its cover, the file's picture or its author's profile
+// photo. Sent to the fediverse, whose players show a square, where the
+// wide listening card would be cut to its middle.
+const PictureFile = "picture.jpg"
+
 // FilesOf is every file a post of video-service's keeps, whichever kind it
 // is: for the sweep that keeps what is named, and for removing a post.
 func FilesOf(meta []byte) []string {

@@ -272,13 +272,20 @@ make it.
    `VIDEO_DAILY_UPLOADS` with videos.
 2. **The worker** reads the file by its first bytes, as it reads a video,
    wants a sound in it, and keeps **one file,** AAC at 128 kbit/s in an M4A
-   (`audio.m4a`), made to start at once, with nothing else of the file. It
-   is labelled an M4A in its first bytes (`ftyp M4A `, ffmpeg's `ipod`
+   (`audio.m4a`), made to start at once, with nothing else of the file,
+   brought to the loudness podcasts are made at (-16 LUFS, peaks under
+   -1.5 dB, ffmpeg's `loudnorm`), so that a quiet voice note is heard as
+   easily as any sound (the user, 2026-11-29). It is labelled an M4A in its first bytes (`ftyp M4A `, ffmpeg's `ipod`
    muxer): Mastodon goes by them, and took the generic MP4 label for a
    video with no picture, a file of no known kind (roadmap row 184 of
    anahita-web). The
    picture a file carries, an album's cover, becomes its cover
-   (`cover.jpg`); a file with none has no cover.
+   (`cover.jpg`); a file with none has no cover. A cover its author chose
+   while sending it comes first: sent with `POST /videos/uploads/:id/cover`
+   before the upload is complete (JPEG, PNG, WebP or GIF, at most 15 MB),
+   kept beside it as `cover-given`, and made by the worker its cover, a
+   JPEG no wider than 1600 pixels, so that it is there when the post first
+   goes out (roadmap row 184 of anahita-web).
 3. **The post** has a title, words and the rest as a video post has; its
    meta holds `audio`: how long it plays, its file, and its cover. The API
    sends it as `audio: { duration, url, type, cover, peaks }`, at
@@ -302,7 +309,9 @@ make it.
    under an Audio tab.
 4. **Downloaded** as a video is, its M4A, where downloading is allowed.
 5. **To the fediverse** as a note with Mastodon's `Audio` attachment, its
-   listening card as its `icon`, its title first; **to Bluesky,** which has
+   square picture as its `icon` (`picture.jpg`: its cover, the file's
+   picture or its author's photo; Mastodon's player cuts a picture to a
+   square from its middle, which of the wide card is only grey), its title first; **to Bluesky,** which has
    no sound, as its words with a card that leads to it here, "Listen on
    <site> · 0:20", its title under that and its listening card the card's
    picture; **anywhere else** a link goes, its listening card is the page's

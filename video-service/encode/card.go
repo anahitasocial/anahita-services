@@ -22,6 +22,15 @@ const (
 	cardTextLeft = 640
 )
 
+// Picture makes a picture an author chose for an audio post into its
+// cover: a JPEG no wider than 1600 pixels, and nothing else of the file.
+func Picture(ctx context.Context, in, out string) error {
+	_, err := run(ctx, "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+		"-i", in, "-vf", "scale='min(1600,iw)':-2", "-frames:v", "1",
+		"-map_metadata", "-1", "-q:v", "3", "-f", "image2", out)
+	return err
+}
+
 // Card draws an audio post's listening card (roadmap row 184 of
 // anahita-web) into `out`, a JPEG: flat dark grey, `picture` square on the
 // left, centred and cut to fit (a plain square when there is none), a round

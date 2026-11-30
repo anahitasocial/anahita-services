@@ -41171,6 +41171,76 @@
         "x-viewer": "signed_in"
       }
     },
+    "/videos/uploads/{id}/cover": {
+      "post": {
+        "description": "A picture, JPEG, PNG, WebP or GIF, at most 15 MB, as the multipart field `cover`, before the upload is complete. The worker makes it the post's cover, in place of a picture the file carries, so it is there when the post first goes out.\n\nWho may call it: somebody signed in.",
+        "operationId": "postVideosUploadsByIdCover",
+        "parameters": [
+          {
+            "description": "The upload's id, as its start answered.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "404": {
+            "description": "there is no such upload of the viewer's"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`not_a_sound`: it is a video; `not_uploading`: it is not being sent any more"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`too_large`"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`not_a_picture`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A sound's cover, while it is sent",
+        "tags": [
+          "video-service"
+        ],
+        "x-handler": "video/cmd/api/handlers.(*videoHandler).UploadCover",
+        "x-viewer": "signed_in"
+      }
+    },
     "/videos/uploads/{id}/parts": {
       "post": {
         "description": "Signed addresses, good for an hour, each part sent to its own with PUT.\n\nWho may call it: somebody signed in.",

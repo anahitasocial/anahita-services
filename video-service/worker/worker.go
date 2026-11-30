@@ -42,6 +42,8 @@ type Encoder interface {
 	ProbeSound(ctx context.Context, path string, maxSeconds int) (*encode.SoundInfo, string, error)
 	EncodeSound(ctx context.Context, container, in, out string, maxSeconds int) error
 	Cover(ctx context.Context, container, in, out string) error
+	// The cover its author chose while uploading it, made a JPEG.
+	Picture(ctx context.Context, in, out string) error
 	// Its waveform, measured from the file the post keeps.
 	Peaks(ctx context.Context, path string, bars int) ([]int, error)
 }
@@ -77,6 +79,10 @@ func (FFmpeg) Peaks(ctx context.Context, path string, bars int) ([]int, error) {
 	return encode.Peaks(ctx, path, bars)
 }
 
+func (FFmpeg) Picture(ctx context.Context, in, out string) error {
+	return encode.Picture(ctx, in, out)
+}
+
 func (FFmpeg) Card(ctx context.Context, picture, out, length string) error {
 	return encode.Card(ctx, picture, out, length)
 }
@@ -102,6 +108,9 @@ type Replies interface {
 
 type Remover interface {
 	Delete(req *services.FileDeleteRequest) error
+	// Whether a file is there: an audio post's cover, chosen while it was
+	// uploaded.
+	Exists(req *services.FileExistsRequest) (bool, error)
 }
 
 // Worker does the work on one upload at a time.
@@ -482,7 +491,11 @@ func (w *Worker) makeAudio(ctx context.Context, upload *repositories.Upload, dir
 		audio.Peaks = peaks
 	}
 
-	if info.HasCover {
+	// The cover its author chose while uploading it, before the picture
+	// the file carries (roadmap row 184 of anahita-web).
+	if given := w.givenCover(ctx, upload, dir, folder); given != "" {
+		audio.Cover = given
+	} else if info.HasCover {
 		cover := filepath.Join(dir, videos.CoverFile)
 		if err := w.Encoder.Cover(ctx, container, source, cover); err != nil {
 			// A sound with no cover is still a sound.
@@ -497,6 +510,39 @@ func (w *Worker) makeAudio(ctx context.Context, upload *repositories.Upload, dir
 	}
 	w.drawCard(ctx, upload, audio)
 	return audio, nil
+}
+
+// givenCover makes the picture its author sent with the upload, when
+// there is one, its cover, and lets the picture as sent go. Its key, or ""
+// when there is none or it could not be made: the post is still a post.
+func (w *Worker) givenCover(ctx context.Context, upload *repositories.Upload, dir, folder string) string {
+	if w.Files == nil {
+		return ""
+	}
+	given := videos.GivenCoverKey(folder)
+	exists := services.NewFileRequest().Exists
+	exists.Path = given
+	if there, err := w.Files.Exists(exists); err != nil || !there {
+		return ""
+	}
+	defer w.remove([]string{given})
+
+	source := filepath.Join(dir, "cover-given")
+	if err := w.fetchUpTo(ctx, given, source, videos.GivenCoverMax); err != nil {
+		log.Printf("video %s: its cover could not be read: %v", upload.ID, err)
+		return ""
+	}
+	cover := filepath.Join(dir, videos.CoverFile)
+	if err := w.Encoder.Picture(ctx, source, cover); err != nil {
+		log.Printf("video %s: its cover could not be made: %v", upload.ID, err)
+		return ""
+	}
+	key := videos.CoverKey(folder)
+	if _, err := w.store(ctx, cover, key, videos.MimePoster); err != nil {
+		log.Printf("video %s: its cover could not be kept: %v", upload.ID, err)
+		return ""
+	}
+	return key
 }
 
 // drawCard draws an audio post's listening card before the post is made,

@@ -134,9 +134,9 @@ func ProbeSound(ctx context.Context, path string, maxSeconds int) (*SoundInfo, s
 	return info, container, err
 }
 
-// EncodeSound makes the one file an audio post keeps: its first sound, as
-// AAC at 128 kbit/s in an M4A, made to start playing before it has all
-// arrived, and nothing else of the file.
+// EncodeSound makes the one file an audio post keeps: its first sound,
+// brought to an even loudness, as AAC at 128 kbit/s in an M4A, made to
+// start playing before it has all arrived, and nothing else of the file.
 //
 // It is written by ffmpeg's ipod muxer, which labels the file an M4A
 // (`ftyp M4A `). The mp4 muxer labelled it `isom`, a video's label, and
@@ -149,7 +149,11 @@ func EncodeSound(ctx context.Context, container, in, out string, maxSeconds int)
 	args = append(args,
 		"-map", "0:a:0",
 		"-vn",
-		"-c:a", "aac", "-b:a", "128k", "-ac", "2",
+		// Brought to the loudness podcasts are made at, -16 LUFS, its peaks
+		// kept under -1.5 dB: a quiet voice note is heard as easily as any
+		// other sound (the user, 2026-11-29). One pass, as it is made.
+		"-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+		"-c:a", "aac", "-b:a", "128k", "-ac", "2", "-ar", "48000",
 		"-map_metadata", "-1", "-map_chapters", "-1", "-sn", "-dn",
 		"-movflags", "+faststart",
 	)

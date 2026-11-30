@@ -91,6 +91,21 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusConflict, responses.Refusal{},
 			"`not_uploading`: it is not being sent any more")
 
+	videos.POST("/uploads/:id/cover", r.handler.Video.UploadCover, r.authorize).
+		Summary("A sound's cover, while it is sent").
+		Describe("A picture, JPEG, PNG, WebP or GIF, at most 15 MB, as the multipart field "+
+			"`cover`, before the upload is complete. The worker makes it the post's cover, in "+
+			"place of a picture the file carries, so it is there when the post first goes out.").
+		Viewer(apidoc.SignedIn).
+		Takes(&handlers.UploadRef{}).
+		Unbound().
+		Sends(http.StatusNoContent, nil).
+		Refuses(http.StatusNotFound, mine).
+		Sends(http.StatusConflict, responses.Refusal{},
+			"`not_a_sound`: it is a video; `not_uploading`: it is not being sent any more").
+		Sends(http.StatusRequestEntityTooLarge, responses.Refusal{}, "`too_large`").
+		Sends(http.StatusUnsupportedMediaType, responses.Refusal{}, "`not_a_picture`")
+
 	videos.POST("/uploads/:id/complete", r.handler.Video.UploadComplete, r.authorize).
 		Summary("Say every part is sent").
 		Describe("The worker then makes the post. Said twice, the answer is how it stands.").

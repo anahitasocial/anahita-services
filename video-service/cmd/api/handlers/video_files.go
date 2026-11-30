@@ -59,6 +59,14 @@ func (h *videoHandler) File(c echo.Context) error {
 			key = audio.Cover
 		case videos.CardFile:
 			key = h.card(c, medium, audio)
+		case videos.PictureFile:
+			// Square, for the fediverse's players: the cover, the
+			// file's picture or the author's photo.
+			author := medium.Author
+			if author == nil || author.ID == 0 {
+				author, _ = h.Srv.ActorsGRPC.Read(medium.CreatedBy, entities.NewViewer())
+			}
+			key = videos.CardSource(medium, author, audio)
 		}
 	} else if video := videos.FromMeta(medium.Meta); video != nil {
 		if name == "poster.jpg" {

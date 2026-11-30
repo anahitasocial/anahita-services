@@ -724,10 +724,10 @@ loop, so a clip made of a GIF is one there too, with nothing said to make
 it so.
 
 **An audio post goes with its sound,** as Mastodon's `Audio` attachment
-(`audio/mp4`) at `/ap/notes/<uuid>/video`, its listening card as its
-`icon` at `/videos/<id>/files/card.jpg` on the API (its cover or its
-author's photo with a play button and its length, drawn when first asked
-for), and its title as the first line, as a video post's are
+(`audio/mp4`) at `/ap/notes/<uuid>/video`, its square picture as its
+`icon` at `/videos/<id>/files/picture.jpg` on the API (its cover, the
+file's picture or its author's photo: Mastodon's player cuts a picture to
+a square from its middle), and its title as the first line, as a video post's are
 ([Audio posts](videos.md#audio-posts)).
 
 **A post goes with its locations,** the ones its author chose for it (the

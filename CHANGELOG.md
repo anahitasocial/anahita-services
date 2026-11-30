@@ -10,6 +10,28 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+1. **A sound's cover, sent while it is uploaded:**
+   `POST /videos/uploads/:id/cover`, before the upload is complete. The
+   worker makes it the post's cover, in place of a picture the file
+   carries, so that Bluesky's card and the fediverse have it from the
+   moment the post is made ([Videos](docs/videos.md#audio-posts)).
+
+### Changed
+
+1. **A sound is brought to an even loudness** as the worker makes it, the
+   loudness podcasts are made at (-16 LUFS), so that a quiet voice note is
+   heard as easily as any sound. For what is posted from now on.
+
+### Fixed
+
+1. **An audio post's picture on Mastodon:** the fediverse is sent its
+   square picture (`/videos/:id/files/picture.jpg`), the cover or the
+   author's photo; Mastodon cut the wide listening card to its grey middle.
+
 ## v1.9.1 Birth, 2026-11-29
 
 ### Fixed

@@ -139,6 +139,13 @@ func (s *store) UploadComplete(path, id string, max int64) (int64, error) { retu
 func (s *store) UploadAbort(path, id string) error                        { return nil }
 func (s *store) Stat(path string) (bool, int64, error)                    { return false, 0, nil }
 
+func (s *store) Exists(req *services.FileExistsRequest) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, there := s.kept[req.Path]
+	return there, nil
+}
+
 func (s *store) Delete(req *services.FileDeleteRequest) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -157,6 +164,8 @@ func (s *store) keys() []string {
 }
 
 type fakeEncoder struct {
+	// How many chosen covers were made JPEGs.
+	pictures int
 	info     *encode.Info
 	probeErr error
 	// "mov" unless said.
@@ -209,6 +218,11 @@ func (f *fakeEncoder) EncodeSound(ctx context.Context, container, in, out string
 
 func (f *fakeEncoder) Cover(ctx context.Context, container, in, out string) error {
 	return os.WriteFile(out, []byte("a cover"), 0o644)
+}
+
+func (f *fakeEncoder) Picture(ctx context.Context, in, out string) error {
+	f.pictures++
+	return os.WriteFile(out, []byte("a cover chosen"), 0o644)
 }
 
 func (f *fakeEncoder) Peaks(ctx context.Context, path string, bars int) ([]int, error) {
@@ -678,5 +692,31 @@ func TestNotesNotMadeForNowAreTriedAgain(t *testing.T) {
 	}
 	if f.uploads.upload.Status != videos.StatusProcessing || f.uploads.released != 1 || len(f.posts.deleted) != 1 {
 		t.Errorf("ended as %s, released %d, deleted %v", f.uploads.upload.Status, f.uploads.released, f.posts.deleted)
+	}
+}
+
+// A cover its author chose while uploading a sound becomes the post's
+// cover, in place of the picture the file carries, and the picture as it
+// was sent is let go (roadmap row 184 of anahita-web).
+func TestACoverChosenWhileUploadingIsTheSoundsCover(t *testing.T) {
+	f := newFixture(t)
+	f.uploads.upload.Kind = videos.KindAudio
+	f.encoder.cover = true
+	f.worker.AudioMaxBytes, f.worker.AudioMaxSeconds = 1<<20, 3600
+	folder := videos.Folder(9, f.uploads.upload.ID)
+	f.store.kept[videos.GivenCoverKey(folder)] = []byte("a picture chosen")
+
+	if worked, err := f.worker.Once(); err != nil || !worked {
+		t.Fatalf("worked %v %v", worked, err)
+	}
+	if f.encoder.pictures != 1 || string(f.store.kept[folder+"cover.jpg"]) != "a cover chosen" {
+		t.Errorf("made %d, its cover %q", f.encoder.pictures, f.store.kept[folder+"cover.jpg"])
+	}
+	if _, left := f.store.kept[videos.GivenCoverKey(folder)]; left {
+		t.Error("the picture as sent is still there")
+	}
+	audio := videos.AudioFromMeta(f.posts.added[0].Meta)
+	if audio == nil || audio.Cover != folder+"cover.jpg" {
+		t.Errorf("the post: %+v", audio)
 	}
 }
