@@ -44,6 +44,15 @@ Releases before v1.0.17 are described on GitHub, under
    cover photos, and pictures from other servers; for what is uploaded from
    now on ([Photos](docs/photos.md#what-is-stored)).
 
+### Upgrading
+
+1. **One migration,** `discoverable`: a column on `nodes`, on for every
+   person here unless they had turned it off in their Federated settings,
+   run by the migration job as any upgrade's are
+   ([Upgrading](docs/deploying.md#upgrading)). A profile from the fediverse
+   already kept here counts as not discoverable until it is read again from
+   its server, so a site's Remote list starts short and fills.
+
 ## v1.9.1 Birth, 2026-11-29
 
 ### Fixed
