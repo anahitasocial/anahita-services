@@ -10,14 +10,22 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Changed
+
+1. **Explore leaves out the muted and blocked servers too:** `unfollowed=1`
+   also leaves out whoever the viewer muted, and every profile on a server
+   they blocked for themselves. Other lists of profiles keep them, to be
+   found again ([People](docs/people.md#the-api)).
+
 ## v1.9.4 Birth, 2026-11-30
 
 ### Added
 
 1. **Lists of profiles without the ones you follow:** `unfollowed=1` on
-   `GET /people/`, `/groups/` and `/channels/` leaves out the viewer,
-   whoever they follow, asked to follow or muted, and every profile on a
-   server they blocked for themselves, for a server's Explore page,
+   `GET /people/`, `/groups/` and `/channels/` leaves out the viewer and
+   whoever they follow or asked to follow, for a server's Explore page,
    which shows somebody signed in what they have not found yet
    ([People](docs/people.md#the-api)). Nothing changes for a visitor.
 
