@@ -44,6 +44,8 @@ const (
 	// How far around a point, in kilometres.
 	MinRadiusKm = 1
 	MaxRadiusKm = 500
+	// The most reactions from others a post may be asked to have.
+	MaxMinReactions = 1000
 	// A keyword's length, in characters.
 	MinKeywordLength = 2
 	MaxKeywordLength = 50
@@ -121,6 +123,14 @@ type Filters struct {
 	// Where a post was written: "" anywhere, "here" on this installation,
 	// "elsewhere" on another server, on the fediverse or Bluesky.
 	Origin string `json:"origin,omitempty"`
+	// Posts with at least this many reactions from people other than
+	// their author: likes, replies and reposts (anahita-web roadmap row
+	// 185, Explore's Posts tab). Not ranked by them: a post passes or not,
+	// and stands where its date puts it. 0 for any.
+	MinReactions int `json:"min_reactions,omitempty"`
+	// Posts by people who chose to be discovered (Settings › Fediverse),
+	// by their author, wherever they were posted.
+	DiscoverableOnly bool `json:"discoverable_only,omitempty"`
 }
 
 // Near is a point and how far around it, in kilometres.
@@ -147,6 +157,10 @@ type Exclude struct {
 	Hashtags []string `json:"hashtags"`
 	Keywords []string `json:"keywords"`
 	Actors   []int64  `json:"actors"`
+	// Posts by the feed's owner, and by or on profiles they follow or
+	// asked to follow: what they have not found yet, as Explore's Posts
+	// tab is read for whoever reads it (anahita-web roadmap row 185).
+	Following bool `json:"following,omitempty"`
 }
 
 // The words a definition uses for kinds of post, and the types they stand
@@ -199,6 +213,7 @@ const (
 	RefusedMatch         Refusal = "unknown_match"
 	RefusedNear          Refusal = "invalid_near"
 	RefusedOrigin        Refusal = "unknown_origin"
+	RefusedMinReactions  Refusal = "invalid_min_reactions"
 )
 
 // AsRefusal reports the reason in err, when it is one of the above.
@@ -310,6 +325,10 @@ func (d *Definition) Check() error {
 	case "", OriginHere, OriginElsewhere:
 	default:
 		return RefusedOrigin
+	}
+
+	if d.Filters.MinReactions < 0 || d.Filters.MinReactions > MaxMinReactions {
+		return RefusedMinReactions
 	}
 
 	if d.Order == "" {
@@ -536,4 +555,24 @@ func orEmptyWords(words []string) []string {
 		return []string{}
 	}
 	return words
+}
+
+// Explore is the feed of Explore's Posts tab (anahita-web roadmap row 185):
+// what was written here, by people who chose to be discovered, with at
+// least minReactions reactions from others, and without replies. Read with
+// its reader as its owner, it leaves out their own posts and what they
+// follow; a visitor follows nobody. Newest first, as every feed is: a post
+// passes or not, and is never ranked.
+func Explore(minReactions int) *Definition {
+	minReactions = max(0, min(minReactions, MaxMinReactions))
+
+	return &Definition{
+		Filters: Filters{
+			Origin:           OriginHere,
+			MinReactions:     minReactions,
+			DiscoverableOnly: true,
+		},
+		Exclude: Exclude{Following: true},
+		Order:   OrderNewest,
+	}
 }

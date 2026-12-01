@@ -85,6 +85,56 @@ const feedCustomNear = `(
 	)
 )`
 
+// At least so many reactions from people other than the post's author:
+// likes, replies and reposts, each counted (anahita-web roadmap row 185).
+// The counts kept on the post come first, so that only the few posts that
+// could pass are counted again, leaving out what their author did: a thread
+// of one's own is not an answer. The threshold twice.
+const feedCustomReacted = `(
+	node.vote_up_count + node.comment_count + node.repost_count >= ?
+	AND (
+		(
+			SELECT COUNT(*)
+			FROM edges AS liked
+			WHERE liked.type = ?
+			  AND liked.node_b_id = node.id
+			  AND NOT (liked.node_a_id <=> node.created_by)
+		)
+		+ (
+			SELECT COUNT(*)
+			FROM nodes AS reply
+			WHERE reply.root_id = node.id
+			  AND reply.enabled = 1
+			  AND reply.deleted_at IS NULL
+			  AND NOT (reply.created_by <=> node.created_by)
+		)
+		+ (
+			SELECT COUNT(*)
+			FROM nodes AS repost
+			WHERE repost.parent_id = node.id
+			  AND repost.type = ?
+			  AND NOT (repost.created_by <=> node.created_by)
+		)
+	) >= ?
+)`
+
+// Written by somebody who chose to be discovered.
+const feedCustomByDiscoverable = `EXISTS (
+	SELECT 1
+	FROM nodes AS author
+	WHERE author.id = node.created_by
+	  AND author.discoverable = 1
+)`
+
+// Neither by nor on a profile the feed's owner follows or asked to follow.
+const feedCustomNotFollowed = `NOT EXISTS (
+	SELECT 1
+	FROM edges AS followed
+	WHERE followed.type IN (?, ?)
+	  AND followed.node_a_id = ?
+	  AND followed.node_b_id IN (node.owner_id, node.created_by)
+)`
+
 // Older than the cursor: written before it, or in the same second with a
 // smaller id.
 const feedCustomOlder = `(
@@ -105,7 +155,7 @@ func (repo *FeedCustomRepo) Browse(def *feeds.Definition, ownerID int64, before 
 
 	query = feedCustomMatching(query, def, ownerID)
 	query = feedCustomFilters(query, def)
-	query = feedCustomExclusions(query, def)
+	query = feedCustomExclusions(query, def, ownerID)
 
 	// Replies are read in their thread, unless the feed asks for them.
 	if !def.IncludeReplies {
@@ -206,7 +256,8 @@ func feedCustomMatches(def *feeds.Definition, ownerID int64) (matches []sq.Sqliz
 }
 
 // feedCustomFilters is what a post must be, whatever it matches: on a kind
-// of profile, in a language, written here or elsewhere.
+// of profile, in a language, written here or elsewhere, by somebody who
+// chose to be discovered, answered by others.
 func feedCustomFilters(query sq.SelectBuilder, def *feeds.Definition) sq.SelectBuilder {
 	if types := def.ActorEntityTypes(); len(types) > 0 {
 		query = query.Where(sq.Eq{"owner.type": types})
@@ -225,12 +276,30 @@ func feedCustomFilters(query sq.SelectBuilder, def *feeds.Definition) sq.SelectB
 		query = query.Where("node.uri <> ''")
 	}
 
+	if def.Filters.DiscoverableOnly {
+		query = query.Where(feedCustomByDiscoverable)
+	}
+
+	if n := def.Filters.MinReactions; n > 0 {
+		query = query.Where(feedCustomReacted,
+			n, constants.EdgeBaseLikeEntityType, constants.NodeBaseRepostType, n)
+	}
+
 	return query
 }
 
 // feedCustomExclusions leaves out what the feed says to, whatever else is
-// true of the post.
-func feedCustomExclusions(query sq.SelectBuilder, def *feeds.Definition) sq.SelectBuilder {
+// true of the post. What its owner follows is left out only when there is
+// an owner: a visitor reading Explore's Posts tab follows nobody.
+func feedCustomExclusions(query sq.SelectBuilder, def *feeds.Definition, ownerID int64) sq.SelectBuilder {
+	if def.Exclude.Following && ownerID > 0 {
+		query = query.
+			Where(sq.NotEq{"node.owner_id": ownerID}).
+			Where("NOT (node.created_by <=> ?)", ownerID).
+			Where(feedCustomNotFollowed,
+				constants.EdgeFollowEntityType, constants.EdgeFollowRequestEntityType, ownerID)
+	}
+
 	if len(def.Exclude.Actors) > 0 {
 		query = query.
 			Where(sq.NotEq{"node.owner_id": def.Exclude.Actors}).

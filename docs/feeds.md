@@ -15,9 +15,10 @@ Its routes are in the API reference: [feed-service](api/index.html#feed-service)
 7. [Keeping feeds on the home page](#keeping-feeds-on-the-home-page)
 8. [In search](#in-search)
 9. [Discover](#discover)
-10. [Endpoints](#endpoints)
-11. [Where the code is](#where-the-code-is)
-12. [What is not built](#what-is-not-built)
+10. [Explore](#explore)
+11. [Endpoints](#endpoints)
+12. [Where the code is](#where-the-code-is)
+13. [What is not built](#what-is-not-built)
 
 ## The home page
 
@@ -48,12 +49,15 @@ Every feed orders its posts by date, newest first. (Search is the one place with
     "locations_any": [42],
     "language": "en",
     "near": { "latitude": 49.283, "longitude": -123.121, "radius_km": 10 },
-    "origin": "elsewhere"
+    "origin": "elsewhere",
+    "min_reactions": 2,
+    "discoverable_only": true
   },
   "exclude": {
     "hashtags": ["ad"],
     "keywords": ["giveaway"],
-    "actors": [789]
+    "actors": [789],
+    "following": true
   },
   "include_replies": false,
   "order": "newest",
@@ -83,6 +87,8 @@ The web app offers this as one choice of three: **Everyone** (neither), **Profil
 | `language` | Posts their author marked as written in this language |
 | `near` | Posts within `radius_km` (1 to 500) of a point, `latitude` and `longitude`: tied to a location there, or carrying a point of their own there. Narrows as a location does. With `"live": true` the point is wherever whoever reads the feed is: none is kept, and each page is read with `near_latitude` and `near_longitude` (see below). Otherwise the point is kept with the feed, as the web app took it from the browser when it was made, to three decimals |
 | `origin` | Where a post was written: `here`, on this installation, or `elsewhere`, on the fediverse or Bluesky. Left out for anywhere |
+| `min_reactions` | Posts with at least this many likes, replies and reposts from people other than their author, 0 to 1000; a reply in one's own thread is no answer. A threshold, not an order: a post passes or not, and stands where its date puts it. Left out, or 0, for any |
+| `discoverable_only` | Posts whose author chose to be discovered (Settings › Fediverse, `discoverable`), wherever they posted them. Left out for anybody |
 
 ### Any or all
 
@@ -93,7 +99,7 @@ profiles or these hashtags"). It is one choice for the whole feed:
 | Group | Keys | With `all`, or nothing | With `any` |
 | --- | --- | --- | --- |
 | What a post matches | `sources.following`, `sources.actors`, `hashtags_any`, `keywords_any`, `locations_any`, `near` | The sources add up, and each other kind narrows them | A post matching one of them is in: posts from Naomi, or anything tagged #ceres |
-| What it must be | `media_types`, `actor_types`, `language`, `origin`, `include_replies` | Narrow | Narrow |
+| What it must be | `media_types`, `actor_types`, `language`, `origin`, `min_reactions`, `discoverable_only`, `include_replies` | Narrow | Narrow |
 | Exclude | `exclude.*` | Left out | Left out |
 
 A definition without `match` is `all`, as every feed saved before this was,
@@ -111,7 +117,7 @@ with no owner; an area around wherever its reader is, with no point sent)
 matches nothing: with `all` the feed is empty, with `any` the rest still
 match.
 
-**Exclude** leaves posts out whatever else is true of them: by hashtag, by keyword, and by profile. An excluded profile's posts are left out wherever they were posted, and so is everything posted on it.
+**Exclude** leaves posts out whatever else is true of them: by hashtag, by keyword, and by profile. An excluded profile's posts are left out wherever they were posted, and so is everything posted on it. With `following`, the feed's owner's own posts are left out, and those by or on a profile they follow or asked to follow: what they have not found yet. A feed with no owner, Explore's for a visitor, leaves nothing out by it.
 
 **`include_replies`** is off unless asked for: a reply is read in its thread. **`order`** is `newest`, the one value there is. The key is kept so that another order is a value added and not a change of shape.
 
@@ -142,7 +148,7 @@ will do, and says why when the browser will not tell it.
 | Feeds on one person's home page | 10 |
 | Posts in a page | 20 by default, 40 at most |
 
-A definition that breaks a rule is answered `422` with the reason as a word: `too_broad`, `too_many_actors`, `too_many_hashtags`, `too_many_keywords`, `too_many_locations`, `keyword_length`, `invalid_hashtag`, `unknown_media_type`, `unknown_actor_type`, `invalid_actor`, `invalid_location`, `invalid_language`, `invalid_near`, `unknown_origin`, `unknown_order`, `unknown_field`, `malformed`.
+A definition that breaks a rule is answered `422` with the reason as a word: `too_broad`, `too_many_actors`, `too_many_hashtags`, `too_many_keywords`, `too_many_locations`, `keyword_length`, `invalid_hashtag`, `unknown_media_type`, `unknown_actor_type`, `invalid_actor`, `invalid_location`, `invalid_language`, `invalid_near`, `unknown_origin`, `invalid_min_reactions`, `unknown_order`, `unknown_field`, `malformed`.
 
 ## Who sees a feed, and what they see in it
 
@@ -203,6 +209,31 @@ Not signed in, `whose` is refused (401). The feeds on the viewer's home page, in
 
 The list is of feeds, not of posts: opening or adding one shows its reader only what they could see anyway.
 
+## Explore
+
+The web app's Explore page has a Posts tab (anahita-web roadmap row 185),
+for people deciding whether to join: `GET /feeds/explore/items`, a feed
+built in, not a node, whose definition is fixed (`feeds.Explore`):
+
+```json
+{
+  "filters": { "origin": "here", "min_reactions": 1, "discoverable_only": true },
+  "exclude": { "following": true }
+}
+```
+
+1. What was written on this server, by people who chose to be
+   discovered, with no replies and, as in every custom feed, no reposts.
+2. At least `EXPLORE_POSTS_MIN_REACTIONS` reactions from others, `1`
+   unless set ([Configuration](configuration.md#explore)): a threshold,
+   never a ranking, so the tab is newest first, as every feed is.
+3. Read as the reader's own feed: somebody signed in is not shown their
+   own posts, nor those by or on profiles they follow. A visitor follows
+   nobody, and is shown what is public.
+4. What the reader may see, as in every feed, and paged as one is.
+
+Anybody can make a feed like it for themselves with the same keys.
+
 ## Endpoints
 
 All on feed-service. Writing needs the `media:write` scope.
@@ -219,6 +250,7 @@ All on feed-service. Writing needs the `media:write` scope.
 | `PATCH /feeds/<id>` | its owner | Changes it |
 | `DELETE /feeds/<id>` | its owner | Deletes it |
 | `GET /feeds/<id>/items?cursor=&limit=` | whoever may see it | A page of its posts |
+| `GET /feeds/explore/items?cursor=&limit=` | anybody | A page of Explore's Posts tab ([Explore](#explore)) |
 | `POST /feeds/<id>/copy` `{ name }` | whoever may see it | A feed of the viewer's own showing the same thing, seen by them alone. Called `name`, or "Copy of" the other's name |
 | `PUT`, `DELETE /feeds/<id>/pin` | whoever may see it | Keeps it on the home page, or takes it off |
 
@@ -233,7 +265,7 @@ A feed is sent with its `icon`, `is_pinned`, `authorized` (`edit`, `delete`, `pi
 | That a feed never widens what anybody may see | `graph-grpc-service/data/repositories/feed_custom_integration_test.go` |
 | A feed's own visibility | `graph-grpc-service/data/repositories/nodes_visible.go` (`FilterVisible`) |
 | The feeds of the people one follows | `graph-grpc-service/data/repositories/nodes.go` (`ownedByFollowedQuery`), asked for as `OwnedByFollowed` in a node list |
-| The endpoints | `feed-service/cmd/api/handlers/`: `custom_feed.go` (a feed: add, read, edit, copy, delete), `custom_feed_items.go` (what it shows, and a preview), `custom_feed_lists.go` (Mine and Discover), `custom_feed_pins.go` (the home page). `custom_feed_test.go` runs them over a graph held in memory: who may see, change, copy and delete a feed, the limits, and the home page |
+| The endpoints | `feed-service/cmd/api/handlers/`: `custom_feed.go` (a feed: add, read, edit, copy, delete), `custom_feed_items.go` (what it shows, a preview, and Explore's Posts tab), `custom_feed_lists.go` (Mine and Discover), `custom_feed_pins.go` (the home page). `custom_feed_test.go` runs them over a graph held in memory: who may see, change, copy and delete a feed, the limits, and the home page |
 
 ## What is not built
 

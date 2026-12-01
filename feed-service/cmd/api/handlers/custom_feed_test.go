@@ -15,6 +15,7 @@ import (
 	"anahita-libs/feeds"
 	"anahita-libs/policy"
 	"anahita-libs/validators"
+	"feed/config"
 	"feed/data/services"
 
 	"github.com/go-playground/validator/v10"
@@ -246,12 +247,14 @@ func (fakeFiles) BatchPresign(paths []string) ([]string, error) {
 type fakeFeedReader struct {
 	owner  int64
 	viewer int64
+	def    *feeds.Definition
 	asked  int
 	err    error
 }
 
 func (r *fakeFeedReader) Browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
 	r.asked++
+	r.def = def
 	r.owner = ownerID
 	r.viewer = viewer.ID
 	return []*entities.AnahitaNode{}, r.err
@@ -536,6 +539,28 @@ func TestWhoMaySeeChangeAndDeleteAFeed(t *testing.T) {
 	}
 	if f.graph.nodes[forAll] != nil || len(f.graph.pinsOf(testBob)) != 0 {
 		t.Errorf("deleted feed still there, or still on a home page: %v", f.graph.pinsOf(testBob))
+	}
+}
+
+// Explore's Posts tab is read as its reader's own feed, so that what they
+// follow is left out, and a visitor's as nobody's; the threshold is the
+// operator's (anahita-web roadmap row 185).
+func TestExploreIsReadAsTheReadersOwn(t *testing.T) {
+	f := newFeedTest(t)
+
+	if status, _ := f.call(f.handler.Explore, http.MethodGet, person(0), 0, ""); status != http.StatusOK {
+		t.Fatalf("a visitor was answered %d", status)
+	}
+	if f.reader.owner != 0 || f.reader.def.Filters.MinReactions != 1 || !f.reader.def.Exclude.Following {
+		t.Errorf("read as owner %d with %s", f.reader.owner, f.reader.def.JSON())
+	}
+
+	f.handler.Config = &config.Config{ExplorePostsMinReactions: 0}
+	if status, _ := f.call(f.handler.Explore, http.MethodGet, person(testBob), 0, ""); status != http.StatusOK {
+		t.Fatalf("Bob was answered %d", status)
+	}
+	if f.reader.owner != testBob || f.reader.viewer != testBob || f.reader.def.Filters.MinReactions != 0 {
+		t.Errorf("read as owner %d for viewer %d with %s", f.reader.owner, f.reader.viewer, f.reader.def.JSON())
 	}
 }
 

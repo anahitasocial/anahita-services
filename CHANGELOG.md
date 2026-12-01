@@ -10,6 +10,21 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+1. **Explore's posts:** `GET /feeds/explore/items`, what was written on
+   this server by people who chose to be discovered, once others have
+   answered it, newest first and never ranked; somebody signed in is not
+   shown their own posts nor what they follow. How many likes, replies
+   and reposts from others a post needs is `EXPLORE_POSTS_MIN_REACTIONS`,
+   1 unless set ([Custom feeds](docs/feeds.md#explore)).
+2. **Three keys for custom feeds:** `min_reactions` and
+   `discoverable_only` among a definition's filters, and `following`
+   among what it excludes, so that anybody can make a feed like Explore's
+   ([The definition](docs/feeds.md#the-definition)).
+
 ## v1.9.5 Birth, 2026-11-30
 
 ### Changed

@@ -73,6 +73,8 @@ func TestParseRefuses(t *testing.T) {
 		"a kind of post":            {`{"sources":{"following":true},"filters":{"media_types":["podcast"]}}`, RefusedMediaType},
 		"a kind of profile":         {`{"sources":{"following":true},"filters":{"actor_types":["planet"]}}`, RefusedActorType},
 		"an order":                  {`{"sources":{"following":true},"order":"top"}`, RefusedOrder},
+		"fewer than no reactions":   {`{"sources":{"following":true},"filters":{"min_reactions":-1}}`, RefusedMinReactions},
+		"too many reactions":        {`{"sources":{"following":true},"filters":{"min_reactions":1001}}`, RefusedMinReactions},
 		"a way of matching":         {`{"sources":{"following":true},"match":"some"}`, RefusedMatch},
 		"a language":                {`{"sources":{"following":true},"filters":{"language":"en'; --"}}`, RefusedLanguage},
 		"a short keyword":           {`{"filters":{"keywords_any":["a"]}}`, RefusedKeywordLength},
@@ -283,5 +285,54 @@ func TestMatchIsAllUnlessItSaysAny(t *testing.T) {
 	}
 	if _, err := Parse([]byte(`{"filters":{"media_types":["photo"]},"match":"any"}`)); err != RefusedTooBroad {
 		t.Errorf("any with nothing to match: %v", err)
+	}
+}
+
+// Explore's Posts tab as a definition (anahita-web roadmap row 185): what
+// was written here, by people who chose to be discovered, that others
+// answered, leaving out what the reader follows. It keeps its keys when
+// stored and read again.
+func TestParseExploreKeys(t *testing.T) {
+	def, err := Parse([]byte(`{
+		"filters": {"origin": "here", "min_reactions": 2, "discoverable_only": true},
+		"exclude": {"following": true}
+	}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if def.Filters.MinReactions != 2 || !def.Filters.DiscoverableOnly || !def.Exclude.Following {
+		t.Fatalf("keys not read: %+v", def)
+	}
+
+	again, err := Parse(def.JSON())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(again.JSON()) != string(def.JSON()) {
+		t.Errorf("stored form changed on a second reading:\n%s\n%s", def.JSON(), again.JSON())
+	}
+
+	// Left out of what is stored when not asked for, so that a feed saved
+	// before reads the same.
+	plain, _ := Parse([]byte(`{"sources":{"following":true}}`))
+	stored := string(plain.JSON())
+	if strings.Contains(stored, "min_reactions") || strings.Contains(stored, "discoverable_only") ||
+		strings.Count(stored, `"following"`) != 1 {
+		t.Errorf("a key stored though not asked for: %s", stored)
+	}
+}
+
+// Explore's own definition passes its own rules, whatever the setting.
+func TestExploreIsAFeedLikeAnyOther(t *testing.T) {
+	for _, n := range []int{-3, 0, 1, 5000} {
+		def := Explore(n)
+		again, err := Parse(def.JSON())
+		if err != nil {
+			t.Fatalf("Explore(%d): %v", n, err)
+		}
+		if again.Filters.MinReactions < 0 || again.Filters.MinReactions > MaxMinReactions ||
+			!again.Filters.DiscoverableOnly || !again.Exclude.Following || again.Filters.Origin != OriginHere {
+			t.Errorf("Explore(%d) read back as %s", n, again.JSON())
+		}
 	}
 }

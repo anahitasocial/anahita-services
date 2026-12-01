@@ -229,6 +229,63 @@ func TestCustomFeedSourcesFiltersAndExclusions(t *testing.T) {
 	}
 }
 
+// Explore's Posts tab (anahita-web roadmap row 185): what was written here,
+// by people who chose to be discovered, that others answered, leaving out
+// what its reader follows and their own. Bob and Carol chose to be
+// discovered, Alice did not. Carol answered Bob's post; Bob liked the
+// group's photo; Alice liked Carol's French post and Bob reposted it; Carol
+// liked her own plain post, which is no answer.
+func TestCustomFeedExploreKeys(t *testing.T) {
+	db := accessTestDB(t)
+	seedCustomFeedFixture(t, db)
+
+	for _, stmt := range []string{
+		`UPDATE nodes SET discoverable = (id IN (2, 4)) WHERE id IN (1, 2, 4, 5)`,
+		`INSERT INTO edges (type,node_a_id,node_a_type,node_b_id,node_b_type,created_at) VALUES
+		 ('edge.base.voteup.v1',2,'node.actor.person-service.person.v1',203,'node.medium.photo-service.photo.v1',NOW()),
+		 ('edge.base.voteup.v1',1,'node.actor.person-service.person.v1',204,'node.medium.text-service.note.v1',NOW()),
+		 ('edge.base.voteup.v1',4,'node.actor.person-service.person.v1',207,'node.medium.text-service.note.v1',NOW())`,
+		`INSERT INTO nodes (id,type,service,access,enabled,parent_id,owner_id,owner_type,created_by,created_at,updated_at) VALUES
+		 (208,'node.base.repost-service.repost.v1','repost-service','public',1,204,2,'node.actor.person-service.person.v1',2,NOW(),NOW())`,
+		`UPDATE nodes SET comment_count = 1 WHERE id = 200`,
+		`UPDATE nodes SET vote_up_count = 1 WHERE id IN (203, 204, 207)`,
+		`UPDATE nodes SET repost_count = 1 WHERE id = 204`,
+	} {
+		if _, err := db.Exec(stmt); err != nil {
+			t.Fatalf("seed: %v\n%s", err, stmt)
+		}
+	}
+
+	const answered = `{"filters":{"origin":"here","min_reactions":1}}`
+	const twice = `{"filters":{"origin":"here","min_reactions":2}}`
+	const discoverable = `{"filters":{"origin":"here","discoverable_only":true}}`
+	const explore = `{"filters":{"origin":"here","min_reactions":1,"discoverable_only":true},"exclude":{"following":true}}`
+
+	cases := []struct {
+		what       string
+		definition string
+		owner      int64
+		viewer     int64
+		want       []int64
+	}{
+		{"answered by others, to a visitor", answered, 0, 0, []int64{feedBobPublic, feedGroupPhoto, feedCarolFrench}},
+		{"answered twice", twice, 0, 0, []int64{feedCarolFrench}},
+		{"by the discoverable, to a visitor", discoverable, 0, 0, []int64{feedBobPublic, feedGroupPhoto, feedCarolFrench, feedCarolPlain}},
+		{"Explore, to a visitor", explore, 0, 0, []int64{feedBobPublic, feedGroupPhoto, feedCarolFrench}},
+		{"Explore, to Alice, who follows Bob", explore, feedAlice, feedAlice, []int64{feedGroupPhoto, feedCarolFrench}},
+		{"Explore, to Carol, without her own", explore, feedCarol, feedCarol, []int64{feedBobPublic}},
+	}
+
+	for _, c := range cases {
+		t.Run(c.what, func(t *testing.T) {
+			got := customFeed(t, db, c.definition, c.owner, c.viewer)
+			if !sameSet(got, c.want...) {
+				t.Errorf("shows %v, want %v", sortedIDs(got), c.want)
+			}
+		})
+	}
+}
+
 // Read a page at a time, a feed is every post once and in order, and a post
 // written meanwhile neither repeats one nor hides one.
 func TestCustomFeedPagesByWhatCameBefore(t *testing.T) {

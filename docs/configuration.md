@@ -23,14 +23,17 @@ On Kubernetes the same variables go in an overlay's `config.env` and
 10. [OAuth signing and encryption](#oauth-signing-and-encryption)
 11. [Storage](#storage)
 12. [Locations](#locations)
-13. [Mail](#mail)
-14. [Abuse reports](#abuse-reports)
-15. [Account cleanup](#account-cleanup)
-16. [Federation](#federation)
-17. [The web shell](#the-web-shell)
-18. [Photos](#photos)
-19. [Video](#video)
-20. [Download your data](#download-your-data)
+13. [Notifications](#notifications)
+14. [Trending](#trending)
+15. [Explore](#explore)
+16. [Mail](#mail)
+17. [Abuse reports](#abuse-reports)
+18. [Account cleanup](#account-cleanup)
+19. [Federation](#federation)
+20. [The web shell](#the-web-shell)
+21. [Photos](#photos)
+22. [Video](#video)
+23. [Download your data](#download-your-data)
 
 ## Shared
 
@@ -388,6 +391,17 @@ the next, a week, a month, then a year, so the list is not empty on a quiet
 day; the answer says which window it is of, and the web app shows it. A
 client may still ask for a window (`time_window`). See [Hashtags and
 locations](hashtags.md).
+
+## Explore
+
+The web app's Explore page, for people deciding whether to join (anahita-web
+roadmap row 185). Its Posts tab is what was written here by people who
+chose to be discovered, newest first and never ranked, once others have
+answered it. See [Custom feeds](feeds.md#explore).
+
+| Variable | Value |
+| --- | --- |
+| `EXPLORE_POSTS_MIN_REACTIONS` | Optional, read by feed-service. How many likes, replies and reposts from people other than its author a post needs to be on the Posts tab. `1` when unset; `0` lets in everything written here, for a new and small server; at most `1000` |
 
 ## Mail
 

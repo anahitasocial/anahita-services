@@ -30,6 +30,14 @@ type CustomFeedItemsRequest struct {
 	NearLongitude *float64 `query:"near_longitude"`
 }
 
+type ExploreItemsRequest struct {
+	// Where the page begins: the `next_cursor` of the page before. The
+	// latest when left out.
+	Cursor string `query:"cursor" validate:"omitempty,max=100"`
+	// The most to send: up to 40.
+	Limit uint64 `query:"limit" validate:"omitempty,numeric,max=40"`
+}
+
 type CustomFeedPreviewRequest struct {
 	// What it would show, as feeds.md describes it.
 	Definition json.RawMessage `json:"definition"`
@@ -94,6 +102,35 @@ func (h *customFeedHandler) Items(c echo.Context) error {
 
 	// "Whoever I follow" is whoever the feed's owner follows.
 	return h.page(c, def, feed.OwnerID, before, req.Limit, viewer)
+}
+
+// Explore returns a page of Explore's Posts tab (anahita-web roadmap row
+// 185): what was written here, by people who chose to be discovered, that
+// others answered, newest first (feeds.Explore). Read as the viewer's own
+// feed, so that somebody signed in is shown what they have not found yet:
+// not their own posts, nor what they follow. A visitor follows nobody.
+func (h *customFeedHandler) Explore(c echo.Context) error {
+	viewer := getViewer(c)
+
+	req := &ExploreItemsRequest{}
+	if err := c.Bind(req); err != nil {
+		return c.NoContent(http.StatusBadRequest)
+	}
+	if err := c.Validate(req); err != nil {
+		return c.NoContent(http.StatusBadRequest)
+	}
+
+	before, err := feeds.ParseCursor(req.Cursor)
+	if err != nil {
+		return c.NoContent(http.StatusBadRequest)
+	}
+
+	minReactions := 1
+	if h.Config != nil {
+		minReactions = h.Config.ExplorePostsMinReactions
+	}
+
+	return h.page(c, feeds.Explore(minReactions), viewer.ID, before, req.Limit, viewer)
 }
 
 // Preview returns the first page of a feed that has not been saved, so that

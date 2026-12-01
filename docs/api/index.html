@@ -82,7 +82,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#link-preview-service">Link previews</a> <span class="count">4</span></li>
 <li><a href="#hashtag-service">Hashtags</a> <span class="count">10</span></li>
 <li><a href="#location-service">Locations</a> <span class="count">10</span></li>
-<li><a href="#feed-service">Feeds</a> <span class="count">18</span></li>
+<li><a href="#feed-service">Feeds</a> <span class="count">19</span></li>
 <li><a href="#search-service">Search</a> <span class="count">3</span></li>
 </ul>
 <p class="group">Fediverse and Bluesky</p>
@@ -10033,7 +10033,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not make one</td></tr>
 <tr><td class="status s4">409</td><td><code>too_many_feeds</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">422</td><td>why the definition was refused: <code>malformed</code>, <code>unknown_field</code>, <code>too_broad</code>, <code>too_many_actors</code>, <code>too_many_hashtags</code>, <code>too_many_keywords</code>, <code>too_many_locations</code>, <code>keyword_length</code>, <code>invalid_hashtag</code>, <code>unknown_media_type</code>, <code>unknown_actor_type</code>, <code>invalid_actor</code>, <code>invalid_location</code>, <code>invalid_language</code>, <code>invalid_near</code> (an area&#39;s point or radius, 1 to 500 km), <code>unknown_origin</code> or <code>unknown_order</code>; and, reading a feed of what is near its reader with no <code>near_latitude</code> and <code>near_longitude</code>, <code>location_needed</code>; <code>invalid</code> for a field<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>why the definition was refused: <code>malformed</code>, <code>unknown_field</code>, <code>too_broad</code>, <code>too_many_actors</code>, <code>too_many_hashtags</code>, <code>too_many_keywords</code>, <code>too_many_locations</code>, <code>keyword_length</code>, <code>invalid_hashtag</code>, <code>unknown_media_type</code>, <code>unknown_actor_type</code>, <code>invalid_actor</code>, <code>invalid_location</code>, <code>invalid_language</code>, <code>invalid_near</code> (an area&#39;s point or radius, 1 to 500 km), <code>unknown_origin</code>, <code>invalid_min_reactions</code> (0 to 1000) or <code>unknown_order</code>; and, reading a feed of what is near its reader with no <code>near_latitude</code> and <code>near_longitude</code>, <code>location_needed</code>; <code>invalid</code> for a field<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>feed/cmd/api/handlers.(*customFeedHandler).Add</code></p>
@@ -10091,6 +10091,29 @@ who may call it: anyone, signed in or not.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>feed/cmd/api/handlers.(*customFeedHandler).Discover</code></p>
+</details>
+<details class="route" id="getFeedsExploreItems" data-search="get /feeds/explore/items a page of explore&#39;s posts what was written on this server by people who chose to be discovered, with at least `explore_posts_min_reactions` likes, replies and reposts from others (1 unless set), newest first and never ranked; no replies. for somebody signed in, not their own posts, nor those by or on profiles they follow. as the viewer may see it, and paged as a custom feed is, by the `next_cursor` of the page before.
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/feeds/explore/items</code> <span class="summary">A page of Explore&#39;s posts</span></summary>
+<div class="description"><p>What was written on this server by people who chose to be discovered, with at least <code>EXPLORE_POSTS_MIN_REACTIONS</code> likes, replies and reposts from others (1 unless set), newest first and never ranked; no replies. For somebody signed in, not their own posts, nor those by or on profiles they follow. As the viewer may see it, and paged as a custom feed is, by the <code>next_cursor</code> of the page before.</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>cursor</code></td><td>query</td><td>string</td><td>Where the page begins: the <code>next_cursor</code> of the page before. The latest when left out. At most 100 characters.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>The most to send: up to 40. At least 0. At most 40.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-feed.CustomFeedPage">feed.CustomFeedPage</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the cursor or the limit is not one</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>feed/cmd/api/handlers.(*customFeedHandler).Explore</code></p>
 </details>
 <details class="route" id="getFeedsLeaders" data-search="get /feeds/leaders/ the home feed posts from the profiles the viewer follows, and the viewer&#39;s own but not their reposts, the latest first. in order of time, not ranked: a ranked feed is a custom feed the viewer makes.
 
@@ -10187,7 +10210,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
-<tr><td class="status s4">422</td><td>why the definition was refused: <code>malformed</code>, <code>unknown_field</code>, <code>too_broad</code>, <code>too_many_actors</code>, <code>too_many_hashtags</code>, <code>too_many_keywords</code>, <code>too_many_locations</code>, <code>keyword_length</code>, <code>invalid_hashtag</code>, <code>unknown_media_type</code>, <code>unknown_actor_type</code>, <code>invalid_actor</code>, <code>invalid_location</code>, <code>invalid_language</code>, <code>invalid_near</code> (an area&#39;s point or radius, 1 to 500 km), <code>unknown_origin</code> or <code>unknown_order</code>; and, reading a feed of what is near its reader with no <code>near_latitude</code> and <code>near_longitude</code>, <code>location_needed</code>; <code>invalid</code> for a field<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>why the definition was refused: <code>malformed</code>, <code>unknown_field</code>, <code>too_broad</code>, <code>too_many_actors</code>, <code>too_many_hashtags</code>, <code>too_many_keywords</code>, <code>too_many_locations</code>, <code>keyword_length</code>, <code>invalid_hashtag</code>, <code>unknown_media_type</code>, <code>unknown_actor_type</code>, <code>invalid_actor</code>, <code>invalid_location</code>, <code>invalid_language</code>, <code>invalid_near</code> (an area&#39;s point or radius, 1 to 500 km), <code>unknown_origin</code>, <code>invalid_min_reactions</code> (0 to 1000) or <code>unknown_order</code>; and, reading a feed of what is near its reader with no <code>near_latitude</code> and <code>near_longitude</code>, <code>location_needed</code>; <code>invalid</code> for a field<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>feed/cmd/api/handlers.(*customFeedHandler).Preview</code></p>
@@ -10244,7 +10267,7 @@ who may call it: anyone, signed in or not.">
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>it is not the viewer&#39;s</td></tr>
 <tr><td class="status s4">404</td><td>there is no such feed</td></tr>
-<tr><td class="status s4">422</td><td>why the definition was refused: <code>malformed</code>, <code>unknown_field</code>, <code>too_broad</code>, <code>too_many_actors</code>, <code>too_many_hashtags</code>, <code>too_many_keywords</code>, <code>too_many_locations</code>, <code>keyword_length</code>, <code>invalid_hashtag</code>, <code>unknown_media_type</code>, <code>unknown_actor_type</code>, <code>invalid_actor</code>, <code>invalid_location</code>, <code>invalid_language</code>, <code>invalid_near</code> (an area&#39;s point or radius, 1 to 500 km), <code>unknown_origin</code> or <code>unknown_order</code>; and, reading a feed of what is near its reader with no <code>near_latitude</code> and <code>near_longitude</code>, <code>location_needed</code>; <code>invalid</code> for a field<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>why the definition was refused: <code>malformed</code>, <code>unknown_field</code>, <code>too_broad</code>, <code>too_many_actors</code>, <code>too_many_hashtags</code>, <code>too_many_keywords</code>, <code>too_many_locations</code>, <code>keyword_length</code>, <code>invalid_hashtag</code>, <code>unknown_media_type</code>, <code>unknown_actor_type</code>, <code>invalid_actor</code>, <code>invalid_location</code>, <code>invalid_language</code>, <code>invalid_near</code> (an area&#39;s point or radius, 1 to 500 km), <code>unknown_origin</code>, <code>invalid_min_reactions</code> (0 to 1000) or <code>unknown_order</code>; and, reading a feed of what is near its reader with no <code>near_latitude</code> and <code>near_longitude</code>, <code>location_needed</code>; <code>invalid</code> for a field<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>feed/cmd/api/handlers.(*customFeedHandler).Edit</code></p>

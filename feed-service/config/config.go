@@ -16,12 +16,18 @@ type Config struct {
 	settings.Common
 
 	DefaultsPath string
+	// The reactions from others a post needs to be on Explore's Posts tab
+	// (anahita-web roadmap row 185): likes, replies and reposts. 0 lets
+	// everything written here in, for a new and small server.
+	ExplorePostsMinReactions int
 }
 
 func NewConfig() *Config {
 	config := &Config{
 		Common:       settings.ReadCommon(),
 		DefaultsPath: getenv.String("DEFAULTS_PATH", DefaultsPath),
+
+		ExplorePostsMinReactions: getenv.Int("EXPLORE_POSTS_MIN_REACTIONS", 1),
 	}
 
 	return config

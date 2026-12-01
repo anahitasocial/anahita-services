@@ -45,7 +45,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		"`too_many_actors`, `too_many_hashtags`, `too_many_keywords`, `too_many_locations`, " +
 		"`keyword_length`, `invalid_hashtag`, `unknown_media_type`, `unknown_actor_type`, " +
 		"`invalid_actor`, `invalid_location`, `invalid_language`, `invalid_near` (an area's point " +
-		"or radius, 1 to 500 km), `unknown_origin` or `unknown_order`; and, reading a feed of " +
+		"or radius, 1 to 500 km), `unknown_origin`, `invalid_min_reactions` (0 to 1000) or `unknown_order`; and, reading a feed of " +
 		"what is near its reader with no `near_latitude` and `near_longitude`, `location_needed`; " +
 		"`invalid` for a field"
 
@@ -166,6 +166,18 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		SendsNothing(http.StatusNoContent, "it is gone").
 		Refuses(http.StatusForbidden, "it is not the viewer's").
 		Refuses(http.StatusNotFound, "there is no such feed")
+
+	feeds.GET("/explore/items", custom.Explore, r.setViewer).
+		Summary("A page of Explore's posts").
+		Describe("What was written on this server by people who chose to be discovered, with at "+
+			"least `EXPLORE_POSTS_MIN_REACTIONS` likes, replies and reposts from others (1 unless "+
+			"set), newest first and never ranked; no replies. For somebody signed in, not their "+
+			"own posts, nor those by or on profiles they follow. As the viewer may see it, and "+
+			"paged as a custom feed is, by the `next_cursor` of the page before.").
+		Viewer(apidoc.Anyone).
+		Takes(&handlers.ExploreItemsRequest{}).
+		Sends(http.StatusOK, handlers.CustomFeedPage{}).
+		Refuses(http.StatusBadRequest, "the cursor or the limit is not one")
 
 	feeds.GET("/:id/items", custom.Items, r.setViewer).
 		Summary("A page of a custom feed").
