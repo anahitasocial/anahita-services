@@ -37,7 +37,7 @@ is gathered at the end, [for planning](#not-built).
 | Delete your own account | yes | Thirty days to undo ([Account lifecycle](account-lifecycle.md)) |
 | Two-factor authentication | yes | Codes from an authenticator app ([Signing in](signing-in.md)) |
 | Passkeys and security keys | yes | [Signing in](signing-in.md) |
-| Sign in with an external provider | no | On the roadmap, kept for later (row 159) |
+| Sign in with an organisation's accounts | planned | OpenID Connect by the end of 2026, CAS and LDAP in the first quarter of 2027; SAML built when an organisation asks for it, and reached through Keycloak until then: [Signing in with an organisation's own accounts](plans/organisation-sign-in.md) (row 159) |
 | Profile metadata fields | no | One website link, and pronouns |
 | Verified profile links | planned | [Verified domains](plans/verified-domains.md) |
 | Profile header image | yes | A cover photo |
@@ -118,7 +118,7 @@ is gathered at the end, [for planning](#not-built).
 | Direct messages | planned | [Direct messages](plans/direct-messages.md) |
 | Approve followers manually | yes | Follow requests |
 | Follow hashtags | yes | And locations |
-| Lists | no | Custom feeds are lists already: chosen profiles, and more ([Custom feeds](feeds.md)) |
+| Lists | planned | Kept for later: [Lists of profiles](plans/lists.md), shared across Anahita servers and Bluesky (row 189). Custom feeds hold up to 100 chosen profiles until then ([Custom feeds](feeds.md)) |
 | Bookmarks | yes | Saved posts |
 | Join fediverse groups | planned | Roadmap row 73 |
 | Host groups or communities | yes | [Groups](groups.md) |
