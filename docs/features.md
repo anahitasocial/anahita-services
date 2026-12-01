@@ -105,7 +105,7 @@ is gathered at the end, [for planning](#not-built).
 | Peer-to-peer video delivery | no | |
 | Video chapters | no | |
 | Playlists | no | |
-| Podcast feeds | no | |
+| Podcast feeds | planned | Its feed every episode, with the tags Apple Podcasts and Spotify read; a channel or a kind of profile of its own, to be decided: [Podcasts](plans/podcasts.md) (row 191). A profile's sounds can be followed in a podcast app by its RSS feed already |
 
 ## Interactions
 
@@ -242,7 +242,7 @@ Every **no** and **planned** above, gathered for planning.
    (planned: [old-posts.md](plans/old-posts.md), row 132).
 3. **Media:** a focal point; photo filters.
 4. **Video:** adaptive streaming (HLS); captions, and automatic ones; live
-   streaming; chapters; playlists; podcast feeds; peer-to-peer delivery.
+   streaming; chapters; playlists; peer-to-peer delivery.
 5. **Interactions:** emoji reactions; downvotes.
 6. **Privacy and safety:** word filters; requiring signed fetches (row 157,
    kept for later).
