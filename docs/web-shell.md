@@ -18,12 +18,13 @@ is told apart by what they say they are.
 3. [What is never described](#what-is-never-described)
 4. [Search engines](#search-engines)
 5. [Pictures](#pictures)
-6. [What other servers ask this host](#what-other-servers-ask-this-host)
-7. [Running it](#running-it)
-8. [Settings](#settings)
-9. [Not running it](#not-running-it)
-10. [Where the code is](#where-the-code-is)
-11. [What is not built](#what-is-not-built)
+6. [RSS feeds](#rss-feeds)
+7. [What other servers ask this host](#what-other-servers-ask-this-host)
+8. [Running it](#running-it)
+9. [Settings](#settings)
+10. [Not running it](#not-running-it)
+11. [Where the code is](#where-the-code-is)
+12. [What is not built](#what-is-not-built)
 
 ## What it sends
 
@@ -32,12 +33,15 @@ is told apart by what they say they are.
 | A file of the build (`/static/…`, `/manifest.json`, `/favicon.ico`, `/statics/…`) | The file. Those under `/static/` are named by their contents and may be kept for a year; the rest for an hour |
 | A file under `/static/` that is not there | `404`, and not the app: a missing script answered with a page fails in a way nobody can read |
 | `/_shell/image/<name>` | A redirect to a page's picture; see [Pictures](#pictures) |
+| An address ending in `.rss`, `/@ana.rss` | An RSS feed; see [RSS feeds](#rss-feeds) |
 | Anything else | `index.html` with the page's tags, kept by browsers for a minute at most |
 
 The tags are `<title>`, `description`, `og:title`, `og:description`,
 `og:type`, `og:site_name`, `og:url`, `og:image`, `og:image:alt`,
-`twitter:card`, `<link rel="canonical">`, and `robots` when search engines
-are asked not to index the page ([Search engines](#search-engines)). Whatever the build had of these
+`twitter:card`, `<link rel="canonical">`, `robots` when search engines
+are asked not to index the page ([Search engines](#search-engines)), and
+`<link rel="alternate" type="application/rss+xml">` for a page with an RSS
+feed ([RSS feeds](#rss-feeds)). Whatever the build had of these
 is taken out first, so each is said once. Everything written is escaped: a
 name or a post is somebody's text.
 
@@ -59,6 +63,7 @@ twice.
 | `/articles/<id>`, `/topics/<id>` | Its title | The start of its text | Its cover |
 | `/notes/<id>` | Its writer's name | The start of the note | The picture of the link it carries a card for |
 | `/hashtags/<tag>`, and `/tags/<tag>`, the address other servers are given | `#tag` | The site's | The site's |
+| `/locations/<id>` | Its name | What is said of it | The site's |
 | `/feeds/<id>` and `/feeds/<id>-<name>`, a custom feed open to anybody, of a profile open to anybody (roadmap row 176) | Its name | What it is for | The site's |
 | Any other | The site's name | The site's | `/statics/media/ogimage.jpg` |
 
@@ -143,6 +148,46 @@ The redirect is made by the same rules as the page: for what is not public
 it answers `404`. A picture is never easier to reach than the page it is
 the picture of.
 
+## RSS feeds
+
+Mastodon and Bluesky give every profile an RSS feed, which is how many
+people follow a blog, a newsroom or a library without an account anywhere
+(roadmap row 186 of anahita-web). The shell gives four kinds:
+
+| Feed | Address | What is in it |
+| --- | --- | --- |
+| A profile made here: a person, a group, an event, a channel | `/@ana.rss` | What was posted on it, of every kind, not its owner's replies or reposts |
+| A hashtag | `/hashtags/garden.rss` (`/tags/garden.rss` too) | Public posts carrying it, from here and elsewhere, newest first, where its page puts the most relevant first |
+| A location | `/locations/12.rss` | Public posts tagged with it, newest first |
+| A shared custom feed | `/feeds/12-arts-design.rss` | What the feed shows a visitor, its owner's follows read as its owner's ([Custom feeds](feeds.md)) |
+
+1. **RSS 2.0, the newest 20,** read as somebody not signed in, by the same
+   rules as a page's tags ([What is never described](#what-is-never-described)):
+   a post that is `public`, on a profile that is `public`, and no replies.
+   A profile made `registered`, one from another server (its own server
+   has its feed), a custom feed not open to anybody or of what is near its
+   reader, and every feed on a site for members answer `404`, as one that
+   is not there does.
+2. **Each item:** its title, or the opening of a note; its words as HTML,
+   made from its Markdown as the fediverse is sent them, the people and
+   hashtags in it linked here; its address, its date and its author; and
+   its first picture, at the shell's `/_shell/image/post-<id>`, or its video
+   or sound, at the API's `/videos/<id>/files/…`, as an `<enclosure>`. A post
+   with a content warning says its warning and nothing of itself. On a site
+   that shows visitors only the start of things (`SITE_READ_ACCESS=preview`),
+   an item holds the start.
+3. **The channel:** the profile's, hashtag's, location's or feed's name and
+   description, its address, and a profile's picture.
+4. **Found from the page:** each page with a feed names it in its head,
+   `<link rel="alternate" type="application/rss+xml">`, which is how
+   readers and browsers find one. The web app shows no RSS button, as
+   Mastodon and Bluesky show none.
+5. **Kept** for 15 minutes by readers (`Cache-Control`), and written here
+   at most once a minute.
+6. **Nothing counted:** no reader is told apart from anybody else, and no
+   number of subscribers is kept. A profile that asked search engines not
+   to index it still has a feed: a reader is not a search engine.
+
 ## What other servers ask this host
 
 Somebody here is known elsewhere as `ana@example.org`, so a server that
@@ -219,6 +264,7 @@ Without that, nobody here can be found by their handle.
 | Which pages are described | `web-shell/shell/pages.go` (`Resolve`, `ResolveImage`) |
 | What is never described | `web-shell/shell/pages.go` (`IsPublic`), with `anahita-libs/policy/policy.go` (`MembersOnly`) |
 | Writing the tags into `index.html` | `web-shell/shell/template.go` (`NewTemplate`, `Render`) |
+| RSS feeds | `web-shell/shell/rss.go`, tested in `rss_test.go` |
 | Reading as a visitor, and signing picture addresses | `web-shell/shell/graph.go` |
 | Settings | `web-shell/config/config.go` (`PUBLIC_WEB_URL`, `WEB_BUILD_DIR`), `anahita-libs/site/addresses.go` (`FromEnv`) |
 | Running it | `web-shell/cmd/api/main.go`, `make web_shell` and `make build_web_shell` in `Makefile`, `dockerfiles/web-shell.dockerfile`, `k8s/base/services/web-shell.yml` |
@@ -226,6 +272,6 @@ Without that, nobody here can be found by their handle.
 
 ## What is not built
 
-- A location's name on `/locations/<id>`, and a custom feed's on `/feeds/<id>`.
 - `og:image:width` and `height`.
 - The `alternate` link to a page's ActivityPub form.
+- Atom and JSON Feed: RSS 2.0 alone is read by every reader.

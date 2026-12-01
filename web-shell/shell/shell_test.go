@@ -28,12 +28,38 @@ type fakeReader struct {
 	actors map[int64]*entities.AnahitaNode
 	media  map[int64]*entities.AnahitaNode
 	feeds  map[int64]*entities.AnahitaNode
-	reads  int
+	// A profile's newest posts, for its RSS feed.
+	posts map[int64][]*entities.AnahitaNode
+	// What a custom feed's definition selects, and what it was asked.
+	custom      []*entities.AnahitaNode
+	customDef   *feeds.Definition
+	customOwner int64
+	locations   map[int64]*entities.AnahitaNode
+	reads       int
 }
 
 func (f *fakeReader) Feed(id int64) (*entities.AnahitaNode, error) {
 	f.reads++
 	if node := f.feeds[id]; node != nil {
+		return node, nil
+	}
+	return nil, errors.New("not found")
+}
+
+func (f *fakeReader) Posts(actorID int64, limit uint64) ([]*entities.AnahitaNode, error) {
+	f.reads++
+	return f.posts[actorID], nil
+}
+
+func (f *fakeReader) CustomPosts(def *feeds.Definition, ownerID int64, limit uint64) ([]*entities.AnahitaNode, error) {
+	f.reads++
+	f.customDef, f.customOwner = def, ownerID
+	return f.custom, nil
+}
+
+func (f *fakeReader) Location(id int64) (*entities.AnahitaNode, error) {
+	f.reads++
+	if node := f.locations[id]; node != nil {
 		return node, nil
 	}
 	return nil, errors.New("not found")

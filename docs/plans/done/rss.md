@@ -32,7 +32,7 @@ none: its own server offers one.
 ## What is in it
 
 1. RSS 2.0, the newest 20 posts, as a visitor sees them, by the same
-   audiences as everywhere else ([privacy](../privacy.md)): a reader is
+   audiences as everywhere else ([privacy](../../privacy.md)): a reader is
    never signed in, so `public` is in a feed and `registered` is not (the
    user, 2026-11-29).
    1. **A post:** only those whose audience is `public`. One for
@@ -94,7 +94,8 @@ a search engine, and what is in it is public.
 
 | Phase | | Notes |
 | --- | --- | --- |
-| 1. Profiles | ⬜ | |
-| 2. Hashtags, locations and custom feeds | ⬜ | |
+| 1. Profiles | ✅ | 2026-11-30: `/@ana.rss`, `web-shell/shell/rss.go`, the `<link rel="alternate">` in a profile's page |
+| 2. Hashtags, locations and custom feeds | ✅ | 2026-11-30: each read as a custom feed of one hashtag or one location, or as the shared feed itself, as a visitor; a location's page given its name too |
 
-Planned 2026-11-29.
+Planned 2026-11-29, done 2026-11-30. The documentation is
+[Web shell](../../web-shell.md#rss-feeds).

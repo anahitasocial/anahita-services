@@ -57,6 +57,9 @@ and changes when it is renamed. An event's is made from its name when it is
 made and stays, since invitations and calendars link to it. A website's is
 chosen when it is connected.
 
+Its posts are an RSS feed at its handle and `.rss`, `/@ana.rss`, while it
+is public ([Web shell](web-shell.md#rss-feeds)).
+
 ## Its admins
 
 A group, an event and a website are looked after by **admins**: people who

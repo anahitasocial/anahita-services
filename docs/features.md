@@ -166,7 +166,7 @@ is gathered at the end, [for planning](#not-built).
 | Profile directory | yes | |
 | Local timeline | yes | A custom feed of Everyone, Posted: On this site, shared with whoever the site wants to show it to ([Custom feeds](feeds.md)) |
 | Federated timeline | no | |
-| RSS feeds | planned | Profiles, hashtags, locations and shared custom feeds: [RSS feeds](plans/rss.md) (row 186) |
+| RSS feeds | yes | Profiles, hashtags, locations and shared custom feeds, the newest 20 public posts ([Web shell](web-shell.md#rss-feeds)) |
 | Relay support | no | |
 
 ## Federation and protocols

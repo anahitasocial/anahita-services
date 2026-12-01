@@ -188,6 +188,10 @@ tied to a hashtag or a location, in one of two orders, by `sort`:
 `popular`, an all-time sum of a post's counts, is still taken, and the web
 app no longer asks for it: an old post that did well stayed on top for good.
 
+Each has an RSS feed of its public posts, newest first:
+`/hashtags/garden.rss` and `/locations/12.rss` on the web app's host
+([Web shell](web-shell.md#rss-feeds)).
+
 ## When one is no longer used
 
 A hashtag or a location is a node of its own, made the first time a post

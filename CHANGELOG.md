@@ -24,17 +24,22 @@ Releases before v1.0.17 are described on GitHub, under
    were three minutes and 50 MB; a video it does not take, over the
    account's daily limit or not ready in five minutes, goes as a card, as
    before ([Federation](docs/federation.md#answering-on-bluesky)).
-3. **Explore's posts:** `GET /feeds/explore/items`, what was written on
+3. **RSS feeds:** a profile's newest 20 public posts at `/@ana.rss`, and a
+   hashtag's, a location's and a shared custom feed's at their address and
+   `.rss`, served by web-shell and named in each page's head, for reading
+   in any feed reader; nothing counted ([Web shell](docs/web-shell.md#rss-feeds)).
+   A location's page is given its name where its link is shared.
+4. **Explore's posts:** `GET /feeds/explore/items`, what was written on
    this server by people who chose to be discovered, once others have
    answered it, newest first and never ranked; somebody signed in is not
    shown their own posts nor what they follow. How many likes, replies
    and reposts from others a post needs is `EXPLORE_POSTS_MIN_REACTIONS`,
    1 unless set ([Custom feeds](docs/feeds.md#explore)).
-4. **Three keys for custom feeds:** `min_reactions` and
+5. **Three keys for custom feeds:** `min_reactions` and
    `discoverable_only` among a definition's filters, and `following`
    among what it excludes, so that anybody can make a feed like Explore's
    ([The definition](docs/feeds.md#the-definition)).
-5. **Only profiles filled in, for Explore:** `explore=1` on `GET /people/`,
+6. **Only profiles filled in, for Explore:** `explore=1` on `GET /people/`,
    `/groups/` and `/channels/` keeps those with a profile photo, and a bio
    or a cover photo, and for one here at least
    `EXPLORE_PROFILES_MIN_FOLLOWERS` followers, 3 unless set; one from

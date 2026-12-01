@@ -193,6 +193,11 @@ A feed among search results is a node like the others, with a `feed` block: its 
 
 ## Discover
 
+A feed open to anybody, of a person open to anybody, has an RSS feed too,
+at its address and `.rss`, `/feeds/12-arts-design.rss`: what it shows a
+visitor ([Web shell](web-shell.md#rss-feeds)). One of what is near its
+reader has none.
+
 The web app's search finds shared feeds by their words. This endpoint lists them without any: the web app's **Feeds** page, and the **Feeds** tab of its Recommendations page.
 
 `GET /feeds/discover` lists the feeds people have shared, newest first: public ones, ones for anyone signed in, and ones for the followers of somebody the viewer follows. Each is gated for the viewer by its own audience and its owner's, as a post is. A feed kept to its owner is in nobody's list, its owner's included; the viewer's own shared feeds are in theirs, as everybody else sees them.

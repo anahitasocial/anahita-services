@@ -4,13 +4,50 @@ import (
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
+	"anahita-libs/feeds"
+	"anahita-libs/posts"
 )
 
 // GraphReader reads through the graph, as a visitor.
 type GraphReader struct {
-	Nodes  services.GraphNodeGRPCInterface
-	Actors services.ActorsGRPCInterface
-	Media  services.MediaGRPCInterface
+	Nodes      services.GraphNodeGRPCInterface
+	Actors     services.ActorsGRPCInterface
+	Media      services.MediaGRPCInterface
+	FeedActor  services.FeedActorGRPCInterface
+	FeedCustom services.FeedCustomGRPCInterface
+}
+
+// CustomPosts is the newest posts a custom feed's definition selects, as
+// somebody not signed in may see them (roadmap row 186 of anahita-web).
+func (g *GraphReader) CustomPosts(def *feeds.Definition, ownerID int64, limit uint64) ([]*entities.AnahitaNode, error) {
+	if g.FeedCustom == nil {
+		return nil, nil
+	}
+	return g.FeedCustom.Browse(def, ownerID, feeds.Cursor{}, limit, entities.NewViewer())
+}
+
+// Location reads a location as it is kept: a location is the site's, and
+// whether it is there is asked of it (rss.go).
+func (g *GraphReader) Location(id int64) (*entities.AnahitaNode, error) {
+	return g.Nodes.Read(id)
+}
+
+// Posts is a profile's newest posts, as somebody not signed in may see
+// them: what was posted on it, of every kind, and not what its owner
+// reposted or replied elsewhere (roadmap row 186 of anahita-web).
+func (g *GraphReader) Posts(actorID int64, limit uint64) ([]*entities.AnahitaNode, error) {
+	if g.FeedActor == nil {
+		return nil, nil
+	}
+	req := services.NewFeedActorRequest().Browse
+	req.ActorID = actorID
+	req.Filter = constants.FeedFilterPosts
+	req.IncludeReposts = false
+	req.Limit = limit
+	for _, kind := range posts.Kinds {
+		req.MediumEntityTypes = append(req.MediumEntityTypes, kind.Type)
+	}
+	return g.FeedActor.Browse(req, entities.NewViewer())
 }
 
 func (g *GraphReader) Person(alias string) (*entities.AnahitaNode, error) {

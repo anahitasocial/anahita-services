@@ -26,6 +26,10 @@ type Tags struct {
 	// A picture that is the content, a photo or a cover, is shown large;
 	// one that stands for somebody, an avatar, small.
 	LargeImage bool
+	// The page's RSS feed, its address and its name, found by readers and
+	// browsers from the page (roadmap row 186 of anahita-web); "" for none.
+	Feed      string
+	FeedTitle string
 	// Search engines are asked not to index the page (roadmap row 174):
 	// its profile said no, or it is a copy of somebody's from another
 	// server. It hides nothing; who may see the page is unchanged.
@@ -46,7 +50,7 @@ var (
 	titleTag  = regexp.MustCompile(`(?is)<title>(.*?)</title>`)
 	describes = regexp.MustCompile(`(?is)<meta\s+name="description"\s+content="(.*?)"\s*/?>`)
 	// Every tag this package writes, wherever the build has one of its own.
-	written = regexp.MustCompile(`(?is)\s*<(?:title>.*?</title|meta\s+(?:property="og:[^"]*"|name="(?:description|robots|twitter:[^"]*)")[^>]*|link\s+rel="canonical"[^>]*)>`)
+	written = regexp.MustCompile(`(?is)\s*<(?:title>.*?</title|meta\s+(?:property="og:[^"]*"|name="(?:description|robots|twitter:[^"]*)")[^>]*|link\s+rel="(?:canonical|alternate)"[^>]*)>`)
 )
 
 var ErrNoHead = errors.New("the page has no </head> to put tags before")
@@ -123,6 +127,10 @@ func (t *Template) Render(tags Tags) string {
 	}
 	if tags.URL != "" {
 		b.WriteString(`<link rel="canonical" href="` + html.EscapeString(tags.URL) + `"/>`)
+	}
+	if tags.Feed != "" {
+		b.WriteString(`<link rel="alternate" type="application/rss+xml" title="` + html.EscapeString(tags.FeedTitle) +
+			`" href="` + html.EscapeString(tags.Feed) + `"/>`)
 	}
 
 	b.WriteString(t.after)

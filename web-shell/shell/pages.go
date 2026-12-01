@@ -25,6 +25,14 @@ type Reader interface {
 	// Feed is a custom feed, as it is kept: whether it may be described is
 	// asked of it here.
 	Feed(id int64) (*entities.AnahitaNode, error)
+	// Posts is a profile's newest posts, for its RSS feed (rss.go).
+	Posts(actorID int64, limit uint64) ([]*entities.AnahitaNode, error)
+	// CustomPosts is the newest posts a custom feed's definition selects,
+	// as a visitor may see them; ownerID is whose follows it reads, 0 for
+	// nobody's.
+	CustomPosts(def *feeds.Definition, ownerID int64, limit uint64) ([]*entities.AnahitaNode, error)
+	// Location is a location, as it is kept.
+	Location(id int64) (*entities.AnahitaNode, error)
 }
 
 // How much of a post or a bio is the description.
@@ -49,6 +57,9 @@ type Subject struct {
 	// Its own address, when the page was reached by another: a profile is
 	// at its alias, /@ana, however it was reached.
 	Path string
+	// The address of its RSS feed, /@ana.rss, for a profile made here
+	// (roadmap row 186 of anahita-web); "" for none.
+	FeedPath string
 }
 
 var (
@@ -67,8 +78,10 @@ var (
 	tagPath = regexp.MustCompile(`^/(?:hashtags|tags)/([^/]+)/?$`)
 	// A custom feed, /feeds/12-arts-design or /feeds/12 (roadmap row 176);
 	// not its edit page.
-	feedPath  = regexp.MustCompile(`^/feeds/(\d+)(?:-[^/]*)?/?$`)
-	imageName = regexp.MustCompile(`^(person|group|event|channel|website|post)-(\d+)$`)
+	feedPath = regexp.MustCompile(`^/feeds/(\d+)(?:-[^/]*)?/?$`)
+	// A location's page, /locations/12.
+	locationPath = regexp.MustCompile(`^/locations/(\d+)(?:-[^/]*)?/?$`)
+	imageName    = regexp.MustCompile(`^(person|group|event|channel|website|post)-(\d+)$`)
 )
 
 // A group's type, which the shared constants do not name.
@@ -145,7 +158,15 @@ func Resolve(reader Reader, path string) *Subject {
 	}
 
 	if found := tagPath.FindStringSubmatch(path); found != nil {
-		return &Subject{Tags: Tags{Title: "#" + found[1], Type: "website"}}
+		return &Subject{
+			Tags:     Tags{Title: "#" + found[1], Type: "website"},
+			FeedPath: "/hashtags/" + found[1] + feedSuffix,
+		}
+	}
+
+	if found := locationPath.FindStringSubmatch(path); found != nil {
+		id, _ := strconv.ParseInt(found[1], 10, 64)
+		return location(reader, id)
 	}
 
 	return nil
@@ -231,6 +252,10 @@ func actor(node *entities.AnahitaNode, kind string) *Subject {
 	}
 	if node.Alias != "" {
 		subject.Path = "/@" + node.Alias
+		// A profile from another server has its own server's feed.
+		if node.URI == "" {
+			subject.FeedPath = subject.Path + feedSuffix
+		}
 	}
 	if subject.Tags.Title == "" {
 		subject.Tags.Title = node.Alias
@@ -295,6 +320,34 @@ func feed(reader Reader, id int64) *Subject {
 			Type:        "website",
 		},
 		Path: feeds.Page(node.ID, node.Name),
+		// Its feed, but for one of what is near its reader, who sends no
+		// point from a reader.
+		FeedPath: feedPathOf(node),
+	}
+}
+
+func feedPathOf(node *entities.AnahitaNode) string {
+	if stored, err := feeds.ReadStored(node.Meta); err != nil || stored.Definition == nil || stored.Definition.NeedsPoint() {
+		return ""
+	}
+	return feeds.Page(node.ID, node.Name) + feedSuffix
+}
+
+// location is a location's page: its name, what is said of it, and its
+// feed (roadmap row 186 of anahita-web).
+func location(reader Reader, id int64) *Subject {
+	place, err := reader.Location(id)
+	if err != nil || place == nil || place.ID == 0 || place.Type != constants.NodeBaseLocationEntityType ||
+		!place.Enabled || place.DeletedAt != nil {
+		return nil
+	}
+	return &Subject{
+		Tags: Tags{
+			Title:       strings.TrimSpace(place.Name),
+			Description: Plain(place.Body, maxDescription),
+			Type:        "website",
+		},
+		FeedPath: fmt.Sprintf("/locations/%d%s", place.ID, feedSuffix),
 	}
 }
 

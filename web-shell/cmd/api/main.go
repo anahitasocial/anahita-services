@@ -35,9 +35,11 @@ func main() {
 	server := &shell.Server{
 		Template: template,
 		Reader: &shell.GraphReader{
-			Nodes:  services.NewGraphNodeGRPC(config),
-			Actors: services.NewActorsGRPC(config),
-			Media:  services.NewMediaGRPC(config),
+			Nodes:      services.NewGraphNodeGRPC(config),
+			Actors:     services.NewActorsGRPC(config),
+			Media:      services.NewMediaGRPC(config),
+			FeedActor:  services.NewFeedActorGRPC(config),
+			FeedCustom: services.NewFeedCustomGRPC(config),
 		},
 		Signer:    &shell.FileSigner{Files: services.NewFilesGRPC(config)},
 		Dir:       config.WebBuildDir,

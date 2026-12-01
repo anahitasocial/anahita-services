@@ -41,7 +41,9 @@ type Server struct {
 
 	mu   sync.Mutex
 	kept map[string]keptSubject
-	now  func() time.Time
+	// RSS feeds, kept as written (rss.go).
+	keptFeeds map[string]keptFeed
+	now       func() time.Time
 }
 
 type keptSubject struct {
@@ -60,6 +62,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	if wellKnown[clean] {
 		s.wellKnown(w, r, clean)
+		return
+	}
+
+	if strings.HasSuffix(clean, feedSuffix) {
+		s.feed(w, r, clean)
 		return
 	}
 
@@ -152,6 +159,9 @@ func (s *Server) page(w http.ResponseWriter, r *http.Request, clean string) {
 		}
 		if subject.ImageKey != "" {
 			tags.Image = base + ImagePath + subject.ImageName
+		}
+		if subject.FeedPath != "" {
+			tags.Feed, tags.FeedTitle = base+subject.FeedPath, subject.Tags.Title
 		}
 		if subject.APIImage != "" && s.APIURL != "" {
 			tags.Image = s.APIURL + subject.APIImage
