@@ -166,7 +166,7 @@ is gathered at the end, [for planning](#not-built).
 | Profile directory | yes | |
 | Local timeline | yes | A custom feed of Everyone, Posted: On this site, shared with whoever the site wants to show it to ([Custom feeds](feeds.md)) |
 | Federated timeline | no | |
-| RSS feeds | no | |
+| RSS feeds | planned | Profiles, hashtags, locations and shared custom feeds: [RSS feeds](plans/rss.md) (row 186) |
 | Relay support | no | |
 
 ## Federation and protocols
@@ -204,7 +204,7 @@ is gathered at the end, [for planning](#not-built).
 | PostgreSQL | no | |
 | MySQL or MariaDB | yes | |
 | SQLite | no | |
-| Single-user mode | no | |
+| Single-user mode | yes | A server of one person, with registration closed ([Registration](registration.md#registration-modes)) |
 | Handles on a different domain | yes | `PUBLIC_DOMAIN` ([Configuration](configuration.md)) |
 | Custom themes or CSS | yes | [Customising](customising.md) |
 | Cleans up cached remote media | yes | `REMOTE_MEDIA_DAYS` ([Federation](federation.md)) |
@@ -236,8 +236,7 @@ Every **no** and **planned** above, gathered for planning.
 
 **Not built, and open to plan:**
 
-1. **Accounts:** signing in with another provider (row 159, kept for
-   later); profile fields; bot accounts.
+1. **Accounts:** profile fields; bot accounts.
 2. **Posting:** polls; scheduled posts; a post length the operator sets;
    custom emoji; deleting old posts automatically, each person's own choice
    (planned: [old-posts.md](plans/old-posts.md), row 132).
@@ -249,9 +248,9 @@ Every **no** and **planned** above, gathered for planning.
    kept for later).
 7. **Moderation:** limiting servers; federating only with a list; appeals
    (row 158, kept for later).
-8. **Discovery:** a federated timeline; RSS feeds of profiles; relays.
+8. **Discovery:** a federated timeline; relays.
 9. **Federation:** RFC 9421 signatures; object integrity proofs; fetching
    missing replies; Diaspora; nomadic identity; Webmentions; ActivityPub's
    client-to-server API.
 10. **Apps:** push notifications; webhooks.
-11. **Running a server:** PostgreSQL; SQLite; single-user mode.
+11. **Running a server:** PostgreSQL; SQLite.
