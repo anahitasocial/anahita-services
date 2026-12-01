@@ -41,6 +41,12 @@ type ActorGRPCBrowseRequest struct {
 	// Not the viewer, nor whoever they follow or asked to follow: Explore,
 	// for somebody signed in (the user, 2026-11-30).
 	Unfollowed bool
+	// Only those filled in, as Explore lists them: a profile photo, and a
+	// bio or a cover photo; and, for a profile here, at least
+	// ExploreMinFollowers followers. One from another server needs no
+	// count: only its followers here are known (the user, 2026-11-30).
+	Explore             bool
+	ExploreMinFollowers uint32
 	// Also list the actors the viewer may not see but may ask to follow.
 	// They come back marked Restricted, with a name and a picture only.
 	IncludeAskable bool

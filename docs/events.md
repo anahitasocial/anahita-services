@@ -73,6 +73,7 @@ of things to go to. It can be narrowed:
 | `from`, `to` | The ones on at some time between two RFC 3339 instants. The web app sends a day, a weekend, a week or a month on the reader's own calendar |
 | `online=true` | The ones with an address to join online |
 | `following=true` | The ones somebody the viewer follows hosts, looks after, or said going or maybe to. Nothing, to a visitor |
+| `explore=true` | The ones filled in, as Explore lists them: a picture, the event's profile or cover photo, and a description. No count of followers, which a new event has not had the time to gather |
 
 The web app's **For you** is not this list: it is the recommendation
 service's events, each with why ([Recommendations](recommendations.md)).

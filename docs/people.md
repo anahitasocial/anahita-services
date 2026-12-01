@@ -44,7 +44,12 @@ Bluesky this server has met, as Explore lists them: see
 [Listed and found](federation.md#listed-and-found); with `unfollowed=1`, as
 Explore asks for somebody signed in, not the viewer, nor whoever they
 follow, asked to follow or muted, nor anybody on a server they blocked for
-themselves, as for groups and channels too), changing their profile, their quote policy and
+themselves, as for groups and channels too; with `explore=1`, only those
+filled in, as Explore lists them: a profile photo, and a bio or a cover
+photo, and for somebody here at least `EXPLORE_PROFILES_MIN_FOLLOWERS`
+followers, 3 unless set, while a profile from another server is asked for
+no count, since only its followers here are known; groups and channels
+take it too), changing their profile, their quote policy and
 whether reposts are among their posts, tags in photos and videos
 (`/people/:id/tags/:post_id`, `GET /people/tagged-in/:post_id`), removing
 one as spam, and purging many at once. What every profile has is there too,

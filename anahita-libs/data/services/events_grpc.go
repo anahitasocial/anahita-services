@@ -228,6 +228,7 @@ func (srv *EventsGRPC) BrowseOpen(viewer *entities.Viewer, filter entities.Event
 		Offset:    offset,
 		Online:    filter.Online,
 		Following: filter.Following,
+		Explore:   filter.Explore,
 	}
 	if filter.From != nil {
 		req.From = filter.From.UTC().Format(time.RFC3339)

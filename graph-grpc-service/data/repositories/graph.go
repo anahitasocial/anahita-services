@@ -674,3 +674,26 @@ func setBlockedLikersQuery(query sq.SelectBuilder, edgeTypes []string, direction
     AND liker_block.node_a_id IN (liked.owner_id, liked.created_by)
 )`, constants.EdgeBlockEntityType))
 }
+
+// Filled in, as Explore lists profiles (the user, 2026-11-30): a profile
+// photo, and a bio or a cover photo; and, for a profile here, at least so
+// many followers. A profile from another server is asked for no count, since
+// only its followers here are known.
+const exploreFilledIn = `(
+	node.avatar_filename <> ''
+	AND (node.body <> '' OR node.cover_filename <> '')
+	AND (COALESCE(node.uri, '') <> '' OR node.follower_count >= ?)
+)`
+
+// An event, as Explore lists them: a picture, its profile or cover photo,
+// and a description.
+const exploreEventFilledIn = `(
+	(node.avatar_filename <> '' OR node.cover_filename <> '')
+	AND node.body <> ''
+)`
+
+// setExploreProfilesQuery keeps the profiles filled in enough to show
+// somebody deciding whether to join.
+func setExploreProfilesQuery(query sq.SelectBuilder, minFollowers uint32) sq.SelectBuilder {
+	return query.Where(exploreFilledIn, minFollowers)
+}

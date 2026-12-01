@@ -14012,6 +14012,14 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "description": "Only those filled in, as Explore lists them: a profile photo, and a bio or a cover photo; and, for a profile here, at least EXPLORE_PROFILES_MIN_FOLLOWERS followers (the user, 2026-11-30).",
+            "in": "query",
+            "name": "explore",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -17043,6 +17051,14 @@
             }
           },
           {
+            "description": "Only those filled in, as Explore lists them: a picture, its profile or cover photo, and a description (the user, 2026-11-30).",
+            "in": "query",
+            "name": "explore",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "description": "How many to pass over.",
             "in": "query",
             "name": "start",
@@ -17571,6 +17587,14 @@
             "description": "Not the viewer, nor whoever they follow, asked to follow or muted, nor anybody on a server they blocked for themselves, for Explore (the user, 2026-11-30). Nothing for a visitor.",
             "in": "query",
             "name": "unfollowed",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Only those filled in, as Explore lists them: a profile photo, and a bio or a cover photo; and, for a profile here, at least EXPLORE_PROFILES_MIN_FOLLOWERS followers (the user, 2026-11-30).",
+            "in": "query",
+            "name": "explore",
             "schema": {
               "type": "boolean"
             }
@@ -21197,6 +21221,14 @@
             "description": "Not the viewer, nor whoever they follow, asked to follow or muted, nor anybody on a server they blocked for themselves, for Explore (the user, 2026-11-30). Nothing for a visitor.",
             "in": "query",
             "name": "unfollowed",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Only those filled in, as Explore lists them: a profile photo, and a bio or a cover photo; and, for a profile here, at least EXPLORE_PROFILES_MIN_FOLLOWERS followers (the user, 2026-11-30).",
+            "in": "query",
+            "name": "explore",
             "schema": {
               "type": "boolean"
             }
@@ -31386,6 +31418,14 @@
             "description": "Not the viewer, nor whoever they follow, asked to follow or muted, nor anybody on a server they blocked for themselves, for Explore (the user, 2026-11-30). Nothing for a visitor.",
             "in": "query",
             "name": "unfollowed",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Only those filled in, as Explore lists them: a profile photo, and a bio or a cover photo; and, for a profile here, at least EXPLORE_PROFILES_MIN_FOLLOWERS followers (the user, 2026-11-30).",
+            "in": "query",
+            "name": "explore",
             "schema": {
               "type": "boolean"
             }

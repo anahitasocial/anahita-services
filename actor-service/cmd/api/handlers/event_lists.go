@@ -131,6 +131,9 @@ type EventDiscoverRequest struct {
 	// Only the ones somebody the viewer follows hosts, looks after or said
 	// going or maybe to. Nothing, to somebody not signed in.
 	Following bool `query:"following"`
+	// Only those filled in, as Explore lists them: a picture, its profile
+	// or cover photo, and a description (the user, 2026-11-30).
+	Explore bool `query:"explore"`
 	// How many to pass over.
 	Offset uint64 `query:"start"`
 	// The most to send: up to 100.
@@ -162,7 +165,7 @@ func (h *eventHandler) Discover(c echo.Context) error {
 		},
 	}
 
-	filter := entities.EventDiscoverFilter{Online: req.Online, Following: req.Following}
+	filter := entities.EventDiscoverFilter{Online: req.Online, Following: req.Following, Explore: req.Explore}
 	for _, bound := range []struct {
 		value string
 		into  **time.Time

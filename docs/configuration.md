@@ -397,10 +397,13 @@ locations](hashtags.md).
 The web app's Explore page, for people deciding whether to join (anahita-web
 roadmap row 185). Its Posts tab is what was written here by people who
 chose to be discovered, newest first and never ranked, once others have
-answered it. See [Custom feeds](feeds.md#explore).
+answered it. See [Custom feeds](feeds.md#explore). Its profiles are those
+filled in: a profile photo, and a bio or a cover photo, and followers for
+a profile here. See [People](people.md#the-api).
 
 | Variable | Value |
 | --- | --- |
+| `EXPLORE_PROFILES_MIN_FOLLOWERS` | Optional, read by actor-service. How many followers a person, group or channel here needs to be on Explore, beside being filled in. `3` when unset; `0` for a new and small server. Profiles from other servers and events are asked for no count |
 | `EXPLORE_POSTS_MIN_REACTIONS` | Optional, read by feed-service. How many likes, replies and reposts from people other than its author a post needs to be on the Posts tab. `1` when unset; `0` lets in everything written here, for a new and small server; at most `1000` |
 
 ## Mail

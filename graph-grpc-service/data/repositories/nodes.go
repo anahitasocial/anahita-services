@@ -126,6 +126,9 @@ func (r *nodesRepo) Browse(req *requests.NodeBrowseRequest) ([]*entities.Anahita
 	if req.Unfollowed && req.Viewer != nil {
 		query = setUnfollowedQuery(query, req.Viewer.ID)
 	}
+	if req.Explore {
+		query = setExploreProfilesQuery(query, req.ExploreMinFollowers)
+	}
 
 	if req.Limit == 0 {
 		req.Limit = constants.DefaultPageSize
@@ -254,6 +257,9 @@ func (r *nodesRepo) Count(req *requests.NodeCountRequest) (uint64, error) {
 	}
 	if req.Unfollowed && req.Viewer != nil {
 		query = setUnfollowedQuery(query, req.Viewer.ID)
+	}
+	if req.Explore {
+		query = setExploreProfilesQuery(query, req.ExploreMinFollowers)
 	}
 
 	sql, args, err := query.ToSql()

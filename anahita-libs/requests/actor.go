@@ -74,7 +74,11 @@ type ActorBrowseRequest struct {
 	// anybody on a server they blocked for themselves, for Explore (the
 	// user, 2026-11-30). Nothing for a visitor.
 	Unfollowed bool `query:"unfollowed" validate:"omitempty"`
-	IDs        []int64
+	// Only those filled in, as Explore lists them: a profile photo, and a
+	// bio or a cover photo; and, for a profile here, at least
+	// EXPLORE_PROFILES_MIN_FOLLOWERS followers (the user, 2026-11-30).
+	Explore bool `query:"explore" validate:"omitempty"`
+	IDs     []int64
 }
 
 // GraphOrdering is the ordering to ask the graph for.

@@ -231,7 +231,7 @@ func (h *eventGrpcHandler) Browse(ctx context.Context, req *graphpb.EventBrowseR
 		viewer.ID = req.ViewerId
 		viewer.PersonType = req.ViewerPersonType
 
-		filter := entities.EventDiscoverFilter{Online: req.Online, Following: req.Following}
+		filter := entities.EventDiscoverFilter{Online: req.Online, Following: req.Following, Explore: req.Explore}
 		var err error
 		if filter.From, err = optionalInstant(req.From); err != nil {
 			return nil, err

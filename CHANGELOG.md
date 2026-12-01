@@ -24,6 +24,13 @@ Releases before v1.0.17 are described on GitHub, under
    `discoverable_only` among a definition's filters, and `following`
    among what it excludes, so that anybody can make a feed like Explore's
    ([The definition](docs/feeds.md#the-definition)).
+3. **Only profiles filled in, for Explore:** `explore=1` on `GET /people/`,
+   `/groups/` and `/channels/` keeps those with a profile photo, and a bio
+   or a cover photo, and for one here at least
+   `EXPLORE_PROFILES_MIN_FOLLOWERS` followers, 3 unless set; one from
+   another server is asked for no count. `explore=true` on `GET /events/`
+   keeps those with a picture and a description
+   ([People](docs/people.md#the-api), [Events](docs/events.md)).
 
 ## v1.9.5 Birth, 2026-11-30
 

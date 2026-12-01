@@ -25,6 +25,9 @@ message ActorCountRequest {
     bool discoverable = 7;
     // As on ActorBrowseRequest. The two must agree.
     bool unfollowed = 8;
+    // As on ActorBrowseRequest. The two must agree.
+    bool explore = 9;
+    uint32 explore_min_followers = 10;
 }
 
 message ActorCountResponse {
@@ -52,6 +55,12 @@ message ActorBrowseRequest {
     // Not the viewer, nor whoever the viewer follows or asked to follow:
     // Explore, for somebody signed in (the user, 2026-11-30).
     bool unfollowed = 12;
+    // Only those filled in, as Explore lists them: a profile photo, and a
+    // bio or a cover photo; and, here, at least explore_min_followers
+    // followers. Profiles from other servers need no count, since only
+    // their followers here are known (the user, 2026-11-30).
+    bool explore = 13;
+    uint32 explore_min_followers = 14;
 }
 
 message ActorBrowseResponse {

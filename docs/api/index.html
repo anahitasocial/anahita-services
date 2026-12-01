@@ -151,6 +151,7 @@ who may call it: anyone, signed in or not.">
 <tr><td><code>featured</code></td><td>query</td><td>boolean</td><td>Only the actors the installation features — what onboarding offers a new member to follow. Ordered most recently featured first unless the caller asks for an ordering; see the browse handlers.</td></tr>
 <tr><td><code>from</code></td><td>query</td><td>string</td><td>People only: those with an account here, <code>local</code>, or the profiles from the fediverse and Bluesky this server has met, <code>remote</code>; either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web). Left out, everybody here, as before. One of <code>local</code>, <code>remote</code>.</td></tr>
 <tr><td><code>unfollowed</code></td><td>query</td><td>boolean</td><td>Not the viewer, nor whoever they follow, asked to follow or muted, nor anybody on a server they blocked for themselves, for Explore (the user, 2026-11-30). Nothing for a visitor.</td></tr>
+<tr><td><code>explore</code></td><td>query</td><td>boolean</td><td>Only those filled in, as Explore lists them: a profile photo, and a bio or a cover photo; and, for a profile here, at least EXPLORE_PROFILES_MIN_FOLLOWERS followers (the user, 2026-11-30).</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -877,6 +878,7 @@ who may call it: anyone, signed in or not.">
 <tr><td><code>featured</code></td><td>query</td><td>boolean</td><td>Only the actors the installation features — what onboarding offers a new member to follow. Ordered most recently featured first unless the caller asks for an ordering; see the browse handlers.</td></tr>
 <tr><td><code>from</code></td><td>query</td><td>string</td><td>People only: those with an account here, <code>local</code>, or the profiles from the fediverse and Bluesky this server has met, <code>remote</code>; either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web). Left out, everybody here, as before. One of <code>local</code>, <code>remote</code>.</td></tr>
 <tr><td><code>unfollowed</code></td><td>query</td><td>boolean</td><td>Not the viewer, nor whoever they follow, asked to follow or muted, nor anybody on a server they blocked for themselves, for Explore (the user, 2026-11-30). Nothing for a visitor.</td></tr>
+<tr><td><code>explore</code></td><td>query</td><td>boolean</td><td>Only those filled in, as Explore lists them: a profile photo, and a bio or a cover photo; and, for a profile here, at least EXPLORE_PROFILES_MIN_FOLLOWERS followers (the user, 2026-11-30).</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -1622,6 +1624,7 @@ who may call it: anyone, signed in or not.">
 <tr><td><code>to</code></td><td>query</td><td>string</td><td> At most 40 characters.</td></tr>
 <tr><td><code>online</code></td><td>query</td><td>boolean</td><td>Only the ones with an address to join online.</td></tr>
 <tr><td><code>following</code></td><td>query</td><td>boolean</td><td>Only the ones somebody the viewer follows hosts, looks after or said going or maybe to. Nothing, to somebody not signed in.</td></tr>
+<tr><td><code>explore</code></td><td>query</td><td>boolean</td><td>Only those filled in, as Explore lists them: a picture, its profile or cover photo, and a description (the user, 2026-11-30).</td></tr>
 <tr><td><code>start</code></td><td>query</td><td>integer</td><td>How many to pass over. At least 0.</td></tr>
 <tr><td><code>limit</code></td><td>query</td><td>integer</td><td>The most to send: up to 100. At least 0. At most 100. <code>20</code> unless given.</td></tr>
 </tbody>
@@ -1695,6 +1698,7 @@ who may call it: anyone, signed in or not.">
 <tr><td><code>featured</code></td><td>query</td><td>boolean</td><td>Only the actors the installation features — what onboarding offers a new member to follow. Ordered most recently featured first unless the caller asks for an ordering; see the browse handlers.</td></tr>
 <tr><td><code>from</code></td><td>query</td><td>string</td><td>People only: those with an account here, <code>local</code>, or the profiles from the fediverse and Bluesky this server has met, <code>remote</code>; either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web). Left out, everybody here, as before. One of <code>local</code>, <code>remote</code>.</td></tr>
 <tr><td><code>unfollowed</code></td><td>query</td><td>boolean</td><td>Not the viewer, nor whoever they follow, asked to follow or muted, nor anybody on a server they blocked for themselves, for Explore (the user, 2026-11-30). Nothing for a visitor.</td></tr>
+<tr><td><code>explore</code></td><td>query</td><td>boolean</td><td>Only those filled in, as Explore lists them: a profile photo, and a bio or a cover photo; and, for a profile here, at least EXPLORE_PROFILES_MIN_FOLLOWERS followers (the user, 2026-11-30).</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -2444,6 +2448,7 @@ who may call it: anyone, signed in or not.">
 <tr><td><code>featured</code></td><td>query</td><td>boolean</td><td>Only the actors the installation features — what onboarding offers a new member to follow. Ordered most recently featured first unless the caller asks for an ordering; see the browse handlers.</td></tr>
 <tr><td><code>from</code></td><td>query</td><td>string</td><td>People only: those with an account here, <code>local</code>, or the profiles from the fediverse and Bluesky this server has met, <code>remote</code>; either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web). Left out, everybody here, as before. One of <code>local</code>, <code>remote</code>.</td></tr>
 <tr><td><code>unfollowed</code></td><td>query</td><td>boolean</td><td>Not the viewer, nor whoever they follow, asked to follow or muted, nor anybody on a server they blocked for themselves, for Explore (the user, 2026-11-30). Nothing for a visitor.</td></tr>
+<tr><td><code>explore</code></td><td>query</td><td>boolean</td><td>Only those filled in, as Explore lists them: a profile photo, and a bio or a cover photo; and, for a profile here, at least EXPLORE_PROFILES_MIN_FOLLOWERS followers (the user, 2026-11-30).</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>

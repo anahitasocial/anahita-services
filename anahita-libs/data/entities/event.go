@@ -40,4 +40,7 @@ type EventDiscoverFilter struct {
 	// Only the ones somebody the viewer follows hosts, looks after or said
 	// going or maybe to.
 	Following bool
+	// Only those filled in, as Explore lists them: a picture, its profile
+	// or cover photo, and a description (the user, 2026-11-30).
+	Explore bool
 }

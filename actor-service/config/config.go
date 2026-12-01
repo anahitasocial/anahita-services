@@ -32,6 +32,9 @@ type Config struct {
 	// The web app's address, for links that leave the site: the one in a
 	// calendar file. Optional; without it the link is left out.
 	WebOrigin string
+	// How many followers a profile here needs to be listed on Explore,
+	// beside being filled in (the user, 2026-11-30). 0 for a new server.
+	ExploreMinFollowers uint32
 }
 
 func NewConfig() *Config {
@@ -42,6 +45,8 @@ func NewConfig() *Config {
 		// WEBSITES_FROM, its old name, still read for one release.
 		ChannelsFrom: getenv.Renamed("CHANNELS_FROM", "WEBSITES_FROM"),
 		WebOrigin:    strings.TrimRight(os.Getenv("WEB_ORIGIN"), "/"),
+
+		ExploreMinFollowers: uint32(max(0, getenv.Int("EXPLORE_PROFILES_MIN_FOLLOWERS", 3))),
 	}
 
 	return config

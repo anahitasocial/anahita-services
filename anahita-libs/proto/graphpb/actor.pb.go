@@ -79,9 +79,12 @@ type ActorCountRequest struct {
 	// As on ActorBrowseRequest. The two must agree.
 	Discoverable bool `protobuf:"varint,7,opt,name=discoverable,proto3" json:"discoverable,omitempty"`
 	// As on ActorBrowseRequest. The two must agree.
-	Unfollowed    bool `protobuf:"varint,8,opt,name=unfollowed,proto3" json:"unfollowed,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Unfollowed bool `protobuf:"varint,8,opt,name=unfollowed,proto3" json:"unfollowed,omitempty"`
+	// As on ActorBrowseRequest. The two must agree.
+	Explore             bool   `protobuf:"varint,9,opt,name=explore,proto3" json:"explore,omitempty"`
+	ExploreMinFollowers uint32 `protobuf:"varint,10,opt,name=explore_min_followers,json=exploreMinFollowers,proto3" json:"explore_min_followers,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *ActorCountRequest) Reset() {
@@ -170,6 +173,20 @@ func (x *ActorCountRequest) GetUnfollowed() bool {
 	return false
 }
 
+func (x *ActorCountRequest) GetExplore() bool {
+	if x != nil {
+		return x.Explore
+	}
+	return false
+}
+
+func (x *ActorCountRequest) GetExploreMinFollowers() uint32 {
+	if x != nil {
+		return x.ExploreMinFollowers
+	}
+	return 0
+}
+
 type ActorCountResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Total         uint64                 `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"`
@@ -235,9 +252,15 @@ type ActorBrowseRequest struct {
 	Discoverable bool `protobuf:"varint,11,opt,name=discoverable,proto3" json:"discoverable,omitempty"`
 	// Not the viewer, nor whoever the viewer follows or asked to follow:
 	// Explore, for somebody signed in (the user, 2026-11-30).
-	Unfollowed    bool `protobuf:"varint,12,opt,name=unfollowed,proto3" json:"unfollowed,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Unfollowed bool `protobuf:"varint,12,opt,name=unfollowed,proto3" json:"unfollowed,omitempty"`
+	// Only those filled in, as Explore lists them: a profile photo, and a
+	// bio or a cover photo; and, here, at least explore_min_followers
+	// followers. Profiles from other servers need no count, since only
+	// their followers here are known (the user, 2026-11-30).
+	Explore             bool   `protobuf:"varint,13,opt,name=explore,proto3" json:"explore,omitempty"`
+	ExploreMinFollowers uint32 `protobuf:"varint,14,opt,name=explore_min_followers,json=exploreMinFollowers,proto3" json:"explore_min_followers,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *ActorBrowseRequest) Reset() {
@@ -352,6 +375,20 @@ func (x *ActorBrowseRequest) GetUnfollowed() bool {
 		return x.Unfollowed
 	}
 	return false
+}
+
+func (x *ActorBrowseRequest) GetExplore() bool {
+	if x != nil {
+		return x.Explore
+	}
+	return false
+}
+
+func (x *ActorBrowseRequest) GetExploreMinFollowers() uint32 {
+	if x != nil {
+		return x.ExploreMinFollowers
+	}
+	return 0
 }
 
 type ActorBrowseResponse struct {
@@ -3067,7 +3104,7 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\n" +
 	"\x19proto/graphpb/actor.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x18proto/graphpb/node.proto\"-\n" +
 	"\x06Actors\x12#\n" +
-	"\x06actors\x18\x01 \x03(\v2\v.graph.NodeR\x06actors\"\x94\x02\n" +
+	"\x06actors\x18\x01 \x03(\v2\v.graph.NodeR\x06actors\"\xe2\x02\n" +
 	"\x11ActorCountRequest\x12\x14\n" +
 	"\x05types\x18\x01 \x03(\tR\x05types\x12\x16\n" +
 	"\x06search\x18\x02 \x01(\tR\x06search\x12%\n" +
@@ -3078,9 +3115,12 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\fdiscoverable\x18\a \x01(\bR\fdiscoverable\x12\x1e\n" +
 	"\n" +
 	"unfollowed\x18\b \x01(\bR\n" +
-	"unfollowed\"*\n" +
+	"unfollowed\x12\x18\n" +
+	"\aexplore\x18\t \x01(\bR\aexplore\x122\n" +
+	"\x15explore_min_followers\x18\n" +
+	" \x01(\rR\x13exploreMinFollowers\"*\n" +
 	"\x12ActorCountResponse\x12\x14\n" +
-	"\x05total\x18\x01 \x01(\x04R\x05total\"\xfd\x02\n" +
+	"\x05total\x18\x01 \x01(\x04R\x05total\"\xcb\x03\n" +
 	"\x12ActorBrowseRequest\x12\x14\n" +
 	"\x05types\x18\x01 \x03(\tR\x05types\x12\x1a\n" +
 	"\bordering\x18\x02 \x01(\tR\bordering\x12\x1c\n" +
@@ -3096,7 +3136,9 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\fdiscoverable\x18\v \x01(\bR\fdiscoverable\x12\x1e\n" +
 	"\n" +
 	"unfollowed\x18\f \x01(\bR\n" +
-	"unfollowed\":\n" +
+	"unfollowed\x12\x18\n" +
+	"\aexplore\x18\r \x01(\bR\aexplore\x122\n" +
+	"\x15explore_min_followers\x18\x0e \x01(\rR\x13exploreMinFollowers\":\n" +
 	"\x13ActorBrowseResponse\x12#\n" +
 	"\x06actors\x18\x01 \x03(\v2\v.graph.NodeR\x06actors\"f\n" +
 	"\x10ActorReadRequest\x12\x0e\n" +

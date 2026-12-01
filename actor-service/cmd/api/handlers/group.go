@@ -73,6 +73,8 @@ func (h *groupHandler) Browse(c echo.Context) error {
 	gReq.Disabled = req.Disabled
 	gReq.Featured = req.Featured
 	gReq.Unfollowed = req.Unfollowed
+	gReq.Explore = req.Explore
+	gReq.ExploreMinFollowers = h.exploreMinFollowers()
 	gReq.IncludeAskable = listsAskable(viewer, req.Featured, req.Disabled)
 	gReq.Ordering = req.GraphOrdering(c.QueryParam("ordering") != "")
 	if err := c.Validate(gReq); err != nil {

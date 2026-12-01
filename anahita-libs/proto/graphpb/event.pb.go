@@ -652,7 +652,10 @@ type EventBrowseRequest struct {
 	Online bool `protobuf:"varint,10,opt,name=online,proto3" json:"online,omitempty"`
 	// Only the ones somebody the viewer follows hosts, looks after or
 	// said going or maybe to.
-	Following     bool `protobuf:"varint,11,opt,name=following,proto3" json:"following,omitempty"`
+	Following bool `protobuf:"varint,11,opt,name=following,proto3" json:"following,omitempty"`
+	// Only those filled in, as Explore lists them: a picture, its profile
+	// or cover photo, and a description (the user, 2026-11-30).
+	Explore       bool `protobuf:"varint,12,opt,name=explore,proto3" json:"explore,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -764,6 +767,13 @@ func (x *EventBrowseRequest) GetFollowing() bool {
 	return false
 }
 
+func (x *EventBrowseRequest) GetExplore() bool {
+	if x != nil {
+		return x.Explore
+	}
+	return false
+}
+
 type EventBrowseResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// In the order to show them.
@@ -864,7 +874,7 @@ const file_proto_graphpb_event_proto_rawDesc = "" +
 	"\bevent_id\x18\x01 \x01(\x03R\aeventId\x12\x1b\n" +
 	"\tviewer_id\x18\x02 \x01(\x03R\bviewerId\"/\n" +
 	"\x13EventCancelResponse\x12\x18\n" +
-	"\achanged\x18\x01 \x01(\bR\achanged\"\xb5\x02\n" +
+	"\achanged\x18\x01 \x01(\bR\achanged\"\xcf\x02\n" +
 	"\x12EventBrowseRequest\x12\x1b\n" +
 	"\tperson_id\x18\x01 \x01(\x03R\bpersonId\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x14\n" +
@@ -877,7 +887,8 @@ const file_proto_graphpb_event_proto_rawDesc = "" +
 	"\x02to\x18\t \x01(\tR\x02to\x12\x16\n" +
 	"\x06online\x18\n" +
 	" \x01(\bR\x06online\x12\x1c\n" +
-	"\tfollowing\x18\v \x01(\bR\tfollowing\"=\n" +
+	"\tfollowing\x18\v \x01(\bR\tfollowing\x12\x18\n" +
+	"\aexplore\x18\f \x01(\bR\aexplore\"=\n" +
 	"\x13EventBrowseResponse\x12\x10\n" +
 	"\x03ids\x18\x01 \x03(\x03R\x03ids\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x04R\x05total2\x9a\x03\n" +

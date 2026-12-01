@@ -58,3 +58,13 @@ func NewHandlers(env *Env) *Handlers {
 		ChannelAdmin: NewChannelAdminHandler(env),
 	}
 }
+
+// exploreMinFollowers is how many followers a profile here needs to be
+// listed on Explore, EXPLORE_PROFILES_MIN_FOLLOWERS: 3 when there is no
+// config, as in the tests.
+func (env *Env) exploreMinFollowers() uint32 {
+	if env == nil || env.Config == nil {
+		return 3
+	}
+	return env.Config.ExploreMinFollowers
+}
