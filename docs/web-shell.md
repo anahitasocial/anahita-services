@@ -172,7 +172,9 @@ people follow a blog, a newsroom or a library without an account anywhere
    made from its Markdown as the fediverse is sent them, the people and
    hashtags in it linked here; its address, its date and its author; and
    its first picture, at the shell's `/_shell/image/post-<id>`, or its video
-   or sound, at the API's `/videos/<id>/files/…`, as an `<enclosure>`. A post
+   or sound, at the API's `/videos/<id>/files/…`, as an `<enclosure>`, and
+   again as Media RSS's `<media:content>` with its `medium`, as Mastodon's
+   feeds give it, for readers that read only that. A post
    with a content warning says its warning and nothing of itself. On a site
    that shows visitors only the start of things (`SITE_READ_ACCESS=preview`),
    an item holds the start.

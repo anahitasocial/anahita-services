@@ -19,6 +19,10 @@ Releases before v1.0.17 are described on GitHub, under
    them, once others have answered it as far as this server knows; a
    custom feed of `discoverable_only` needs nothing else to match
    ([Custom feeds](docs/feeds.md#explore)).
+2. **An RSS feed's pictures and sounds as Media RSS too:** each item's
+   enclosure is also a `<media:content>`, with its `medium`, as Mastodon's
+   feeds have it, for readers that read only that
+   ([Web shell](docs/web-shell.md#rss-feeds)).
 
 ## v1.9.6 Birth, 2026-11-30
 

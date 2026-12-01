@@ -81,6 +81,11 @@ func TestAProfilesFeedHoldsItsPublicPosts(t *testing.T) {
 		`<link>https://www.example.org/@ana</link>`,
 		`<atom:link href="https://www.example.org/@ana.rss" rel="self" type="application/rss+xml">`,
 		`<dc:creator>Ana &#34;the grower&#34; &lt;b&gt;</dc:creator>`,
+		`xmlns:media="http://search.yahoo.com/mrss/"`,
+		// Each picture and sound as Media RSS too, as Mastodon's feeds give
+		// them.
+		`<media:content url="https://www.example.org/_shell/image/post-21" type="image/jpeg" medium="image"></media:content>`,
+		`<media:content url="https://api.example.org/videos/25/files/audio.m4a" type="audio/mp4" medium="audio" fileSize="4096"></media:content>`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the feed lacks %s", want)

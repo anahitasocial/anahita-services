@@ -144,6 +144,7 @@ func (s *Server) writeFeed(base, clean string) []byte {
 		Version: "2.0",
 		Atom:    "http://www.w3.org/2005/Atom",
 		DC:      "http://purl.org/dc/elements/1.1/",
+		Media:   "http://search.yahoo.com/mrss/",
 		Channel: *channel,
 	})
 	if err != nil {
@@ -288,6 +289,17 @@ func (s *Server) feedItem(base string, node *entities.AnahitaNode) (rssItem, boo
 		}).HTML
 	}
 	item.Enclosure = s.enclosure(base, node)
+	// The same again as Media RSS, as Mastodon's feeds give it: some
+	// readers and services read that and not the enclosure (rss.app gave
+	// its player the enclosure whole, 2026-12-01).
+	if enclosure := item.Enclosure; enclosure != nil {
+		item.Media = &rssMediaContent{
+			URL:      enclosure.URL,
+			Type:     enclosure.Type,
+			Medium:   strings.SplitN(enclosure.Type, "/", 2)[0],
+			FileSize: enclosure.Length,
+		}
+	}
 	return item, true
 }
 
@@ -355,6 +367,7 @@ type rssDocument struct {
 	Version string     `xml:"version,attr"`
 	Atom    string     `xml:"xmlns:atom,attr"`
 	DC      string     `xml:"xmlns:dc,attr"`
+	Media   string     `xml:"xmlns:media,attr"`
 	Channel rssChannel `xml:"channel"`
 }
 
@@ -389,6 +402,16 @@ type rssItem struct {
 	Creator     string        `xml:"dc:creator,omitempty"`
 	Description string        `xml:"description"`
 	Enclosure   *rssEnclosure `xml:"enclosure,omitempty"`
+	// The enclosure again, as Media RSS's media:content.
+	Media *rssMediaContent `xml:"media:content,omitempty"`
+}
+
+type rssMediaContent struct {
+	URL  string `xml:"url,attr"`
+	Type string `xml:"type,attr"`
+	// "image", "video" or "audio".
+	Medium   string `xml:"medium,attr"`
+	FileSize int64  `xml:"fileSize,attr,omitempty"`
 }
 
 type rssGUID struct {
