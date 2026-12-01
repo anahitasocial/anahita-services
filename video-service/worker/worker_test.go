@@ -166,6 +166,8 @@ func (s *store) keys() []string {
 type fakeEncoder struct {
 	// How many chosen covers were made JPEGs.
 	pictures int
+	// How many sounds were made videos for Bluesky.
+	stills int
 	info     *encode.Info
 	probeErr error
 	// "mov" unless said.
@@ -178,6 +180,8 @@ type fakeEncoder struct {
 	remuxed int
 	// Whether a sound carries a cover.
 	cover bool
+	// How long a sound plays: 183.4 seconds unless said.
+	soundSeconds float64
 }
 
 func (f *fakeEncoder) Probe(ctx context.Context, path string, max, animationMax int) (*encode.Info, string, error) {
@@ -208,7 +212,11 @@ func (f *fakeEncoder) ProbeSound(ctx context.Context, path string, max int) (*en
 	if f.probeErr != nil {
 		return nil, "", f.probeErr
 	}
-	return &encode.SoundInfo{Duration: 183.4, HasCover: f.cover}, "mp3", nil
+	seconds := f.soundSeconds
+	if seconds == 0 {
+		seconds = 183.4
+	}
+	return &encode.SoundInfo{Duration: seconds, HasCover: f.cover}, "mp3", nil
 }
 
 func (f *fakeEncoder) EncodeSound(ctx context.Context, container, in, out string, max int) error {
@@ -218,6 +226,11 @@ func (f *fakeEncoder) EncodeSound(ctx context.Context, container, in, out string
 
 func (f *fakeEncoder) Cover(ctx context.Context, container, in, out string) error {
 	return os.WriteFile(out, []byte("a cover"), 0o644)
+}
+
+func (f *fakeEncoder) Still(ctx context.Context, picture, sound, out string, size int, seconds float64) error {
+	f.stills++
+	return os.WriteFile(out, []byte("a sound to watch"), 0o644)
 }
 
 func (f *fakeEncoder) Picture(ctx context.Context, in, out string) error {
@@ -567,15 +580,18 @@ func TestASoundBecomesAnAudioPost(t *testing.T) {
 		t.Fatalf("the upload ended as %+v", f.uploads.upload)
 	}
 	folder := videos.Folder(9, f.uploads.upload.ID)
+	// Its sound, its cover, and the sound as a video for Bluesky, its
+	// cover still (roadmap row 188 of anahita-web).
 	for key, kind := range map[string]string{
 		folder + "audio.m4a": "audio/mp4",
 		folder + "cover.jpg": "image/jpeg",
+		folder + "audio.mp4": "video/mp4",
 	} {
 		if _, ok := f.store.kept[key]; !ok || f.store.types[key] != kind {
 			t.Errorf("%s: kept %v as %q", key, ok, f.store.types[key])
 		}
 	}
-	if len(f.store.keys()) != 2 {
+	if len(f.store.keys()) != 3 {
 		t.Errorf("in storage: %v", f.store.keys())
 	}
 	post := f.posts.added[0]
@@ -583,12 +599,44 @@ func TestASoundBecomesAnAudioPost(t *testing.T) {
 	if post.Type != videos.AudioNodeType || audio == nil || audio.Duration != 183.4 || audio.Cover == "" || videos.FromMeta(post.Meta) != nil {
 		t.Errorf("the post: %s %s", post.Type, post.Meta)
 	}
+	if audio.Still != folder+"audio.mp4" || audio.StillBytes == 0 || f.encoder.stills != 1 {
+		t.Errorf("its video for Bluesky: %q, %d bytes, made %d times", audio.Still, audio.StillBytes, f.encoder.stills)
+	}
 	// Its waveform, kept with it (roadmap row 184 of anahita-web).
 	if len(audio.Peaks) != encode.PeakBars || audio.Peaks[99] != 99 {
 		t.Errorf("its waveform: %v", audio.Peaks)
 	}
 	if f.encoder.limits[0] != 3600 {
 		t.Errorf("held to %v seconds", f.encoder.limits)
+	}
+}
+
+// A sound longer than Bluesky takes, or with no picture to show, is made
+// no video: it goes there as its listening card (roadmap row 188 of
+// anahita-web).
+func TestASoundIsMadeNoVideoForBlueskyWhenItCannotGoAsOne(t *testing.T) {
+	for _, c := range []struct {
+		what    string
+		cover   bool
+		seconds float64
+	}{
+		{"longer than ten minutes", true, 601},
+		{"with no picture", false, 60},
+	} {
+		t.Run(c.what, func(t *testing.T) {
+			f := newFixture(t)
+			f.uploads.upload.Kind = videos.KindAudio
+			f.encoder.cover, f.encoder.soundSeconds = c.cover, c.seconds
+			f.worker.AudioMaxBytes, f.worker.AudioMaxSeconds = 1<<20, 3600
+
+			if worked, err := f.worker.Once(); err != nil || !worked {
+				t.Fatalf("worked %v %v", worked, err)
+			}
+			audio := videos.AudioFromMeta(f.posts.added[0].Meta)
+			if audio == nil || audio.Still != "" || f.encoder.stills != 0 {
+				t.Errorf("made a video for Bluesky: %+v", audio)
+			}
+		})
 	}
 }
 

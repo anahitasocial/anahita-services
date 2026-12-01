@@ -331,13 +331,24 @@ func (c *Client) RecordRefOf(ctx context.Context, pds, uri string) (post, root *
 
 // call asks a server something as JSON and reads its answer as JSON.
 func (c *Client) call(ctx context.Context, method, address, token string, body, into any) error {
-	var sent io.Reader
+	var sent []byte
+	contentType := ""
 	if body != nil {
 		raw, err := json.Marshal(body)
 		if err != nil {
 			return err
 		}
-		sent = bytes.NewReader(raw)
+		sent, contentType = raw, "application/json"
+	}
+	return c.send(ctx, c.http, method, address, token, contentType, sent, into)
+}
+
+// send asks with `client`, sending `body` as `contentType` when there is
+// one, and reads the answer into `into`.
+func (c *Client) send(ctx context.Context, client *http.Client, method, address, token, contentType string, body []byte, into any) error {
+	var sent io.Reader
+	if body != nil {
+		sent = bytes.NewReader(body)
 	}
 	req, err := http.NewRequestWithContext(ctx, method, address, sent)
 	if err != nil {
@@ -345,14 +356,14 @@ func (c *Client) call(ctx context.Context, method, address, token string, body, 
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", c.userAgent)
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
 	}
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
 
-	resp, err := c.http.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		return err
 	}

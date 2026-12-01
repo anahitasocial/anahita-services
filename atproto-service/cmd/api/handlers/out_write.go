@@ -74,6 +74,8 @@ func (h *Handlers) Write(ctx context.Context, delivery federation.Delivery) erro
 		// given to the account's server first.
 		record, err := h.record(ctx, w, func(content []byte, mimeType string) (*bsky.OutBlob, error) {
 			return h.Writer.UploadBlob(ctx, account.PDS, token, content, mimeType)
+		}, func(ctx context.Context, size int64, read bsky.VideoPart) (*bsky.OutBlob, error) {
+			return h.Writer.UploadVideo(ctx, account.PDS, token, size, read)
 		})
 		if err != nil || record == nil {
 			return err
@@ -167,7 +169,7 @@ func writtenAt(note *entities.AnahitaNode) time.Time {
 
 // record makes what is written for a like, a repost or a reply. Nil, and
 // no error, when there is no longer anything to write.
-func (h *Handlers) record(ctx context.Context, w *write, upload uploader) (any, error) {
+func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video videoUploader) (any, error) {
 	var (
 		subject, root *bsky.Ref
 		err           error
@@ -227,7 +229,7 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader) (any, 
 	}
 	// Its video, when it is a video post.
 	if note.Type == videos.NodeType {
-		if err := h.withVideo(ctx, post, note, upload); err != nil {
+		if err := h.withVideo(ctx, post, note, upload, video); err != nil {
 			return nil, err
 		}
 	}
@@ -236,12 +238,20 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader) (any, 
 	if note.Type == constants.NodeMediumArticleEntityType {
 		post.WithCard(h.Site.Web(webPathOf(note)), cutTitle(note), articleOpening(note), h.coverPicture(note, upload))
 	}
-	// An audio post is listened to here: its card leads to it, "Listen on
-	// banu.io · 0:20", with its own title under that, and its listening
-	// card for its picture (roadmap row 184 of anahita-web). Its words are
-	// the post's own text, said once.
+	// An audio post goes as a video, its picture still for the length of
+	// its sound (roadmap row 188 of anahita-web): Bluesky takes no sound.
+	// One it would not take is listened to here: its card leads to it,
+	// "Listen on banu.io · 0:20", with its own title under that, and its
+	// listening card for its picture (roadmap row 184). Its words are the
+	// post's own text, said once.
 	if note.Type == videos.AudioNodeType {
-		post.WithCard(h.Site.Web(webPathOf(note)), listenTitle(h.Site.Domain, note), strings.TrimSpace(note.Name), h.audioCard(note, upload))
+		sent, err := h.withSound(ctx, post, note, video)
+		if err != nil {
+			return nil, err
+		}
+		if !sent {
+			post.WithCard(h.Site.Web(webPathOf(note)), listenTitle(h.Site.Domain, note), strings.TrimSpace(note.Name), h.audioCard(note, upload))
+		}
 	}
 	// The post it quotes, quoted there as a quote made there is (roadmap
 	// row 156). One not on Bluesky is not carried there: the quote is not

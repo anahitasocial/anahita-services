@@ -17,6 +17,10 @@ const (
 	// The names of an audio post's files, under its folder.
 	AudioFile = "audio.m4a"
 	CoverFile = "cover.jpg"
+	// The sound as a video, for Bluesky, which takes no sound (roadmap row
+	// 188 of anahita-web): one still picture, square, for its whole
+	// length.
+	StillFile = "audio.mp4"
 
 	// The kinds of upload: what the worker makes of it.
 	KindVideo = "video"
@@ -40,7 +44,21 @@ type Audio struct {
 	// Its waveform: 100 bars from 0 to 255, measured when it was made
 	// (roadmap row 184 of anahita-web). None for what was made before.
 	Peaks []int `json:"peaks,omitempty"`
+	// The sound as a video, for Bluesky (roadmap row 188 of anahita-web):
+	// its picture, the cover or its author's profile photo, still and
+	// square, StillSize on a side. None for a sound longer than Bluesky
+	// takes, one with no picture, or one made before.
+	Still      string `json:"still,omitempty"`
+	StillBytes int64  `json:"still_bytes,omitempty"`
 }
+
+// StillSize is the side of a sound's video, in pixels, and
+// StillSecondsMax the longest sound made one: the longest video Bluesky
+// takes, ten minutes since August 2026.
+const (
+	StillSize       = 720
+	StillSecondsMax = 600
+)
 
 const audioKey = "audio"
 
@@ -76,12 +94,16 @@ func (a *Audio) Keys() []string {
 	if a.Cover != "" {
 		keys = append(keys, a.Cover)
 	}
+	if a.Still != "" {
+		keys = append(keys, a.Still)
+	}
 	return keys
 }
 
 // AudioKey and CoverKey are where an audio post's files are kept.
 func AudioKey(folder string) string { return folder + AudioFile }
 func CoverKey(folder string) string { return folder + CoverFile }
+func StillKey(folder string) string { return folder + StillFile }
 
 // GivenCoverFile is the picture its author chose for an audio post while
 // uploading it (roadmap row 184 of anahita-web), kept beside the upload as

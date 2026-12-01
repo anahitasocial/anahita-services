@@ -42,6 +42,7 @@ type Writer interface {
 	CreateRecord(ctx context.Context, pds, accessJWT, did, collection, rkey string, record any) error
 	DeleteRecord(ctx context.Context, pds, accessJWT, did, collection, rkey string) error
 	UploadBlob(ctx context.Context, pds, accessJWT string, content []byte, mimeType string) (*bsky.OutBlob, error)
+	UploadVideo(ctx context.Context, pds, accessJWT string, size int64, read bsky.VideoPart) (*bsky.OutBlob, error)
 	Follows(ctx context.Context, pds, accessJWT, did string) (bool, error)
 	Notifications(ctx context.Context, pds, accessJWT string, limit int) ([]bsky.Notification, error)
 	RefOf(ctx context.Context, uri string) (post, root *bsky.Ref, err error)

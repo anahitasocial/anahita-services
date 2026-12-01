@@ -3,7 +3,6 @@ package handlers
 import (
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
-	"anahita-libs/federation"
 	"anahita-libs/images"
 	"anahita-libs/linkpreviews"
 	"anahita-libs/videos"
@@ -24,31 +23,25 @@ import (
 )
 
 // withVideo gives a post the video of a video post: a size no taller than
-// 720 and no heavier than Bluesky is sent, read from this installation's
-// storage and given to the account's server; Bluesky makes it ready to
-// play once the post is written. A video too long or too heavy to send,
-// or one Bluesky would not take, goes as a card that leads to it, with
-// its poster.
-func (h *Handlers) withVideo(ctx context.Context, post *bsky.OutPost, note *entities.AnahitaNode, upload uploader) error {
-	video := videos.FromMeta(note.Meta)
-	if video == nil {
+// 720 and no heavier than Bluesky takes, read from this installation's
+// storage a part at a time and given to Bluesky's video service, which
+// makes it ready to play (roadmap row 188 of anahita-web). A video too
+// long or too heavy to send, or one Bluesky would not take, goes as a card
+// that leads to it, with its poster.
+func (h *Handlers) withVideo(ctx context.Context, post *bsky.OutPost, note *entities.AnahitaNode, upload uploader, video videoUploader) error {
+	clip := videos.FromMeta(note.Meta)
+	if clip == nil {
 		return nil
 	}
-	if file := video.Shared(bsky.VideoMax); file != nil && video.Duration <= bsky.VideoSecondsMax && h.Transfers != nil {
-		content, err := h.fetched(ctx, file.Key, bsky.VideoMax)
+	if file := clip.Shared(bsky.VideoMax); file != nil && clip.Duration <= bsky.VideoSecondsMax {
+		blob, err := h.sendVideo(ctx, note, file.Key, file.Bytes, video)
 		if err != nil {
-			// Storage may be back in a moment: tried again.
 			return err
 		}
-		blob, err := upload(content, videos.MimeVideo)
-		if errors.Is(err, bsky.ErrExpired) || errors.Is(err, bsky.ErrDenied) {
-			return err
-		}
-		if err == nil {
+		if blob != nil {
 			post.WithVideo(blob, file.Width, file.Height)
 			return nil
 		}
-		log.Printf("the video of post %d was not taken by Bluesky, and goes as a card: %v", note.ID, err)
 	}
 
 	title := strings.TrimSpace(note.Name)
@@ -56,8 +49,8 @@ func (h *Handlers) withVideo(ctx context.Context, post *bsky.OutPost, note *enti
 		title = h.Site.Web(fmt.Sprintf("/videos/%d", note.ID))
 	}
 	var poster *bsky.OutBlob
-	if video.Poster != "" && h.Keeper != nil && h.Keeper.Files != nil {
-		if content, mimeType := h.stored(video.Poster); content != nil {
+	if clip.Poster != "" && h.Keeper != nil && h.Keeper.Files != nil {
+		if content, mimeType := h.stored(clip.Poster); content != nil {
 			poster, _ = upload(content, mimeType)
 		}
 	}
@@ -65,9 +58,68 @@ func (h *Handlers) withVideo(ctx context.Context, post *bsky.OutPost, note *enti
 	return nil
 }
 
-// fetched reads a file from this installation's storage, whole, at an
-// address only the services reach. One heavier than max is refused.
-func (h *Handlers) fetched(ctx context.Context, key string, max int64) ([]byte, error) {
+// uploader gives a file to the account's server.
+type uploader func(content []byte, mimeType string) (*bsky.OutBlob, error)
+
+// videoUploader gives a video of `size` bytes to Bluesky, read a part at a
+// time (bsky.UploadVideo).
+type videoUploader func(ctx context.Context, size int64, read bsky.VideoPart) (*bsky.OutBlob, error)
+
+// videoBudget is how long sending one video and its being made ready may
+// take before it goes as a card instead. What waits to be written is taken
+// ten at a time and handed out again after ten minutes, so one video may
+// not hold the rest for long.
+const videoBudget = 5 * time.Minute
+
+// errStorage is this installation's storage not giving a file: it may be
+// back in a moment, and what is written is tried again.
+var errStorage = errors.New("storage did not give the file")
+
+// withSound gives an audio post its sound as a video, its picture still
+// (roadmap row 188 of anahita-web): Bluesky takes no sound. False when it
+// has none, or Bluesky would not take it: it goes as its listening card.
+func (h *Handlers) withSound(ctx context.Context, post *bsky.OutPost, note *entities.AnahitaNode, video videoUploader) (bool, error) {
+	audio := videos.AudioFromMeta(note.Meta)
+	if audio == nil || audio.Still == "" || audio.Duration > bsky.VideoSecondsMax {
+		return false, nil
+	}
+	blob, err := h.sendVideo(ctx, note, audio.Still, audio.StillBytes, video)
+	if err != nil || blob == nil {
+		return false, err
+	}
+	post.WithVideo(blob, videos.StillSize, videos.StillSize)
+	return true, nil
+}
+
+// sendVideo gives a video kept here to Bluesky: its file, nil and no error
+// when Bluesky would not take it, or an error to try again for the
+// account's token or for storage.
+func (h *Handlers) sendVideo(ctx context.Context, note *entities.AnahitaNode, key string, size int64, video videoUploader) (*bsky.OutBlob, error) {
+	if video == nil || h.Transfers == nil || size <= 0 || size > bsky.VideoMax {
+		return nil, nil
+	}
+	budget, cancel := context.WithTimeout(ctx, videoBudget)
+	defer cancel()
+	blob, err := video(budget, size, func(ctx context.Context, offset, length int64) ([]byte, error) {
+		part, err := h.fetchedPart(ctx, key, offset, length)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", errStorage, err)
+		}
+		return part, nil
+	})
+	switch {
+	case errors.Is(err, bsky.ErrExpired), errors.Is(err, bsky.ErrDenied), errors.Is(err, errStorage):
+		return nil, err
+	case err != nil:
+		log.Printf("the video of post %d was not taken by Bluesky, and goes as a card: %v", note.ID, err)
+		return nil, nil
+	}
+	return blob, nil
+}
+
+// fetchedPart reads `length` bytes of a file kept here, from `offset`. A
+// store that sends the whole of it is answered from what it sent.
+func (h *Handlers) fetchedPart(ctx context.Context, key string, offset, length int64) ([]byte, error) {
 	address, err := h.Transfers.FetchURL(key)
 	if err != nil {
 		return nil, err
@@ -76,6 +128,7 @@ func (h *Handlers) fetched(ctx context.Context, key string, max int64) ([]byte, 
 	if err != nil {
 		return nil, err
 	}
+	req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", offset, offset+length-1))
 	client := h.Fetch
 	if client == nil {
 		client = &http.Client{Timeout: bsky.VideoTimeout}
@@ -85,21 +138,17 @@ func (h *Handlers) fetched(ctx context.Context, key string, max int64) ([]byte, 
 		return nil, err
 	}
 	defer res.Body.Close()
-	if res.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("reading %s answered %d", key, res.StatusCode)
+	switch res.StatusCode {
+	case http.StatusPartialContent:
+		return io.ReadAll(io.LimitReader(res.Body, length))
+	case http.StatusOK:
+		if _, err := io.CopyN(io.Discard, res.Body, offset); err != nil {
+			return nil, err
+		}
+		return io.ReadAll(io.LimitReader(res.Body, length))
 	}
-	content, err := io.ReadAll(io.LimitReader(res.Body, max+1))
-	if err != nil {
-		return nil, err
-	}
-	if int64(len(content)) > max {
-		return nil, federation.Permanent(fmt.Errorf("%s is heavier than %d bytes", key, max))
-	}
-	return content, nil
+	return nil, fmt.Errorf("reading %s answered %d", key, res.StatusCode)
 }
-
-// uploader gives a file to the account's server.
-type uploader func(content []byte, mimeType string) (*bsky.OutBlob, error)
 
 // errPicturesNotThere is a photo post whose pictures are not listed yet:
 // it is said to be made a moment before they are, and is tried again.

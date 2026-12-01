@@ -68,7 +68,9 @@ func writtenPost(t *testing.T, w *writing) string {
 }
 
 // THE RULE THIS GUARDS: a video post goes to Bluesky with its video, the
-// 720p size read from storage and uploaded, its title above its words.
+// 720p size read from storage a part at a time and given to Bluesky's
+// video service (roadmap row 188 of anahita-web), its title above its
+// words.
 func TestAVideoPostGoesWithItsVideo(t *testing.T) {
 	w, _ := writingWorld(t)
 	w.connect()
@@ -85,15 +87,116 @@ func TestAVideoPostGoesWithItsVideo(t *testing.T) {
 	out := writtenPost(t, w)
 	for _, want := range []string{
 		`"text":"Beans growing\n\nDay three"`,
-		`"embed":{"$type":"app.bsky.embed.video","video":{"$type":"blob","ref":{"$link":"blob1"},"mimeType":"video/mp4","size":5}`,
+		`"embed":{"$type":"app.bsky.embed.video","video":{"$type":"blob","ref":{"$link":"video1"},"mimeType":"video/mp4","size":5}`,
 		`"aspectRatio":{"width":1280,"height":720}`,
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the video post lacks %s:\n%s", want, out)
 		}
 	}
-	if len(transfers.asked) != 1 || transfers.asked[0] != clipFolder+"720.mp4" {
+	// In two parts, as the video service takes them, and whole.
+	if len(transfers.asked) != 2 || transfers.asked[0] != clipFolder+"720.mp4" {
 		t.Errorf("read %v", transfers.asked)
+	}
+	if len(w.writer.videos) != 1 || w.writer.videos[0] != "clip!" {
+		t.Errorf("sent %q", w.writer.videos)
+	}
+}
+
+// A video Bluesky's video service will not take, over the account's daily
+// limit or not made ready, goes as a card that leads to it.
+func TestAVideoBlueskyRefusesGoesAsACard(t *testing.T) {
+	w, _ := writingWorld(t)
+	w.connect()
+	w.writer.refuseVideos = true
+	transfers := newTransfers(t)
+	transfers.kept[clipFolder+"720.mp4"] = []byte("clip!")
+	w.h.Transfers = transfers
+	w.files.content[clipFolder+"poster.jpg"] = aPicture(t)
+
+	w.nodes.kept = append(w.nodes.kept, aClipPost(94, 2.4))
+	w.heard("node.medium.video-service.video.added.v1", event.EventPayload{ObjectType: videos.NodeType, ObjectID: 94})
+	if failed := w.drain(); len(failed) != 0 {
+		t.Fatal(failed)
+	}
+	if out := writtenPost(t, w); !strings.Contains(out, `"$type":"app.bsky.embed.external"`) ||
+		!strings.Contains(out, `"uri":"https://anahita.example/videos/94"`) {
+		t.Errorf("not a card:\n%s", out)
+	}
+}
+
+const soundFolder = "assets/v1/video-service/videos/1/def/"
+
+func aSoundPost(id int64, still string) *entities.AnahitaNode {
+	meta, _ := videos.AudioIntoMeta(nil, &videos.Audio{
+		Key: soundFolder + "audio.m4a", Duration: 95, Bytes: 40,
+		Still: still, StillBytes: 7,
+	})
+	return &entities.AnahitaNode{
+		ID: id, Type: videos.AudioNodeType, Enabled: true, OwnerID: anaID, CreatedBy: anaID,
+		Access: constants.AnahitaAccessPublic, Name: "Morning on Ceres", Body: "Birds", Meta: meta,
+	}
+}
+
+// THE RULE THIS GUARDS: an audio post goes to Bluesky, which takes no
+// sound, as a video, its picture still and square, with its title above
+// its words (roadmap row 188 of anahita-web).
+func TestASoundGoesToBlueskyAsAVideo(t *testing.T) {
+	w, _ := writingWorld(t)
+	w.connect()
+	transfers := newTransfers(t)
+	transfers.kept[soundFolder+"audio.mp4"] = []byte("a sound")
+	w.h.Transfers = transfers
+
+	w.nodes.kept = append(w.nodes.kept, aSoundPost(95, soundFolder+"audio.mp4"))
+	w.heard("node.medium.video-service.audio.added.v1", event.EventPayload{ObjectType: videos.AudioNodeType, ObjectID: 95})
+	if failed := w.drain(); len(failed) != 0 {
+		t.Fatal(failed)
+	}
+
+	out := writtenPost(t, w)
+	for _, want := range []string{
+		`"text":"Morning on Ceres\n\nBirds"`,
+		`"embed":{"$type":"app.bsky.embed.video","video":{"$type":"blob","ref":{"$link":"video1"},"mimeType":"video/mp4","size":7}`,
+		`"aspectRatio":{"width":720,"height":720}`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("the audio post lacks %s:\n%s", want, out)
+		}
+	}
+	if len(w.writer.videos) != 1 || w.writer.videos[0] != "a sound" {
+		t.Errorf("sent %q", w.writer.videos)
+	}
+}
+
+// One with no video made, as before row 188, or one Bluesky will not take,
+// goes as its listening card, "Listen on …".
+func TestASoundWithNoVideoGoesAsItsCard(t *testing.T) {
+	for _, c := range []struct {
+		what   string
+		still  string
+		refuse bool
+	}{
+		{"made before", "", false},
+		{"refused", soundFolder + "audio.mp4", true},
+	} {
+		t.Run(c.what, func(t *testing.T) {
+			w, _ := writingWorld(t)
+			w.connect()
+			w.writer.refuseVideos = c.refuse
+			transfers := newTransfers(t)
+			transfers.kept[soundFolder+"audio.mp4"] = []byte("a sound")
+			w.h.Transfers = transfers
+
+			w.nodes.kept = append(w.nodes.kept, aSoundPost(96, c.still))
+			w.heard("node.medium.video-service.audio.added.v1", event.EventPayload{ObjectType: videos.AudioNodeType, ObjectID: 96})
+			if failed := w.drain(); len(failed) != 0 {
+				t.Fatal(failed)
+			}
+			if out := writtenPost(t, w); !strings.Contains(out, `"title":"Listen on anahita.example · 1:35"`) {
+				t.Errorf("not its card:\n%s", out)
+			}
+		})
 	}
 }
 
@@ -106,7 +209,7 @@ func TestAVideoTooLongForBlueskyGoesAsACard(t *testing.T) {
 	w.h.Transfers = transfers
 	w.files.content[clipFolder+"poster.jpg"] = aPicture(t)
 
-	w.nodes.kept = append(w.nodes.kept, aClipPost(92, 600))
+	w.nodes.kept = append(w.nodes.kept, aClipPost(92, 601))
 	w.heard("node.medium.video-service.video.added.v1", event.EventPayload{ObjectType: videos.NodeType, ObjectID: 92})
 	if failed := w.drain(); len(failed) != 0 {
 		t.Fatal(failed)

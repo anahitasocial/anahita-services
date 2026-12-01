@@ -122,15 +122,6 @@ const BlobMax = 2000000
 // ImagesMax is the most pictures a post may carry.
 const ImagesMax = 4
 
-// VideoMax and VideoSecondsMax are the heaviest and longest video sent to
-// Bluesky. Bluesky takes more weight, up to 100 MB; what is sent is read
-// whole and uploaded in one go, and a video heavier than this goes as a
-// card that leads to it instead.
-const (
-	VideoMax        = 50 * 1024 * 1024
-	VideoSecondsMax = 180
-)
-
 // WithVideo gives a post a video, uploaded, with its shape. A post carries
 // a video or pictures or a card, one of them.
 func (p *OutPost) WithVideo(blob *OutBlob, width, height int) {

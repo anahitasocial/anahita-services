@@ -1724,19 +1724,37 @@ its own. The card says to use one and where to make it.
    profile or a group's does not go.
 3. **Videos.** A video post goes with its video, a GIF made into a clip
    included, and its title as its first line: the largest size no taller
-   than 720 and no heavier than 50 MB, read from storage at an address only
-   the services reach and given to the account's server
-   (`app.bsky.embed.video`), which Bluesky makes ready to play once the post
-   is written. That is the simpler of the two ways Bluesky's documents
-   describe; the other, through Bluesky's video service, has it ready
-   before the post appears. A video longer than three minutes or heavier
-   than that goes as a card that leads to its page here, with its poster;
-   so does one Bluesky would not take. An audio post goes as its words
-   with a card that leads to it here: "Listen on <site> · 0:20", its title
-   under that, and its listening card as the picture, drawn by the worker
-   before the post is made (roadmap row 184 of anahita-web). Bluesky has no
-   sound. An account Bluesky hosts must have
-   confirmed its email to post videos, and has a daily limit.
+   than 720 and no heavier than 300 MB, read from storage a part at a time
+   at an address only the services reach and given to Bluesky's video
+   service (`video.bsky.app`), which makes it ready to play and gives it to
+   the account's server; the post (`app.bsky.embed.video`) is written once
+   it is ready (roadmap row 188 of anahita-web). Up to ten minutes, as
+   Bluesky takes since August 2026. The steps are Bluesky's own app's:
+   1. A token from the account's server for its own uploads
+      (`com.atproto.server.getServiceAuth`, `lxm`
+      `com.atproto.repo.uploadBlob`, `aud` the server's `did:web`), and the
+      video service asked whether the account may upload one more today
+      (`app.bsky.video.getUploadLimits`).
+   2. `startUpload`, then each part (`uploadPart`, numbered from 1), then
+      `finishUpload`.
+   3. The job asked after every two seconds (`getJobStatus`) until it is
+      `JOB_STATE_COMPLETED`, with the file, or `JOB_STATE_FAILED`.
+
+   All of it within five minutes (`videoBudget`), so that one video does not
+   hold back what waits behind it. A video longer or heavier than Bluesky
+   takes goes as a card that leads to its page here, with its poster; so
+   does one Bluesky would not take, over the account's daily limit (25
+   videos or 10 GB), not made ready, or not ready in time. An account
+   Bluesky hosts must have confirmed its email to post videos.
+
+   An audio post goes as a video too, since Bluesky has no sound: its
+   picture, the cover or its author's profile photo, still and square for
+   the length of the sound, made by the worker beside the M4A
+   (`audio.mp4`, [Audio posts](audio.md#elsewhere)). One with no such
+   video, longer than ten minutes, with no picture or made before, or one
+   Bluesky would not take, goes as its words with a card that leads to it
+   here: "Listen on <site> · 0:20", its title under that, and its listening
+   card as the picture (roadmap row 184 of anahita-web).
 4. **Articles.** An article goes as its title, as the first line, then its
    words, cut to what a post holds, with a card that leads to the article
    here: its title, its opening under it, and its cover as its picture,

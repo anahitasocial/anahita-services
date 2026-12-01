@@ -42,7 +42,7 @@ is `off`, and recorded in the composer only where `AUDIO_RECORDING` is
 ## What the worker does
 
 It reads the file by its first bytes, as it reads a video, wants a sound in
-it, and keeps **one file:**
+it, and keeps **one file** to play:
 
 1. **AAC at 128 kbit/s in an M4A** (`audio.m4a`), made to start at once,
    with nothing else of the file.
@@ -55,6 +55,13 @@ it, and keeps **one file:**
 4. **Its waveform** measured: 100 numbers from 0 to 255, each the loudest
    moment of its share of the sound (`encode.Peaks`).
 5. **Its cover and listening card** made, below.
+6. **The sound as a video, for Bluesky** (`audio.mp4`, roadmap row 188 of
+   anahita-web): its picture, the cover or its author's profile photo,
+   still, fitted in a square 720 on a side on the listening card's dark
+   grey, H.264 at two frames a second, with the M4A's sound copied as it
+   is. A few kilobytes more than the sound, made in a moment. None for a
+   sound longer than ten minutes, the longest Bluesky takes, or with no
+   picture; one that cannot be made leaves the post as it is.
 
 ## The post
 
@@ -100,7 +107,10 @@ until the post goes.
    (`picture.jpg`: its cover, the file's picture or its author's photo).
    Mastodon shows it beside its own player, cut to a square from its
    middle, so a wide picture is not sent.
-2. **To Bluesky,** which takes no sound: its words with a card that leads
+2. **To Bluesky,** which takes no sound: as a video, `audio.mp4`, its
+   title above its words, sent as a video post's is
+   ([Federation](federation.md#answering-on-bluesky)). One with no such video,
+   or one Bluesky would not take, goes as its words with a card that leads
    to it here, "Listen on <server> · 0:20", its title under that and its
    listening card the card's picture.
 3. **Anywhere else a link goes,** its listening card is the page's picture
@@ -113,7 +123,8 @@ See [Federation](federation.md#posts-going-out).
 1. **Downloaded** as a video is, its M4A, where downloading is allowed
    ([Downloading](videos.md#downloading)).
 2. **Kept and removed** as a video's files are: named for the nightly file
-   sweep, removed with the post, with its profile, and in the download.
+   sweep, removed with the post and with its profile. The download is its
+   M4A alone, not its video for Bluesky.
 
 ## Endpoints
 
@@ -142,5 +153,5 @@ In full: [Configuration](configuration.md).
 1. **Sound from other networks played here:** phase 3 of
    [Audio and video from everywhere](plans/audio-and-video.md); a sound from
    Mastodon leads to its page until then.
-2. **A sound as a video on Bluesky:** its cover as a still picture with the
-   sound, in place of the listening card (anahita-web's roadmap row 188).
+2. **Sounds posted before row 188 as videos on Bluesky:** they were made
+   no `audio.mp4`, and went, as they still would, as their card.

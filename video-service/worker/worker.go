@@ -46,6 +46,9 @@ type Encoder interface {
 	Picture(ctx context.Context, in, out string) error
 	// Its waveform, measured from the file the post keeps.
 	Peaks(ctx context.Context, path string, bars int) ([]int, error)
+	// The sound as a video, a picture still, for Bluesky (roadmap row 188
+	// of anahita-web).
+	Still(ctx context.Context, picture, sound, out string, size int, seconds float64) error
 }
 
 // FFmpeg is the Encoder that runs ffmpeg.
@@ -77,6 +80,10 @@ func (FFmpeg) Cover(ctx context.Context, container, in, out string) error {
 
 func (FFmpeg) Peaks(ctx context.Context, path string, bars int) ([]int, error) {
 	return encode.Peaks(ctx, path, bars)
+}
+
+func (FFmpeg) Still(ctx context.Context, picture, sound, out string, size int, seconds float64) error {
+	return encode.Still(ctx, picture, sound, out, size, seconds)
 }
 
 func (FFmpeg) Picture(ctx context.Context, in, out string) error {
@@ -508,8 +515,54 @@ func (w *Worker) makeAudio(ctx context.Context, upload *repositories.Upload, dir
 		}
 		audio.Cover = key
 	}
-	w.drawCard(ctx, upload, audio)
+	shownWith := w.pictureOf(upload, audio)
+	w.drawCard(ctx, audio, shownWith)
+	w.makeStill(ctx, upload, dir, folder, out, audio, shownWith)
 	return audio, nil
+}
+
+// makeStill makes the sound a video for Bluesky, which takes no sound
+// (roadmap row 188 of anahita-web): its picture, the cover or its author's
+// profile photo, still for its whole length. None for a sound longer than
+// Bluesky takes, or with no picture: it goes there as its listening card,
+// as does one whose video could not be made, which is still a post.
+func (w *Worker) makeStill(ctx context.Context, upload *repositories.Upload, dir, folder, sound string, audio *videos.Audio, source string) {
+	if source == "" || audio.Duration <= 0 || audio.Duration > videos.StillSecondsMax {
+		return
+	}
+	picture := filepath.Join(dir, "still-picture")
+	if err := w.fetchUpTo(ctx, source, picture, videos.GivenCoverMax); err != nil {
+		log.Printf("video %s: no video for Bluesky, its picture could not be read: %v", upload.ID, err)
+		return
+	}
+	out := filepath.Join(dir, videos.StillFile)
+	if err := w.Encoder.Still(ctx, picture, sound, out, videos.StillSize, audio.Duration); err != nil {
+		log.Printf("video %s: no video for Bluesky: %v", upload.ID, err)
+		return
+	}
+	key := videos.StillKey(folder)
+	size, err := w.store(ctx, out, key, videos.MimeVideo)
+	if err != nil {
+		log.Printf("video %s: its video for Bluesky could not be kept: %v", upload.ID, err)
+		return
+	}
+	audio.Still, audio.StillBytes = key, size
+}
+
+// pictureOf is the picture an audio post is shown with where there is no
+// player: its cover, or its author's profile photo; "" for none.
+func (w *Worker) pictureOf(upload *repositories.Upload, audio *videos.Audio) string {
+	var author *entities.AnahitaNode
+	if audio.Cover == "" && w.Owners != nil {
+		viewer := entities.NewViewer()
+		viewer.ID = upload.PersonID
+		viewer.Authenticated = true
+		viewer.Enabled = true
+		if person, err := w.Owners.Read(upload.PersonID, viewer); err == nil {
+			author = person
+		}
+	}
+	return videos.CardSource(nil, author, audio)
 }
 
 // givenCover makes the picture its author sent with the upload, when
@@ -549,23 +602,12 @@ func (w *Worker) givenCover(ctx context.Context, upload *repositories.Upload, di
 // so that it is there when the post goes to Bluesky and the fediverse:
 // from the picture the file carried, or the author's profile photo. A post
 // with none is still a post; its card is drawn when it is first asked for.
-func (w *Worker) drawCard(ctx context.Context, upload *repositories.Upload, audio *videos.Audio) {
+func (w *Worker) drawCard(ctx context.Context, audio *videos.Audio, source string) {
 	if w.Cards == nil {
 		return
 	}
-	var author *entities.AnahitaNode
-	if audio.Cover == "" && w.Owners != nil {
-		viewer := entities.NewViewer()
-		viewer.ID = upload.PersonID
-		viewer.Authenticated = true
-		viewer.Enabled = true
-		if person, err := w.Owners.Read(upload.PersonID, viewer); err == nil {
-			author = person
-		}
-	}
-	source := videos.CardSource(nil, author, audio)
 	if err := w.Cards.Make(ctx, source, videos.CardKey(audio, source), audio.Duration); err != nil {
-		log.Printf("video %s: no listening card: %v", upload.ID, err)
+		log.Printf("%s: no listening card: %v", audio.Key, err)
 	}
 }
 

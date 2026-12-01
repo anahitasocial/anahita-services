@@ -44,9 +44,15 @@ type Client struct {
 	http      *http.Client
 	// For uploading a video, which takes longer than Timeout.
 	slow *http.Client
+	// Bluesky's video service (video.go): VideoService unless said, for
+	// the tests.
+	videoService string
+	// The time, and how often a video's job is asked after: for the tests.
+	clock func() time.Time
+	poll  time.Duration
 }
 
-// VideoTimeout is how long uploading a video may take.
+// VideoTimeout is how long sending one part of a video may take.
 const VideoTimeout = 3 * time.Minute
 
 // NewClient asks the reader at `appView` ("https://public.api.bsky.app").

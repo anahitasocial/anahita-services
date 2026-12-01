@@ -242,6 +242,10 @@ type fakeWriter struct {
 	written  []string
 	records  map[string]any
 	uploaded []int
+	// The videos given to Bluesky's video service, whole, and whether it
+	// refuses them.
+	videos       []string
+	refuseVideos bool
 	// Who the account follows already, on Bluesky.
 	following map[string]bool
 	// What the account was told of, newest first.
@@ -293,6 +297,29 @@ func (f *fakeWriter) UploadBlob(_ context.Context, pds, token string, content []
 	f.uploaded = append(f.uploaded, len(content))
 	blob := &bsky.OutBlob{Type: "blob", MimeType: mimeType, Size: int64(len(content))}
 	blob.Ref.Link = fmt.Sprintf("blob%d", len(f.uploaded))
+	return blob, nil
+}
+
+// UploadVideo reads the video in parts of three bytes, as Bluesky's video
+// service takes it in parts, unless it is set to refuse videos.
+func (f *fakeWriter) UploadVideo(ctx context.Context, pds, token string, size int64, read bsky.VideoPart) (*bsky.OutBlob, error) {
+	if token != f.access {
+		return nil, bsky.ErrExpired
+	}
+	if f.refuseVideos {
+		return nil, bsky.ErrVideoRefused
+	}
+	var whole []byte
+	for offset := int64(0); offset < size; offset += 3 {
+		part, err := read(ctx, offset, min(3, size-offset))
+		if err != nil {
+			return nil, err
+		}
+		whole = append(whole, part...)
+	}
+	f.videos = append(f.videos, string(whole))
+	blob := &bsky.OutBlob{Type: "blob", MimeType: "video/mp4", Size: size}
+	blob.Ref.Link = fmt.Sprintf("video%d", len(f.videos))
 	return blob, nil
 }
 
