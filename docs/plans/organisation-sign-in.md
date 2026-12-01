@@ -2,8 +2,8 @@
 
 *Asked for by the user on 2026-11-17, then meant for 2027; widened on
 2026-11-30 to OpenID Connect, CAS and LDAP, and SAML when an organisation
-asks: OpenID Connect by the end of 2026, CAS and LDAP in the first quarter
-of 2027. Not begun. See anahita-web's
+asks: all three in the first quarter of 2027, OpenID Connect first. Not
+begun. See anahita-web's
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md)
 for order.*
 
@@ -74,8 +74,10 @@ On 2026-11-30:
    reach anything else (Kerberos, RADIUS).
 8. **Anahita takes identities, and supplies them by OAuth 2.0 and OpenID
    Connect alone.**
-9. **OpenID Connect by the end of 2026,** not before what is in the order
-   ahead of it; **CAS and LDAP in the first quarter of 2027.**
+9. **OpenID Connect, CAS and LDAP in the first quarter of 2027,** OpenID
+   Connect first. Wanted by the end of 2026 at first; moved the same day,
+   since nobody would use it yet: no other fediverse software supplies
+   identities to other servers, and banu.io is the one Anahita server.
 10. **SAML when an organisation asks for it:** the most care to build and
     keep safe of them all, so built for one that will use it, and tried
     with its own identity provider. The documentation says it is there to
@@ -152,8 +154,7 @@ entry (LDAP), each mapped by a setting where they are named otherwise.
 2. **Linking by hand, onboarding and proving oneself again:** Settings,
    the username, signing in at the supplier again. About a session.
 3. **The only way in, and two Anahita servers tried together** on the
-   development stack, one supplying, one taking. About a session. Phases 1
-   to 3 by the end of 2026.
+   development stack, one supplying, one taking. About a session.
 4. **CAS,** tried against Apereo CAS. About half a session to a session.
 5. **LDAP,** tried against OpenLDAP and a directory shaped as Active
    Directory's. About a session to a session and a half. Phases 4 and 5 in
@@ -191,9 +192,9 @@ entry (LDAP), each mapped by a setting where they are named otherwise.
 
 | Phase | | Notes |
 | --- | --- | --- |
-| 1. The core and OpenID Connect | ⬜ | By the end of 2026 |
-| 2. Linking, onboarding, proving oneself again | ⬜ | By the end of 2026 |
-| 3. The only way in, two servers together | ⬜ | By the end of 2026 |
+| 1. The core and OpenID Connect | ⬜ | First quarter of 2027 |
+| 2. Linking, onboarding, proving oneself again | ⬜ | First quarter of 2027 |
+| 3. The only way in, two servers together | ⬜ | First quarter of 2027 |
 | 4. CAS | ⬜ | First quarter of 2027 |
 | 5. LDAP | ⬜ | First quarter of 2027 |
 | 6. SAML | ➖ | When an organisation asks |

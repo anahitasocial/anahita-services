@@ -37,7 +37,7 @@ is gathered at the end, [for planning](#not-built).
 | Delete your own account | yes | Thirty days to undo ([Account lifecycle](account-lifecycle.md)) |
 | Two-factor authentication | yes | Codes from an authenticator app ([Signing in](signing-in.md)) |
 | Passkeys and security keys | yes | [Signing in](signing-in.md) |
-| Sign in with an organisation's accounts | planned | OpenID Connect by the end of 2026, CAS and LDAP in the first quarter of 2027; SAML built when an organisation asks for it, and reached through Keycloak until then: [Signing in with an organisation's own accounts](plans/organisation-sign-in.md) (row 159) |
+| Sign in with an organisation's accounts | planned | OpenID Connect, CAS and LDAP in the first quarter of 2027; SAML built when an organisation asks for it, and reached through Keycloak until then: [Signing in with an organisation's own accounts](plans/organisation-sign-in.md) (row 159) |
 | Profile metadata fields | no | One website link, and pronouns |
 | Verified profile links | planned | [Verified domains](plans/verified-domains.md) |
 | Profile header image | yes | A cover photo |
