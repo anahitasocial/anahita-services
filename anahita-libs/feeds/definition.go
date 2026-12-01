@@ -362,9 +362,12 @@ func (d *Definition) Check() error {
 
 	// The whole site is looked at only through a hashtag, a keyword, a
 	// place or an area, or as what was written here: the site's own
-	// timeline (roadmap row 175). A feed of everything from everywhere, or
-	// of every photo, is not one.
-	if !d.HasSources() && !d.Narrows() && d.Filters.Origin != OriginHere {
+	// timeline (roadmap row 175); or as what people who chose to be
+	// discovered wrote, here or elsewhere, as Explore's Posts are (anahita-web
+	// roadmap row 185). A feed of everything from everywhere, or of every
+	// photo, is not one.
+	discovered := d.Filters.DiscoverableOnly
+	if !d.HasSources() && !d.Narrows() && d.Filters.Origin != OriginHere && !discovered {
 		return RefusedTooBroad
 	}
 
@@ -558,17 +561,17 @@ func orEmptyWords(words []string) []string {
 }
 
 // Explore is the feed of Explore's Posts tab (anahita-web roadmap row 185):
-// what was written here, by people who chose to be discovered, with at
-// least minReactions reactions from others, and without replies. Read with
-// its reader as its owner, it leaves out their own posts and what they
-// follow; a visitor follows nobody. Newest first, as every feed is: a post
-// passes or not, and is never ranked.
+// what was written here and on other servers, in one list (the user,
+// 2026-11-30), by people who chose to be discovered, with at least
+// minReactions reactions from others that this server knows of, and
+// without replies. Read with its reader as its owner, it leaves out their
+// own posts and what they follow; a visitor follows nobody. Newest first,
+// as every feed is: a post passes or not, and is never ranked.
 func Explore(minReactions int) *Definition {
 	minReactions = max(0, min(minReactions, MaxMinReactions))
 
 	return &Definition{
 		Filters: Filters{
-			Origin:           OriginHere,
 			MinReactions:     minReactions,
 			DiscoverableOnly: true,
 		},

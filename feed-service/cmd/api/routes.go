@@ -169,9 +169,10 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	feeds.GET("/explore/items", custom.Explore, r.setViewer).
 		Summary("A page of Explore's posts").
-		Describe("What was written on this server by people who chose to be discovered, with at "+
-			"least `EXPLORE_POSTS_MIN_REACTIONS` likes, replies and reposts from others (1 unless "+
-			"set), newest first and never ranked; no replies. For somebody signed in, not their "+
+		Describe("What was written on this server and on other servers it knows, by people who "+
+			"chose to be discovered, with at least `EXPLORE_POSTS_MIN_REACTIONS` likes, replies and "+
+			"reposts from others that this server knows of (1 unless set), newest first and never "+
+			"ranked; no replies. For somebody signed in, not their "+
 			"own posts, nor those by or on profiles they follow. As the viewer may see it, and "+
 			"paged as a custom feed is, by the `next_cursor` of the page before.").
 		Viewer(apidoc.Anyone).

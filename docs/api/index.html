@@ -10097,11 +10097,11 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>feed/cmd/api/handlers.(*customFeedHandler).Discover</code></p>
 </details>
-<details class="route" id="getFeedsExploreItems" data-search="get /feeds/explore/items a page of explore&#39;s posts what was written on this server by people who chose to be discovered, with at least `explore_posts_min_reactions` likes, replies and reposts from others (1 unless set), newest first and never ranked; no replies. for somebody signed in, not their own posts, nor those by or on profiles they follow. as the viewer may see it, and paged as a custom feed is, by the `next_cursor` of the page before.
+<details class="route" id="getFeedsExploreItems" data-search="get /feeds/explore/items a page of explore&#39;s posts what was written on this server and on other servers it knows, by people who chose to be discovered, with at least `explore_posts_min_reactions` likes, replies and reposts from others that this server knows of (1 unless set), newest first and never ranked; no replies. for somebody signed in, not their own posts, nor those by or on profiles they follow. as the viewer may see it, and paged as a custom feed is, by the `next_cursor` of the page before.
 
 who may call it: anyone, signed in or not.">
 <summary><span class="method get">GET</span> <code class="path">/feeds/explore/items</code> <span class="summary">A page of Explore&#39;s posts</span></summary>
-<div class="description"><p>What was written on this server by people who chose to be discovered, with at least <code>EXPLORE_POSTS_MIN_REACTIONS</code> likes, replies and reposts from others (1 unless set), newest first and never ranked; no replies. For somebody signed in, not their own posts, nor those by or on profiles they follow. As the viewer may see it, and paged as a custom feed is, by the <code>next_cursor</code> of the page before.</p></div>
+<div class="description"><p>What was written on this server and on other servers it knows, by people who chose to be discovered, with at least <code>EXPLORE_POSTS_MIN_REACTIONS</code> likes, replies and reposts from others that this server knows of (1 unless set), newest first and never ranked; no replies. For somebody signed in, not their own posts, nor those by or on profiles they follow. As the viewer may see it, and paged as a custom feed is, by the <code>next_cursor</code> of the page before.</p></div>
 <p class="who"><strong>Who:</strong> anyone, signed in or not</p>
 <h4>Takes</h4>
 <table>

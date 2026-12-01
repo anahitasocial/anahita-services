@@ -10,6 +10,16 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Changed
+
+1. **Explore's posts take in other servers too:** what people who chose to
+   be discovered wrote here and elsewhere, in one list, as every feed holds
+   them, once others have answered it as far as this server knows; a
+   custom feed of `discoverable_only` needs nothing else to match
+   ([Custom feeds](docs/feeds.md#explore)).
+
 ## v1.9.6 Birth, 2026-11-30
 
 ### Added

@@ -1787,7 +1787,7 @@
     },
     "/feeds/explore/items": {
       "get": {
-        "description": "What was written on this server by people who chose to be discovered, with at least `EXPLORE_POSTS_MIN_REACTIONS` likes, replies and reposts from others (1 unless set), newest first and never ranked; no replies. For somebody signed in, not their own posts, nor those by or on profiles they follow. As the viewer may see it, and paged as a custom feed is, by the `next_cursor` of the page before.\n\nWho may call it: anyone, signed in or not.",
+        "description": "What was written on this server and on other servers it knows, by people who chose to be discovered, with at least `EXPLORE_POSTS_MIN_REACTIONS` likes, replies and reposts from others that this server knows of (1 unless set), newest first and never ranked; no replies. For somebody signed in, not their own posts, nor those by or on profiles they follow. As the viewer may see it, and paged as a custom feed is, by the `next_cursor` of the page before.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getFeedsExploreItems",
         "parameters": [
           {

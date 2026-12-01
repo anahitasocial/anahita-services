@@ -71,7 +71,7 @@ Every feed orders its posts by date, newest first. (Search is the one place with
 | --- | --- |
 | `following` | Whoever the feed's owner follows: people, groups and events. The owner's, whoever is reading |
 | `actors` | Profiles chosen by hand, of any kind |
-| neither | The whole site, posts from the fediverse and Bluesky kept here included, which is allowed only with a hashtag, a keyword, a location or an area among the filters, or with `origin` `here`: everything written on this site, its own timeline (roadmap row 175) |
+| neither | The whole site, posts from the fediverse and Bluesky kept here included, which is allowed only with a hashtag, a keyword, a location or an area among the filters, or with `origin` `here`: everything written on this site, its own timeline (roadmap row 175); or with `discoverable_only`, what people who chose to be discovered wrote, as Explore's Posts are |
 
 The web app offers this as one choice of three: **Everyone** (neither), **Profiles I follow** (`following`), or **Chosen profiles** (`actors`, with "And profiles I follow" for both). A new feed starts from the profiles its owner follows, so that it shows something; given a hashtag, a keyword, a location or an area before the owner chose, it switches to Everyone, since "a #dweb feed" almost always means everybody's.
 
@@ -222,22 +222,29 @@ built in, not a node, whose definition is fixed (`feeds.Explore`):
 
 ```json
 {
-  "filters": { "origin": "here", "min_reactions": 1, "discoverable_only": true },
+  "filters": { "min_reactions": 1, "discoverable_only": true },
   "exclude": { "following": true }
 }
 ```
 
-1. What was written on this server, by people who chose to be
-   discovered, with no replies and, as in every custom feed, no reposts.
-2. At least `EXPLORE_POSTS_MIN_REACTIONS` reactions from others, `1`
-   unless set ([Configuration](configuration.md#explore)): a threshold,
-   never a ranking, so the tab is newest first, as every feed is.
+1. What was written on this server and on the others it knows, in one
+   list, as every feed holds them (the user, 2026-11-30), by people who
+   chose to be discovered: here by their own setting, elsewhere by what
+   their server says, and on Bluesky unless they asked to be hidden from
+   visitors. No replies and, as in every custom feed, no reposts.
+2. At least `EXPLORE_POSTS_MIN_REACTIONS` reactions from others that this
+   server knows of, `1` unless set ([Configuration](configuration.md#explore)):
+   for a post from elsewhere, likes, replies and reposts by people here,
+   and replies that reached here. A threshold, never a ranking, so the tab
+   is newest first, as every feed is.
 3. Read as the reader's own feed: somebody signed in is not shown their
    own posts, nor those by or on profiles they follow. A visitor follows
    nobody, and is shown what is public.
 4. What the reader may see, as in every feed, and paged as one is.
 
 Anybody can make a feed like it for themselves with the same keys.
+`discoverable_only` lets a feed look at the whole of what this server
+knows, from here and elsewhere, with nothing else to match.
 
 ## Endpoints
 

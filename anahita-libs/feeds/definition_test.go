@@ -331,8 +331,13 @@ func TestExploreIsAFeedLikeAnyOther(t *testing.T) {
 			t.Fatalf("Explore(%d): %v", n, err)
 		}
 		if again.Filters.MinReactions < 0 || again.Filters.MinReactions > MaxMinReactions ||
-			!again.Filters.DiscoverableOnly || !again.Exclude.Following || again.Filters.Origin != OriginHere {
+			!again.Filters.DiscoverableOnly || !again.Exclude.Following || again.Filters.Origin != "" {
 			t.Errorf("Explore(%d) read back as %s", n, again.JSON())
 		}
+	}
+	// Everything from everywhere is still too broad, but for those who
+	// chose to be discovered.
+	if _, err := Parse([]byte(`{"filters":{"min_reactions":1}}`)); err != RefusedTooBroad {
+		t.Errorf("everything answered %v", err)
 	}
 }
