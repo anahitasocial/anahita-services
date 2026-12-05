@@ -1952,6 +1952,18 @@ The standards behind each part, for anybody who wants them from the source.
 | [Fediverse Enhancement Proposals](https://codeberg.org/fediverse/fep) | What servers agree on beyond the standard, one proposal at a time |
 | [activitypub.rocks](https://activitypub.rocks/) and [SocialHub](https://socialhub.activitypub.rocks/) | Where the people who build the fediverse write and talk |
 
+### Our neighbours
+
+How to better communicate with three of our neighbours on the fediverse:
+what each receives from this server and how it shows it, and how this
+server meets it, read from their own code:
+
+| Read | For |
+| --- | --- |
+| [Federating with Mastodon](federation-mastodon.md) | Our largest neighbour: articles shown as a title and a link, up to four pictures, every id served exactly where it points |
+| [Federating with Pixelfed](federation-pixelfed.md) | A home for pictures: picture posts and the conversations under them, each picture in a format it shows |
+| [Federating with GoToSocial](federation-gotosocial.md) | The neighbour in the federation lab: everything signed, draft-cavage, and posts that say who may reply, like and repost |
+
 ### The AT Protocol and Bluesky
 
 | Read | For |

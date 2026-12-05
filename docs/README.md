@@ -438,6 +438,37 @@ five, under Profiles.
    15. [Real servers, from the lab](federation-lab.md#real-servers-from-the-lab)
    16. [What it is not](federation-lab.md#what-it-is-not)
    17. [Where the code is](federation-lab.md#where-the-code-is)
+4. [Federating with Mastodon](federation-mastodon.md) — how to better communicate with our largest neighbour: what it receives from this server and how it shows it, and how this server meets it
+   1. [How Mastodon shows what is sent](federation-mastodon.md#how-mastodon-shows-what-is-sent)
+   2. [Signatures](federation-mastodon.md#signatures)
+   3. [What Mastodon asks of this server](federation-mastodon.md#what-mastodon-asks-of-this-server)
+   4. [Profiles](federation-mastodon.md#profiles)
+   5. [Posts](federation-mastodon.md#posts)
+   6. [Pictures, video and sound](federation-mastodon.md#pictures-video-and-sound)
+   7. [Follows, likes, reposts and the rest](federation-mastodon.md#follows-likes-reposts-and-the-rest)
+   8. [Collections](federation-mastodon.md#collections)
+   9. [What Mastodon sends here](federation-mastodon.md#what-mastodon-sends-here)
+   10. [How this server meets Mastodon](federation-mastodon.md#how-this-server-meets-mastodon)
+5. [Federating with Pixelfed](federation-pixelfed.md) — the same with Pixelfed, a home for pictures and the conversations under them
+   1. [How Pixelfed shows what is sent](federation-pixelfed.md#how-pixelfed-shows-what-is-sent)
+   2. [Signatures](federation-pixelfed.md#signatures)
+   3. [What Pixelfed asks of this server](federation-pixelfed.md#what-pixelfed-asks-of-this-server)
+   4. [Profiles](federation-pixelfed.md#profiles)
+   5. [Posts](federation-pixelfed.md#posts)
+   6. [Pictures](federation-pixelfed.md#pictures)
+   7. [Follows, likes, reposts and the rest](federation-pixelfed.md#follows-likes-reposts-and-the-rest)
+   8. [What Pixelfed sends here](federation-pixelfed.md#what-pixelfed-sends-here)
+   9. [How this server meets Pixelfed](federation-pixelfed.md#how-this-server-meets-pixelfed)
+6. [Federating with GoToSocial](federation-gotosocial.md) — the same with GoToSocial, the neighbour in the federation lab, whose posts say who may reply, like and repost
+   1. [How GoToSocial shows what is sent](federation-gotosocial.md#how-gotosocial-shows-what-is-sent)
+   2. [Signatures](federation-gotosocial.md#signatures)
+   3. [What GoToSocial asks of this server](federation-gotosocial.md#what-gotosocial-asks-of-this-server)
+   4. [Profiles](federation-gotosocial.md#profiles)
+   5. [Posts](federation-gotosocial.md#posts)
+   6. [Who may reply, like and repost](federation-gotosocial.md#who-may-reply-like-and-repost)
+   7. [Follows, likes, reposts and the rest](federation-gotosocial.md#follows-likes-reposts-and-the-rest)
+   8. [What GoToSocial sends here](federation-gotosocial.md#what-gotosocial-sends-here)
+   9. [How this server meets GoToSocial](federation-gotosocial.md#how-this-server-meets-gotosocial)
 
 ### Build on Anahita
 
