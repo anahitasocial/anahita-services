@@ -27,7 +27,9 @@ Releases before v1.0.17 are described on GitHub, under
    search for them, in the ActivityPub and AT Protocol services, took
    longer than its 20 seconds once there were tens of thousands of posts,
    so nothing went and the log said "context deadline exceeded" each hour.
-   It now takes under a second.
+   It now takes under a second. On a server where it timed out, what was
+   due goes after the upgrade, at most 200 posts an hour in each service,
+   by the rules in [Configuration](docs/configuration.md) (`REMOTE_*`).
 
 ## v1.9.8 Birth, 2026-11-30
 
