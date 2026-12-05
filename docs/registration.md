@@ -17,11 +17,12 @@ Its routes are in the API reference: [auth-service](api/index.html#auth-service)
 5. [Invitations](#invitations)
 6. [The approval queue](#the-approval-queue)
 7. [Protection against bots](#protection-against-bots)
-8. [Terms of Service and Privacy Policy](#terms-of-service-and-privacy-policy)
-9. [Onboarding](#onboarding)
-10. [NodeInfo](#nodeinfo)
-11. [The first super administrator](#the-first-super-administrator)
-12. [Where the code is](#where-the-code-is)
+8. [Who may sign up](#who-may-sign-up)
+9. [Terms of Service and Privacy Policy](#terms-of-service-and-privacy-policy)
+10. [Onboarding](#onboarding)
+11. [NodeInfo](#nodeinfo)
+12. [The first super administrator](#the-first-super-administrator)
+13. [Where the code is](#where-the-code-is)
 
 ## Where it happens
 
@@ -160,6 +161,59 @@ There is no CAPTCHA. The signup form uses:
 4. **Rate limits** per source: 3 accounts an hour from one IP address, 10 an
    hour from one network (`/24` for IPv4, `/64` for IPv6), and 3 confirmation
    emails an hour to one address.
+
+## Who may sign up
+
+After the rules are ticked, and before anything is made, a sign-up is
+screened by its email address and by the address it comes from. Four
+things are asked, and the strictest answer wins:
+
+| What | Answer |
+| --- | --- |
+| The administrators' email domains | Refused, or sent to approval, as each rule says |
+| Throwaway email services: the open [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains) list, public domain, shipped with auth-service | Refused |
+| A domain that cannot receive mail: no mail server (MX), a null MX, and no address of its own | Refused |
+| The administrators' addresses and ranges, until each one's end | Refused, or sent to approval, as each rule says |
+
+1. A domain covers every name under it: `example.com` covers
+   `mail.example.com`.
+2. A domain whose mail goes to the mail servers of a refused domain, or of
+   one sent to approval, is treated as that domain: a throwaway service
+   under a new name still has its old mail servers.
+3. When the domain's mail servers cannot be asked (a DNS server away, or no
+   answer within 4 seconds), the sign-up is not held against it.
+4. **Refused** shows the form again with a plain line, and sends no mail:
+   "Sign-ups with that email address are not accepted here", "That email
+   address cannot receive mail", or "Sign-ups from your network are not
+   accepted here right now". Which rule refused it is not said.
+5. **Sent to approval** makes an open server (`REGISTRATION_MODE=open`)
+   treat the sign-up as `approval` mode would: the email is confirmed, then
+   it waits in [the approval queue](#the-approval-queue). A server in
+   `approval` mode queues everybody anyway.
+6. Invitations are not screened: somebody vouched for the person.
+
+The rules are kept in `signup_email_domains` and `signup_address_rules`.
+An address rule is one address or a range (CIDR), stored masked
+(`203.0.113.77/24` is kept as `203.0.113.0/24`); a range wider than `/8`
+(`/16` for IPv6) is refused. It lasts for good, or for 1 to 1095 days.
+Each rule has a note for the other administrators. A change is read at
+once by the copy of auth-service that made it, and by the others within
+30 seconds.
+
+| Endpoint | Does |
+| --- | --- |
+| `GET /signup-rules/domains` | Lists the email domains, by name; `q` searches names and notes |
+| `POST /signup-rules/domains` | Adds a domain, or changes its rule: `domain`, `action` (`refuse` or `approval`), `note` |
+| `DELETE /signup-rules/domains/:domain` | Removes a domain's rule |
+| `GET /signup-rules/addresses` | Lists the address rules that have not ended, newest first |
+| `POST /signup-rules/addresses` | Adds an address or range, or changes its rule: `address`, `action`, `note`, `days` (0 for good) |
+| `DELETE /signup-rules/addresses/:id` | Removes an address rule |
+
+Administrators and super administrators read and change them, as they
+answer the queue: in the web app, the Sign-up rules tab of the
+administration area (`/admin/signup-rules`). The throwaway domains are not
+listed there. `make disposable_domains` refreshes them from the open list
+before a release.
 
 ## Terms of Service and Privacy Policy
 
@@ -332,6 +386,7 @@ Nothing in signup can create a super administrator. On a fresh database, set
 | Email verification | `auth-service/cmd/api/handlers/signup_confirm.go`, `signup_confirm_test.go` |
 | Invitations | `auth-service/cmd/api/handlers/invite.go`, `invite_accept.go`, `auth-service/cmd/api/permissions/invite.go`, table `tokens` (type `invite`) |
 | The approval queue | `auth-service/cmd/api/handlers/signup_requests.go`, `auth-service/data/repositories/signup_requests.go`, table `signup_requests` |
+| Who may sign up | `auth-service/screening/` (`Screen`, `disposable_email_domains.txt`), `auth-service/cmd/api/handlers/signup_rules.go`, `auth-service/data/repositories/signup_rules.go`, tables `signup_email_domains` and `signup_address_rules` |
 | Terms of Service and Privacy Policy | `auth-service/cmd/api/handlers/agreements.go`, the `tos_accepted_*` and `pp_accepted_*` columns of table `auth_accounts` |
 | Onboarding | `auth-service/cmd/api/handlers/onboarding.go`, `onboarding_test.go`; `onboarded_at` and `invited_by` in table `auth_accounts` |
 | Featured profiles | `actor-service/cmd/api/handlers/person.go` and `group.go` (`SetFeatured`, which `channel.go` and `event.go` share), `featured_at` in table `nodes` |

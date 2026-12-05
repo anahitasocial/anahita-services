@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"auth/screening"
 	// "auth/cmd/api/notifiers"
 	"auth/cmd/api/notifiers"
 	"auth/cmd/api/permissions"
@@ -32,6 +33,9 @@ type Env struct {
 	Session     sessions.SessionInterface
 	Srv         *services.Services
 	Publisher   *event.Publisher
+	// Screener says what becomes of a sign-up by its email and address
+	// (roadmap row 190). Nil screens nothing.
+	Screener *screening.Screener
 }
 
 // renderTemplate parses base.html, the shared partials, and the named

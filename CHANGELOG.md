@@ -27,6 +27,16 @@ Releases before v1.0.17 are described on GitHub, under
   `apply=true` refuses the new ones; `silence` and `noop` are left out.
   `GET /activitypub/blocks/export` is the list as the same CSV. Super
   administrators only.
+- Who may sign up (row 190, phase 1): a sign-up is refused when its email
+  is at a throwaway service (the open disposable-email-domains list,
+  shipped, refreshed by `make disposable_domains`), at a domain that
+  cannot receive mail, or at one whose mail goes to such a service's
+  servers; and refused or sent to approval by the administrators' rules
+  for email domains and for addresses or ranges (`/signup-rules`). Sent to
+  approval, a sign-up on an open server waits in the approval queue.
+  Invitations are not screened. Upgrading runs the migration
+  `20261205000003_signup_rules`: two new tables. The gateway routes
+  `/signup-rules` to auth-service, so nginx is rebuilt too.
 
 ### Fixed
 

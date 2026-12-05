@@ -5893,6 +5893,56 @@
         ],
         "type": "object"
       },
+      "auth.SignupAddressRule": {
+        "description": "SignupAddressRule is an address or a range refused, or sent to approval.",
+        "properties": {
+          "action": {
+            "description": "`refuse` or `approval`.",
+            "type": "string"
+          },
+          "cidr": {
+            "description": "The address or range, as CIDR: 203.0.113.0/24.",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "When.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by": {
+            "description": "The administrator who made it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "expires_at": {
+            "description": "When it stops; none for good.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "Its id: what deleting it names.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "note": {
+            "description": "Why.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "cidr",
+          "action",
+          "note",
+          "expires_at",
+          "created_by",
+          "created_at"
+        ],
+        "type": "object"
+      },
       "auth.SignupDecided": {
         "description": "SignupDecided is the answer given to a request.",
         "properties": {
@@ -5908,6 +5958,41 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      },
+      "auth.SignupEmailDomain": {
+        "description": "SignupEmailDomain is an email domain refused, or sent to approval. It covers every name under it.",
+        "properties": {
+          "action": {
+            "description": "`refuse` or `approval`.",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "When.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by": {
+            "description": "The administrator who made it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "domain": {
+            "description": "The domain: example.com.",
+            "type": "string"
+          },
+          "note": {
+            "description": "Why, for the administrators who come after.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "action",
+          "note",
+          "created_by",
+          "created_at"
         ],
         "type": "object"
       },
@@ -36942,6 +37027,406 @@
           "auth-service"
         ],
         "x-handler": "auth/cmd/api/handlers.(*signupRequestsHandler).Reject",
+        "x-viewer": "admin"
+      }
+    },
+    "/signup-rules/addresses": {
+      "get": {
+        "description": "Those that have not ended, newest first.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getSignupRulesAddresses",
+        "parameters": [
+          {
+            "description": "Narrows the list to the names, addresses and notes it is found in.",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many, 50 unless asked; 200 at most.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Where the page starts.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/auth.SignupAddressRule"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "The addresses refused, or sent to approval",
+        "tags": [
+          "auth-service"
+        ],
+        "x-handler": "auth/cmd/api/handlers.(*signupRulesHandler).BrowseAddresses",
+        "x-viewer": "admin"
+      },
+      "post": {
+        "description": "For a number of days, or for good; or change the rule for the same range. Takes hold within half a minute.\n\nWho may call it: an administrator, with a token that carries `actors:write`.",
+        "operationId": "postSignupRulesAddresses",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "action": {
+                    "description": "`refuse` (the default) or `approval`.",
+                    "type": "string"
+                  },
+                  "address": {
+                    "description": "An address, 203.0.113.7, or a range, 203.0.113.0/24.",
+                    "type": "string"
+                  },
+                  "days": {
+                    "description": "For how many days, 1 to 1095; 0 or none for good.",
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "note": {
+                    "description": "Why. At most 500 letters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth.SignupAddressRule"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`address_unreadable`; `range_too_wide`: wider than /8, or /16 for IPv6; `action_unknown`; `days_out_of_range`"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:write"
+            ]
+          }
+        ],
+        "summary": "Refuse an address or a range, or send it to approval",
+        "tags": [
+          "auth-service"
+        ],
+        "x-handler": "auth/cmd/api/handlers.(*signupRulesHandler).AddAddress",
+        "x-viewer": "admin"
+      }
+    },
+    "/signup-rules/addresses/{id}": {
+      "delete": {
+        "description": "Who may call it: an administrator, with a token that carries `actors:write`.",
+        "operationId": "deleteSignupRulesAddressesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "done"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such rule"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:write"
+            ]
+          }
+        ],
+        "summary": "Stop a rule for an address",
+        "tags": [
+          "auth-service"
+        ],
+        "x-handler": "auth/cmd/api/handlers.(*signupRulesHandler).DeleteAddress",
+        "x-viewer": "admin"
+      }
+    },
+    "/signup-rules/domains": {
+      "get": {
+        "description": "By name. A domain covers every name under it. The throwaway domains shipped with Anahita are refused besides, and are not listed.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getSignupRulesDomains",
+        "parameters": [
+          {
+            "description": "Narrows the list to the names, addresses and notes it is found in.",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many, 50 unless asked; 200 at most.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Where the page starts.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/auth.SignupEmailDomain"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "The email domains refused, or sent to approval",
+        "tags": [
+          "auth-service"
+        ],
+        "x-handler": "auth/cmd/api/handlers.(*signupRulesHandler).BrowseDomains",
+        "x-viewer": "admin"
+      },
+      "post": {
+        "description": "Or change what it does and why. Sign-ups whose mail goes to its mail servers are met the same way. Takes hold within half a minute.\n\nWho may call it: an administrator, with a token that carries `actors:write`.",
+        "operationId": "postSignupRulesDomains",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "action": {
+                    "description": "`refuse` (the default) or `approval`.",
+                    "type": "string"
+                  },
+                  "domain": {
+                    "description": "The domain, or an address at it: example.com, @example.com.",
+                    "type": "string"
+                  },
+                  "note": {
+                    "description": "Why, for the other administrators. At most 500 letters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth.SignupEmailDomain"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`domain_unreadable`; `action_unknown`"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:write"
+            ]
+          }
+        ],
+        "summary": "Refuse an email domain, or send it to approval",
+        "tags": [
+          "auth-service"
+        ],
+        "x-handler": "auth/cmd/api/handlers.(*signupRulesHandler).AddDomain",
+        "x-viewer": "admin"
+      }
+    },
+    "/signup-rules/domains/{domain}": {
+      "delete": {
+        "description": "Who may call it: an administrator, with a token that carries `actors:write`.",
+        "operationId": "deleteSignupRulesDomainsByDomain",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "domain",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "done"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no rule for it"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:write"
+            ]
+          }
+        ],
+        "summary": "Stop a rule for an email domain",
+        "tags": [
+          "auth-service"
+        ],
+        "x-handler": "auth/cmd/api/handlers.(*signupRulesHandler).DeleteDomain",
         "x-viewer": "admin"
       }
     },

@@ -1,8 +1,10 @@
 package main
 
 import (
+	"auth/screening"
 	"context"
 	"log"
+	"net"
 	"net/http"
 
 	"auth/cmd/api/handlers"
@@ -233,6 +235,7 @@ func main() {
 		Session:     session,
 		Srv:         srv,
 		Publisher:   publisher,
+		Screener:    screening.New(repos.SignupRules, net.DefaultResolver),
 	}
 	h := handlers.NewHandlers(hEnv)
 

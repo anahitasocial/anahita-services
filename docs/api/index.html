@@ -65,7 +65,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Accounts and the graph</p>
 <ul>
-<li><a href="#auth-service">Accounts and signing in</a> <span class="count">97</span></li>
+<li><a href="#auth-service">Accounts and signing in</a> <span class="count">103</span></li>
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">6</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
@@ -97,7 +97,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">188</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">190</span></li>
 </ul>
 </nav>
 <main>
@@ -4725,6 +4725,151 @@ who may call it: an administrator, with a token that carries `actors:write`.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>auth/cmd/api/handlers.(*signupRequestsHandler).Reject</code></p>
+</details>
+<details class="route" id="getSignupRulesAddresses" data-search="get /signup-rules/addresses the addresses refused, or sent to approval those that have not ended, newest first.
+
+who may call it: an administrator, with a token that carries `actors:read`.">
+<summary><span class="method get">GET</span> <code class="path">/signup-rules/addresses</code> <span class="summary">The addresses refused, or sent to approval</span></summary>
+<div class="description"><p>Those that have not ended, newest first.</p></div>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>q</code></td><td>query</td><td>string</td><td>Narrows the list to the names, addresses and notes it is found in.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>How many, 50 unless asked; 200 at most.</td></tr>
+<tr><td><code>start</code></td><td>query</td><td>integer</td><td>Where the page starts.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-auth.SignupAddressRule">auth.SignupAddressRule</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>auth/cmd/api/handlers.(*signupRulesHandler).BrowseAddresses</code></p>
+</details>
+<details class="route" id="postSignupRulesAddresses" data-search="post /signup-rules/addresses refuse an address or a range, or send it to approval for a number of days, or for good; or change the rule for the same range. takes hold within half a minute.
+
+who may call it: an administrator, with a token that carries `actors:write`.">
+<summary><span class="method post">POST</span> <code class="path">/signup-rules/addresses</code> <span class="summary">Refuse an address or a range, or send it to approval</span></summary>
+<div class="description"><p>For a number of days, or for good; or change the rule for the same range. Takes hold within half a minute.</p></div>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code></p>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>action</code></td><td>string</td><td><code>refuse</code> (the default) or <code>approval</code>.</td></tr>
+<tr><td><code>address</code></td><td>string</td><td>An address, 203.0.113.7, or a range, 203.0.113.0/24.</td></tr>
+<tr><td><code>days</code></td><td>integer</td><td>For how many days, 1 to 1095; 0 or none for good.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>Why. At most 500 letters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-auth.SignupAddressRule">auth.SignupAddressRule</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>address_unreadable</code>; <code>range_too_wide</code>: wider than /8, or /16 for IPv6; <code>action_unknown</code>; <code>days_out_of_range</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>auth/cmd/api/handlers.(*signupRulesHandler).AddAddress</code></p>
+</details>
+<details class="route" id="deleteSignupRulesAddressesById" data-search="delete /signup-rules/addresses/{id} stop a rule for an address who may call it: an administrator, with a token that carries `actors:write`.">
+<summary><span class="method delete">DELETE</span> <code class="path">/signup-rules/addresses/{id}</code> <span class="summary">Stop a rule for an address</span></summary>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td></td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>done</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>there is no such rule</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>auth/cmd/api/handlers.(*signupRulesHandler).DeleteAddress</code></p>
+</details>
+<details class="route" id="getSignupRulesDomains" data-search="get /signup-rules/domains the email domains refused, or sent to approval by name. a domain covers every name under it. the throwaway domains shipped with anahita are refused besides, and are not listed.
+
+who may call it: an administrator, with a token that carries `actors:read`.">
+<summary><span class="method get">GET</span> <code class="path">/signup-rules/domains</code> <span class="summary">The email domains refused, or sent to approval</span></summary>
+<div class="description"><p>By name. A domain covers every name under it. The throwaway domains shipped with Anahita are refused besides, and are not listed.</p></div>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>q</code></td><td>query</td><td>string</td><td>Narrows the list to the names, addresses and notes it is found in.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>How many, 50 unless asked; 200 at most.</td></tr>
+<tr><td><code>start</code></td><td>query</td><td>integer</td><td>Where the page starts.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-auth.SignupEmailDomain">auth.SignupEmailDomain</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>auth/cmd/api/handlers.(*signupRulesHandler).BrowseDomains</code></p>
+</details>
+<details class="route" id="postSignupRulesDomains" data-search="post /signup-rules/domains refuse an email domain, or send it to approval or change what it does and why. sign-ups whose mail goes to its mail servers are met the same way. takes hold within half a minute.
+
+who may call it: an administrator, with a token that carries `actors:write`.">
+<summary><span class="method post">POST</span> <code class="path">/signup-rules/domains</code> <span class="summary">Refuse an email domain, or send it to approval</span></summary>
+<div class="description"><p>Or change what it does and why. Sign-ups whose mail goes to its mail servers are met the same way. Takes hold within half a minute.</p></div>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code></p>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>action</code></td><td>string</td><td><code>refuse</code> (the default) or <code>approval</code>.</td></tr>
+<tr><td><code>domain</code></td><td>string</td><td>The domain, or an address at it: example.com, @example.com.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>Why, for the other administrators. At most 500 letters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-auth.SignupEmailDomain">auth.SignupEmailDomain</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>domain_unreadable</code>; <code>action_unknown</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>auth/cmd/api/handlers.(*signupRulesHandler).AddDomain</code></p>
+</details>
+<details class="route" id="deleteSignupRulesDomainsByDomain" data-search="delete /signup-rules/domains/{domain} stop a rule for an email domain who may call it: an administrator, with a token that carries `actors:write`.">
+<summary><span class="method delete">DELETE</span> <code class="path">/signup-rules/domains/{domain}</code> <span class="summary">Stop a rule for an email domain</span></summary>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>domain</code> <span class="required">required</span></td><td>path</td><td>string</td><td></td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>done</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>there is no rule for it</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>auth/cmd/api/handlers.(*signupRulesHandler).DeleteDomain</code></p>
 </details>
 <details class="route" id="getSignupConfirm" data-search="get /signup/confirm the page that asks for the signup code who may call it: anyone, signed in or not.">
 <summary><span class="method get">GET</span> <code class="path">/signup/confirm</code> <span class="summary">The page that asks for the signup code</span></summary>
@@ -14076,6 +14221,22 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
+<div class="route schema" id="schema-auth.SignupAddressRule" data-search="auth.signupaddressrule action cidr created_at created_by expires_at id note">
+<h3>auth.SignupAddressRule</h3>
+<p>An address or a range refused, or sent to approval.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>action</code> <span class="required">always</span></td><td>string</td><td><code>refuse</code> or <code>approval</code>.</td></tr>
+<tr><td><code>cidr</code> <span class="required">always</span></td><td>string</td><td>The address or range, as CIDR: 203.0.113.0/24.</td></tr>
+<tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When.</td></tr>
+<tr><td><code>created_by</code> <span class="required">always</span></td><td>integer</td><td>The administrator who made it.</td></tr>
+<tr><td><code>expires_at</code> <span class="required">always</span></td><td>time or null</td><td>When it stops; none for good.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id: what deleting it names.</td></tr>
+<tr><td><code>note</code> <span class="required">always</span></td><td>string</td><td>Why.</td></tr>
+</tbody>
+</table>
+</div>
 <div class="route schema" id="schema-auth.SignupDecided" data-search="auth.signupdecided person_id status">
 <h3>auth.SignupDecided</h3>
 <p>The answer given to a request.</p>
@@ -14084,6 +14245,20 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>person_id</code></td><td>integer</td><td>The account made, when it was approved.</td></tr>
 <tr><td><code>status</code> <span class="required">always</span></td><td>string</td><td><code>approved</code> or <code>rejected</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-auth.SignupEmailDomain" data-search="auth.signupemaildomain action created_at created_by domain note">
+<h3>auth.SignupEmailDomain</h3>
+<p>An email domain refused, or sent to approval. It covers every name under it.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>action</code> <span class="required">always</span></td><td>string</td><td><code>refuse</code> or <code>approval</code>.</td></tr>
+<tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When.</td></tr>
+<tr><td><code>created_by</code> <span class="required">always</span></td><td>integer</td><td>The administrator who made it.</td></tr>
+<tr><td><code>domain</code> <span class="required">always</span></td><td>string</td><td>The domain: example.com.</td></tr>
+<tr><td><code>note</code> <span class="required">always</span></td><td>string</td><td>Why, for the administrators who come after.</td></tr>
 </tbody>
 </table>
 </div>

@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"auth/cmd/api/handlers"
+	"auth/data/repositories"
 	"auth/requests"
 	"auth/responses"
 
@@ -110,6 +111,71 @@ func (r *Routes) adminRoutes(api *apidoc.Router) {
 		Sends(http.StatusOK, handlers.SignupDecided{}).
 		Refuses(http.StatusNotFound, "there is no such request").
 		Sends(http.StatusConflict, refusal, undecidable)
+
+	// --- Who may sign up ---
+	// The administrators' rules for sign-ups (roadmap row 190 of anahita-web):
+	// email domains and addresses refused, or sent to approval. Every route
+	// needs a token; administrators read them as they read the queue, and
+	// change them as they answer it.
+	rules := api.Group("/signup-rules", r.authorize)
+
+	rules.GET("/domains", h.SignupRules.BrowseDomains).
+		Summary("The email domains refused, or sent to approval").
+		Describe("By name. A domain covers every name under it. The throwaway domains shipped with "+
+			"Anahita are refused besides, and are not listed.").
+		Viewer(apidoc.Admin).
+		Scope(libs_constants.OAuthScopeActorsRead).
+		Takes(&handlers.SignupRulesBrowse{}).
+		Unbound().
+		Sends(http.StatusOK, libs_responses.List[*repositories.SignupEmailDomain]{})
+
+	rules.POST("/domains", h.SignupRules.AddDomain).
+		Summary("Refuse an email domain, or send it to approval").
+		Describe("Or change what it does and why. Sign-ups whose mail goes to its mail servers are "+
+			"met the same way. Takes hold within half a minute.").
+		Viewer(apidoc.Admin).
+		Scope(libs_constants.OAuthScopeActorsWrite).
+		Takes(&handlers.SignupDomainRequest{}).
+		Sends(http.StatusCreated, repositories.SignupEmailDomain{}).
+		Sends(http.StatusBadRequest, refusal, "`domain_unreadable`; `action_unknown`")
+
+	rules.DELETE("/domains/:domain", h.SignupRules.DeleteDomain).
+		Summary("Stop a rule for an email domain").
+		Viewer(apidoc.Admin).
+		Scope(libs_constants.OAuthScopeActorsWrite).
+		Takes(&handlers.SignupDomainRef{}).
+		Unbound().
+		SendsNothing(http.StatusNoContent, "done").
+		Refuses(http.StatusNotFound, "there is no rule for it")
+
+	rules.GET("/addresses", h.SignupRules.BrowseAddresses).
+		Summary("The addresses refused, or sent to approval").
+		Describe("Those that have not ended, newest first.").
+		Viewer(apidoc.Admin).
+		Scope(libs_constants.OAuthScopeActorsRead).
+		Takes(&handlers.SignupRulesBrowse{}).
+		Unbound().
+		Sends(http.StatusOK, libs_responses.List[*repositories.SignupAddressRule]{})
+
+	rules.POST("/addresses", h.SignupRules.AddAddress).
+		Summary("Refuse an address or a range, or send it to approval").
+		Describe("For a number of days, or for good; or change the rule for the same range. "+
+			"Takes hold within half a minute.").
+		Viewer(apidoc.Admin).
+		Scope(libs_constants.OAuthScopeActorsWrite).
+		Takes(&handlers.SignupAddressRequest{}).
+		Sends(http.StatusCreated, repositories.SignupAddressRule{}).
+		Sends(http.StatusBadRequest, refusal, "`address_unreadable`; `range_too_wide`: wider than "+
+			"/8, or /16 for IPv6; `action_unknown`; `days_out_of_range`")
+
+	rules.DELETE("/addresses/:id", h.SignupRules.DeleteAddress).
+		Summary("Stop a rule for an address").
+		Viewer(apidoc.Admin).
+		Scope(libs_constants.OAuthScopeActorsWrite).
+		Takes(&handlers.SignupAddressRef{}).
+		Unbound().
+		SendsNothing(http.StatusNoContent, "done").
+		Refuses(http.StatusNotFound, "there is no such rule")
 
 	// --- Accounts ---
 	// The administration list of people and groups, for site cleanup. Every route

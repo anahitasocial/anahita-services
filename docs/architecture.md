@@ -91,7 +91,7 @@ Kubernetes, where the Ingress sends everything to it
 
 | Path prefix | Service |
 | --- | --- |
-| `/oauth/`, `/auth`, `/signup`, `/signup-requests`, `/accounts`, `/agreements`, `/onboarding`, `/password`, `/email`, `/username`, `/reauth`, `/totp`, `/webauthn`, `/invites`, `/clients`, `/auth-logs/`, `/oauth-signing-keys`, `/.well-known/`, `/nodeinfo/`, `/static/` | `auth-service` |
+| `/oauth/`, `/auth`, `/signup`, `/signup-requests`, `/signup-rules`, `/accounts`, `/agreements`, `/onboarding`, `/password`, `/email`, `/username`, `/reauth`, `/totp`, `/webauthn`, `/invites`, `/clients`, `/auth-logs/`, `/oauth-signing-keys`, `/.well-known/`, `/nodeinfo/`, `/static/` | `auth-service` |
 | `/articles/`, `/notes/`, `/topics/`, `/bookmarks/` | `text-service` |
 | `/people/`, `/groups/`, `/events/` | `actor-service` |
 | `/photos/` | `photo-service` |

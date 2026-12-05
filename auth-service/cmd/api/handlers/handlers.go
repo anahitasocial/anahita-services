@@ -4,6 +4,7 @@ type Handlers struct {
 	AccountDeleted *accountDeletedHandler
 	Agreements     *agreementsHandler
 	SignupRequests *signupRequestsHandler
+	SignupRules    *signupRulesHandler
 	Accounts       *accountsHandler
 	AuthLog        *authLogHandler
 	EmailChange    *emailChangeHandler
@@ -26,6 +27,7 @@ func NewHandlers(env *Env) *Handlers {
 		AccountDeleted: newAccountDeletedHandler(env),
 		Agreements:     newAgreementsHandler(env),
 		SignupRequests: newSignupRequestsHandler(env),
+		SignupRules:    newSignupRulesHandler(env),
 		Accounts:       newAccountsHandler(env),
 		AuthLog:        newAuthLogHandler(env),
 		EmailChange:    newEmailChangeHandler(env),

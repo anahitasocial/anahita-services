@@ -11,3 +11,8 @@ examples/LICENSE). docs/licensing.md explains which applies where.
 Anahita is a registered trademark of Rastin Mehr Design Studio Inc. in
 Canada. Neither licence grants permission to use the name, the logo or other
 marks, except as needed to describe where the software comes from.
+
+auth-service/screening/disposable_email_domains.txt is the
+disposable-email-domains list
+(https://github.com/disposable-email-domains/disposable-email-domains),
+dedicated to the public domain under CC0 1.0.

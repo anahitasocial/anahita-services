@@ -857,6 +857,12 @@ api_docs:
 ##
 ## Not `-v`: twenty modules of verbose output buries the one line that
 ## matters. Add it per-module when something fails.
+## disposable_domains: refresh the throwaway email domains auth-service refuses (public domain), before a release
+disposable_domains:
+	curl -fsSL https://raw.githubusercontent.com/disposable-email-domains/disposable-email-domains/main/disposable_email_blocklist.conf \
+		| tr 'A-Z' 'a-z' | sed 's/[[:space:]]//g' | grep -v '^$$' | sort -u > ${AUTH_SRV}/screening/disposable_email_domains.txt
+	@wc -l < ${AUTH_SRV}/screening/disposable_email_domains.txt
+
 ## schema_test: a fresh schema and an upgraded PHP one are the same (needs Docker)
 schema_test:
 	@echo "Comparing schema/init.sql with legacy/upgrade.sql..."

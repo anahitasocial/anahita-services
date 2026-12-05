@@ -55,10 +55,12 @@ var db *sql.DB
 
 // Repositories is the struct that contains all of the repositories
 type Repositories struct {
-	NodeDeletionLogs    NodeDeletionLogsInterface
-	AuthLogs            AuthLogsInterface
-	Tokens              TokensInterface
-	SignupRequests      SignupRequestsInterface
+	NodeDeletionLogs NodeDeletionLogsInterface
+	AuthLogs         AuthLogsInterface
+	Tokens           TokensInterface
+	SignupRequests   SignupRequestsInterface
+	// The administrators' rules for sign-ups: email domains and addresses.
+	SignupRules         SignupRulesInterface
 	Accounts            AccountsInterface
 	OAuthClients        OAuthClientsInterface
 	OAuthAuthorizations OAuthAuthorizationsInterface
@@ -78,6 +80,7 @@ func NewRepositories(dbPool *sql.DB) *Repositories {
 		NodeDeletionLogs:    NewNodeDeletionLogs(db),
 		AuthLogs:            NewAuthLogs(db),
 		Tokens:              NewTokens(db),
+		SignupRules:         NewSignupRules(db),
 		SignupRequests:      NewSignupRequests(db),
 		Accounts:            NewAccounts(db),
 		OAuthClients:        NewOAuthClients(db),

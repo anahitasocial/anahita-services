@@ -2,7 +2,7 @@
 
 *Asked for by the user on 2026-11-30: "Let's say we open up registrations
 tomorrow and thousands of people start signing up, does our system and
-ux/ui scale for that?" Wanted by the end of December 2026. Not begun. See
+ux/ui scale for that?" Wanted by the end of December 2026. Begun 2026-12-05. See
 anahita-web's
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md)
 for order.*
@@ -57,9 +57,22 @@ On 2026-11-30:
    kept in this plan.
 5. **By the end of December 2026.**
 
+On 2026-12-05, when it was begun:
+
+6. **All nine pieces** under [Proposed](#proposed), in its three phases.
+7. **Email domains:** the open `disposable-email-domains` list shipped,
+   the administrators' own list, and a domain with no mail server refused,
+   with one whose mail goes to a refused domain's mail server.
+8. **The daily cap** is 200 unless set.
+9. **"Why do you want to join?"** is asked on the form when the server
+   takes requests for approval: optional unless the operator makes it
+   required, up to 500 letters.
+10. **Domain rules, like address rules, refuse or send to approval:**
+    what costs nothing and helps is done.
+
 ## Proposed
 
-Claude's, on 2026-11-30, for the user to confirm when it is begun.
+Claude's, on 2026-11-30; confirmed by the user on 2026-12-05.
 
 ### What stops most
 
@@ -90,7 +103,7 @@ people share one (a school, a mobile network). So:
    many names.
 2. **Rules by address:** an address or a range (CIDR), to refuse sign-ups
    from or to send to approval, each with a note and an end date.
-3. **A daily cap,** `SIGNUP_DAILY_MAX`: past it, an open server takes
+3. **A daily cap,** `SIGNUP_DAILY_MAX` (200): past it, an open server takes
    requests for approval until the next day, and its administrators are
    told once.
 4. **Approval when nobody is about:** an open server takes requests for
@@ -132,7 +145,7 @@ people share one (a school, a mobile network). So:
 
 | Phase | | Notes |
 | --- | --- | --- |
-| 1. Domains and addresses | ⬜ | By the end of December 2026 |
+| 1. Domains and addresses | ✅ | Done 2026-12-05: [Who may sign up](../registration.md#who-may-sign-up) |
 | 2. Floods and the queue | ⬜ | By the end of December 2026 |
 | 3. Defaults, the firewall and a load test | ⬜ | By the end of December 2026 |
 

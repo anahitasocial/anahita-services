@@ -18,6 +18,7 @@ import (
 
 	"auth/data/entities"
 	"auth/requests"
+	"auth/screening"
 
 	"github.com/labstack/echo/v4"
 )
@@ -312,6 +313,20 @@ func (h *signupHandler) Add(c echo.Context) error {
 		return h.renderSignupError(c, "Tick each of our rules to agree to it.")
 	}
 
+	// The administrators' rules, the throwaway domains and the mail
+	// servers (roadmap row 190): refused here, or sent to approval below.
+	sentToApproval := false
+	if h.Screener != nil {
+		switch result := h.Screener.Screen(req.Email, clientIP); result.Verdict {
+		case screening.Refuse:
+			log.Printf("signup: refused by screening (%s)", result.Reason)
+			return h.renderSignupError(c, screeningMessages[result.Reason])
+		case screening.Approval:
+			log.Printf("signup: sent to approval by screening (%s)", result.Reason)
+			sentToApproval = true
+		}
+	}
+
 	// Both taken-checks before anything is created. They are also enforced by
 	// the database and by the graph's handle namespace; these exist to say
 	// which field is the problem rather than surfacing a duplicate-key error.
@@ -332,7 +347,12 @@ func (h *signupHandler) Add(c echo.Context) error {
 	// In `approval` mode this is a REQUEST, not an account. Nothing is created
 	// in `nodes` or `auth_accounts` until an administrator says so.
 	if h.Config.RequiresRegistrationApproval() {
-		return h.addSignupRequest(c, req)
+		return h.addSignupRequest(c, req, true)
+	}
+	// An open server sends to approval whoever its rules say to, with what
+	// the open form asked.
+	if sentToApproval {
+		return h.addSignupRequest(c, req, false)
 	}
 
 	user := entities.NewUser()
@@ -421,6 +441,15 @@ func (h *signupHandler) Add(c echo.Context) error {
 	}
 
 	return h.awaitConfirmation(c, user.Email, tokenID)
+}
+
+// What the form says of a sign-up the screening refused. Nothing that
+// tells a script which rule it met; enough for a person to try another
+// address, or to ask.
+var screeningMessages = map[string]string{
+	screening.ReasonDomain:      "Sign-ups with that email address are not accepted here. Please use another.",
+	screening.ReasonUnreachable: "That email address cannot receive mail. Please check it.",
+	screening.ReasonAddress:     "Sign-ups from your network are not accepted here right now.",
 }
 
 // signupValidationMessage says which field is wrong.
@@ -519,8 +548,11 @@ func (h *signupHandler) renderSignupError(c echo.Context, message string) error 
 // signup request is exactly as worth protecting as an account: the queue is
 // the thing a spam wave fills, and an administrator reading it is the resource
 // being wasted.
+//
+// asked says whether the form asked for a name and a few words: it does in
+// `approval` mode, and not on an open server whose rules sent somebody here.
 func (h *signupHandler) addSignupRequest(
-	c echo.Context, req *requests.SignupAddRequest,
+	c echo.Context, req *requests.SignupAddRequest, asked bool,
 ) error {
 	// The three fields that exist so a human has something to decide on.
 	// Required here rather than in the struct tag, because the same struct
@@ -528,10 +560,10 @@ func (h *signupHandler) addSignupRequest(
 	name := strings.TrimSpace(req.Name)
 	body := strings.TrimSpace(req.Body)
 
-	if name == "" {
+	if asked && name == "" {
 		return h.renderSignupError(c, "Please tell us your name.")
 	}
-	if body == "" {
+	if asked && body == "" {
 		return h.renderSignupError(c,
 			"Please say a little about yourself — somebody reads this before "+
 				"deciding.")
