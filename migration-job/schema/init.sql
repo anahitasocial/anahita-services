@@ -44,7 +44,10 @@ CREATE TABLE nodes (
   -- How many people cite it, each once, never itself (repositories/citations.go).
   `citation_count` int(11) unsigned NOT NULL DEFAULT 0,
   `enabled` tinyint(1) NOT NULL DEFAULT 0,
+  -- Set by proving a domain alone (roadmap row 63 of anahita-web): the
+  -- domain proved, in punycode, and that there is one.
   `verified` tinyint(1) NOT NULL DEFAULT 0,
+  `verified_domain` varchar(253) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL DEFAULT '',
   `pinned` tinyint(1) NOT NULL DEFAULT 0,
   -- When it was pinned to the profile it is on. NULL when it is not.
   `pinned_at` datetime DEFAULT NULL,

@@ -62,7 +62,9 @@ func (r *nodesRepo) Edit(node *entities.AnahitaNode) (*entities.AnahitaNode, err
 	}
 	query = query.Set("comment_count", node.CommentCount)
 	query = query.Set("enabled", node.Enabled)
-	query = query.Set("verified", node.Verified)
+	// verified and verified_domain are not here: the proof of a domain sets
+	// them, through SetVerifiedDomain, never an edit (roadmap row 63 of
+	// anahita-web).
 	query = query.Set("website_url", node.WebsiteURL)
 	// person_type is deliberately not here: it is an authority level, not a
 	// profile field. See applyEditableActorFields.

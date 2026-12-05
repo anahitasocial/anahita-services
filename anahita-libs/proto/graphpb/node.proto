@@ -64,7 +64,11 @@ message Node {
     google.protobuf.Timestamp ends_at = 44;
     string owner_type = 45;
     int64 owner_id = 46;
+    // Set by proving a domain alone (roadmap row 63 of anahita-web), never
+    // by an edit: verified_domain is the domain proved, in punycode, and
+    // verified says there is one.
     bool verified = 51;
+    string verified_domain = 108;
     bool pinned = 52;
     int64 view_count = 54;
     int64 parent_id = 55;

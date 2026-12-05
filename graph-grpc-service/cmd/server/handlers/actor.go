@@ -975,6 +975,17 @@ func (h *actorHandler) SetDiscoverable(ctx context.Context, req *graphpb.ActorSe
 	return &graphpb.ActorSetDiscoverableResponse{Changed: changed}, nil
 }
 
+// SetVerifiedDomain marks a profile verified for the domain it proved, or
+// takes the mark off (roadmap row 63 of anahita-web). Who may, and whether
+// the proof holds, is syndication-service's to decide.
+func (h *actorHandler) SetVerifiedDomain(ctx context.Context, req *graphpb.ActorSetVerifiedDomainRequest) (*graphpb.ActorSetVerifiedDomainResponse, error) {
+	changed, err := h.env.Repos.Nodes.SetVerifiedDomain(req.Id, req.Domain)
+	if err != nil {
+		return nil, err
+	}
+	return &graphpb.ActorSetVerifiedDomainResponse{Changed: changed}, nil
+}
+
 func (h *actorHandler) SetFeatured(ctx context.Context, req *graphpb.ActorSetFeaturedRequest) (*graphpb.ActorSetFeaturedResponse, error) {
 
 	actor, err := h.env.Repos.Nodes.Read(req.Id)

@@ -124,6 +124,7 @@ func grpcToGraphNode(m *graphpb.Node) *entities.AnahitaNode {
 	n.OwnerType = m.OwnerType
 	n.OwnerID = m.OwnerId
 	n.Verified = m.Verified
+	n.VerifiedDomain = m.VerifiedDomain
 	n.WebsiteURL = m.WebsiteUrl
 	n.PersonType = m.PersonType
 	n.PersonPronouns = m.PersonPronouns
@@ -341,6 +342,7 @@ func NodeToGrpc(node *entities.AnahitaNode) *graphpb.Node {
 		OwnerType:                 node.OwnerType,
 		OwnerId:                   node.OwnerID,
 		Verified:                  node.Verified,
+		VerifiedDomain:            node.VerifiedDomain,
 		WebsiteUrl:                node.WebsiteURL,
 		PersonType:                node.PersonType,
 		PersonPronouns:            node.PersonPronouns,

@@ -79,6 +79,7 @@ func ProtoNodeToAnahitaNode(n *graphpb.Node) *entities.AnahitaNode {
 	node.Language = n.Language
 	node.Enabled = n.Enabled
 	node.Verified = n.Verified
+	node.VerifiedDomain = n.VerifiedDomain
 	node.Pinned = n.Pinned
 	node.ViewCount = n.ViewCount
 	node.GeoLatitude = n.GeoLatitude

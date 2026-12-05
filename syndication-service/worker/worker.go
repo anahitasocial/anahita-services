@@ -34,7 +34,7 @@ const (
 	// A feed that fails is asked less often each time, up to once a day.
 	longestWait = 24 * time.Hour
 	// A channel whose domain's proof has been gone this long is paused.
-	proofGrace = 7 * 24 * time.Hour
+	proofGrace = repositories.ProofGrace
 	// The proofs looked at again on each round.
 	proofsPerRound = 20
 	// How long a round of nothing to do waits.

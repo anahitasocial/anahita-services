@@ -27,8 +27,11 @@ type ActorNodeItem struct {
 	// One link on the profile. Rendered as an anchor, so the value is
 	// validated to http(s) on the way in — see requests/actor.go.
 	WebsiteURL string `json:"website_url,omitempty"`
-	// A mark kept from earlier versions of Anahita. Nothing sets it yet.
+	// Whether the profile proved it holds a domain, by a TXT record.
 	Verified bool `json:"verified,omitempty"`
+	// The domain it proved, as people read it: in Unicode when each label
+	// is in one script, in punycode otherwise.
+	VerifiedDomain string `json:"verified_domain,omitempty"`
 	// Whether it is enabled: false when an administrator has disabled it,
 	// or while it is being deleted.
 	//
@@ -201,8 +204,9 @@ func (r *ActorResponse) MapNodeItem(node *entities.AnahitaNode) *ActorNodeItem {
 		// Declared and never assigned until this was caught: the column, the
 		// proto and the response struct all carried it while the mapper did
 		// not, so it stored correctly and never appeared on the wire.
-		WebsiteURL: node.WebsiteURL,
-		Verified:   node.Verified,
+		WebsiteURL:     node.WebsiteURL,
+		Verified:       node.Verified,
+		VerifiedDomain: verifiedDomain(node),
 		// Declared since this struct was written and never assigned, so
 		// `enabled` has never appeared in the API at all and no client could
 		// tell an enabled actor from a disabled one.

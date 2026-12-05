@@ -351,6 +351,20 @@ message ActorSetDiscoverableResponse {
     bool changed = 1;
 }
 
+// The domain a profile proved it holds (roadmap row 63 of anahita-web),
+// set by syndication-service when the proof is found, and cleared, with an
+// empty domain, when it is taken off or lapses. Not a field of Edit, which
+// writes the whole profile from what it is handed: a profile does not say
+// it is verified, its proof does. Who may is the caller's to decide.
+message ActorSetVerifiedDomainRequest {
+    int64 id = 1;
+    string domain = 2;
+}
+
+message ActorSetVerifiedDomainResponse {
+    bool changed = 1;
+}
+
 message ActorSetFeaturedResponse {
     // False when nothing changed — already featured, or already not.
     bool changed = 1;
@@ -483,6 +497,7 @@ service ActorService {
     // enforces that.
     rpc SetFeatured(ActorSetFeaturedRequest) returns (ActorSetFeaturedResponse) {}
     rpc SetDiscoverable(ActorSetDiscoverableRequest) returns (ActorSetDiscoverableResponse) {}
+    rpc SetVerifiedDomain(ActorSetVerifiedDomainRequest) returns (ActorSetVerifiedDomainResponse) {}
     // A person's type. Super administrators only, enforced by the caller.
     rpc SetPersonType(ActorSetPersonTypeRequest) returns (ActorSetPersonTypeResponse) {}
     // Records that this actor just signed in.

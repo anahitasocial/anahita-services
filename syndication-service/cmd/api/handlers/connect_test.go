@@ -46,13 +46,24 @@ func (f *fakeChecker) Check(context.Context, domains.Site, string) (string, erro
 	return f.method, nil
 }
 
+func (f *fakeChecker) CheckRecord(context.Context, domains.Site, string) error {
+	if f.method != domains.MethodDNS {
+		return domains.ErrNotFound
+	}
+	return nil
+}
+
 type fakeDomains struct {
 	repositories.DomainsInterface
 	rows map[int64]*repositories.Domain
+	// Another profile has proved every domain.
+	taken  bool
+	nextID int64
 }
 
 func (f *fakeDomains) Add(_ context.Context, d *repositories.Domain) (int64, error) {
-	id := int64(len(f.rows) + 1)
+	f.nextID++
+	id := f.nextID
 	d.ID = id
 	f.rows[id] = d
 	return id, nil
@@ -67,6 +78,32 @@ func (f *fakeDomains) Proved(_ context.Context, id int64, method string) error {
 	now := time.Now()
 	f.rows[id].VerifiedAt, f.rows[id].Method = &now, method
 	return nil
+}
+func (f *fakeDomains) AddForProfile(ctx context.Context, d *repositories.Domain) (int64, error) {
+	return f.Add(ctx, d)
+}
+func (f *fakeDomains) OfProfile(_ context.Context, profileID int64) (*repositories.Domain, error) {
+	var newest *repositories.Domain
+	for _, d := range f.rows {
+		if d.ProfileID == profileID && (newest == nil || d.ID > newest.ID) {
+			newest = d
+		}
+	}
+	if newest == nil {
+		return nil, repositories.ErrNotFound
+	}
+	return newest, nil
+}
+func (f *fakeDomains) DeleteOfProfile(_ context.Context, profileID int64) error {
+	for id, d := range f.rows {
+		if d.ProfileID == profileID {
+			delete(f.rows, id)
+		}
+	}
+	return nil
+}
+func (f *fakeDomains) TakenByAnother(context.Context, string, int64) (bool, error) {
+	return f.taken, nil
 }
 func (f *fakeDomains) ForProfile(_ context.Context, id, profileID int64) error {
 	f.rows[id].ProfileID = profileID
@@ -133,6 +170,16 @@ func (f *fakeItems) MarkSeen(_ context.Context, _ int64, items []repositories.It
 type fakeActors struct {
 	an_services.ActorsGRPCInterface
 	edited *entities.AnahitaNode
+	// The domain each profile was last marked verified for.
+	verified map[int64]string
+}
+
+func (f *fakeActors) SetVerifiedDomain(id int64, domain string) (bool, error) {
+	if f.verified == nil {
+		f.verified = map[int64]string{}
+	}
+	f.verified[id] = domain
+	return true, nil
 }
 
 func (f *fakeActors) ReadOfType(id int64, nodeType string, _ *entities.Viewer) (*entities.AnahitaNode, error) {
@@ -282,6 +329,9 @@ func TestAChannelsFeedIsConnectedInThreeSteps(t *testing.T) {
 	}
 	if len(f.channels.added) != 1 || f.channels.added[0].NodeID != 900 || len(f.items.waiting) != 2 || len(f.items.seen) != 0 || f.domains.rows[1].ProfileID != 900 {
 		t.Errorf("kept: %+v, %d to post, %d seen, domain for %d", f.channels.added, len(f.items.waiting), len(f.items.seen), f.domains.rows[1].ProfileID)
+	}
+	if f.actors.verified[900] != "example.com" {
+		t.Errorf("the channel is not verified by its feed: %v", f.actors.verified)
 	}
 	if f.actors.edited == nil || f.actors.edited.WebsiteURL != "https://www.example.com/" {
 		t.Errorf("the site is not its website: %+v", f.actors.edited)

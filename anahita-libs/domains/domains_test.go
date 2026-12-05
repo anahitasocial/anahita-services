@@ -100,3 +100,27 @@ func TestATokenSaysWhatItIs(t *testing.T) {
 		t.Error("two tokens were the same")
 	}
 }
+
+func TestSiteOfPunycode(t *testing.T) {
+	site, err := SiteOf("Bücher.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if site.Domain != "xn--bcher-kva.example" {
+		t.Fatalf("domain %q", site.Domain)
+	}
+}
+
+func TestDisplay(t *testing.T) {
+	cases := map[string]string{
+		"example.org":           "example.org",
+		"xn--bcher-kva.example": "bücher.example",
+		// A Latin "p" and "l" with a Cyrillic "а": kept in punycode.
+		"xn--pypl-53dc.com": "xn--pypl-53dc.com",
+	}
+	for in, want := range cases {
+		if got := Display(in); got != want {
+			t.Errorf("Display(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

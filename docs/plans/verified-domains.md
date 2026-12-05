@@ -11,11 +11,23 @@ nobody else can write.
 
 | # | What | Status |
 | --- | --- | --- |
-| 1 | `verified_domains`, the DNS check, its routes; `verified` set by the check alone | ⬜ |
-| 2 | Checked again every day, as a channel's is; lapsed after three failures, its owner told | ⬜ |
+| 1 | `verified_domains`, the DNS check, its routes; `verified` set by the check alone | ✅ |
+| 2 | Checked again every day, as a channel's is; lapsed when gone a week, its owner told | ⬜ |
 | 3 | Settings: the record to add, Check now, its state; the badge beside the name, the domain in its tooltip and the About card | ⬜ |
 | 4 | The fediverse: the domain sent as a profile link Mastodon can tick | ⬜ |
 | 5 | The docs; tried with a real domain's record; changelogs | ⬜ |
+
+1. Phase 1 (2026-12-05): the routes in syndication-service
+   (`cmd/api/handlers/domain.go`), the gateway's
+   `/(people|groups|channels)/:id/domain`, `nodes.verified_domain` set
+   through graph-grpc-service's `SetVerifiedDomain` and no longer by an
+   edit, the mark on every profile answer, a channel verified by its feed
+   when it is connected, and migration `20261205000006_verified_domains`,
+   which also takes off the marks kept from the PHP application. Tried on
+   the development stack, all but a record really found: no domain of ours
+   has one yet.
+2. Not yet: the `_atproto` record as a second proof (The proof, 2.2); it
+   needs the person's DID from atproto-service, and comes with phase 3.
 
 ## Contents
 
@@ -47,14 +59,17 @@ nobody else can write.
    as lookups are.
 4. **One profile for each domain:** a domain verified by one is refused to
    another (`domain_taken`).
-5. **Checked again every day**, as a channel's domain is. Three failures in
-   a row lapse it: the mark goes, its owner is told by a notification, and
-   it can be checked again at any time.
+5. **Checked again every day**, as a channel's domain is, by
+   syndication-worker. Gone a week (`failing_since`), as a channel's proof
+   lapses, it lapses: the mark goes, its owner is told by a notification,
+   and it can be checked again at any time.
 6. **`nodes.verified`**, kept since 2026-10-02 for this, is set by the
    check alone; an edit of the profile no longer sets it.
 
-**Routes** (actor-service, the same for each kind of profile, as
-`graph-access` is):
+**Routes** (syndication-service, which keeps `verified_domains`, the
+checker and the daily look; the same for each kind of profile, as
+`graph-access` is; nginx sends `/people/`, `/groups/` and `/channels/`
+`:id/domain` there):
 
 | Route | What |
 | --- | --- |
@@ -82,7 +97,8 @@ nobody else can write.
 
 ## What exists
 
-1. `nodes.verified`, returned on profiles, set by nobody yet.
+1. `nodes.verified`, returned on profiles; set by nobody before phase 1,
+   which added `nodes.verified_domain` beside it.
 2. `website_url`, one link a profile gives: unchanged, and not proof.
 3. `anahita-libs/domains`: the token, the record's name, the check, as a
    channel's website uses them.
@@ -120,6 +136,14 @@ nobody else can write.
    it has, with no second token; a feed on another domain is proved first,
    as now, and the channel keeps the domain it is verified for. Taking a
    feed off takes nothing else: the proof stands, looked at each day.
+5. **The routes in syndication-service** (the user, 2026-12-05), where the
+   table, the checker and the daily look are already, not in actor-service
+   by a servicecall. It sets `nodes.verified` through graph-grpc-service.
+6. **One lapse for every profile** (the user, 2026-12-05): gone a week, as
+   a channel's proof, not three failures in a row.
+7. **The mark is kept on the node** (2026-12-05): `nodes.verified_domain`
+   beside `verified`, so that every profile answer, and the fediverse's
+   (phase 4), carries the domain with no call to syndication-service.
 
 ## Documentation
 

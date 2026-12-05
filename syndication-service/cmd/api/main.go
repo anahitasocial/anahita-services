@@ -35,12 +35,15 @@ func main() {
 		log.Fatalf("could not connect to the database: %v", err)
 	}
 
+	// Valkey: the rate limits, and the step-up proofs auth-service writes.
+	session := sessions.NewSession(config)
 	h := handlers.NewHandlers(&handlers.Env{
 		Config:  config,
 		Srv:     services.NewServices(config, db),
 		Feeds:   feeds.NewReader(),
 		Domains: domains.NewChecker(),
-		Limiter: sessions.NewSession(config),
+		Limiter: session,
+		Session: session,
 	})
 
 	NewRoutes(h, authorize, setViewer).Init(e)

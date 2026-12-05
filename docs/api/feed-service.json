@@ -29,8 +29,12 @@
             "type": "string"
           },
           "verified": {
-            "description": "A mark kept from earlier versions of Anahita. Nothing sets it yet.",
+            "description": "Whether the profile proved it holds a domain, by a TXT record.",
             "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.",
+            "type": "string"
           }
         },
         "required": [
@@ -205,8 +209,12 @@
             "type": "string"
           },
           "verified": {
-            "description": "A mark kept from earlier versions of Anahita. Nothing sets it yet.",
+            "description": "Whether the profile proved it holds a domain, by a TXT record.",
             "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.",
+            "type": "string"
           },
           "website_url": {
             "description": "One link on the profile. Rendered as an anchor, so the value is validated to http(s) on the way in — see requests/actor.go.",
@@ -921,7 +929,7 @@
             "type": "string"
           },
           "verified": {
-            "description": "A mark kept from earlier versions of Anahita. Nothing sets it yet.",
+            "description": "Kept from earlier versions of Anahita; on a profile, that it proved a domain (roadmap row 63 of anahita-web), on a post nothing.",
             "type": "boolean"
           },
           "video": {

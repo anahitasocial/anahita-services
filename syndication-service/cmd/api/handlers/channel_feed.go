@@ -175,6 +175,13 @@ func (h *connectHandler) ConnectFeed(c echo.Context) error {
 	if err := h.Srv.Domains.ForProfile(ctx, domain.ID, channel.ID); err != nil {
 		log.Println(err)
 	}
+	// A channel with a feed is verified by it (the user, 2026-11-23); one
+	// verified already keeps the domain it is verified for.
+	if channel.VerifiedDomain == "" {
+		if _, err := h.Srv.ActorsGRPC.SetVerifiedDomain(channel.ID, domain.Domain); err != nil {
+			log.Println(err)
+		}
+	}
 
 	// The site in its About card, where it named none: the one it proved.
 	if channel.WebsiteURL == "" {

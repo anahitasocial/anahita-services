@@ -41,7 +41,6 @@ func applyEditableActorFields(node *entities.AnahitaNode, req *graphpb.Node) {
 	node.Body = req.Body
 	node.Alias = req.Alias
 	node.WebsiteURL = req.WebsiteUrl
-	node.Verified = req.Verified
 	node.AvatarFilename = req.AvatarFilename
 	node.CoverFilename = req.CoverFilename
 	node.AllowFollowRequest = req.AllowFollowRequest

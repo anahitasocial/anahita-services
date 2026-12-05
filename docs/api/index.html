@@ -89,7 +89,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <ul>
 <li><a href="#activitypub-service">The fediverse</a> <span class="count">34</span></li>
 <li><a href="#atproto-service">Bluesky</a> <span class="count">7</span></li>
-<li><a href="#syndication-service">Channels</a> <span class="count">7</span></li>
+<li><a href="#syndication-service">Channels</a> <span class="count">19</span></li>
 </ul>
 <p class="group">Run a server</p>
 <ul>
@@ -97,7 +97,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">193</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">194</span></li>
 </ul>
 </nav>
 <main>
@@ -11929,6 +11929,339 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>syndication/cmd/api/handlers.(*websubHandler).Notify</code></p>
 </details>
+<details class="route" id="getChannelsByIdDomain" data-search="get /channels/{id}/domain a profile&#39;s domain the domain the profile proves, or proved, its state and the txt record that proves it, for whoever may edit the profile.
+
+who may call it: somebody signed in.">
+<summary><span class="method get">GET</span> <code class="path">/channels/{id}/domain</code> <span class="summary">A profile&#39;s domain</span></summary>
+<div class="description"><p>The domain the profile proves, or proved, its state and the TXT record that proves it, for whoever may edit the profile.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-syndication.ProfileDomain">syndication.ProfileDomain</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>the viewer is not signed in</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not edit the profile</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile made here</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>syndication/cmd/api/handlers.(*domainHandler).Show</code></p>
+</details>
+<details class="route" id="putChannelsByIdDomain" data-search="put /channels/{id}/domain prove a domain starts proving a domain, or another in place of the one there was: a new token, to be put in a txt record at `_anahita.&lt;domain&gt;`; the mark is off until it is found. after step-up.
+
+who may call it: somebody signed in, who has just proved who they are again.">
+<summary><span class="method put">PUT</span> <code class="path">/channels/{id}/domain</code> <span class="summary">Prove a domain</span></summary>
+<div class="description"><p>Starts proving a domain, or another in place of the one there was: a new token, to be put in a TXT record at <code>_anahita.&lt;domain&gt;</code>; the mark is off until it is found. After step-up.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, who has just proved who they are again</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>domain</code> <span class="required">always</span></td><td>string</td><td><code>example.org</code>, or a name under it, <code>news.example.org</code>. At most 253 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-syndication.ProfileDomain">syndication.ProfileDomain</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>not_a_domain</code>, as <code>error</code></td></tr>
+<tr><td class="status s4">401</td><td>the viewer is not signed in</td></tr>
+<tr><td class="status s4">403</td><td><code>step_up_required</code>, as <code>error</code>: prove it is you at /reauth, then ask again; the viewer may not edit the profile</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile made here</td></tr>
+<tr><td class="status s4">409</td><td><code>domain_taken</code> (proved by another profile) or <code>has_feed</code> (a channel&#39;s domain is its feed&#39;s), as <code>error</code></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>syndication/cmd/api/handlers.(*domainHandler).Set</code></p>
+</details>
+<details class="route" id="deleteChannelsByIdDomain" data-search="delete /channels/{id}/domain take a domain off the domain and its mark come off the profile. after step-up.
+
+who may call it: somebody signed in, who has just proved who they are again.">
+<summary><span class="method delete">DELETE</span> <code class="path">/channels/{id}/domain</code> <span class="summary">Take a domain off</span></summary>
+<div class="description"><p>The domain and its mark come off the profile. After step-up.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, who has just proved who they are again</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>it is off</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>the viewer is not signed in</td></tr>
+<tr><td class="status s4">403</td><td><code>step_up_required</code>, as <code>error</code>; the viewer may not edit the profile</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile made here</td></tr>
+<tr><td class="status s4">409</td><td><code>has_feed</code>, as <code>error</code></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>syndication/cmd/api/handlers.(*domainHandler).Delete</code></p>
+</details>
+<details class="route" id="postChannelsByIdDomainCheck" data-search="post /channels/{id}/domain/check look for the record looks for the token in the txt record now. found, the profile is verified for the domain; it is looked at again every day.
+
+who may call it: somebody signed in.">
+<summary><span class="method post">POST</span> <code class="path">/channels/{id}/domain/check</code> <span class="summary">Look for the record</span></summary>
+<div class="description"><p>Looks for the token in the TXT record now. Found, the profile is verified for the domain; it is looked at again every day.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-syndication.ProfileDomain">syndication.ProfileDomain</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>the viewer is not signed in</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not edit the profile</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile made here</td></tr>
+<tr><td class="status s4">409</td><td><code>domain_taken</code>, as <code>error</code></td></tr>
+<tr><td class="status s4">429</td><td>the viewer has checked too often lately</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>syndication/cmd/api/handlers.(*domainHandler).Check</code></p>
+</details>
+<details class="route" id="getGroupsByIdDomain" data-search="get /groups/{id}/domain a profile&#39;s domain the domain the profile proves, or proved, its state and the txt record that proves it, for whoever may edit the profile.
+
+who may call it: somebody signed in.">
+<summary><span class="method get">GET</span> <code class="path">/groups/{id}/domain</code> <span class="summary">A profile&#39;s domain</span></summary>
+<div class="description"><p>The domain the profile proves, or proved, its state and the TXT record that proves it, for whoever may edit the profile.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-syndication.ProfileDomain">syndication.ProfileDomain</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>the viewer is not signed in</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not edit the profile</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile made here</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>syndication/cmd/api/handlers.(*domainHandler).Show</code></p>
+</details>
+<details class="route" id="putGroupsByIdDomain" data-search="put /groups/{id}/domain prove a domain starts proving a domain, or another in place of the one there was: a new token, to be put in a txt record at `_anahita.&lt;domain&gt;`; the mark is off until it is found. after step-up.
+
+who may call it: somebody signed in, who has just proved who they are again.">
+<summary><span class="method put">PUT</span> <code class="path">/groups/{id}/domain</code> <span class="summary">Prove a domain</span></summary>
+<div class="description"><p>Starts proving a domain, or another in place of the one there was: a new token, to be put in a TXT record at <code>_anahita.&lt;domain&gt;</code>; the mark is off until it is found. After step-up.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, who has just proved who they are again</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>domain</code> <span class="required">always</span></td><td>string</td><td><code>example.org</code>, or a name under it, <code>news.example.org</code>. At most 253 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-syndication.ProfileDomain">syndication.ProfileDomain</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>not_a_domain</code>, as <code>error</code></td></tr>
+<tr><td class="status s4">401</td><td>the viewer is not signed in</td></tr>
+<tr><td class="status s4">403</td><td><code>step_up_required</code>, as <code>error</code>: prove it is you at /reauth, then ask again; the viewer may not edit the profile</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile made here</td></tr>
+<tr><td class="status s4">409</td><td><code>domain_taken</code> (proved by another profile) or <code>has_feed</code> (a channel&#39;s domain is its feed&#39;s), as <code>error</code></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>syndication/cmd/api/handlers.(*domainHandler).Set</code></p>
+</details>
+<details class="route" id="deleteGroupsByIdDomain" data-search="delete /groups/{id}/domain take a domain off the domain and its mark come off the profile. after step-up.
+
+who may call it: somebody signed in, who has just proved who they are again.">
+<summary><span class="method delete">DELETE</span> <code class="path">/groups/{id}/domain</code> <span class="summary">Take a domain off</span></summary>
+<div class="description"><p>The domain and its mark come off the profile. After step-up.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, who has just proved who they are again</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>it is off</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>the viewer is not signed in</td></tr>
+<tr><td class="status s4">403</td><td><code>step_up_required</code>, as <code>error</code>; the viewer may not edit the profile</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile made here</td></tr>
+<tr><td class="status s4">409</td><td><code>has_feed</code>, as <code>error</code></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>syndication/cmd/api/handlers.(*domainHandler).Delete</code></p>
+</details>
+<details class="route" id="postGroupsByIdDomainCheck" data-search="post /groups/{id}/domain/check look for the record looks for the token in the txt record now. found, the profile is verified for the domain; it is looked at again every day.
+
+who may call it: somebody signed in.">
+<summary><span class="method post">POST</span> <code class="path">/groups/{id}/domain/check</code> <span class="summary">Look for the record</span></summary>
+<div class="description"><p>Looks for the token in the TXT record now. Found, the profile is verified for the domain; it is looked at again every day.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-syndication.ProfileDomain">syndication.ProfileDomain</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>the viewer is not signed in</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not edit the profile</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile made here</td></tr>
+<tr><td class="status s4">409</td><td><code>domain_taken</code>, as <code>error</code></td></tr>
+<tr><td class="status s4">429</td><td>the viewer has checked too often lately</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>syndication/cmd/api/handlers.(*domainHandler).Check</code></p>
+</details>
+<details class="route" id="getPeopleByIdDomain" data-search="get /people/{id}/domain a profile&#39;s domain the domain the profile proves, or proved, its state and the txt record that proves it, for whoever may edit the profile.
+
+who may call it: somebody signed in.">
+<summary><span class="method get">GET</span> <code class="path">/people/{id}/domain</code> <span class="summary">A profile&#39;s domain</span></summary>
+<div class="description"><p>The domain the profile proves, or proved, its state and the TXT record that proves it, for whoever may edit the profile.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-syndication.ProfileDomain">syndication.ProfileDomain</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>the viewer is not signed in</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not edit the profile</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile made here</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>syndication/cmd/api/handlers.(*domainHandler).Show</code></p>
+</details>
+<details class="route" id="putPeopleByIdDomain" data-search="put /people/{id}/domain prove a domain starts proving a domain, or another in place of the one there was: a new token, to be put in a txt record at `_anahita.&lt;domain&gt;`; the mark is off until it is found. after step-up.
+
+who may call it: somebody signed in, who has just proved who they are again.">
+<summary><span class="method put">PUT</span> <code class="path">/people/{id}/domain</code> <span class="summary">Prove a domain</span></summary>
+<div class="description"><p>Starts proving a domain, or another in place of the one there was: a new token, to be put in a TXT record at <code>_anahita.&lt;domain&gt;</code>; the mark is off until it is found. After step-up.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, who has just proved who they are again</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>domain</code> <span class="required">always</span></td><td>string</td><td><code>example.org</code>, or a name under it, <code>news.example.org</code>. At most 253 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-syndication.ProfileDomain">syndication.ProfileDomain</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>not_a_domain</code>, as <code>error</code></td></tr>
+<tr><td class="status s4">401</td><td>the viewer is not signed in</td></tr>
+<tr><td class="status s4">403</td><td><code>step_up_required</code>, as <code>error</code>: prove it is you at /reauth, then ask again; the viewer may not edit the profile</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile made here</td></tr>
+<tr><td class="status s4">409</td><td><code>domain_taken</code> (proved by another profile) or <code>has_feed</code> (a channel&#39;s domain is its feed&#39;s), as <code>error</code></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>syndication/cmd/api/handlers.(*domainHandler).Set</code></p>
+</details>
+<details class="route" id="deletePeopleByIdDomain" data-search="delete /people/{id}/domain take a domain off the domain and its mark come off the profile. after step-up.
+
+who may call it: somebody signed in, who has just proved who they are again.">
+<summary><span class="method delete">DELETE</span> <code class="path">/people/{id}/domain</code> <span class="summary">Take a domain off</span></summary>
+<div class="description"><p>The domain and its mark come off the profile. After step-up.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, who has just proved who they are again</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>it is off</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>the viewer is not signed in</td></tr>
+<tr><td class="status s4">403</td><td><code>step_up_required</code>, as <code>error</code>; the viewer may not edit the profile</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile made here</td></tr>
+<tr><td class="status s4">409</td><td><code>has_feed</code>, as <code>error</code></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>syndication/cmd/api/handlers.(*domainHandler).Delete</code></p>
+</details>
+<details class="route" id="postPeopleByIdDomainCheck" data-search="post /people/{id}/domain/check look for the record looks for the token in the txt record now. found, the profile is verified for the domain; it is looked at again every day.
+
+who may call it: somebody signed in.">
+<summary><span class="method post">POST</span> <code class="path">/people/{id}/domain/check</code> <span class="summary">Look for the record</span></summary>
+<div class="description"><p>Looks for the token in the TXT record now. Found, the profile is verified for the domain; it is looked at again every day.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-syndication.ProfileDomain">syndication.ProfileDomain</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>the viewer is not signed in</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not edit the profile</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile made here</td></tr>
+<tr><td class="status s4">409</td><td><code>domain_taken</code>, as <code>error</code></td></tr>
+<tr><td class="status s4">429</td><td>the viewer has checked too often lately</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>syndication/cmd/api/handlers.(*domainHandler).Check</code></p>
+</details>
 </section>
 <section id="abuse-report-service" class="service">
 <p class="group">Run a server</p>
@@ -12177,7 +12510,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <section id="schemas" class="service">
 <h2>Shapes</h2>
 <p>What the routes take and send, by name: one of anahita-libs by its own (<code>NodeItem</code>), one of a service with its module (<code>hashtag.HashtagNodeItem</code>).</p>
-<div class="route schema" id="schema-ActorBrief" data-search="actorbrief alias avatar_urls id name type verified">
+<div class="route schema" id="schema-ActorBrief" data-search="actorbrief alias avatar_urls id name type verified verified_domain">
 <h3>ActorBrief</h3>
 <p>An actor named beside something else: who invited, who was invited, what they were invited to. Enough to show a picture and a name and to lead to the profile, and nothing of the profile itself.</p>
 <table>
@@ -12188,7 +12521,8 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
 <tr><td><code>name</code></td><td>string</td><td>A profile&#39;s name, or a post&#39;s title where it has one.</td></tr>
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>What kind of thing it is: <code>node.actor.&lt;service&gt;.person.v1</code>, <code>...group.v1</code>, <code>...event.v1</code>, or a post&#39;s kind.</td></tr>
-<tr><td><code>verified</code></td><td>boolean</td><td>A mark kept from earlier versions of Anahita. Nothing sets it yet.</td></tr>
+<tr><td><code>verified</code></td><td>boolean</td><td>Whether the profile proved it holds a domain, by a TXT record.</td></tr>
+<tr><td><code>verified_domain</code></td><td>string</td><td>The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.</td></tr>
 </tbody>
 </table>
 </div>
@@ -12217,7 +12551,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-ActorNodeItem" data-search="actornodeitem access alias allow_download allow_follow_request archived_at author avatar_urls body camera_details cover_urls created_at deleted_at enabled event featured_at follower_count graph_access id is_admined_by_viewer is_blocked_by_viewer is_follow_requested_by_viewer is_following_viewer is_invited is_leading_viewer is_muted_by_viewer is_subscribed_by_viewer leader_count moved_to mute_ends_at mute_hides_notifications name origin_domain quote_policy search_engines show_reposts_on_profile type uri verified website_url">
+<div class="route schema" id="schema-ActorNodeItem" data-search="actornodeitem access alias allow_download allow_follow_request archived_at author avatar_urls body camera_details cover_urls created_at deleted_at enabled event featured_at follower_count graph_access id is_admined_by_viewer is_blocked_by_viewer is_follow_requested_by_viewer is_following_viewer is_invited is_leading_viewer is_muted_by_viewer is_subscribed_by_viewer leader_count moved_to mute_ends_at mute_hides_notifications name origin_domain quote_policy search_engines show_reposts_on_profile type uri verified verified_domain website_url">
 <h3>ActorNodeItem</h3>
 <p>A profile: a person, a group or an event.</p>
 <table>
@@ -12260,7 +12594,8 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>show_reposts_on_profile</code> <span class="required">always</span></td><td>boolean</td><td>Whether what this actor reposts is also among its profile&#39;s posts.</td></tr>
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>What kind of profile it is: <code>node.actor.actor-service.person.v1</code>, <code>...group.v1</code> or <code>...event.v1</code>, or one of another server&#39;s.</td></tr>
 <tr><td><code>uri</code></td><td>string</td><td>What it is called on the server it came from, and that server, when it came from another. Left out of everything made here.</td></tr>
-<tr><td><code>verified</code></td><td>boolean</td><td>A mark kept from earlier versions of Anahita. Nothing sets it yet.</td></tr>
+<tr><td><code>verified</code></td><td>boolean</td><td>Whether the profile proved it holds a domain, by a TXT record.</td></tr>
+<tr><td><code>verified_domain</code></td><td>string</td><td>The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.</td></tr>
 <tr><td><code>website_url</code></td><td>string</td><td>One link on the profile. Rendered as an anchor, so the value is validated to http(s) on the way in — see requests/actor.go.</td></tr>
 </tbody>
 </table>
@@ -12473,7 +12808,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-LimitedActor" data-search="limitedactor alias allow_follow_request avatar_urls body event id is_follow_requested_by_viewer is_invited name restricted type verified via_host">
+<div class="route schema" id="schema-LimitedActor" data-search="limitedactor alias allow_follow_request avatar_urls body event id is_follow_requested_by_viewer is_invited name restricted type verified verified_domain via_host">
 <h3>LimitedActor</h3>
 <p>What somebody is shown of a profile they may not see, when that profile lets people ask to follow it: enough to know whose it is and to ask.</p>
 <table>
@@ -12491,6 +12826,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>restricted</code> <span class="required">always</span></td><td>boolean</td><td>Always true. What tells a client this is not the profile itself.</td></tr>
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td></td></tr>
 <tr><td><code>verified</code></td><td>boolean</td><td></td></tr>
+<tr><td><code>verified_domain</code></td><td>string</td><td>The domain it proved, as people read it.</td></tr>
 <tr><td><code>via_host</code></td><td>boolean</td><td>An event that lets in the followers of the group hosting it, shown to one of them. They can answer it as it stands, going or maybe.</td></tr>
 </tbody>
 </table>
@@ -12744,7 +13080,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>title</code></td><td>string</td><td>A post&#39;s title, where it has one.</td></tr>
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>What kind of thing it is: <code>node.medium.text-service.note.v1</code> for a note, <code>node.actor.actor-service.person.v1</code> for a person, and so on.</td></tr>
 <tr><td><code>uri</code></td><td>string</td><td>What it is called on the server it came from, and that server, when it came from another. Left out of everything made here.</td></tr>
-<tr><td><code>verified</code></td><td>boolean</td><td>A mark kept from earlier versions of Anahita. Nothing sets it yet.</td></tr>
+<tr><td><code>verified</code></td><td>boolean</td><td>Kept from earlier versions of Anahita; on a profile, that it proved a domain (roadmap row 63 of anahita-web), on a post nothing.</td></tr>
 <tr><td><code>video</code></td><td><a href="#schema-Video">Video</a></td><td>What a video post plays.</td></tr>
 <tr><td><code>warning</code></td><td><a href="#schema-Warning">Warning</a></td><td>A post&#39;s content warning, when it has one.</td></tr>
 <tr><td><code>written_by</code></td><td><a href="#schema-Author">Author</a></td><td>Which of a channel&#39;s admins wrote it, sent to its admins and the server&#39;s administrators only: everybody else sees the channel alone.</td></tr>
@@ -13546,7 +13882,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-actor.ChannelNode" data-search="actor.channelnode access administrators alias allow_download allow_follow_request archived_at author authorized avatar_urls body camera_details cover_urls created_at deleted_at editor enabled featured_at features follower_count graph_access id is_admined_by_viewer is_blocked_by_viewer is_follow_requested_by_viewer is_following_viewer is_invited is_leading_viewer is_muted_by_viewer is_subscribed_by_viewer leader_count moved_to mute_ends_at mute_hides_notifications name origin_domain permissions search_engines show_reposts_on_profile type updated_at uri verified website_url">
+<div class="route schema" id="schema-actor.ChannelNode" data-search="actor.channelnode access administrators alias allow_download allow_follow_request archived_at author authorized avatar_urls body camera_details cover_urls created_at deleted_at editor enabled featured_at features follower_count graph_access id is_admined_by_viewer is_blocked_by_viewer is_follow_requested_by_viewer is_following_viewer is_invited is_leading_viewer is_muted_by_viewer is_subscribed_by_viewer leader_count moved_to mute_ends_at mute_hides_notifications name origin_domain permissions search_engines show_reposts_on_profile type updated_at uri verified verified_domain website_url">
 <h3>actor.ChannelNode</h3>
 <p>A channel, as it is sent: a profile its admins post on as it, which may read a website&#39;s feed.</p>
 <table>
@@ -13593,7 +13929,8 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>What kind of profile it is: <code>node.actor.actor-service.person.v1</code>, <code>...group.v1</code> or <code>...event.v1</code>, or one of another server&#39;s.</td></tr>
 <tr><td><code>updated_at</code></td><td>time</td><td></td></tr>
 <tr><td><code>uri</code></td><td>string</td><td>What it is called on the server it came from, and that server, when it came from another. Left out of everything made here.</td></tr>
-<tr><td><code>verified</code></td><td>boolean</td><td>A mark kept from earlier versions of Anahita. Nothing sets it yet.</td></tr>
+<tr><td><code>verified</code></td><td>boolean</td><td>Whether the profile proved it holds a domain, by a TXT record.</td></tr>
+<tr><td><code>verified_domain</code></td><td>string</td><td>The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.</td></tr>
 <tr><td><code>website_url</code></td><td>string</td><td>One link on the profile. Rendered as an anchor, so the value is validated to http(s) on the way in — see requests/actor.go.</td></tr>
 </tbody>
 </table>
@@ -13608,7 +13945,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-actor.EventNode" data-search="actor.eventnode access administrators alias allow_download allow_follow_request archived_at author authorized avatar_urls body camera_details cover_urls created_at deleted_at editor enabled event featured_at features follower_count graph_access id is_admined_by_viewer is_blocked_by_viewer is_follow_requested_by_viewer is_following_viewer is_invited is_leading_viewer is_muted_by_viewer is_subscribed_by_viewer leader_count moved_to mute_ends_at mute_hides_notifications name origin_domain permissions search_engines show_reposts_on_profile type updated_at uri verified website_url">
+<div class="route schema" id="schema-actor.EventNode" data-search="actor.eventnode access administrators alias allow_download allow_follow_request archived_at author authorized avatar_urls body camera_details cover_urls created_at deleted_at editor enabled event featured_at features follower_count graph_access id is_admined_by_viewer is_blocked_by_viewer is_follow_requested_by_viewer is_following_viewer is_invited is_leading_viewer is_muted_by_viewer is_subscribed_by_viewer leader_count moved_to mute_ends_at mute_hides_notifications name origin_domain permissions search_engines show_reposts_on_profile type updated_at uri verified verified_domain website_url">
 <h3>actor.EventNode</h3>
 <p>An event, as it is sent: a group with a time and a place, and <code>event</code> saying when it is, how many may go and are going, and what the viewer answered.</p>
 <table>
@@ -13656,7 +13993,8 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>What kind of profile it is: <code>node.actor.actor-service.person.v1</code>, <code>...group.v1</code> or <code>...event.v1</code>, or one of another server&#39;s.</td></tr>
 <tr><td><code>updated_at</code></td><td>time</td><td></td></tr>
 <tr><td><code>uri</code></td><td>string</td><td>What it is called on the server it came from, and that server, when it came from another. Left out of everything made here.</td></tr>
-<tr><td><code>verified</code></td><td>boolean</td><td>A mark kept from earlier versions of Anahita. Nothing sets it yet.</td></tr>
+<tr><td><code>verified</code></td><td>boolean</td><td>Whether the profile proved it holds a domain, by a TXT record.</td></tr>
+<tr><td><code>verified_domain</code></td><td>string</td><td>The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.</td></tr>
 <tr><td><code>website_url</code></td><td>string</td><td>One link on the profile. Rendered as an anchor, so the value is validated to http(s) on the way in — see requests/actor.go.</td></tr>
 </tbody>
 </table>
@@ -13675,7 +14013,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-actor.GroupNode" data-search="actor.groupnode access administrators alias allow_download allow_follow_request archived_at author authorized avatar_urls body camera_details cover_urls created_at deleted_at editor enabled featured_at features follower_count graph_access id is_admined_by_viewer is_blocked_by_viewer is_follow_requested_by_viewer is_following_viewer is_invited is_leading_viewer is_muted_by_viewer is_subscribed_by_viewer leader_count moved_to mute_ends_at mute_hides_notifications name origin_domain permissions search_engines show_reposts_on_profile type updated_at uri verified website_url">
+<div class="route schema" id="schema-actor.GroupNode" data-search="actor.groupnode access administrators alias allow_download allow_follow_request archived_at author authorized avatar_urls body camera_details cover_urls created_at deleted_at editor enabled featured_at features follower_count graph_access id is_admined_by_viewer is_blocked_by_viewer is_follow_requested_by_viewer is_following_viewer is_invited is_leading_viewer is_muted_by_viewer is_subscribed_by_viewer leader_count moved_to mute_ends_at mute_hides_notifications name origin_domain permissions search_engines show_reposts_on_profile type updated_at uri verified verified_domain website_url">
 <h3>actor.GroupNode</h3>
 <p>A group, as it is sent: followed by people, looked after by its admins, and able to host events.</p>
 <table>
@@ -13722,7 +14060,8 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>What kind of profile it is: <code>node.actor.actor-service.person.v1</code>, <code>...group.v1</code> or <code>...event.v1</code>, or one of another server&#39;s.</td></tr>
 <tr><td><code>updated_at</code></td><td>time</td><td></td></tr>
 <tr><td><code>uri</code></td><td>string</td><td>What it is called on the server it came from, and that server, when it came from another. Left out of everything made here.</td></tr>
-<tr><td><code>verified</code></td><td>boolean</td><td>A mark kept from earlier versions of Anahita. Nothing sets it yet.</td></tr>
+<tr><td><code>verified</code></td><td>boolean</td><td>Whether the profile proved it holds a domain, by a TXT record.</td></tr>
+<tr><td><code>verified_domain</code></td><td>string</td><td>The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.</td></tr>
 <tr><td><code>website_url</code></td><td>string</td><td>One link on the profile. Rendered as an anchor, so the value is validated to http(s) on the way in — see requests/actor.go.</td></tr>
 </tbody>
 </table>
@@ -13754,7 +14093,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-actor.PersonNode" data-search="actor.personnode access alias allow_download allow_follow_request archived_at author authorized avatar_urls body camera_details cover_urls created_at deleted_at editor enabled featured_at features follower_count graph_access id is_admined_by_viewer is_blocked_by_viewer is_follow_requested_by_viewer is_following_viewer is_invited is_leading_viewer is_muted_by_viewer is_subscribed_by_viewer language leader_count moved_to mute_ends_at mute_hides_notifications name origin_domain permissions person_pronouns person_type quote_policy search_engines show_reposts_on_profile type updated_at uri verified website_url">
+<div class="route schema" id="schema-actor.PersonNode" data-search="actor.personnode access alias allow_download allow_follow_request archived_at author authorized avatar_urls body camera_details cover_urls created_at deleted_at editor enabled featured_at features follower_count graph_access id is_admined_by_viewer is_blocked_by_viewer is_follow_requested_by_viewer is_following_viewer is_invited is_leading_viewer is_muted_by_viewer is_subscribed_by_viewer language leader_count moved_to mute_ends_at mute_hides_notifications name origin_domain permissions person_pronouns person_type quote_policy search_engines show_reposts_on_profile type updated_at uri verified verified_domain website_url">
 <h3>actor.PersonNode</h3>
 <p>A person, as they are sent: what every profile has, and their account type, pronouns and language.</p>
 <table>
@@ -13804,7 +14143,8 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>What kind of profile it is: <code>node.actor.actor-service.person.v1</code>, <code>...group.v1</code> or <code>...event.v1</code>, or one of another server&#39;s.</td></tr>
 <tr><td><code>updated_at</code></td><td>time</td><td></td></tr>
 <tr><td><code>uri</code></td><td>string</td><td>What it is called on the server it came from, and that server, when it came from another. Left out of everything made here.</td></tr>
-<tr><td><code>verified</code></td><td>boolean</td><td>A mark kept from earlier versions of Anahita. Nothing sets it yet.</td></tr>
+<tr><td><code>verified</code></td><td>boolean</td><td>Whether the profile proved it holds a domain, by a TXT record.</td></tr>
+<tr><td><code>verified_domain</code></td><td>string</td><td>The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.</td></tr>
 <tr><td><code>website_url</code></td><td>string</td><td>One link on the profile. Rendered as an anchor, so the value is validated to http(s) on the way in — see requests/actor.go.</td></tr>
 </tbody>
 </table>
@@ -15040,6 +15380,24 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>record_name</code> <span class="required">always</span></td><td>string</td><td>A TXT record of this name, holding the token.</td></tr>
 <tr><td><code>site_url</code> <span class="required">always</span></td><td>string</td><td>The site and its feed, as found.</td></tr>
 <tr><td><code>token</code> <span class="required">always</span></td><td>string</td><td>What to put in either place.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-syndication.ProfileDomain" data-search="syndication.profiledomain checked_at display domain failing_since from_feed record_name state token verified_at">
+<h3>syndication.ProfileDomain</h3>
+<p>A profile&#39;s domain, as those who may edit it see it.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>checked_at</code></td><td>time</td><td></td></tr>
+<tr><td><code>display</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>domain</code> <span class="required">always</span></td><td>string</td><td>The domain, as DNS knows it (punycode), and as people read it.</td></tr>
+<tr><td><code>failing_since</code></td><td>time</td><td></td></tr>
+<tr><td><code>from_feed</code></td><td>boolean</td><td>Proved by a channel&#39;s feed being connected: changed or taken off only with the feed.</td></tr>
+<tr><td><code>record_name</code> <span class="required">always</span></td><td>string</td><td>A TXT record of this name, holding the token.</td></tr>
+<tr><td><code>state</code> <span class="required">always</span></td><td>string</td><td><code>proving</code>, <code>verified</code>, <code>failing</code> (not found lately; verified for a week since <code>failing_since</code>) or <code>lapsed</code>.</td></tr>
+<tr><td><code>token</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>verified_at</code></td><td>time</td><td></td></tr>
 </tbody>
 </table>
 </div>

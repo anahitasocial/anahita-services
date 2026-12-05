@@ -2288,6 +2288,107 @@ func (x *ActorSetDiscoverableResponse) GetChanged() bool {
 	return false
 }
 
+// The domain a profile proved it holds (roadmap row 63 of anahita-web),
+// set by syndication-service when the proof is found, and cleared, with an
+// empty domain, when it is taken off or lapses. Not a field of Edit, which
+// writes the whole profile from what it is handed: a profile does not say
+// it is verified, its proof does. Who may is the caller's to decide.
+type ActorSetVerifiedDomainRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Domain        string                 `protobuf:"bytes,2,opt,name=domain,proto3" json:"domain,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ActorSetVerifiedDomainRequest) Reset() {
+	*x = ActorSetVerifiedDomainRequest{}
+	mi := &file_proto_graphpb_actor_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ActorSetVerifiedDomainRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ActorSetVerifiedDomainRequest) ProtoMessage() {}
+
+func (x *ActorSetVerifiedDomainRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_graphpb_actor_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ActorSetVerifiedDomainRequest.ProtoReflect.Descriptor instead.
+func (*ActorSetVerifiedDomainRequest) Descriptor() ([]byte, []int) {
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *ActorSetVerifiedDomainRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *ActorSetVerifiedDomainRequest) GetDomain() string {
+	if x != nil {
+		return x.Domain
+	}
+	return ""
+}
+
+type ActorSetVerifiedDomainResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Changed       bool                   `protobuf:"varint,1,opt,name=changed,proto3" json:"changed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ActorSetVerifiedDomainResponse) Reset() {
+	*x = ActorSetVerifiedDomainResponse{}
+	mi := &file_proto_graphpb_actor_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ActorSetVerifiedDomainResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ActorSetVerifiedDomainResponse) ProtoMessage() {}
+
+func (x *ActorSetVerifiedDomainResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_graphpb_actor_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ActorSetVerifiedDomainResponse.ProtoReflect.Descriptor instead.
+func (*ActorSetVerifiedDomainResponse) Descriptor() ([]byte, []int) {
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *ActorSetVerifiedDomainResponse) GetChanged() bool {
+	if x != nil {
+		return x.Changed
+	}
+	return false
+}
+
 type ActorSetFeaturedResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// False when nothing changed — already featured, or already not.
@@ -2298,7 +2399,7 @@ type ActorSetFeaturedResponse struct {
 
 func (x *ActorSetFeaturedResponse) Reset() {
 	*x = ActorSetFeaturedResponse{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[37]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2310,7 +2411,7 @@ func (x *ActorSetFeaturedResponse) String() string {
 func (*ActorSetFeaturedResponse) ProtoMessage() {}
 
 func (x *ActorSetFeaturedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[37]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2323,7 +2424,7 @@ func (x *ActorSetFeaturedResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActorSetFeaturedResponse.ProtoReflect.Descriptor instead.
 func (*ActorSetFeaturedResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{37}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ActorSetFeaturedResponse) GetChanged() bool {
@@ -2352,7 +2453,7 @@ type ActorTouchLastVisitRequest struct {
 
 func (x *ActorTouchLastVisitRequest) Reset() {
 	*x = ActorTouchLastVisitRequest{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[38]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2364,7 +2465,7 @@ func (x *ActorTouchLastVisitRequest) String() string {
 func (*ActorTouchLastVisitRequest) ProtoMessage() {}
 
 func (x *ActorTouchLastVisitRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[38]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2377,7 +2478,7 @@ func (x *ActorTouchLastVisitRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActorTouchLastVisitRequest.ProtoReflect.Descriptor instead.
 func (*ActorTouchLastVisitRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{38}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ActorTouchLastVisitRequest) GetId() int64 {
@@ -2397,7 +2498,7 @@ type ActorTouchLastVisitResponse struct {
 
 func (x *ActorTouchLastVisitResponse) Reset() {
 	*x = ActorTouchLastVisitResponse{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[39]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2409,7 +2510,7 @@ func (x *ActorTouchLastVisitResponse) String() string {
 func (*ActorTouchLastVisitResponse) ProtoMessage() {}
 
 func (x *ActorTouchLastVisitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[39]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2422,7 +2523,7 @@ func (x *ActorTouchLastVisitResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActorTouchLastVisitResponse.ProtoReflect.Descriptor instead.
 func (*ActorTouchLastVisitResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{39}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ActorTouchLastVisitResponse) GetChanged() bool {
@@ -2441,7 +2542,7 @@ type ActorPingRequest struct {
 
 func (x *ActorPingRequest) Reset() {
 	*x = ActorPingRequest{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[40]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2453,7 +2554,7 @@ func (x *ActorPingRequest) String() string {
 func (*ActorPingRequest) ProtoMessage() {}
 
 func (x *ActorPingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[40]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2466,7 +2567,7 @@ func (x *ActorPingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActorPingRequest.ProtoReflect.Descriptor instead.
 func (*ActorPingRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{40}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ActorPingRequest) GetMessage() string {
@@ -2485,7 +2586,7 @@ type ActorPingResponse struct {
 
 func (x *ActorPingResponse) Reset() {
 	*x = ActorPingResponse{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[41]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2497,7 +2598,7 @@ func (x *ActorPingResponse) String() string {
 func (*ActorPingResponse) ProtoMessage() {}
 
 func (x *ActorPingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[41]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2510,7 +2611,7 @@ func (x *ActorPingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActorPingResponse.ProtoReflect.Descriptor instead.
 func (*ActorPingResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{41}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ActorPingResponse) GetMessage() string {
@@ -2532,7 +2633,7 @@ type ProfileRule struct {
 
 func (x *ProfileRule) Reset() {
 	*x = ProfileRule{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[42]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2544,7 +2645,7 @@ func (x *ProfileRule) String() string {
 func (*ProfileRule) ProtoMessage() {}
 
 func (x *ProfileRule) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[42]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2557,7 +2658,7 @@ func (x *ProfileRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProfileRule.ProtoReflect.Descriptor instead.
 func (*ProfileRule) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{42}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *ProfileRule) GetTitle() string {
@@ -2589,7 +2690,7 @@ type ProfileRules struct {
 
 func (x *ProfileRules) Reset() {
 	*x = ProfileRules{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[43]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2601,7 +2702,7 @@ func (x *ProfileRules) String() string {
 func (*ProfileRules) ProtoMessage() {}
 
 func (x *ProfileRules) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[43]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2614,7 +2715,7 @@ func (x *ProfileRules) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProfileRules.ProtoReflect.Descriptor instead.
 func (*ProfileRules) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{43}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ProfileRules) GetProfileId() int64 {
@@ -2656,7 +2757,7 @@ type RulesReadRequest struct {
 
 func (x *RulesReadRequest) Reset() {
 	*x = RulesReadRequest{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[44]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2668,7 +2769,7 @@ func (x *RulesReadRequest) String() string {
 func (*RulesReadRequest) ProtoMessage() {}
 
 func (x *RulesReadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[44]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2681,7 +2782,7 @@ func (x *RulesReadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RulesReadRequest.ProtoReflect.Descriptor instead.
 func (*RulesReadRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{44}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *RulesReadRequest) GetProfileId() int64 {
@@ -2708,7 +2809,7 @@ type RulesReadResponse struct {
 
 func (x *RulesReadResponse) Reset() {
 	*x = RulesReadResponse{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[45]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2720,7 +2821,7 @@ func (x *RulesReadResponse) String() string {
 func (*RulesReadResponse) ProtoMessage() {}
 
 func (x *RulesReadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[45]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2733,7 +2834,7 @@ func (x *RulesReadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RulesReadResponse.ProtoReflect.Descriptor instead.
 func (*RulesReadResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{45}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *RulesReadResponse) GetRules() *ProfileRules {
@@ -2763,7 +2864,7 @@ type RulesSetRequest struct {
 
 func (x *RulesSetRequest) Reset() {
 	*x = RulesSetRequest{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[46]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2775,7 +2876,7 @@ func (x *RulesSetRequest) String() string {
 func (*RulesSetRequest) ProtoMessage() {}
 
 func (x *RulesSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[46]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2788,7 +2889,7 @@ func (x *RulesSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RulesSetRequest.ProtoReflect.Descriptor instead.
 func (*RulesSetRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{46}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *RulesSetRequest) GetProfileId() int64 {
@@ -2821,7 +2922,7 @@ type RulesSetResponse struct {
 
 func (x *RulesSetResponse) Reset() {
 	*x = RulesSetResponse{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[47]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2833,7 +2934,7 @@ func (x *RulesSetResponse) String() string {
 func (*RulesSetResponse) ProtoMessage() {}
 
 func (x *RulesSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[47]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2846,7 +2947,7 @@ func (x *RulesSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RulesSetResponse.ProtoReflect.Descriptor instead.
 func (*RulesSetResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{47}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *RulesSetResponse) GetRules() *ProfileRules {
@@ -2869,7 +2970,7 @@ type RulesAgreeRequest struct {
 
 func (x *RulesAgreeRequest) Reset() {
 	*x = RulesAgreeRequest{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[48]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2881,7 +2982,7 @@ func (x *RulesAgreeRequest) String() string {
 func (*RulesAgreeRequest) ProtoMessage() {}
 
 func (x *RulesAgreeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[48]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2894,7 +2995,7 @@ func (x *RulesAgreeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RulesAgreeRequest.ProtoReflect.Descriptor instead.
 func (*RulesAgreeRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{48}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *RulesAgreeRequest) GetProfileId() int64 {
@@ -2926,7 +3027,7 @@ type RulesAgreeResponse struct {
 
 func (x *RulesAgreeResponse) Reset() {
 	*x = RulesAgreeResponse{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[49]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2938,7 +3039,7 @@ func (x *RulesAgreeResponse) String() string {
 func (*RulesAgreeResponse) ProtoMessage() {}
 
 func (x *RulesAgreeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[49]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2951,7 +3052,7 @@ func (x *RulesAgreeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RulesAgreeResponse.ProtoReflect.Descriptor instead.
 func (*RulesAgreeResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{49}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{51}
 }
 
 // A person's choice of Show, Warn or Hide for each kind of content warning
@@ -2966,7 +3067,7 @@ type ContentPreferences struct {
 
 func (x *ContentPreferences) Reset() {
 	*x = ContentPreferences{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[50]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2978,7 +3079,7 @@ func (x *ContentPreferences) String() string {
 func (*ContentPreferences) ProtoMessage() {}
 
 func (x *ContentPreferences) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[50]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2991,7 +3092,7 @@ func (x *ContentPreferences) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContentPreferences.ProtoReflect.Descriptor instead.
 func (*ContentPreferences) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{50}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *ContentPreferences) GetChoices() map[string]string {
@@ -3010,7 +3111,7 @@ type ContentPreferencesReadRequest struct {
 
 func (x *ContentPreferencesReadRequest) Reset() {
 	*x = ContentPreferencesReadRequest{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[51]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3022,7 +3123,7 @@ func (x *ContentPreferencesReadRequest) String() string {
 func (*ContentPreferencesReadRequest) ProtoMessage() {}
 
 func (x *ContentPreferencesReadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[51]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3035,7 +3136,7 @@ func (x *ContentPreferencesReadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContentPreferencesReadRequest.ProtoReflect.Descriptor instead.
 func (*ContentPreferencesReadRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{51}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *ContentPreferencesReadRequest) GetPersonId() int64 {
@@ -3056,7 +3157,7 @@ type ContentPreferencesSaveRequest struct {
 
 func (x *ContentPreferencesSaveRequest) Reset() {
 	*x = ContentPreferencesSaveRequest{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[52]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3068,7 +3169,7 @@ func (x *ContentPreferencesSaveRequest) String() string {
 func (*ContentPreferencesSaveRequest) ProtoMessage() {}
 
 func (x *ContentPreferencesSaveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[52]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3081,7 +3182,7 @@ func (x *ContentPreferencesSaveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContentPreferencesSaveRequest.ProtoReflect.Descriptor instead.
 func (*ContentPreferencesSaveRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{52}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ContentPreferencesSaveRequest) GetPersonId() int64 {
@@ -3247,6 +3348,11 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\"\n" +
 	"\fdiscoverable\x18\x02 \x01(\bR\fdiscoverable\"8\n" +
 	"\x1cActorSetDiscoverableResponse\x12\x18\n" +
+	"\achanged\x18\x01 \x01(\bR\achanged\"G\n" +
+	"\x1dActorSetVerifiedDomainRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x16\n" +
+	"\x06domain\x18\x02 \x01(\tR\x06domain\":\n" +
+	"\x1eActorSetVerifiedDomainResponse\x12\x18\n" +
 	"\achanged\x18\x01 \x01(\bR\achanged\"4\n" +
 	"\x18ActorSetFeaturedResponse\x12\x18\n" +
 	"\achanged\x18\x01 \x01(\bR\achanged\",\n" +
@@ -3300,7 +3406,7 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\achoices\x18\x02 \x03(\v21.graph.ContentPreferencesSaveRequest.ChoicesEntryR\achoices\x1a:\n" +
 	"\fChoicesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x012\x94\x0f\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x012\xf8\x0f\n" +
 	"\fActorService\x12>\n" +
 	"\x05Count\x12\x18.graph.ActorCountRequest\x1a\x19.graph.ActorCountResponse\"\x00\x12A\n" +
 	"\x06Browse\x12\x19.graph.ActorBrowseRequest\x1a\x1a.graph.ActorBrowseResponse\"\x00\x12;\n" +
@@ -3319,7 +3425,8 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\n" +
 	"SetEnabled\x12\x1d.graph.ActorSetEnabledRequest\x1a\x1e.graph.ActorSetEnabledResponse\"\x00\x12P\n" +
 	"\vSetFeatured\x12\x1e.graph.ActorSetFeaturedRequest\x1a\x1f.graph.ActorSetFeaturedResponse\"\x00\x12\\\n" +
-	"\x0fSetDiscoverable\x12\".graph.ActorSetDiscoverableRequest\x1a#.graph.ActorSetDiscoverableResponse\"\x00\x12V\n" +
+	"\x0fSetDiscoverable\x12\".graph.ActorSetDiscoverableRequest\x1a#.graph.ActorSetDiscoverableResponse\"\x00\x12b\n" +
+	"\x11SetVerifiedDomain\x12$.graph.ActorSetVerifiedDomainRequest\x1a%.graph.ActorSetVerifiedDomainResponse\"\x00\x12V\n" +
 	"\rSetPersonType\x12 .graph.ActorSetPersonTypeRequest\x1a!.graph.ActorSetPersonTypeResponse\"\x00\x12Y\n" +
 	"\x0eTouchLastVisit\x12!.graph.ActorTouchLastVisitRequest\x1a\".graph.ActorTouchLastVisitResponse\"\x00\x12@\n" +
 	"\tReadRules\x12\x17.graph.RulesReadRequest\x1a\x18.graph.RulesReadResponse\"\x00\x12=\n" +
@@ -3343,101 +3450,103 @@ func file_proto_graphpb_actor_proto_rawDescGZIP() []byte {
 	return file_proto_graphpb_actor_proto_rawDescData
 }
 
-var file_proto_graphpb_actor_proto_msgTypes = make([]protoimpl.MessageInfo, 55)
+var file_proto_graphpb_actor_proto_msgTypes = make([]protoimpl.MessageInfo, 57)
 var file_proto_graphpb_actor_proto_goTypes = []any{
-	(*Actors)(nil),                        // 0: graph.Actors
-	(*ActorCountRequest)(nil),             // 1: graph.ActorCountRequest
-	(*ActorCountResponse)(nil),            // 2: graph.ActorCountResponse
-	(*ActorBrowseRequest)(nil),            // 3: graph.ActorBrowseRequest
-	(*ActorBrowseResponse)(nil),           // 4: graph.ActorBrowseResponse
-	(*ActorReadRequest)(nil),              // 5: graph.ActorReadRequest
-	(*ActorReadResponse)(nil),             // 6: graph.ActorReadResponse
-	(*ActorBatchReadRequest)(nil),         // 7: graph.ActorBatchReadRequest
-	(*ActorBatchReadResponse)(nil),        // 8: graph.ActorBatchReadResponse
-	(*ActorEditRequest)(nil),              // 9: graph.ActorEditRequest
-	(*ActorEditResponse)(nil),             // 10: graph.ActorEditResponse
-	(*ActorAddRequest)(nil),               // 11: graph.ActorAddRequest
-	(*ActorAddResponse)(nil),              // 12: graph.ActorAddResponse
-	(*ActorDeleteRequest)(nil),            // 13: graph.ActorDeleteRequest
-	(*ActorRestoreRequest)(nil),           // 14: graph.ActorRestoreRequest
-	(*ActorRestoreResponse)(nil),          // 15: graph.ActorRestoreResponse
-	(*ActorDeleteResponse)(nil),           // 16: graph.ActorDeleteResponse
-	(*ActorDeletionCountsRequest)(nil),    // 17: graph.ActorDeletionCountsRequest
-	(*ActorDeletionCountsResponse)(nil),   // 18: graph.ActorDeletionCountsResponse
-	(*ActorPurgeBatchRequest)(nil),        // 19: graph.ActorPurgeBatchRequest
-	(*ActorPurgeRefusal)(nil),             // 20: graph.ActorPurgeRefusal
-	(*ActorPurgeBatchResponse)(nil),       // 21: graph.ActorPurgeBatchResponse
-	(*ActorPurgeBatchReadRequest)(nil),    // 22: graph.ActorPurgeBatchReadRequest
-	(*ActorPurgeItem)(nil),                // 23: graph.ActorPurgeItem
-	(*ActorPurgeBatchReadResponse)(nil),   // 24: graph.ActorPurgeBatchReadResponse
-	(*PublicAccessCountsRequest)(nil),     // 25: graph.PublicAccessCountsRequest
-	(*PublicAccessCountsResponse)(nil),    // 26: graph.PublicAccessCountsResponse
-	(*MakePublicRegisteredRequest)(nil),   // 27: graph.MakePublicRegisteredRequest
-	(*ActorArchiveRequest)(nil),           // 28: graph.ActorArchiveRequest
-	(*ActorArchiveResponse)(nil),          // 29: graph.ActorArchiveResponse
-	(*ActorSetEnabledRequest)(nil),        // 30: graph.ActorSetEnabledRequest
-	(*ActorSetEnabledResponse)(nil),       // 31: graph.ActorSetEnabledResponse
-	(*ActorSetPersonTypeRequest)(nil),     // 32: graph.ActorSetPersonTypeRequest
-	(*ActorSetPersonTypeResponse)(nil),    // 33: graph.ActorSetPersonTypeResponse
-	(*ActorSetFeaturedRequest)(nil),       // 34: graph.ActorSetFeaturedRequest
-	(*ActorSetDiscoverableRequest)(nil),   // 35: graph.ActorSetDiscoverableRequest
-	(*ActorSetDiscoverableResponse)(nil),  // 36: graph.ActorSetDiscoverableResponse
-	(*ActorSetFeaturedResponse)(nil),      // 37: graph.ActorSetFeaturedResponse
-	(*ActorTouchLastVisitRequest)(nil),    // 38: graph.ActorTouchLastVisitRequest
-	(*ActorTouchLastVisitResponse)(nil),   // 39: graph.ActorTouchLastVisitResponse
-	(*ActorPingRequest)(nil),              // 40: graph.ActorPingRequest
-	(*ActorPingResponse)(nil),             // 41: graph.ActorPingResponse
-	(*ProfileRule)(nil),                   // 42: graph.ProfileRule
-	(*ProfileRules)(nil),                  // 43: graph.ProfileRules
-	(*RulesReadRequest)(nil),              // 44: graph.RulesReadRequest
-	(*RulesReadResponse)(nil),             // 45: graph.RulesReadResponse
-	(*RulesSetRequest)(nil),               // 46: graph.RulesSetRequest
-	(*RulesSetResponse)(nil),              // 47: graph.RulesSetResponse
-	(*RulesAgreeRequest)(nil),             // 48: graph.RulesAgreeRequest
-	(*RulesAgreeResponse)(nil),            // 49: graph.RulesAgreeResponse
-	(*ContentPreferences)(nil),            // 50: graph.ContentPreferences
-	(*ContentPreferencesReadRequest)(nil), // 51: graph.ContentPreferencesReadRequest
-	(*ContentPreferencesSaveRequest)(nil), // 52: graph.ContentPreferencesSaveRequest
-	nil,                                   // 53: graph.ContentPreferences.ChoicesEntry
-	nil,                                   // 54: graph.ContentPreferencesSaveRequest.ChoicesEntry
-	(*Node)(nil),                          // 55: graph.Node
-	(*Viewer)(nil),                        // 56: graph.Viewer
+	(*Actors)(nil),                         // 0: graph.Actors
+	(*ActorCountRequest)(nil),              // 1: graph.ActorCountRequest
+	(*ActorCountResponse)(nil),             // 2: graph.ActorCountResponse
+	(*ActorBrowseRequest)(nil),             // 3: graph.ActorBrowseRequest
+	(*ActorBrowseResponse)(nil),            // 4: graph.ActorBrowseResponse
+	(*ActorReadRequest)(nil),               // 5: graph.ActorReadRequest
+	(*ActorReadResponse)(nil),              // 6: graph.ActorReadResponse
+	(*ActorBatchReadRequest)(nil),          // 7: graph.ActorBatchReadRequest
+	(*ActorBatchReadResponse)(nil),         // 8: graph.ActorBatchReadResponse
+	(*ActorEditRequest)(nil),               // 9: graph.ActorEditRequest
+	(*ActorEditResponse)(nil),              // 10: graph.ActorEditResponse
+	(*ActorAddRequest)(nil),                // 11: graph.ActorAddRequest
+	(*ActorAddResponse)(nil),               // 12: graph.ActorAddResponse
+	(*ActorDeleteRequest)(nil),             // 13: graph.ActorDeleteRequest
+	(*ActorRestoreRequest)(nil),            // 14: graph.ActorRestoreRequest
+	(*ActorRestoreResponse)(nil),           // 15: graph.ActorRestoreResponse
+	(*ActorDeleteResponse)(nil),            // 16: graph.ActorDeleteResponse
+	(*ActorDeletionCountsRequest)(nil),     // 17: graph.ActorDeletionCountsRequest
+	(*ActorDeletionCountsResponse)(nil),    // 18: graph.ActorDeletionCountsResponse
+	(*ActorPurgeBatchRequest)(nil),         // 19: graph.ActorPurgeBatchRequest
+	(*ActorPurgeRefusal)(nil),              // 20: graph.ActorPurgeRefusal
+	(*ActorPurgeBatchResponse)(nil),        // 21: graph.ActorPurgeBatchResponse
+	(*ActorPurgeBatchReadRequest)(nil),     // 22: graph.ActorPurgeBatchReadRequest
+	(*ActorPurgeItem)(nil),                 // 23: graph.ActorPurgeItem
+	(*ActorPurgeBatchReadResponse)(nil),    // 24: graph.ActorPurgeBatchReadResponse
+	(*PublicAccessCountsRequest)(nil),      // 25: graph.PublicAccessCountsRequest
+	(*PublicAccessCountsResponse)(nil),     // 26: graph.PublicAccessCountsResponse
+	(*MakePublicRegisteredRequest)(nil),    // 27: graph.MakePublicRegisteredRequest
+	(*ActorArchiveRequest)(nil),            // 28: graph.ActorArchiveRequest
+	(*ActorArchiveResponse)(nil),           // 29: graph.ActorArchiveResponse
+	(*ActorSetEnabledRequest)(nil),         // 30: graph.ActorSetEnabledRequest
+	(*ActorSetEnabledResponse)(nil),        // 31: graph.ActorSetEnabledResponse
+	(*ActorSetPersonTypeRequest)(nil),      // 32: graph.ActorSetPersonTypeRequest
+	(*ActorSetPersonTypeResponse)(nil),     // 33: graph.ActorSetPersonTypeResponse
+	(*ActorSetFeaturedRequest)(nil),        // 34: graph.ActorSetFeaturedRequest
+	(*ActorSetDiscoverableRequest)(nil),    // 35: graph.ActorSetDiscoverableRequest
+	(*ActorSetDiscoverableResponse)(nil),   // 36: graph.ActorSetDiscoverableResponse
+	(*ActorSetVerifiedDomainRequest)(nil),  // 37: graph.ActorSetVerifiedDomainRequest
+	(*ActorSetVerifiedDomainResponse)(nil), // 38: graph.ActorSetVerifiedDomainResponse
+	(*ActorSetFeaturedResponse)(nil),       // 39: graph.ActorSetFeaturedResponse
+	(*ActorTouchLastVisitRequest)(nil),     // 40: graph.ActorTouchLastVisitRequest
+	(*ActorTouchLastVisitResponse)(nil),    // 41: graph.ActorTouchLastVisitResponse
+	(*ActorPingRequest)(nil),               // 42: graph.ActorPingRequest
+	(*ActorPingResponse)(nil),              // 43: graph.ActorPingResponse
+	(*ProfileRule)(nil),                    // 44: graph.ProfileRule
+	(*ProfileRules)(nil),                   // 45: graph.ProfileRules
+	(*RulesReadRequest)(nil),               // 46: graph.RulesReadRequest
+	(*RulesReadResponse)(nil),              // 47: graph.RulesReadResponse
+	(*RulesSetRequest)(nil),                // 48: graph.RulesSetRequest
+	(*RulesSetResponse)(nil),               // 49: graph.RulesSetResponse
+	(*RulesAgreeRequest)(nil),              // 50: graph.RulesAgreeRequest
+	(*RulesAgreeResponse)(nil),             // 51: graph.RulesAgreeResponse
+	(*ContentPreferences)(nil),             // 52: graph.ContentPreferences
+	(*ContentPreferencesReadRequest)(nil),  // 53: graph.ContentPreferencesReadRequest
+	(*ContentPreferencesSaveRequest)(nil),  // 54: graph.ContentPreferencesSaveRequest
+	nil,                                    // 55: graph.ContentPreferences.ChoicesEntry
+	nil,                                    // 56: graph.ContentPreferencesSaveRequest.ChoicesEntry
+	(*Node)(nil),                           // 57: graph.Node
+	(*Viewer)(nil),                         // 58: graph.Viewer
 }
 var file_proto_graphpb_actor_proto_depIdxs = []int32{
-	55, // 0: graph.Actors.actors:type_name -> graph.Node
-	56, // 1: graph.ActorCountRequest.viewer:type_name -> graph.Viewer
-	56, // 2: graph.ActorBrowseRequest.viewer:type_name -> graph.Viewer
-	55, // 3: graph.ActorBrowseResponse.actors:type_name -> graph.Node
-	56, // 4: graph.ActorReadRequest.viewer:type_name -> graph.Viewer
-	55, // 5: graph.ActorReadResponse.actor:type_name -> graph.Node
-	56, // 6: graph.ActorBatchReadRequest.viewer:type_name -> graph.Viewer
-	55, // 7: graph.ActorBatchReadResponse.actors:type_name -> graph.Node
-	55, // 8: graph.ActorEditRequest.actor:type_name -> graph.Node
-	56, // 9: graph.ActorEditRequest.viewer:type_name -> graph.Viewer
-	55, // 10: graph.ActorEditResponse.actor:type_name -> graph.Node
-	55, // 11: graph.ActorAddRequest.actor:type_name -> graph.Node
-	56, // 12: graph.ActorAddRequest.viewer:type_name -> graph.Viewer
-	55, // 13: graph.ActorAddResponse.actor:type_name -> graph.Node
-	56, // 14: graph.ActorDeleteRequest.viewer:type_name -> graph.Viewer
-	56, // 15: graph.ActorRestoreRequest.viewer:type_name -> graph.Viewer
-	55, // 16: graph.ActorDeleteResponse.actor:type_name -> graph.Node
-	56, // 17: graph.ActorDeletionCountsRequest.viewer:type_name -> graph.Viewer
-	56, // 18: graph.ActorPurgeBatchRequest.viewer:type_name -> graph.Viewer
+	57, // 0: graph.Actors.actors:type_name -> graph.Node
+	58, // 1: graph.ActorCountRequest.viewer:type_name -> graph.Viewer
+	58, // 2: graph.ActorBrowseRequest.viewer:type_name -> graph.Viewer
+	57, // 3: graph.ActorBrowseResponse.actors:type_name -> graph.Node
+	58, // 4: graph.ActorReadRequest.viewer:type_name -> graph.Viewer
+	57, // 5: graph.ActorReadResponse.actor:type_name -> graph.Node
+	58, // 6: graph.ActorBatchReadRequest.viewer:type_name -> graph.Viewer
+	57, // 7: graph.ActorBatchReadResponse.actors:type_name -> graph.Node
+	57, // 8: graph.ActorEditRequest.actor:type_name -> graph.Node
+	58, // 9: graph.ActorEditRequest.viewer:type_name -> graph.Viewer
+	57, // 10: graph.ActorEditResponse.actor:type_name -> graph.Node
+	57, // 11: graph.ActorAddRequest.actor:type_name -> graph.Node
+	58, // 12: graph.ActorAddRequest.viewer:type_name -> graph.Viewer
+	57, // 13: graph.ActorAddResponse.actor:type_name -> graph.Node
+	58, // 14: graph.ActorDeleteRequest.viewer:type_name -> graph.Viewer
+	58, // 15: graph.ActorRestoreRequest.viewer:type_name -> graph.Viewer
+	57, // 16: graph.ActorDeleteResponse.actor:type_name -> graph.Node
+	58, // 17: graph.ActorDeletionCountsRequest.viewer:type_name -> graph.Viewer
+	58, // 18: graph.ActorPurgeBatchRequest.viewer:type_name -> graph.Viewer
 	20, // 19: graph.ActorPurgeBatchResponse.refused:type_name -> graph.ActorPurgeRefusal
 	23, // 20: graph.ActorPurgeBatchReadResponse.items:type_name -> graph.ActorPurgeItem
-	56, // 21: graph.MakePublicRegisteredRequest.viewer:type_name -> graph.Viewer
-	56, // 22: graph.ActorArchiveRequest.viewer:type_name -> graph.Viewer
-	56, // 23: graph.ActorSetEnabledRequest.viewer:type_name -> graph.Viewer
-	56, // 24: graph.ActorSetPersonTypeRequest.viewer:type_name -> graph.Viewer
-	56, // 25: graph.ActorSetFeaturedRequest.viewer:type_name -> graph.Viewer
-	42, // 26: graph.ProfileRules.items:type_name -> graph.ProfileRule
-	43, // 27: graph.RulesReadResponse.rules:type_name -> graph.ProfileRules
-	42, // 28: graph.RulesSetRequest.items:type_name -> graph.ProfileRule
-	56, // 29: graph.RulesSetRequest.viewer:type_name -> graph.Viewer
-	43, // 30: graph.RulesSetResponse.rules:type_name -> graph.ProfileRules
-	56, // 31: graph.RulesAgreeRequest.viewer:type_name -> graph.Viewer
-	53, // 32: graph.ContentPreferences.choices:type_name -> graph.ContentPreferences.ChoicesEntry
-	54, // 33: graph.ContentPreferencesSaveRequest.choices:type_name -> graph.ContentPreferencesSaveRequest.ChoicesEntry
+	58, // 21: graph.MakePublicRegisteredRequest.viewer:type_name -> graph.Viewer
+	58, // 22: graph.ActorArchiveRequest.viewer:type_name -> graph.Viewer
+	58, // 23: graph.ActorSetEnabledRequest.viewer:type_name -> graph.Viewer
+	58, // 24: graph.ActorSetPersonTypeRequest.viewer:type_name -> graph.Viewer
+	58, // 25: graph.ActorSetFeaturedRequest.viewer:type_name -> graph.Viewer
+	44, // 26: graph.ProfileRules.items:type_name -> graph.ProfileRule
+	45, // 27: graph.RulesReadResponse.rules:type_name -> graph.ProfileRules
+	44, // 28: graph.RulesSetRequest.items:type_name -> graph.ProfileRule
+	58, // 29: graph.RulesSetRequest.viewer:type_name -> graph.Viewer
+	45, // 30: graph.RulesSetResponse.rules:type_name -> graph.ProfileRules
+	58, // 31: graph.RulesAgreeRequest.viewer:type_name -> graph.Viewer
+	55, // 32: graph.ContentPreferences.choices:type_name -> graph.ContentPreferences.ChoicesEntry
+	56, // 33: graph.ContentPreferencesSaveRequest.choices:type_name -> graph.ContentPreferencesSaveRequest.ChoicesEntry
 	1,  // 34: graph.ActorService.Count:input_type -> graph.ActorCountRequest
 	3,  // 35: graph.ActorService.Browse:input_type -> graph.ActorBrowseRequest
 	5,  // 36: graph.ActorService.Read:input_type -> graph.ActorReadRequest
@@ -3455,41 +3564,43 @@ var file_proto_graphpb_actor_proto_depIdxs = []int32{
 	30, // 48: graph.ActorService.SetEnabled:input_type -> graph.ActorSetEnabledRequest
 	34, // 49: graph.ActorService.SetFeatured:input_type -> graph.ActorSetFeaturedRequest
 	35, // 50: graph.ActorService.SetDiscoverable:input_type -> graph.ActorSetDiscoverableRequest
-	32, // 51: graph.ActorService.SetPersonType:input_type -> graph.ActorSetPersonTypeRequest
-	38, // 52: graph.ActorService.TouchLastVisit:input_type -> graph.ActorTouchLastVisitRequest
-	44, // 53: graph.ActorService.ReadRules:input_type -> graph.RulesReadRequest
-	46, // 54: graph.ActorService.SetRules:input_type -> graph.RulesSetRequest
-	48, // 55: graph.ActorService.AgreeRules:input_type -> graph.RulesAgreeRequest
-	51, // 56: graph.ActorService.ReadContentPreferences:input_type -> graph.ContentPreferencesReadRequest
-	52, // 57: graph.ActorService.SaveContentPreferences:input_type -> graph.ContentPreferencesSaveRequest
-	40, // 58: graph.ActorService.Ping:input_type -> graph.ActorPingRequest
-	2,  // 59: graph.ActorService.Count:output_type -> graph.ActorCountResponse
-	4,  // 60: graph.ActorService.Browse:output_type -> graph.ActorBrowseResponse
-	6,  // 61: graph.ActorService.Read:output_type -> graph.ActorReadResponse
-	8,  // 62: graph.ActorService.BatchRead:output_type -> graph.ActorBatchReadResponse
-	10, // 63: graph.ActorService.Edit:output_type -> graph.ActorEditResponse
-	12, // 64: graph.ActorService.Add:output_type -> graph.ActorAddResponse
-	16, // 65: graph.ActorService.Delete:output_type -> graph.ActorDeleteResponse
-	15, // 66: graph.ActorService.Restore:output_type -> graph.ActorRestoreResponse
-	18, // 67: graph.ActorService.DeletionCounts:output_type -> graph.ActorDeletionCountsResponse
-	21, // 68: graph.ActorService.RequestPurge:output_type -> graph.ActorPurgeBatchResponse
-	24, // 69: graph.ActorService.ReadPurgeBatch:output_type -> graph.ActorPurgeBatchReadResponse
-	26, // 70: graph.ActorService.PublicAccessCounts:output_type -> graph.PublicAccessCountsResponse
-	26, // 71: graph.ActorService.MakePublicRegistered:output_type -> graph.PublicAccessCountsResponse
-	29, // 72: graph.ActorService.Archive:output_type -> graph.ActorArchiveResponse
-	31, // 73: graph.ActorService.SetEnabled:output_type -> graph.ActorSetEnabledResponse
-	37, // 74: graph.ActorService.SetFeatured:output_type -> graph.ActorSetFeaturedResponse
-	36, // 75: graph.ActorService.SetDiscoverable:output_type -> graph.ActorSetDiscoverableResponse
-	33, // 76: graph.ActorService.SetPersonType:output_type -> graph.ActorSetPersonTypeResponse
-	39, // 77: graph.ActorService.TouchLastVisit:output_type -> graph.ActorTouchLastVisitResponse
-	45, // 78: graph.ActorService.ReadRules:output_type -> graph.RulesReadResponse
-	47, // 79: graph.ActorService.SetRules:output_type -> graph.RulesSetResponse
-	49, // 80: graph.ActorService.AgreeRules:output_type -> graph.RulesAgreeResponse
-	50, // 81: graph.ActorService.ReadContentPreferences:output_type -> graph.ContentPreferences
-	50, // 82: graph.ActorService.SaveContentPreferences:output_type -> graph.ContentPreferences
-	41, // 83: graph.ActorService.Ping:output_type -> graph.ActorPingResponse
-	59, // [59:84] is the sub-list for method output_type
-	34, // [34:59] is the sub-list for method input_type
+	37, // 51: graph.ActorService.SetVerifiedDomain:input_type -> graph.ActorSetVerifiedDomainRequest
+	32, // 52: graph.ActorService.SetPersonType:input_type -> graph.ActorSetPersonTypeRequest
+	40, // 53: graph.ActorService.TouchLastVisit:input_type -> graph.ActorTouchLastVisitRequest
+	46, // 54: graph.ActorService.ReadRules:input_type -> graph.RulesReadRequest
+	48, // 55: graph.ActorService.SetRules:input_type -> graph.RulesSetRequest
+	50, // 56: graph.ActorService.AgreeRules:input_type -> graph.RulesAgreeRequest
+	53, // 57: graph.ActorService.ReadContentPreferences:input_type -> graph.ContentPreferencesReadRequest
+	54, // 58: graph.ActorService.SaveContentPreferences:input_type -> graph.ContentPreferencesSaveRequest
+	42, // 59: graph.ActorService.Ping:input_type -> graph.ActorPingRequest
+	2,  // 60: graph.ActorService.Count:output_type -> graph.ActorCountResponse
+	4,  // 61: graph.ActorService.Browse:output_type -> graph.ActorBrowseResponse
+	6,  // 62: graph.ActorService.Read:output_type -> graph.ActorReadResponse
+	8,  // 63: graph.ActorService.BatchRead:output_type -> graph.ActorBatchReadResponse
+	10, // 64: graph.ActorService.Edit:output_type -> graph.ActorEditResponse
+	12, // 65: graph.ActorService.Add:output_type -> graph.ActorAddResponse
+	16, // 66: graph.ActorService.Delete:output_type -> graph.ActorDeleteResponse
+	15, // 67: graph.ActorService.Restore:output_type -> graph.ActorRestoreResponse
+	18, // 68: graph.ActorService.DeletionCounts:output_type -> graph.ActorDeletionCountsResponse
+	21, // 69: graph.ActorService.RequestPurge:output_type -> graph.ActorPurgeBatchResponse
+	24, // 70: graph.ActorService.ReadPurgeBatch:output_type -> graph.ActorPurgeBatchReadResponse
+	26, // 71: graph.ActorService.PublicAccessCounts:output_type -> graph.PublicAccessCountsResponse
+	26, // 72: graph.ActorService.MakePublicRegistered:output_type -> graph.PublicAccessCountsResponse
+	29, // 73: graph.ActorService.Archive:output_type -> graph.ActorArchiveResponse
+	31, // 74: graph.ActorService.SetEnabled:output_type -> graph.ActorSetEnabledResponse
+	39, // 75: graph.ActorService.SetFeatured:output_type -> graph.ActorSetFeaturedResponse
+	36, // 76: graph.ActorService.SetDiscoverable:output_type -> graph.ActorSetDiscoverableResponse
+	38, // 77: graph.ActorService.SetVerifiedDomain:output_type -> graph.ActorSetVerifiedDomainResponse
+	33, // 78: graph.ActorService.SetPersonType:output_type -> graph.ActorSetPersonTypeResponse
+	41, // 79: graph.ActorService.TouchLastVisit:output_type -> graph.ActorTouchLastVisitResponse
+	47, // 80: graph.ActorService.ReadRules:output_type -> graph.RulesReadResponse
+	49, // 81: graph.ActorService.SetRules:output_type -> graph.RulesSetResponse
+	51, // 82: graph.ActorService.AgreeRules:output_type -> graph.RulesAgreeResponse
+	52, // 83: graph.ActorService.ReadContentPreferences:output_type -> graph.ContentPreferences
+	52, // 84: graph.ActorService.SaveContentPreferences:output_type -> graph.ContentPreferences
+	43, // 85: graph.ActorService.Ping:output_type -> graph.ActorPingResponse
+	60, // [60:86] is the sub-list for method output_type
+	34, // [34:60] is the sub-list for method input_type
 	34, // [34:34] is the sub-list for extension type_name
 	34, // [34:34] is the sub-list for extension extendee
 	0,  // [0:34] is the sub-list for field type_name
@@ -3508,7 +3619,7 @@ func file_proto_graphpb_actor_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_graphpb_actor_proto_rawDesc), len(file_proto_graphpb_actor_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   55,
+			NumMessages:   57,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

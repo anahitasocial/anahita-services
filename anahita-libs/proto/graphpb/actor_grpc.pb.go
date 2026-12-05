@@ -36,6 +36,7 @@ const (
 	ActorService_SetEnabled_FullMethodName             = "/graph.ActorService/SetEnabled"
 	ActorService_SetFeatured_FullMethodName            = "/graph.ActorService/SetFeatured"
 	ActorService_SetDiscoverable_FullMethodName        = "/graph.ActorService/SetDiscoverable"
+	ActorService_SetVerifiedDomain_FullMethodName      = "/graph.ActorService/SetVerifiedDomain"
 	ActorService_SetPersonType_FullMethodName          = "/graph.ActorService/SetPersonType"
 	ActorService_TouchLastVisit_FullMethodName         = "/graph.ActorService/TouchLastVisit"
 	ActorService_ReadRules_FullMethodName              = "/graph.ActorService/ReadRules"
@@ -82,6 +83,7 @@ type ActorServiceClient interface {
 	// enforces that.
 	SetFeatured(ctx context.Context, in *ActorSetFeaturedRequest, opts ...grpc.CallOption) (*ActorSetFeaturedResponse, error)
 	SetDiscoverable(ctx context.Context, in *ActorSetDiscoverableRequest, opts ...grpc.CallOption) (*ActorSetDiscoverableResponse, error)
+	SetVerifiedDomain(ctx context.Context, in *ActorSetVerifiedDomainRequest, opts ...grpc.CallOption) (*ActorSetVerifiedDomainResponse, error)
 	// A person's type. Super administrators only, enforced by the caller.
 	SetPersonType(ctx context.Context, in *ActorSetPersonTypeRequest, opts ...grpc.CallOption) (*ActorSetPersonTypeResponse, error)
 	// Records that this actor just signed in.
@@ -275,6 +277,16 @@ func (c *actorServiceClient) SetDiscoverable(ctx context.Context, in *ActorSetDi
 	return out, nil
 }
 
+func (c *actorServiceClient) SetVerifiedDomain(ctx context.Context, in *ActorSetVerifiedDomainRequest, opts ...grpc.CallOption) (*ActorSetVerifiedDomainResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ActorSetVerifiedDomainResponse)
+	err := c.cc.Invoke(ctx, ActorService_SetVerifiedDomain_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *actorServiceClient) SetPersonType(ctx context.Context, in *ActorSetPersonTypeRequest, opts ...grpc.CallOption) (*ActorSetPersonTypeResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ActorSetPersonTypeResponse)
@@ -391,6 +403,7 @@ type ActorServiceServer interface {
 	// enforces that.
 	SetFeatured(context.Context, *ActorSetFeaturedRequest) (*ActorSetFeaturedResponse, error)
 	SetDiscoverable(context.Context, *ActorSetDiscoverableRequest) (*ActorSetDiscoverableResponse, error)
+	SetVerifiedDomain(context.Context, *ActorSetVerifiedDomainRequest) (*ActorSetVerifiedDomainResponse, error)
 	// A person's type. Super administrators only, enforced by the caller.
 	SetPersonType(context.Context, *ActorSetPersonTypeRequest) (*ActorSetPersonTypeResponse, error)
 	// Records that this actor just signed in.
@@ -464,6 +477,9 @@ func (UnimplementedActorServiceServer) SetFeatured(context.Context, *ActorSetFea
 }
 func (UnimplementedActorServiceServer) SetDiscoverable(context.Context, *ActorSetDiscoverableRequest) (*ActorSetDiscoverableResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SetDiscoverable not implemented")
+}
+func (UnimplementedActorServiceServer) SetVerifiedDomain(context.Context, *ActorSetVerifiedDomainRequest) (*ActorSetVerifiedDomainResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetVerifiedDomain not implemented")
 }
 func (UnimplementedActorServiceServer) SetPersonType(context.Context, *ActorSetPersonTypeRequest) (*ActorSetPersonTypeResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SetPersonType not implemented")
@@ -816,6 +832,24 @@ func _ActorService_SetDiscoverable_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ActorService_SetVerifiedDomain_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ActorSetVerifiedDomainRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActorServiceServer).SetVerifiedDomain(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActorService_SetVerifiedDomain_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActorServiceServer).SetVerifiedDomain(ctx, req.(*ActorSetVerifiedDomainRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ActorService_SetPersonType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ActorSetPersonTypeRequest)
 	if err := dec(in); err != nil {
@@ -1034,6 +1068,10 @@ var ActorService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetDiscoverable",
 			Handler:    _ActorService_SetDiscoverable_Handler,
+		},
+		{
+			MethodName: "SetVerifiedDomain",
+			Handler:    _ActorService_SetVerifiedDomain_Handler,
 		},
 		{
 			MethodName: "SetPersonType",

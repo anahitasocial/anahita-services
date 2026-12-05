@@ -45,6 +45,7 @@ func fullyPopulatedNode() *entities.AnahitaNode {
 	n.URI = "https://mastodon.example/users/ada"
 	n.OriginDomain = "mastodon.example"
 	n.Verified = true
+	n.VerifiedDomain = "example.com"
 	n.Enabled = true
 	// The three that carry a viewer-facing setting. Access especially: the
 	// settings card seeds its dropdown from it, so a response that omits it

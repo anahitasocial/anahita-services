@@ -27,7 +27,7 @@ import (
 // here; one that must NOT be settable deliberately does not.
 var editableFields = []string{
 	"Enabled", "Access", "Name", "Body", "Alias", "WebsiteURL",
-	"Verified", "AvatarFilename", "CoverFilename", "AllowFollowRequest",
+	"AvatarFilename", "CoverFilename", "AllowFollowRequest",
 	"ShowRepostsOnProfile", "AllowDownload", "QuotePolicy", "FeaturesRaw", "ModifiedBy", "Language",
 }
 
@@ -96,14 +96,19 @@ func TestApplyEditableActorFieldsIgnoresEverythingElse(t *testing.T) {
 	req.LeaderCount = 8888
 	req.ViewCount = 7777
 	req.CreatedBy = 1234
+	// Set by the proof of a domain alone (roadmap row 63 of anahita-web).
+	req.Verified = true
+	req.VerifiedDomain = "example.com"
 
 	applyEditableActorFields(node, req)
 
 	for name, got := range map[string]any{
-		"FollowerCount": node.FollowerCount,
-		"LeaderCount":   node.LeaderCount,
-		"ViewCount":     node.ViewCount,
-		"CreatedBy":     node.CreatedBy,
+		"FollowerCount":  node.FollowerCount,
+		"LeaderCount":    node.LeaderCount,
+		"ViewCount":      node.ViewCount,
+		"CreatedBy":      node.CreatedBy,
+		"Verified":       node.Verified,
+		"VerifiedDomain": node.VerifiedDomain,
 	} {
 		if !reflect.ValueOf(got).IsZero() {
 			t.Errorf("%s = %v, but an edit must not be able to set it", name, got)

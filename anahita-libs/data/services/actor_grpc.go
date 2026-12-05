@@ -48,6 +48,9 @@ type ActorsGRPCInterface interface {
 	SetFeatured(id int64, featured bool, viewer *entities.Viewer) (bool, error)
 	// SetDiscoverable says whether a profile chose to be discovered.
 	SetDiscoverable(id int64, discoverable bool) (bool, error)
+	// SetVerifiedDomain marks a profile verified for a domain it proved, or
+	// takes the mark off with an empty one (roadmap row 63 of anahita-web).
+	SetVerifiedDomain(id int64, domain string) (bool, error)
 
 	// TouchLastVisit records that an actor just signed in.
 	TouchLastVisit(id int64) (bool, error)
@@ -632,6 +635,27 @@ func (srv *ActorsGRPC) SetDiscoverable(id int64, discoverable bool) (bool, error
 	resp, err := client.SetDiscoverable(context.Background(), &graphpb.ActorSetDiscoverableRequest{
 		Id:           id,
 		Discoverable: discoverable,
+	})
+	if err != nil {
+		return false, err
+	}
+	return resp.Changed, nil
+}
+
+// SetVerifiedDomain marks a profile verified for a domain, or takes the
+// mark off with an empty one.
+func (srv *ActorsGRPC) SetVerifiedDomain(id int64, domain string) (bool, error) {
+	client, err := srv.getClient()
+	if err != nil {
+		return false, err
+	}
+	if client == nil {
+		return false, nil
+	}
+
+	resp, err := client.SetVerifiedDomain(context.Background(), &graphpb.ActorSetVerifiedDomainRequest{
+		Id:     id,
+		Domain: domain,
 	})
 	if err != nil {
 		return false, err

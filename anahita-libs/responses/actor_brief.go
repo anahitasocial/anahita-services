@@ -1,6 +1,9 @@
 package responses
 
-import "anahita-libs/data/entities"
+import (
+	"anahita-libs/data/entities"
+	"anahita-libs/domains"
+)
 
 // ActorBrief is an actor named beside something else: who invited, who was
 // invited, what they were invited to. Enough to show a picture and a name
@@ -16,8 +19,11 @@ type ActorBrief struct {
 	// A profile's handle (`ana`, or `ana@mastodon.social` for somebody on
 	// another server), or a hashtag's name.
 	Alias string `json:"alias,omitempty"`
-	// A mark kept from earlier versions of Anahita. Nothing sets it yet.
+	// Whether the profile proved it holds a domain, by a TXT record.
 	Verified bool `json:"verified,omitempty"`
+	// The domain it proved, as people read it: in Unicode when each label
+	// is in one script, in punycode otherwise.
+	VerifiedDomain string `json:"verified_domain,omitempty"`
 	// Its picture, in each size there is: `small`, `medium`, `large`,
 	// `square`.
 	Avatar map[string]Image `json:"avatar_urls,omitempty"`
@@ -36,10 +42,20 @@ func NewActorBrief(node *entities.AnahitaNode) *ActorBrief {
 		Alias:    node.Alias,
 		Verified: node.Verified,
 	}
+	brief.VerifiedDomain = verifiedDomain(node)
 
 	if node.Avatar != nil {
 		brief.Avatar = NewAvatar(node.Avatar)
 	}
 
 	return brief
+}
+
+// verifiedDomain is the domain a profile proved, as people read it; none
+// unless it is verified.
+func verifiedDomain(node *entities.AnahitaNode) string {
+	if node == nil || !node.Verified {
+		return ""
+	}
+	return domains.Display(node.VerifiedDomain)
 }

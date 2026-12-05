@@ -109,6 +109,9 @@ type NodesRepoInterface interface {
 	SetFeatured(id int64, featured bool) (bool, error)
 	// SetDiscoverable says whether a profile chose to be discovered.
 	SetDiscoverable(id int64, discoverable bool) (bool, error)
+	// SetVerifiedDomain marks an actor verified for a domain it proved, or
+	// takes the mark off with an empty domain.
+	SetVerifiedDomain(id int64, domain string) (bool, error)
 
 	// ClearFile takes an avatar or a cover off a node, which Edit cannot
 	// do. See nodes_clear_file.go.

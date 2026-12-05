@@ -27,8 +27,9 @@ types in [The graph](the-graph.md).
 1. [What every profile has](#what-every-profile-has)
 2. [Its address](#its-address)
 3. [Its admins](#its-admins)
-4. [The API](#the-api)
-5. [Where the code is](#where-the-code-is)
+4. [Its domain](#its-domain)
+5. [The API](#the-api)
+6. [Where the code is](#where-the-code-is)
 
 ## What every profile has
 
@@ -46,6 +47,7 @@ Each is described once, on the page named.
 | Being featured, for onboarding to offer | [Registration](registration.md#onboarding) |
 | Being reported, and removed as spam | [Abuse reports](abuse-reports.md), [Account lifecycle](account-lifecycle.md#removing-as-spam) |
 | Being suggested to follow | [Recommendations](recommendations.md) |
+| A domain it proved it holds, and the mark that says so: people, groups and channels | [Its domain](#its-domain) |
 
 ## Its address
 
@@ -71,6 +73,41 @@ their own profile and has no admins.
 A group left without an admin is listed for the server's administrators to
 appoint one ([Account lifecycle](account-lifecycle.md#groups-left-without-an-administrator)).
 
+## Its domain
+
+A person, a group or a channel proves it holds a domain, `example.org` or a
+name under it, `news.example.org`, and is shown with a mark beside its
+name ([roadmap row 63](plans/verified-domains.md)). Whoever may edit the
+profile proves it: the person, the admins, or the server's administrators.
+
+1. **The proof** is a TXT record at `_anahita.<domain>` holding the token
+   the profile is given, `anahita-` and 32 hexadecimal characters, the
+   record a channel proves its feed's site with
+   ([Channels](channels.md#proving-a-domain)). A profile proves it by the
+   record alone, not by the file a channel may use.
+2. **One domain a profile, one profile a domain:** a domain another
+   profile has proved, and not lapsed, is refused (`domain_taken`).
+   Another domain in its place takes a new token, and the mark is off until
+   it is found.
+3. **The mark:** `verified` and `verified_domain` on the profile wherever
+   it is sent, set by the proof alone, never by an edit. The domain is kept
+   in punycode and sent in Unicode only when each of its labels is in one
+   script, the usual defence against look-alikes.
+4. **A channel with a feed** is verified by the domain its feed was proved
+   on, with nothing more to do; its domain changes, or comes off, only with
+   the feed (`has_feed`). Taking the feed off leaves the proof.
+
+The routes are syndication-service's, beside a channel's proof, and the
+gateway sends them there; `PUT` and `DELETE` need a step-up first, the
+person proving who they are again at `/reauth/*`.
+
+| Route, under `/people/`, `/groups/` or `/channels/` | What |
+| --- | --- |
+| `GET /:id/domain` | The domain, its state (`proving`, `verified`, `failing` or `lapsed`), the record's name and the token |
+| `PUT /:id/domain` `{ "domain": "example.org" }` | Starts proving it, or another in its place: a new token |
+| `POST /:id/domain/check` | Looks for the record now; found, the profile is verified |
+| `DELETE /:id/domain` | Takes it off, and the mark with it |
+
 ## The API
 
 Each kind keeps its own address for what every kind has: changing who may
@@ -92,6 +129,7 @@ says what each does under Profiles.
 | Deleted, and what that would take with it | `DELETE /:id`, `GET /:id/deletion-counts` |
 | Restored | `POST /:id/restore` |
 | Purged | `DELETE /:id/purge` |
+| Its domain (people, groups and channels; syndication-service's) | `GET`, `PUT`, `DELETE /:id/domain`, `POST /:id/domain/check` |
 
 Not every kind has every one: a person has no admins and restores their
 account by signing in; a website has nothing posted on it but its own feed,
@@ -113,3 +151,4 @@ what only another kind has. `GET /actors/:alias` answers with
 | People | `actor-service/cmd/api/handlers/person*.go` |
 | The shapes sent | `anahita-libs/responses/actor.go`, `actor-service/responses/` |
 | Who may do what | `anahita-libs/permissions/actor.go` |
+| Its domain: the routes, the proof, and the mark | `syndication-service/cmd/api/handlers/domain.go`, `anahita-libs/domains`, graph-grpc-service's `SetVerifiedDomain` |

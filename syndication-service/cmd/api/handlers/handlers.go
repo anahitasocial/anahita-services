@@ -11,6 +11,7 @@ import (
 	"anahita-libs/domains"
 	an_mw "anahita-libs/middleware"
 	"anahita-libs/ratelimit"
+	"anahita-libs/sessions"
 
 	"github.com/labstack/echo/v4"
 )
@@ -26,6 +27,9 @@ type FeedReader interface {
 // does.
 type DomainChecker interface {
 	Check(ctx context.Context, site domains.Site, token string) (string, error)
+	// CheckRecord looks in the TXT record alone, as a profile proves its
+	// domain.
+	CheckRecord(ctx context.Context, site domains.Site, token string) error
 }
 
 type Env struct {
@@ -34,17 +38,22 @@ type Env struct {
 	Feeds   FeedReader
 	Domains DomainChecker
 	Limiter ratelimit.Counter
+	// Where auth-service keeps step-up proofs: changing a profile's domain
+	// needs one.
+	Session sessions.KeyValueInterface
 }
 
 type Handlers struct {
 	Connect *connectHandler
 	WebSub  *websubHandler
+	Domain  *domainHandler
 }
 
 func NewHandlers(env *Env) *Handlers {
 	return &Handlers{
 		Connect: &connectHandler{env},
 		WebSub:  &websubHandler{env},
+		Domain:  &domainHandler{env},
 	}
 }
 

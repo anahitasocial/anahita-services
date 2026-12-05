@@ -23,8 +23,9 @@ func NewRoutes(handler *handlers.Handlers, authorize, setViewer echo.MiddlewareF
 // Init registers the routes, each with its description, and answers with
 // the descriptions: docs/api/syndication-service.json is made of them.
 //
-// Only a channel's feed is here. The channel, once made, is a profile
-// served by actor-service under /channels, as a group is under /groups.
+// A channel's feed is here, and every profile's domain. The channel, once
+// made, is a profile served by actor-service under /channels, as a group is
+// under /groups.
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("syndication-service", "Channels",
 		"A channel's feed: a website's feed found, its domain proved, and the feed connected to a "+
@@ -120,6 +121,74 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusUnauthorized, "the viewer is not signed in").
 		Refuses(http.StatusForbidden, "the viewer is not one of the channel's admins").
 		Refuses(http.StatusNotFound, "there is no such channel, or it has no feed")
+
+	// --- A profile's domain ---
+	// A person, a group or a channel proves it holds a domain by a TXT
+	// record (roadmap row 63 of anahita-web). Beside a channel's proof, with
+	// the same table and daily look; the gateway sends
+	// /people|groups|channels/:id/domain here. Every route needs a token.
+	for _, kind := range []string{"people", "groups", "channels"} {
+		profile := api.Group(kind)
+
+		editors := func(route *apidoc.Route) *apidoc.Route {
+			return route.
+				Viewer(apidoc.SignedIn).
+				Refuses(http.StatusUnauthorized, "the viewer is not signed in").
+				Refuses(http.StatusForbidden, "the viewer may not edit the profile").
+				Refuses(http.StatusNotFound, "there is no such profile made here")
+		}
+
+		profile.GET("/:id/domain", r.handler.Domain.Show, r.authorize).
+			With(func(route *apidoc.Route) {
+				editors(route.
+					Summary("A profile's domain").
+					Describe("The domain the profile proves, or proved, its state and the TXT "+
+						"record that proves it, for whoever may edit the profile.").
+					Takes(&handlers.DomainRequest{}).
+					Sends(http.StatusOK, handlers.ProfileDomain{}))
+			})
+
+		profile.PUT("/:id/domain", r.handler.Domain.Set, r.authorize).
+			With(func(route *apidoc.Route) {
+				editors(route.
+					Summary("Prove a domain").
+					StepUp().
+					Describe("Starts proving a domain, or another in place of the one there was: "+
+						"a new token, to be put in a TXT record at `_anahita.<domain>`; the "+
+						"mark is off until it is found. After step-up.").
+					Takes(&handlers.DomainSetRequest{}).
+					Sends(http.StatusCreated, handlers.ProfileDomain{}).
+					Refuses(http.StatusBadRequest, "`not_a_domain`, as `error`").
+					Refuses(http.StatusForbidden, "`step_up_required`, as `error`: prove it is "+
+						"you at /reauth, then ask again").
+					Refuses(http.StatusConflict, "`domain_taken` (proved by another profile) or "+
+						"`has_feed` (a channel's domain is its feed's), as `error`"))
+			})
+
+		profile.POST("/:id/domain/check", r.handler.Domain.Check, r.authorize).
+			With(func(route *apidoc.Route) {
+				editors(route.
+					Summary("Look for the record").
+					Describe("Looks for the token in the TXT record now. Found, the profile is "+
+						"verified for the domain; it is looked at again every day.").
+					Takes(&handlers.DomainRequest{}).
+					Sends(http.StatusOK, handlers.ProfileDomain{}).
+					Refuses(http.StatusConflict, "`domain_taken`, as `error`").
+					Refuses(http.StatusTooManyRequests, "the viewer has checked too often lately"))
+			})
+
+		profile.DELETE("/:id/domain", r.handler.Domain.Delete, r.authorize).
+			With(func(route *apidoc.Route) {
+				editors(route.
+					Summary("Take a domain off").
+					StepUp().
+					Describe("The domain and its mark come off the profile. After step-up.").
+					Takes(&handlers.DomainRequest{}).
+					SendsNothing(http.StatusNoContent, "it is off").
+					Refuses(http.StatusForbidden, "`step_up_required`, as `error`").
+					Refuses(http.StatusConflict, "`has_feed`, as `error`"))
+			})
+	}
 
 	// --- WebSub callbacks ---
 	// Where a WebSub hub calls back. Public: a hub has no account here, so

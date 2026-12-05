@@ -49,6 +49,28 @@ func (r *nodesRepo) SetDiscoverable(id int64, discoverable bool) (bool, error) {
 	return r.execChanged(ctx, setDiscoverable, discoverable, id, discoverable)
 }
 
+// The mark of a domain proved (roadmap row 63 of anahita-web): verified
+// says there is one, verified_domain is which. Only on a profile made here.
+const setVerifiedDomain = `
+UPDATE nodes
+SET verified = ?,
+    verified_domain = ?
+WHERE id = ?
+  AND type LIKE 'node.actor.%'
+  AND uri IS NULL
+  AND verified_domain <> ?`
+
+// SetVerifiedDomain marks an actor verified for a domain, or takes the mark
+// off with an empty one; true when that changed it.
+func (r *nodesRepo) SetVerifiedDomain(id int64, domain string) (bool, error) {
+	if id <= 0 {
+		return false, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
+	defer cancel()
+	return r.execChanged(ctx, setVerifiedDomain, domain != "", domain, id, domain)
+}
+
 func (r *nodesRepo) SetFeatured(id int64, featured bool) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
 	defer cancel()

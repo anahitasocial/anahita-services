@@ -45,7 +45,7 @@ the plans, [plans/done/channels.md](plans/done/channels.md) and, for the feed,
 | --- | --- |
 | `actor-service` | Serves the channel as a profile under `/channels/`, as it serves groups: made, read, changed, its privacy, admins, features, events, archived, deleted |
 | `text-service`, `photo-service`, `video-service` | Make what its admins post on it the channel's own; under its posts, make a reply by one of its admins the channel's |
-| `syndication-service` | Its feed: finds a site's feed, gives the token, checks the proof, connects the feed to the channel and disconnects it. Takes WebSub hubs' calls. The only service besides link-preview-service that fetches addresses people type, and it goes only to public addresses on ports 80 and 443 (`anahita-libs/safehttp`) |
+| `syndication-service` | Its feed: finds a site's feed, gives the token, checks the proof, connects the feed to the channel and disconnects it; every profile's domain ([Profiles](profiles.md#its-domain)). Takes WebSub hubs' calls. The only service besides link-preview-service that fetches addresses people type, and it goes only to public addresses on ports 80 and 443 (`anahita-libs/safehttp`) |
 | `syndication-worker` | Reads every connected feed and posts what is new; looks at every proof again once a day; pauses and starts feeds again. Answers no requests |
 | `activitypub-service` | The channel as an `Organization` on the fediverse, once its admins turn it on, and its posts |
 | `atproto-service` | Its posts on Bluesky, as its own Bluesky account, when one of its admins connects one |
@@ -169,8 +169,10 @@ The token, `anahita-` and 32 hexadecimal characters, goes in either place:
 
 The domain is the site's host without a leading `www.`; the file is read from
 the host as given. The record is looked at first. The proof is
-`anahita-libs/domains`, built to be shared: people and groups are to prove
-domains the same way ([roadmap row 63](plans/verified-domains.md)).
+`anahita-libs/domains`, shared: people and groups prove their domains by the
+record ([Profiles](profiles.md#its-domain)). A channel with a feed is
+verified by the domain its feed was proved on, and shows the mark; one with
+none proves a domain as a person does.
 
 ## Reading the feed
 
@@ -304,6 +306,7 @@ renamed by `20261122000021`).
 | `POST /channels/_connect/:id/check` | whoever began it | `{ proved, method }` |
 | `GET`, `PUT`, `DELETE /channels/_connect/feeds/:channel_id` | its admins; `PUT` also `CHANNELS_FROM` | Its feed: shown, connected, disconnected |
 | `GET`, `POST /channels/_websub/:id/:signature` | a hub | A check, and a push |
+| `GET`, `PUT`, `DELETE /channels/:id/domain`, `POST /channels/:id/domain/check` | its admins | The domain it is verified for ([Profiles](profiles.md#its-domain)) |
 | `DELETE /channels/:id`, `POST /channels/:id/restore`, `/archive`, `/admins/` | as for a group | |
 
 Refusals of the feed's say why as `error`: `not_a_domain`, `no_feed`,

@@ -130,7 +130,11 @@ type AnahitaNode struct {
 	// repositories/citations.go).
 	CitationCount int64
 	Enabled       bool
-	Verified      bool
+	// Verified says the profile proved it holds a domain, VerifiedDomain
+	// (in punycode); set by the proof alone (roadmap row 63 of
+	// anahita-web), never by an edit.
+	Verified       bool
+	VerifiedDomain string
 	// WebsiteURL is one link on an actor profile. Validated to http(s) before
 	// it is stored — it is rendered as an anchor href, so a javascript: or
 	// data: value would be stored XSS.

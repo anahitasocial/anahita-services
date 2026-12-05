@@ -2573,3 +2573,14 @@ ALTER TABLE abuse_reports
     ADD COLUMN `forwarded_at` datetime DEFAULT NULL AFTER `forwarded_to`,
     DROP KEY `idx_abuse_reports_case_reporter`,
     ADD UNIQUE KEY `idx_abuse_reports_case_reporter` (`case_id`, `reporter_id`, `reporter_server`);
+
+-- 20261205000006_verified_domains: verified domains (roadmap row 63 of
+-- anahita-web). The domain a profile proved, in punycode; verified says
+-- there is one. A mark kept from the PHP application, with no domain
+-- behind it, comes off.
+ALTER TABLE nodes
+    ADD COLUMN `verified_domain` varchar(253) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL DEFAULT '' AFTER `verified`;
+UPDATE nodes
+SET verified = 0
+WHERE verified = 1
+  AND uri IS NULL;

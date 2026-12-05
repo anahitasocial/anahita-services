@@ -101,6 +101,47 @@ SET checked_at = ?,
     updated_at = ?
 WHERE id = ?`
 
+// A proof gone this long has lapsed: a channel's feed is paused, and a
+// profile's mark comes off (roadmap row 63 of anahita-web).
+const ProofGrace = 7 * 24 * time.Hour
+
+// A profile's own domain (roadmap row 63 of anahita-web): one a profile,
+// proved by whoever may edit it, with the profile known from the start.
+const domainAddForProfile = `
+INSERT INTO verified_domains (
+    domain,
+    host,
+    token,
+    person_id,
+    profile_id,
+    created_at,
+    updated_at
+)
+VALUES (?, ?, ?, ?, ?, ?, ?)`
+
+// The newest proof of a profile: its domain.
+const domainOfProfile = `
+SELECT` + domainColumns + `
+FROM verified_domains
+WHERE profile_id = ?
+ORDER BY id DESC
+LIMIT 1`
+
+// Every proof of a profile, when its domain is changed or taken off.
+const domainsOfProfileDelete = `
+DELETE FROM verified_domains
+WHERE profile_id = ?`
+
+// A domain proved by another profile, and not lapsed: one profile a domain.
+const domainTaken = `
+SELECT COUNT(*)
+FROM verified_domains
+WHERE domain = ?
+  AND profile_id IS NOT NULL
+  AND profile_id <> ?
+  AND verified_at IS NOT NULL
+  AND (failing_since IS NULL OR failing_since > ?)`
+
 // DomainsInterface is what is kept of the domains people prove.
 type DomainsInterface interface {
 	Add(ctx context.Context, d *Domain) (int64, error)
@@ -111,6 +152,15 @@ type DomainsInterface interface {
 	Due(ctx context.Context, limit int) ([]*Domain, error)
 	// Failing says the token was not found, and answers since when.
 	Failing(ctx context.Context, id int64) (time.Time, error)
+
+	// A profile's own domain (roadmap row 63 of anahita-web).
+	AddForProfile(ctx context.Context, d *Domain) (int64, error)
+	// OfProfile is the profile's domain; ErrNotFound when it has none.
+	OfProfile(ctx context.Context, profileID int64) (*Domain, error)
+	// DeleteOfProfile takes every proof of the profile away.
+	DeleteOfProfile(ctx context.Context, profileID int64) error
+	// TakenByAnother says whether another profile has proved the domain.
+	TakenByAnother(ctx context.Context, domain string, profileID int64) (bool, error)
 }
 
 type domainsRepo struct {
@@ -224,4 +274,37 @@ func (r *domainsRepo) Failing(ctx context.Context, id int64) (time.Time, error) 
 		return now, nil
 	}
 	return *d.FailingSince, nil
+}
+
+func (r *domainsRepo) AddForProfile(ctx context.Context, d *Domain) (int64, error) {
+	now := r.now().UTC()
+	res, err := r.db.ExecContext(ctx, domainAddForProfile,
+		d.Domain, d.Host, d.Token, d.PersonID, d.ProfileID, now, now)
+	if err != nil {
+		return 0, err
+	}
+	return res.LastInsertId()
+}
+
+func (r *domainsRepo) OfProfile(ctx context.Context, profileID int64) (*Domain, error) {
+	return scanDomain(r.db.QueryRowContext(ctx, domainOfProfile, profileID))
+}
+
+func (r *domainsRepo) DeleteOfProfile(ctx context.Context, profileID int64) error {
+	_, err := r.db.ExecContext(ctx, domainsOfProfileDelete, profileID)
+	return err
+}
+
+func (r *domainsRepo) TakenByAnother(ctx context.Context, domain string, profileID int64) (bool, error) {
+	var n int
+	since := r.now().UTC().Add(-ProofGrace)
+	if err := r.db.QueryRowContext(ctx, domainTaken, domain, profileID, since).Scan(&n); err != nil {
+		return false, err
+	}
+	return n > 0, nil
+}
+
+// Lapsed says a proved domain has been gone a week: its mark is off.
+func (d *Domain) Lapsed(now time.Time) bool {
+	return d.FailingSince != nil && now.Sub(*d.FailingSince) >= ProofGrace
 }

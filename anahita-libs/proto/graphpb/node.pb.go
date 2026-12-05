@@ -64,23 +64,27 @@ type Node struct {
 	EndsAt               *timestamppb.Timestamp `protobuf:"bytes,44,opt,name=ends_at,json=endsAt,proto3" json:"ends_at,omitempty"`
 	OwnerType            string                 `protobuf:"bytes,45,opt,name=owner_type,json=ownerType,proto3" json:"owner_type,omitempty"`
 	OwnerId              int64                  `protobuf:"varint,46,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
-	Verified             bool                   `protobuf:"varint,51,opt,name=verified,proto3" json:"verified,omitempty"`
-	Pinned               bool                   `protobuf:"varint,52,opt,name=pinned,proto3" json:"pinned,omitempty"`
-	ViewCount            int64                  `protobuf:"varint,54,opt,name=view_count,json=viewCount,proto3" json:"view_count,omitempty"`
-	ParentId             int64                  `protobuf:"varint,55,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
-	ParentType           string                 `protobuf:"bytes,56,opt,name=parent_type,json=parentType,proto3" json:"parent_type,omitempty"`
-	GeoLatitude          float64                `protobuf:"fixed64,57,opt,name=geo_latitude,json=geoLatitude,proto3" json:"geo_latitude,omitempty"`
-	GeoLongitude         float64                `protobuf:"fixed64,58,opt,name=geo_longitude,json=geoLongitude,proto3" json:"geo_longitude,omitempty"`
-	GeoAddress           string                 `protobuf:"bytes,59,opt,name=geo_address,json=geoAddress,proto3" json:"geo_address,omitempty"`
-	GeoCity              string                 `protobuf:"bytes,60,opt,name=geo_city,json=geoCity,proto3" json:"geo_city,omitempty"`
-	GeoStateProvince     string                 `protobuf:"bytes,61,opt,name=geo_state_province,json=geoStateProvince,proto3" json:"geo_state_province,omitempty"`
-	GeoCountry           string                 `protobuf:"bytes,62,opt,name=geo_country,json=geoCountry,proto3" json:"geo_country,omitempty"`
-	GeoPostalcode        string                 `protobuf:"bytes,63,opt,name=geo_postalcode,json=geoPostalcode,proto3" json:"geo_postalcode,omitempty"`
-	CreatedBy            int64                  `protobuf:"varint,65,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
-	ModifiedBy           int64                  `protobuf:"varint,67,opt,name=modified_by,json=modifiedBy,proto3" json:"modified_by,omitempty"`
-	Mimetype             string                 `protobuf:"bytes,72,opt,name=mimetype,proto3" json:"mimetype,omitempty"`
-	Language             string                 `protobuf:"bytes,74,opt,name=language,proto3" json:"language,omitempty"`
-	EdgeCount            int64                  `protobuf:"varint,75,opt,name=edge_count,json=edgeCount,proto3" json:"edge_count,omitempty"`
+	// Set by proving a domain alone (roadmap row 63 of anahita-web), never
+	// by an edit: verified_domain is the domain proved, in punycode, and
+	// verified says there is one.
+	Verified         bool    `protobuf:"varint,51,opt,name=verified,proto3" json:"verified,omitempty"`
+	VerifiedDomain   string  `protobuf:"bytes,108,opt,name=verified_domain,json=verifiedDomain,proto3" json:"verified_domain,omitempty"`
+	Pinned           bool    `protobuf:"varint,52,opt,name=pinned,proto3" json:"pinned,omitempty"`
+	ViewCount        int64   `protobuf:"varint,54,opt,name=view_count,json=viewCount,proto3" json:"view_count,omitempty"`
+	ParentId         int64   `protobuf:"varint,55,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
+	ParentType       string  `protobuf:"bytes,56,opt,name=parent_type,json=parentType,proto3" json:"parent_type,omitempty"`
+	GeoLatitude      float64 `protobuf:"fixed64,57,opt,name=geo_latitude,json=geoLatitude,proto3" json:"geo_latitude,omitempty"`
+	GeoLongitude     float64 `protobuf:"fixed64,58,opt,name=geo_longitude,json=geoLongitude,proto3" json:"geo_longitude,omitempty"`
+	GeoAddress       string  `protobuf:"bytes,59,opt,name=geo_address,json=geoAddress,proto3" json:"geo_address,omitempty"`
+	GeoCity          string  `protobuf:"bytes,60,opt,name=geo_city,json=geoCity,proto3" json:"geo_city,omitempty"`
+	GeoStateProvince string  `protobuf:"bytes,61,opt,name=geo_state_province,json=geoStateProvince,proto3" json:"geo_state_province,omitempty"`
+	GeoCountry       string  `protobuf:"bytes,62,opt,name=geo_country,json=geoCountry,proto3" json:"geo_country,omitempty"`
+	GeoPostalcode    string  `protobuf:"bytes,63,opt,name=geo_postalcode,json=geoPostalcode,proto3" json:"geo_postalcode,omitempty"`
+	CreatedBy        int64   `protobuf:"varint,65,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	ModifiedBy       int64   `protobuf:"varint,67,opt,name=modified_by,json=modifiedBy,proto3" json:"modified_by,omitempty"`
+	Mimetype         string  `protobuf:"bytes,72,opt,name=mimetype,proto3" json:"mimetype,omitempty"`
+	Language         string  `protobuf:"bytes,74,opt,name=language,proto3" json:"language,omitempty"`
+	EdgeCount        int64   `protobuf:"varint,75,opt,name=edge_count,json=edgeCount,proto3" json:"edge_count,omitempty"`
 	// Set when the actor is scheduled for deletion, absent otherwise.
 	//
 	// Deleting also clears `enabled`, so a client that only reads that cannot
@@ -502,6 +506,13 @@ func (x *Node) GetVerified() bool {
 		return x.Verified
 	}
 	return false
+}
+
+func (x *Node) GetVerifiedDomain() string {
+	if x != nil {
+		return x.VerifiedDomain
+	}
+	return ""
 }
 
 func (x *Node) GetPinned() bool {
@@ -3265,7 +3276,7 @@ var File_proto_graphpb_node_proto protoreflect.FileDescriptor
 
 const file_proto_graphpb_node_proto_rawDesc = "" +
 	"\n" +
-	"\x18proto/graphpb/node.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb5\x1a\n" +
+	"\x18proto/graphpb/node.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xde\x1a\n" +
 	"\x04Node\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x18\n" +
@@ -3313,7 +3324,8 @@ const file_proto_graphpb_node_proto_rawDesc = "" +
 	"\n" +
 	"owner_type\x18- \x01(\tR\townerType\x12\x19\n" +
 	"\bowner_id\x18. \x01(\x03R\aownerId\x12\x1a\n" +
-	"\bverified\x183 \x01(\bR\bverified\x12\x16\n" +
+	"\bverified\x183 \x01(\bR\bverified\x12'\n" +
+	"\x0fverified_domain\x18l \x01(\tR\x0everifiedDomain\x12\x16\n" +
 	"\x06pinned\x184 \x01(\bR\x06pinned\x12\x1d\n" +
 	"\n" +
 	"view_count\x186 \x01(\x03R\tviewCount\x12\x1b\n" +

@@ -26,8 +26,12 @@ import (
 	"net/url"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"anahita-libs/safehttp"
+
+	"golang.org/x/net/idna"
 )
 
 const (
@@ -87,6 +91,15 @@ func SiteOf(address string) (Site, error) {
 	}
 
 	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
+	// A name in another script is kept as DNS knows it, in punycode:
+	// bücher.example is xn--bcher-kva.example.
+	if !isASCII(host) {
+		ascii, err := idna.Lookup.ToASCII(host)
+		if err != nil {
+			return Site{}, ErrNotADomain
+		}
+		host = ascii
+	}
 	if host == "" || net.ParseIP(host) != nil || !strings.Contains(host, ".") ||
 		host == "localhost" || strings.HasSuffix(host, ".localhost") {
 		return Site{}, ErrNotADomain
@@ -150,6 +163,16 @@ func (c *Checker) Check(ctx context.Context, site Site, token string) (string, e
 	return "", ErrNotFound
 }
 
+// CheckRecord looks in the TXT record alone: how a profile proves its
+// domain, the most solid of the two (the user, 2026-11-23). ErrNotFound
+// when it is not there.
+func (c *Checker) CheckRecord(ctx context.Context, site Site, token string) error {
+	if c.inRecord(ctx, site, token) {
+		return nil
+	}
+	return ErrNotFound
+}
+
 func (c *Checker) inRecord(ctx context.Context, site Site, token string) bool {
 	ctx, cancel := context.WithTimeout(ctx, checkTimeout)
 	defer cancel()
@@ -197,4 +220,59 @@ func (c *Checker) inFile(ctx context.Context, site Site, token string) bool {
 func holds(text, token string) bool {
 	text = strings.Trim(strings.TrimSpace(text), `"`)
 	return token != "" && text == token
+}
+
+func isASCII(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] >= utf8.RuneSelf {
+			return false
+		}
+	}
+	return true
+}
+
+// Display is a domain as people read it: in Unicode when each of its labels
+// is in one script, the usual defence against look-alikes (a Cyrillic "а"
+// among Latin letters), and in punycode, as it is kept, otherwise.
+func Display(domain string) string {
+	if isASCII(domain) && !strings.Contains(domain, "xn--") {
+		return domain
+	}
+	shown, err := idna.Lookup.ToUnicode(domain)
+	if err != nil {
+		return domain
+	}
+	for _, label := range strings.Split(shown, ".") {
+		if !oneScript(label) {
+			return domain
+		}
+	}
+	return shown
+}
+
+// oneScript says whether a label's letters are all of one script; digits
+// and hyphens are of every script.
+func oneScript(label string) bool {
+	var script *unicode.RangeTable
+	for _, r := range label {
+		if !unicode.IsLetter(r) {
+			continue
+		}
+		if script != nil && unicode.Is(script, r) {
+			continue
+		}
+		if script != nil {
+			return false
+		}
+		for _, table := range unicode.Scripts {
+			if unicode.Is(table, r) {
+				script = table
+				break
+			}
+		}
+		if script == nil {
+			return false
+		}
+	}
+	return true
 }

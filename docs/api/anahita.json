@@ -29,8 +29,12 @@
             "type": "string"
           },
           "verified": {
-            "description": "A mark kept from earlier versions of Anahita. Nothing sets it yet.",
+            "description": "Whether the profile proved it holds a domain, by a TXT record.",
             "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.",
+            "type": "string"
           }
         },
         "required": [
@@ -283,8 +287,12 @@
             "type": "string"
           },
           "verified": {
-            "description": "A mark kept from earlier versions of Anahita. Nothing sets it yet.",
+            "description": "Whether the profile proved it holds a domain, by a TXT record.",
             "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.",
+            "type": "string"
           },
           "website_url": {
             "description": "One link on the profile. Rendered as an anchor, so the value is validated to http(s) on the way in — see requests/actor.go.",
@@ -828,6 +836,10 @@
           },
           "verified": {
             "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it.",
+            "type": "string"
           },
           "via_host": {
             "description": "An event that lets in the followers of the group hosting it, shown to one of them. They can answer it as it stands, going or maybe.",
@@ -1728,7 +1740,7 @@
             "type": "string"
           },
           "verified": {
-            "description": "A mark kept from earlier versions of Anahita. Nothing sets it yet.",
+            "description": "Kept from earlier versions of Anahita; on a profile, that it proved a domain (roadmap row 63 of anahita-web), on a post nothing.",
             "type": "boolean"
           },
           "video": {
@@ -3879,8 +3891,12 @@
             "type": "string"
           },
           "verified": {
-            "description": "A mark kept from earlier versions of Anahita. Nothing sets it yet.",
+            "description": "Whether the profile proved it holds a domain, by a TXT record.",
             "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.",
+            "type": "string"
           },
           "website_url": {
             "description": "One link on the profile. Rendered as an anchor, so the value is validated to http(s) on the way in — see requests/actor.go.",
@@ -4111,8 +4127,12 @@
             "type": "string"
           },
           "verified": {
-            "description": "A mark kept from earlier versions of Anahita. Nothing sets it yet.",
+            "description": "Whether the profile proved it holds a domain, by a TXT record.",
             "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.",
+            "type": "string"
           },
           "website_url": {
             "description": "One link on the profile. Rendered as an anchor, so the value is validated to http(s) on the way in — see requests/actor.go.",
@@ -4356,8 +4376,12 @@
             "type": "string"
           },
           "verified": {
-            "description": "A mark kept from earlier versions of Anahita. Nothing sets it yet.",
+            "description": "Whether the profile proved it holds a domain, by a TXT record.",
             "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.",
+            "type": "string"
           },
           "website_url": {
             "description": "One link on the profile. Rendered as an anchor, so the value is validated to http(s) on the way in — see requests/actor.go.",
@@ -4639,8 +4663,12 @@
             "type": "string"
           },
           "verified": {
-            "description": "A mark kept from earlier versions of Anahita. Nothing sets it yet.",
+            "description": "Whether the profile proved it holds a domain, by a TXT record.",
             "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.",
+            "type": "string"
           },
           "website_url": {
             "description": "One link on the profile. Rendered as an anchor, so the value is validated to http(s) on the way in — see requests/actor.go.",
@@ -7862,6 +7890,53 @@
           "token",
           "record_name",
           "file_url"
+        ],
+        "type": "object"
+      },
+      "syndication.ProfileDomain": {
+        "description": "ProfileDomain is a profile's domain, as those who may edit it see it.",
+        "properties": {
+          "checked_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "display": {
+            "type": "string"
+          },
+          "domain": {
+            "description": "The domain, as DNS knows it (punycode), and as people read it.",
+            "type": "string"
+          },
+          "failing_since": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "from_feed": {
+            "description": "Proved by a channel's feed being connected: changed or taken off only with the feed.",
+            "type": "boolean"
+          },
+          "record_name": {
+            "description": "A TXT record of this name, holding the token.",
+            "type": "string"
+          },
+          "state": {
+            "description": "`proving`, `verified`, `failing` (not found lately; verified for a week since `failing_since`) or `lapsed`.",
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "verified_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "display",
+          "state",
+          "record_name",
+          "token"
         ],
         "type": "object"
       },
@@ -15821,6 +15896,245 @@
         "x-viewer": "signed_in"
       }
     },
+    "/channels/{id}/domain": {
+      "delete": {
+        "description": "The domain and its mark come off the profile. After step-up.\n\nWho may call it: somebody signed in, who has just proved who they are again.",
+        "operationId": "deleteChannelsByIdDomain",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "it is off"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "the viewer is not signed in"
+          },
+          "403": {
+            "description": "`step_up_required`, as `error`; the viewer may not edit the profile"
+          },
+          "404": {
+            "description": "there is no such profile made here"
+          },
+          "409": {
+            "description": "`has_feed`, as `error`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take a domain off",
+        "tags": [
+          "syndication-service"
+        ],
+        "x-handler": "syndication/cmd/api/handlers.(*domainHandler).Delete",
+        "x-step-up": true,
+        "x-viewer": "signed_in"
+      },
+      "get": {
+        "description": "The domain the profile proves, or proved, its state and the TXT record that proves it, for whoever may edit the profile.\n\nWho may call it: somebody signed in.",
+        "operationId": "getChannelsByIdDomain",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/syndication.ProfileDomain"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "the viewer is not signed in"
+          },
+          "403": {
+            "description": "the viewer may not edit the profile"
+          },
+          "404": {
+            "description": "there is no such profile made here"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A profile's domain",
+        "tags": [
+          "syndication-service"
+        ],
+        "x-handler": "syndication/cmd/api/handlers.(*domainHandler).Show",
+        "x-viewer": "signed_in"
+      },
+      "put": {
+        "description": "Starts proving a domain, or another in place of the one there was: a new token, to be put in a TXT record at `_anahita.<domain>`; the mark is off until it is found. After step-up.\n\nWho may call it: somebody signed in, who has just proved who they are again.",
+        "operationId": "putChannelsByIdDomain",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "domain": {
+                    "description": "`example.org`, or a name under it, `news.example.org`.",
+                    "maxLength": 253,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "domain"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/syndication.ProfileDomain"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "description": "`not_a_domain`, as `error`"
+          },
+          "401": {
+            "description": "the viewer is not signed in"
+          },
+          "403": {
+            "description": "`step_up_required`, as `error`: prove it is you at /reauth, then ask again; the viewer may not edit the profile"
+          },
+          "404": {
+            "description": "there is no such profile made here"
+          },
+          "409": {
+            "description": "`domain_taken` (proved by another profile) or `has_feed` (a channel's domain is its feed's), as `error`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Prove a domain",
+        "tags": [
+          "syndication-service"
+        ],
+        "x-handler": "syndication/cmd/api/handlers.(*domainHandler).Set",
+        "x-step-up": true,
+        "x-viewer": "signed_in"
+      }
+    },
+    "/channels/{id}/domain/check": {
+      "post": {
+        "description": "Looks for the token in the TXT record now. Found, the profile is verified for the domain; it is looked at again every day.\n\nWho may call it: somebody signed in.",
+        "operationId": "postChannelsByIdDomainCheck",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/syndication.ProfileDomain"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "the viewer is not signed in"
+          },
+          "403": {
+            "description": "the viewer may not edit the profile"
+          },
+          "404": {
+            "description": "there is no such profile made here"
+          },
+          "409": {
+            "description": "`domain_taken`, as `error`"
+          },
+          "429": {
+            "description": "the viewer has checked too often lately"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Look for the record",
+        "tags": [
+          "syndication-service"
+        ],
+        "x-handler": "syndication/cmd/api/handlers.(*domainHandler).Check",
+        "x-viewer": "signed_in"
+      }
+    },
     "/channels/{id}/download-default": {
       "patch": {
         "description": "What a post starts with; each post can say otherwise.\n\nWho may call it: somebody signed in.",
@@ -22739,6 +23053,245 @@
         ],
         "x-handler": "actor/cmd/api/handlers.(*groupHandler).DeletionCounts",
         "x-shared": "profiles",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/groups/{id}/domain": {
+      "delete": {
+        "description": "The domain and its mark come off the profile. After step-up.\n\nWho may call it: somebody signed in, who has just proved who they are again.",
+        "operationId": "deleteGroupsByIdDomain",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "it is off"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "the viewer is not signed in"
+          },
+          "403": {
+            "description": "`step_up_required`, as `error`; the viewer may not edit the profile"
+          },
+          "404": {
+            "description": "there is no such profile made here"
+          },
+          "409": {
+            "description": "`has_feed`, as `error`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take a domain off",
+        "tags": [
+          "syndication-service"
+        ],
+        "x-handler": "syndication/cmd/api/handlers.(*domainHandler).Delete",
+        "x-step-up": true,
+        "x-viewer": "signed_in"
+      },
+      "get": {
+        "description": "The domain the profile proves, or proved, its state and the TXT record that proves it, for whoever may edit the profile.\n\nWho may call it: somebody signed in.",
+        "operationId": "getGroupsByIdDomain",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/syndication.ProfileDomain"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "the viewer is not signed in"
+          },
+          "403": {
+            "description": "the viewer may not edit the profile"
+          },
+          "404": {
+            "description": "there is no such profile made here"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A profile's domain",
+        "tags": [
+          "syndication-service"
+        ],
+        "x-handler": "syndication/cmd/api/handlers.(*domainHandler).Show",
+        "x-viewer": "signed_in"
+      },
+      "put": {
+        "description": "Starts proving a domain, or another in place of the one there was: a new token, to be put in a TXT record at `_anahita.<domain>`; the mark is off until it is found. After step-up.\n\nWho may call it: somebody signed in, who has just proved who they are again.",
+        "operationId": "putGroupsByIdDomain",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "domain": {
+                    "description": "`example.org`, or a name under it, `news.example.org`.",
+                    "maxLength": 253,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "domain"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/syndication.ProfileDomain"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "description": "`not_a_domain`, as `error`"
+          },
+          "401": {
+            "description": "the viewer is not signed in"
+          },
+          "403": {
+            "description": "`step_up_required`, as `error`: prove it is you at /reauth, then ask again; the viewer may not edit the profile"
+          },
+          "404": {
+            "description": "there is no such profile made here"
+          },
+          "409": {
+            "description": "`domain_taken` (proved by another profile) or `has_feed` (a channel's domain is its feed's), as `error`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Prove a domain",
+        "tags": [
+          "syndication-service"
+        ],
+        "x-handler": "syndication/cmd/api/handlers.(*domainHandler).Set",
+        "x-step-up": true,
+        "x-viewer": "signed_in"
+      }
+    },
+    "/groups/{id}/domain/check": {
+      "post": {
+        "description": "Looks for the token in the TXT record now. Found, the profile is verified for the domain; it is looked at again every day.\n\nWho may call it: somebody signed in.",
+        "operationId": "postGroupsByIdDomainCheck",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/syndication.ProfileDomain"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "the viewer is not signed in"
+          },
+          "403": {
+            "description": "the viewer may not edit the profile"
+          },
+          "404": {
+            "description": "there is no such profile made here"
+          },
+          "409": {
+            "description": "`domain_taken`, as `error`"
+          },
+          "429": {
+            "description": "the viewer has checked too often lately"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Look for the record",
+        "tags": [
+          "syndication-service"
+        ],
+        "x-handler": "syndication/cmd/api/handlers.(*domainHandler).Check",
         "x-viewer": "signed_in"
       }
     },
@@ -32623,6 +33176,245 @@
         ],
         "x-handler": "actor/cmd/api/handlers.(*personHandler).DeletionCounts",
         "x-shared": "profiles",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/people/{id}/domain": {
+      "delete": {
+        "description": "The domain and its mark come off the profile. After step-up.\n\nWho may call it: somebody signed in, who has just proved who they are again.",
+        "operationId": "deletePeopleByIdDomain",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "it is off"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "the viewer is not signed in"
+          },
+          "403": {
+            "description": "`step_up_required`, as `error`; the viewer may not edit the profile"
+          },
+          "404": {
+            "description": "there is no such profile made here"
+          },
+          "409": {
+            "description": "`has_feed`, as `error`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take a domain off",
+        "tags": [
+          "syndication-service"
+        ],
+        "x-handler": "syndication/cmd/api/handlers.(*domainHandler).Delete",
+        "x-step-up": true,
+        "x-viewer": "signed_in"
+      },
+      "get": {
+        "description": "The domain the profile proves, or proved, its state and the TXT record that proves it, for whoever may edit the profile.\n\nWho may call it: somebody signed in.",
+        "operationId": "getPeopleByIdDomain",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/syndication.ProfileDomain"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "the viewer is not signed in"
+          },
+          "403": {
+            "description": "the viewer may not edit the profile"
+          },
+          "404": {
+            "description": "there is no such profile made here"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A profile's domain",
+        "tags": [
+          "syndication-service"
+        ],
+        "x-handler": "syndication/cmd/api/handlers.(*domainHandler).Show",
+        "x-viewer": "signed_in"
+      },
+      "put": {
+        "description": "Starts proving a domain, or another in place of the one there was: a new token, to be put in a TXT record at `_anahita.<domain>`; the mark is off until it is found. After step-up.\n\nWho may call it: somebody signed in, who has just proved who they are again.",
+        "operationId": "putPeopleByIdDomain",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "domain": {
+                    "description": "`example.org`, or a name under it, `news.example.org`.",
+                    "maxLength": 253,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "domain"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/syndication.ProfileDomain"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "description": "`not_a_domain`, as `error`"
+          },
+          "401": {
+            "description": "the viewer is not signed in"
+          },
+          "403": {
+            "description": "`step_up_required`, as `error`: prove it is you at /reauth, then ask again; the viewer may not edit the profile"
+          },
+          "404": {
+            "description": "there is no such profile made here"
+          },
+          "409": {
+            "description": "`domain_taken` (proved by another profile) or `has_feed` (a channel's domain is its feed's), as `error`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Prove a domain",
+        "tags": [
+          "syndication-service"
+        ],
+        "x-handler": "syndication/cmd/api/handlers.(*domainHandler).Set",
+        "x-step-up": true,
+        "x-viewer": "signed_in"
+      }
+    },
+    "/people/{id}/domain/check": {
+      "post": {
+        "description": "Looks for the token in the TXT record now. Found, the profile is verified for the domain; it is looked at again every day.\n\nWho may call it: somebody signed in.",
+        "operationId": "postPeopleByIdDomainCheck",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/syndication.ProfileDomain"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "the viewer is not signed in"
+          },
+          "403": {
+            "description": "the viewer may not edit the profile"
+          },
+          "404": {
+            "description": "there is no such profile made here"
+          },
+          "409": {
+            "description": "`domain_taken`, as `error`"
+          },
+          "429": {
+            "description": "the viewer has checked too often lately"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Look for the record",
+        "tags": [
+          "syndication-service"
+        ],
+        "x-handler": "syndication/cmd/api/handlers.(*domainHandler).Check",
         "x-viewer": "signed_in"
       }
     },

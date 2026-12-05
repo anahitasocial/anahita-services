@@ -38,7 +38,8 @@ type NodeItem struct {
 	// counted, and the second, as a list item. Left out for any other.
 	Thread     int64     `json:"thread,omitempty"`
 	ThreadNext *NodeItem `json:"thread_next,omitempty"`
-	// A mark kept from earlier versions of Anahita. Nothing sets it yet.
+	// Kept from earlier versions of Anahita; on a profile, that it proved
+	// a domain (roadmap row 63 of anahita-web), on a post nothing.
 	Verified bool `json:"verified,omitempty"`
 	// When it was made.
 	CreatedAt time.Time `json:"created_at,omitempty"`

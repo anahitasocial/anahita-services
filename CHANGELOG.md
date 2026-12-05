@@ -33,8 +33,18 @@ Releases before v1.0.17 are described on GitHub, under
   as Bluesky has reports made: they see who made it, and the dialog says
   so. The reason goes in Bluesky's words, from the reasons' `atproto_reason`.
 
+- A person, a group or a channel can prove it holds a domain by a TXT
+  record at `_anahita.<domain>`, and is then sent with `verified` and
+  `verified_domain` (row 63, phase 1): `GET`, `PUT`, `DELETE
+  /:kind/:id/domain` and `POST /:kind/:id/domain/check`, served by
+  syndication-service. A channel with a feed is verified by its feed's
+  domain ([Profiles](docs/profiles.md#its-domain)).
+
 ### Changed
 
+- `verified` on a profile is set by the proof of a domain alone, never by
+  an edit, and a mark kept from the PHP application with no domain behind
+  it comes off (row 63).
 - The built-in reason Spam has an `atproto_reason`, Bluesky's
   `reasonSpam`. An installation with its own reasons file may add one to
   each of its reasons, for reports sent to Bluesky.
@@ -59,6 +69,12 @@ Releases before v1.0.17 are described on GitHub, under
    issued by cert-manager from `k8s/base/grpc-tls.yml` when it is applied;
    in docker-compose, `make up` makes the development certificate again to
    name it. Deploy activitypub-service and abuse-report-service together.
+3. **One more migration,** `verified_domains`: a column on `nodes`, the
+   domain a profile proved; a channel with a feed is marked verified by it,
+   and every mark kept from the PHP application comes off. Deploy
+   graph-grpc-service, actor-service, syndication-service and the gateway
+   (nginx) together: the gateway sends `/:kind/:id/domain` to
+   syndication-service.
 
 ## v1.9.10 Birth, 2026-12-05
 

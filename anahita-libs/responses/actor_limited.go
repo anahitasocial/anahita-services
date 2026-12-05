@@ -10,12 +10,14 @@ import "anahita-libs/data/entities"
 // a field added to that later would be sent here without anybody deciding
 // that it should be.
 type LimitedActor struct {
-	ID       int64            `json:"id"`
-	Type     string           `json:"type"`
-	Name     string           `json:"name,omitempty"`
-	Alias    string           `json:"alias,omitempty"`
-	Verified bool             `json:"verified,omitempty"`
-	Avatar   map[string]Image `json:"avatar_urls,omitempty"`
+	ID       int64  `json:"id"`
+	Type     string `json:"type"`
+	Name     string `json:"name,omitempty"`
+	Alias    string `json:"alias,omitempty"`
+	Verified bool   `json:"verified,omitempty"`
+	// The domain it proved, as people read it.
+	VerifiedDomain string           `json:"verified_domain,omitempty"`
+	Avatar         map[string]Image `json:"avatar_urls,omitempty"`
 	// Always true. What tells a client this is not the profile itself.
 	Restricted bool `json:"restricted"`
 	// Whether it lets people ask to follow it. False for one shown only
@@ -48,6 +50,7 @@ func NewLimitedActor(node *entities.AnahitaNode, requested bool) *LimitedActor {
 		Name:                      node.Name,
 		Alias:                     node.Alias,
 		Verified:                  node.Verified,
+		VerifiedDomain:            verifiedDomain(node),
 		Restricted:                true,
 		AllowFollowRequest:        node.AllowFollowRequest,
 		IsFollowRequestedByViewer: requested,
