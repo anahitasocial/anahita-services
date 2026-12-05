@@ -146,7 +146,7 @@ is gathered at the end, [for planning](#not-built).
 | Feature | Anahita | |
 | --- | --- | --- |
 | Report content | yes | [Abuse reports](abuse-reports.md) |
-| Forward reports to other servers | planned | Roadmap row 177 |
+| Forward reports to other servers | yes | To the fediverse, when the reporter ticks it; Bluesky planned ([Abuse reports](abuse-reports.md#telling-its-own-server)) |
 | Block servers (admin) | yes | [Federation](federation.md) |
 | Limit servers | no | |
 | Allowlist federation | no | |
@@ -221,9 +221,9 @@ Every **no** and **planned** above, gathered for planning.
 2. Translating posts: [Translation](plans/translation.md)
 3. Albums or collections: [Collections and timelines](plans/collections.md)
 4. Verified profile links: [Verified domains](plans/verified-domains.md)
-5. Forwarding reports and joining fediverse groups: roadmap rows 177 and
-   73, plans to be written
-6. An official mobile app, Anahita Mobile
+5. Forwarding reports to Bluesky: [Reports sent to other servers](plans/report-forwarding.md)
+6. Joining fediverse groups: roadmap row 73, its plan to be written
+7. An official mobile app, Anahita Mobile
 
 **Decided against, or put off, with why:**
 

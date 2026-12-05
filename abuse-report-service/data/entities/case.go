@@ -28,15 +28,22 @@ type Report struct {
 	ID         int64
 	CaseID     int64
 	ReporterID int64
-	ReasonKey  string
-	Details    string
+	// The server a report came from, when another server sent it
+	// (ReporterID 0); "" for a person's.
+	ReporterServer string
+	ReasonKey      string
+	Details        string
 	// With ReasonKey "rule": the rule broken, and whose rule it is, 0 for
 	// the site's.
 	RuleTitle     string
 	RuleProfileID int64
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
-	CreatedIP     string
+	// Where it was sent on, at the reporter's choice: the reported thing's
+	// server, or bsky.app; and when.
+	ForwardedTo string
+	ForwardedAt *time.Time
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+	CreatedIP   string
 }
 
 // ReasonCount is how many reports in a case gave one reason.

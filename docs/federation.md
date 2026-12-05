@@ -1153,7 +1153,10 @@ answered `401`, and nothing is kept of whoever sent it.
 
 What is to be sent to another server is written to a table first
 (`activitypub_deliveries`) and sent from there, signed by the person it is
-sent for. A post is written for every server it goes to at once, in a
+sent for, or by the server's own actor when it is sent for nobody
+(`actor_id` 0): a report, sent as a `Flag` to the server of what was
+reported, when the reporter chose to tell it
+([Abuse reports](abuse-reports.md#telling-its-own-server)). A post is written for every server it goes to at once, in a
 statement for each five hundred servers: on a test database, a thousand
 servers took 0.09 seconds, against 2.6 one row at a time. If the other
 server is down it is tried again after 1, 4, 16, 64

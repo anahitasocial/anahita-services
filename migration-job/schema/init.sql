@@ -1036,8 +1036,9 @@ CREATE TABLE IF NOT EXISTS abuse_reports (
     `id` bigint unsigned NOT NULL AUTO_INCREMENT,
     `case_id` bigint unsigned NOT NULL,
     -- Who reported it. Shown to administrators only, never to whoever was
-    -- reported.
+    -- reported. 0 for a report from another server, which is then named.
     `reporter_id` bigint unsigned NOT NULL,
+    `reporter_server` varchar(255) NOT NULL DEFAULT '',
     -- A key from the installation's reasons file. Not checked against it
     -- here: a reason removed from the file must not orphan the reports that
     -- used it.
@@ -1048,13 +1049,17 @@ CREATE TABLE IF NOT EXISTS abuse_reports (
     -- the reported thing belongs to.
     `rule_title` varchar(100) NOT NULL DEFAULT '',
     `rule_profile_id` bigint unsigned NOT NULL DEFAULT 0,
+    -- Sent on, at the reporter's choice: to the reported thing's own server,
+    -- or to Bluesky (roadmap row 177).
+    `forwarded_to` varchar(255) NOT NULL DEFAULT '',
+    `forwarded_at` datetime DEFAULT NULL,
     `created_at` datetime NOT NULL,
     `updated_at` datetime NOT NULL,
     `created_ip` varchar(45) NOT NULL DEFAULT '',
     PRIMARY KEY (`id`),
-    -- One report per person per case. Reporting again changes the reason and
-    -- the details of the one they have.
-    UNIQUE KEY `idx_abuse_reports_case_reporter` (`case_id`, `reporter_id`),
+    -- One report per person, or per server, per case. Reporting again
+    -- changes the reason and the details of the one they have.
+    UNIQUE KEY `idx_abuse_reports_case_reporter` (`case_id`, `reporter_id`, `reporter_server`),
     KEY `idx_abuse_reports_reporter` (`reporter_id`, `created_at`),
     KEY `idx_abuse_reports_rule_profile` (`rule_profile_id`, `case_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

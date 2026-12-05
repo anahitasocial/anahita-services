@@ -99,8 +99,10 @@ type Report struct {
 	ID int64 `json:"id"`
 	// Who reported it.
 	Reporter *libs_responses.NodeItem `json:"reporter,omitempty"`
-	// Their id.
+	// Their id; 0 for a report another server sent.
 	ReporterID int64 `json:"reporter_id"`
+	// The server that sent it, in place of a person (roadmap row 177).
+	ReporterServer string `json:"reporter_server,omitempty"`
 	// The reason given.
 	ReasonKey string `json:"reason_key"`
 	// What it is called.
@@ -113,10 +115,20 @@ type Report struct {
 	RuleProfileID int64  `json:"rule_profile_id,omitempty"`
 	// The group or event whose rule it is.
 	RuleProfile *libs_responses.NodeItem `json:"rule_profile,omitempty"`
+	// Where the reporter sent it on as well, and when: the server of what
+	// was reported, or bsky.app (roadmap row 177).
+	ForwardedTo string     `json:"forwarded_to,omitempty"`
+	ForwardedAt *time.Time `json:"forwarded_at,omitempty"`
 	// When it was made.
 	CreatedAt time.Time `json:"created_at"`
 	// When it was last changed: a second report by the same person updates it.
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// Reported is the answer to a report: where it was sent on as well, when
+// the reporter asked for that, and "" when it was not, or could not be.
+type Reported struct {
+	ForwardedTo string `json:"forwarded_to"`
 }
 
 // ProfileCase is a case as a group's or an event's administrators see it
@@ -258,16 +270,19 @@ func (m *Mapper) Case(c *entities.Case, counts []entities.ReasonCount) Case {
 
 func (m *Mapper) Report(report *entities.Report) Report {
 	return Report{
-		ID:            report.ID,
-		Reporter:      m.node(report.ReporterID),
-		ReporterID:    report.ReporterID,
-		ReasonKey:     report.ReasonKey,
-		ReasonLabel:   m.label(report.ReasonKey),
-		Details:       report.Details,
-		Rule:          report.RuleTitle,
-		RuleProfileID: report.RuleProfileID,
-		RuleProfile:   m.node(report.RuleProfileID),
-		CreatedAt:     report.CreatedAt,
-		UpdatedAt:     report.UpdatedAt,
+		ID:             report.ID,
+		Reporter:       m.node(report.ReporterID),
+		ReporterID:     report.ReporterID,
+		ReporterServer: report.ReporterServer,
+		ReasonKey:      report.ReasonKey,
+		ReasonLabel:    m.label(report.ReasonKey),
+		Details:        report.Details,
+		Rule:           report.RuleTitle,
+		RuleProfileID:  report.RuleProfileID,
+		RuleProfile:    m.node(report.RuleProfileID),
+		ForwardedTo:    report.ForwardedTo,
+		ForwardedAt:    report.ForwardedAt,
+		CreatedAt:      report.CreatedAt,
+		UpdatedAt:      report.UpdatedAt,
 	}
 }

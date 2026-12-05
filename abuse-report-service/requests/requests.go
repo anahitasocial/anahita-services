@@ -14,6 +14,9 @@ type ReportAdd struct {
 	// the reported thing belongs to (roadmap row 102, part 6).
 	RuleTitle     string `json:"rule" validate:"max=100"`
 	RuleProfileID int64  `json:"rule_profile_id" validate:"min=0"`
+	// Forward sends it on as well, to the server of the post or profile
+	// reported, when it is from another server (roadmap row 177).
+	Forward bool `json:"forward"`
 }
 
 // CaseResolve closes a case. Status is "actioned" or "dismissed"; Action says

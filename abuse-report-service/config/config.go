@@ -16,13 +16,21 @@ type Config struct {
 	// ReasonsPath is an installation's own list of reasons for reporting.
 	// Unset, the list built into the service is used. See data/reasons.
 	ReasonsPath string
+
+	// Where activitypub-service and atproto-service answer the
+	// installation's own calls (servicecalls), to send a report on to
+	// another server (roadmap row 177). Their service names unless set.
+	ActivityPubHost string
+	ATProtoHost     string
 }
 
 func NewConfig() *Config {
 	config := &Config{
-		Common:      settings.ReadCommon(),
-		DomainName:  os.Getenv("DOMAIN_NAME"),
-		ReasonsPath: os.Getenv("REASONS_PATH"),
+		Common:          settings.ReadCommon(),
+		DomainName:      os.Getenv("DOMAIN_NAME"),
+		ReasonsPath:     os.Getenv("REASONS_PATH"),
+		ActivityPubHost: hostOr("ACTIVITYPUB_INTERNAL_HOST", "activitypub-service"),
+		ATProtoHost:     hostOr("ATPROTO_INTERNAL_HOST", "atproto-service"),
 	}
 
 	return config
@@ -52,4 +60,12 @@ func (config *Config) GetDomainName() string {
 
 func (config *Config) GetReasonsPath() string {
 	return config.ReasonsPath
+}
+
+// hostOr is a host from the environment, or the service's own name.
+func hostOr(key, fallback string) string {
+	if value := strings.TrimSpace(os.Getenv(key)); value != "" {
+		return value
+	}
+	return fallback
 }

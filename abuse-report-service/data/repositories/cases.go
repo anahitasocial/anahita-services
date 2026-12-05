@@ -27,6 +27,9 @@ type CasesInterface interface {
 	// same case replaces their first. `created` is false for that.
 	AddReport(target entities.Case, report entities.Report) (caseID int64, created bool, err error)
 
+	// MarkForwarded records that a report was sent on, and where to.
+	MarkForwarded(caseID, reporterID int64, reporterServer, to string) error
+
 	// Browse and Count take a status and, optionally, a reason: with one,
 	// only cases in which somebody gave that reason. An empty reason means
 	// every case of the status.
@@ -115,12 +118,13 @@ const (
 			last_reported_at
 		) VALUES (?, ?, NULLIF(?, 0), ?, 0, NOW(), NOW())`
 
-	// One report per person per case: a second one replaces the reason and
-	// the details of the first.
+	// One report per person, or per server, per case: a second one
+	// replaces the reason and the details of the first.
 	upsertReport = `
 		INSERT INTO abuse_reports (
 			case_id,
 			reporter_id,
+			reporter_server,
 			reason_key,
 			details,
 			rule_title,
@@ -128,13 +132,23 @@ const (
 			created_at,
 			updated_at,
 			created_ip
-		) VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW(), ?)
+		) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW(), ?)
 		ON DUPLICATE KEY UPDATE
 			reason_key      = VALUES(reason_key),
 			details         = VALUES(details),
 			rule_title      = VALUES(rule_title),
 			rule_profile_id = VALUES(rule_profile_id),
 			updated_at      = NOW()`
+
+	// Where a report was sent on, and when: the latest time, if it is sent
+	// again.
+	markForwarded = `
+		UPDATE abuse_reports
+		   SET forwarded_to = ?,
+		       forwarded_at = NOW()
+		 WHERE case_id = ?
+		   AND reporter_id = ?
+		   AND reporter_server = ?`
 
 	countNewReport = `
 		UPDATE abuse_cases
@@ -203,10 +217,13 @@ const (
 		SELECT id,
 		       case_id,
 		       reporter_id,
+		       reporter_server,
 		       reason_key,
 		       details,
 		       rule_title,
 		       rule_profile_id,
+		       forwarded_to,
+		       forwarded_at,
 		       created_at,
 		       updated_at,
 		       created_ip
@@ -224,10 +241,13 @@ const (
 		SELECT id,
 		       case_id,
 		       reporter_id,
+		       reporter_server,
 		       reason_key,
 		       details,
 		       rule_title,
 		       rule_profile_id,
+		       forwarded_to,
+		       forwarded_at,
 		       created_at,
 		       updated_at,
 		       created_ip
@@ -410,7 +430,7 @@ func (r *cases) addReport(target entities.Case, report entities.Report) (int64, 
 	// One report per person per case. MySQL reports 1 row for an insert, 2
 	// for a row it changed, and 0 for one it found identical.
 	result, err := tx.ExecContext(ctx, upsertReport,
-		caseID, report.ReporterID, report.ReasonKey, report.Details,
+		caseID, report.ReporterID, report.ReporterServer, report.ReasonKey, report.Details,
 		report.RuleTitle, report.RuleProfileID, report.CreatedIP)
 	if err != nil {
 		return 0, false, err
@@ -429,6 +449,14 @@ func (r *cases) addReport(target entities.Case, report entities.Report) (int64, 
 	}
 
 	return caseID, created, tx.Commit()
+}
+
+func (r *cases) MarkForwarded(caseID, reporterID int64, reporterServer, to string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+
+	_, err := r.db.ExecContext(ctx, markForwarded, to, caseID, reporterID, reporterServer)
+	return err
 }
 
 func openCaseID(ctx context.Context, tx *sql.Tx, targetID int64) (int64, error) {
@@ -521,8 +549,9 @@ func (r *cases) ProfileReports(profileID int64, caseIDs []int64) ([]*entities.Re
 
 	for rows.Next() {
 		report := &entities.Report{}
-		if err := rows.Scan(&report.ID, &report.CaseID, &report.ReporterID, &report.ReasonKey,
+		if err := rows.Scan(&report.ID, &report.CaseID, &report.ReporterID, &report.ReporterServer, &report.ReasonKey,
 			&report.Details, &report.RuleTitle, &report.RuleProfileID,
+			&report.ForwardedTo, &report.ForwardedAt,
 			&report.CreatedAt, &report.UpdatedAt, &report.CreatedIP); err != nil {
 			return nil, err
 		}
@@ -552,8 +581,9 @@ func (r *cases) BrowseReports(caseID int64) ([]*entities.Report, error) {
 	list := []*entities.Report{}
 	for rows.Next() {
 		report := &entities.Report{}
-		if err := rows.Scan(&report.ID, &report.CaseID, &report.ReporterID, &report.ReasonKey,
+		if err := rows.Scan(&report.ID, &report.CaseID, &report.ReporterID, &report.ReporterServer, &report.ReasonKey,
 			&report.Details, &report.RuleTitle, &report.RuleProfileID,
+			&report.ForwardedTo, &report.ForwardedAt,
 			&report.CreatedAt, &report.UpdatedAt, &report.CreatedIP); err != nil {
 			return nil, err
 		}

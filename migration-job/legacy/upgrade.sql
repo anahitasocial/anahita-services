@@ -2559,3 +2559,17 @@ CREATE TABLE IF NOT EXISTS signup_notices (
     `sent_at` datetime NOT NULL,
     PRIMARY KEY (`kind`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 20261205000005_report_forwarding: reports sent to other servers, and
+-- from them (roadmap row 177 of anahita-web).
+
+-- A report from another server has no person behind it: reporter_id is 0
+-- and reporter_server is the server's name. One report a server a case, as
+-- one a person: the unique key takes both. A report sent on, to the
+-- reported thing's own server or to Bluesky, says where and when.
+ALTER TABLE abuse_reports
+    ADD COLUMN `reporter_server` varchar(255) NOT NULL DEFAULT '' AFTER `reporter_id`,
+    ADD COLUMN `forwarded_to` varchar(255) NOT NULL DEFAULT '' AFTER `rule_profile_id`,
+    ADD COLUMN `forwarded_at` datetime DEFAULT NULL AFTER `forwarded_to`,
+    DROP KEY `idx_abuse_reports_case_reporter`,
+    ADD UNIQUE KEY `idx_abuse_reports_case_reporter` (`case_id`, `reporter_id`, `reporter_server`);

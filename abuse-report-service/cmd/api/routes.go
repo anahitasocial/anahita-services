@@ -63,18 +63,22 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 				"out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it "+
 				"breaks one of the rules everybody ticked, named by its title in `rule`: the "+
 				"server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it "+
-				"is in, or is (its id).").
+				"is in, or is (its id). With `forward`, a post or a profile from another server on "+
+				"the fediverse is reported there too, by this server, as a `Flag` with the reason "+
+				"in English and the reporter's words, never their name.").
 			Viewer(apidoc.SignedIn).
 			Scope(report).
 			Takes(&requests.ReportAdd{}).
-			SendsNothing(http.StatusCreated, "reported").
-			SendsNothing(http.StatusOK,
+			Sends(http.StatusCreated, responses.Reported{}, "reported; `forwarded_to` is where it "+
+				"was sent on as well, with `forward`, and empty when it was not, or could not be").
+			Sends(http.StatusOK, responses.Reported{},
 				"the viewer had reported it already; their report was updated").
 			Sends(http.StatusBadRequest, libs_responses.Refusal{}, "`own_content`, it is the "+
 				"viewer's own; `reason_not_applicable`, the reason is not for this kind of thing; "+
 				"`details_required`, the reason needs the reporter's own words; `rule_required`, "+
 				"`rule` is empty; `rule_not_applicable`, it is not one of that profile's rules, "+
-				"or the thing is not in that profile; or not well formed, without a body").
+				"or the thing is not in that profile; `forward_not_possible`, it is not from "+
+				"another server; or not well formed, without a body").
 			Refuses(http.StatusNotFound, "there is no such thing that the viewer can see").
 			Refuses(http.StatusTooManyRequests, "too many reports in the last hour")
 	}

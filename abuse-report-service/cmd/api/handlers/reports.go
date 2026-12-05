@@ -11,9 +11,11 @@ import (
 	"abusereport/constants"
 	"abusereport/data/entities"
 	"abusereport/requests"
+	an_responses "abusereport/responses"
 	libs_entities "anahita-libs/data/entities"
 
 	"anahita-libs/ratelimit"
+	"anahita-libs/servicecalls"
 
 	"github.com/labstack/echo/v4"
 )
@@ -26,10 +28,16 @@ var reportLimit = ratelimit.Limit{Max: constants.ReportsPerHour, Window: time.Ho
 
 // Add files the viewer's report against a node.
 //
-//	POST /abuse-reports   { target_id, reason_key, details, rule, rule_profile_id }
+//	POST /abuse-reports   { target_id, reason_key, details, rule, rule_profile_id, forward }
 //
 //	201  reported
 //	200  the viewer had already reported it; their report was updated
+//
+// With forward, it is sent on as well, to the server of the post or
+// profile, and answered with { forwarded_to }: that server, or "" when it
+// could not be sent; refused with forward_not_possible (400) for anything
+// that is not from another server.
+//
 //	400  the request is malformed, the reason does not apply to this kind
 //	     of node, the reason needs an explanation, the rule is not one of
 //	     the rules it is under, or it is the viewer's own
@@ -109,7 +117,15 @@ func (h *reportsHandler) Add(c echo.Context) error {
 		report.ReasonKey = reason.Key
 	}
 
-	_, created, err := h.Repos.Cases.AddReport(
+	// Sent on only what can be: a post or a profile from the fediverse.
+	host := ""
+	if req.Forward {
+		if host = h.forwardHost(node); host == "" {
+			return c.JSON(http.StatusBadRequest, responses.Refusal{Error: "forward_not_possible"})
+		}
+	}
+
+	caseID, created, err := h.Repos.Cases.AddReport(
 		entities.Case{TargetID: node.ID, TargetType: node.Type, TargetOwnerID: owner},
 		report,
 	)
@@ -118,10 +134,68 @@ func (h *reportsHandler) Add(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 
+	status := http.StatusOK
 	if created {
-		return c.NoContent(http.StatusCreated)
+		status = http.StatusCreated
 	}
-	return c.NoContent(http.StatusOK)
+	// The report is kept here whatever happens there. Where it went is
+	// answered, "" when it was not, or could not be, sent.
+	answer := an_responses.Reported{}
+	if host != "" {
+		answer.ForwardedTo = h.forward(c, host, node, report, caseID, viewer.ID)
+	}
+	return c.JSON(status, answer)
+}
+
+// forwardHost is the service that sends a report of a node on, or "" when
+// it cannot be: only a post or a profile from another server can. For now,
+// only from the fediverse (https addresses).
+func (h *reportsHandler) forwardHost(node *libs_entities.AnahitaNode) string {
+	if !node.IsActor() && !node.IsMedium() {
+		return ""
+	}
+	if strings.HasPrefix(node.URI, "https://") && h.Elsewhere != nil {
+		return h.Config.ActivityPubHost
+	}
+	return ""
+}
+
+// forward sends a report on, and records where it went. Its words are the
+// reason, in English, which every server reads, then the reporter's own;
+// never their name.
+func (h *reportsHandler) forward(
+	c echo.Context, host string, node *libs_entities.AnahitaNode,
+	report entities.Report, caseID, reporterID int64,
+) string {
+	sent := servicecalls.Report{TargetID: node.ID, Content: h.forwardedWords(report)}
+	to, err := h.Elsewhere.SendReport(c.Request().Context(), host, sent)
+	if err != nil {
+		log.Printf("abuse report: could not send the report of %d on: %v", node.ID, err)
+		return ""
+	}
+	if err := h.Repos.Cases.MarkForwarded(caseID, reporterID, "", to); err != nil {
+		log.Printf("abuse report: sent the report of %d to %s, and could not record it: %v", node.ID, to, err)
+	}
+	return to
+}
+
+// forwardedWords is what another server is told: "Spam. Three times
+// today." or "Breaks a rule: Be kind. …".
+func (h *reportsHandler) forwardedWords(report entities.Report) string {
+	reason := report.ReasonKey
+	if report.ReasonKey == constants.ReasonRule {
+		reason = "Breaks a rule: " + report.RuleTitle
+	} else if found, ok := h.Reasons.Catalogue().Find(report.ReasonKey); ok {
+		reason = found.LabelIn(constants.ForwardLanguage)
+	}
+	if report.Details == "" {
+		return reason
+	}
+	separator := ". "
+	if strings.HasSuffix(reason, ".") {
+		separator = " "
+	}
+	return reason + separator + report.Details
 }
 
 // ruleBroken checks a report that says a rule was broken, and answers why

@@ -193,3 +193,24 @@ func NewReject(id, actor, follower, followID string) *Sent {
 	sent.Type = "Reject"
 	return sent
 }
+
+// Flagged is a Flag: a report, from this server, of a profile there and
+// some of its posts (roadmap row 177). Mastodon, Vernissage and Pixelfed
+// read it as this: `object` the profile, then the posts; `content` the
+// words. Whoever reported it here is never named.
+type Flagged struct {
+	Context any      `json:"@context"`
+	ID      string   `json:"id"`
+	Type    string   `json:"type"`
+	Actor   string   `json:"actor"`
+	Object  []string `json:"object"`
+	Content string   `json:"content,omitempty"`
+}
+
+// NewFlag reports `objects`, the profile first, as `actor`, the server.
+func NewFlag(id, actor string, objects []string, content string) *Flagged {
+	return &Flagged{
+		Context: contextActivityStreams, ID: id, Type: "Flag",
+		Actor: actor, Object: objects, Content: content,
+	}
+}

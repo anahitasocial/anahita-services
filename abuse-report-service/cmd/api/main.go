@@ -3,6 +3,7 @@ package main
 import (
 	"anahita-libs/data"
 	"anahita-libs/server"
+	"anahita-libs/servicecalls"
 	"log"
 	"time"
 
@@ -37,13 +38,21 @@ func main() {
 	// setViewer lets it through.
 	authorize, _ := server.SignIn(config)
 
+	// Reports sent on to other servers go through the services that speak
+	// to them, which may take a while to answer (roadmap row 177).
+	elsewhere, err := servicecalls.NewClient(30 * time.Second)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	hEnv := &handlers.Env{
-		Config:  config,
-		Perms:   permissions.NewPermissions(),
-		Repos:   repositories.NewRepositories(db),
-		Srv:     services.NewServices(config),
-		Reasons: reasons.NewSource(config.GetReasonsPath()),
-		Limiter: sessions.NewSession(config),
+		Config:    config,
+		Perms:     permissions.NewPermissions(),
+		Repos:     repositories.NewRepositories(db),
+		Srv:       services.NewServices(config),
+		Reasons:   reasons.NewSource(config.GetReasonsPath()),
+		Limiter:   sessions.NewSession(config),
+		Elsewhere: elsewhere,
 	}
 	h := handlers.NewHandlers(hEnv)
 

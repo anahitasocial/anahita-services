@@ -46,6 +46,18 @@ type fakeCases struct {
 	removedReporters []int64
 }
 
+func (f *fakeCases) MarkForwarded(caseID, reporterID int64, reporterServer, to string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, report := range f.reports[caseID] {
+		if report.ReporterID == reporterID && report.ReporterServer == reporterServer {
+			now := time.Now()
+			report.ForwardedTo, report.ForwardedAt = to, &now
+		}
+	}
+	return nil
+}
+
 func newFakeCases() *fakeCases {
 	return &fakeCases{cases: map[int64]*entities.Case{}, reports: map[int64][]*entities.Report{}}
 }

@@ -58,7 +58,8 @@ func Permanent(err error) error {
 // Delivery is one thing to send to one place.
 type Delivery struct {
 	ID int64
-	// ActorID is who here it is sent for: whose key signs it.
+	// ActorID is who here it is sent for: whose key signs it. 0 is the
+	// installation itself, which signs a report it sends on (row 177).
 	ActorID int64
 	// Target is where it goes: an inbox's address, or a PDS.
 	Target string
@@ -90,7 +91,7 @@ func NewQueue(db *sql.DB, table string) (*Queue, error) {
 // is not added, and that is no error: whatever sweeps for what the bus lost
 // can add again what is already waiting.
 func (q *Queue) Enqueue(ctx context.Context, actorID int64, target string, payload []byte, dedupeKey string) error {
-	if actorID <= 0 || target == "" || len(payload) == 0 {
+	if actorID < 0 || target == "" || len(payload) == 0 {
 		return errors.New("something to send needs who it is for, where it goes and what it is")
 	}
 
@@ -123,7 +124,7 @@ const enqueueRows = 500
 // one: for a post, every server that has a follower of its author. In a
 // few statements, not one for each place (roadmap row 170).
 func (q *Queue) EnqueueMany(ctx context.Context, actorID int64, payload []byte, to []Destination) error {
-	if actorID <= 0 || len(payload) == 0 {
+	if actorID < 0 || len(payload) == 0 {
 		return errors.New("something to send needs who it is for and what it is")
 	}
 	now := q.now()

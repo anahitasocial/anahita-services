@@ -1,7 +1,8 @@
 // Package servicecalls is the installation's services calling each other
-// over HTTP, where there is no gRPC: for now, import-export-worker asking
+// over HTTP, where there is no gRPC: import-export-worker asking
 // activitypub-service and atproto-service to find a person or a post on
-// another server and keep it (roadmap row 124).
+// another server and keep it (roadmap row 124), and abuse-report-service
+// asking them to send a report on to that server (row 177).
 //
 // On a port of its own, Port, which the gateway never routes, so nothing
 // from outside reaches it; and with TLS on, as everywhere but development,
@@ -11,6 +12,7 @@
 package servicecalls
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -33,7 +35,28 @@ const (
 	PeoplePath = "/internal/people"
 	// PostsPath finds a post by its ActivityPub id or its at:// address.
 	PostsPath = "/internal/posts"
+	// ReportsPath sends a report on, to the server of the reported post or
+	// profile (roadmap row 177): activitypub-service sends a Flag in the
+	// installation's name, atproto-service a report from the reporter's
+	// Bluesky account.
+	ReportsPath = "/internal/reports"
 )
+
+// Report is what is sent on: the post or profile reported, the words, and
+// for Bluesky, who reported it and Bluesky's name for the reason.
+type Report struct {
+	TargetID int64  `json:"target_id"`
+	Content  string `json:"content"`
+	// Bluesky's alone: a report there is the reporter's own.
+	ReporterID    int64  `json:"reporter_id,omitempty"`
+	AtprotoReason string `json:"atproto_reason,omitempty"`
+}
+
+// Sent is the answer to a report sent on: where it went, a server's name,
+// or bsky.app.
+type Sent struct {
+	To string `json:"to"`
+}
 
 // Found is the answer: what was found, as kept here.
 type Found struct {
@@ -149,4 +172,48 @@ func (c *Client) call(ctx context.Context, host, path string, query url.Values) 
 	default:
 		return 0, fmt.Errorf("%w: %s", ErrFailed, res.Status)
 	}
+}
+
+// SendReport asks the service at host to send a report on, and answers
+// where it went.
+func (c *Client) SendReport(ctx context.Context, host string, report Report) (string, error) {
+	body, err := json.Marshal(report)
+	if err != nil {
+		return "", err
+	}
+	address := fmt.Sprintf("%s://%s:%s%s", c.scheme, host, c.port, ReportsPath)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, address, bytes.NewReader(body))
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	res, err := c.http.Do(req)
+	if err != nil {
+		return "", fmt.Errorf("%w: %v", ErrFailed, err)
+	}
+	defer res.Body.Close()
+
+	switch res.StatusCode {
+	case http.StatusOK:
+		var sent Sent
+		if err := json.NewDecoder(res.Body).Decode(&sent); err != nil || sent.To == "" {
+			return "", fmt.Errorf("%w: an answer with no destination", ErrFailed)
+		}
+		return sent.To, nil
+	case http.StatusNotFound:
+		return "", ErrNotFound
+	case http.StatusForbidden:
+		return "", ErrRefused
+	case http.StatusConflict:
+		return "", ErrNotFederating
+	default:
+		return "", fmt.Errorf("%w: %s", ErrFailed, res.Status)
+	}
+}
+
+// AnswerSent writes where a report went.
+func AnswerSent(w http.ResponseWriter, to string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_ = json.NewEncoder(w).Encode(Sent{To: to})
 }

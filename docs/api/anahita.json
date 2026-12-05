@@ -2834,6 +2834,14 @@
             "description": "What the reporter added.",
             "type": "string"
           },
+          "forwarded_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "forwarded_to": {
+            "description": "Where the reporter sent it on as well, and when: the server of what was reported, or bsky.app (roadmap row 177).",
+            "type": "string"
+          },
           "id": {
             "description": "Its id.",
             "format": "int64",
@@ -2852,9 +2860,13 @@
             "description": "Who reported it."
           },
           "reporter_id": {
-            "description": "Their id.",
+            "description": "Their id; 0 for a report another server sent.",
             "format": "int64",
             "type": "integer"
+          },
+          "reporter_server": {
+            "description": "The server that sent it, in place of a person (roadmap row 177).",
+            "type": "string"
           },
           "rule": {
             "description": "With reason_key \"rule\": the rule broken, by its title, and whose rule it is, 0 for the server's.",
@@ -2881,6 +2893,18 @@
           "reason_label",
           "created_at",
           "updated_at"
+        ],
+        "type": "object"
+      },
+      "abusereport.Reported": {
+        "description": "Reported is the answer to a report: where it was sent on as well, when the reporter asked for that, and \"\" when it was not, or could not be.",
+        "properties": {
+          "forwarded_to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "forwarded_to"
         ],
         "type": "object"
       },
@@ -8273,7 +8297,7 @@
     },
     "/abuse-reports": {
       "post": {
-        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id). With `forward`, a post or a profile from another server on the fediverse is reported there too, by this server, as a `Flag` with the reason in English and the reporter's words, never their name.\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
         "operationId": "postAbuseReports",
         "requestBody": {
           "content": {
@@ -8284,6 +8308,10 @@
                     "description": "What the reporter adds in their own words. Needed where the reason says so.",
                     "maxLength": 1000,
                     "type": "string"
+                  },
+                  "forward": {
+                    "description": "Forward sends it on as well, to the server of the post or profile reported, when it is from another server (roadmap row 177).",
+                    "type": "boolean"
                   },
                   "reason_key": {
                     "description": "Why, by the reason's key (GET /abuse-reports/reasons).",
@@ -8319,10 +8347,24 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/abusereport.Reported"
+                }
+              }
+            },
             "description": "the viewer had reported it already; their report was updated"
           },
           "201": {
-            "description": "reported"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/abusereport.Reported"
+                }
+              }
+            },
+            "description": "reported; `forwarded_to` is where it was sent on as well, with `forward`, and empty when it was not, or could not be"
           },
           "400": {
             "content": {
@@ -8332,7 +8374,7 @@
                 }
               }
             },
-            "description": "`own_content`, it is the viewer's own; `reason_not_applicable`, the reason is not for this kind of thing; `details_required`, the reason needs the reporter's own words; `rule_required`, `rule` is empty; `rule_not_applicable`, it is not one of that profile's rules, or the thing is not in that profile; or not well formed, without a body"
+            "description": "`own_content`, it is the viewer's own; `reason_not_applicable`, the reason is not for this kind of thing; `details_required`, the reason needs the reporter's own words; `rule_required`, `rule` is empty; `rule_not_applicable`, it is not one of that profile's rules, or the thing is not in that profile; `forward_not_possible`, it is not from another server; or not well formed, without a body"
           },
           "401": {
             "description": "no token, or one that has expired"
@@ -8364,7 +8406,7 @@
     },
     "/abuse-reports/": {
       "post": {
-        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id). With `forward`, a post or a profile from another server on the fediverse is reported there too, by this server, as a `Flag` with the reason in English and the reporter's words, never their name.\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
         "operationId": "postAbuseReports2",
         "requestBody": {
           "content": {
@@ -8375,6 +8417,10 @@
                     "description": "What the reporter adds in their own words. Needed where the reason says so.",
                     "maxLength": 1000,
                     "type": "string"
+                  },
+                  "forward": {
+                    "description": "Forward sends it on as well, to the server of the post or profile reported, when it is from another server (roadmap row 177).",
+                    "type": "boolean"
                   },
                   "reason_key": {
                     "description": "Why, by the reason's key (GET /abuse-reports/reasons).",
@@ -8410,10 +8456,24 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/abusereport.Reported"
+                }
+              }
+            },
             "description": "the viewer had reported it already; their report was updated"
           },
           "201": {
-            "description": "reported"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/abusereport.Reported"
+                }
+              }
+            },
+            "description": "reported; `forwarded_to` is where it was sent on as well, with `forward`, and empty when it was not, or could not be"
           },
           "400": {
             "content": {
@@ -8423,7 +8483,7 @@
                 }
               }
             },
-            "description": "`own_content`, it is the viewer's own; `reason_not_applicable`, the reason is not for this kind of thing; `details_required`, the reason needs the reporter's own words; `rule_required`, `rule` is empty; `rule_not_applicable`, it is not one of that profile's rules, or the thing is not in that profile; or not well formed, without a body"
+            "description": "`own_content`, it is the viewer's own; `reason_not_applicable`, the reason is not for this kind of thing; `details_required`, the reason needs the reporter's own words; `rule_required`, `rule` is empty; `rule_not_applicable`, it is not one of that profile's rules, or the thing is not in that profile; `forward_not_possible`, it is not from another server; or not well formed, without a body"
           },
           "401": {
             "description": "no token, or one that has expired"

@@ -12,13 +12,14 @@ Its routes are in the API reference: [abuse-report-service](api/index.html#abuse
 
 1. [Reports and cases](#reports-and-cases)
 2. [Reporting something](#reporting-something)
-3. [The reasons list](#the-reasons-list)
-4. [Using your own reasons](#using-your-own-reasons)
-5. [Breaking a rule](#breaking-a-rule)
-6. [What administrators do](#what-administrators-do)
-7. [When the reported thing is deleted](#when-the-reported-thing-is-deleted)
-8. [Who sees what](#who-sees-what)
-9. [Where the code is](#where-the-code-is)
+3. [Telling its own server](#telling-its-own-server)
+4. [The reasons list](#the-reasons-list)
+5. [Using your own reasons](#using-your-own-reasons)
+6. [Breaking a rule](#breaking-a-rule)
+7. [What administrators do](#what-administrators-do)
+8. [When the reported thing is deleted](#when-the-reported-thing-is-deleted)
+9. [Who sees what](#who-sees-what)
+10. [Where the code is](#where-the-code-is)
 
 ## Reports and cases
 
@@ -42,13 +43,15 @@ the thing it was about.
 
 ## Reporting something
 
-`POST /abuse-reports` with `{ "target_id": 123, "reason_key": "spam", "details": "…" }`.
+`POST /abuse-reports` with `{ "target_id": 123, "reason_key": "spam", "details": "…" }`,
+and `"forward": true` to send it to the server it is from as well
+([Telling its own server](#telling-its-own-server)).
 
 | Answer | Meaning |
 | --- | --- |
-| 201 | Reported |
-| 200 | You had already reported it. Your report now has the new reason and details |
-| 400 | The reason is not on the list or does not apply to this kind of thing, the reason needs an explanation and none was given, the rule is not one of the rules it is under (`rule_required`, `rule_not_applicable`), or it is your own |
+| 201 | Reported. The body is `{ "forwarded_to": "" }`: the server it was sent to, or empty |
+| 200 | You had already reported it. Your report now has the new reason and details. The same body |
+| 400 | The reason is not on the list or does not apply to this kind of thing, the reason needs an explanation and none was given, the rule is not one of the rules it is under (`rule_required`, `rule_not_applicable`), it is your own, or `forward` was asked for something that is not from another server on the fediverse (`forward_not_possible`) |
 | 403 | You are not signed in, or the app you use may not write for you (`account:write`) |
 | 404 | There is no such thing that you can see |
 | 429 | More than 20 reports in the last hour |
@@ -61,6 +64,34 @@ the thing it was about.
 4. **One report per person per case.** Reporting again changes yours.
 5. **Details** are optional, up to 1,000 characters, except where the reason
    requires them.
+
+## Telling its own server
+
+A post or a profile from another server can be refused here, but only its
+own server can take it down. So whoever reports one may tick "Also tell
+mastodon.social" in the report dialog, and the report goes there as well
+(roadmap row 177). Off unless ticked.
+
+1. **For the fediverse only, for now:** a post, a reply or a profile from
+   another server that speaks ActivityPub. Bluesky is planned
+   ([the plan](plans/report-forwarding.md)).
+2. **Sent as a `Flag`,** as Mastodon and others send and take them: from
+   this server's own actor, never from the reporter, to the author's shared
+   inbox (or their inbox), through the [delivery queue](federation.md),
+   which tries again. Its `object` is the profile, then the post; its
+   `content` the reason's English name, then the words written (for a rule,
+   "Breaks a rule: " and its title).
+3. **The reporter is never named.** Their reason and words are sent; their
+   name is not.
+4. **Recorded on the report:** `forwarded_to`, the server, and
+   `forwarded_at`. Administrators see "Sent to mastodon.social" under it.
+   Reporting again with the tick sends again.
+5. **The report here is kept whatever happens there.** When it could not be
+   sent (the server is refused here, or this server is not federating), the
+   answer says so with an empty `forwarded_to`, and the reporter is told.
+
+abuse-report-service asks activitypub-service to send it, on the internal
+port (`POST /internal/reports`, `servicecalls`).
 
 ## The reasons list
 
@@ -114,7 +145,7 @@ restart.
 | `description` | A sentence shown under the name. Optional |
 | `applies_to` | The kinds of thing the reason can be given for, as type prefixes: `node.actor.` (people and groups), `node.medium.` (posts and replies), `node.tag.` (hashtags and places). Leave it out for everything |
 | `requires_details` | `true` makes the reporter explain |
-| `atproto_reason` | The AT Protocol reason this corresponds to. Not used yet; it is there for when reports are sent to other servers |
+| `atproto_reason` | The AT Protocol reason this corresponds to. Not used yet; it is there for when reports are sent to Bluesky ([the plan](plans/report-forwarding.md)) |
 
 A file that cannot be used, because it is missing, is not valid JSON, has no
 reasons, repeats a key or lacks an `en-GB` label, is not applied in part. The
@@ -236,7 +267,8 @@ reports then stay, naming an account that is only a reserved handle.
 | --- | --- |
 | The reporter | That their report was received. Nothing after that |
 | The person reported | Nothing. They are not told of the report, or who made it |
-| Administrators and super administrators | Every case, every report, and who made it |
+| Their server, when the reporter ticked to tell it | The reason and the words, from this server, never who made it |
+| Administrators and super administrators | Every case, every report, who made it, and where it was sent |
 
 The network address a report came from is stored with it and is not shown in
 the app. It is blanked 90 days after the report was filed; the report itself
@@ -252,6 +284,7 @@ administrator.
 | --- | --- |
 | The service | `abuse-report-service/` |
 | Reporting something | `abuse-report-service/cmd/api/handlers/reports.go` (`Add`) |
+| Telling its own server | `abuse-report-service/cmd/api/handlers/reports.go` (`forward`), `activitypub-service/cmd/api/handlers/reports_out.go`, `anahita-libs/servicecalls/servicecalls.go` (`SendReport`) |
 | The reasons list, and your own | `abuse-report-service/data/reasons/reasons.go` (`BuiltIn`, `Parse`, `Source`), `abuse-report-service/data/reasons/reasons.json`, setting `REASONS_PATH` |
 | What administrators do | `abuse-report-service/cmd/api/handlers/cases.go`, `abuse-report-service/cmd/api/permissions/permissions.go` |
 | Cases and reports | `abuse-report-service/data/repositories/cases.go`, tables `abuse_cases` and `abuse_reports` in `migration-job/schema/init.sql` |

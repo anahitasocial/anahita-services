@@ -103,9 +103,13 @@ on the certificates.
 
 **Calls over HTTP between the services,** where there is no gRPC
 (`anahita-libs/servicecalls`), use the same certificates the same way:
-`activitypub-service` and `atproto-service` answer `import-export-worker` on
-port 8443, which the gateway never routes, to find somebody or a post on
-another server and keep it, for an import (roadmap row 124). With `GRPC_TLS`
+`activitypub-service` and `atproto-service` answer on port 8443, which the
+gateway never routes: `import-export-worker`, to find somebody or a post on
+another server and keep it, for an import (roadmap row 124); and
+abuse-report-service, to send a report to the server of what was reported
+([Abuse reports](abuse-reports.md#telling-its-own-server), row 177). Both
+callers find them at `ACTIVITYPUB_INTERNAL_HOST` and `ATPROTO_INTERNAL_HOST`,
+`activitypub-service` and `atproto-service` unless set. With `GRPC_TLS`
 off they answer plain HTTP there. Their certificates name them, and the
 development certificate is made again by `scripts/grpc-certs-init.sh` when
 it does not name every service.

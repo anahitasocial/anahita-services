@@ -53,6 +53,11 @@ const (
 
 	DefaultLanguage = "en-GB"
 
+	// ForwardLanguage is the language a reason is named in for another
+	// server (roadmap row 177): English, which every server's moderators
+	// can read, whatever this one's people speak.
+	ForwardLanguage = "en-GB"
+
 	DefaultBrowseLimit = 20
 	MaxBrowseLimit     = 100
 )

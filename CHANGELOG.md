@@ -18,6 +18,11 @@ Releases before v1.0.17 are described on GitHub, under
   sign-ups through the real form, then the first quarter of an hour of the
   people they made, for the development stack, with what they found
   ([The load test](docs/load-test.md)).
+- A report of a post or a profile from another server on the fediverse can
+  be sent to that server as well, when the reporter ticks it (row 177): a
+  `Flag` from this server, with the reason and the words, never the
+  reporter's name. The case shows where it was sent
+  ([Abuse reports](docs/abuse-reports.md#telling-its-own-server)).
 
 ### Changed
 
@@ -30,6 +35,13 @@ Releases before v1.0.17 are described on GitHub, under
 - Following somebody already followed, by a second tap or from a second
   device, answered 500; it is now answered as the first follow was, with
   nothing told again. Found by the load test.
+
+### Upgrading
+
+1. **One migration,** `report_forwarding`: three columns on
+   `abuse_reports`, for where a report was sent and the server a report
+   came from, run by the migration job as any upgrade's are
+   ([Upgrading](docs/deploying.md#upgrading)).
 
 ## v1.9.10 Birth, 2026-12-05
 

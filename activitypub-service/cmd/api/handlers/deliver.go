@@ -77,17 +77,21 @@ func (h *Handlers) Deliver(ctx context.Context, delivery federation.Delivery) er
 		return federation.Permanent(errors.New("the lab sends nothing to a real server"))
 	}
 
-	uuid, err := h.senderUUID(delivery.ActorID)
-	if err != nil {
-		return err
+	// The installation itself, for a report it sends on (row 177), signs
+	// with its own key; anybody else with theirs.
+	keyID := h.addresses.InstanceKey()
+	if delivery.ActorID != instanceNodeID {
+		uuid, err := h.senderUUID(delivery.ActorID)
+		if err != nil {
+			return err
+		}
+		if uuid == "" {
+			// Whoever it was sent for is gone. Nobody is left to sign it.
+			return federation.Permanent(errors.New("nobody here to send it for"))
+		}
+		keyID = h.addresses.Key(uuid)
 	}
-	if uuid == "" {
-		// Whoever it was sent for is gone. Nobody is left to sign it.
-		return federation.Permanent(errors.New("nobody here to send it for"))
-	}
-
-	keyID := h.addresses.Key(uuid)
-	err = h.Poster.Post(ctx, delivery.Target, delivery.Payload, func() (string, *rsaKey, error) {
+	err := h.Poster.Post(ctx, delivery.Target, delivery.Payload, func() (string, *rsaKey, error) {
 		return h.signerFor(delivery.ActorID, keyID)
 	})
 
