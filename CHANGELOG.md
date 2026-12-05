@@ -19,8 +19,10 @@ Releases before v1.0.17 are described on GitHub, under
   read at upload and never where it was taken. Shown (`camera` on each of a
   post's `files`) and sent to other servers as `exifData`, which Pixelfed
   and Vernissage read, only while its author turns on `camera_details`
-  (`PATCH /people/:id/camera-details`), and read from theirs. Upgrading runs the migration `20261205000001_camera_details`:
-  three columns, nothing rewritten. Deploy every service together, since
+  (`PATCH /people/:id/camera-details`), and read from theirs. Inspired by
+  projects such as Flickr, whose photo pages say how each photo was taken.
+  Upgrading runs the migration `20261205000001_camera_details`: three
+  columns, nothing rewritten. Deploy every service together, since
   an older one that edits a person would not carry the setting.
 - Refusing servers from a file (row 108): `POST /activitypub/blocks/import`
   reads Mastodon's CSV or one name a line, says what it would do, and with
