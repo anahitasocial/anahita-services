@@ -166,6 +166,32 @@ spec:
     name: anahita-grpc
     kind: Issuer
 ---
+# abuse-report-service answers activitypub-service on port 8443, with a
+# report another server sent (roadmap row 177), and calls the gRPC
+# services: its certificate serves both ways.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: anahita-grpc-abuse-report
+spec:
+  secretName: anahita-grpc-abuse-report
+  commonName: abuse-report-service
+  dnsNames:
+    - abuse-report-service
+    - abuse-report-service.anahita.svc
+    - abuse-report-service.anahita.svc.cluster.local
+  usages:
+    - server auth
+    - client auth
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: anahita-grpc
+    kind: Issuer
+---
 # What every caller presents.
 apiVersion: cert-manager.io/v1
 kind: Certificate

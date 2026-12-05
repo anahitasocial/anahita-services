@@ -129,6 +129,14 @@ func main() {
 	}
 	env.Queue = queue
 
+	// A report another server sent goes to abuse-report-service, on its
+	// internal port (roadmap row 177).
+	if reports, err := servicecalls.NewClient(30 * time.Second); err != nil {
+		log.Println("reports from other servers will not be taken:", err)
+	} else {
+		env.Reports, env.ReportsHost = reports, config.AbuseReportHost
+	}
+
 	// `app-binary lookup @alice@example.net`: look somebody up as the
 	// installation, print who was found, and stop. See docs/federation.md.
 	if len(os.Args) == 3 && os.Args[1] == "lookup" {

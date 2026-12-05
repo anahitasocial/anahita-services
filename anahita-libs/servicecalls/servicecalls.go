@@ -1,8 +1,10 @@
 // Package servicecalls is the installation's services calling each other
 // over HTTP, where there is no gRPC: import-export-worker asking
 // activitypub-service and atproto-service to find a person or a post on
-// another server and keep it (roadmap row 124), and abuse-report-service
-// asking them to send a report on to that server (row 177).
+// another server and keep it (roadmap row 124), abuse-report-service
+// asking them to send a report on to that server (row 177), and
+// activitypub-service telling abuse-report-service of a report another
+// server sent here (row 177).
 //
 // On a port of its own, Port, which the gateway never routes, so nothing
 // from outside reaches it; and with TLS on, as everywhere but development,
@@ -40,7 +42,18 @@ const (
 	// installation's name, atproto-service a report from the reporter's
 	// Bluesky account.
 	ReportsPath = "/internal/reports"
+	// AbuseReportsPath is abuse-report-service's: a report from another
+	// server, about something here, added as anybody's is (row 177).
+	AbuseReportsPath = "/internal/abuse-reports"
 )
+
+// ServerReport is a report another server sent: what it is about here, the
+// server, and its words.
+type ServerReport struct {
+	TargetID int64  `json:"target_id"`
+	Server   string `json:"server"`
+	Content  string `json:"content"`
+}
 
 // Report is what is sent on: the post or profile reported, the words, and
 // for Bluesky, who reported it and Bluesky's name for the reason.
@@ -78,6 +91,8 @@ var (
 	ErrNotFederating = errors.New("not federating")
 	// ErrFailed: the other server could not be reached or understood.
 	ErrFailed = errors.New("failed")
+	// ErrTooMany: the caller, or whoever it speaks for, asked too often.
+	ErrTooMany = errors.New("too many")
 )
 
 // Serve answers handler on Port, and returns only if it cannot.
@@ -216,4 +231,39 @@ func AnswerSent(w http.ResponseWriter, to string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	_ = json.NewEncoder(w).Encode(Sent{To: to})
+}
+
+// AddServerReport asks abuse-report-service, at host, to add a report from
+// another server; the case it joined.
+func (c *Client) AddServerReport(ctx context.Context, host string, report ServerReport) (int64, error) {
+	body, err := json.Marshal(report)
+	if err != nil {
+		return 0, err
+	}
+	address := fmt.Sprintf("%s://%s:%s%s", c.scheme, host, c.port, AbuseReportsPath)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, address, bytes.NewReader(body))
+	if err != nil {
+		return 0, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	res, err := c.http.Do(req)
+	if err != nil {
+		return 0, fmt.Errorf("%w: %v", ErrFailed, err)
+	}
+	defer res.Body.Close()
+
+	switch res.StatusCode {
+	case http.StatusOK:
+		var found Found
+		if err := json.NewDecoder(res.Body).Decode(&found); err != nil || found.ID == 0 {
+			return 0, fmt.Errorf("%w: an answer with no id", ErrFailed)
+		}
+		return found.ID, nil
+	case http.StatusNotFound:
+		return 0, ErrNotFound
+	case http.StatusTooManyRequests:
+		return 0, ErrTooMany
+	default:
+		return 0, fmt.Errorf("%w: %s", ErrFailed, res.Status)
+	}
 }

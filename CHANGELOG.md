@@ -23,6 +23,11 @@ Releases before v1.0.17 are described on GitHub, under
   `Flag` from this server, with the reason and the words, never the
   reporter's name. The case shows where it was sent
   ([Abuse reports](docs/abuse-reports.md#telling-its-own-server)).
+- A report from another server on the fediverse, a `Flag`, opens a case
+  here as anybody's report does, with the server as the reporter and its
+  words (row 177): the posts here it names, or else the profile; at most
+  20 an hour from one server
+  ([Abuse reports](docs/abuse-reports.md#reports-from-other-servers)).
 
 ### Changed
 
@@ -42,6 +47,11 @@ Releases before v1.0.17 are described on GitHub, under
    `abuse_reports`, for where a report was sent and the server a report
    came from, run by the migration job as any upgrade's are
    ([Upgrading](docs/deploying.md#upgrading)).
+2. **abuse-report-service answers the other services on port 8443,** with
+   a certificate of its own: on Kubernetes, `anahita-grpc-abuse-report`,
+   issued by cert-manager from `k8s/base/grpc-tls.yml` when it is applied;
+   in docker-compose, `make up` makes the development certificate again to
+   name it. Deploy activitypub-service and abuse-report-service together.
 
 ## v1.9.10 Birth, 2026-12-05
 

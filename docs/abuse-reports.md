@@ -13,13 +13,14 @@ Its routes are in the API reference: [abuse-report-service](api/index.html#abuse
 1. [Reports and cases](#reports-and-cases)
 2. [Reporting something](#reporting-something)
 3. [Telling its own server](#telling-its-own-server)
-4. [The reasons list](#the-reasons-list)
-5. [Using your own reasons](#using-your-own-reasons)
-6. [Breaking a rule](#breaking-a-rule)
-7. [What administrators do](#what-administrators-do)
-8. [When the reported thing is deleted](#when-the-reported-thing-is-deleted)
-9. [Who sees what](#who-sees-what)
-10. [Where the code is](#where-the-code-is)
+4. [Reports from other servers](#reports-from-other-servers)
+5. [The reasons list](#the-reasons-list)
+6. [Using your own reasons](#using-your-own-reasons)
+7. [Breaking a rule](#breaking-a-rule)
+8. [What administrators do](#what-administrators-do)
+9. [When the reported thing is deleted](#when-the-reported-thing-is-deleted)
+10. [Who sees what](#who-sees-what)
+11. [Where the code is](#where-the-code-is)
 
 ## Reports and cases
 
@@ -92,6 +93,34 @@ mastodon.social" in the report dialog, and the report goes there as well
 
 abuse-report-service asks activitypub-service to send it, on the internal
 port (`POST /internal/reports`, `servicecalls`).
+
+## Reports from other servers
+
+Somebody on another server on the fediverse may report a post or a profile
+from here, and choose to tell this server. Their server sends a `Flag`, and
+it becomes a report here as anybody's does (roadmap row 177).
+
+1. **It opens the thing's case,** or joins its open one. The server is the
+   reporter, shown by its name where a person's would be: "mastodon.social
+   · Reported by another server". Its words are the report's, cut at 1,000
+   characters; the reason is `from_server`, built in as `rule` is, and one
+   of the reasons to filter cases by.
+2. **One report from each server in a case.** Another `Flag` from it about
+   the same thing takes its place, so one sent twice is one report.
+3. **Its posts, or else the profile.** A `Flag` names a profile and often
+   some of its posts: each post here it names is reported, the profile only
+   when it names no post here. What it names on other servers is left to
+   them, and only the first 20 addresses are read.
+4. **At most 20 an hour from one server.** Past that a `Flag` is taken and
+   dropped, and the log says so.
+5. **Only from a server that is listened to.** A refused server's `Flag` is
+   refused at the inbox, as everything it sends is, and every `Flag` must be
+   signed by the actor it names ([The inbox](federation.md#the-inbox)).
+6. **Who reported, there, is not known here.** Servers send the `Flag` from
+   their own actor.
+
+activitypub-service hands it to abuse-report-service on the internal port
+(`POST /internal/abuse-reports`, `servicecalls`).
 
 ## The reasons list
 
@@ -268,6 +297,7 @@ reports then stay, naming an account that is only a reserved handle.
 | The reporter | That their report was received. Nothing after that |
 | The person reported | Nothing. They are not told of the report, or who made it |
 | Their server, when the reporter ticked to tell it | The reason and the words, from this server, never who made it |
+| Another server reporting something here | Nothing of what is decided |
 | Administrators and super administrators | Every case, every report, who made it, and where it was sent |
 
 The network address a report came from is stored with it and is not shown in
@@ -285,11 +315,12 @@ administrator.
 | The service | `abuse-report-service/` |
 | Reporting something | `abuse-report-service/cmd/api/handlers/reports.go` (`Add`) |
 | Telling its own server | `abuse-report-service/cmd/api/handlers/reports.go` (`forward`), `activitypub-service/cmd/api/handlers/reports_out.go`, `anahita-libs/servicecalls/servicecalls.go` (`SendReport`) |
+| Reports from other servers | `activitypub-service/cmd/api/handlers/reports_in.go` (`flagged`), `abuse-report-service/cmd/api/handlers/internal.go` (`addFromServer`), `anahita-libs/servicecalls/servicecalls.go` (`AddServerReport`) |
 | The reasons list, and your own | `abuse-report-service/data/reasons/reasons.go` (`BuiltIn`, `Parse`, `Source`), `abuse-report-service/data/reasons/reasons.json`, setting `REASONS_PATH` |
 | What administrators do | `abuse-report-service/cmd/api/handlers/cases.go`, `abuse-report-service/cmd/api/permissions/permissions.go` |
 | Cases and reports | `abuse-report-service/data/repositories/cases.go`, tables `abuse_cases` and `abuse_reports` in `migration-job/schema/init.sql` |
 | When the reported thing is deleted | `abuse-report-service/cmd/api/handlers/events.go` (`Handle`) |
 | Blanking network addresses after 90 days | `abuse-report-service/cmd/api/main.go` (`forgetOldAddresses`) |
-| Limits: 20 reports an hour, 1,000 characters | `abuse-report-service/constants/constants.go` |
+| Limits: 20 reports an hour, from a person or a server, 1,000 characters | `abuse-report-service/constants/constants.go` |
 | Tests of the rules | `abuse-report-service/cmd/api/handlers/handlers_test.go`, `abuse-report-service/data/repositories/cases_integration_test.go` |
 | The web app | `src/containers/admin/Reports/`, `src/api/abuseReports.js` (anahita-web) |

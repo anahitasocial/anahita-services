@@ -1143,8 +1143,9 @@ says, until it is known who sent it:
    for from here; `Create`, `Update` and `Delete` of a note; `Like` and
    `Announce` (a repost) and their `Undo`; `Update` and `Delete` of the
    person themselves; `Move` of the person to another account
-   ([Somebody who moved](#somebody-who-moved)). Everything else is
-   answered `202` and ignored.
+   ([Somebody who moved](#somebody-who-moved)); `Flag`, a report from that
+   server ([Abuse reports](abuse-reports.md#reports-from-other-servers)).
+   Everything else is answered `202` and ignored.
 
 A message of more than a megabyte is refused. What cannot be checked is
 answered `401`, and nothing is kept of whoever sent it.

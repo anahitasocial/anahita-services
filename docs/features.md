@@ -147,6 +147,7 @@ is gathered at the end, [for planning](#not-built).
 | --- | --- | --- |
 | Report content | yes | [Abuse reports](abuse-reports.md) |
 | Forward reports to other servers | yes | To the fediverse, when the reporter ticks it; Bluesky planned ([Abuse reports](abuse-reports.md#telling-its-own-server)) |
+| Reports from other servers | yes | A `Flag` opens a case ([Abuse reports](abuse-reports.md#reports-from-other-servers)) |
 | Block servers (admin) | yes | [Federation](federation.md) |
 | Limit servers | no | |
 | Allowlist federation | no | |

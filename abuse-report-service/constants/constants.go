@@ -33,6 +33,11 @@ const (
 	// are the reasons (roadmap row 102, part 6).
 	ReasonRule = "rule"
 
+	// ReasonFromServer is the reason of a report another server sent (a
+	// Flag, roadmap row 177): its words say why, in its own terms. Not in
+	// the reasons file either: nobody here chooses it.
+	ReasonFromServer = "from_server"
+
 	// DetailsMaxLength is how much a reporter may write. Enough to explain,
 	// short enough that a queue of reports can be read.
 	DetailsMaxLength = 1000
@@ -45,6 +50,12 @@ const (
 	ReportsPerHour = 20
 
 	RateLimitScopeReport = "abuse_report_reporter"
+
+	// ServerReportsPerHour is how many reports one other server may send
+	// in an hour (roadmap row 177): as many as one person here may file.
+	ServerReportsPerHour = 20
+
+	RateLimitScopeServer = "abuse_report_server"
 
 	// AddressRetentionDays is how long a report keeps the network address it
 	// came from. Long enough to look into a burst of false reports, and no

@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"anahita-libs/responses"
+	"context"
 	"net/http"
 	"strings"
 
@@ -18,6 +19,7 @@ import (
 	"anahita-libs/permissions"
 	"anahita-libs/policy"
 	"anahita-libs/ratelimit"
+	"anahita-libs/servicecalls"
 	"anahita-libs/sessions"
 	"anahita-libs/site"
 
@@ -37,6 +39,12 @@ type QuoteDetacher interface {
 }
 
 // Env is what the handlers work with.
+// ServerReports adds a report another server sent, and answers the case
+// it joined (anahita-libs/servicecalls).
+type ServerReports interface {
+	AddServerReport(ctx context.Context, host string, report servicecalls.ServerReport) (int64, error)
+}
+
 type Env struct {
 	Site     site.Addresses
 	Nodes    services.GraphNodeGRPCInterface
@@ -88,6 +96,10 @@ type Env struct {
 	Lab bool
 	// The servers that are refused. Nil for none, in tests.
 	Blocks repositories.BlocksInterface
+	// Where a report another server sent goes: abuse-report-service, at
+	// ReportsHost (roadmap row 177). Nil takes none, in tests.
+	Reports     ServerReports
+	ReportsHost string
 	// The accounts refused one by one, on this network and Bluesky
 	// (docs/plans/done/refused-accounts.md).
 	RefusedAccounts federation.RefusedAccountsInterface

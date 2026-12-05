@@ -71,6 +71,14 @@ func main() {
 
 	NewRoutes(h, authorize).Init(e)
 
+	// Reports other servers sent, from activitypub-service, on a port the
+	// gateway never routes (roadmap row 177).
+	go func() {
+		if err := servicecalls.Serve(h.Internal.Routes()); err != nil {
+			log.Println("servicecalls:", err)
+		}
+	}()
+
 	// Served until told to stop, then stopped gracefully.
 	server.Run(e)
 }

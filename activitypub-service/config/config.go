@@ -28,6 +28,10 @@ type Config struct {
 	CryptBackend  string
 	CryptLocalKey string
 	AwsKmsKeyId   string
+	// Where abuse-report-service answers the installation's own calls, for
+	// a report another server sent (ABUSE_REPORT_INTERNAL_HOST; roadmap row
+	// 177).
+	AbuseReportHost string
 }
 
 func NewConfig() *Config {
@@ -39,6 +43,10 @@ func NewConfig() *Config {
 		CryptBackend:   getenv.String("CRYPT_BACKEND", constants.CryptBackendLocal),
 		CryptLocalKey:  os.Getenv("CRYPT_LOCAL_KEY"),
 		AwsKmsKeyId:    os.Getenv("AWS_KMS_KEY_ID"),
+	}
+	config.AbuseReportHost = strings.TrimSpace(os.Getenv("ABUSE_REPORT_INTERNAL_HOST"))
+	if config.AbuseReportHost == "" {
+		config.AbuseReportHost = "abuse-report-service"
 	}
 
 	return config

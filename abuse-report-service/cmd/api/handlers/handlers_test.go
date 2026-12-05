@@ -82,7 +82,7 @@ func (f *fakeCases) AddReport(target entities.Case, report entities.Report) (int
 	}
 
 	for _, existing := range f.reports[open.ID] {
-		if existing.ReporterID == report.ReporterID {
+		if existing.ReporterID == report.ReporterID && existing.ReporterServer == report.ReporterServer {
 			existing.ReasonKey, existing.Details = report.ReasonKey, report.Details
 			existing.RuleTitle, existing.RuleProfileID = report.RuleTitle, report.RuleProfileID
 			return open.ID, false, nil

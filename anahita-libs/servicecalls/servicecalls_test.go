@@ -2,6 +2,7 @@ package servicecalls
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net"
 	"net/http"
@@ -53,5 +54,38 @@ func TestTheAnswersComeBack(t *testing.T) {
 	}
 	if id, err := client.Post(ctx, host, "https://rocinante.example/notes/1"); err != nil || id != 7 {
 		t.Errorf("post: %d %v", id, err)
+	}
+}
+
+// A report from another server comes back as the case it joined, or as why
+// it was not added: nothing here by that id, or that server too often.
+func TestAServerReportComesBack(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST "+AbuseReportsPath, func(w http.ResponseWriter, r *http.Request) {
+		var report ServerReport
+		_ = json.NewDecoder(r.Body).Decode(&report)
+		switch {
+		case report.Server == "busy.example":
+			Answer(w, http.StatusTooManyRequests, 0, "too_many")
+		case report.TargetID == 9:
+			Answer(w, http.StatusOK, 3, "")
+		default:
+			Answer(w, http.StatusNotFound, 0, "not_found")
+		}
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+	host, port, _ := net.SplitHostPort(server.Listener.Addr().String())
+	client := &Client{http: &http.Client{Timeout: time.Second}, scheme: "http", port: port}
+	ctx := context.Background()
+
+	if id, err := client.AddServerReport(ctx, host, ServerReport{TargetID: 9, Server: "tycho.example"}); err != nil || id != 3 {
+		t.Errorf("added: %d %v", id, err)
+	}
+	if _, err := client.AddServerReport(ctx, host, ServerReport{TargetID: 8, Server: "tycho.example"}); !errors.Is(err, ErrNotFound) {
+		t.Errorf("nothing there: %v", err)
+	}
+	if _, err := client.AddServerReport(ctx, host, ServerReport{TargetID: 9, Server: "busy.example"}); !errors.Is(err, ErrTooMany) {
+		t.Errorf("too many: %v", err)
 	}
 }

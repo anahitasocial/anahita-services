@@ -165,6 +165,10 @@ func (h *Handlers) Inbox(c echo.Context) error {
 	case "Move":
 		// Their account, moved to another (moving.go).
 		err = h.moved(ctx, from, &activity)
+	case "Flag":
+		// A report, from that server, of somebody or something here
+		// (reports_in.go).
+		err = h.flagged(ctx, from, body)
 	}
 	if err != nil {
 		// Ours to have done and not done. The sender tries again.

@@ -36,13 +36,16 @@ type Handlers struct {
 	Reports *reportsHandler
 	Cases   *casesHandler
 	Events  *eventsHandler
+	// What the installation's own services ask, on servicecalls.Port.
+	Internal *internalHandler
 }
 
 func NewHandlers(env *Env) *Handlers {
 	return &Handlers{
-		Reasons: &reasonsHandler{env},
-		Reports: &reportsHandler{env},
-		Cases:   &casesHandler{env},
-		Events:  &eventsHandler{env},
+		Reasons:  &reasonsHandler{env},
+		Reports:  &reportsHandler{env},
+		Cases:    &casesHandler{env},
+		Events:   &eventsHandler{env},
+		Internal: &internalHandler{env},
 	}
 }

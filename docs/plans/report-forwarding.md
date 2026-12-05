@@ -110,7 +110,10 @@ Claude's, on 2026-12-05.
    port, to add a report from that server: `reporter_id` 0,
    `reporter_server` its domain, the reason `from_server`, "Reported by
    another server", built in as `rule` is; the words, cut at 1,000
-   characters; the `Flag`'s id, so that one sent twice is one report.
+   characters. One sent twice is one report, by the unique key below.
+   Each post here that it names; the profile only when it names no post
+   here, so a report is one case for each thing, not one more for the
+   profile every time.
 3. **One report for each server in a case,** as for a person: the unique
    key becomes the case, the reporter and the server.
 4. **At most 20 an hour from one server;** past that, the `Flag` is taken
@@ -143,7 +146,7 @@ Claude's, on 2026-12-05.
 | Phase | | Notes |
 | --- | --- | --- |
 | 1. Sending to the fediverse | ✅ | 2026-12-05. Tried on the development stack against a stand-in server, `holden.test`: the `Flag` queued from the server's actor to its shared inbox |
-| 2. Receiving from the fediverse | ⬜ | |
+| 2. Receiving from the fediverse | ✅ | 2026-12-05. abuse-report-service answers on port 8443, with a certificate of its own. Tried on the development stack with a `Flag` signed by a stand-in on `holden.test` |
 | 3. Sending to Bluesky | ⬜ | |
 
 Planned 2026-12-05.
