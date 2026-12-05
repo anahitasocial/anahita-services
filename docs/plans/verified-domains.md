@@ -13,7 +13,7 @@ nobody else can write.
 | --- | --- | --- |
 | 1 | `verified_domains`, the DNS check, its routes; `verified` set by the check alone | ✅ |
 | 2 | Checked again every day, as a channel's is; lapsed when gone a week, its owner told | ✅ |
-| 3 | Settings: the record to add, Check now, its state; the badge beside the name, the domain in its tooltip and the About card | ⬜ |
+| 3 | Settings: the record to add, Check now, its state; the badge beside the name, the domain in its tooltip and the About card | ✅ |
 | 4 | The fediverse: the domain sent as a profile link Mastodon can tick | ⬜ |
 | 5 | The docs; tried with a real domain's record; changelogs | ⬜ |
 
@@ -32,8 +32,16 @@ nobody else can write.
    (`domain.lapsed.v1`), and notification-service tells the owner
    (`domain_lapsed`); a proof found again puts the mark back on a profile
    with none. The app shows the notification in phase 3.
-3. Not yet: the `_atproto` record as a second proof (The proof, 2.2); it
-   needs the person's DID from atproto-service, and comes with phase 3.
+3. Phase 3 (2026-12-05), in anahita-web: the Domain card in a person's
+   Account section and on a group's or a channel's Info tab
+   (`actors/Settings/Domain.jsx`), the mark after the name wherever a
+   name is drawn (`components/VerifiedMark.jsx`), the domain in the About
+   card, and the `domain_lapsed` notification. A post's `author` now
+   carries `verified` and `verified_domain`. Tried on the development
+   stack at desktop and mobile sizes, a lapse included.
+4. Not yet: the `_atproto` record as a second proof (The proof, 2.2); it
+   needs the person's DID from atproto-service, and comes with phase 4,
+   the other networks.
 
 ## Contents
 

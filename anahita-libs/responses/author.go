@@ -15,6 +15,9 @@ func NewAuthor(node *entities.AnahitaNode) *Author {
 		Alias:  node.Alias,
 		Name:   node.Name,
 		Avatar: make(map[string]Image),
+		// Its mark (roadmap row 63 of anahita-web).
+		Verified:       node.Verified,
+		VerifiedDomain: verifiedDomain(node),
 	}
 
 	if node.Avatar != nil {
@@ -39,6 +42,10 @@ type Author struct {
 	// Its picture, in each size there is: `small`, `medium`, `large`,
 	// `square`.
 	Avatar map[string]Image `json:"avatar_urls,omitempty"`
+	// Whether the profile proved it holds a domain, by a TXT record.
+	Verified bool `json:"verified,omitempty"`
+	// The domain it proved, as people read it.
+	VerifiedDomain string `json:"verified_domain,omitempty"`
 }
 
 func (a *Author) MapAuthor(person *entities.Person) *Author {
@@ -52,6 +59,9 @@ func (a *Author) MapAuthor(person *entities.Person) *Author {
 		Alias:  person.Alias,
 		Name:   person.Name,
 		Avatar: make(map[string]Image),
+		// Its mark (roadmap row 63 of anahita-web).
+		Verified:       person.Verified,
+		VerifiedDomain: verifiedDomain(&person.AnahitaNode),
 	}
 
 	if person.Avatar != nil {

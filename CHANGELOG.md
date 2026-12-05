@@ -42,6 +42,8 @@ Releases before v1.0.17 are described on GitHub, under
 - A verified domain is looked at again every day; gone a week, the mark
   comes off and the person, or the admins, are told (`domain_lapsed`), and
   found again it comes back (row 63, phase 2).
+- A post's `author` is sent with `verified` and `verified_domain` too, so
+  that the mark is shown beside the name on a post (row 63, phase 3).
 
 ### Changed
 

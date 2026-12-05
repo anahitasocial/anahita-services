@@ -12639,7 +12639,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-Author" data-search="author alias avatar_urls id name type">
+<div class="route schema" id="schema-Author" data-search="author alias avatar_urls id name type verified verified_domain">
 <h3>Author</h3>
 <p>Who wrote something.</p>
 <table>
@@ -12650,6 +12650,8 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
 <tr><td><code>name</code></td><td>string</td><td>A profile&#39;s name, or a post&#39;s title where it has one.</td></tr>
 <tr><td><code>type</code></td><td>string</td><td>What kind of thing it is: <code>node.actor.&lt;service&gt;.person.v1</code>, <code>...group.v1</code>, <code>...event.v1</code>, or a post&#39;s kind.</td></tr>
+<tr><td><code>verified</code></td><td>boolean</td><td>Whether the profile proved it holds a domain, by a TXT record.</td></tr>
+<tr><td><code>verified_domain</code></td><td>string</td><td>The domain it proved, as people read it.</td></tr>
 </tbody>
 </table>
 </div>

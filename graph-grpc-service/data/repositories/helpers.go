@@ -184,6 +184,10 @@ func GetBaseSelectQuery() sq.SelectBuilder {
 		"COALESCE(author.alias, '') AS author_alias",
 		"COALESCE(author.avatar_filename, '') AS author_avatar_filename",
 		"COALESCE(author.meta, '') AS author_meta",
+		// Its mark, beside its name on what it wrote (roadmap row 63 of
+		// anahita-web).
+		"COALESCE(author.verified, 0) AS author_verified",
+		"COALESCE(author.verified_domain, '') AS author_verified_domain",
 	}...)
 
 	// Editor fields
@@ -351,6 +355,8 @@ func FetchNode(db *sql.DB, query sq.SelectBuilder) (*entities.AnahitaNode, error
 		&item.Author.Alias,
 		&item.Author.AvatarFilename,
 		&item.Author.Meta,
+		&item.Author.Verified,
+		&item.Author.VerifiedDomain,
 		// Editor fields
 		&item.Editor.ID,
 		&item.Editor.Type,
@@ -510,6 +516,8 @@ func FetchNodes(db *sql.DB, query sq.SelectBuilder) ([]*entities.AnahitaNode, er
 			&item.Author.Alias,
 			&item.Author.AvatarFilename,
 			&item.Author.Meta,
+			&item.Author.Verified,
+			&item.Author.VerifiedDomain,
 			// Editor fields
 			&item.Editor.ID,
 			&item.Editor.Type,
