@@ -10,6 +10,15 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- The load test (row 190): two k6 scripts in `scripts/loadtest`, many
+  sign-ups through the real form, then the first quarter of an hour of the
+  people they made, for the development stack, with what they found
+  ([The load test](docs/load-test.md)).
+
 ## v1.9.10 Birth, 2026-12-05
 
 ### Added

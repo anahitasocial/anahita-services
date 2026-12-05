@@ -36,7 +36,7 @@ does not hold up is around them:
 
 ## What there is
 
-[Registration](../registration.md): `REGISTRATION_MODE` (`open`,
+[Registration](../../registration.md): `REGISTRATION_MODE` (`open`,
 `approval`, `invite`, `closed`; `closed` unless set), an email confirmed by
 a code, a hidden field, a form refused when sent in under two seconds, a
 CSRF token, and limits for each source: 3 accounts an hour from one
@@ -118,7 +118,7 @@ people share one (a school, a mobile network). So:
    first super administrator inviting the next people; the overlays stay
    `closed`.
 8. **The firewall:** how to put one in front, in
-   [Deploying](../deploying.md): a limit on requests for the sign-up page
+   [Deploying](../../deploying.md): a limit on requests for the sign-up page
    from one address, and the provider's own bot rules, with AWS WAF and a
    provider-neutral one as examples.
 9. **Tried before opening:** a load test of sign-ups and of the first
@@ -145,8 +145,8 @@ people share one (a school, a mobile network). So:
 
 | Phase | | Notes |
 | --- | --- | --- |
-| 1. Domains and addresses | ✅ | Done 2026-12-05: [Who may sign up](../registration.md#who-may-sign-up) |
-| 2. Floods and the queue | ✅ | Done 2026-12-05: [When many come at once](../registration.md#when-many-come-at-once) |
-| 3. Defaults, the firewall and a load test | ⬜ | By the end of December 2026 |
+| 1. Domains and addresses | ✅ | Done 2026-12-05: [Who may sign up](../../registration.md#who-may-sign-up) |
+| 2. Floods and the queue | ✅ | Done 2026-12-05: [When many come at once](../../registration.md#when-many-come-at-once) |
+| 3. Defaults, the firewall and a load test | ✅ | Done 2026-12-05: recipes start `invite`, [A firewall in front](../../deploying.md#a-firewall-in-front), [The load test](../../load-test.md#results), which found a repeat follow answered 500 (fixed) |
 
-Planned 2026-11-30.
+Planned 2026-11-30. Done 2026-12-05.

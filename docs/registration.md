@@ -262,6 +262,9 @@ approval queue, in place of making the account, while either is so:
 5. A flood that gets past is a queue, then: the administrators turn a
    network or a domain down at once ([The approval queue](#the-approval-queue)),
    and a rule keeps it out ([Who may sign up](#who-may-sign-up)).
+6. Tried with 2,000 sign-ups in an hour, each from its own address: 200
+   accounts, the rest in the queue, and two emails to the administrators
+   ([The load test](load-test.md#results)).
 
 ## Terms of Service and Privacy Policy
 
