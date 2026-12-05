@@ -1423,10 +1423,12 @@ nothing. Nothing is sent to the servers refused, as with one.
 
 In the web app the list is in **Server settings, under Federated**, in
 the **Refused servers** tab: the servers refused with why, a search by name
-or reason, a button beside each to stop refusing it, and a dialog to refuse
-another. Import and Download are in the ⋮ of the card's header; a file
-chosen opens a dialog saying what it would do, a sentence for each kind,
-and refuses nothing until **Refuse 312**. The list is read a page at a
+or reason, a button beside each to stop refusing it, and a + in the
+card's header that opens a dialog to refuse another. Import and Download
+are in the ⋮ beside it. Import first says what a file may hold, the
+columns read and an example, for somebody making their own; a file chosen
+opens a dialog saying what it would do, a sentence for each kind, and
+refuses nothing until **Refuse 312**. The list is read a page at a
 time as it is scrolled, so a list of thousands is no heavier than a list of
 ten.
 
