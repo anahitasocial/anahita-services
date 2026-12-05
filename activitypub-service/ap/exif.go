@@ -21,8 +21,8 @@ import (
 //	  …
 //	]
 //
-// Only the eight details anahita-libs/camera keeps go, and only they are
-// read; the rest of what a server sends is passed over.
+// Only the details anahita-libs/camera keeps go, and only they are read;
+// the rest of what a server sends is passed over.
 
 // PropertyValue is one of them: an EXIF tag and its value, as text.
 type PropertyValue struct {
@@ -54,6 +54,11 @@ func ExifDataOf(d *camera.CameraDetails) []PropertyValue {
 	add("LensModel", d.Lens)
 	if d.FocalLength > 0 {
 		add("FocalLength", decimal(d.FocalLength)+" mm")
+	}
+	// As EXIF writes it, and Vernissage: whole millimetres, no unit.
+	// Pixelfed writes "35 mm"; both are read.
+	if d.FocalLength35 > 0 {
+		add("FocalLengthIn35mmFilm", strconv.Itoa(d.FocalLength35))
 	}
 	if d.Aperture > 0 {
 		add("FNumber", "f/"+decimal(d.Aperture))
@@ -130,16 +135,17 @@ func CameraOf(raw json.RawMessage) *camera.CameraDetails {
 		return ""
 	}
 	return camera.FromTags(camera.Tags{
-		Make:         tags["Make"],
-		Model:        tags["Model"],
-		Lens:         tags["LensModel"],
-		FocalLength:  leadingNumber(tags["FocalLength"]),
-		FNumber:      leadingNumber(tags["FNumber"]),
-		ExposureTime: leadingNumber(tags["ExposureTime"]),
-		ISO:          leadingNumber(first("PhotographicSensitivity", "ISOSpeedRatings")),
-		Flash:        flashOf(tags["Flash"]),
-		Taken:        first("DateTimeOriginal", "DateTime"),
-		Offset:       first("OffsetTimeOriginal", "OffsetTime"),
+		Make:          tags["Make"],
+		Model:         tags["Model"],
+		Lens:          tags["LensModel"],
+		FocalLength:   leadingNumber(tags["FocalLength"]),
+		FocalLength35: leadingNumber(tags["FocalLengthIn35mmFilm"]),
+		FNumber:       leadingNumber(tags["FNumber"]),
+		ExposureTime:  leadingNumber(tags["ExposureTime"]),
+		ISO:           leadingNumber(first("PhotographicSensitivity", "ISOSpeedRatings")),
+		Flash:         flashOf(tags["Flash"]),
+		Taken:         first("DateTimeOriginal", "DateTime"),
+		Offset:        first("OffsetTimeOriginal", "OffsetTime"),
 	})
 }
 

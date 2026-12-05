@@ -33,11 +33,11 @@ type PhotoUpload struct {
 	File apidoc.File `form:"file" validate:"required"`
 	// How it was taken, as the client read it from the original, for a
 	// client that sends the photo drawn again and so without its EXIF:
-	// JSON with any of make, model, lens, focal_length (mm), f_number,
-	// exposure_time (seconds), iso, flash (EXIF's number), taken (EXIF's
-	// "2026:11:28 16:42:10") and offset ("-08:00"). Passed over when the
-	// file carries its own; nothing else is read (docs/photos.md, "Camera
-	// details").
+	// JSON with any of make, model, lens, focal_length (mm),
+	// focal_length_35mm (mm), f_number, exposure_time (seconds), iso, flash
+	// (EXIF's number), taken (EXIF's "2026:11:28 16:42:10") and offset
+	// ("-08:00"). Passed over when the file carries its own; nothing else is
+	// read (docs/photos.md, "Camera details").
 	Camera string `form:"camera"`
 }
 

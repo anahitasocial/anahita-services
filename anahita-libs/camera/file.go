@@ -14,8 +14,8 @@ const searched = 512 * 1024
 
 // FromFile is what an uploaded photo says of how it was taken, read before
 // it is written out again, or nil. A JPEG's EXIF is where JPEG keeps it; a
-// HEIC's, a PNG's or a WebP's is found by what starts it. Nothing but the
-// eight details is read from it.
+// HEIC's, a PNG's or a WebP's is found by what starts it. Nothing but these
+// details is read from it.
 func FromFile(content []byte) *CameraDetails {
 	block := exifBlock(content)
 	if block == nil {
@@ -26,16 +26,18 @@ func FromFile(content []byte) *CameraDetails {
 		return nil
 	}
 	return FromTags(Tags{
-		Make:         stringOf(x, exif.Make),
-		Model:        stringOf(x, exif.Model),
-		Lens:         stringOf(x, exif.LensModel),
-		FocalLength:  ratOf(x, exif.FocalLength),
-		FNumber:      ratOf(x, exif.FNumber),
-		ExposureTime: ratOf(x, exif.ExposureTime),
-		ISO:          float64(intOf(x, exif.ISOSpeedRatings, -1)),
-		Flash:        flashOf(x),
-		Taken:        stringOf(x, exif.DateTimeOriginal),
-		Offset:       offsetOf(x),
+		Make:        stringOf(x, exif.Make),
+		Model:       stringOf(x, exif.Model),
+		Lens:        stringOf(x, exif.LensModel),
+		FocalLength: ratOf(x, exif.FocalLength),
+		// A SHORT, in whole millimetres; 0 is a camera that did not know.
+		FocalLength35: float64(intOf(x, exif.FocalLengthIn35mmFilm, 0)),
+		FNumber:       ratOf(x, exif.FNumber),
+		ExposureTime:  ratOf(x, exif.ExposureTime),
+		ISO:           float64(intOf(x, exif.ISOSpeedRatings, -1)),
+		Flash:         flashOf(x),
+		Taken:         stringOf(x, exif.DateTimeOriginal),
+		Offset:        offsetOf(x),
 	})
 }
 

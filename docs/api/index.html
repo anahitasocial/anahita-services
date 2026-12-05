@@ -8809,7 +8809,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td><code>access</code></td><td>string</td><td>Who may see it (<a href="../permissions.md">permissions.md</a>). The widest the installation allows when left out. One of <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code>, <code>myself</code>. <code>public</code> unless given.</td></tr>
 <tr><td><code>allow_download</code></td><td>boolean</td><td>Whether whoever can see it may download it. Left out, the post starts with what the profile it is on says.</td></tr>
 <tr><td><code>alt_text</code></td><td>string</td><td>What the one image of a form post shows.</td></tr>
-<tr><td><code>camera</code></td><td>string</td><td>How the one image of a form post was taken, as the client read it from the original, for a client that sends the photo drawn again and so without its EXIF: JSON with any of make, model, lens, focal_length (mm), f_number, exposure_time (seconds), iso, flash (EXIF&#39;s number), taken (EXIF&#39;s &#34;2026:11:28 16:42:10&#34;) and offset (&#34;-08:00&#34;). Passed over when the file carries its own; nothing else is read (docs/photos.md, &#34;Camera details&#34;).</td></tr>
+<tr><td><code>camera</code></td><td>string</td><td>How the one image of a form post was taken, as the client read it from the original, for a client that sends the photo drawn again and so without its EXIF: JSON with any of make, model, lens, focal_length (mm), focal_length_35mm (mm), f_number, exposure_time (seconds), iso, flash (EXIF&#39;s number), taken (EXIF&#39;s &#34;2026:11:28 16:42:10&#34;) and offset (&#34;-08:00&#34;). Passed over when the file carries its own; nothing else is read (docs/photos.md, &#34;Camera details&#34;).</td></tr>
 <tr><td><code>content</code></td><td>string</td><td>Its words, as Markdown, if it has any. Up to 500 characters, a link counted as 23. At most 8000 characters.</td></tr>
 <tr><td><code>language</code></td><td>string</td><td>The language it is written in, as a BCP 47 tag: &#34;en&#34;, &#34;fr-CA&#34;. At most 12 characters.</td></tr>
 <tr><td><code>library_only</code></td><td>boolean</td><td>In the author&#39;s media library only: put up from inside the article editor to be shown in an article, and listed and announced nowhere. Only on the author&#39;s own profile.</td></tr>
@@ -8851,7 +8851,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>camera</code></td><td>string</td><td>How it was taken, as the client read it from the original, for a client that sends the photo drawn again and so without its EXIF: JSON with any of make, model, lens, focal_length (mm), f_number, exposure_time (seconds), iso, flash (EXIF&#39;s number), taken (EXIF&#39;s &#34;2026:11:28 16:42:10&#34;) and offset (&#34;-08:00&#34;). Passed over when the file carries its own; nothing else is read (docs/photos.md, &#34;Camera details&#34;).</td></tr>
+<tr><td><code>camera</code></td><td>string</td><td>How it was taken, as the client read it from the original, for a client that sends the photo drawn again and so without its EXIF: JSON with any of make, model, lens, focal_length (mm), focal_length_35mm (mm), f_number, exposure_time (seconds), iso, flash (EXIF&#39;s number), taken (EXIF&#39;s &#34;2026:11:28 16:42:10&#34;) and offset (&#34;-08:00&#34;). Passed over when the file carries its own; nothing else is read (docs/photos.md, &#34;Camera details&#34;).</td></tr>
 <tr><td><code>file</code> <span class="required">always</span></td><td>file</td><td>The image: a JPEG, a PNG, a WebP, a HEIC or an AVIF, of at most 10 MB.</td></tr>
 </tbody>
 </table>
@@ -12316,7 +12316,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-CameraDetails" data-search="cameradetails aperture flash focal_length iso lens make model shutter taken_at">
+<div class="route schema" id="schema-CameraDetails" data-search="cameradetails aperture flash focal_length focal_length_35mm iso lens make model shutter taken_at">
 <h3>CameraDetails</h3>
 <p>CameraDetails are how a photo was taken, as they are kept, shown and sent. Each is left out when it is not known.</p>
 <table>
@@ -12325,6 +12325,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>aperture</code></td><td>number</td><td>The f-number: 2.8 is ƒ/2.8.</td></tr>
 <tr><td><code>flash</code></td><td>boolean</td><td>Whether the flash fired.</td></tr>
 <tr><td><code>focal_length</code></td><td>number</td><td>In millimetres, as the lens was set: 23, or 6.8 for a mobile&#39;s.</td></tr>
+<tr><td><code>focal_length_35mm</code></td><td>integer</td><td>The focal length a full-frame (35 mm film) camera would need for the same view, in whole millimetres, as the camera worked it out: 35 for a Fujifilm&#39;s 23. Only cameras write it, not a lens.</td></tr>
 <tr><td><code>iso</code></td><td>integer</td><td></td></tr>
 <tr><td><code>lens</code></td><td>string</td><td>The lens, as the camera names it.</td></tr>
 <tr><td><code>make</code></td><td>string</td><td>Who made the camera, as people write it: &#34;Fujifilm&#34;, not &#34;FUJIFILM&#34;.</td></tr>

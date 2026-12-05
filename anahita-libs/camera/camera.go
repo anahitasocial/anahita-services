@@ -1,9 +1,9 @@
 // Package camera is what a photo says of how it was taken: the camera and
-// lens, the focal length, aperture, shutter and ISO, whether the flash
-// fired, and when (roadmap row 192 of anahita-web, docs/photos.md, "Camera
-// details").
+// lens, the focal length and its 35 mm equivalent, aperture, shutter and
+// ISO, whether the flash fired, and when (roadmap row 192 of anahita-web,
+// docs/photos.md, "Camera details").
 //
-// Eight details and nothing more. Where a photo was taken, a camera's
+// These and nothing more. Where a photo was taken, a camera's
 // serial number, its owner's name, the software it was edited with and the
 // rest of what a file can carry are never read, from a file, from a
 // browser or from another server.
@@ -39,6 +39,10 @@ type CameraDetails struct {
 	Lens string `json:"lens,omitempty"`
 	// In millimetres, as the lens was set: 23, or 6.8 for a mobile's.
 	FocalLength float64 `json:"focal_length,omitempty"`
+	// The focal length a full-frame (35 mm film) camera would need for the
+	// same view, in whole millimetres, as the camera worked it out: 35 for
+	// a Fujifilm's 23. Only cameras write it, not a lens.
+	FocalLength35 int `json:"focal_length_35mm,omitempty"`
 	// The f-number: 2.8 is ƒ/2.8.
 	Aperture float64 `json:"aperture,omitempty"`
 	// How long the shutter was open, in seconds: "1/250", or "2" or
@@ -62,7 +66,9 @@ type Tags struct {
 	Lens  string `json:"lens"`
 	// In millimetres.
 	FocalLength float64 `json:"focal_length"`
-	FNumber     float64 `json:"f_number"`
+	// EXIF's FocalLengthIn35mmFilm, in millimetres.
+	FocalLength35 float64 `json:"focal_length_35mm"`
+	FNumber       float64 `json:"f_number"`
 	// In seconds.
 	ExposureTime float64 `json:"exposure_time"`
 	ISO          float64 `json:"iso"`
@@ -83,12 +89,13 @@ const MaxText = 64
 // camera could say, or nil when nothing is left.
 func FromTags(t Tags) *CameraDetails {
 	d := &CameraDetails{
-		Lens:        text(t.Lens),
-		FocalLength: within(t.FocalLength, 0.1, 5000),
-		Aperture:    within(t.FNumber, 0.5, 128),
-		Shutter:     shutter(t.ExposureTime),
-		ISO:         int(math.Round(within(t.ISO, 1, 10_000_000))),
-		TakenAt:     takenAt(t.Taken, t.Offset),
+		Lens:          text(t.Lens),
+		FocalLength:   within(t.FocalLength, 0.1, 5000),
+		FocalLength35: int(math.Round(within(t.FocalLength35, 1, 5000))),
+		Aperture:      within(t.FNumber, 0.5, 128),
+		Shutter:       shutter(t.ExposureTime),
+		ISO:           int(math.Round(within(t.ISO, 1, 10_000_000))),
+		TakenAt:       takenAt(t.Taken, t.Offset),
 	}
 	d.Make, d.Model = cameraName(text(t.Make), text(t.Model))
 	if t.Flash != nil && *t.Flash >= 0 {

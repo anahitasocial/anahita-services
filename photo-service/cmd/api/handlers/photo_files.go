@@ -63,7 +63,7 @@ func (h *photoHandler) storeImage(c echo.Context, owner *entities.AnahitaNode, v
 	// How it was taken (roadmap row 192 of anahita-web), read before the
 	// photo is written out again, which leaves it behind: from the file
 	// itself, or else as the browser read it from the original, before it
-	// drew the photo again smaller to send it. The eight details alone,
+	// drew the photo again smaller to send it. Those details alone,
 	// never where it was taken (anahita-libs/camera). Kept whether or not
 	// the person shares them; shown and sent only while they do.
 	details := camera.FromFile(content)

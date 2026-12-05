@@ -108,7 +108,7 @@ it, by the sweeper (`graph-grpc-service/sweeper/uploads.go`).
 What arrives is never stored as it is. Each image is turned the right way up
 and written out again at each size, so nothing a file carries besides its
 picture and its colour profile reaches storage: not where it was taken,
-nor anything else of its EXIF. How it was taken, the eight details of
+nor anything else of its EXIF. How it was taken, the details of
 [Camera details](#camera-details), is read before and kept beside it, never
 in it. The colour profile is carried to every size
 as the file had it (`anahita-libs/images/icc.go`), so that a photo taken in
@@ -211,12 +211,12 @@ one rule to explain and no order of changes to get wrong.
 ## Camera details
 
 How each photo was taken (roadmap row 192 of anahita-web): the camera and
-lens, the focal length, aperture, shutter and ISO, whether the flash fired,
-and when. Shared by a person who chooses to, off until they do, shown on a
+lens, the focal length and its 35 mm equivalent, aperture, shutter and ISO,
+whether the flash fired, and when. Shared by a person who chooses to, off until they do, shown on a
 photo's own page and sent with it to other servers, as Flickr shows them and
 Pixelfed sends them.
 
-**What is read, and what never is.** Eight details, and nothing else:
+**What is read, and what never is.** These, and nothing else:
 
 | Detail | Kept as | Example |
 | --- | --- | --- |
@@ -224,6 +224,7 @@ Pixelfed sends them.
 | `model` | The camera, without its maker's name | `X-T5` |
 | `lens` | The lens, as the camera names it | `XF23mmF2 R WR` |
 | `focal_length` | Millimetres | `23` |
+| `focal_length_35mm` | Whole millimetres: what a full-frame camera would need for the same view, as the camera worked it out | `35` |
 | `aperture` | The f-number | `2.8` |
 | `shutter` | Seconds, as photographers write them | `1/250`, `2` |
 | `iso` | | `200` |
@@ -243,7 +244,7 @@ letters) is left out. One function holds all three sources to these rules:
    (`camera.FromFile`): a JPEG's EXIF, or the EXIF block of a HEIC, a PNG or
    a WebP.
 2. **The browser**, for a photo it draws again before sending it, smaller or
-   as a JPEG, which loses its EXIF: the web app reads the eight from the
+   as a JPEG, which loses its EXIF: the web app reads them from the
    original (`src/utils/photoCamera.js`, with exifr) and sends them as
    `camera`, JSON, beside the file (`POST /photos/:owner_id/uploads`). Taken
    only when the file has none of its own.
@@ -281,6 +282,7 @@ over it:
     { "@type": "PropertyValue", "name": "Model", "value": "X-T5" },
     { "@type": "PropertyValue", "name": "LensModel", "value": "XF23mmF2 R WR" },
     { "@type": "PropertyValue", "name": "FocalLength", "value": "23 mm" },
+    { "@type": "PropertyValue", "name": "FocalLengthIn35mmFilm", "value": "35" },
     { "@type": "PropertyValue", "name": "FNumber", "value": "f/2.8" },
     { "@type": "PropertyValue", "name": "ExposureTime", "value": "1/250" },
     { "@type": "PropertyValue", "name": "PhotographicSensitivity", "value": "200" },
@@ -295,7 +297,11 @@ The post's `@context` says what `exifData`, `PropertyValue` and `value` are,
 as Pixelfed does. Read from other servers by those names and the older
 ones (`DateTimeOriginal`, `ISOSpeedRatings`, `OffsetTimeOriginal`), at most
 64 of them, each at most 128 letters, the number taken from each value
-(`23 mm` is 23, `f/2.8` is 2.8). An edit there, which comes as an Update,
+(`23 mm` is 23, `f/2.8` is 2.8). `FocalLengthIn35mmFilm` goes as EXIF
+writes it, whole millimetres with no unit, as Vernissage sends it; Pixelfed
+writes `35 mm`, read the same. Vernissage writes `DateTime` in UTC and
+sends no `OffsetTime`, so its photos show the time in UTC, and reads ours,
+the camera's own clock, as UTC. An edit there, which comes as an Update,
 replaces what was kept when the post has the same number of pictures
 (`federation.Keeper.recameraed`). Turning the setting on or off sends
 nothing by itself, and other servers keep what they were sent.

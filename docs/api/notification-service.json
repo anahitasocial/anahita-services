@@ -127,6 +127,11 @@
             "description": "In millimetres, as the lens was set: 23, or 6.8 for a mobile's.",
             "type": "number"
           },
+          "focal_length_35mm": {
+            "description": "The focal length a full-frame (35 mm film) camera would need for the same view, in whole millimetres, as the camera worked it out: 35 for a Fujifilm's 23. Only cameras write it, not a lens.",
+            "format": "int64",
+            "type": "integer"
+          },
           "iso": {
             "format": "int64",
             "type": "integer"

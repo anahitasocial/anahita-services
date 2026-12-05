@@ -26,7 +26,7 @@ const fromPixelfed = `[
   {"@type": "PropertyValue", "name": "OffsetTime", "value": "-08:00"},
   {"@type": "PropertyValue", "name": "Software", "value": "Lightroom"},
   {"@type": "PropertyValue", "name": "GPSLatitude", "value": "49.2827"},
-  {"@type": "PropertyValue", "name": "Artist", "value": "` + "Ana Lucia, a name far too long to be a camera's or anybody's for that matter, padded out past a hundred and twenty-eight letters" + `"}
+  {"@type": "PropertyValue", "name": "Artist", "value": "` + "Maurice Moss, a name far too long to be a camera's or anybody's for that matter, padded out past a hundred and twenty-eight letters" + `"}
 ]`
 
 func TestCameraFromPixelfed(t *testing.T) {
@@ -35,12 +35,12 @@ func TestCameraFromPixelfed(t *testing.T) {
 		t.Fatal("nothing read")
 	}
 	if got.Name() != "Fujifilm X-T5" || got.Lens != "XF23mmF2 R WR" || got.FocalLength != 23 ||
-		got.Aperture != 2.8 || got.Shutter != "1/250" || got.ISO != 200 ||
+		got.FocalLength35 != 35 || got.Aperture != 2.8 || got.Shutter != "1/250" || got.ISO != 200 ||
 		got.Flash == nil || *got.Flash || got.TakenAt != "2026-11-28T16:42:10-08:00" {
 		t.Errorf("got %+v", got)
 	}
 	kept := got.JSON()
-	for _, never := range []string{"Lightroom", "49.28", "0.7", "Ana Lucia"} {
+	for _, never := range []string{"Lightroom", "49.28", "0.7", "Maurice Moss"} {
 		if strings.Contains(kept, never) {
 			t.Errorf("%q was kept: %s", never, kept)
 		}
@@ -76,7 +76,7 @@ func TestCameraSentAsPixelfedReadsIt(t *testing.T) {
 	fired := true
 	sent := &camera.CameraDetails{
 		Make: "Nikon", Model: "Z 6", Lens: "NIKKOR Z 50mm f/1.8 S", FocalLength: 50,
-		Aperture: 1.8, Shutter: "2", ISO: 6400, Flash: &fired, TakenAt: "2026-11-28T22:05:00+01:00",
+		FocalLength35: 50, Aperture: 1.8, Shutter: "2", ISO: 6400, Flash: &fired, TakenAt: "2026-11-28T22:05:00+01:00",
 	}
 	items := ExifDataOf(sent)
 	byName := map[string]string{}
@@ -87,7 +87,7 @@ func TestCameraSentAsPixelfedReadsIt(t *testing.T) {
 		byName[item.Name] = item.Value
 	}
 	for name, value := range map[string]string{
-		"Make": "Nikon", "Model": "Z 6", "FocalLength": "50 mm", "FNumber": "f/1.8", "ExposureTime": "2",
+		"Make": "Nikon", "Model": "Z 6", "FocalLength": "50 mm", "FocalLengthIn35mmFilm": "50", "FNumber": "f/1.8", "ExposureTime": "2",
 		"PhotographicSensitivity": "6400", "Flash": "Flash fired", "DateTime": "2026:11:28 22:05:00", "OffsetTime": "+01:00",
 	} {
 		if byName[name] != value {
@@ -100,6 +100,34 @@ func TestCameraSentAsPixelfedReadsIt(t *testing.T) {
 	}
 	if ExifDataOf(nil) != nil || ExifDataOf(&camera.CameraDetails{}) != nil {
 		t.Error("nothing should be sent as nothing")
+	}
+}
+
+// A picture as Vernissage sends it (its docs, ActivityPub.md, and
+// MediaExifDataDto.swift): the 35 mm focal length with no unit, the flash
+// in more words, and a position, which is passed over.
+func TestCameraFromVernissage(t *testing.T) {
+	got := CameraOf(json.RawMessage(`[
+	  {"@type": "PropertyValue", "name": "Make", "value": "SONY"},
+	  {"@type": "PropertyValue", "name": "Model", "value": "ILCE-7M4"},
+	  {"@type": "PropertyValue", "name": "LensModel", "value": "FE 85mm F1.8"},
+	  {"@type": "PropertyValue", "name": "DateTime", "value": "2025:02:27 17:38:49"},
+	  {"@type": "PropertyValue", "name": "FocalLength", "value": "85 mm"},
+	  {"@type": "PropertyValue", "name": "FocalLengthIn35mmFilm", "value": "85"},
+	  {"@type": "PropertyValue", "name": "FNumber", "value": "f/2.2"},
+	  {"@type": "PropertyValue", "name": "ExposureTime", "value": "1/200"},
+	  {"@type": "PropertyValue", "name": "PhotographicSensitivity", "value": "3200"},
+	  {"@type": "PropertyValue", "name": "Flash", "value": "Flash did not fire, compulsory flash mode"},
+	  {"@type": "PropertyValue", "name": "GPSLatitude", "value": "51.1079"},
+	  {"@type": "PropertyValue", "name": "Software"}
+	]`))
+	if got == nil || got.Name() != "Sony ILCE-7M4" || got.FocalLength != 85 || got.FocalLength35 != 85 ||
+		got.Aperture != 2.2 || got.Shutter != "1/200" || got.ISO != 3200 ||
+		got.Flash == nil || *got.Flash || got.TakenAt != "2025-02-27T17:38:49" {
+		t.Errorf("got %+v", got)
+	}
+	if strings.Contains(got.JSON(), "51.10") {
+		t.Errorf("a position was kept: %s", got.JSON())
 	}
 }
 

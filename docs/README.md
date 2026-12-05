@@ -513,7 +513,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | --- | --- | --- |
 | [A profile's link card](plans/profile-cards.md) | row 172 | planned 2026-11-23 |
 | [Refusing servers from a file](plans/done/domain-block-import.md) | row 108 | built 2026-12-05: Mastodon's CSV or one name a line, looked at before it is applied; the list downloaded as the same CSV |
-| [Camera details](plans/done/camera-details.md) | row 192 | built 2026-12-05: eight details read at upload, never where it was taken; shown and sent as `exifData` only while its author shares them |
+| [Camera details](plans/done/camera-details.md) | row 192 | built 2026-12-05: camera details read at upload, never where it was taken; shown and sent as `exifData` only while its author shares them |
 | [Following from another server](plans/done/remote-interaction.md) | row 134 | built 2026-11-23 |
 | [Search engine indexing](plans/done/search-engines.md) | row 174 | built 2026-11-22 |
 | [Recommendation service](plans/done/recommendation-service.md) | 3 | built 2026-10-11 |

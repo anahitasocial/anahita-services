@@ -80,7 +80,7 @@ func fujifilm() []byte {
 		[]entry{
 			{0x010F, 2, "FUJIFILM"},
 			{0x0110, 2, "X-T5"},
-			{0x013B, 2, "Ana Lucia"},                   // Artist
+			{0x013B, 2, "Maurice Moss"},                // Artist
 			{0x0131, 2, "Digital Camera X-T5 Ver1.10"}, // Software
 		},
 		[]entry{
@@ -91,6 +91,7 @@ func fujifilm() []byte {
 			{0x9011, 2, "-08:00"},           // OffsetTimeOriginal
 			{0x9209, 3, uint16(16)},         // Flash, did not fire
 			{0x920A, 5, [2]uint32{230, 10}}, // FocalLength
+			{0xA405, 3, uint16(35)},         // FocalLengthIn35mmFilm
 			{0xA431, 2, "5CA12345"},         // BodySerialNumber
 			{0xA434, 2, "XF23mmF2 R WR"},    // LensModel
 		},
@@ -98,14 +99,15 @@ func fujifilm() []byte {
 }
 
 var want = CameraDetails{
-	Make:        "Fujifilm",
-	Model:       "X-T5",
-	Lens:        "XF23mmF2 R WR",
-	FocalLength: 23,
-	Aperture:    2.8,
-	Shutter:     "1/250",
-	ISO:         200,
-	TakenAt:     "2026-11-28T16:42:10-08:00",
+	Make:          "Fujifilm",
+	Model:         "X-T5",
+	Lens:          "XF23mmF2 R WR",
+	FocalLength:   23,
+	FocalLength35: 35,
+	Aperture:      2.8,
+	Shutter:       "1/250",
+	ISO:           200,
+	TakenAt:       "2026-11-28T16:42:10-08:00",
 }
 
 func check(t *testing.T, name string, got *CameraDetails) {
@@ -122,7 +124,7 @@ func check(t *testing.T, name string, got *CameraDetails) {
 		t.Errorf("%s:\n got %+v\nwant %+v", name, copied, want)
 	}
 	kept := got.JSON()
-	for _, never := range []string{"Ana Lucia", "5CA12345", "Ver1.10"} {
+	for _, never := range []string{"Maurice Moss", "5CA12345", "Ver1.10"} {
 		if strings.Contains(kept, never) {
 			t.Errorf("%s: %q was kept: %s", name, never, kept)
 		}
@@ -201,14 +203,15 @@ func TestFromTags(t *testing.T) {
 func TestHeldToWhatACameraCouldSay(t *testing.T) {
 	never := -1
 	if got := FromTags(Tags{
-		Make:         strings.Repeat("x", MaxText+1),
-		Model:        "bad\x01name",
-		FocalLength:  -3,
-		FNumber:      400,
-		ExposureTime: 99999,
-		ISO:          0,
-		Flash:        &never,
-		Taken:        "0000:00:00 00:00:00",
+		Make:          strings.Repeat("x", MaxText+1),
+		Model:         "bad\x01name",
+		FocalLength:   -3,
+		FocalLength35: 99999,
+		FNumber:       400,
+		ExposureTime:  99999,
+		ISO:           0,
+		Flash:         &never,
+		Taken:         "0000:00:00 00:00:00",
 	}); got != nil {
 		t.Errorf("got %+v", got)
 	}

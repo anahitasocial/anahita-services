@@ -89,6 +89,11 @@
             "description": "In millimetres, as the lens was set: 23, or 6.8 for a mobile's.",
             "type": "number"
           },
+          "focal_length_35mm": {
+            "description": "The focal length a full-frame (35 mm film) camera would need for the same view, in whole millimetres, as the camera worked it out: 35 for a Fujifilm's 23. Only cameras write it, not a lens.",
+            "format": "int64",
+            "type": "integer"
+          },
           "iso": {
             "format": "int64",
             "type": "integer"
@@ -2769,7 +2774,7 @@
                     "type": "string"
                   },
                   "camera": {
-                    "description": "How the one image of a form post was taken, as the client read it from the original, for a client that sends the photo drawn again and so without its EXIF: JSON with any of make, model, lens, focal_length (mm), f_number, exposure_time (seconds), iso, flash (EXIF's number), taken (EXIF's \"2026:11:28 16:42:10\") and offset (\"-08:00\"). Passed over when the file carries its own; nothing else is read (docs/photos.md, \"Camera details\").",
+                    "description": "How the one image of a form post was taken, as the client read it from the original, for a client that sends the photo drawn again and so without its EXIF: JSON with any of make, model, lens, focal_length (mm), focal_length_35mm (mm), f_number, exposure_time (seconds), iso, flash (EXIF's number), taken (EXIF's \"2026:11:28 16:42:10\") and offset (\"-08:00\"). Passed over when the file carries its own; nothing else is read (docs/photos.md, \"Camera details\").",
                     "type": "string"
                   },
                   "content": {
@@ -2851,7 +2856,7 @@
                     "type": "string"
                   },
                   "camera": {
-                    "description": "How the one image of a form post was taken, as the client read it from the original, for a client that sends the photo drawn again and so without its EXIF: JSON with any of make, model, lens, focal_length (mm), f_number, exposure_time (seconds), iso, flash (EXIF's number), taken (EXIF's \"2026:11:28 16:42:10\") and offset (\"-08:00\"). Passed over when the file carries its own; nothing else is read (docs/photos.md, \"Camera details\").",
+                    "description": "How the one image of a form post was taken, as the client read it from the original, for a client that sends the photo drawn again and so without its EXIF: JSON with any of make, model, lens, focal_length (mm), focal_length_35mm (mm), f_number, exposure_time (seconds), iso, flash (EXIF's number), taken (EXIF's \"2026:11:28 16:42:10\") and offset (\"-08:00\"). Passed over when the file carries its own; nothing else is read (docs/photos.md, \"Camera details\").",
                     "type": "string"
                   },
                   "content": {
@@ -2981,7 +2986,7 @@
               "schema": {
                 "properties": {
                   "camera": {
-                    "description": "How it was taken, as the client read it from the original, for a client that sends the photo drawn again and so without its EXIF: JSON with any of make, model, lens, focal_length (mm), f_number, exposure_time (seconds), iso, flash (EXIF's number), taken (EXIF's \"2026:11:28 16:42:10\") and offset (\"-08:00\"). Passed over when the file carries its own; nothing else is read (docs/photos.md, \"Camera details\").",
+                    "description": "How it was taken, as the client read it from the original, for a client that sends the photo drawn again and so without its EXIF: JSON with any of make, model, lens, focal_length (mm), focal_length_35mm (mm), f_number, exposure_time (seconds), iso, flash (EXIF's number), taken (EXIF's \"2026:11:28 16:42:10\") and offset (\"-08:00\"). Passed over when the file carries its own; nothing else is read (docs/photos.md, \"Camera details\").",
                     "type": "string"
                   },
                   "file": {
