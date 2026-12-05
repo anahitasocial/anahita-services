@@ -66,6 +66,7 @@ func ProtoNodeToAnahitaNode(n *graphpb.Node) *entities.AnahitaNode {
 	node.GraphAccess = n.GraphAccess
 	node.SearchEngines = n.SearchEngines
 	node.Discoverable = n.Discoverable
+	node.CameraDetails = n.CameraDetails
 	node.Filename = n.Filename
 	node.AvatarFilename = n.AvatarFilename
 	node.RootID = n.RootId

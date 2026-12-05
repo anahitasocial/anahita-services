@@ -531,6 +531,10 @@ ALTER TABLE nodes ADD COLUMN `search_engines` tinyint(1) NOT NULL DEFAULT 1 AFTE
 ALTER TABLE nodes ADD COLUMN `discoverable` tinyint(1) NOT NULL DEFAULT 0 AFTER `search_engines`;
 UPDATE nodes SET discoverable = 1 WHERE type = 'node.actor.person-service.person.v1';
 
+-- nodes.camera_details: whether a person shares how their photos were
+-- taken (20261205000001_camera_details). Off, as for everybody.
+ALTER TABLE nodes ADD COLUMN `camera_details` tinyint(1) NOT NULL DEFAULT 0 AFTER `discoverable`;
+
 -- nodes.citation_count.
 -- Nothing on the PHP site cited anything, so every count starts at 0.
 ALTER TABLE nodes ADD COLUMN `citation_count` int(11) unsigned NOT NULL DEFAULT 0 AFTER `quote_count`;
@@ -848,6 +852,11 @@ CREATE TABLE IF NOT EXISTS photo_files (
     `height` int unsigned NOT NULL DEFAULT 0,
     -- What the image shows, for people who cannot see it.
     `alt_text` text NOT NULL DEFAULT (''),
+    -- How it was taken, as JSON (anahita-libs/camera): read from every
+    -- photo uploaded, or sent by the server a post came from; shown and
+    -- sent only while its author shares them (nodes.camera_details). NULL
+    -- when it says nothing.
+    `camera` text DEFAULT NULL,
     PRIMARY KEY (`node_id`, `position`),
     UNIQUE KEY `uq_photo_files_filename` (`filename`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -862,6 +871,8 @@ CREATE TABLE IF NOT EXISTS photo_uploads (
     `mimetype` varchar(100) NOT NULL DEFAULT '',
     `width` int unsigned NOT NULL DEFAULT 0,
     `height` int unsigned NOT NULL DEFAULT 0,
+    -- How it was taken, as photo_files.camera, until it is in a post.
+    `camera` text DEFAULT NULL,
     `created_at` datetime NOT NULL,
     PRIMARY KEY (`id`),
     KEY `idx_photo_uploads_created_at` (`created_at`)

@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"anahita-libs/camera"
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
@@ -43,7 +44,8 @@ func placeholderPhoto(owner *entities.AnahitaNode, viewer *entities.Viewer) *ent
 // every size of it for this profile.
 //
 // The image is always written out again by the resizing, never stored as it
-// arrived, so nothing a file carries besides its picture reaches storage.
+// arrived, so nothing a file carries besides its picture reaches storage;
+// how it was taken is read before, and kept beside it.
 //
 // Returns what was stored, or why the file was refused.
 func (h *photoHandler) storeImage(c echo.Context, owner *entities.AnahitaNode, viewer *entities.Viewer, header *multipart.FileHeader) (*entities.PhotoUpload, string, error) {
@@ -56,6 +58,17 @@ func (h *photoHandler) storeImage(c echo.Context, owner *entities.AnahitaNode, v
 	content, err := io.ReadAll(opened)
 	if err != nil {
 		return nil, errFileUnreadable, err
+	}
+
+	// How it was taken (roadmap row 192 of anahita-web), read before the
+	// photo is written out again, which leaves it behind: from the file
+	// itself, or else as the browser read it from the original, before it
+	// drew the photo again smaller to send it. The eight details alone,
+	// never where it was taken (anahita-libs/camera). Kept whether or not
+	// the person shares them; shown and sent only while they do.
+	details := camera.FromFile(content)
+	if details == nil {
+		details = camera.FromSent(c.FormValue("camera"))
 	}
 
 	// Checked by the rules every uploaded image is held to; see
@@ -141,6 +154,7 @@ func (h *photoHandler) storeImage(c echo.Context, owner *entities.AnahitaNode, v
 		Mimetype:  mimeType,
 		Width:     width,
 		Height:    height,
+		Camera:    details,
 	}, "", nil
 }
 

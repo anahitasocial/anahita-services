@@ -3,6 +3,8 @@ package federation
 import (
 	"testing"
 
+	"anahita-libs/camera"
+	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 )
 
@@ -36,5 +38,56 @@ func TestAPictureNamedKeepsTheProfileLocked(t *testing.T) {
 	}
 	if update.URI != kept.URI || update.Alias != kept.Alias || update.Name != kept.Name || update.Body != kept.Body {
 		t.Errorf("not as kept: %+v", update)
+	}
+}
+
+// keptPhotos is the graph's list of a post's pictures, kept in memory.
+type keptPhotos struct {
+	files []*entities.PhotoFile
+	sets  int
+}
+
+func (k *keptPhotos) BrowsePhotoFiles([]int64) ([]*entities.PhotoFile, error) {
+	var out []*entities.PhotoFile
+	for _, file := range k.files {
+		copied := *file
+		out = append(out, &copied)
+	}
+	return out, nil
+}
+
+func (k *keptPhotos) SetPhotoFiles(_ int64, files []*entities.PhotoFile, _ []int64) ([]*entities.PhotoFile, error) {
+	k.files = files
+	k.sets++
+	return files, nil
+}
+
+// A post edited there is told of again: its pictures, kept already, are not
+// fetched again, and how they were taken is taken as it now is (roadmap row
+// 192 of anahita-web). Not where the pictures are not the same number.
+func TestAnEditKeepsHowPicturesWereTaken(t *testing.T) {
+	post := entities.NewAnahitaNode()
+	post.ID, post.Type = 7, constants.NodeMediumPhotoEntityType
+	fuji := &camera.CameraDetails{Make: "Fujifilm", Model: "X-T5"}
+
+	kept := &keptPhotos{files: []*entities.PhotoFile{{NodeID: 7, Filename: "a.jpg"}, {NodeID: 7, Filename: "b.jpg", Camera: fuji}}}
+	keeper := &Keeper{PhotoFiles: kept}
+
+	keeper.CopyPostPictures(post, []Picture{{URL: "https://pixelfed.example/a.jpg", Camera: fuji}, {URL: "https://pixelfed.example/b.jpg"}})
+	if kept.sets != 1 || kept.files[0].Camera.Name() != "Fujifilm X-T5" || kept.files[1].Camera != nil {
+		t.Fatalf("after the edit: %d sets, %+v, %+v", kept.sets, kept.files[0].Camera, kept.files[1].Camera)
+	}
+	if kept.files[0].Filename != "a.jpg" || kept.files[1].Filename != "b.jpg" {
+		t.Error("the pictures themselves changed")
+	}
+
+	keeper.CopyPostPictures(post, []Picture{{URL: "https://pixelfed.example/a.jpg", Camera: fuji}, {URL: "https://pixelfed.example/b.jpg"}})
+	if kept.sets != 1 {
+		t.Error("written again with nothing changed")
+	}
+
+	keeper.CopyPostPictures(post, []Picture{{URL: "https://pixelfed.example/a.jpg"}})
+	if kept.sets != 1 || kept.files[0].Camera == nil {
+		t.Error("matched against pictures that are not the same number")
 	}
 }

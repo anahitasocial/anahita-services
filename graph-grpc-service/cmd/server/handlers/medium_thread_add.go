@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"anahita-libs/camera"
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
@@ -91,6 +92,7 @@ func (h *mediumHandler) AddThread(ctx context.Context, req *graphpb.MediumThread
 				Width:    int(file.Width),
 				Height:   int(file.Height),
 				AltText:  file.AltText,
+				Camera:   camera.FromJSON(file.Camera),
 			})
 		}
 		files[position] = repositories.PartFiles{Files: set, UploadIDs: each.GetUploadIds()}

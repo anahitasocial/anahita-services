@@ -1,6 +1,9 @@
 package responses
 
-import "anahita-libs/data/entities"
+import (
+	"anahita-libs/camera"
+	"anahita-libs/data/entities"
+)
 
 // PhotoFile is one image of a photo post.
 type PhotoFile struct {
@@ -19,6 +22,11 @@ type PhotoFile struct {
 	Height int `json:"height,omitempty"`
 	// Each stored size, as portrait_urls is for the first image.
 	Urls map[string]Image `json:"urls,omitempty"`
+	// How it was taken (roadmap row 192 of anahita-web): the camera and
+	// lens, focal length, aperture, shutter, ISO, flash and when. Only
+	// while its author shares them, or as the server it came from sent
+	// them; left out otherwise, and when it says nothing.
+	Camera *camera.CameraDetails `json:"camera,omitempty"`
 }
 
 // NewPhotoFiles maps the images of a photo post. nil when there are none, so
@@ -37,7 +45,16 @@ func NewPhotoFiles(files []*entities.PhotoFile) []*PhotoFile {
 			Width:    file.Width,
 			Height:   file.Height,
 			Urls:     NewPortrait(file.Portrait),
+			Camera:   shownCamera(file),
 		})
 	}
 	return out
+}
+
+// shownCamera is how an image was taken, where it may be shown.
+func shownCamera(file *entities.PhotoFile) *camera.CameraDetails {
+	if !file.CameraShown || file.Camera.Empty() {
+		return nil
+	}
+	return file.Camera
 }

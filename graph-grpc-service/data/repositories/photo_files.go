@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"anahita-libs/camera"
 	"anahita-libs/data/entities"
 	"context"
 	"database/sql"
@@ -54,9 +55,10 @@ INSERT INTO photo_uploads (
   mimetype,
   width,
   height,
+  camera,
   created_at
 )
-VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())`
+VALUES (?, ?, ?, ?, ?, ?, NULLIF(?, ''), UTC_TIMESTAMP())`
 
 func (r *photoFilesRepo) AddUpload(upload *entities.PhotoUpload) (int64, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), purgeStatementTimeout)
@@ -69,6 +71,7 @@ func (r *photoFilesRepo) AddUpload(upload *entities.PhotoUpload) (int64, error) 
 		upload.Mimetype,
 		upload.Width,
 		upload.Height,
+		upload.Camera.JSON(),
 	)
 	if err != nil {
 		return 0, err
@@ -85,7 +88,8 @@ SELECT
   filename,
   mimetype,
   width,
-  height
+  height,
+  COALESCE(camera, '')
 FROM photo_uploads`
 
 func (r *photoFilesRepo) ReadUploads(ids []int64) ([]*entities.PhotoUpload, error) {
@@ -122,6 +126,7 @@ func (r *photoFilesRepo) queryUploads(query string, args ...interface{}) ([]*ent
 	var uploads []*entities.PhotoUpload
 	for rows.Next() {
 		upload := &entities.PhotoUpload{}
+		var kept string
 		if err := rows.Scan(
 			&upload.ID,
 			&upload.OwnerID,
@@ -130,9 +135,11 @@ func (r *photoFilesRepo) queryUploads(query string, args ...interface{}) ([]*ent
 			&upload.Mimetype,
 			&upload.Width,
 			&upload.Height,
+			&kept,
 		); err != nil {
 			return nil, err
 		}
+		upload.Camera = camera.FromJSON(kept)
 		uploads = append(uploads, upload)
 	}
 
@@ -155,6 +162,26 @@ WHERE id IN (` + placeholders(len(ids)) + `)`
 	return err
 }
 
+// The images of posts, and how each was taken (roadmap row 192 of
+// anahita-web): always, so that an edit of a post, which writes its images
+// again from these, keeps them; and whether they may be shown and sent,
+// which is when the post's author shares them, or when the post came from
+// another server, whose sending them was its author's choice there.
+const selectPhotoFiles = `
+SELECT
+  file.node_id,
+  file.position,
+  file.filename,
+  file.mimetype,
+  file.width,
+  file.height,
+  file.alt_text,
+  COALESCE(file.camera, ''),
+  post.uri IS NOT NULL OR COALESCE(author.camera_details, 0) = 1
+FROM photo_files AS file
+LEFT JOIN nodes AS post ON post.id = file.node_id
+LEFT JOIN nodes AS author ON author.id = post.created_by`
+
 func (r *photoFilesRepo) Browse(nodeIDs []int64) ([]*entities.PhotoFile, error) {
 	if len(nodeIDs) == 0 {
 		return nil, nil
@@ -163,18 +190,9 @@ func (r *photoFilesRepo) Browse(nodeIDs []int64) ([]*entities.PhotoFile, error) 
 	ctx, cancel := context.WithTimeout(context.Background(), purgeStatementTimeout)
 	defer cancel()
 
-	query := `
-SELECT
-  node_id,
-  position,
-  filename,
-  mimetype,
-  width,
-  height,
-  alt_text
-FROM photo_files
-WHERE node_id IN (` + placeholders(len(nodeIDs)) + `)
-ORDER BY node_id, position`
+	query := selectPhotoFiles + `
+WHERE file.node_id IN (` + placeholders(len(nodeIDs)) + `)
+ORDER BY file.node_id, file.position`
 
 	rows, err := r.db.QueryContext(ctx, query, int64Args(nodeIDs)...)
 	if err != nil {
@@ -185,6 +203,7 @@ ORDER BY node_id, position`
 	var files []*entities.PhotoFile
 	for rows.Next() {
 		file := &entities.PhotoFile{}
+		var kept string
 		if err := rows.Scan(
 			&file.NodeID,
 			&file.Position,
@@ -193,9 +212,12 @@ ORDER BY node_id, position`
 			&file.Width,
 			&file.Height,
 			&file.AltText,
+			&kept,
+			&file.CameraShown,
 		); err != nil {
 			return nil, err
 		}
+		file.Camera = camera.FromJSON(kept)
 		files = append(files, file)
 	}
 
@@ -214,9 +236,10 @@ INSERT INTO photo_files (
   mimetype,
   width,
   height,
-  alt_text
+  alt_text,
+  camera
 )
-VALUES (?, ?, ?, ?, ?, ?, ?)`
+VALUES (?, ?, ?, ?, ?, ?, ?, NULLIF(?, ''))`
 
 // The post's own copy of its first image, which is what everything that
 // shows one image for a photo reads. updated_at is left alone here: the
@@ -271,6 +294,7 @@ func setPhotoFiles(ctx context.Context, tx *sql.Tx, nodeID int64, files []*entit
 			file.Width,
 			file.Height,
 			file.AltText,
+			file.Camera.JSON(),
 		); err != nil {
 			return err
 		}

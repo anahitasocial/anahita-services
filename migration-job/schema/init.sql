@@ -116,6 +116,10 @@ CREATE TABLE nodes (
   -- Whether the profile chose to be discovered: listed on Explore and the
   -- People page (roadmap row 185 of anahita-web).
   `discoverable` tinyint(1) NOT NULL DEFAULT 0,
+  -- Whether the person shares how their photos were taken: shown here
+  -- and sent to other servers (roadmap row 192 of anahita-web). Off until
+  -- they turn it on.
+  `camera_details` tinyint(1) NOT NULL DEFAULT 0,
   -- The per-node-type optional feature set, as JSON. Named `features` because
   -- that is what the code selects; this file called it
   -- `enabled_optional_features`, which nothing has ever read.
@@ -625,6 +629,11 @@ CREATE TABLE IF NOT EXISTS photo_files (
     `height` int unsigned NOT NULL DEFAULT 0,
     -- What the image shows, for people who cannot see it.
     `alt_text` text NOT NULL DEFAULT (''),
+    -- How it was taken, as JSON (anahita-libs/camera): read from every
+    -- photo uploaded, or sent by the server a post came from; shown and
+    -- sent only while its author shares them (nodes.camera_details). NULL
+    -- when it says nothing.
+    `camera` text DEFAULT NULL,
     PRIMARY KEY (`node_id`, `position`),
     UNIQUE KEY `uq_photo_files_filename` (`filename`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -639,6 +648,8 @@ CREATE TABLE IF NOT EXISTS photo_uploads (
     `mimetype` varchar(100) NOT NULL DEFAULT '',
     `width` int unsigned NOT NULL DEFAULT 0,
     `height` int unsigned NOT NULL DEFAULT 0,
+    -- How it was taken, as photo_files.camera, until it is in a post.
+    `camera` text DEFAULT NULL,
     `created_at` datetime NOT NULL,
     PRIMARY KEY (`id`),
     KEY `idx_photo_uploads_created_at` (`created_at`)

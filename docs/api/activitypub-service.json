@@ -593,6 +593,26 @@
         ],
         "type": "object"
       },
+      "activitypub.PropertyValue": {
+        "description": "PropertyValue is one of them: an EXIF tag and its value, as text.",
+        "properties": {
+          "@type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "@type",
+          "name",
+          "value"
+        ],
+        "type": "object"
+      },
       "activitypub.PublicKey": {
         "properties": {
           "id": {
@@ -730,6 +750,13 @@
       "activitypub.SentPicture": {
         "description": "SentPicture is one picture of a post, as it is sent: where to fetch it, what it is, how big, and what its author said it shows.",
         "properties": {
+          "exifData": {
+            "description": "How a picture was taken, when its author shares it (roadmap row 192 of anahita-web; exif.go).",
+            "items": {
+              "$ref": "#/components/schemas/activitypub.PropertyValue"
+            },
+            "type": "array"
+          },
           "height": {
             "format": "int64",
             "type": "integer"

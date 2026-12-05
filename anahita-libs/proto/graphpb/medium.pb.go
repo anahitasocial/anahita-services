@@ -2146,14 +2146,20 @@ func (x *PinSetResponse) GetSuccess() bool {
 
 // One image of a photo post.
 type PhotoFile struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	NodeId        int64                  `protobuf:"varint,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
-	Position      int32                  `protobuf:"varint,2,opt,name=position,proto3" json:"position,omitempty"`
-	Filename      string                 `protobuf:"bytes,3,opt,name=filename,proto3" json:"filename,omitempty"`
-	Mimetype      string                 `protobuf:"bytes,4,opt,name=mimetype,proto3" json:"mimetype,omitempty"`
-	Width         int32                  `protobuf:"varint,5,opt,name=width,proto3" json:"width,omitempty"`
-	Height        int32                  `protobuf:"varint,6,opt,name=height,proto3" json:"height,omitempty"`
-	AltText       string                 `protobuf:"bytes,7,opt,name=alt_text,json=altText,proto3" json:"alt_text,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	NodeId   int64                  `protobuf:"varint,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	Position int32                  `protobuf:"varint,2,opt,name=position,proto3" json:"position,omitempty"`
+	Filename string                 `protobuf:"bytes,3,opt,name=filename,proto3" json:"filename,omitempty"`
+	Mimetype string                 `protobuf:"bytes,4,opt,name=mimetype,proto3" json:"mimetype,omitempty"`
+	Width    int32                  `protobuf:"varint,5,opt,name=width,proto3" json:"width,omitempty"`
+	Height   int32                  `protobuf:"varint,6,opt,name=height,proto3" json:"height,omitempty"`
+	AltText  string                 `protobuf:"bytes,7,opt,name=alt_text,json=altText,proto3" json:"alt_text,omitempty"`
+	// How it was taken, as JSON (anahita-libs/camera), whether or not it
+	// may be shown; "" for nothing.
+	Camera string `protobuf:"bytes,8,opt,name=camera,proto3" json:"camera,omitempty"`
+	// Whether it may be shown and sent: its author shares it, or the post
+	// came from another server.
+	CameraShown   bool `protobuf:"varint,9,opt,name=camera_shown,json=cameraShown,proto3" json:"camera_shown,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2237,16 +2243,32 @@ func (x *PhotoFile) GetAltText() string {
 	return ""
 }
 
+func (x *PhotoFile) GetCamera() string {
+	if x != nil {
+		return x.Camera
+	}
+	return ""
+}
+
+func (x *PhotoFile) GetCameraShown() bool {
+	if x != nil {
+		return x.CameraShown
+	}
+	return false
+}
+
 // An image uploaded and not in a post yet.
 type PhotoUpload struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	OwnerId       int64                  `protobuf:"varint,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
-	CreatedBy     int64                  `protobuf:"varint,3,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
-	Filename      string                 `protobuf:"bytes,4,opt,name=filename,proto3" json:"filename,omitempty"`
-	Mimetype      string                 `protobuf:"bytes,5,opt,name=mimetype,proto3" json:"mimetype,omitempty"`
-	Width         int32                  `protobuf:"varint,6,opt,name=width,proto3" json:"width,omitempty"`
-	Height        int32                  `protobuf:"varint,7,opt,name=height,proto3" json:"height,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Id        int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	OwnerId   int64                  `protobuf:"varint,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	CreatedBy int64                  `protobuf:"varint,3,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	Filename  string                 `protobuf:"bytes,4,opt,name=filename,proto3" json:"filename,omitempty"`
+	Mimetype  string                 `protobuf:"bytes,5,opt,name=mimetype,proto3" json:"mimetype,omitempty"`
+	Width     int32                  `protobuf:"varint,6,opt,name=width,proto3" json:"width,omitempty"`
+	Height    int32                  `protobuf:"varint,7,opt,name=height,proto3" json:"height,omitempty"`
+	// How it was taken, as JSON (anahita-libs/camera); "" for nothing.
+	Camera        string `protobuf:"bytes,8,opt,name=camera,proto3" json:"camera,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2328,6 +2350,13 @@ func (x *PhotoUpload) GetHeight() int32 {
 		return x.Height
 	}
 	return 0
+}
+
+func (x *PhotoUpload) GetCamera() string {
+	if x != nil {
+		return x.Camera
+	}
+	return ""
 }
 
 type PhotoUploadAddRequest struct {
@@ -2836,7 +2865,7 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\x06pinned\x18\x02 \x01(\bR\x06pinned\x12\x1b\n" +
 	"\tviewer_id\x18\x03 \x01(\x03R\bviewerId\"*\n" +
 	"\x0ePinSetResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\"\xc1\x01\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"\xfc\x01\n" +
 	"\tPhotoFile\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\x03R\x06nodeId\x12\x1a\n" +
 	"\bposition\x18\x02 \x01(\x05R\bposition\x12\x1a\n" +
@@ -2844,7 +2873,9 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\bmimetype\x18\x04 \x01(\tR\bmimetype\x12\x14\n" +
 	"\x05width\x18\x05 \x01(\x05R\x05width\x12\x16\n" +
 	"\x06height\x18\x06 \x01(\x05R\x06height\x12\x19\n" +
-	"\balt_text\x18\a \x01(\tR\aaltText\"\xbd\x01\n" +
+	"\balt_text\x18\a \x01(\tR\aaltText\x12\x16\n" +
+	"\x06camera\x18\b \x01(\tR\x06camera\x12!\n" +
+	"\fcamera_shown\x18\t \x01(\bR\vcameraShown\"\xd5\x01\n" +
 	"\vPhotoUpload\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
 	"\bowner_id\x18\x02 \x01(\x03R\aownerId\x12\x1d\n" +
@@ -2853,7 +2884,8 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\bfilename\x18\x04 \x01(\tR\bfilename\x12\x1a\n" +
 	"\bmimetype\x18\x05 \x01(\tR\bmimetype\x12\x14\n" +
 	"\x05width\x18\x06 \x01(\x05R\x05width\x12\x16\n" +
-	"\x06height\x18\a \x01(\x05R\x06height\"C\n" +
+	"\x06height\x18\a \x01(\x05R\x06height\x12\x16\n" +
+	"\x06camera\x18\b \x01(\tR\x06camera\"C\n" +
 	"\x15PhotoUploadAddRequest\x12*\n" +
 	"\x06upload\x18\x01 \x01(\v2\x12.graph.PhotoUploadR\x06upload\"(\n" +
 	"\x16PhotoUploadAddResponse\x12\x0e\n" +

@@ -259,6 +259,12 @@ message PhotoFile {
     int32 width = 5;
     int32 height = 6;
     string alt_text = 7;
+    // How it was taken, as JSON (anahita-libs/camera), whether or not it
+    // may be shown; "" for nothing.
+    string camera = 8;
+    // Whether it may be shown and sent: its author shares it, or the post
+    // came from another server.
+    bool camera_shown = 9;
 }
 
 // An image uploaded and not in a post yet.
@@ -270,6 +276,8 @@ message PhotoUpload {
     string mimetype = 5;
     int32 width = 6;
     int32 height = 7;
+    // How it was taken, as JSON (anahita-libs/camera); "" for nothing.
+    string camera = 8;
 }
 
 message PhotoUploadAddRequest {

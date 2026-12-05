@@ -1,6 +1,7 @@
 package federation
 
 import (
+	"anahita-libs/camera"
 	"context"
 	"log"
 	"net/url"
@@ -29,6 +30,10 @@ type Keeper struct {
 type Picture struct {
 	URL string
 	Alt string
+	// How it was taken, as its server sent it (roadmap row 192 of
+	// anahita-web): never read from the file, only what that server
+	// chose to send.
+	Camera *camera.CameraDetails
 }
 
 func (k *Keeper) refused(address string) bool {
@@ -334,8 +339,12 @@ func (k *Keeper) CopyPostPictures(post *entities.AnahitaNode, pictures []Picture
 		return
 	}
 	// Kept already: a post is told of more than once, and its pictures do
-	// not change.
+	// not change. How they were taken may, when its author edits it there,
+	// and is taken as it now is.
 	if have, err := k.PhotoFiles.BrowsePhotoFiles([]int64{post.ID}); err != nil || len(have) > 0 {
+		if err == nil {
+			k.recameraed(post, have, pictures)
+		}
 		return
 	}
 
@@ -438,6 +447,7 @@ func (k *Keeper) copyPostPicture(ctx context.Context, post *entities.AnahitaNode
 		Width:    width,
 		Height:   height,
 		AltText:  CutRunes(picture.Alt, constants.AltTextKeptMax),
+		Camera:   picture.Camera,
 	}, stored
 }
 
@@ -455,4 +465,26 @@ func (k *Keeper) DeletePostPictures(was *entities.AnahitaNode, files []*entities
 		}
 	}
 	k.DeleteFiles(stored)
+}
+
+// recameraed keeps how a post's pictures were taken as an edit there now
+// sends it (roadmap row 192 of anahita-web). Only where its pictures and
+// those kept here are the same number, so that each is matched to its own.
+func (k *Keeper) recameraed(post *entities.AnahitaNode, have []*entities.PhotoFile, pictures []Picture) {
+	if len(have) != len(pictures) {
+		return
+	}
+	changed := false
+	for i, file := range have {
+		if file.Camera.JSON() != pictures[i].Camera.JSON() {
+			file.Camera = pictures[i].Camera
+			changed = true
+		}
+	}
+	if !changed {
+		return
+	}
+	if _, err := k.PhotoFiles.SetPhotoFiles(post.ID, have, nil); err != nil {
+		log.Printf("how the pictures of %s were taken was not kept: %v", post.URI, err)
+	}
 }

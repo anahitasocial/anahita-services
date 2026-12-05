@@ -156,6 +156,10 @@
             "description": "Its description.",
             "type": "string"
           },
+          "camera_details": {
+            "description": "On a person: whether they share how their photos were taken (roadmap row 192 of anahita-web).",
+            "type": "boolean"
+          },
           "cover_urls": {
             "additionalProperties": {
               "$ref": "#/components/schemas/Image"
@@ -296,6 +300,7 @@
           "show_reposts_on_profile",
           "graph_access",
           "search_engines",
+          "camera_details",
           "allow_download",
           "created_at"
         ],
@@ -423,6 +428,48 @@
         "required": [
           "id"
         ],
+        "type": "object"
+      },
+      "CameraDetails": {
+        "description": "CameraDetails are how a photo was taken, as they are kept, shown and sent. Each is left out when it is not known.",
+        "properties": {
+          "aperture": {
+            "description": "The f-number: 2.8 is ƒ/2.8.",
+            "type": "number"
+          },
+          "flash": {
+            "description": "Whether the flash fired.",
+            "type": "boolean"
+          },
+          "focal_length": {
+            "description": "In millimetres, as the lens was set: 23, or 6.8 for a mobile's.",
+            "type": "number"
+          },
+          "iso": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lens": {
+            "description": "The lens, as the camera names it.",
+            "type": "string"
+          },
+          "make": {
+            "description": "Who made the camera, as people write it: \"Fujifilm\", not \"FUJIFILM\".",
+            "type": "string"
+          },
+          "model": {
+            "description": "The camera, without its maker's name: \"X-T5\".",
+            "type": "string"
+          },
+          "shutter": {
+            "description": "How long the shutter was open, in seconds: \"1/250\", or \"2\" or \"0.5\" for a second or more, or half of one.",
+            "type": "string"
+          },
+          "taken_at": {
+            "description": "When it was taken, as the camera's clock said: \"2026-11-28T16:42:10\", and its offset from UTC when the camera wrote one, \"2026-11-28T16:42:10-08:00\".",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "DomainBlock": {
@@ -2004,6 +2051,10 @@
             "description": "What the image shows, for people who cannot see it. Always sent, empty when there is none, so a client can tell \"none\" from \"not told\".",
             "type": "string"
           },
+          "camera": {
+            "$ref": "#/components/schemas/CameraDetails",
+            "description": "How it was taken (roadmap row 192 of anahita-web): the camera and lens, focal length, aperture, shutter, ISO, flash and when. Only while its author shares them, or as the server it came from sent them; left out otherwise, and when it says nothing."
+          },
           "height": {
             "description": "Of the image as uploaded, in pixels.",
             "format": "int64",
@@ -3273,6 +3324,26 @@
         ],
         "type": "object"
       },
+      "activitypub.PropertyValue": {
+        "description": "PropertyValue is one of them: an EXIF tag and its value, as text.",
+        "properties": {
+          "@type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "@type",
+          "name",
+          "value"
+        ],
+        "type": "object"
+      },
       "activitypub.PublicKey": {
         "properties": {
           "id": {
@@ -3410,6 +3481,13 @@
       "activitypub.SentPicture": {
         "description": "SentPicture is one picture of a post, as it is sent: where to fetch it, what it is, how big, and what its author said it shows.",
         "properties": {
+          "exifData": {
+            "description": "How a picture was taken, when its author shares it (roadmap row 192 of anahita-web; exif.go).",
+            "items": {
+              "$ref": "#/components/schemas/activitypub.PropertyValue"
+            },
+            "type": "array"
+          },
           "height": {
             "format": "int64",
             "type": "integer"
@@ -3575,6 +3653,10 @@
             "description": "Its description.",
             "type": "string"
           },
+          "camera_details": {
+            "description": "On a person: whether they share how their photos were taken (roadmap row 192 of anahita-web).",
+            "type": "boolean"
+          },
           "cover_urls": {
             "additionalProperties": {
               "$ref": "#/components/schemas/Image"
@@ -3726,6 +3808,7 @@
           "show_reposts_on_profile",
           "graph_access",
           "search_engines",
+          "camera_details",
           "allow_download",
           "created_at"
         ],
@@ -3797,6 +3880,10 @@
           "body": {
             "description": "Its description.",
             "type": "string"
+          },
+          "camera_details": {
+            "description": "On a person: whether they share how their photos were taken (roadmap row 192 of anahita-web).",
+            "type": "boolean"
           },
           "cover_urls": {
             "additionalProperties": {
@@ -3953,6 +4040,7 @@
           "show_reposts_on_profile",
           "graph_access",
           "search_engines",
+          "camera_details",
           "allow_download",
           "created_at"
         ],
@@ -4041,6 +4129,10 @@
           "body": {
             "description": "Its description.",
             "type": "string"
+          },
+          "camera_details": {
+            "description": "On a person: whether they share how their photos were taken (roadmap row 192 of anahita-web).",
+            "type": "boolean"
           },
           "cover_urls": {
             "additionalProperties": {
@@ -4193,6 +4285,7 @@
           "show_reposts_on_profile",
           "graph_access",
           "search_engines",
+          "camera_details",
           "allow_download",
           "created_at"
         ],
@@ -4305,6 +4398,10 @@
           "body": {
             "description": "Its description.",
             "type": "string"
+          },
+          "camera_details": {
+            "description": "On a person: whether they share how their photos were taken (roadmap row 192 of anahita-web).",
+            "type": "boolean"
           },
           "cover_urls": {
             "additionalProperties": {
@@ -4471,6 +4568,7 @@
           "show_reposts_on_profile",
           "graph_access",
           "search_engines",
+          "camera_details",
           "allow_download",
           "created_at"
         ],
@@ -31873,6 +31971,97 @@
         "x-viewer": "signed_in"
       }
     },
+    "/people/{id}/camera-details": {
+      "patch": {
+        "description": "The camera and lens, focal length, aperture, shutter, ISO, flash and when, read from each photo as it is uploaded, never where it was taken: shown with their photos here (`camera` on each of `files`) and sent with them to other servers as `exifData`, from their next post or edit. Off until they turn it on. What other servers were sent already stays with them.\n\nWho may call it: somebody signed in.",
+        "operationId": "patchPeopleByIdCameraDetails",
+        "parameters": [
+          {
+            "description": "The person's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "camera_details": {
+                    "description": "Whether they share them: shown on their photos here and sent with them to other servers.",
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "camera_details": {
+                    "description": "Whether they share them: shown on their photos here and sent with them to other servers.",
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "camera_details": {
+                    "description": "Whether they share them: shown on their photos here and sent with them to other servers.",
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/actor.PersonNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not change it"
+          },
+          "404": {
+            "description": "there is no such person"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Share how a person's photos were taken, or not",
+        "tags": [
+          "people"
+        ],
+        "x-handler": "actor/cmd/api/handlers.(*personHandler).EditCameraDetails",
+        "x-viewer": "signed_in"
+      }
+    },
     "/people/{id}/content-preferences": {
       "get": {
         "description": "Show, Warn or Hide for each kind: whether a post of that kind is shown at once, behind its warning, or as one line that opens it. The viewer's own alone.\n\nWho may call it: somebody signed in.",
@@ -34867,6 +35056,10 @@
                     "description": "What the one image of a form post shows.",
                     "type": "string"
                   },
+                  "camera": {
+                    "description": "How the one image of a form post was taken, as the client read it from the original, for a client that sends the photo drawn again and so without its EXIF: JSON with any of make, model, lens, focal_length (mm), f_number, exposure_time (seconds), iso, flash (EXIF's number), taken (EXIF's \"2026:11:28 16:42:10\") and offset (\"-08:00\"). Passed over when the file carries its own; nothing else is read (docs/photos.md, \"Camera details\").",
+                    "type": "string"
+                  },
                   "content": {
                     "description": "Its words, as Markdown, if it has any. Up to 500 characters, a link counted as 23.",
                     "maxLength": 8000,
@@ -34943,6 +35136,10 @@
                   },
                   "alt_text": {
                     "description": "What the one image of a form post shows.",
+                    "type": "string"
+                  },
+                  "camera": {
+                    "description": "How the one image of a form post was taken, as the client read it from the original, for a client that sends the photo drawn again and so without its EXIF: JSON with any of make, model, lens, focal_length (mm), f_number, exposure_time (seconds), iso, flash (EXIF's number), taken (EXIF's \"2026:11:28 16:42:10\") and offset (\"-08:00\"). Passed over when the file carries its own; nothing else is read (docs/photos.md, \"Camera details\").",
                     "type": "string"
                   },
                   "content": {
@@ -35071,6 +35268,10 @@
             "multipart/form-data": {
               "schema": {
                 "properties": {
+                  "camera": {
+                    "description": "How it was taken, as the client read it from the original, for a client that sends the photo drawn again and so without its EXIF: JSON with any of make, model, lens, focal_length (mm), f_number, exposure_time (seconds), iso, flash (EXIF's number), taken (EXIF's \"2026:11:28 16:42:10\") and offset (\"-08:00\"). Passed over when the file carries its own; nothing else is read (docs/photos.md, \"Camera details\").",
+                    "type": "string"
+                  },
                   "file": {
                     "description": "The image: a JPEG, a PNG, a WebP, a HEIC or an AVIF, of at most 10 MB.",
                     "format": "binary",

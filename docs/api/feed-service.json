@@ -78,6 +78,10 @@
             "description": "Its description.",
             "type": "string"
           },
+          "camera_details": {
+            "description": "On a person: whether they share how their photos were taken (roadmap row 192 of anahita-web).",
+            "type": "boolean"
+          },
           "cover_urls": {
             "additionalProperties": {
               "$ref": "#/components/schemas/Image"
@@ -218,6 +222,7 @@
           "show_reposts_on_profile",
           "graph_access",
           "search_engines",
+          "camera_details",
           "allow_download",
           "created_at"
         ],
@@ -294,6 +299,48 @@
         "required": [
           "id"
         ],
+        "type": "object"
+      },
+      "CameraDetails": {
+        "description": "CameraDetails are how a photo was taken, as they are kept, shown and sent. Each is left out when it is not known.",
+        "properties": {
+          "aperture": {
+            "description": "The f-number: 2.8 is ƒ/2.8.",
+            "type": "number"
+          },
+          "flash": {
+            "description": "Whether the flash fired.",
+            "type": "boolean"
+          },
+          "focal_length": {
+            "description": "In millimetres, as the lens was set: 23, or 6.8 for a mobile's.",
+            "type": "number"
+          },
+          "iso": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lens": {
+            "description": "The lens, as the camera names it.",
+            "type": "string"
+          },
+          "make": {
+            "description": "Who made the camera, as people write it: \"Fujifilm\", not \"FUJIFILM\".",
+            "type": "string"
+          },
+          "model": {
+            "description": "The camera, without its maker's name: \"X-T5\".",
+            "type": "string"
+          },
+          "shutter": {
+            "description": "How long the shutter was open, in seconds: \"1/250\", or \"2\" or \"0.5\" for a second or more, or half of one.",
+            "type": "string"
+          },
+          "taken_at": {
+            "description": "When it was taken, as the camera's clock said: \"2026-11-28T16:42:10\", and its offset from UTC when the camera wrote one, \"2026-11-28T16:42:10-08:00\".",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "Editor": {
@@ -1084,6 +1131,10 @@
           "alt_text": {
             "description": "What the image shows, for people who cannot see it. Always sent, empty when there is none, so a client can tell \"none\" from \"not told\".",
             "type": "string"
+          },
+          "camera": {
+            "$ref": "#/components/schemas/CameraDetails",
+            "description": "How it was taken (roadmap row 192 of anahita-web): the camera and lens, focal length, aperture, shutter, ISO, flash and when. Only while its author shares them, or as the server it came from sent them; left out otherwise, and when it says nothing."
           },
           "height": {
             "description": "Of the image as uploaded, in pixels.",

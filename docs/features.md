@@ -89,6 +89,7 @@ is gathered at the end, [for planning](#not-built).
 | Image focal point | no | |
 | Sensitive media | yes | Pictures blurred behind a post's warning, here, as sent to both networks, and as received from them and each reader's choice of Show, Warn or Hide for each kind ([Content warnings](content-warnings.md#what-each-reader-chooses)) |
 | Removes location data from photos | yes | Every image is written out again without its metadata, keeping only its colour profile |
+| Camera details (EXIF) | yes | Camera, lens and settings on a photo's page, shared and sent to other servers as Pixelfed sends them when its author chooses, never where it was taken: [Camera details](photos.md#camera-details) |
 | Albums or collections | planned | [Collections and timelines](plans/collections.md) |
 | Photo filters | no | |
 

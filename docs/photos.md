@@ -15,11 +15,12 @@ Its routes are in the API reference: [photo-service](api/index.html#photo-servic
 3. [What is stored](#what-is-stored)
 4. [Reading](#reading)
 5. [Changing a post's images](#changing-a-posts-images)
-6. [Downloading](#downloading)
-7. [Removal](#removal)
-8. [Limits](#limits)
-9. [Where the code is](#where-the-code-is)
-10. [What is not built](#what-is-not-built)
+6. [Camera details](#camera-details)
+7. [Downloading](#downloading)
+8. [Removal](#removal)
+9. [Limits](#limits)
+10. [Where the code is](#where-the-code-is)
+11. [What is not built](#what-is-not-built)
 
 ## One post, several images
 
@@ -107,7 +108,9 @@ it, by the sweeper (`graph-grpc-service/sweeper/uploads.go`).
 What arrives is never stored as it is. Each image is turned the right way up
 and written out again at each size, so nothing a file carries besides its
 picture and its colour profile reaches storage: not where it was taken,
-nor anything else of its EXIF. The colour profile is carried to every size
+nor anything else of its EXIF. How it was taken, the eight details of
+[Camera details](#camera-details), is read before and kept beside it, never
+in it. The colour profile is carried to every size
 as the file had it (`anahita-libs/images/icc.go`), so that a photo taken in
 Display P3, as an iPhone takes one, keeps its colours; Go's encoders wrote
 none, and such a photo was shown as sRGB, duller (the user, 2026-11-29).
@@ -148,8 +151,9 @@ lets an image be stored before its post exists.
 Two tables, both owned by `graph-grpc-service`:
 
 - **`photo_files`**: the images of each post, in order, with their
-  descriptions and dimensions.
-- **`photo_uploads`**: images uploaded and not in a post yet.
+  descriptions, dimensions and camera details.
+- **`photo_uploads`**: images uploaded and not in a post yet, with their
+  camera details.
 
 `nodes.filename` and `nodes.mimetype` stay, as a copy of the first image, so
 everything that shows one image for a photo (search, notifications, hashtag
@@ -162,9 +166,13 @@ A photo post carries its images as `files`, in order:
 ```json
 "files": [
   { "id": "9f2c….jpg", "position": 0, "alt_text": "A heron standing in shallow water",
-    "width": 2048, "height": 1365, "urls": { "medium": { "url": "…" }, "…": {} } }
+    "width": 2048, "height": 1365, "urls": { "medium": { "url": "…" }, "…": {} },
+    "camera": { "make": "Fujifilm", "model": "X-T5", "aperture": 2.8, "…": "…" } }
 ]
 ```
+
+`camera` is there only where its author shares it; see
+[Camera details](#camera-details).
 
 `portrait_urls` is still there and is the first image's sizes.
 
@@ -199,6 +207,104 @@ is cleared. The rules and refusals are the same as when posting.
 
 One list, and not separate requests to reorder, add and remove, so there is
 one rule to explain and no order of changes to get wrong.
+
+## Camera details
+
+How each photo was taken (roadmap row 192 of anahita-web): the camera and
+lens, the focal length, aperture, shutter and ISO, whether the flash fired,
+and when. Shared by a person who chooses to, off until they do, shown on a
+photo's own page and sent with it to other servers, as Flickr shows them and
+Pixelfed sends them.
+
+**What is read, and what never is.** Eight details, and nothing else:
+
+| Detail | Kept as | Example |
+| --- | --- | --- |
+| `make` | Who made the camera, as people write it | `Fujifilm`, from `FUJIFILM` |
+| `model` | The camera, without its maker's name | `X-T5` |
+| `lens` | The lens, as the camera names it | `XF23mmF2 R WR` |
+| `focal_length` | Millimetres | `23` |
+| `aperture` | The f-number | `2.8` |
+| `shutter` | Seconds, as photographers write them | `1/250`, `2` |
+| `iso` | | `200` |
+| `flash` | Whether it fired | `false` |
+| `taken_at` | The camera's own clock, with its offset when it wrote one | `2026-11-28T16:42:10-08:00` |
+
+Where it was taken, a serial number, the owner's name, the software it was
+edited with and everything else a file carries are never read: not from a
+file, not from a browser, not from another server. A detail no camera could
+have written (an aperture of 400, a date in 1970, a name of more than 64
+letters) is left out. One function holds all three sources to these rules:
+`anahita-libs/camera` (`FromTags`).
+
+**Where they come from.**
+
+1. **The file**, as photo-service reads it before writing it out again
+   (`camera.FromFile`): a JPEG's EXIF, or the EXIF block of a HEIC, a PNG or
+   a WebP.
+2. **The browser**, for a photo it draws again before sending it, smaller or
+   as a JPEG, which loses its EXIF: the web app reads the eight from the
+   original (`src/utils/photoCamera.js`, with exifr) and sends them as
+   `camera`, JSON, beside the file (`POST /photos/:owner_id/uploads`). Taken
+   only when the file has none of its own.
+3. **Another server**, as `exifData` on a picture of a post (below). Only
+   what that server sent; a picture from elsewhere is never read for them.
+
+**Kept, shown, sent.** They are read from every photo uploaded and kept in
+`photo_uploads.camera`, then `photo_files.camera`, JSON, `NULL` when a photo
+says nothing, whether or not the person shares them, so that turning the
+setting on shows them on what they posted before too, and an edit of a
+post's images keeps them. They are shown and sent only while it is on:
+
+| | Shown here (`camera` on each of `files`) | Sent to other servers |
+| --- | --- | --- |
+| A photo posted here | While its author shares them | While its author shares them, with each post they make or edit |
+| A photo from another server | When its server sent them | Never: it is that server's post |
+
+The setting is `camera_details` on the person (`nodes.camera_details`, off),
+changed with `PATCH /people/:id/camera-details` `{ "camera_details": true }`
+and shown in Settings › Privacy, "Show camera details". The graph decides
+as it reads a post's images whether they may be shown (`CameraShown`, in
+`graph-grpc-service/data/repositories/photo_files.go`), so that every
+service answers the same.
+
+**Between servers.** ActivityPub only: Bluesky has nowhere to put them. Each
+picture carries `exifData`, a list of `PropertyValue`s named after EXIF's own
+tags, as Pixelfed sends them and Vernissage reads them (FEP-ee3a); Mastodon reads none of it and passes
+over it:
+
+```json
+"attachment": [{
+  "type": "Document", "mediaType": "image/jpeg", "url": "…",
+  "exifData": [
+    { "@type": "PropertyValue", "name": "Make", "value": "Fujifilm" },
+    { "@type": "PropertyValue", "name": "Model", "value": "X-T5" },
+    { "@type": "PropertyValue", "name": "LensModel", "value": "XF23mmF2 R WR" },
+    { "@type": "PropertyValue", "name": "FocalLength", "value": "23 mm" },
+    { "@type": "PropertyValue", "name": "FNumber", "value": "f/2.8" },
+    { "@type": "PropertyValue", "name": "ExposureTime", "value": "1/250" },
+    { "@type": "PropertyValue", "name": "PhotographicSensitivity", "value": "200" },
+    { "@type": "PropertyValue", "name": "Flash", "value": "Flash did not fire" },
+    { "@type": "PropertyValue", "name": "DateTime", "value": "2026:11:28 16:42:10" },
+    { "@type": "PropertyValue", "name": "OffsetTime", "value": "-08:00" }
+  ]
+}]
+```
+
+The post's `@context` says what `exifData`, `PropertyValue` and `value` are,
+as Pixelfed does. Read from other servers by those names and the older
+ones (`DateTimeOriginal`, `ISOSpeedRatings`, `OffsetTimeOriginal`), at most
+64 of them, each at most 128 letters, the number taken from each value
+(`23 mm` is 23, `f/2.8` is 2.8). An edit there, which comes as an Update,
+replaces what was kept when the post has the same number of pictures
+(`federation.Keeper.recameraed`). Turning the setting on or off sends
+nothing by itself, and other servers keep what they were sent.
+
+**In the web app**, on a photo's own page alone: one line under the picture
+in view, the camera and its settings ("Fujifilm X-T5 · 23 mm · ƒ/2.8 ·
+1/250 s · ISO 200"), which opens a small dialog naming each, and "Taken on"
+beside "Posted on" (`src/components/CameraDetails.jsx`). Nothing in the
+composer, and nothing on cards in a feed.
 
 ## Downloading
 
@@ -274,6 +380,10 @@ made small enough before it goes. Every length people write is listed in
 | Limits | `photo-service/constants/constants.go` (`MaxFileSize`, `MaxPixels`, `OriginalMaxSide`); `anahita-libs/constants/photo.go` (`PhotoMaxFiles`), `limits.go` (`AltTextMax`, `AltTextKeptMax`) |
 | The images of each post, and uploads not in a post yet | `graph-grpc-service/data/repositories/photo_files.go`, tables `photo_files` and `photo_uploads` |
 | Removing unused uploads | `graph-grpc-service/sweeper/uploads.go` |
+| Camera details: read, judged and kept | `anahita-libs/camera` (`FromFile`, `FromTags`, `FromSent`), read in `photo-service/cmd/api/handlers/photo_files.go` (`storeImage`) |
+| Camera details: whether shown | `graph-grpc-service/data/repositories/photo_files.go` (`selectPhotoFiles`), `anahita-libs/responses/photo_file.go` |
+| Camera details: between servers | `activitypub-service/ap/exif.go` (`ExifDataOf`, `CameraOf`), `anahita-libs/federation/pictures.go` |
+| Camera details: the setting | `actor-service/cmd/api/handlers/camera_details.go` |
 | Downloading | `photo-service/cmd/api/handlers/photo_download.go` (`EditDownload`, `Download`), over `anahita-libs/permissions/download.go` (`CanDownload`) |
 | In preview mode | `anahita-libs/middleware/preview.go` |
 | `photoMaxFiles` in NodeInfo | `auth-service/cmd/api/handlers/node_info.go` |

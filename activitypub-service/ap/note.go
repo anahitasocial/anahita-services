@@ -66,6 +66,9 @@ type SentPicture struct {
 	Height    int    `json:"height,omitempty"`
 	// A video's poster, which Mastodon shows before it plays.
 	Icon *SentIcon `json:"icon,omitempty"`
+	// How a picture was taken, when its author shares it (roadmap row 192
+	// of anahita-web; exif.go).
+	ExifData []PropertyValue `json:"exifData,omitempty"`
 }
 
 // SentIcon is a still that stands for a video.
@@ -138,6 +141,7 @@ func (n *Note) WithPictures(a Addresses, post *entities.AnahitaNode, files []*en
 			Name:      file.AltText,
 			Width:     file.Width,
 			Height:    file.Height,
+			ExifData:  sharedExifData(file),
 		})
 	}
 	// More than Mastodon shows: every one is sent, for the servers that show
@@ -452,6 +456,8 @@ type Attachment struct {
 	// A video's or a sound's picture, as an Image or its address: shown
 	// in its place until it plays.
 	Icon json.RawMessage `json:"icon,omitempty"`
+	// How a picture was taken, as its server sent it (exif.go).
+	ExifData json.RawMessage `json:"exifData,omitempty"`
 }
 
 // IsAudio says whether it is a sound, and IsVideo a video.
@@ -613,4 +619,13 @@ func strings2(raw json.RawMessage) []string {
 		return many
 	}
 	return nil
+}
+
+// sharedExifData is how a picture was taken, as sent: only when its author
+// shares it.
+func sharedExifData(file *entities.PhotoFile) []PropertyValue {
+	if !file.CameraShown {
+		return nil
+	}
+	return ExifDataOf(file.Camera)
 }

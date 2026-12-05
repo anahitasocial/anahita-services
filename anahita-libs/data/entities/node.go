@@ -212,7 +212,10 @@ type AnahitaNode struct {
 	SearchEngines bool
 	// Whether it chose to be discovered: listed on Explore and the People
 	// page (roadmap row 185 of anahita-web).
-	Discoverable   bool
+	Discoverable bool
+	// Whether a person shares how their photos were taken: shown here and
+	// sent to other servers (roadmap row 192 of anahita-web).
+	CameraDetails  bool
 	PermissionsRaw string
 	Permissions    map[string]string
 	Features       []*AnahitaNodeFeature

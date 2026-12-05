@@ -1,6 +1,9 @@
 package entities
 
-import "fmt"
+import (
+	"anahita-libs/camera"
+	"fmt"
+)
 
 // PhotoFile is one image of a photo post.
 //
@@ -18,6 +21,13 @@ type PhotoFile struct {
 	Height int
 	// What the image shows, for people who cannot see it.
 	AltText string
+	// How it was taken (roadmap row 192), as kept: whether or not its
+	// author shares them, so that an edit of the post keeps them.
+	Camera *camera.CameraDetails
+	// Whether they may be shown and sent: its author shares them, or the
+	// post came from another server, which sent them. The graph says, as
+	// it reads the images.
+	CameraShown bool
 	// Each stored size. Paths until they are presigned, addresses after.
 	Portrait map[string]AnahitaNodeImage
 }
@@ -34,6 +44,8 @@ type PhotoUpload struct {
 	Mimetype  string
 	Width     int
 	Height    int
+	// How it was taken, read as it was uploaded (roadmap row 192).
+	Camera *camera.CameraDetails
 }
 
 // PortraitsFor is every stored size of one image belonging to this node, as

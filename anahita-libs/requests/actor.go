@@ -213,6 +213,16 @@ type ActorEditSearchEnginesRequest struct {
 	SearchEngines bool `json:"search_engines" form:"search_engines"`
 }
 
+// PersonEditCameraDetailsRequest says whether a person shares how their
+// photos were taken (roadmap row 192 of anahita-web).
+type PersonEditCameraDetailsRequest struct {
+	// The person's id.
+	ID int64 `param:"id" validate:"required,numeric"`
+	// Whether they share them: shown on their photos here and sent with
+	// them to other servers.
+	CameraDetails bool `json:"camera_details" form:"camera_details"`
+}
+
 type ActorEditRepostsOnProfileRequest struct {
 	// The person's id.
 	ID int64 `param:"id" validate:"required,numeric"`

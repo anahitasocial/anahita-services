@@ -36,6 +36,7 @@ func applyEditableActorFields(node *entities.AnahitaNode, req *graphpb.Node) {
 	node.Access = req.Access
 	node.GraphAccess = req.GraphAccess
 	node.SearchEngines = req.SearchEngines
+	node.CameraDetails = req.CameraDetails
 	node.Name = req.Name
 	node.Body = req.Body
 	node.Alias = req.Alias

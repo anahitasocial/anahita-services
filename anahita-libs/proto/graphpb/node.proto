@@ -198,6 +198,10 @@ message Node {
     // Whether it chose to be discovered: listed on Explore and the People
     // page (roadmap row 185 of anahita-web).
     bool discoverable = 106;
+
+    // Whether a person shares how their photos were taken (roadmap row 192
+    // of anahita-web).
+    bool camera_details = 107;
 }
 
 message Nodes {

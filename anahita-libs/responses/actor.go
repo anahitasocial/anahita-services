@@ -69,6 +69,9 @@ type ActorNodeItem struct {
 	GraphAccess string `json:"graph_access"`
 	// Whether search engines may index it and its posts (roadmap row 174).
 	SearchEngines bool `json:"search_engines"`
+	// On a person: whether they share how their photos were taken (roadmap
+	// row 192 of anahita-web).
+	CameraDetails bool `json:"camera_details"`
 	// On a person: who may quote their posts, when a post does not say.
 	// "anyone", "followers" or "nobody"; left out when they have not said,
 	// which is anyone.
@@ -209,6 +212,7 @@ func (r *ActorResponse) MapNodeItem(node *entities.AnahitaNode) *ActorNodeItem {
 		ShowRepostsOnProfile: node.ShowRepostsOnProfile,
 		GraphAccess:          node.GraphAccess,
 		SearchEngines:        node.SearchEngines,
+		CameraDetails:        node.CameraDetails,
 		QuotePolicy:          node.QuotePolicy,
 		AllowDownload:        node.AllowDownload,
 		ArchivedAt:           node.ArchivedAt,

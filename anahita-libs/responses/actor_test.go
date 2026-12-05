@@ -59,6 +59,7 @@ func fullyPopulatedNode() *entities.AnahitaNode {
 	n.QuotePolicy = "followers"
 	n.AllowDownload = true
 	n.SearchEngines = true
+	n.CameraDetails = true
 	archived := time.Now()
 	n.ArchivedAt = &archived
 	featured := time.Now()

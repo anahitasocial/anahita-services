@@ -151,6 +151,9 @@ func (r *nodesRepo) Edit(node *entities.AnahitaNode) (*entities.AnahitaNode, err
 	query = query.Set("graph_access", node.GraphAccess)
 	// Whether search engines may index it: the same, either way (row 174).
 	query = query.Set("search_engines", node.SearchEngines)
+	// Whether a person shares how their photos were taken: the same
+	// (roadmap row 192 of anahita-web).
+	query = query.Set("camera_details", node.CameraDetails)
 	// The same: written whichever way it is, so that it can be turned off.
 	query = query.Set("allow_download", node.AllowDownload)
 	// A post's content warning: the same, so that it can be taken off.

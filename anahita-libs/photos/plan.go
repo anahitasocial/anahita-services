@@ -107,6 +107,7 @@ func PlanFiles(
 				Mimetype: upload.Mimetype,
 				Width:    upload.Width,
 				Height:   upload.Height,
+				Camera:   upload.Camera,
 			}
 			plan.UploadIDs = append(plan.UploadIDs, upload.ID)
 

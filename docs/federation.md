@@ -758,6 +758,12 @@ them. Mastodon shows neither; Bluesky has no field for one, and nothing goes
 there. Nobody's own position is ever sent (roadmap row 94). See
 [Hashtags and locations](hashtags.md).
 
+**A picture goes with how it was taken,** while its author shares it
+(Settings › Privacy, "Show camera details"): `exifData` on each picture, a
+list of `PropertyValue`s named after EXIF's tags, as Pixelfed sends them
+(FEP-ee3a), and the same read from other servers. Never where it was taken;
+Mastodon passes over it ([Camera details](photos.md#camera-details)).
+
 **A photo or a video goes with who is in it** (roadmap row 103): each
 person here tagged in it, their tag approved, as a `Mention` in its `tag`,
 `@alias@domain` with their address here, beside whoever its words name.

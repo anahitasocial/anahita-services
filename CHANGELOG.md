@@ -10,6 +10,19 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- Camera details (row 192): the camera, lens, focal length, aperture,
+  shutter, ISO, flash and when a photo was taken, read at upload and never
+  where it was taken. Shown (`camera` on each of a post's `files`) and sent
+  to other servers as Pixelfed's `exifData` only while its author turns on
+  `camera_details` (`PATCH /people/:id/camera-details`), and read from
+  theirs. Upgrading runs the migration `20261205000001_camera_details`:
+  three columns, nothing rewritten. Deploy every service together, since
+  an older one that edits a person would not carry the setting.
+
 ## v1.9.9 Birth, 2026-12-05
 
 ### Changed

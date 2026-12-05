@@ -36,6 +36,10 @@ var noteContext = []any{
 		"quoteAuthorization": map[string]string{"@id": "https://w3id.org/fep/044f#quoteAuthorization", "@type": "@id"},
 		"quoteUri":           "http://fedibird.com/ns#quoteUri",
 		"_misskey_quote":     "https://misskey-hub.net/ns#_misskey_quote",
+		// How a picture was taken (exif.go), as Pixelfed declares it.
+		"exifData":      exifContext["exifData"],
+		"PropertyValue": exifContext["PropertyValue"],
+		"value":         exifContext["value"],
 	},
 }
 

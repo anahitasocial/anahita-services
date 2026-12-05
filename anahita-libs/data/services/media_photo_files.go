@@ -1,6 +1,7 @@
 package services
 
 import (
+	"anahita-libs/camera"
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/proto/graphpb"
@@ -23,6 +24,7 @@ func (srv *MediaGRPC) AddPhotoUpload(upload *entities.PhotoUpload) (int64, error
 			Mimetype:  upload.Mimetype,
 			Width:     int32(upload.Width),
 			Height:    int32(upload.Height),
+			Camera:    upload.Camera.JSON(),
 		},
 	})
 	if err != nil {
@@ -58,6 +60,7 @@ func (srv *MediaGRPC) ReadPhotoUploads(ids []int64) ([]*entities.PhotoUpload, er
 			Mimetype:  upload.Mimetype,
 			Width:     int(upload.Width),
 			Height:    int(upload.Height),
+			Camera:    camera.FromJSON(upload.Camera),
 		})
 	}
 
@@ -110,6 +113,7 @@ func photoFilesToGrpc(files []*entities.PhotoFile) []*graphpb.PhotoFile {
 			Width:    int32(file.Width),
 			Height:   int32(file.Height),
 			AltText:  file.AltText,
+			Camera:   file.Camera.JSON(),
 		})
 	}
 	return out
@@ -119,13 +123,15 @@ func grpcToPhotoFiles(files []*graphpb.PhotoFile) []*entities.PhotoFile {
 	var out []*entities.PhotoFile
 	for _, file := range files {
 		out = append(out, &entities.PhotoFile{
-			NodeID:   file.NodeId,
-			Position: int(file.Position),
-			Filename: file.Filename,
-			Mimetype: file.Mimetype,
-			Width:    int(file.Width),
-			Height:   int(file.Height),
-			AltText:  file.AltText,
+			NodeID:      file.NodeId,
+			Position:    int(file.Position),
+			Filename:    file.Filename,
+			Mimetype:    file.Mimetype,
+			Width:       int(file.Width),
+			Height:      int(file.Height),
+			AltText:     file.AltText,
+			Camera:      camera.FromJSON(file.Camera),
+			CameraShown: file.CameraShown,
 		})
 	}
 	return out

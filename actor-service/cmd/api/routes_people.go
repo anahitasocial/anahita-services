@@ -101,6 +101,19 @@ func (r *Routes) peopleRoutes(api *apidoc.Router, s *shared) {
 	people.PATCH("/:id/search-engines", r.handler.Person.EditSearchEngines, r.authorize).
 		With(s.searchEngines(responses.PersonNode{}))
 
+	people.PATCH("/:id/camera-details", r.handler.Person.EditCameraDetails, r.authorize).
+		Summary("Share how a person's photos were taken, or not").
+		Describe("The camera and lens, focal length, aperture, shutter, ISO, flash and when, read from "+
+			"each photo as it is uploaded, never where it was taken: shown with their photos here "+
+			"(`camera` on each of `files`) and sent with them to other servers as `exifData`, from "+
+			"their next post or edit. Off until they turn it on. What other servers were sent already "+
+			"stays with them.").
+		Viewer(apidoc.SignedIn).
+		Takes(&requests.PersonEditCameraDetailsRequest{}).
+		Sends(http.StatusOK, responses.PersonNode{}).
+		Refuses(http.StatusForbidden, "the viewer may not change it").
+		Refuses(http.StatusNotFound, "there is no such person")
+
 	people.PATCH("/:id/reposts-on-profile", r.handler.Person.EditRepostsOnProfile, r.authorize).
 		Summary("Show reposts among a person's posts, or not").
 		Describe("They are always in the Reposts tab of the profile.").
