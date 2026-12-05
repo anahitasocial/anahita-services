@@ -48,6 +48,6 @@ func PostOffered(graph services.GraphGRPCInterface, kind string) bool {
 func RefuseOff(c echo.Context, kind string) error {
 	return c.JSON(http.StatusForbidden, responses.Refusal{
 		Error:       ErrOff,
-		Description: "this site does not offer " + kind + "s",
+		Description: "this server does not offer " + kind + "s",
 	})
 }

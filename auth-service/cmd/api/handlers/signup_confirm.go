@@ -207,7 +207,7 @@ func (h *signupHandler) confirmSignupRequest(
 	if sr.IsDecided() {
 		return h.renderError(c, "Already Reviewed",
 			"This request has already been reviewed. If you believe that "+
-				"is a mistake, please contact the site administrators.")
+				"is a mistake, please contact this server's administrators.")
 	}
 
 	if !sr.IsEmailVerified() {

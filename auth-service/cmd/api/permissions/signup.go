@@ -8,7 +8,7 @@ import (
 
 // ErrRegistrationClosed is what a stranger gets when this installation does
 // not take self-serve registrations.
-var ErrRegistrationClosed = errors.New("this site is not open for registration")
+var ErrRegistrationClosed = errors.New("this server is not open for registration")
 
 type SignupPermissions struct {
 	*Env

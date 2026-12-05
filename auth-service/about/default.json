@@ -55,11 +55,11 @@
       {
         "title": {"en-CA": "Moderators decide.", "fr-FR": "Les modérateurs décident.", "de-DE": "Die Moderation entscheidet.", "es-419": "La moderación decide.", "pt-BR": "A moderação decide."},
         "body": {
-          "en-CA": "The people who run this site can remove anything that breaks these rules, and things these rules don't list.",
-          "fr-FR": "Les personnes qui gèrent ce site peuvent retirer tout ce qui enfreint ces règles, et ce que ces règles ne mentionnent pas.",
-          "de-DE": "Wer diese Seite betreibt, kann alles entfernen, was gegen diese Regeln verstößt, auch Dinge, die hier nicht aufgeführt sind.",
-          "es-419": "Quienes administran este sitio pueden quitar todo lo que rompa estas reglas, y también lo que estas reglas no mencionan.",
-          "pt-BR": "Quem administra este site pode remover qualquer coisa que quebre estas regras, e também o que elas não mencionam."
+          "en-CA": "The people who run this server can remove anything that breaks these rules, and things these rules don't list.",
+          "fr-FR": "Les personnes qui gèrent ce serveur peuvent retirer tout ce qui enfreint ces règles, et ce que ces règles ne mentionnent pas.",
+          "de-DE": "Wer diesen Server betreibt, kann alles entfernen, was gegen diese Regeln verstößt, auch Dinge, die hier nicht aufgeführt sind.",
+          "es-419": "Quienes administran este servidor pueden quitar todo lo que rompa estas reglas, y también lo que estas reglas no mencionan.",
+          "pt-BR": "Quem administra este servidor pode remover qualquer coisa que quebre estas regras, e também o que elas não mencionam."
         }
       }
     ]

@@ -71,7 +71,7 @@ func previewRequest(c echo.Context) bool {
 func refuseMembersOnly(c echo.Context) error {
 	return c.JSON(http.StatusUnauthorized, map[string]string{
 		"error":       ErrMembersOnly,
-		"description": "sign in to read this site",
+		"description": "sign in to read this server",
 	})
 }
 

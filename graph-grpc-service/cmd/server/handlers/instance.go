@@ -47,7 +47,7 @@ func refuseUnoffered(dir string, node *entities.AnahitaNode, reply bool) error {
 		return nil
 	}
 	if kind == features.ReplyKind {
-		return status.Error(codes.PermissionDenied, "off: this site does not offer replies")
+		return status.Error(codes.PermissionDenied, "off: this server does not offer replies")
 	}
-	return status.Errorf(codes.PermissionDenied, "off: this site does not offer %ss", kind)
+	return status.Errorf(codes.PermissionDenied, "off: this server does not offer %ss", kind)
 }

@@ -137,7 +137,7 @@ var OAuthScopeDefinitions = map[string]OAuthScopeDefinition{
 	// someone else's actor is a role check in the handler, not a scope.
 	OAuthScopeActorsRead: {
 		Scope:       OAuthScopeActorsRead,
-		Description: "View people and groups on this site",
+		Description: "View people and groups on this server",
 	},
 	OAuthScopeActorsWrite: {
 		Scope:       OAuthScopeActorsWrite,

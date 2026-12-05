@@ -26,7 +26,7 @@ type InvitePerm struct {
 // role it would state the wrong rule on any site set to
 // super-administrators, and contradict itself on one set to registered.
 var ErrInviteNotPermitted = errors.New(
-	"you are not permitted to invite people to this site")
+	"you are not permitted to invite people to this server")
 
 // NewInvitePerm creates a new InvitePerm instance
 func NewInvitePerm(env *Env) *InvitePerm {

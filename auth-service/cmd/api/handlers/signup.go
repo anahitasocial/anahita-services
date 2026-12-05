@@ -212,7 +212,7 @@ func (h *signupHandler) registrationRefusal(c echo.Context) error {
 	// the other is "there is nothing you can do today".
 	if h.Config.AllowsInvitations() {
 		return h.renderError(c, "Invitation Only",
-			"This site is not open for registration. You need an invitation "+
+			"This server is not open for registration. You need an invitation "+
 				"from an existing member to join.")
 	}
 

@@ -115,7 +115,7 @@ check what is found against the code and the logs before acting on it.
    service only one cloud has; offline tools where possible.
 3. An optional feature is a separate, swappable service behind a small
    contract.
-4. The default feed is chronological. There is no site-wide "For You"; a
+4. The default feed is chronological. There is no server-wide "For You"; a
    ranked feed is one a person makes, and is always called a **custom feed**.
 5. Nobody is tracked: no profile analytics, share counts or viewer lists.
 6. Old and useful counts as much as new: nothing is pushed down only for
@@ -124,16 +124,16 @@ check what is found against the code and the logs before acting on it.
    schools, newsrooms, libraries, research groups and non-profits.
 8. Email is off unless a person turns it on. A notification is marked sent
    before its email goes; a failed send never resends the batch; mail has a
-   site-wide off switch.
+   server-wide off switch.
 9. Minimal: built for what people do often, not for every case that could
    arise. A rare need is met by what is there already (a username changed,
-   not an account moved within the site), or waits until somebody asks for
+   not an account moved within the server), or waits until somebody asks for
    it; when in doubt, leave it out (the user, 2026-11-08).
 
 ## Wording, in anything people read
 
 1. A group has **followers**, never members. "Member" is somebody with an
-   account on the site.
+   account on the server.
 2. **Location**, as Instagram has it, for a place posts are tagged with; "Place"
    only for the ActivityStreams type a post from elsewhere carries.
 3. **Profile**, not "actor" or "account". "Actor" is the code's word;
@@ -147,6 +147,16 @@ check what is found against the code and the logs before acting on it.
    actions in one menu would otherwise read the same.
 7. Releases are **Embryo** (the main branch) and **Birth** (a tagged
    release), not alpha and beta.
+8. **Server** for one Anahita, the word the fediverse and the Atmosphere
+   both use (the user, 2026-11-30): **this server** for one's own, never
+   "this site", for Anahita is an app, not a website; **other servers**,
+   or **federated servers**, where both networks are meant, in place of
+   "the fediverse and Bluesky". Never "instance", the fediverse's word
+   alone. **Fediverse**, **Atmosphere** or **Bluesky** only for what is
+   ActivityPub's or AT Protocol's alone. "Site" stays for real websites
+   (a channel's), for the browser and in code and settings
+   (`SITE_READ_ACCESS`). The computer it runs on is the **machine** or
+   the **VM**; Kubernetes' are **nodes**.
 
 ## Docs
 
@@ -172,6 +182,6 @@ check what is found against the code and the logs before acting on it.
   change, each beginning with its kind: `- added:`, `- changed:`,
   `- removed:`, `- fixed:` or `- note:` (what stays the same, what it goes
   with). Only the kinds that apply.
-- A change that a site, an app or somebody running it would notice adds
+- A change that a server, an app or somebody running it would notice adds
   its line to `CHANGELOG.md`, under Embryo, in the same commit; a docs or
   plan commit does not need one.

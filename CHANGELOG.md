@@ -12,6 +12,15 @@ Releases before v1.0.17 are described on GitHub, under
 
 ## Embryo
 
+### Changed
+
+1. **"Server", not "site":** what the services say to people calls one
+   Anahita this server: refusals ("this server does not offer…", "this
+   server is not open for registration"), the members-only answer, the
+   OAuth scope that reads people and groups, and the default rule
+   "Moderators decide" in its five languages. A server keeps the rules it
+   has; only a new one starts with the new wording.
+
 ### Fixed
 
 1. **Posts from other servers go again when they are due:** the hourly
