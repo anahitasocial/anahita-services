@@ -19,6 +19,12 @@ Releases before v1.0.17 are described on GitHub, under
   people they made, for the development stack, with what they found
   ([The load test](docs/load-test.md)).
 
+### Fixed
+
+- Following somebody already followed, by a second tap or from a second
+  device, answered 500; it is now answered as the first follow was, with
+  nothing told again. Found by the load test.
+
 ## v1.9.10 Birth, 2026-12-05
 
 ### Added

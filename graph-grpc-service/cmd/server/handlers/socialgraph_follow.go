@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"graph/requests"
 	"log"
+	"strings"
 )
 
 type socialgraphFollowGrpcHandler struct {
@@ -155,7 +156,23 @@ func (h *socialgraphFollowGrpcHandler) Add(ctx context.Context, req *graphpb.Soc
 		return &graphpb.SocialgraphFollowAddResponse{}, nil
 	}
 
+	// Following twice is following once, as asking twice is: a second tap,
+	// or a second device, is answered as the first was, with nothing told
+	// again. The edge is unique, so a second insert, even at the same
+	// moment, is refused by the database, and that is an answer too.
+	existing, err := h.readEdge(constants.EdgeFollowEntityType, source, target)
+	if err != nil {
+		log.Println(err)
+		return nil, err
+	}
+	if existing != nil {
+		return &graphpb.SocialgraphFollowAddResponse{}, nil
+	}
+
 	if err = h.addFollow(source, target, req.Viewer.Id); err != nil {
+		if isDuplicateEdge(err) {
+			return &graphpb.SocialgraphFollowAddResponse{}, nil
+		}
 		log.Println(err)
 		return nil, err
 	}
@@ -269,6 +286,13 @@ func (h *socialgraphFollowGrpcHandler) addFollow(source *entities.AnahitaNode, t
 	})
 
 	return err
+}
+
+// isDuplicateEdge says whether an error is MySQL refusing a second edge
+// that its unique key (uc_edge) already holds.
+func isDuplicateEdge(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "Error 1062") &&
+		strings.Contains(err.Error(), "uc_edge")
 }
 
 // updateCounts recounts who the source follows and who follows the target.
