@@ -19,6 +19,12 @@ Releases before v1.0.17 are described on GitHub, under
   people they made, for the development stack, with what they found
   ([The load test](docs/load-test.md)).
 
+### Changed
+
+- A profile from another server shows its boosts among its posts, as its
+  own server does (row 182): one that mostly boosts looked empty. Only the
+  boosts this server has received, since somebody here followed it.
+
 ### Fixed
 
 - Following somebody already followed, by a second tap or from a second

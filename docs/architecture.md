@@ -296,7 +296,9 @@ those lists are empty.
   choice is kept on the actor as `show_reposts_on_profile`, off until somebody
   turns it on, and changed with `PATCH /people/<id>/reposts-on-profile` by
   whoever may edit the profile. There is no such route for a group. A
-  caller cannot ask for them: the feed reads the profile and decides.
+  caller cannot ask for them: the feed reads the profile and decides. A
+  profile from another server always has its boosts among its posts, as
+  its own server shows them.
   The choice is about the profile only. Followers are sent reposts in their
   own feeds either way, and the list of reposts always has them.
 - **A reply is listed only to somebody who can see the post at the top of its

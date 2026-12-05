@@ -576,6 +576,12 @@ Settings › Privacy). It changes that one list and nothing else: the list of
 reposts always has them, and followers are sent them in their own feeds, which
 is what a repost is for. It does not change who can see a repost.
 
+A profile from another server has its boosts among its posts, as its own
+server shows them: it has no such setting here, and one that mostly boosts
+would otherwise look empty. Only the boosts this server has received are
+there, those made since somebody here followed it; the first look at a
+profile does not fetch older ones.
+
 ## Mentions
 
 A post mentions a profile when it names it: by its `@handle`, or by its

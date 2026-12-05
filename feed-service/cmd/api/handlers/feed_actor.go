@@ -72,13 +72,15 @@ func (h *feedActorHandler) Browse(c echo.Context) error {
 	// Whether reposts are among a profile's posts is the profile's choice,
 	// and not the caller's: asking for them does not bring them back. The
 	// profile is read as the viewer, so one they may not see answers as
-	// one that is not there.
+	// one that is not there. A profile from another server shows its
+	// boosts, as its own server does: it has no setting here to choose by,
+	// and one that mostly boosts would otherwise look empty (row 182).
 	actor, err := h.Srv.ActorsGRPC.Read(req.ActorID, viewer)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusNotFound)
 	}
-	includeReposts := actor.ShowRepostsOnProfile
+	includeReposts := actor.ShowRepostsOnProfile || actor.IsRemote()
 
 	gnCountReq.ActorID = req.ActorID
 	gnCountReq.Filter = req.Filter
