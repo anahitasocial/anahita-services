@@ -28,6 +28,13 @@ Releases before v1.0.17 are described on GitHub, under
   `GET /activitypub/blocks/export` is the list as the same CSV. Super
   administrators only.
 
+### Fixed
+
+- An undone repost tells other servers what it reposted, so Pixelfed lets
+  it go; a profile sent to other servers always says its name and summary,
+  empty or not. Upgrading runs the migration
+  `20261205000002_reposted_object`: one column, nothing rewritten.
+
 ## v1.9.9 Birth, 2026-12-05
 
 ### Changed

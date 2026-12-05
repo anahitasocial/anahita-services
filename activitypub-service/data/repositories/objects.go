@@ -15,6 +15,9 @@ type Object struct {
 	// For a reply: the inbox of whoever it answers, when they are on
 	// another server. They are told of it, and told when it is gone.
 	ReplyInbox string
+	// For a repost: the address of what it reposted, so that undoing it
+	// can say what is undone.
+	Reposted string
 	// KindNote or KindRepost. Empty is a note.
 	Kind string
 }
@@ -52,14 +55,14 @@ func NewObjects(db *sql.DB) *Objects {
 }
 
 const beginObject = `
-INSERT IGNORE INTO activitypub_objects (node_id, uuid, actor_id, kind, reply_inbox, created_at)
-VALUES (?, ?, ?, ?, ?, ?)`
+INSERT IGNORE INTO activitypub_objects (node_id, uuid, actor_id, kind, reply_inbox, reposted, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?)`
 
 func (repo *Objects) Begin(object *Object) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
-	result, err := repo.db.ExecContext(ctx, beginObject, object.NodeID, object.UUID, object.ActorID, kindOf(object), object.ReplyInbox, time.Now().UTC())
+	result, err := repo.db.ExecContext(ctx, beginObject, object.NodeID, object.UUID, object.ActorID, kindOf(object), object.ReplyInbox, object.Reposted, time.Now().UTC())
 	if err != nil {
 		return false, err
 	}
@@ -88,7 +91,7 @@ func (repo *Objects) Told(nodeID int64, updatedAt time.Time) error {
 }
 
 const readObject = `
-SELECT node_id, uuid, actor_id, kind, reply_inbox
+SELECT node_id, uuid, actor_id, kind, reply_inbox, reposted
 FROM activitypub_objects
 WHERE node_id = ?`
 
@@ -97,7 +100,7 @@ func (repo *Objects) Read(nodeID int64) (*Object, error) {
 	defer cancel()
 
 	object := &Object{}
-	err := repo.db.QueryRowContext(ctx, readObject, nodeID).Scan(&object.NodeID, &object.UUID, &object.ActorID, &object.Kind, &object.ReplyInbox)
+	err := repo.db.QueryRowContext(ctx, readObject, nodeID).Scan(&object.NodeID, &object.UUID, &object.ActorID, &object.Kind, &object.ReplyInbox, &object.Reposted)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

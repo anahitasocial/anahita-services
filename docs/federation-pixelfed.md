@@ -192,9 +192,9 @@ Pixelfed also receives `Flag`, `Block`, `Add`, `View`, `QuoteRequest`
 | `manuallyApprovesFollowers` always said | ✅ |
 | `Like` and `Announce` with an address | ✅ |
 | `Undo` of a like with the `Like` written out | ✅ |
-| `Undo` of a repost carrying the post it reposted | ⬜ `NewUndoAnnounce` writes out the `Announce` without its `object`, so an undone repost stays on Pixelfed |
+| `Undo` of a repost carrying the post it reposted | ✅ `NewUndoAnnounce`, from `activitypub_objects.reposted`, kept when the repost went out. A repost sent before 2026-12-05 is undone without it, and stays on Pixelfed |
 | `Delete` with a `Tombstone` | ✅ |
-| A profile `Update` Pixelfed can receive | ⬜ `url` is the web app's page, on another host than the profile's `id`, and `summary` and `name` are left out when empty (`omitempty`), so Pixelfed keeps the profile as it last knew it |
+| A profile `Update` Pixelfed can receive | ➖ `summary` and `name` are always said, empty or not; but `url` is the web app's page, on another host than the profile's `id` wherever the web app and the API have hosts of their own, so Pixelfed keeps the profile as it last knew it. Left so on 2026-12-05: everywhere else a profile's link leads straight to its page, with no redirect |
 | Pictures in JPEG or PNG | Mostly: a picture with something see-through kept as a WebP goes as a WebP, and its post is not shown on a Pixelfed that has not allowed WebP |
 | JSON at most 8 deep | ✅ |
 | Text notes and articles | ➖ Pixelfed is a home for pictures and does not show them: its own choice, and a fair one |

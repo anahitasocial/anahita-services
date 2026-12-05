@@ -175,14 +175,15 @@ func NewAnnounce(id, actor, object, published string, cc ...string) *Announced {
 	}
 }
 
-// NewUndoAnnounce takes a repost back, quoting the Announce by its name.
-func NewUndoAnnounce(id, actor, announceID string) *Sent {
+// NewUndoAnnounce takes a repost back, quoting the Announce by its name and
+// what it reposted, which Pixelfed asks for before it lets a repost go.
+func NewUndoAnnounce(id, actor, announceID, reposted string) *Sent {
 	return &Sent{
 		Context: contextActivityStreams,
 		ID:      id,
 		Type:    "Undo",
 		Actor:   actor,
-		Object:  Announced{ID: announceID, Type: "Announce", Actor: actor},
+		Object:  Announced{ID: announceID, Type: "Announce", Actor: actor, Object: reposted},
 	}
 }
 

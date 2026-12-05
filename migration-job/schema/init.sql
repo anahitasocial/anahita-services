@@ -1378,6 +1378,8 @@ CREATE TABLE IF NOT EXISTS activitypub_objects (
     -- For a reply: the inbox of whoever it answers, when they are on
     -- another server.
     `reply_inbox` varchar(512) NOT NULL DEFAULT '',
+    -- For a repost: the address of what it reposted, for undoing it.
+    `reposted` varchar(512) NOT NULL DEFAULT '',
     -- The post's own updated_at when other servers were last sent it.
     `told_updated_at` datetime DEFAULT NULL,
     `created_at` datetime NOT NULL,

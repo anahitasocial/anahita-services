@@ -2926,6 +2926,7 @@
             "type": "string"
           },
           "name": {
+            "description": "Always said, empty or not: Pixelfed takes a profile's Update only with both in it.",
             "type": "string"
           },
           "outbox": {
@@ -2954,6 +2955,8 @@
           "id",
           "type",
           "preferredUsername",
+          "name",
+          "summary",
           "inbox",
           "outbox",
           "followers",

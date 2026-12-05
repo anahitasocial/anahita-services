@@ -107,7 +107,8 @@ func TestARepostGoesOutAndIsTakenBack(t *testing.T) {
 		t.Fatalf("the undoing was sent to %q", got)
 	}
 	undone, _ := w.queue.sent[0].payload["object"].(map[string]any)
-	if w.queue.sent[0].payload["type"] != "Undo" || undone["type"] != "Announce" || undone["id"] != name {
+	// With what it reposted, which Pixelfed asks for.
+	if w.queue.sent[0].payload["type"] != "Undo" || undone["type"] != "Announce" || undone["id"] != name || undone["object"] != alicesNote {
 		t.Errorf("took back %v", w.queue.sent[0].payload)
 	}
 	if kept, _ := w.objects.Read(repostID); kept != nil {

@@ -95,7 +95,7 @@ func (h *Handlers) reposted(ctx context.Context, repostID int64) error {
 
 	begun, err := h.Objects.Begin(&repositories.Object{
 		NodeID: repost.ID, UUID: repost.UUID, ActorID: reposter.ID,
-		ReplyInbox: inbox, Kind: repositories.KindRepost,
+		ReplyInbox: inbox, Kind: repositories.KindRepost, Reposted: object,
 	})
 	if err != nil || !begun {
 		// Heard of already, by this copy of the service or another.
@@ -130,7 +130,7 @@ func (h *Handlers) unreposted(ctx context.Context, object *repositories.Object) 
 
 	id := h.announceID(object.UUID)
 	return h.toReaders(ctx, reposter, object.ReplyInbox,
-		ap.NewUndoAnnounce(h.addresses.Activity(newUUID()), h.addresses.Actor(reposter.UUID), id), "unannounce:"+id)
+		ap.NewUndoAnnounce(h.addresses.Activity(newUUID()), h.addresses.Actor(reposter.UUID), id, object.Reposted), "unannounce:"+id)
 }
 
 // announced is somebody elsewhere having reposted something.

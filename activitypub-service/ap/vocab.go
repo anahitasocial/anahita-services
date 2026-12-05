@@ -76,22 +76,24 @@ var actorContext = []any{
 
 // Actor is somebody, as they are described to another server.
 type Actor struct {
-	Context           any        `json:"@context,omitempty"`
-	ID                string     `json:"id"`
-	Type              string     `json:"type"`
-	PreferredUsername string     `json:"preferredUsername"`
-	Name              string     `json:"name,omitempty"`
-	Summary           string     `json:"summary,omitempty"`
-	URL               string     `json:"url,omitempty"`
-	Inbox             string     `json:"inbox"`
-	Outbox            string     `json:"outbox"`
-	Followers         string     `json:"followers"`
-	Following         string     `json:"following"`
-	Endpoints         *Endpoints `json:"endpoints,omitempty"`
-	PublicKey         PublicKey  `json:"publicKey"`
-	Icon              *Image     `json:"icon,omitempty"`
-	Image             *Image     `json:"image,omitempty"`
-	Published         string     `json:"published,omitempty"`
+	Context           any    `json:"@context,omitempty"`
+	ID                string `json:"id"`
+	Type              string `json:"type"`
+	PreferredUsername string `json:"preferredUsername"`
+	// Always said, empty or not: Pixelfed takes a profile's Update only
+	// with both in it.
+	Name      string     `json:"name"`
+	Summary   string     `json:"summary"`
+	URL       string     `json:"url,omitempty"`
+	Inbox     string     `json:"inbox"`
+	Outbox    string     `json:"outbox"`
+	Followers string     `json:"followers"`
+	Following string     `json:"following"`
+	Endpoints *Endpoints `json:"endpoints,omitempty"`
+	PublicKey PublicKey  `json:"publicKey"`
+	Icon      *Image     `json:"icon,omitempty"`
+	Image     *Image     `json:"image,omitempty"`
+	Published string     `json:"published,omitempty"`
 	// Whether a follow waits to be approved.
 	ManuallyApprovesFollowers bool `json:"manuallyApprovesFollowers"`
 	// Whether other servers may list them, and find them in search: their
