@@ -31,6 +31,27 @@ func TestInt(t *testing.T) {
 	}
 }
 
+func TestUint32(t *testing.T) {
+	cases := []struct {
+		value string
+		want  uint32
+	}{
+		{"42", 42},
+		{"0", 0},
+		{"4294967295", 4294967295},
+		{"4294967296", 7},
+		{"-1", 7},
+		{"", 7},
+		{"forty-two", 7},
+	}
+	for _, tc := range cases {
+		t.Setenv("GETENV_TEST", tc.value)
+		if got := Uint32("GETENV_TEST", 7); got != tc.want {
+			t.Errorf("Uint32(%q) = %d, want %d", tc.value, got, tc.want)
+		}
+	}
+}
+
 // THE RULE THIS GUARDS (roadmap row 147): a renamed setting is read by its
 // new name, and by its old one for a release when only that is set.
 func TestRenamed(t *testing.T) {

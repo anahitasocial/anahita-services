@@ -26,6 +26,16 @@ func Int(key string, fallback int) int {
 	return fallback
 }
 
+// Uint32 is the variable's value as a whole number from 0 to 4294967295,
+// or fallback when it is unset, empty, not a number, negative or larger:
+// read at 32 bits, so that it is never cut down to fit.
+func Uint32(key string, fallback uint32) uint32 {
+	if value, err := strconv.ParseUint(os.Getenv(key), 10, 32); err == nil {
+		return uint32(value)
+	}
+	return fallback
+}
+
 // Renamed is a setting that was called old until it was renamed new: new's
 // value, or, when it is unset or empty, old's, with a line in the log saying
 // so; "" when neither is set. Kept for one release after a rename.

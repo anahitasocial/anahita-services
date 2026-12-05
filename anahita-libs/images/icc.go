@@ -103,7 +103,9 @@ func jpegProfile(data []byte) []byte {
 		}
 		at = end
 	}
-	if count == 0 || len(chunks) != count {
+	// A profile is in at most 255 segments, as one byte counts them; said
+	// here too, so that what is made below is bounded where it is made.
+	if count == 0 || count > 255 || len(chunks) != count {
 		return nil
 	}
 	numbers := make([]int, 0, count)

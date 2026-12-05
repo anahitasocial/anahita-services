@@ -46,7 +46,7 @@ func NewConfig() *Config {
 		ChannelsFrom: getenv.Renamed("CHANNELS_FROM", "WEBSITES_FROM"),
 		WebOrigin:    strings.TrimRight(os.Getenv("WEB_ORIGIN"), "/"),
 
-		ExploreMinFollowers: uint32(max(0, getenv.Int("EXPLORE_PROFILES_MIN_FOLLOWERS", 3))),
+		ExploreMinFollowers: getenv.Uint32("EXPLORE_PROFILES_MIN_FOLLOWERS", 3),
 	}
 
 	return config
