@@ -12,7 +12,7 @@ nobody else can write.
 | # | What | Status |
 | --- | --- | --- |
 | 1 | `verified_domains`, the DNS check, its routes; `verified` set by the check alone | ✅ |
-| 2 | Checked again every day, as a channel's is; lapsed when gone a week, its owner told | ⬜ |
+| 2 | Checked again every day, as a channel's is; lapsed when gone a week, its owner told | ✅ |
 | 3 | Settings: the record to add, Check now, its state; the badge beside the name, the domain in its tooltip and the About card | ⬜ |
 | 4 | The fediverse: the domain sent as a profile link Mastodon can tick | ⬜ |
 | 5 | The docs; tried with a real domain's record; changelogs | ⬜ |
@@ -26,7 +26,13 @@ nobody else can write.
    which also takes off the marks kept from the PHP application. Tried on
    the development stack, all but a record really found: no domain of ours
    has one yet.
-2. Not yet: the `_atproto` record as a second proof (The proof, 2.2); it
+2. Phase 2 (2026-12-05): syndication-worker looks at a profile's proof
+   by the record alone, a channel's feed's by either; a lapse takes the
+   mark off through graph-grpc-service, which says so
+   (`domain.lapsed.v1`), and notification-service tells the owner
+   (`domain_lapsed`); a proof found again puts the mark back on a profile
+   with none. The app shows the notification in phase 3.
+3. Not yet: the `_atproto` record as a second proof (The proof, 2.2); it
    needs the person's DID from atproto-service, and comes with phase 3.
 
 ## Contents

@@ -44,6 +44,8 @@ func startEventListerner(h *handlers.Handlers, config *config.Config) error {
 		event.RemoteMovedTopic,
 		// A post given a content warning by the administrators.
 		event.EventMediumWarned,
+		// A profile's verified domain lapsed (roadmap row 63 of anahita-web).
+		event.EventDomainLapsed,
 	}
 	if err = cosumer.Listen(topics, h.Event.HandleEvents); err != nil {
 		return err

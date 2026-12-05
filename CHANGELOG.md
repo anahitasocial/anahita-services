@@ -39,6 +39,9 @@ Releases before v1.0.17 are described on GitHub, under
   /:kind/:id/domain` and `POST /:kind/:id/domain/check`, served by
   syndication-service. A channel with a feed is verified by its feed's
   domain ([Profiles](docs/profiles.md#its-domain)).
+- A verified domain is looked at again every day; gone a week, the mark
+  comes off and the person, or the admins, are told (`domain_lapsed`), and
+  found again it comes back (row 63, phase 2).
 
 ### Changed
 
@@ -73,8 +76,8 @@ Releases before v1.0.17 are described on GitHub, under
    domain a profile proved; a channel with a feed is marked verified by it,
    and every mark kept from the PHP application comes off. Deploy
    graph-grpc-service, actor-service, syndication-service and the gateway
-   (nginx) together: the gateway sends `/:kind/:id/domain` to
-   syndication-service.
+   (nginx) together, with syndication-worker and notification-service:
+   the gateway sends `/:kind/:id/domain` to syndication-service.
 
 ## v1.9.10 Birth, 2026-12-05
 

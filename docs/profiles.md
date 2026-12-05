@@ -93,7 +93,11 @@ profile proves it: the person, the admins, or the server's administrators.
    it is sent, set by the proof alone, never by an edit. The domain is kept
    in punycode and sent in Unicode only when each of its labels is in one
    script, the usual defence against look-alikes.
-4. **A channel with a feed** is verified by the domain its feed was proved
+4. **Looked at again every day** by syndication-worker, as a channel's
+   proof is. Gone a week (`failing_since`), it lapses: the mark comes off,
+   and the person, or the admins, are told (`domain_lapsed`). Found again,
+   by the worker or by Check, it comes back.
+5. **A channel with a feed** is verified by the domain its feed was proved
    on, with nothing more to do; its domain changes, or comes off, only with
    the feed (`has_feed`). Taking the feed off leaves the proof.
 

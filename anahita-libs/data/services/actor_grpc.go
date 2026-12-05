@@ -51,6 +51,10 @@ type ActorsGRPCInterface interface {
 	// SetVerifiedDomain marks a profile verified for a domain it proved, or
 	// takes the mark off with an empty one (roadmap row 63 of anahita-web).
 	SetVerifiedDomain(id int64, domain string) (bool, error)
+	// ProofLooked is the daily look at a proof: VerifiedLapsed takes the
+	// mark off if it is still the domain, and tells its owner;
+	// VerifiedFoundAgain puts it back on a profile with none.
+	ProofLooked(id int64, domain, reason string) (bool, error)
 
 	// TouchLastVisit records that an actor just signed in.
 	TouchLastVisit(id int64) (bool, error)
@@ -645,6 +649,17 @@ func (srv *ActorsGRPC) SetDiscoverable(id int64, discoverable bool) (bool, error
 // SetVerifiedDomain marks a profile verified for a domain, or takes the
 // mark off with an empty one.
 func (srv *ActorsGRPC) SetVerifiedDomain(id int64, domain string) (bool, error) {
+	return srv.ProofLooked(id, domain, "")
+}
+
+// Why the daily look at a proof changes a profile's mark.
+const (
+	VerifiedLapsed     = "lapsed"
+	VerifiedFoundAgain = "found_again"
+)
+
+// ProofLooked changes a profile's mark after the daily look at its proof.
+func (srv *ActorsGRPC) ProofLooked(id int64, domain, reason string) (bool, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return false, err
@@ -656,6 +671,7 @@ func (srv *ActorsGRPC) SetVerifiedDomain(id int64, domain string) (bool, error) 
 	resp, err := client.SetVerifiedDomain(context.Background(), &graphpb.ActorSetVerifiedDomainRequest{
 		Id:     id,
 		Domain: domain,
+		Reason: reason,
 	})
 	if err != nil {
 		return false, err

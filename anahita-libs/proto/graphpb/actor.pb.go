@@ -2294,9 +2294,15 @@ func (x *ActorSetDiscoverableResponse) GetChanged() bool {
 // writes the whole profile from what it is handed: a profile does not say
 // it is verified, its proof does. Who may is the caller's to decide.
 type ActorSetVerifiedDomainRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Domain        string                 `protobuf:"bytes,2,opt,name=domain,proto3" json:"domain,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Id     int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Domain string                 `protobuf:"bytes,2,opt,name=domain,proto3" json:"domain,omitempty"`
+	// Why, from the daily look at every proof: "lapsed", the domain gone a
+	// week, takes the mark off only if it is still this domain, and says so
+	// (domain.lapsed.v1), so that the owner is told; "found_again" puts it
+	// back only on a profile with none. Empty: set as it is, by the one
+	// proving it.
+	Reason        string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2341,6 +2347,13 @@ func (x *ActorSetVerifiedDomainRequest) GetId() int64 {
 func (x *ActorSetVerifiedDomainRequest) GetDomain() string {
 	if x != nil {
 		return x.Domain
+	}
+	return ""
+}
+
+func (x *ActorSetVerifiedDomainRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
 	}
 	return ""
 }
@@ -3348,10 +3361,11 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\"\n" +
 	"\fdiscoverable\x18\x02 \x01(\bR\fdiscoverable\"8\n" +
 	"\x1cActorSetDiscoverableResponse\x12\x18\n" +
-	"\achanged\x18\x01 \x01(\bR\achanged\"G\n" +
+	"\achanged\x18\x01 \x01(\bR\achanged\"_\n" +
 	"\x1dActorSetVerifiedDomainRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x16\n" +
-	"\x06domain\x18\x02 \x01(\tR\x06domain\":\n" +
+	"\x06domain\x18\x02 \x01(\tR\x06domain\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\":\n" +
 	"\x1eActorSetVerifiedDomainResponse\x12\x18\n" +
 	"\achanged\x18\x01 \x01(\bR\achanged\"4\n" +
 	"\x18ActorSetFeaturedResponse\x12\x18\n" +

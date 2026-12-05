@@ -359,6 +359,12 @@ message ActorSetDiscoverableResponse {
 message ActorSetVerifiedDomainRequest {
     int64 id = 1;
     string domain = 2;
+    // Why, from the daily look at every proof: "lapsed", the domain gone a
+    // week, takes the mark off only if it is still this domain, and says so
+    // (domain.lapsed.v1), so that the owner is told; "found_again" puts it
+    // back only on a profile with none. Empty: set as it is, by the one
+    // proving it.
+    string reason = 3;
 }
 
 message ActorSetVerifiedDomainResponse {

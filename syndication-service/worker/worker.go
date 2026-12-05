@@ -20,6 +20,7 @@ import (
 
 	an_const "anahita-libs/constants"
 	"anahita-libs/data/entities"
+	"anahita-libs/data/services"
 	"anahita-libs/domains"
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/linkpreviews"
@@ -51,6 +52,7 @@ type Feeds interface {
 // Checker looks for a domain's token. domains.Checker is the one that does.
 type Checker interface {
 	Check(ctx context.Context, site domains.Site, token string) (string, error)
+	CheckRecord(ctx context.Context, site domains.Site, token string) error
 }
 
 // Graph is what the worker asks of the graph: the channel, who looks after
@@ -61,6 +63,9 @@ type Graph interface {
 	Post(note *entities.AnahitaNode, viewer *entities.Viewer) (*entities.AnahitaNode, error)
 	Read(id int64, viewer *entities.Viewer) (*entities.AnahitaNode, error)
 	Edit(note *entities.AnahitaNode, viewer *entities.Viewer) (*entities.AnahitaNode, error)
+	// ProofLooked changes a profile's mark after the daily look at its
+	// proof: services.VerifiedLapsed or services.VerifiedFoundAgain.
+	ProofLooked(profileID int64, domain, reason string) error
 }
 
 // Cards finds a link's card; nil when there is none to show.
@@ -409,8 +414,9 @@ func (w *Worker) CheckProfiles(ctx context.Context) {
 }
 
 // CheckProofs looks again at the proofs not looked at for a day: one found
-// holds again, and starts its channels again if it had paused them; one gone
-// a week pauses them.
+// holds again, starts its channels again if it had paused them, and puts
+// back its profile's mark; one gone a week pauses them and takes the mark
+// off, its owner told (roadmap row 63 of anahita-web).
 func (w *Worker) CheckProofs(ctx context.Context) {
 	due, err := w.Domains.Due(ctx, proofsPerRound)
 	if err != nil {
@@ -418,8 +424,7 @@ func (w *Worker) CheckProofs(ctx context.Context) {
 		return
 	}
 	for _, d := range due {
-		site := domains.Site{Host: d.Host, Domain: d.Domain}
-		method, err := w.Checker.Check(ctx, site, d.Token)
+		method, err := w.look(ctx, d)
 		if err == nil {
 			if err := w.Domains.Proved(ctx, d.ID, method); err != nil {
 				log.Printf("syndication-worker: proof of %s: %v", d.Domain, err)
@@ -427,6 +432,7 @@ func (w *Worker) CheckProofs(ctx context.Context) {
 			}
 			if d.FailingSince != nil {
 				_ = w.Channels.ResumeAfterProof(ctx, d.ID)
+				w.mark(d, services.VerifiedFoundAgain)
 			}
 			continue
 		}
@@ -440,6 +446,31 @@ func (w *Worker) CheckProofs(ctx context.Context) {
 			if err := w.Channels.PauseForProof(ctx, d.ID); err != nil {
 				log.Printf("syndication-worker: pausing for %s: %v", d.Domain, err)
 			}
+			w.mark(d, services.VerifiedLapsed)
 		}
+	}
+}
+
+// look looks for a proof's token: a channel's feed's site in either place,
+// as it may have been proved; a profile's domain in the record alone.
+func (w *Worker) look(ctx context.Context, d *repositories.Domain) (string, error) {
+	site := domains.Site{Host: d.Host, Domain: d.Domain}
+	if _, err := w.Channels.Of(ctx, d.ProfileID); err == nil {
+		return w.Checker.Check(ctx, site, d.Token)
+	}
+	if err := w.Checker.CheckRecord(ctx, site, d.Token); err != nil {
+		return "", err
+	}
+	return domains.MethodDNS, nil
+}
+
+// mark changes the mark of a proof's profile. A lapse already told, looked
+// at again the next day, changes nothing and tells nobody twice.
+func (w *Worker) mark(d *repositories.Domain, reason string) {
+	if d.ProfileID <= 0 {
+		return
+	}
+	if err := w.Graph.ProofLooked(d.ProfileID, d.Domain, reason); err != nil {
+		log.Printf("syndication-worker: the mark of %s: %v", d.Domain, err)
 	}
 }

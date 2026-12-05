@@ -112,6 +112,10 @@ type NodesRepoInterface interface {
 	// SetVerifiedDomain marks an actor verified for a domain it proved, or
 	// takes the mark off with an empty domain.
 	SetVerifiedDomain(id int64, domain string) (bool, error)
+	// LapseVerifiedDomain takes the mark off only if it is still this
+	// domain; RestoreVerifiedDomain puts it back only on an actor with none.
+	LapseVerifiedDomain(id int64, domain string) (bool, error)
+	RestoreVerifiedDomain(id int64, domain string) (bool, error)
 
 	// ClearFile takes an avatar or a cover off a node, which Edit cannot
 	// do. See nodes_clear_file.go.

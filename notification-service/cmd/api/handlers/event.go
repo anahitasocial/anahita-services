@@ -65,6 +65,11 @@ func (h *eventHandler) HandleEvents(payload *event.EventPayload) error {
 		return h.eventMediumWarned(payload)
 	}
 
+	// A profile's verified domain lapsed: it, or its admins, are told.
+	if payload.Name == event.EventDomainLapsed {
+		return h.eventDomainLapsed(payload)
+	}
+
 	if strings.Contains(payload.Name, "node.medium.") {
 		// An edit tells nobody (the user, 2026-10-19): a name it newly
 		// adds is a mention, told as one by actor-service.

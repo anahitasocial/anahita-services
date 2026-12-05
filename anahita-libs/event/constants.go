@@ -49,6 +49,11 @@ const (
 	// any name but deleted for a post to send again.
 	EventMediumWarned = "moderation.medium.warned.v1"
 
+	// A profile's verified domain lapsed, its proof gone a week (roadmap row
+	// 63 of anahita-web): subject, object and target are the profile, so
+	// that it, or its admins, are told.
+	EventDomainLapsed = "domain.lapsed.v1"
+
 	EventFormatNodeRepostAdded   = "node.repost.repost.%s.added.v1"
 	EventFormatNodeRepostDeleted = "node.repost.repost.%s.deleted.v1"
 

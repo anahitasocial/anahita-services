@@ -30,6 +30,15 @@ type memChannels struct {
 	pausedOn []int64
 	hub      string
 	hubAgain time.Time
+	// The channels reading a feed, whose proof may be a file.
+	withFeed map[int64]bool
+}
+
+func (m *memChannels) Of(_ context.Context, id int64) (*repositories.Shown, error) {
+	if m.withFeed[id] {
+		return &repositories.Shown{State: repositories.StateActive}, nil
+	}
+	return nil, repositories.ErrNotFound
 }
 
 func (m *memChannels) Claim(context.Context) (*repositories.Due, error) {
@@ -136,6 +145,13 @@ type memGraph struct {
 	posted  []*entities.AnahitaNode
 	edited  []*entities.AnahitaNode
 	poster  int64
+	// Each change of a profile's mark: "<id> <domain> <reason>".
+	marks []string
+}
+
+func (m *memGraph) ProofLooked(id int64, domain, reason string) error {
+	m.marks = append(m.marks, fmt.Sprintf("%d %s %s", id, domain, reason))
+	return nil
 }
 
 func (m *memGraph) Channel(int64) (*entities.AnahitaNode, error) { return m.channel, nil }
@@ -349,13 +365,21 @@ func (m *memDomains) Failing(_ context.Context, id int64) (time.Time, error) {
 	return m.since, nil
 }
 
-type tokens map[string]bool
+// tokens is where each domain's token is: "dns", "file", or nowhere.
+type tokens map[string]string
 
 func (t tokens) Check(_ context.Context, site domains.Site, _ string) (string, error) {
-	if t[site.Domain] {
-		return domains.MethodDNS, nil
+	if t[site.Domain] != "" {
+		return t[site.Domain], nil
 	}
 	return "", domains.ErrNotFound
+}
+
+func (t tokens) CheckRecord(_ context.Context, site domains.Site, _ string) error {
+	if t[site.Domain] == domains.MethodDNS {
+		return nil
+	}
+	return domains.ErrNotFound
 }
 
 func TestAProofGoneAWeekPausesItsChannels(t *testing.T) {
@@ -369,7 +393,7 @@ func TestAProofGoneAWeekPausesItsChannels(t *testing.T) {
 		},
 		since: start.Add(-8 * 24 * time.Hour),
 	}
-	f.w.Domains, f.w.Checker = d, tokens{"kept.example": true, "back.example": true}
+	f.w.Domains, f.w.Checker = d, tokens{"kept.example": "dns", "back.example": "dns"}
 
 	f.w.CheckProofs(context.Background())
 
@@ -465,5 +489,36 @@ func TestWhatWaitsIsPostedThoughTheFeedHasNotChanged(t *testing.T) {
 	}
 	if len(f.graph.posted) != 12 {
 		t.Errorf("posted %d: what waited stayed waiting while the feed was unchanged", len(f.graph.posted))
+	}
+}
+
+func TestAProfilesMarkLapsesAndComesBack(t *testing.T) {
+	f := newFixture()
+	failed := start.Add(-2 * 24 * time.Hour)
+	f.channels.withFeed = map[int64]bool{900: true}
+	d := &memDomains{
+		due: []*repositories.Domain{
+			// A person's, gone a week: the mark comes off.
+			{ID: 1, Domain: "tycho.example", ProfileID: 5},
+			// A person's, found again: the mark comes back.
+			{ID: 2, Domain: "ceres.example", ProfileID: 6, FailingSince: &failed},
+			// A person's by a file: not a profile's proof.
+			{ID: 3, Domain: "eros.example", ProfileID: 7},
+			// A channel's feed's site, by a file: holds.
+			{ID: 4, Domain: "example.com", ProfileID: 900},
+		},
+		since: start.Add(-8 * 24 * time.Hour),
+	}
+	f.w.Domains = d
+	f.w.Checker = tokens{"ceres.example": "dns", "eros.example": "file", "example.com": "file"}
+
+	f.w.CheckProofs(context.Background())
+
+	if fmt.Sprint(d.proved) != "[2 4]" || fmt.Sprint(d.failing) != "[1 3]" {
+		t.Errorf("proved %v, failing %v", d.proved, d.failing)
+	}
+	want := "[5 tycho.example lapsed 6 ceres.example found_again 7 eros.example lapsed]"
+	if fmt.Sprint(f.graph.marks) != want {
+		t.Errorf("marks %v, want %v", f.graph.marks, want)
 	}
 }

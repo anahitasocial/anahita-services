@@ -120,6 +120,11 @@ func (g *graph) Read(id int64, viewer *entities.Viewer) (*entities.AnahitaNode, 
 	return g.media.Read(id, viewer)
 }
 
+func (g *graph) ProofLooked(profileID int64, domain, reason string) error {
+	_, err := g.actors.ProofLooked(profileID, domain, reason)
+	return err
+}
+
 func (g *graph) Edit(note *entities.AnahitaNode, viewer *entities.Viewer) (*entities.AnahitaNode, error) {
 	return g.media.Edit(note, viewer)
 }

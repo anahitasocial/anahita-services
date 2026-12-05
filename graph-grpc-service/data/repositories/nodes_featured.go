@@ -71,6 +71,43 @@ func (r *nodesRepo) SetVerifiedDomain(id int64, domain string) (bool, error) {
 	return r.execChanged(ctx, setVerifiedDomain, domain != "", domain, id, domain)
 }
 
+// A lapsed proof takes off only its own mark: a channel verified for one
+// domain keeps it when another, its feed's, lapses.
+const lapseVerifiedDomain = `
+UPDATE nodes
+SET verified = 0,
+    verified_domain = ''
+WHERE id = ?
+  AND verified_domain = ?`
+
+// A proof found again puts its mark back only where there is none.
+const restoreVerifiedDomain = `
+UPDATE nodes
+SET verified = 1,
+    verified_domain = ?
+WHERE id = ?
+  AND type LIKE 'node.actor.%'
+  AND uri IS NULL
+  AND verified_domain = ''`
+
+func (r *nodesRepo) LapseVerifiedDomain(id int64, domain string) (bool, error) {
+	if id <= 0 || domain == "" {
+		return false, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
+	defer cancel()
+	return r.execChanged(ctx, lapseVerifiedDomain, id, domain)
+}
+
+func (r *nodesRepo) RestoreVerifiedDomain(id int64, domain string) (bool, error) {
+	if id <= 0 || domain == "" {
+		return false, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
+	defer cancel()
+	return r.execChanged(ctx, restoreVerifiedDomain, domain, id)
+}
+
 func (r *nodesRepo) SetFeatured(id int64, featured bool) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
 	defer cancel()

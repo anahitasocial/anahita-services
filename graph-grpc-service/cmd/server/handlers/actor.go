@@ -978,12 +978,58 @@ func (h *actorHandler) SetDiscoverable(ctx context.Context, req *graphpb.ActorSe
 // SetVerifiedDomain marks a profile verified for the domain it proved, or
 // takes the mark off (roadmap row 63 of anahita-web). Who may, and whether
 // the proof holds, is syndication-service's to decide.
+//
+// From the daily look at every proof, req.Reason says why: "lapsed" takes
+// the mark off only if it is still that domain, and says so, so that the
+// profile, or its admins, are told; "found_again" puts it back only on a
+// profile with none.
 func (h *actorHandler) SetVerifiedDomain(ctx context.Context, req *graphpb.ActorSetVerifiedDomainRequest) (*graphpb.ActorSetVerifiedDomainResponse, error) {
-	changed, err := h.env.Repos.Nodes.SetVerifiedDomain(req.Id, req.Domain)
+	var (
+		changed bool
+		err     error
+	)
+	switch req.Reason {
+	case "lapsed":
+		changed, err = h.env.Repos.Nodes.LapseVerifiedDomain(req.Id, req.Domain)
+	case "found_again":
+		changed, err = h.env.Repos.Nodes.RestoreVerifiedDomain(req.Id, req.Domain)
+	case "":
+		changed, err = h.env.Repos.Nodes.SetVerifiedDomain(req.Id, req.Domain)
+	default:
+		return nil, status.Errorf(codes.InvalidArgument, "no such reason: %q", req.Reason)
+	}
 	if err != nil {
 		return nil, err
 	}
+	if changed && req.Reason == "lapsed" {
+		go h.announceLapsed(req.Id)
+	}
 	return &graphpb.ActorSetVerifiedDomainResponse{Changed: changed}, nil
+}
+
+// announceLapsed says a profile's domain lapsed, so that it, or its admins,
+// are told (notification-service).
+func (h *actorHandler) announceLapsed(id int64) {
+	profile, err := h.env.Repos.Nodes.Read(id)
+	if err != nil {
+		log.Println(err)
+		return
+	}
+	payload := &event.EventPayload{
+		Name:          event.EventDomainLapsed,
+		SourceService: profile.Service,
+		SubjectID:     profile.ID,
+		SubjectType:   profile.Type,
+		ObjectID:      profile.ID,
+		ObjectType:    profile.Type,
+		TargetID:      profile.ID,
+		TargetType:    profile.Type,
+		OwnerID:       profile.ID,
+		OwnerType:     profile.Type,
+	}
+	if err := h.env.Publisher.Publish(payload, payload.Name); err != nil {
+		log.Println(err)
+	}
 }
 
 func (h *actorHandler) SetFeatured(ctx context.Context, req *graphpb.ActorSetFeaturedRequest) (*graphpb.ActorSetFeaturedResponse, error) {
