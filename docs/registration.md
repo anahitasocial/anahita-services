@@ -50,7 +50,11 @@ Passwords never pass through the web app.
 | `closed` | None | **Do not work**, including ones already sent |
 
 **Unset means `closed`.** An installation nobody has configured should not be
-open to the internet.
+open to the internet. The production overlays (`k3s`, `generic` and `aws`) start
+`closed`, and [Anahita Recipes](https://github.com/anahitasocial/anahita-recipes)
+start `invite`: the first super administrator invites the next people, and
+opens the door, to `approval` or `open`, when there are rules and somebody
+to look after them.
 
 `invite` is the normal state for a private community. `closed` is a kill
 switch — for an abuse incident or an archived community — which is why it also

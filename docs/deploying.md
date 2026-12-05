@@ -24,12 +24,14 @@ managed database.
 6. [Object storage](#object-storage)
 7. [Database, Valkey and RabbitMQ](#database-valkey-and-rabbitmq)
 8. [On AWS](#on-aws)
-9. [Joining the fediverse](#joining-the-fediverse)
-10. [Images](#images)
-11. [Upgrading](#upgrading)
-12. [Running more than one copy of a service](#running-more-than-one-copy-of-a-service)
-13. [Trying it on your own machine](#trying-it-on-your-own-machine)
-14. [One machine without Kubernetes](#one-machine-without-kubernetes)
+9. [A firewall in front](#a-firewall-in-front)
+10. [Joining the fediverse](#joining-the-fediverse)
+11. [Images](#images)
+12. [Upgrading](#upgrading)
+13. [Running more than one copy of a service](#running-more-than-one-copy-of-a-service)
+14. [Turning mail off](#turning-mail-off)
+15. [Trying it on your own machine](#trying-it-on-your-own-machine)
+16. [One machine without Kubernetes](#one-machine-without-kubernetes)
 
 ## What you need
 
@@ -436,6 +438,101 @@ account with a role that may use those keys, the same way.
 
 This overlay has been checked to build. It has not been run on EKS, and
 neither has the example.
+
+## A firewall in front
+
+A server that opens its sign-ups may be sent thousands of them in a day,
+many by scripts. Anahita refuses throwaway addresses, limits each address
+and network, and turns a flood into a queue
+([When many come at once](registration.md#when-many-come-at-once)), but
+every one of those requests still reaches auth-service. A firewall in front
+turns most of them away before they do. It is yours to set up, at your
+provider or on your machine, and Anahita does not need one: it is worth it
+before a server is `open` or `approval` and talked about.
+
+What to ask of it, whatever it is:
+
+| Rule | Where | Why |
+| --- | --- | --- |
+| A limit for each address | `auth.<domain>/signup`, its form and what follows it (`/signup/confirm`) | A person loads the form a few times; a script, hundreds. Anahita's own limit counts accounts, three an hour; this one counts requests, and costs nothing to refuse |
+| The provider's rules for bots and for addresses known for abuse | Every name | Lists kept by people who see far more traffic than one server |
+| Nothing on `api.<domain>` and the federation paths that a server elsewhere would trip | `api.<domain>`, `/.well-known/`, `/ap/` | Other servers deliver posts in bursts, from few addresses; a limit made for people would refuse them |
+
+Keep the visitor's address in front of Anahita too
+([Addresses behind a load balancer](#addresses-behind-a-load-balancer)), or
+its own limits count the firewall's address for everybody.
+
+**On AWS:** AWS WAF, with a rate-based rule on the sign-up page, for
+example 100 requests in 5 minutes from one address, scoped down to a URI
+path that starts with `/signup` and the `auth.` host, and AWS's managed
+rule groups for bots and for known bad addresses. WAF attaches to an
+Application Load Balancer, not to the Network Load Balancer the
+[EKS example](deploying-eks.md) puts in front of Traefik: put an Application
+Load Balancer in front to use it. CloudFront takes WAF too, but its rules
+are made in `us-east-1`. Neither has been tried with Anahita.
+
+**On one machine,** as the recipes run, where the provider's firewall
+(Hetzner's, OVHcloud's, a security group) only opens and closes ports:
+Traefik, which is in front already, limits requests for each address with
+its `RateLimit` middleware. Apply this once, with your domain:
+
+~~~yaml
+# A limit for each address on the sign-up pages: 10 a minute on each of
+# the two paths below, in bursts of up to 10. Traefik sees the visitor's
+# address (traefik-config.yml).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: signup-limit
+  namespace: anahita
+spec:
+  rateLimit:
+    average: 10
+    period: 1m
+    burst: 10
+---
+# The sign-up pages alone, through the limit, put before the anahita
+# Ingress's "/" (router.priority).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: signup-limit
+  namespace: anahita
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: anahita-signup-limit@kubernetescrd
+    traefik.ingress.kubernetes.io/router.priority: "1000"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - auth.example.org
+      secretName: anahita-tls
+  rules:
+    - host: auth.example.org
+      http:
+        paths:
+          - path: /signup
+            pathType: Exact
+            backend:
+              service:
+                name: gateway
+                port:
+                  name: http
+          - path: /signup/confirm
+            pathType: Prefix
+            backend:
+              service:
+                name: gateway
+                port:
+                  name: http
+~~~
+
+`/signup` exactly, and `/signup/confirm` with what is under it: not
+`/signup` as a `Prefix`, which Traefik reads as any path that begins so,
+`/signup-requests` too, which administrators use. Traefik ranks routes by
+the length of their rule, and `Path(/signup)` is as long as
+`PathPrefix(/)`: without the priority, either may win. Past the limit,
+Traefik answers 429. Tried on k3s with Traefik 3.6.
 
 ## Joining the fediverse
 
