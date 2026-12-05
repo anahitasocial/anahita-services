@@ -102,3 +102,24 @@ func TestAReportThatCannotBeSentOnIsKept(t *testing.T) {
 		t.Error("recorded as sent")
 	}
 }
+
+// A post from Bluesky is sent on through atproto-service, as the reporter,
+// with Bluesky's name for the reason.
+func TestAReportOfABlueskyPostIsSentAsTheReporter(t *testing.T) {
+	f, elsewhere := forwardFixture(t)
+	f.h.Reports.Config.ATProtoHost = "atproto-service"
+	naomi := node(711, "node.actor.person-service.person.v1", "Naomi", 0)
+	naomi.URI = "at://did:plc:naomi"
+	post := node(712, "node.medium.text-service.note.v1", "Beltalowda", 711)
+	post.URI = "at://did:plc:naomi/app.bsky.feed.post/3l3post"
+	f.graph.nodes[711], f.graph.nodes[712] = naomi, post
+
+	f.reportOn(712, "spam", "Three times today.")
+
+	if elsewhere.host != "atproto-service" || len(elsewhere.sent) != 1 {
+		t.Fatalf("asked %q %+v", elsewhere.host, elsewhere.sent)
+	}
+	if got := elsewhere.sent[0]; got.ReporterID != graceID || got.AtprotoReason != "com.atproto.moderation.defs#reasonSpam" {
+		t.Errorf("sent %+v", got)
+	}
+}

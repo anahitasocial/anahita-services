@@ -329,6 +329,41 @@ func (c *Client) RecordRefOf(ctx context.Context, pds, uri string) (post, root *
 	return post, root, nil
 }
 
+// ModerationService is Bluesky's own moderation service, which a report
+// made on Bluesky goes to, unless the person chose another.
+const ModerationService = "did:plc:ar7c4by46qjdydhdevvrndac"
+
+// Report is a report made as an account: why, in Bluesky's words
+// (com.atproto.moderation.defs), the reporter's own words, and of what.
+type Report struct {
+	ReasonType string `json:"reasonType"`
+	Reason     string `json:"reason,omitempty"`
+	Subject    any    `json:"subject"`
+}
+
+// RepoSubject is a report's subject when it is an account.
+func RepoSubject(did string) any {
+	return map[string]string{"$type": "com.atproto.admin.defs#repoRef", "did": did}
+}
+
+// PostSubject is a report's subject when it is a post, named by its
+// address and the hash of the version reported.
+func PostSubject(post *Ref) any {
+	return map[string]string{"$type": "com.atproto.repo.strongRef", "uri": post.URI, "cid": post.CID}
+}
+
+// CreateReport reports something as the account, through its own server,
+// to the moderation service named (com.atproto.moderation.createReport):
+// the account's server passes it on, as Bluesky's own app has it do.
+func (c *Client) CreateReport(ctx context.Context, pds, accessJWT, service string, report Report) error {
+	raw, err := json.Marshal(report)
+	if err != nil {
+		return err
+	}
+	return c.sendWith(ctx, c.http, http.MethodPost, pds+"/xrpc/com.atproto.moderation.createReport", accessJWT,
+		"application/json", raw, nil, map[string]string{"atproto-proxy": service + "#atproto_labeler"})
+}
+
 // call asks a server something as JSON and reads its answer as JSON.
 func (c *Client) call(ctx context.Context, method, address, token string, body, into any) error {
 	var sent []byte
@@ -346,6 +381,11 @@ func (c *Client) call(ctx context.Context, method, address, token string, body, 
 // send asks with `client`, sending `body` as `contentType` when there is
 // one, and reads the answer into `into`.
 func (c *Client) send(ctx context.Context, client *http.Client, method, address, token, contentType string, body []byte, into any) error {
+	return c.sendWith(ctx, client, method, address, token, contentType, body, into, nil)
+}
+
+// sendWith is send, with headers of the caller's own besides.
+func (c *Client) sendWith(ctx context.Context, client *http.Client, method, address, token, contentType string, body []byte, into any, headers map[string]string) error {
 	var sent io.Reader
 	if body != nil {
 		sent = bytes.NewReader(body)
@@ -361,6 +401,9 @@ func (c *Client) send(ctx context.Context, client *http.Client, method, address,
 	}
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	for name, value := range headers {
+		req.Header.Set(name, value)
 	}
 
 	resp, err := client.Do(req)

@@ -28,9 +28,16 @@ Releases before v1.0.17 are described on GitHub, under
   words (row 177): the posts here it names, or else the profile; at most
   20 an hour from one server
   ([Abuse reports](docs/abuse-reports.md#reports-from-other-servers)).
+- A report of a post or a profile from Bluesky can be sent to Bluesky's
+  moderators as well (row 177), from the reporter's own connected account,
+  as Bluesky has reports made: they see who made it, and the dialog says
+  so. The reason goes in Bluesky's words, from the reasons' `atproto_reason`.
 
 ### Changed
 
+- The built-in reason Spam has an `atproto_reason`, Bluesky's
+  `reasonSpam`. An installation with its own reasons file may add one to
+  each of its reasons, for reports sent to Bluesky.
 - A profile from another server shows its boosts among its posts, as its
   own server does (row 182): one that mostly boosts looked empty. Only the
   boosts this server has received, since somebody here followed it.

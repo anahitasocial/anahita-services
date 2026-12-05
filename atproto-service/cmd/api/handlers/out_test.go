@@ -253,6 +253,17 @@ type fakeWriter struct {
 	// The AppView has seen none of the account's posts that its server
 	// does not hold: as a moment after a thread is written.
 	unindexed bool
+	// The reports made as the account, and to which service.
+	reports  []bsky.Report
+	reportTo string
+}
+
+func (f *fakeWriter) CreateReport(_ context.Context, pds, token, service string, report bsky.Report) error {
+	if token != f.access {
+		return bsky.ErrExpired
+	}
+	f.reports, f.reportTo = append(f.reports, report), service
+	return nil
 }
 
 func (f *fakeWriter) PDSOf(_ context.Context, _, did string) (string, error) { return anaPDS, nil }

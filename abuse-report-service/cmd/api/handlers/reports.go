@@ -148,26 +148,38 @@ func (h *reportsHandler) Add(c echo.Context) error {
 }
 
 // forwardHost is the service that sends a report of a node on, or "" when
-// it cannot be: only a post or a profile from another server can. For now,
-// only from the fediverse (https addresses).
+// it cannot be: only a post or a profile from another server can, from
+// the fediverse (https addresses) or from Bluesky (at:// addresses).
 func (h *reportsHandler) forwardHost(node *libs_entities.AnahitaNode) string {
-	if !node.IsActor() && !node.IsMedium() {
+	if (!node.IsActor() && !node.IsMedium()) || h.Elsewhere == nil {
 		return ""
 	}
-	if strings.HasPrefix(node.URI, "https://") && h.Elsewhere != nil {
+	switch {
+	case strings.HasPrefix(node.URI, "https://"):
 		return h.Config.ActivityPubHost
+	case strings.HasPrefix(node.URI, "at://"):
+		return h.Config.ATProtoHost
 	}
 	return ""
 }
 
 // forward sends a report on, and records where it went. Its words are the
-// reason, in English, which every server reads, then the reporter's own;
-// never their name.
+// reason, in English, which every server reads, then the reporter's own.
+// To the fediverse, never the reporter's name. To Bluesky, as the reporter,
+// from their own connected account, as Bluesky has reports made, with
+// Bluesky's name for the reason; one of this server's rules is not
+// Bluesky's, and goes as "other".
 func (h *reportsHandler) forward(
 	c echo.Context, host string, node *libs_entities.AnahitaNode,
 	report entities.Report, caseID, reporterID int64,
 ) string {
 	sent := servicecalls.Report{TargetID: node.ID, Content: h.forwardedWords(report)}
+	if host == h.Config.ATProtoHost {
+		sent.ReporterID = reporterID
+		if found, ok := h.Reasons.Catalogue().Find(report.ReasonKey); ok {
+			sent.AtprotoReason = found.AtprotoReason
+		}
+	}
 	to, err := h.Elsewhere.SendReport(c.Request().Context(), host, sent)
 	if err != nil {
 		log.Printf("abuse report: could not send the report of %d on: %v", node.ID, err)

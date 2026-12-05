@@ -71,11 +71,12 @@ and `"forward": true` to send it to the server it is from as well
 A post or a profile from another server can be refused here, but only its
 own server can take it down. So whoever reports one may tick "Also tell
 mastodon.social" in the report dialog, and the report goes there as well
-(roadmap row 177). Off unless ticked.
+(roadmap row 177, [the plan](plans/done/report-forwarding.md)). Off unless
+ticked.
 
-1. **For the fediverse only, for now:** a post, a reply or a profile from
-   another server that speaks ActivityPub. Bluesky is planned
-   ([the plan](plans/report-forwarding.md)).
+1. **To the fediverse, and to Bluesky:** a post, a reply or a profile from
+   another server, each as its network has reports made. To the fediverse,
+   as described here; to Bluesky, below.
 2. **Sent as a `Flag`,** as Mastodon and others send and take them: from
    this server's own actor, never from the reporter, to the author's shared
    inbox (or their inbox), through the [delivery queue](federation.md),
@@ -93,6 +94,27 @@ mastodon.social" in the report dialog, and the report goes there as well
 
 abuse-report-service asks activitypub-service to send it, on the internal
 port (`POST /internal/reports`, `servicecalls`).
+
+**To Bluesky,** where reports are made by people, not servers: offered
+only to somebody whose own Bluesky account is connected and working, the
+tick reads "Also tell Bluesky", and beside it "Sent from your Bluesky
+account, @handle. Bluesky's moderators see it is yours."
+
+1. **Made from the reporter's account,** through its own server, to
+   Bluesky's moderation service (`com.atproto.moderation.createReport`,
+   with the `atproto-proxy` header naming
+   `did:plc:ar7c4by46qjdydhdevvrndac#atproto_labeler`), as Bluesky's own
+   app makes it.
+2. **What it names:** the account (`repoRef`), or the post as it is now,
+   by its address and hash (`strongRef`).
+3. **Its reason in Bluesky's words:** the reason's `atproto_reason`
+   ([The reasons list](#the-reasons-list)); `reasonOther` for one without
+   one, and for one of this server's rules, which are not Bluesky's. The
+   words go as they do to the fediverse.
+4. **Recorded as `bsky.app`** in `forwarded_to`.
+
+abuse-report-service asks atproto-service to make it, on the internal port,
+with the reporter and the reason's `atproto_reason`.
 
 ## Reports from other servers
 
@@ -174,7 +196,7 @@ restart.
 | `description` | A sentence shown under the name. Optional |
 | `applies_to` | The kinds of thing the reason can be given for, as type prefixes: `node.actor.` (people and groups), `node.medium.` (posts and replies), `node.tag.` (hashtags and places). Leave it out for everything |
 | `requires_details` | `true` makes the reporter explain |
-| `atproto_reason` | The AT Protocol reason this corresponds to. Not used yet; it is there for when reports are sent to Bluesky ([the plan](plans/report-forwarding.md)) |
+| `atproto_reason` | The AT Protocol reason this corresponds to, which a report sent to Bluesky is given ([Telling its own server](#telling-its-own-server)). Without one, `reasonOther` |
 
 A file that cannot be used, because it is missing, is not valid JSON, has no
 reasons, repeats a key or lacks an `en-GB` label, is not applied in part. The
@@ -296,7 +318,7 @@ reports then stay, naming an account that is only a reserved handle.
 | --- | --- |
 | The reporter | That their report was received. Nothing after that |
 | The person reported | Nothing. They are not told of the report, or who made it |
-| Their server, when the reporter ticked to tell it | The reason and the words, from this server, never who made it |
+| Their server, when the reporter ticked to tell it | On the fediverse, the reason and the words, from this server, never who made it. On Bluesky, the same from the reporter's own account, which Bluesky's moderators see |
 | Another server reporting something here | Nothing of what is decided |
 | Administrators and super administrators | Every case, every report, who made it, and where it was sent |
 
@@ -314,7 +336,7 @@ administrator.
 | --- | --- |
 | The service | `abuse-report-service/` |
 | Reporting something | `abuse-report-service/cmd/api/handlers/reports.go` (`Add`) |
-| Telling its own server | `abuse-report-service/cmd/api/handlers/reports.go` (`forward`), `activitypub-service/cmd/api/handlers/reports_out.go`, `anahita-libs/servicecalls/servicecalls.go` (`SendReport`) |
+| Telling its own server | `abuse-report-service/cmd/api/handlers/reports.go` (`forward`), `activitypub-service/cmd/api/handlers/reports_out.go`, `atproto-service/cmd/api/handlers/reports_out.go`, `atproto-service/bsky/session.go` (`CreateReport`), `anahita-libs/servicecalls/servicecalls.go` (`SendReport`) |
 | Reports from other servers | `activitypub-service/cmd/api/handlers/reports_in.go` (`flagged`), `abuse-report-service/cmd/api/handlers/internal.go` (`addFromServer`), `anahita-libs/servicecalls/servicecalls.go` (`AddServerReport`) |
 | The reasons list, and your own | `abuse-report-service/data/reasons/reasons.go` (`BuiltIn`, `Parse`, `Source`), `abuse-report-service/data/reasons/reasons.json`, setting `REASONS_PATH` |
 | What administrators do | `abuse-report-service/cmd/api/handlers/cases.go`, `abuse-report-service/cmd/api/permissions/permissions.go` |

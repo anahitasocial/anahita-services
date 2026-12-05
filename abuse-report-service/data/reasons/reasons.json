@@ -6,7 +6,8 @@
       "description": {
         "en-GB": "Unwanted advertising, repeated posts, or links meant to mislead.",
         "fr-FR": "Publicité non sollicitée, publications répétées ou liens trompeurs."
-      }
+      },
+      "atproto_reason": "com.atproto.moderation.defs#reasonSpam"
     },
     {
       "key": "harassment",

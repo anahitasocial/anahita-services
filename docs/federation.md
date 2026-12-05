@@ -1932,6 +1932,15 @@ its own. The card says to use one and where to make it.
 `ATPROTO_PLC_URL` is where the server that holds an account is looked up:
 left out, `https://plc.directory`.
 
+### Reports
+
+Somebody here who reports a post or a profile from Bluesky, and whose own
+Bluesky account is connected, may tick "Also tell Bluesky": the report is
+made from their account, through their account's server, to Bluesky's
+moderation service, as Bluesky's own app makes it, and Bluesky's
+moderators see who made it. Bluesky has no reports from one server to
+another ([Abuse reports](abuse-reports.md#telling-its-own-server)).
+
 ### What is not there yet
 
 Likes given on Bluesky to
@@ -1947,7 +1956,7 @@ app.
 
 | What | Where |
 | --- | --- |
-| Bluesky | `atproto-service/`: `bsky/` (the reader, a post's words, Jetstream), `cmd/api/handlers/` (`lookup.go`, `posts.go`, `reposts.go`, `backfill.go`, `stream.go`, `events.go`, `own.go` (one's own Bluesky posts brought in), `import.go` (importing follows), `reactions.go` and `verify.go` (what people on Bluesky do in return, and what they took back), `media.go` and `retention.go` (pictures and posts removed after a while); writing: `settings.go`, `out.go` (what is written, and when), `out_write.go` (a record, as Bluesky takes it), `out_media.go` (its pictures, video and covers), `out_tokens.go`, `out_quotes.go`, `hidden.go` (hidden replies, by threadgate), `bsky/session.go`, `bsky/outgoing.go`), tables `atproto_actors`, `atproto_cursor`, `atproto_reposts`, `atproto_accounts`, `atproto_sent`, `atproto_writes` |
+| Bluesky | `atproto-service/`: `bsky/` (the reader, a post's words, Jetstream), `cmd/api/handlers/` (`lookup.go`, `posts.go`, `reposts.go`, `backfill.go`, `stream.go`, `events.go`, `own.go` (one's own Bluesky posts brought in), `import.go` (importing follows), `reactions.go` and `verify.go` (what people on Bluesky do in return, and what they took back), `media.go` and `retention.go` (pictures and posts removed after a while); writing: `settings.go`, `out.go` (what is written, and when), `out_write.go` (a record, as Bluesky takes it), `out_media.go` (its pictures, video and covers), `out_tokens.go`, `out_quotes.go`, `hidden.go` (hidden replies, by threadgate), `reports_out.go` (a report made from a person's own account), `bsky/session.go`, `bsky/outgoing.go`), tables `atproto_actors`, `atproto_cursor`, `atproto_reposts`, `atproto_accounts`, `atproto_sent`, `atproto_writes` |
 | What both protocols share | `anahita-libs/federation/`: pictures (`pictures.go`), removing and restoring them (`media.go`), cards (`cards.go`), refused servers (`blocks.go`), a post's words (`content.go`), where a quoted post is (`quoted.go`) |
 | The service | `activitypub-service/` |
 | Who is on the fediverse | `cmd/api/handlers/handlers.go`: `siteFederates`, `mayFederate`, `federating` |

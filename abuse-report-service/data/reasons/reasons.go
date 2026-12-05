@@ -49,8 +49,9 @@ type Reason struct {
 	// RequiresDetails makes the reporter explain. For "something else".
 	RequiresDetails bool `json:"requires_details,omitempty"`
 
-	// AtprotoReason is the AT Protocol reason this maps to, for the day
-	// reports are forwarded to other servers. Not used yet.
+	// AtprotoReason is the AT Protocol reason this maps to, which a report
+	// sent to Bluesky is given (roadmap row 177). Without one, Bluesky is
+	// told "other".
 	AtprotoReason string `json:"atproto_reason,omitempty"`
 }
 

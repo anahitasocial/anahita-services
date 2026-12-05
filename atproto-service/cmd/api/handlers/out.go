@@ -48,6 +48,8 @@ type Writer interface {
 	RefOf(ctx context.Context, uri string) (post, root *bsky.Ref, err error)
 	RecordRefOf(ctx context.Context, pds, uri string) (post, root *bsky.Ref, err error)
 	GetRecord(ctx context.Context, pds, did, collection, rkey string) (map[string]any, error)
+	// A report made as the account (roadmap row 177).
+	CreateReport(ctx context.Context, pds, accessJWT, service string, report bsky.Report) error
 }
 
 // Enqueuer is the table of what waits to be written.

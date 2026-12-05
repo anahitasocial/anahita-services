@@ -65,7 +65,9 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 				"server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it "+
 				"is in, or is (its id). With `forward`, a post or a profile from another server on "+
 				"the fediverse is reported there too, by this server, as a `Flag` with the reason "+
-				"in English and the reporter's words, never their name.").
+				"in English and the reporter's words, never their name; one from Bluesky, to "+
+				"Bluesky's moderators from the reporter's own connected account, which they see "+
+				"(`forwarded_to` is then `bsky.app`).").
 			Viewer(apidoc.SignedIn).
 			Scope(report).
 			Takes(&requests.ReportAdd{}).

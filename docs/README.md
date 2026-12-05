@@ -521,6 +521,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [A profile's link card](plans/profile-cards.md) | row 172 | planned 2026-11-23 |
 | [Refusing servers from a file](plans/done/domain-block-import.md) | row 108 | built 2026-12-05: Mastodon's CSV or one name a line, looked at before it is applied; the list downloaded as the same CSV |
 | [Camera details](plans/done/camera-details.md) | row 192 | built 2026-12-05: camera details read at upload, never where it was taken; shown and sent as `exifData` only while its author shares them |
+| [Reports sent to other servers](plans/done/report-forwarding.md) | row 177 | done 2026-12-05: a `Flag` sent from the server at the reporter's choice, one from another server opening a case, and Bluesky's reports from the reporter's own account |
 | [Following from another server](plans/done/remote-interaction.md) | row 134 | built 2026-11-23 |
 | [Search engine indexing](plans/done/search-engines.md) | row 174 | built 2026-11-22 |
 | [Recommendation service](plans/done/recommendation-service.md) | 3 | built 2026-10-11 |
@@ -555,7 +556,6 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Signing in with an organisation's own accounts](plans/organisation-sign-in.md) | row 159 | planned 2026-11-30: OpenID Connect, CAS and LDAP in the first quarter of 2027, SAML when an organisation asks |
 | [Lists of profiles](plans/lists.md) | row 189 | kept for later, 2026-11-30 |
 | [Sign-ups when many come at once](plans/done/signup-protection.md) | row 190 | done 2026-12-05: email domains and address rules, a daily cap, approval when nobody is about, the queue in bulk, recipes by invitation, a firewall in front, and the load test ([When many come at once](registration.md#when-many-come-at-once)) |
-| [Reports sent to other servers](plans/report-forwarding.md) | row 177 | planned 2026-12-05: a `Flag` sent from the server at the reporter's choice, one from another server opening a case, and Bluesky's reports from the reporter's own account |
 | [Podcasts](plans/podcasts.md) | row 191 | brainstormed 2026-12-01; a channel or a kind of profile, to be decided |
 | [Websites: a site's feed as something to follow](plans/done/website.md) | 30 | done 2026-10-17: syndication-service and syndication-worker, a verified domain's feed posted as notes, replies as the website, an Organization on the fediverse, its own Bluesky account; websites became channels in row 147 ([Channels](channels.md)) |
 | [One clean schema](plans/done/migration-baseline.md) | 27 | done 2026-10-17: the migrations folded into `init.sql` and `legacy/upgrade.sql`, the PHP upgrade fixed, `make schema_test`, NULL only where it means something ([The database](architecture.md#the-database)) |

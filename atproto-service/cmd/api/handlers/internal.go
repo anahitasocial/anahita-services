@@ -14,11 +14,13 @@ import (
 // on servicecalls.Port, which the gateway never routes (roadmap row 124):
 // find somebody on Bluesky, or a post, and keep it. As the profile search
 // does, but for no one signed in, and with no limit of a person's: the
-// caller (import-export-worker) paces itself.
+// caller (import-export-worker) paces itself. And send a report on to
+// Bluesky, as the person who made it (row 177, reports_out.go).
 func (h *Handlers) InternalRoutes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET "+servicecalls.PeoplePath, h.internalPerson)
 	mux.HandleFunc("GET "+servicecalls.PostsPath, h.internalPost)
+	mux.HandleFunc("POST "+servicecalls.ReportsPath, h.internalReport)
 	return mux
 }
 

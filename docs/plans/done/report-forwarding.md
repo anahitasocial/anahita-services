@@ -1,7 +1,7 @@
 # Reports sent to other servers (roadmap row 177)
 
 *Asked for by the user on 2026-11-22, from FediDB's list ("Forward reports
-to other servers"). Planned and begun 2026-12-05. See anahita-web's
+to other servers"). Planned and built 2026-12-05. See anahita-web's
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md)
 for order.*
 
@@ -25,7 +25,7 @@ another server about somebody here went nowhere.
 
 ## What there is
 
-[Abuse reports](../abuse-reports.md): anything can be reported; each
+[Abuse reports](../../abuse-reports.md): anything can be reported; each
 report joins its thing's case, one case for each thing open at a time; an
 administrator decides the case, and from the case can refuse an account or
 a post from another server. Who reported is shown to the administrators
@@ -95,7 +95,8 @@ Claude's, on 2026-12-05.
 2. **atproto-service sends `com.atproto.moderation.createReport`** with
    that person's session, through their PDS, to Bluesky's moderation
    service: `reasonType` from the reason's `atproto_reason`
-   (`reasonOther` when it has none, `reasonRuleOther` for a rule),
+   (`reasonOther` when it has none, and for a rule: this server's rules
+   are not Bluesky's),
    `reason` the words, `subject` the account (`repoRef`) or the post
    (`strongRef`, its `cid` read from its PDS).
 3. **Recorded as for the fediverse,** `forwarded_to` being `bsky.app`.
@@ -147,6 +148,6 @@ Claude's, on 2026-12-05.
 | --- | --- | --- |
 | 1. Sending to the fediverse | ✅ | 2026-12-05. Tried on the development stack against a stand-in server, `holden.test`: the `Flag` queued from the server's actor to its shared inbox |
 | 2. Receiving from the fediverse | ✅ | 2026-12-05. abuse-report-service answers on port 8443, with a certificate of its own. Tried on the development stack with a `Flag` signed by a stand-in on `holden.test` |
-| 3. Sending to Bluesky | ⬜ | |
+| 3. Sending to Bluesky | ✅ | 2026-12-05. The dialog waits for whether the reporter's account is connected, so the tick does not arrive late. Spam was given its `atproto_reason`, `reasonSpam`. Tried on the development stack with a stand-in account on a `.test` server, which nothing reaches: never against Bluesky itself |
 
-Planned 2026-12-05.
+Planned and done 2026-12-05.
