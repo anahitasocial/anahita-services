@@ -81,10 +81,18 @@ WHERE post.type IN (?, ?)
   )
   AND NOT EXISTS (
       SELECT 1
-      FROM nodes AS under
-      WHERE under.parent_id = post.id
-         OR under.root_id = post.id
-         OR under.quote_id = post.id
+      FROM nodes AS answer
+      WHERE answer.parent_id = post.id
+  )
+  AND NOT EXISTS (
+      SELECT 1
+      FROM nodes AS thread
+      WHERE thread.root_id = post.id
+  )
+  AND NOT EXISTS (
+      SELECT 1
+      FROM nodes AS quote
+      WHERE quote.quote_id = post.id
   )
   AND NOT EXISTS (
       SELECT 1

@@ -10,6 +10,16 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+1. **Posts from other servers go again when they are due:** the hourly
+   search for them, in the ActivityPub and AT Protocol services, took
+   longer than its 20 seconds once there were tens of thousands of posts,
+   so nothing went and the log said "context deadline exceeded" each hour.
+   It now takes under a second.
+
 ## v1.9.8 Birth, 2026-11-30
 
 ### Added

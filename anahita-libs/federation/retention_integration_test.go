@@ -69,9 +69,11 @@ func seedRetention(t *testing.T, db *sql.DB) {
 		 (205,'` + note + `','text-service','','','public','old, of Bob, reported',1,'at://b/205',20,20,NULL,NULL,NULL,` + long + `,` + long + `),
 		 (206,'` + note + `','text-service','','','public','old, of Bob, reposted by Alice',1,'at://b/206',20,20,NULL,NULL,NULL,` + long + `,` + long + `),
 		 (207,'` + note + `','text-service','','','public','old, of Bob, an answer',1,'at://b/207',20,20,204,204,NULL,` + long + `,` + long + `),
+		 (208,'` + note + `','text-service','','','public','old, of Bob, quoted here',1,'at://b/208',20,20,NULL,NULL,NULL,` + long + `,` + long + `),
 		 (301,'` + note + `','text-service','','','public','an answer here to 204',1,NULL,1,1,204,204,NULL,NOW(),NOW()),
 		 (302,'node.base.repost-service.repost.v1','repost-service','','','public','',1,NULL,10,10,206,NULL,NULL,NOW(),NOW()),
-		 (303,'` + note + `','text-service','','','public','written here, long ago',1,NULL,1,1,NULL,NULL,NULL,` + long + `,` + long + `)`,
+		 (303,'` + note + `','text-service','','','public','written here, long ago',1,NULL,1,1,NULL,NULL,NULL,` + long + `,` + long + `),
+		 (304,'` + note + `','text-service','','','public','quoting 208 here',1,NULL,1,1,NULL,NULL,208,NOW(),NOW())`,
 		`INSERT INTO edges (type,node_a_id,node_a_type,node_b_id,node_b_type,created_at) VALUES
 		 ('edge.base.voteup.v1',1,'` + local + `',203,'` + note + `',NOW())`,
 		`INSERT INTO photo_files (node_id,position,filename) VALUES (101,0,'a.jpg'),(201,0,'b.jpg')`,
@@ -103,7 +105,7 @@ func TestRetentionSaysWhatIsDue(t *testing.T) {
 		t.Errorf("with no rule set: %s", got)
 	}
 	// Of somebody nobody follows, and left alone: Bob's old photo. Not
-	// what is liked, answered, reported or reposted, not an answer, not
+	// what is liked, answered, reported, reposted or quoted, not an answer, not
 	// what is new, and nothing of Alice, who is followed.
 	if got := due(Retention{UnfollowedDays: 30}); got != "[201]" {
 		t.Errorf("unfollowed: %s", got)
@@ -112,8 +114,8 @@ func TestRetentionSaysWhatIsDue(t *testing.T) {
 	if got := due(Retention{PostsDays: 30}); got != "[101 201]" {
 		t.Errorf("old: %s", got)
 	}
-	// Past the newest two of each: Alice's oldest. Bob's oldest is 201,
-	// 203, 204, 205 and 206; all but 201 are held to.
+	// Past the newest two of each: Alice's oldest. Bob's oldest are 201
+	// and 203 to 206, and 208; all but 201 are held to.
 	if got := due(Retention{PostsKept: 2}); got != "[101 201]" {
 		t.Errorf("many: %s", got)
 	}
