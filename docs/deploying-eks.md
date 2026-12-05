@@ -12,9 +12,9 @@ S3 and mail through SES.
 > end on EKS. The files it uses are checked to parse, and the `aws` overlay
 > to build.
 
-EKS is for a site that has outgrown one server, or for an organisation that
-runs its services on AWS already. A new site costs much less on one server
-with k3s: start from a recipe in
+EKS is for a server that has outgrown one machine, or for an organisation
+that runs its services on AWS already. A new server costs much less on one
+machine with k3s: start from a recipe in
 [Anahita Recipes](https://github.com/anahitasocial/anahita-recipes).
 
 ## Contents
@@ -27,7 +27,7 @@ with k3s: start from a recipe in
 6. [The database and Valkey](#the-database-and-valkey)
 7. [Mail](#mail)
 8. [Traefik and cert-manager](#traefik-and-cert-manager)
-9. [The site](#the-site)
+9. [The server](#the-server)
 10. [Backups](#backups)
 11. [Upgrading](#upgrading)
 12. [Deleting it all](#deleting-it-all)
@@ -50,9 +50,9 @@ pricing pages on the day.
 | **In all** | | **about 215** |
 
 The cluster's fee, the load balancer and the addresses are paid however few
-people use the site. Spot nodes (in `cluster.yml`) cost about a third as
+people use the server. Spot nodes (in `cluster.yml`) cost about a third as
 much, and may be taken back with two minutes' notice; Anahita's services
-start again on the other node. A bigger site grows the nodes and the
+start again on the other node. A bigger server grows the nodes and the
 database first.
 
 ## What you need
@@ -75,7 +75,7 @@ cluster. Replace `<your-profile>` and `<your-site>`.
 | `k8s/eks/cluster.yml` | The cluster, for eksctl: the network, the nodes, the add-ons, and the role file-grpc-service signs in to S3 with |
 | `k8s/eks/storage-class.yml` | gp3 as the cluster's default disk, which EKS does not set |
 | `k8s/eks/traefik.yml` | Traefik and its Network Load Balancer, the way into the cluster |
-| `k8s/overlays/aws` | The site: S3, RDS, ElastiCache and SES, Traefik's Ingress class, RabbitMQ in the cluster |
+| `k8s/overlays/aws` | The server: S3, RDS, ElastiCache and SES, Traefik's Ingress class, RabbitMQ in the cluster |
 
 Copy `k8s/overlays/aws` somewhere of your own, such as a private repository,
 as [First deployment](deploying.md#first-deployment) says, and keep your
@@ -121,7 +121,7 @@ and the nodes' security group `eksctl-anahita-cluster-ClusterSharedNodeSecurityG
    | Setting | Choose |
    | --- | --- |
    | Engine | MySQL 8.4 |
-   | Size | `db.t4g.micro`, 20 GB of gp3; more for a bigger site |
+   | Size | `db.t4g.micro`, 20 GB of gp3; more for a bigger server |
    | Network | The cluster's network, a subnet group of its two private subnets, no public access, the security group above |
    | Database | `anahita`, with its own user, which needs every right on it ([Database, Valkey and RabbitMQ](deploying.md#database-valkey-and-rabbitmq)) |
    | Backups | Automated, kept 7 days or more |
@@ -141,7 +141,7 @@ primary address in `VALKEY_ADDR`.
 
 ## Mail
 
-SES sends the site's mail. In the cluster's region:
+SES sends the server's mail. In the cluster's region:
 
 1. Verify the domain, with the DNS records SES gives (DKIM among them).
 2. Ask for production access: until then SES sends only to addresses
@@ -153,7 +153,7 @@ in `SMTP_HOST` if yours is another.
 
 ## Traefik and cert-manager
 
-Once for the cluster, before the site:
+Once for the cluster, before the server:
 
 ~~~sh
 kubectl --kubeconfig ~/.kube/<your-site>.yaml apply -f k8s/eks/storage-class.yml
@@ -178,7 +178,7 @@ The load balancer passes on each visitor's own address
 (`externalTrafficPolicy: Local`), so the limits on sign-ups and password
 resets apply to each visitor, not to everybody at once.
 
-## The site
+## The server
 
 Fill in your copy of the `aws` overlay as
 [First deployment](deploying.md#first-deployment) says, with these on EKS:
@@ -203,7 +203,7 @@ kubectl --kubeconfig ~/.kube/<your-site>.yaml -n anahita get pods --watch
 ## Backups
 
 1. **The database:** RDS's automated backups, restored to any second within
-   the days kept. Restore one into a new instance before the site opens:
+   the days kept. Restore one into a new instance before the server opens:
    nothing else proves a backup.
 2. **Files:** the bucket's versioning and lifecycle rule, as
    [A bucket on AWS S3](deploying.md#a-bucket-on-aws-s3) sets them.
@@ -236,7 +236,7 @@ In this order, so that nothing is left to pay for. The database and the
 cache are in the cluster's network, which cannot be deleted while they are
 there.
 
-1. The site: `kubectl --kubeconfig ~/.kube/<your-site>.yaml delete -k <your-overlay>`,
+1. The server: `kubectl --kubeconfig ~/.kube/<your-site>.yaml delete -k <your-overlay>`,
    then `kubectl --kubeconfig ~/.kube/<your-site>.yaml delete -f k8s/eks/traefik.yml`,
    which removes the load balancer.
 2. RDS and ElastiCache, their subnet groups, and their security group.

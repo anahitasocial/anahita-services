@@ -50,7 +50,7 @@ Under Settings › Privacy, one card, **Delete old posts**:
    4. posts with at least a number of likes and reposts together, 10 at
       first.
 3. A line under it: "143 posts would be deleted tomorrow. Posts are deleted
-   on the fediverse and Bluesky too, and cannot be brought back."
+   on other servers too, and cannot be brought back."
 
 ## What is deleted, and what is not
 
@@ -67,7 +67,7 @@ Under Settings › Privacy, one card, **Delete old posts**:
 
 In graph-grpc-service's hourly sweeper (`sweeper/`), under its lock: for each
 person who has it on, a few hundred posts at a time, oldest first, so that a
-long backlog is worked off over several runs and never holds up the site.
+long backlog is worked off over several runs and never holds up the server.
 Each delete publishes the event a person's own does, which the activitypub
 and atproto services already follow.
 

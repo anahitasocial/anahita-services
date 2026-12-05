@@ -169,5 +169,5 @@ still shown; only their pictures need the service.
 
 - oEmbed for any site but YouTube, and a favicon for a page with no picture.
 - Cards on photo and video posts, and for any link in a note but the first.
-- Blocking previews of chosen domains. The list of servers the site refuses
+- Blocking previews of chosen domains. The list of servers this server refuses
   for federation is not consulted.

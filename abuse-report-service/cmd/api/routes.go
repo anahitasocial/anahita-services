@@ -62,7 +62,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 				"answers exactly as one that does not exist, so that reporting is no way to find "+
 				"out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it "+
 				"breaks one of the rules everybody ticked, named by its title in `rule`: the "+
-				"site's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it "+
+				"server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it "+
 				"is in, or is (its id).").
 			Viewer(apidoc.SignedIn).
 			Scope(report).
@@ -102,14 +102,14 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Summary("A group's or an event's reports").
 		Describe("The cases with a report against a group's or an event's rules, newest first, "+
 			"each with those reports: the rule, the reporter's words and when, never who made "+
-			"them. For its administrators and the site's. They act on what was reported where it "+
+			"them. For its administrators and the server's. They act on what was reported where it "+
 			"is, by deleting or hiding it, which closes its case; deciding the case stays with "+
-			"the site's administrators.").
+			"the server's administrators.").
 		Viewer(apidoc.SignedIn).
 		Scope(readCases).
 		Takes(&requests.ProfileCasesBrowse{}).
 		Sends(http.StatusOK, libs_responses.List[responses.ProfileCase]{}).
-		Refuses(http.StatusForbidden, "the viewer administers neither it nor the site").
+		Refuses(http.StatusForbidden, "the viewer administers neither it nor the server").
 		Refuses(http.StatusNotFound, "there is no such group or event")
 
 	// "summary" before ":id", so it is not read as a case's id.

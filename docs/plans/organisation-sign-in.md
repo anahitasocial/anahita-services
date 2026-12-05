@@ -57,7 +57,7 @@ On 2026-11-17:
    issuer, client and secret, and the label of its button.
 2. **Optionally the only way in:** passwords, codes and signing up here
    turned off, everybody through the supplier.
-3. **A first sign-in follows the site's registration** (`REGISTRATION_MODE`:
+3. **A first sign-in follows the server's registration** (`REGISTRATION_MODE`:
    open, invitation or approval).
 4. **An account is linked by its email only when the supplier says it is
    verified** (`email_verified`). Only the operator chooses the suppliers, so
@@ -92,7 +92,7 @@ Claude's, on 2026-11-30, for the user to confirm when it is begun.
 
 One core, each kind of identity a small part of auth-service beside it: a
 table of linked identities (the supplier and its name for the person), a
-first sign-in by the site's registration, linking by a verified email, and
+first sign-in by the server's registration, linking by a verified email, and
 the only-way-in switch. Then:
 
 1. **The rest read from the supplier's discovery document**
@@ -102,7 +102,7 @@ the only-way-in switch. Then:
    <supplier> account"), for an account whose email differs.
 3. **Username and profile from the supplier at the first sign-in**
    (`preferred_username`, `name`, `picture`), the username confirmed or
-   changed in onboarding, since it may be taken here; the site's rules and
+   changed in onboarding, since it may be taken here; the server's rules and
    terms agreed to as for anybody.
 4. **Proving oneself again,** for what asks for it (deleting an account and
    the like), by signing in at the supplier once more (`prompt=login`), for
@@ -150,7 +150,7 @@ entry (LDAP), each mapped by a setting where they are named otherwise.
 
 1. **The core and OpenID Connect:** its settings, the button, the flow and
    its checks, the table of linked identities, a first sign-in by the
-   site's registration, linking by a verified email. About a session.
+   server's registration, linking by a verified email. About a session.
 2. **Linking by hand, onboarding and proving oneself again:** Settings,
    the username, signing in at the supplier again. About a session.
 3. **The only way in, and two Anahita servers tried together** on the

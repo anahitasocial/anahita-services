@@ -132,7 +132,7 @@
         "type": "object"
       },
       "Elsewhere": {
-        "description": "Elsewhere is a video or a sound a post from another network carries, not kept here until somebody plays it (roadmap rows 120 and 137): what it is, and the page it is on there. Played by asking `POST /videos/elsewhere/:id`.",
+        "description": "Elsewhere is a video or a sound a post from another server carries, not kept here until somebody plays it (roadmap rows 120 and 137): what it is, and the page it is on there. Played by asking `POST /videos/elsewhere/:id`.",
         "properties": {
           "kind": {
             "description": "`video` or `audio`.",
@@ -508,7 +508,7 @@
           },
           "written_by": {
             "$ref": "#/components/schemas/Author",
-            "description": "Which of a channel's admins wrote it, sent to its admins and the site's administrators only: everybody else sees the channel alone."
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
           }
         },
         "required": [
@@ -710,7 +710,7 @@
           },
           "written_by": {
             "$ref": "#/components/schemas/Author",
-            "description": "Which of a channel's admins wrote it, sent to its admins and the site's administrators only: everybody else sees the channel alone."
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
           }
         },
         "required": [
@@ -1377,7 +1377,7 @@
             "bearer": []
           }
         ],
-        "summary": "How a video from another network stands",
+        "summary": "How a video from another server stands",
         "tags": [
           "video-service"
         ],
@@ -1385,7 +1385,7 @@
         "x-viewer": "signed_in"
       },
       "post": {
-        "description": "Of a post from Bluesky or the fediverse that says it carries one (`media_elsewhere`). It is copied here by the worker, one file up to 720, and played from this site's storage, never from its own server; asked again, the copy is said to be played. Ask with GET until it is ready, when `video` is what plays. Thirty in ten minutes.\n\nWho may call it: somebody signed in.",
+        "description": "Of a post from Bluesky or the fediverse that says it carries one (`media_elsewhere`). It is copied here by the worker, one file up to 720, and played from this server's storage, never from its own server; asked again, the copy is said to be played. Ask with GET until it is ready, when `video` is what plays. Thirty in ten minutes.\n\nWho may call it: somebody signed in.",
         "operationId": "postVideosElsewhereById",
         "parameters": [
           {
@@ -1434,7 +1434,7 @@
             "bearer": []
           }
         ],
-        "summary": "Ask for a video from another network",
+        "summary": "Ask for a video from another server",
         "tags": [
           "video-service"
         ],
@@ -2448,7 +2448,7 @@
     },
     "/videos/{id}/pin": {
       "delete": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "deleteVideosByIdPin",
         "parameters": [
           {
@@ -2511,7 +2511,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putVideosByIdPin",
         "parameters": [
           {
@@ -2820,7 +2820,7 @@
     },
     "/videos/{id}/warning": {
       "patch": {
-        "description": "A video or a sound. Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A video or a sound. Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "patchVideosByIdWarning",
         "parameters": [
           {

@@ -33,7 +33,7 @@ Its handle is made from its name, and changes when it is renamed.
 | The events it hosts, made by its admins, who are then the event's | [Events](events.md) |
 | Posts by its followers, as its admins allow | [Permissions](permissions.md#posting) |
 | Inviting people to follow it, up to 500 waiting at once | [Permissions](permissions.md#invitations) |
-| Being left without an admin, and a site administrator appointing one | [Account lifecycle](account-lifecycle.md#groups-left-without-an-administrator) |
+| Being left without an admin, and an administrator appointing one | [Account lifecycle](account-lifecycle.md#groups-left-without-an-administrator) |
 
 A group, and what is posted on it, stays here: it is not on the fediverse or
 Bluesky ([Federation](federation.md#groups-events-and-the-rest)).

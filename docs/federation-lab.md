@@ -27,12 +27,12 @@ each at a name of its own, speaking to each other over https.
 
 Servers that federate find each other by name and speak only over https, and
 a server keeps what it is told another is called. None of that can be tried
-at `http://localhost`. The lab gives a development stack what a site on the
-internet has: names, certificates, and a server it did not write to be
-understood by.
+at `http://localhost`. The lab gives a development stack what a server on the
+internet has: names, certificates, and other servers it did not write to
+be understood by.
 
 The names end in `.test`, which is set aside for this and can never be a
-real site. Nothing in the lab is reachable from outside your machine,
+real server's. Nothing in the lab is reachable from outside your machine,
 though it can reach out: see [Real servers, from the lab](#real-servers-from-the-lab).
 
 ## What is in it
@@ -44,7 +44,7 @@ though it can reach out: see [Real servers, from the lab](#real-servers-from-the
 | `https://gts.test` | [GoToSocial](https://gotosocial.org), a small server that speaks ActivityPub as Mastodon does | `gotosocial` |
 
 While the lab is up, `activitypub-service` is this installation's part in
-it: `make fedi_lab` starts it again as the site `anahita.test`, reached at
+it: `make fedi_lab` starts it again as the server `anahita.test`, reached at
 `https://api.anahita.test`, trusting the lab's authority and nothing else,
 and allowed to fetch from the private addresses the lab's servers are at
 (`ACTIVITYPUB_LAB=on`).
@@ -284,7 +284,7 @@ containers's requests go out as anybody's do.
   there. `activitypub-service` therefore sends nothing from the lab to a
   server whose name does not end in `.test`, and a follow of somebody on a
   real server is undone as soon as it is made. Following and posting to
-  real servers is for a site with a real name: see
+  real servers is for a server with a real name: see
   [Federation](federation.md#setting-it-up), step 8.
 
 ## What it is not
@@ -292,7 +292,7 @@ containers's requests go out as anybody's do.
 - **Not the internet.** Mastodon itself, Threads and the rest each behave a
   little differently. Before a release, federation is tried against real
   servers through a tunnel to a throwaway name of its own, never one that
-  will later be a real site's.
+  will later be a real server's.
 - **Not for Bluesky.** Bluesky needs no lab: reading it and writing to it
   for a connected account both work from a developer's machine.
 

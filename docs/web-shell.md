@@ -45,7 +45,7 @@ feed ([RSS feeds](#rss-feeds)). Whatever the build had of these
 is taken out first, so each is said once. Everything written is escaped: a
 name or a post is somebody's text.
 
-The site's own name and description, used for every page that has nothing
+The server's own name and description, used for every page that has nothing
 of its own to say, are read from the build's `index.html`, where
 `REACT_APP_NAME` and `REACT_APP_DESCRIPTION` put them. They are not set
 twice.
@@ -62,12 +62,12 @@ twice.
 | `/audio/<id>` | Its title | Its text | Its listening card, at the API |
 | `/articles/<id>`, `/topics/<id>` | Its title | The start of its text | Its cover |
 | `/notes/<id>` | Its writer's name | The start of the note | The picture of the link it carries a card for |
-| `/hashtags/<tag>`, and `/tags/<tag>`, the address other servers are given | `#tag` | The site's | The site's |
-| `/locations/<id>` | Its name | What is said of it | The site's |
-| `/feeds/<id>` and `/feeds/<id>-<name>`, a custom feed open to anybody, of a profile open to anybody (roadmap row 176) | Its name | What it is for | The site's |
-| Any other | The site's name | The site's | `/statics/media/ogimage.jpg` |
+| `/hashtags/<tag>`, and `/tags/<tag>`, the address other servers are given | `#tag` | The server's | The server's |
+| `/locations/<id>` | Its name | What is said of it | The server's |
+| `/feeds/<id>` and `/feeds/<id>-<name>`, a custom feed open to anybody, of a profile open to anybody (roadmap row 176) | Its name | What it is for | The server's |
+| Any other | The server's name | The server's | `/statics/media/ogimage.jpg` |
 
-A post with a content warning gives no picture, so the site's is used, and
+A post with a content warning gives no picture, so the server's is used, and
 the warning in place of its words: "Content warning: graphic media", or
 "Content warning: " and the author's own words ([Content warnings](content-warnings.md)).
 
@@ -92,10 +92,10 @@ back, so the rule is stricter than who may read the page.
 3. A reply is described only if the post at the top of its thread passes
    the same test.
 4. Settings and notification pages are nobody's to describe.
-5. With `SITE_READ_ACCESS=registered`, a site for members, no page is
+5. With `SITE_READ_ACCESS=registered`, a server for members, no page is
    described and nothing is read at all.
 
-Everything else is sent with what the site says of itself, exactly like a
+Everything else is sent with what the server says of itself, exactly like a
 page that does not exist. The answer does not tell the two apart.
 
 What a page says is read again after a minute, so something made private
@@ -133,7 +133,7 @@ header `X-Robots-Tag: noindex`.
 
 A post's picture is its photo, an article's cover, a video's poster (for a
 GIF made into a clip, its first picture), an audio post's listening card,
-or the picture of the link card a note carries; failing those, the site's
+or the picture of the link card a note carries; failing those, the server's
 own. The listening card is the one picture given at the API's address,
 `/videos/<id>/files/card.jpg`, which draws it when it is first asked for
 and asks each time who may see it ([Audio posts](audio.md#the-listening-card)).
@@ -166,7 +166,7 @@ people follow a blog, a newsroom or a library without an account anywhere
    a post that is `public`, on a profile that is `public`, and no replies.
    A profile made `registered`, one from another server (its own server
    has its feed), a custom feed not open to anybody or of what is near its
-   reader, and every feed on a site for members answer `404`, as one that
+   reader, and every feed on a server for members answer `404`, as one that
    is not there does.
 2. **Each item:** its title, or the opening of a note; its words as HTML,
    made from its Markdown as the fediverse is sent them, the people and
@@ -175,7 +175,7 @@ people follow a blog, a newsroom or a library without an account anywhere
    or sound, at the API's `/videos/<id>/files/…`, as an `<enclosure>`, and
    again as Media RSS's `<media:content>` with its `medium`, as Mastodon's
    feeds give it, for readers that read only that. A post
-   with a content warning says its warning and nothing of itself. On a site
+   with a content warning says its warning and nothing of itself. On a server
    that shows visitors only the start of things (`SITE_READ_ACCESS=preview`),
    an item holds the start.
 3. **The channel:** the profile's, hashtag's, location's or feed's name and
@@ -242,7 +242,7 @@ the web app's host to the `web-shell` Service in the Ingress.
 | Variable | Value |
 | --- | --- |
 | `PUBLIC_WEB_URL` | The address people reach the web app at, `https://www.example.org`. Written into `og:url`, the canonical link and the address of each picture. Left out, the host each request came to is used, with `https` when `X-Forwarded-Proto` says so |
-| `PUBLIC_API_URL`, `DOMAIN_NAME`, `ENV` | Where the API is, for what other servers ask this host. See [Site identity](configuration.md#site-identity) |
+| `PUBLIC_API_URL`, `DOMAIN_NAME`, `ENV` | Where the API is, for what other servers ask this host. See [Server identity](configuration.md#server-identity) |
 | `WEB_BUILD_PATH` | docker-compose only: the folder mounted as the build. Defaults to `web-shell/web` |
 | `WEB_BUILD_DIR` | Where the build is inside the container. Defaults to `/app/web` |
 | `SITE_READ_ACCESS` | As for every service; see [Configuration](configuration.md#privacy-of-the-installation) |
@@ -251,9 +251,9 @@ the web app's host to the `web-shell` Service in the Ingress.
 
 The web app is a static site and can still be put on any static host, as
 anahita-web's `docs/deploying.md` describes. It works the same; links to it
-all show the site's own title and picture.
+all show the server's own title and picture.
 
-**A site that federates and does not run the shell** has to have its host
+**A server that federates and does not run the shell** has to have its host
 do what the shell does for other servers: redirect the three addresses
 [above](#what-other-servers-ask-this-host) to the same paths on the API.
 Without that, nobody here can be found by their handle.

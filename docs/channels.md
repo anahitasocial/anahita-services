@@ -52,8 +52,8 @@ the plans, [plans/done/channels.md](plans/done/channels.md) and, for the feed,
 
 A channel's node is `node.actor.actor-service.channel.v1`, its service
 `actor-service`. Syndication-service and its worker are optional: left out,
-channels have no feeds, and nothing else changes. A site that offers no
-channels says so in `instance.json` ([What a site offers](instance-features.md)).
+channels have no feeds, and nothing else changes. A server that offers no
+channels says so in `instance.json` ([What a server offers](instance-features.md)).
 
 ## Making a channel
 
@@ -71,7 +71,7 @@ followers to add, and for its admins:
 
 | Kind | A new channel | Its admins |
 | --- | --- | --- |
-| Notes, photos, videos and sounds | On, where the site offers them | — |
+| Notes, photos, videos and sounds | On, where the server offers them | — |
 | Articles | Off | May turn on, for long pieces |
 | Topics | Off | May turn on, to start a discussion its followers reply in |
 
@@ -79,10 +79,10 @@ Its admins turn articles and topics on and off in its settings (Posts), which
 saves the kind among its features (`PATCH /channels/:id/features`, its
 `node_types` and `composers` for text-service). A profile's saved kinds are
 added to its kind's defaults, never taken from them, so notes, photos and
-videos stay on. A site trims this in its own `channel.json`, or switches a
+videos stay on. A server trims this in its own `channel.json`, or switches a
 kind off for everything in `instance.json`.
 
-Only its admins, and the site's administrators, write on a channel, whatever
+Only its admins, and the server's administrators, write on a channel, whatever
 its saved features say (`permissions.CanPostTo`): its followers are refused,
 and the web app gives them no + button there.
 
@@ -94,7 +94,7 @@ with its name and profile photo. Which admin wrote it is kept in its meta as
 `written_by` (`handlers.OwnPost`).
 
 `written_by` is sent, as a short profile, to the channel's admins and to the
-site's administrators, on the post and on the replies made as the channel,
+server's administrators, on the post and on the replies made as the channel,
 in feeds, on its page and in its thread; the web app shows "Written by" and
 the admin's name under the time. Nobody else is told, and it is never sent
 to another server. A channel's posts are sent without `editor`, which would
@@ -204,7 +204,7 @@ its note; one that leaves the feed leaves its note as it is, since feeds
 seldom say that something was deleted.
 
 **A feed's notes follow its site.** Nobody changes their words or narrows
-who sees them, its admins and site administrators included: both are
+who sees them, its admins and the server's administrators included: both are
 refused with `follows_its_website`, and the web app offers neither. They
 are deleted, and replies under them hidden, as any post's; who may reply and
 quote stays the admins' to choose. What its admins write on the channel is
@@ -227,7 +227,7 @@ feed's notes go out as `Note`s with their card, which is how Mastodon shows
 a post best. Replies to them come back into its threads, and its own replies
 go out. Only what it posts after being turned on goes out. It is `GET` and
 `PUT /activitypub/settings?person_id=` with the channel's id, for one of its
-admins, as for a person about themselves; anybody else, a site administrator
+admins, as for a person about themselves; anybody else, an administrator
 among them, is refused with `403`.
 
 ## On Bluesky
@@ -256,7 +256,7 @@ of the channel's id with `SECURE_COOKIE_KEY`: a check is answered with its
 challenge, and a push brings the next read forward to now, at most once a
 minute. What a hub sends is not read; the feed is always read from the site.
 Only where a hub could call back: an installation reachable from the
-internet over https, and open to read: a members-only site refuses hubs.
+internet over https, and open to read: a members-only server refuses hubs.
 WordPress names a hub only with a plugin. A disconnected feed's hub is
 answered that there is no subscription.
 
@@ -316,7 +316,7 @@ Refusals of the feed's say why as `error`: `not_a_domain`, `no_feed`,
 1. A reply with pictures, a GIF or a video by an admin under a channel's
    post is still their own, since its files are uploaded for them.
 2. An admin is not told when their channel's feed is paused, or why.
-3. Notes, photos and videos cannot be turned off for one channel; a site
+3. Notes, photos and videos cannot be turned off for one channel; a server
    turns a kind off for all in `channel.json` or `instance.json`.
 4. More than one feed a channel, and rules for a channel, until somebody
    asks.

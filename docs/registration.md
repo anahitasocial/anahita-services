@@ -182,9 +182,9 @@ existing ones alike.
 
 This is enforced by the web app's interface, not the API.
 
-### The site's rules
+### The server's rules
 
-Everybody ticks the site's rules before their account is made, on the page
+Everybody ticks the server's rules before their account is made, on the page
 auth-service shows for it, and again in the web app when their version is
 raised (roadmap row 102):
 
@@ -193,20 +193,20 @@ raised (roadmap row 102):
    plain checklist, a box for each rule, numbered when there are more than
    three, and the form refused (`Tick each of
    our rules to agree to it.`) unless every box is ticked at the version the
-   site has now. The account is made with the agreement recorded; a request
+   server has now. The account is made with the agreement recorded; a request
    keeps the version it agreed to (`signup_requests.rules_accepted_version`)
    until it is approved, and the account gets it then, with where the request
    came from.
 2. **Whoever installs Anahita**, its first super administrator, makes a
    promise instead, on the set-password page the boot log's link opens,
-   whatever the site's rules and `SITE_RULES` say: "Anahita is built to create
+   whatever the server's rules and `SITE_RULES` say: "Anahita is built to create
    safe online spaces…", then "I won't use Anahita to:" and six things, each
    ticked. A promise to the people who will trust them, not a licence: it
    binds nobody in law, and Anahita's licences are unchanged. Its words are
    Anahita's creator's, written in the code (`auth-service/about/pledge.go`),
    not in `site.json`, so no configuration changes them. The boot log prints
    it beside the link, and auth-service logs who made it, when and from where.
-   The site's own rules come to them afterwards in the web app, as to anybody.
+   The server's own rules come to them afterwards in the web app, as to anybody.
 3. **After that,** a raised version sends people to `/rules` in the web app,
    after the Terms and the Privacy Policy, ticked one at a time.
 
@@ -285,11 +285,11 @@ servers read, and the web app reads it too.
 
 1. `protocols` — what the installation speaks to other servers: `activitypub`
    when its operator says that service is running (`FEDERATION_PROTOCOLS`),
-   and nothing on a site that is not open to read. See
+   and nothing on a server that is not open to read. See
    [Federation](federation.md#setting-it-up).
-2. `metadata.networks` — the networks the site takes part in, from the same
+2. `metadata.networks` — the networks the server takes part in, from the same
    setting: `activitypub`, `atproto`, or both. The web app's front page says
-   from it that the site is on Mastodon and Bluesky.
+   from it that the server is on Mastodon and Bluesky.
 3. `openRegistrations` — true in `open` and `approval`. The web app shows its
    "Create account" button from this.
 4. `metadata` — `nodeName`, `registrationMode`, `approvalRequired`,

@@ -1,7 +1,7 @@
 # Audio and video from everywhere (roadmap rows 120 and 137)
 
 Row 120, asked for by the user on 2026-11-01 after a Bluesky post came with
-its words only: videos from other networks played here. Row 137, from
+its words only: videos from other servers played here. Row 137, from
 FediDB's comparison with Mastodon, Pixelfed and Loops (2026-11-07): audio
 posts, and the sounds that arrive from Mastodon played here. Built
 together: both are a file from elsewhere copied on demand, and both use
@@ -66,7 +66,7 @@ tell that server who watched. It is copied here, once somebody wants it.
    `REMOTE_MEDIA_MAX_SECONDS`, or not a video or a sound, and the post goes
    on leading to its page.
 4. **The post plays it** as a video or an audio post here does, from this
-   site's storage.
+   server's storage.
 5. **Kept for `REMOTE_VIDEO_DAYS`,** then removed, as pictures are after
    `REMOTE_MEDIA_DAYS`; the next play copies it again. One whose server no
    longer has it says so, with the link.
@@ -121,7 +121,7 @@ tell that server who watched. It is copied here, once somebody wants it.
 1. **Videos from elsewhere:** the meta, the queue, the worker's copy, the
    two routes, the web app's play and wait, removal after
    `REMOTE_VIDEO_DAYS`; Bluesky and the fediverse: about two sessions.
-   **Done 2026-11-08** ([Videos from other networks](../videos.md#videos-from-other-networks)),
+   **Done 2026-11-08** ([Videos from other servers](../videos.md#videos-from-other-servers)),
    tried on dev with a Bluesky video. A sound is recorded as one already, and
    waits for phase 3.
 2. **Audio posts:** the kind, the upload, the worker, the player, the

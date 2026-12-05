@@ -40,7 +40,7 @@ func (r *Routes) refusalRoutes(activitypub *apidoc.Router) {
 	// on the group), and the handlers check that the viewer is an
 	// administrator.
 	activitypub.GET("/known-profiles", r.handler.BrowseKnownProfiles).
-		Summary("Who from other networks is kept here").
+		Summary("Who from other servers is kept here").
 		Describe("Newest first. `q` narrows it to the names and handles it is found in. For "+
 			"administrators: these people did not ask to be listed.").
 		Viewer(apidoc.Admin).
@@ -57,7 +57,7 @@ func (r *Routes) refusalRoutes(activitypub *apidoc.Router) {
 		Sends(http.StatusOK, responses.List[*federation.RefusedAccount]{})
 
 	activitypub.POST("/refused-accounts", r.handler.RefuseAccount).
-		Summary("Refuse an account from another network").
+		Summary("Refuse an account from another server").
 		Describe("By the profile kept here (`actor_id`), or by a handle or an address "+
 			"(`address`): `@user@server`, an actor's address, a Bluesky handle or a DID. Nothing "+
 			"from it is taken, nothing is sent to it, it cannot be looked up or followed, and "+

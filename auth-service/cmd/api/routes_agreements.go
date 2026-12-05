@@ -45,7 +45,7 @@ func (r *Routes) agreementRoutes(api *apidoc.Router) {
 		With(accept("Privacy Policy"))
 
 	agreements.PATCH("/rules", h.Agreements.EditRules).
-		Summary("Agree to the site's rules").
+		Summary("Agree to the server's rules").
 		Describe("The viewer's own agreement, each rule ticked, of the version `GET /site` has "+
 			"now (roadmap row 102).").
 		Viewer(apidoc.SignedIn).
@@ -55,7 +55,7 @@ func (r *Routes) agreementRoutes(api *apidoc.Router) {
 			"`version_malformed`: the version is not a dotted number; `not_accepted`: `accepted` "+
 				"is false; or, without a body, the request is not well formed").
 		Sends(http.StatusConflict, refusal,
-			"`version_not_current`: the site's rules are at another version now")
+			"`version_not_current`: the server's rules are at another version now")
 
 	// Reading takes a person id where the two writes take none, and the
 	// asymmetry is deliberate: accepting on somebody's behalf is

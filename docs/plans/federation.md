@@ -67,7 +67,7 @@ We want local people to follow Mastodon and Bluesky accounts, those accounts to 
    - AT Protocol is a PDS client plus one long-lived Jetstream websocket that **must run as a single consumer**, with a saved cursor.
    - Mixing the two in one service forces the single-consumer constraint onto the inbox.
 2. **They take untrusted internet input.** Signature checks, HTML sanitising and remote fetches stay isolated from the core services, so a parser bug or a flood from a remote server can't take down text-service or actor-service.
-3. **Instances choose.** An instance runs one protocol by deploying only that service (and the PDS for AT). Turning a protocol off means stopping a container. The same swappable pattern as the recommendation and abuse-report services.
+3. **Servers choose.** A server runs one protocol by deploying only that service (and the PDS for AT). Turning a protocol off means stopping a container. The same swappable pattern as the recommendation and abuse-report services.
 4. **They change at different speeds.** Protocol churn (FEPs, new lexicons) stays out of the core services' release cycle.
 
 **Shared code in `anahita-libs/federation`** (a package, not a service):
@@ -89,7 +89,7 @@ We want local people to follow Mastodon and Bluesky accounts, those accounts to 
 
 - Edge-to-activity mapping (`federation_edges`) is split the same way: each service keeps its own ids.
 - `federation_domain_blocks` lives in activitypub-service but is read by both through the shared package. For AT it matches on the handle or PDS host.
-  - **For row 26:** the list is edited through `/activitypub/blocks` only, so the screen in Site settings says the service is absent on an installation that runs AT Protocol alone. When atproto-service is built, either it serves the same list at its own address or the list moves to an address neither protocol owns, and the screen asks whichever is there.
+  - **For row 26:** the list is edited through `/activitypub/blocks` only, so the screen in Server settings says the service is absent on an installation that runs AT Protocol alone. When atproto-service is built, either it serves the same list at its own address or the list moves to an address neither protocol owns, and the screen asks whichever is there.
 
 **Hooks in existing services** (small, and part of phase 0):
 1. **graph-grpc-service:** the `uuid` and `uri` columns, the two remote actor types, `UpsertRemoteActor` / `UpsertRemoteNote` / `ReadByURI` RPCs, and remote types included where person-like actors are expected (and excluded from local people browse and counts).
@@ -124,7 +124,7 @@ Written by hand with small JSON structs and an HTTP-signature library (`github.c
    - The outbox is an `OrderedCollection` of recent `Create`s.
    - The followers and following collections show totals only.
 4. **HTTP Signatures:**
-   - Sign every outbound POST (and GET) with the actor's key. A per-instance actor, `/ap/actor`, signs fetches.
+   - Sign every outbound POST (and GET) with the actor's key. A per-server actor, `/ap/actor`, signs fetches.
    - Verify every inbound POST: fetch and cache the key, check the `Digest`, and reject old `Date`s.
 5. **Inbox** (per user and shared `/inbox`). Handled activities:
 
@@ -443,12 +443,12 @@ A repost here is a node of its own on the reposter's profile
 Unit tests, then against Mastodon through the tunnel: a favourite and a
 boost each way, and each taken back.
 
-## Open: reading the fediverse from a private site (noted 2026-10-04)
+## Open: reading the fediverse from a private server (noted 2026-10-04)
 
 A members-only or preview installation does not federate (see
 `instance-privacy.md`): nothing on it is public, so there is nothing to send.
 What that rules out along the way is *reading*: following accounts elsewhere
-from inside a private site. It need not.
+from inside a private server. It need not.
 
 - **Bluesky:** possible with nothing exposed. Followed accounts are read from
   the public stream, and the installation never has to be reachable.
@@ -458,7 +458,7 @@ from inside a private site. It need not.
   stay private.
 
 Not decided. It is a choice for when phase 1 is built: either leave private
-sites cut off, or add a "read only" setting with those two behaviours.
+servers cut off, or add a "read only" setting with those two behaviours.
 
 ## Open: how many photos a post can hold (noted 2026-10-05)
 
@@ -486,7 +486,7 @@ longer post can be seen and not guessed. The user would like 10.
 - How many Threads keeps. Its own posts hold more than 10; what it does with
   one from another server has not been checked.
 - Pixelfed, Misskey and its forks, Pleroma and Akkoma: believed to allow more
-  than 4, set per instance. Not checked.
+  than 4, set per server. Not checked.
 
 **The approach, if the limit is raised.**
 1. The limit becomes a setting, `PHOTO_MAX_FILES`, with 10 as the most it can
@@ -561,7 +561,7 @@ A phase is finished only when these pages match the code. anahita-services pages
 | Phase 1, ActivityPub: the web app: the switch, people and posts from elsewhere, the lookup | done 2026-10-13 |
 | Phase 1, ActivityPub: leaving, profile changes, accounts closed elsewhere, refused servers, a limit on the inbox, NodeInfo | done 2026-10-13 |
 | Phase 1, ActivityPub: avatars of people elsewhere, their earlier posts | done 2026-10-13 |
-| Phase 1, ActivityPub: covers of people elsewhere; refused servers kept by super administrators, with a screen in Site settings | done 2026-10-12 |
+| Phase 1, ActivityPub: covers of people elsewhere; refused servers kept by super administrators, with a screen in Server settings | done 2026-10-12 |
 | Phase 1, ActivityPub: hashtags of posts from elsewhere; the sweep for what the bus lost; no notifications made for people elsewhere | done 2026-10-12 |
 | Phase 1, ActivityPub: a test against Mastodon itself with a real name | begun 2026-10-12, through a tunnel: following both ways, a note out and its deletion worked with mastodon.world (Mastodon 4.7.3). Replies arrived by themselves, through the same inbox a note does; a note's own edit going out was tried by a reply's |
 | Phase 1, ActivityPub: the sweep also finds a lost edit of a note or a profile, by what is on record of what other servers were last sent (`told_updated_at`, migration `20261102000001`) | done 2026-10-12 |
@@ -580,7 +580,7 @@ the gateway's routes to it; tables `activitypub_accounts` and `actor_keys`
 (migration `20261027000001_activitypub.sql`); the page `docs/federation.md`.
 
 - A person turns it on for themselves (`/activitypub/settings`), and only
-  when their profile is open to everybody on a site that is open to read and
+  when their profile is open to everybody on a server that is open to read and
   can be reached. A key is made for them then.
 - WebFinger, host-meta, a person's description, and the lengths of their
   followers and following.
@@ -677,12 +677,12 @@ notification-service's `event_node_reply.go`; migration `20261103000001`.
 
 **Mastodon itself, both ways.** The development machine, reached from the
 internet through a tunnel (Tailscale Funnel) under a name of its own, with
-the three `PUBLIC_` settings saying that one name for the site and the API
+the three `PUBLIC_` settings saying that one name for the web app and the API
 alike.
 
 1. **Everything the setup guide's checks ask for answered** from the
    internet: the installation's own actor and key, a person found by their
-   handle, their description. One name for both the site and the API works.
+   handle, their description. One name for both the web app and the API works.
 2. **Somebody here followed an account on mastodon.world:** the signed
    `Follow` was accepted within ten seconds, and the account's recent public
    posts were read, 17 of the last 20 (the others were replies and boosts),
@@ -702,7 +702,7 @@ alike.
    hashtags listed beside the text). Whether Mastodon kept the hashtags can
    be read from its public API while such a note is there. In this test the
    address leads to the tunnel, which is the API and shows nothing; on a
-   live site it is the site's own page for the hashtag.
+   live server it is the server's own page for the hashtag.
 
 **Hashtags of posts from elsewhere.** `federation.PostToMarkdown`,
 `anahita-libs/event/remote.go`, hashtag-service.
@@ -779,7 +779,7 @@ rewritten around a guide to setting it up.
    take one at a time until there is a screen that shows what would go.
 7. **Refused servers are the super administrators' to keep,** not every
    administrator's: the three requests answer `403` to anybody else, and the
-   web app has the list in Site settings, under Fediverse.
+   web app has the list in Server settings, under Federated.
 8. **Still to do:** the limit is by address and fixed at 600 a minute.
 
 **The web app, and what may be done with what came from elsewhere.**
@@ -881,7 +881,7 @@ its worker; `activitypub_follows` (migration `20261029000001`).
      from here. Somebody here is still told that they were followed, and
      the web app can now show who by.
    - **No limit yet on how much one server may send,** and no list of servers
-     that are refused. Both before any live site federates.
+     that are refused. Both before any live server federates.
 
 **Signed requests, and looking somebody up.** `httpsig/` (signing and
 checking), `fetch/` (reading from other servers, guarded and signed),
@@ -923,7 +923,7 @@ table `activitypub_actors` (migration `20261028000001`).
    somebody to forget them is done by sending them a `Delete`, which is for
    the part that sends.
 2. **`setViewer` is on every route other servers use,** though a server has
-   no token: it is what answers for a site that is for members only, and the
+   no token: it is what answers for a server that is for members only, and the
    test that every route names its viewer holds this service to it like the
    rest.
 3. **A person's description is not served at their page's address** by
@@ -943,7 +943,7 @@ API addresses collide (`/people/ana` is both), so one front could not serve
 both. What follows for federation:
 
 - **A person's handle is on the web app's host,** `ana@example.org`, since
-  that is the name people know the site by.
+  that is the name people know the server by.
 - **Everything another server fetches is on the API's host:** a person at
   `https://api.example.org/ap/users/<uuid>`, their inbox, their posts.
 - **So the web app's host must answer `/.well-known/webfinger`** by sending
@@ -974,7 +974,7 @@ https.
 
 - **Different from the plan:** `PUBLIC_WEB_URL` existed already (the web
   shell and the export worker go by it), so it is the third setting and not a
-  new one; and nothing has to be set on a site whose hosts are the usual ones.
+  new one; and nothing has to be set on a server whose hosts are the usual ones.
 - **The services that have their own idea of these addresses were left as
   they are** (auth-service's `FRONTEND_URL`, actor-service's `WEB_ORIGIN`).
   They agree with this package wherever the usual hosts are used, and it
@@ -986,7 +986,7 @@ https.
 address, kept for five minutes.
 
 1. **Only for what anybody may see.** The node is asked about as somebody not
-   signed in and must say of itself that it is public; a members-only site
+   signed in and must say of itself that it is public; a members-only server
    answers for nothing. Everything else is not found, with nothing said.
 2. **By UUID and by the node, not by the file's key** as the plan had it
    (`/media/<key>`). An address made of a key would have sent anybody on to
@@ -1058,7 +1058,7 @@ whose shape is `TableSQL`. Each protocol's service has a table of its own.
    internet, so none of it is left to them.
 5. **Who is counted.** Everything that asks for people by their type leaves
    people elsewhere out without being told. Two places asked for "an actor
-   that is not a person" or "any post", and were told: the site's count of
+   that is not a person" or "any post", and were told: the server's count of
    posts in NodeInfo, and the count of groups before making everything
    private. Search finds people elsewhere who are kept here, which is meant.
 6. **Not built here: `federation_actors`, `federation_edges`, `actor_keys`.**
@@ -1125,7 +1125,7 @@ the list of refused servers were in `activitypub-service` and were moved to
 2. **Everybody on Bluesky is kept as coming from `bsky.app`,** whichever
    server their account is on: it is where people read Bluesky, and where
    "View on" leads.
-3. **It runs on a site for members only.** The rule that such a site does
+3. **It runs on a server for members only.** The rule that such a server does
    not federate is about what leaves, and nothing leaves here. An operator
    who wants none of it leaves the service out.
 4. **Refusing `bsky.app` refuses the whole of Bluesky;** refusing a name

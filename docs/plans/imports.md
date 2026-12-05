@@ -30,12 +30,12 @@ sent. Phases 2 and 3, the plugin and the redirect script, come later.
 
 ## Why
 
-Many people have a blog they would rather keep on a small site of their
+Many people have a blog they would rather keep on a small server of their
 own, with the people they know, than on WordPress with its upkeep. Moving it
 by hand, post by post, loses the dates, the order and every link to it.
 
 An import is not an ordinary post. It needs what no ordinary API should
-give: a date in the past, nothing sent to other networks, nobody told. It
+give: a date in the past, nothing sent to other servers, nobody told. It
 runs for minutes, must resume after a failure, must not bring the same post
 twice, and must say what did not come. Kept in one service, beside
 import-export-service, those powers are in one place, and each new kind of import
@@ -54,9 +54,9 @@ is a reader added to it, not a service of its own.
    **Done 2026-11-08,** with row 124: the module, its images, its
    Kubernetes names and the gateway's. Its addresses, `/exports`, and the
    tables did not change, and archives are still stored under
-   `assets/v1/export-service/`, where those already made are. A site takes
+   `assets/v1/export-service/`, where those already made are. A server takes
    the new images when it moves to the next Birth release, changing its
-   image lines in the same step; no second name was needed, as every site
+   image lines in the same step; no second name was needed, as every server
    pins its manifests and its images to one release together.
 3. **It never writes another service's tables.** It asks the service that
    owns the thing (text-service for an article, photo-service for a photo,
@@ -65,7 +65,7 @@ is a reader added to it, not a service of its own.
    may make.
 4. **An import is the person's own,** made by them, on their own profile,
    and nothing they could not post by hand is posted for them.
-5. **Not through it:** moving a PHP site works on the database itself and
+5. **Not through it:** moving a PHP Anahita server works on the database itself and
    stays in the `php-migration` recipe (rows 30 and 92); a list of servers an
    administrator refuses is activitypub-service's own setting (row 108).
 
@@ -80,21 +80,21 @@ is a reader added to it, not a service of its own.
    redirect script is made from.
 3. **The powers, as an internal call** (gRPC, import-export-service's certificate
    only): `published_at` in the past; `send: false`, so that nothing goes to
-   the fediverse or Bluesky and no follower is notified; the post then
+   other servers and no follower is notified; the post then
    stays out of the home feed as new, since the feed is in order of date.
 4. **Pictures** fetched from the source and given to photo-service as any
    upload, so that they are checked, sized and have their location removed
    as any other.
 5. **Limits:** one import a person at a time, a ceiling on a job's size
    that the operator sets, and the rate at which it asks the other services
-   kept low, so that a large blog never slows the site.
+   kept low, so that a large blog never slows the server.
 
 ## The WordPress plugin
 
 Its own repository, `anahita-wordpress`, on anahitasocial, MIT, which
 WordPress's plugin directory accepts as compatible with the GPL.
 
-1. **Pairing:** the plugin asks for the Anahita site's address and shows a
+1. **Pairing:** the plugin asks for the Anahita server's address and shows a
    code; the person approves it on Anahita, signed in as themselves (the
    device flow auth-service has); the plugin is given access to imports
    only, kept in WordPress's options. One public app ID for every blog,

@@ -108,7 +108,7 @@
         "type": "object"
       },
       "Elsewhere": {
-        "description": "Elsewhere is a video or a sound a post from another network carries, not kept here until somebody plays it (roadmap rows 120 and 137): what it is, and the page it is on there. Played by asking `POST /videos/elsewhere/:id`.",
+        "description": "Elsewhere is a video or a sound a post from another server carries, not kept here until somebody plays it (roadmap rows 120 and 137): what it is, and the page it is on there. Played by asking `POST /videos/elsewhere/:id`.",
         "properties": {
           "kind": {
             "description": "`video` or `audio`.",
@@ -503,7 +503,7 @@
           },
           "written_by": {
             "$ref": "#/components/schemas/Author",
-            "description": "Which of a channel's admins wrote it, sent to its admins and the site's administrators only: everybody else sees the channel alone."
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
           }
         },
         "required": [
@@ -705,7 +705,7 @@
           },
           "written_by": {
             "$ref": "#/components/schemas/Author",
-            "description": "Which of a channel's admins wrote it, sent to its admins and the site's administrators only: everybody else sees the channel alone."
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
           }
         },
         "required": [
@@ -1844,7 +1844,7 @@
     },
     "/photos/{id}/pin": {
       "delete": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "deletePhotosByIdPin",
         "parameters": [
           {
@@ -1907,7 +1907,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putPhotosByIdPin",
         "parameters": [
           {
@@ -2367,7 +2367,7 @@
     },
     "/photos/{id}/warning": {
       "patch": {
-        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "patchPhotosByIdWarning",
         "parameters": [
           {

@@ -11,7 +11,7 @@ Running the whole stack locally with Docker Compose.
 3. [Starting](#starting)
 4. [Mail in development](#mail-in-development)
 5. [First run](#first-run)
-6. [A site to work with](#a-site-to-work-with)
+6. [A server to work with](#a-server-to-work-with)
 7. [Reachable from outside](#reachable-from-outside)
 8. [Developing](#developing)
 9. [Tests](#tests)
@@ -121,10 +121,10 @@ On a fresh database:
 3. **Replace the placeholder Terms and Privacy Policy** in the web app before
    anyone joins — every member is asked to accept whatever is there.
 
-## A site to work with
+## A server to work with
 
 A new database is empty, and a feature that lists, ranks or recommends cannot
-be tried on nothing. `make dev_seed` fills a running stack with a made-up site:
+be tried on nothing. `make dev_seed` fills a running stack with a made-up server:
 
 | What | How many |
 | --- | --- |
@@ -145,7 +145,7 @@ be even: people follow mostly inside their groups, a few people are followed
 widely and none by everybody, and what each person posts runs from a little to a
 lot. It prints how even it came out when it ends.
 
-It takes about half an hour, makes the same site each time, and runs
+It takes about half an hour, makes the same server each time, and runs
 only where `.env` says `ENV=dev`. It raises MySQL's `max_connections` until
 MySQL next restarts, since each post goes through every service at once. To run
 it again, start from an empty database.
@@ -264,7 +264,7 @@ version is published by a workflow: [Images](deploying.md#images)), Swarm (`swar
 `swarm_down`), and local Kubernetes clusters: minikube (`k8s-start`,
 `k8s-build`, `k8s-deploy`, `k8s-cleanup`) and k3d (`k3d-start`, `k3d-build`,
 `k3d-deploy`, `k3d-cleanup`). The manifests are in `k8s/`, and
-[Deploying](deploying.md) covers them, for live sites and for trying them
+[Deploying](deploying.md) covers them, for live servers and for trying them
 locally.
 
 ## With an AI agent

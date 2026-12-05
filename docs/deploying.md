@@ -2,16 +2,16 @@
 
 [Documentation](README.md) › Deploying
 
-How to run a live site on Kubernetes, on any provider. For development on
+How to run a live server on Kubernetes, on any provider. For development on
 your own machine, use docker-compose instead: see
 [Getting started](getting-started.md).
 
 **Choose a recipe first.** [Anahita Recipes](https://github.com/anahitasocial/anahita-recipes)
-are sites ready to run on one server, each a folder to copy with its
+are servers ready to run on one machine, each a folder to copy with its
 settings chosen and explained, and every task one `make` word: `classique`,
-everything Anahita does, and `php-migration`, to move a site from Anahita
+everything Anahita does, and `php-migration`, to move a server from Anahita
 PHP into it. They need no knowledge of Kubernetes. This page is for what
-they do not cover: a cluster of your own, a larger site, or a provider's
+they do not cover: a cluster of your own, a larger server, or a provider's
 managed database.
 
 ## Contents
@@ -51,7 +51,7 @@ and how mail goes out.
 
 ~~~
 k8s/
-  base/                 every Anahita service, and nothing a site decides
+  base/                 every Anahita service, and nothing a server decides
     services/           one file per HTTP service
     grpc/               file, graph and mail
     jobs/               the migration job and the account sweeper
@@ -83,11 +83,11 @@ It is built with [Kustomize](https://kustomize.io/), which is part of
 `kubectl`: `kubectl --kubeconfig ~/.kube/<your-site>.yaml apply -k <overlay>`.
 The base is not applied on its own.
 
-Every `kubectl` in these pages names the site's own kubeconfig. A terminal's
+Every `kubectl` in these pages names the server's own kubeconfig. A terminal's
 current context may be another cluster, and a command that names none acts
 there. `<your-site>` is the name of that file; left as it is, the command
 fails rather than going anywhere.
-An overlay adds what a site decides: its hostnames, settings and secrets, and
+An overlay adds what a server decides: its hostnames, settings and secrets, and
 which backing services run inside the cluster.
 
 Each manifest gives its service the same variables `docker-compose.yml` does,
@@ -278,7 +278,7 @@ On AWS, every setting is in the next section.
 
 ### A bucket on AWS S3
 
-In the S3 console, in the region the rest of the site runs in, choose
+In the S3 console, in the region the rest of the server runs in, choose
 **Create bucket**:
 
 | Field | Choose | Why |
@@ -340,7 +340,7 @@ STORAGE_BUCKET=my-bucket STORAGE_REGION=ca-central-1 go run . -from v2
 # 2. Copy. The old files stay.
 STORAGE_BUCKET=my-bucket STORAGE_REGION=ca-central-1 go run . -from v2 -apply
 
-# 3. Deploy the services, and look at the site: avatars, covers, photos.
+# 3. Deploy the services, and look at the server: avatars, covers, photos.
 
 # 4. Remove the old files.
 STORAGE_BUCKET=my-bucket STORAGE_REGION=ca-central-1 go run . -from v2 -apply -delete-old
@@ -362,9 +362,9 @@ option.
 
 The `generic` overlay runs all three inside the cluster, from
 `k8s/components`, each with one replica and a volume from the default
-StorageClass. That is enough for a small site. **Nothing in `generic`
+StorageClass. That is enough for a small server. **Nothing in `generic`
 backs them up.** The `mysql-backup` component, which the `k3s` overlay has,
-dumps the database at 03:30 UTC to `backups/mysql/` in the site's bucket and
+dumps the database at 03:30 UTC to `backups/mysql/` in the server's bucket and
 keeps the newest 14; add it to `components:` in any overlay that runs the
 `mysql` component. To take one now:
 
@@ -373,7 +373,7 @@ kubectl --kubeconfig ~/.kube/<your-site>.yaml -n anahita create job --from=cronj
 ~~~
 
 A dump is restored into an empty database with
-`gunzip -c <dump>.sql.gz | mysql <database>`. Try one before a site opens:
+`gunzip -c <dump>.sql.gz | mysql <database>`. Try one before a server opens:
 nothing else proves a backup.
 
 To use a managed service instead, remove its line from `components:` in
@@ -459,7 +459,7 @@ ghcr.io/anahitasocial/<image>:<version>
 
 `<image>` is the name of its file in `dockerfiles/`, except `nginx`, which
 is published as `gateway`. Each also has `latest`, the newest Birth release, for
-trying Anahita out; a site names the version it runs, in the `images:` of
+trying Anahita out; a server names the version it runs, in the `images:` of
 its overlay, so that it changes only when its operator changes it. The tags
 ending in `-amd64` and `-arm64` are the two halves the workflow joins, not
 for use.
@@ -509,7 +509,7 @@ service is down is not heard by it.
 
 ## Turning mail off
 
-Every email the site sends is auth-service's, each about one thing that
+Every email the server sends is auth-service's, each about one thing that
 happened to one person: a code, a reset, an invitation, a notice about an
 account ([Notifications](notifications.md#no-email): notifications are
 never emailed, and a test keeps it so). Each is handed to mail-grpc-service
@@ -585,7 +585,7 @@ alone, and every target names that file, so none can reach another cluster.
 | `http://files.localhost:8088` | Garage, where signed links to uploads point |
 
 Sign-up codes and every other message are in mailpit (the `mailpit`
-component), which a site can also use before it opens, so that nobody is
+component), which a server can also use before it opens, so that nobody is
 mailed by mistake:
 `kubectl --kubeconfig ~/.config/k3d/kubeconfig-anahita.yaml -n anahita port-forward deploy/mailpit 8025`,
 then `http://localhost:8025`. `make k3d-cleanup` deletes the cluster and its

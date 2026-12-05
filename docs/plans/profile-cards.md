@@ -7,9 +7,9 @@ best.
 
 ## What it shows
 
-1200 × 630, flat, in the site's own colours:
+1200 × 630, flat, in the server's own colours:
 
-1. The cover photo across the top, or the site's primary colour where there
+1. The cover photo across the top, or the server's primary colour where there
    is none.
 2. The profile photo in a circle, over the cover's lower edge, or the
    initials' circle the web app draws where there is none.
@@ -43,7 +43,7 @@ analytics, and a card does not either.
 3. **The one before is deleted** when a new one is drawn, so a profile
    keeps one card.
 4. **For profiles anybody may see**, as web-shell describes today: a person,
-   a group, an event, a channel. Nothing on a site for members only; a
+   a group, an event, a channel. Nothing on a server for members only; a
    page that is not a profile keeps the picture it has.
 5. **The font** is a Latin one under the SIL Open Font License, built into
    web-shell's image, a few hundred kilobytes.
@@ -52,7 +52,7 @@ analytics, and a card does not either.
 
 Cards for posts, which keep their own pictures; a card for a profile
 elsewhere, which its own server describes; and any choice of layout for a
-site. The colours are the site's, the layout is the same everywhere.
+server. The colours are the server's, the layout is the same everywhere.
 
 ## Checking it
 

@@ -5,9 +5,9 @@ anahita-web roadmap row 108. Asked for by the user on 2026-10-27.
 ## Why
 
 A super administrator refuses a fediverse server one at a time today, in
-Site settings under Fediverse (`POST /activitypub/blocks`;
+Server settings under Federated (`POST /activitypub/blocks`;
 [Servers that are refused](../federation.md#servers-that-are-refused)). A new
-site starts with nobody refused, while the fediverse has servers known for
+server starts with nobody refused, while the fediverse has servers known for
 spam and abuse, and communities keep shared lists of them, in hundreds or
 thousands. Typing those in one by one is not a thing anybody will do.
 
@@ -49,7 +49,7 @@ A CSV file, in either of two shapes:
 
 ## In the web app
 
-In Site settings, under Fediverse, beside the dialog to refuse one server:
+In Server settings, under Federated, beside the dialog to refuse one server:
 
 - **Import:** choose a file; a dialog says what it would do ("312 to refuse,
   40 already refused, 18 left out as silence, 2 not names"), with a few of
@@ -73,7 +73,7 @@ In Site settings, under Fediverse, beside the dialog to refuse one server:
 - `docs/federation.md`, "Servers that are refused": the import, the two
   shapes, what is left out and why, and the export.
 - The API reference, from the code.
-- anahita-web's `docs/architecture.md`: the two buttons in Site settings.
+- anahita-web's `docs/architecture.md`: the two buttons in Server settings.
 
 ## Status
 

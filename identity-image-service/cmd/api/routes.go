@@ -51,7 +51,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 				Summary(what+", at an address that does not change").
 				Describe("For other servers, which keep the address of a picture for weeks: a "+
 					"redirect to a freshly signed address in storage. Only what anybody may see "+
-					"is answered for; anything else, on a site for members included, is not "+
+					"is answered for; anything else, on a server for members included, is not "+
 					"found, in the same words as what does not exist.").
 				Viewer(apidoc.Anyone).
 				Takes(&handlers.PublicImageRequest{}).

@@ -228,10 +228,10 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	// plays it (roadmap row 120). Before the routes under /:id. Every
 	// route needs a token (r.authorize).
 	videos.POST("/elsewhere/:id", r.handler.Video.AskElsewhere, r.authorize).
-		Summary("Ask for a video from another network").
+		Summary("Ask for a video from another server").
 		Describe("Of a post from Bluesky or the fediverse that says it carries one "+
 			"(`media_elsewhere`). It is copied here by the worker, one file up to 720, and played "+
-			"from this site's storage, never from its own server; asked again, the copy is said "+
+			"from this server's storage, never from its own server; asked again, the copy is said "+
 			"to be played. Ask with GET until it is ready, when `video` is what plays. Thirty in "+
 			"ten minutes.").
 		Viewer(apidoc.SignedIn).
@@ -242,7 +242,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"carries no video from elsewhere")
 
 	videos.GET("/elsewhere/:id", r.handler.Video.ReadElsewhere, r.authorize).
-		Summary("How a video from another network stands").
+		Summary("How a video from another server stands").
 		Describe("waiting or working while it is copied; ready, with `video`; failed, with why, "+
 			"when the post is to lead to its page instead; removed when there is no copy, and it "+
 			"is to be asked for again.").
@@ -306,7 +306,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Summary("Give it a content warning, or take it off").
 		Describe("A video or a sound. Its kind, and for `other` its words: shown in place of the "+
 			"post until a reader chooses to see it. An empty `warning` takes it off. Whoever may "+
-			"edit the post may; a reply, its author alone. A site administrator who did not write "+
+			"edit the post may; a reply, its author alone. An administrator who did not write "+
 			"it gives or takes off a warning as a moderator, on any post, and its author is told; "+
 			"its author may not change what a moderator gave.").
 		Viewer(apidoc.SignedIn).
@@ -354,7 +354,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			route.
 				Summary(what).
 				Describe("A profile has one pin: pinning another post moves it. For the profile "+
-					"and its administrators, and site administrators (permissions.md). Answers "+
+					"and its administrators, and the server's administrators (permissions.md). Answers "+
 					"with the post.").
 				Viewer(apidoc.SignedIn).
 				Scope(write).

@@ -36,7 +36,7 @@ person's notes and photos with its sounds among them.
    `<enclosure>` and `<media:content>`
    ([Web shell](../web-shell.md#rss-feeds)).
 3. **Channels:** an organisation or a project posting as itself, looked
-   after by its admins, on the fediverse and Bluesky as any profile is
+   after by its admins, on other servers as any profile is
    ([Channels](../channels.md)).
 
 ## To be decided

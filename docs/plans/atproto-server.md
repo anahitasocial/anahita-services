@@ -35,17 +35,17 @@ PDS beside the services, and `atproto-service` would look after it:
 1. **The PDS** at `pds.your-site.example`, with its files in the
    installation's S3-compatible storage and not on disk (the PDS can do
    this, and the rule against local file storage holds).
-2. **Handles under the site's domain:** `name.your-site.example`, proven by
+2. **Handles under the server's domain:** `name.your-site.example`, proven by
    `/.well-known/atproto-did` on each subdomain, with wildcard DNS and a
    wildcard certificate.
 3. **Accounts made on request:** turning Bluesky on creates the person's
-   account on the site's PDS, with a DID, its credentials kept encrypted as
+   account on the server's PDS, with a DID, its credentials kept encrypted as
    connected accounts' are now. Somebody who already has a Bluesky account
    may still connect it instead.
 4. **Writing and reading: mostly built.** Posts, pictures, replies, likes,
    reposts and follows are written to a PDS already, and what comes back is
-   listened for; hosted accounts would be written to the site's own.
-5. **Joining the network:** Bluesky's relay asked to crawl the site's PDS.
+   listened for; hosted accounts would be written to the server's own.
+5. **Joining the network:** Bluesky's relay asked to crawl the server's PDS.
 6. **Leaving with one's identity.** By default the PDS, which is to say the
    operator, holds each person's identity keys. A person should be able to
    add a recovery key of their own and move their account, identity and
@@ -77,7 +77,7 @@ listening exist.
 3. **Testing needs a public address kept for good.** The relay must reach the
    PDS, and identities made on Bluesky's directory (PLC) are as good as
    permanent, so a hostname used for trying it must never be reused.
-4. **Public only.** atproto repositories are public: a members-only site
+4. **Public only.** atproto repositories are public: a members-only server
    leaves it off, as it does ActivityPub, and only public posts go to it.
 
 ## Depends on

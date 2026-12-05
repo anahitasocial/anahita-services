@@ -32,7 +32,7 @@ All three end the same way, and all three apply the same rules to the account
 once it has been proved: a deleted account is offered its restore, an archived
 or disabled one is refused.
 
-**Where a passkey is accepted.** A passkey belongs to the site's domain (its
+**Where a passkey is accepted.** A passkey belongs to the server's domain (its
 relying party: `DOMAIN_NAME` in production, `localhost` on a dev stack), and
 is accepted only from the pages that use one, each named whole:
 

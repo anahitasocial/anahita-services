@@ -43,7 +43,7 @@ model and back that the later phases take.
 4. **It suggests; people decide.** A draft is edited by its author before
    anything is saved; a flag goes to a human; nothing is removed, hidden or
    ranked by the model.
-5. **Nobody is tracked.** Statistics are counts for the whole site, never
+5. **Nobody is tracked.** Statistics are counts for the whole server, never
    for one profile. Suggestions of whom to follow come only from interests a
    person has stated. No ranked default feed.
 6. **Nothing waits for the model.** The core services never call this one.
@@ -113,7 +113,7 @@ provider outside the installation the photo goes to it, so the line beside
   groups and events made, abuse cases opened and resolved, profiles and
   servers from elsewhere seen. One count query each, named constants laid
   out a clause a line.
-- **A Statistics page** in Site settings: a period, a few numbers, a small
+- **A Statistics page** in Server settings: a period, a few numbers, a small
   chart for each.
 - **Ask:** a box on that page. "How many new accounts this week?" goes to
   `POST /ai/admin/ask`; the model's only tools are the statistics, with the
@@ -153,15 +153,15 @@ for. Anahita began as tools for open learning and open science (item 50),
 and everything in it already sits on one graph ([the-graph.md](../the-graph.md)):
 people, groups, events and posts are nodes, and a post citing another is an
 edge that search and recommendations count (item 60). What a model adds is
-the world outside the site, the papers, datasets and topics posts talk
+the world outside the server, the papers, datasets and topics posts talk
 about, as nodes of their own. **The model proposes; a person confirms.**
 Nothing it proposes becomes an edge until the post's author accepts it.
 
 | Use | What it does | What it needs first |
 | --- | --- | --- |
-| **Citations from papers** | A link or a PDF shared in a post gives its details (title, authors, year, DOI), checked against Crossref or DataCite, and the paper becomes a node: every post about it found from it | Nodes for things outside the site; link previews, which already read a link |
+| **Citations from papers** | A link or a PDF shared in a post gives its details (title, authors, year, DOI), checked against Crossref or DataCite, and the paper becomes a node: every post about it found from it | Nodes for things outside the server; link previews, which already read a link |
 | **A knowledge graph** | Topics, methods and datasets a post names proposed as nodes and edges, for its author to accept: what a community knows, laid out as the graph it already has | Citations from papers |
-| **Answers with their sources** | A question asked of a group or a whole site, answered only from its posts, each claim linked to the post it came from; "nothing here says" when nothing does | Search by meaning |
+| **Answers with their sources** | A question asked of a group or a whole server, answered only from its posts, each claim linked to the post it came from; "nothing here says" when nothing does | Search by meaning |
 | **Related work** | Beside a post or a paper: the posts and papers nearest it, by meaning and by the graph, each with why | Search by meaning, citations from papers |
 | **A group's research in brief** | What a research group discussed in a week or a term, with links, for those who missed it | A thread in brief (phase 4) |
 

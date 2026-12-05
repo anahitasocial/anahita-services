@@ -230,7 +230,7 @@
     },
     "/avatars/{uuid}/{size}": {
       "get": {
-        "description": "For other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. Only what anybody may see is answered for; anything else, on a site for members included, is not found, in the same words as what does not exist.\n\nWho may call it: anyone, signed in or not.",
+        "description": "For other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. Only what anybody may see is answered for; anything else, on a server for members included, is not found, in the same words as what does not exist.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getAvatarsByUuidBySize",
         "parameters": [
           {
@@ -423,7 +423,7 @@
     },
     "/covers/{uuid}/{size}": {
       "get": {
-        "description": "For other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. Only what anybody may see is answered for; anything else, on a site for members included, is not found, in the same words as what does not exist.\n\nWho may call it: anyone, signed in or not.",
+        "description": "For other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. Only what anybody may see is answered for; anything else, on a server for members included, is not found, in the same words as what does not exist.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getCoversByUuidBySize",
         "parameters": [
           {

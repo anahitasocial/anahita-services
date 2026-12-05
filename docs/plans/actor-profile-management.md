@@ -236,7 +236,7 @@ deadlock, and not the thing worth preventing.
 The failure actually worth preventing is:
 
 > the last super administrator deletes themselves → thirty days pass → the
-> sweeper purges → the site has zero super administrators, and no route to
+> sweeper purges → the server has zero super administrators, and no route to
 > create one short of writing to the database by hand.
 
 That is unrecoverable, and it is reachable today by one person clicking one
@@ -697,7 +697,7 @@ identity row so the handle stays reserved — which ActivityPub effectively
 requires, since remote servers cache actor objects against a permanent URI and a
 recycled handle inherits the previous person's followers and mentions. The other
 half is that the actor URI should keep resolving and answer `410 Gone`, so remote
-instances stop retrying and drop their cache. Nothing serves that yet.
+servers stop retrying and drop their cache. Nothing serves that yet.
 
 **Scrubbing a tombstone** **[services]**. A verified erasure request may have to
 reach the handle itself. That wants a deliberate administrator action which

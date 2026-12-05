@@ -31,7 +31,7 @@ account has thirty days to come back by signing in
 | Who may mention them | [Permissions](permissions.md#mentions) |
 | Who may quote their posts | [Permissions](permissions.md#quotes) |
 | Whether their reposts are among their posts | [Permissions](permissions.md#reposts) |
-| Being on the fediverse and Bluesky, which each person turns on for themselves | [Federation](federation.md#who-is-on-the-fediverse) |
+| Being on other servers, which each person turns on for themselves | [Federation](federation.md#who-is-on-the-fediverse) |
 | Their notifications, saved posts, custom feeds and suggestions | [Notifications](notifications.md), [Custom feeds](feeds.md), [Recommendations](recommendations.md) |
 | Downloading everything of theirs | [Download your data](data-export.md) |
 
@@ -55,7 +55,7 @@ whether reposts are among their posts, tags in photos and videos
 one as spam, and purging many at once. What every profile has is there too,
 at `/people/:id/…` ([Profiles](profiles.md#the-api)). Each is sent as
 `actor.PersonNode`. Their account type is sent only to themselves and to the
-site's administrators.
+server's administrators.
 
 ## Where the code is
 

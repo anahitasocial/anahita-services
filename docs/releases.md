@@ -8,15 +8,15 @@ Anahita's releases have two names, as they have had since its first years:
 | Release | What it is | Where it is | For |
 | --- | --- | --- | --- |
 | **Embryo** | The `main` branch, always. It changes with every commit: new features, fixes, and now and then something experimental that is taken out again | `main` on GitHub. No images are published from it; `make build_dockerfiles` builds your own | Working on Anahita, and trying what is next |
-| **Birth** | A version tagged when a milestone is reached and the code is stable: `v1.0.0`, `v1.1.0` | The tag on GitHub, a release named after it ("v1.0.0 Birth"), and the images for it on GitHub's registry | Running a site |
+| **Birth** | A version tagged when a milestone is reached and the code is stable: `v1.0.0`, `v1.1.0` | The tag on GitHub, a release named after it ("v1.0.0 Birth"), and the images for it on GitHub's registry | Running a server |
 
-A site runs a Birth release. It names the version in its overlay, so that
+A server runs a Birth release. It names the version in its overlay, so that
 it changes only when its operator changes it: [Images](deploying.md#images).
 
 **Embryo on banu.io first** (the user, 2026-11-08, as in the PHP Anahita's
 days): Anahita's maintainers run the web app's Embryo, anahita-web's
-`main`, on their own site, banu.io, and tag a Birth release only once what
-it brings has been tried there and works. A site may run the web app's
+`main`, on their own server, banu.io, and tag a Birth release only once what
+it brings has been tried there and works. A server may run the web app's
 Embryo too, for what is next before it is released; otherwise it runs the
 tagged releases. The services' Embryo has no images, so banu.io runs their
 Birth releases.
@@ -44,16 +44,16 @@ services; from v1.2.3 on, each has its own.
 ## Version numbers
 
 `v<major>.<minor>.<patch>`. Anahita is built and released continuously, and
-moves forward a release at a time; the number says what a site has to do
+moves forward a release at a time; the number says what a server has to do
 about each (the user, 2026-11-08):
 
 | Part | Goes up when |
 | --- | --- |
 | Major | A milestone: Anahita stays at 1 until it has most of what other fediverse software offers, and 2.0.0 says so |
-| Minor | Something a site, an app or a service of its own relies on changes in a way it must follow: a route removed or answering differently, a setting or an image renamed, a step to take by hand when upgrading |
-| Patch | Everything else: new features and fixes, which a site takes by changing the version and nothing more |
+| Minor | Something a server, an app or a service of its own relies on changes in a way it must follow: a route removed or answering differently, a setting or an image renamed, a step to take by hand when upgrading |
+| Patch | Everything else: new features and fixes, which a server takes by changing the version and nothing more |
 
-So a site goes from one patch to the next without reading more than the
+So a server goes from one patch to the next without reading more than the
 changelog, and stops to read the Upgrading notes at a new minor.
 
 What each Birth release changes, and anything to do when upgrading to it,
@@ -90,7 +90,7 @@ For whoever maintains anahita-services:
 
    Or by hand, the same steps, where one would rather see each one done
    ([By hand](#by-hand)).
-2. `softwareVersion` is what the site tells the fediverse it runs. It is in
+2. `softwareVersion` is what the server tells other servers it runs. It is in
    the code and not taken from the tag, since an image that did not change
    is tagged again rather than built ([What is rebuilt](#what-is-rebuilt)),
    and would go on saying the version it was built at; auth-service is so
@@ -107,7 +107,7 @@ For whoever maintains anahita-services:
 5. In anahita-recipes, once the images are built: the manifests' `ref=`
    and every image in each recipe's `k8s/kustomization.yml` at the new version,
    renamed images by their new names, and `kubectl kustomize` to see it
-   builds. Pinned, not `latest`: a site changes version only when its
+   builds. Pinned, not `latest`: a server changes version only when its
    operator does, and reads the Upgrading notes at a new minor.
 6. The night after, anahita.io's nightly build adds the day's releases,
    of this repository and of anahita-web, to
@@ -138,7 +138,7 @@ What `make release` does, one step at a time, for v1.2.4:
 
 Then steps 2 to 5 above.
 
-Upgrading a site to it: [Upgrading](deploying.md#upgrading).
+Upgrading a server to it: [Upgrading](deploying.md#upgrading).
 
 ## What is rebuilt
 

@@ -206,7 +206,7 @@ Anybody who can see a photo can save what their browser was shown. The
 download is something else: a proper file, at the largest size kept, with a
 sensible name, **where whoever posted it has said so**.
 
-The switch is about this site's own download. A post that goes to the
+The switch is about this server's own download. A post that goes to the
 fediverse is a copy there, shown by that server its own way: Mastodon, for
 one, offers a download of every picture, video and sound, and ActivityPub
 has nothing to ask it not to (the user, 2026-11-29: keep sending them, and
@@ -231,7 +231,7 @@ say so). The setting's help says so too.
 4. **Who may.** Somebody who can see the post, when the switch is on; and
    its author always, whatever the switch says. Somebody who cannot see the
    post is told it is not there (`404`), as for the post itself; somebody
-   who can and may not download is told so (`403`). A visitor on a site in
+   who can and may not download is told so (`403`). A visitor on a server in
    `preview` mode downloads nothing. 60 a minute for each person.
 5. **What a client is told.** A post that holds a file says
    `authorized.download` for the viewer, wherever it is sent; the post's

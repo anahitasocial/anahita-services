@@ -108,7 +108,7 @@ type Report struct {
 	// What the reporter added.
 	Details string `json:"details,omitempty"`
 	// With reason_key "rule": the rule broken, by its title, and whose rule
-	// it is, 0 for the site's.
+	// it is, 0 for the server's.
 	Rule          string `json:"rule,omitempty"`
 	RuleProfileID int64  `json:"rule_profile_id,omitempty"`
 	// The group or event whose rule it is.

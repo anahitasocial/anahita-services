@@ -44,7 +44,7 @@ As the person, by the rules the same thing has when done by hand
 (`anahita-libs/permissions`):
 
 1. **Who or what is found first.** Somebody here by their username, from a
-   handle on this site's domain; somebody elsewhere by their handle, found
+   handle on this server's domain; somebody elsewhere by their handle, found
    on their own server and kept, by activitypub-service, or by
    atproto-service for a Bluesky handle; a post by its ActivityPub id or
    its `at://` address, the same way. Those two are asked on their internal
@@ -74,8 +74,8 @@ download (`GET /imports/:id/failed`):
 | --- | --- |
 | `not_found` | Nobody, or nothing, at that address |
 | `not_on_fediverse` | A group or an event on another Anahita: groups are not on the fediverse, and it is followed by hand there |
-| `refused` | On a server, or an account, this site refuses |
-| `not_federating` | This site does not take part in that network |
+| `refused` | On a server, or an account, this server refuses |
+| `not_federating` | This server does not take part in that network |
 | `unreachable` | Their server could not be reached: importing the file again later may do |
 | `blocked` | One of them blocks the other |
 | `not_allowed` | Not theirs to follow, or to see |

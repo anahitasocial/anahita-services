@@ -16,19 +16,19 @@ Copyright 2008–2026 Rastin Mehr Design Studio Inc. (rmd studio). This page
 explains the licences; it is not legal advice, and the licence texts are
 what count.
 
-## Running a site
+## Running a server
 
 Nothing is owed for running Anahita as it comes: a school, a newsroom or a
 group of friends can install it, use it and charge for hosting it, and
 publish nothing.
 
-A site that **changes the services** and lets people use them over the
+A server that **changes the services** and lets people use them over the
 network must offer those people the source of its changed version, under
 the same licence (section 13 of the AGPL). A link to a public repository
 with the changes is enough. Changes kept to a developer's own machine or
 test server, used by nobody else, owe nothing. Settings (`config.env`,
 `secrets.env`) are not changes to the services, and the web app is under
-its own licence, MIT, so a site's theme and texts in it are its own.
+its own licence, MIT, so a server's theme and texts in it are its own.
 
 ## Building on Anahita
 
@@ -47,7 +47,7 @@ own code, change it, and run it closed for others.
 
 Neither licence grants the use of the name Anahita, a registered trademark
 of Rastin Mehr Design Studio Inc. in Canada, or of its logo, except to say
-where the software comes from. A site built with Anahita has its own name.
+where the software comes from. A server running Anahita has its own name.
 
 ## Other terms
 

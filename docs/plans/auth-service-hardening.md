@@ -5,7 +5,7 @@ has been changed.**
 
 > **Roadmap, 2026-09-28.** Findings 1, 2, 4 and 5 are roadmap item **0b**. Authenticating and
 > encrypting gRPC calls is item **0c**, done after item 9, which sets up cert-manager.
-> On 2026-10-03 the shared-secret interceptor was moved from 0b into 0c: with no live site yet,
+> On 2026-10-03 the shared-secret interceptor was moved from 0b into 0c: with no live server yet,
 > an interim secret wasn't worth a second configuration step, and mutual TLS covers both. Finding 3 (login throttle) is part of item 6
 > ([login-code.md](done/login-code.md)). Finding 5 must land before item 21
 > ([data-export.md](done/data-export.md)) relies on step-up.
@@ -328,7 +328,7 @@ A phase is finished only when these pages match the code. When a page is added, 
 
 ## What was built for 0c (2026-10-03)
 
-**The choice: certificates loaded by the services, issued by cert-manager.** Linkerd was the alternative. It needs no Go code and suits a site with services in many languages, but it is one more system for every site to run, and it exists only on Kubernetes, so docker-compose would have stayed plain text and the secured path would never have run during development. `GRPC_TLS=off` leaves the door open for a site that prefers a mesh.
+**The choice: certificates loaded by the services, issued by cert-manager.** Linkerd was the alternative. It needs no Go code and suits a server with services in many languages, but it is one more system for every server to run, and it exists only on Kubernetes, so docker-compose would have stayed plain text and the secured path would never have run during development. `GRPC_TLS=off` leaves the door open for a server that prefers a mesh.
 
 1. **`anahita-libs/grpctls`:** `ServerOption()` and `DialOption()`, used by the three gRPC servers and all 17 clients. TLS 1.3, both sides present a certificate, and the client checks the server's certificate names the host it dialled.
 2. **Settings:** `GRPC_TLS` (`on`/`off`; unset means on, except with `ENV=dev`) and `GRPC_TLS_DIR` (default `/run/secrets/grpc`, holding `tls.crt`, `tls.key`, `ca.crt`, the names cert-manager writes).

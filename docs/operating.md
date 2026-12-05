@@ -2,7 +2,7 @@
 
 [Documentation](README.md) › Operating
 
-The pages for running a live site from day to day.
+The pages for running a live server from day to day.
 
 1. **Upgrading** to a new release: [Upgrading](deploying.md#upgrading). The
    migration job brings the database up to date. On EKS, the cluster and its
@@ -22,7 +22,7 @@ The pages for running a live site from day to day.
    [Account lifecycle](account-lifecycle.md).
 6. **Reports.** What administrators do with what people report:
    [What administrators do](abuse-reports.md#what-administrators-do).
-7. **Federation.** Keeping the fediverse and Bluesky working, and what to
+7. **Federation.** Keeping federation working, and what to
    check when they do not:
    [Keeping it running](federation.md#keeping-it-running) and
    [When something does not work](federation.md#when-something-does-not-work).
@@ -34,6 +34,6 @@ The pages for running a live site from day to day.
 Not written yet:
 
 1. **Backing up and restoring:** what to back up (MySQL, the bucket, the keys
-   in `secrets.env`), how often, and how to restore a site from it.
+   in `secrets.env`), how often, and how to restore a server from it.
 2. **Upgrading from one release to the next,** step by step: what to read
    first, and what to do when a migration fails.

@@ -93,7 +93,7 @@ Two profiles that score the same are in the order of their ids, so an answer is 
 
 ### Hashtags to offer
 
-`GET /recommendations/interests` lists the hashtags on the most public posts, for the Interests step of signing up. Only public posts of profiles anybody may see are counted, so a hashtag offered says nothing about what is kept from view; spellings that differ only in case count as one, under the spelling used most. A hashtag on fewer than two posts is not offered. It looks at the last three months first, then the last year, then all time, until it has found eight, so that a site that has been quiet lately still has something to offer. The web app leaves the step out when fewer than three come back, as on a site that has just been set up.
+`GET /recommendations/interests` lists the hashtags on the most public posts, for the Interests step of signing up. Only public posts of profiles anybody may see are counted, so a hashtag offered says nothing about what is kept from view; spellings that differ only in case count as one, under the spelling used most. A hashtag on fewer than two posts is not offered. It looks at the last three months first, then the last year, then all time, until it has found eight, so that a server that has been quiet lately still has something to offer. The web app leaves the step out when fewer than three come back, as on a server that has just been set up.
 
 The numbers are constants in `recommendation-service/constants`. They are the service's own judgement of what makes a good suggestion, and each person can set their own in its place: see [Each person's own weights](#each-persons-own-weights).
 
@@ -116,7 +116,7 @@ never left out, whatever the reader's `active_within_days`, since its next
 post may come tomorrow. Websites were suggested from 2026-10-28 (anahita-web
 roadmap row 111), and channels are as they were.
 
-### People on other networks
+### People on other servers
 
 Somebody on Bluesky or on a server of the fediverse who is kept here is a
 person like any other to whoever is asking who to follow, and is suggested

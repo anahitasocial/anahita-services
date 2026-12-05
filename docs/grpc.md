@@ -2,7 +2,7 @@
 
 [Documentation](README.md) › [Developing](developing.md) › gRPC
 
-A service of your own, running in the same cluster as an Anahita site, can
+A service of your own, running in the same cluster as an Anahita server, can
 call Anahita's three gRPC services directly: the graph of profiles, posts
 and the links between them, the files, and mail. It may be written in any
 language that has gRPC, and be under any licence: the definitions it is made
@@ -10,7 +10,7 @@ from are Apache 2.0 ([Licensing](licensing.md)).
 
 Most things built on Anahita should use [the API](api.md) instead: an app, a
 bot, or a service outside the cluster. The gRPC services are the inside of
-a site, and trust whoever calls them (see [Checking access](#checking-access)).
+a server, and trust whoever calls them (see [Checking access](#checking-access)).
 
 ## Contents
 
@@ -26,7 +26,7 @@ a site, and trust whoever calls them (see [Checking access](#checking-access)).
 | What | Where |
 | --- | --- |
 | The definitions | `anahita-libs/proto`: 22 `.proto` files, imported as `proto/graphpb/node.proto` and the like, so code is generated from `anahita-libs` |
-| A certificate from the site's own authority | [A certificate](#a-certificate) |
+| A certificate from the server's own authority | [A certificate](#a-certificate) |
 | The services' addresses, inside the cluster | `graph-grpc-service:50051`, `file-grpc-service:50051` and `mail-grpc-service:50051`, the `*_SERVICE_ADDR` settings in `k8s/base/config.env` |
 | gRPC for your language | Below, with the versions these examples were tried with |
 
@@ -38,7 +38,7 @@ definitions, so that they can be copied.
 
 ## A certificate
 
-Anahita's services accept only callers with a certificate from the site's
+Anahita's services accept only callers with a certificate from the server's
 own authority, `anahita-grpc`, which cert-manager keeps in the cluster
 ([Certificates between the services](deploying.md#certificates-between-the-services)).
 Ask it for one for your service:
@@ -296,7 +296,7 @@ docker run --rm --add-host graph-grpc-service:host-gateway \
   python:3.12-slim sh -c 'pip install -r requirements.txt && python client.py 1'
 ```
 
-The examples were each tried this way, against a site's graph, on
+The examples were each tried this way, against a server's graph, on
 2026-10-26. Where `host-gateway` gives an IPv6 address that does not answer,
 as it can for PHP's gRPC, give the host's IPv4 address instead
 (`getent ahostsv4 host.docker.internal` in a container).

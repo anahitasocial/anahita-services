@@ -976,7 +976,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "Each is found on its own server and kept, as a lookup is; the list takes the place of the one before. For somebody on the fediverse; not an account on this site. Their followers' servers are sent their description again.\n\nWho may call it: somebody signed in.",
+        "description": "Each is found on its own server and kept, as a lookup is; the list takes the place of the one before. For somebody on the fediverse; not an account on this server. Their followers' servers are sent their description again.\n\nWho may call it: somebody signed in.",
         "operationId": "putActivitypubAliases",
         "requestBody": {
           "content": {
@@ -1028,7 +1028,7 @@
                 }
               }
             },
-            "description": "one could not be found, as for a lookup (`lookup_not_found`, `lookup_is_here` for one on this site, …), with `alias` naming it"
+            "description": "one could not be found, as for a lookup (`lookup_not_found`, `lookup_is_here` for one on this server, …), with `alias` naming it"
           },
           "409": {
             "content": {
@@ -1342,7 +1342,7 @@
     },
     "/activitypub/known-profiles": {
       "get": {
-        "description": "Newest first. `q` narrows it to the names and handles it is found in. For administrators: these people did not ask to be listed.\n\nWho may call it: a site administrator.",
+        "description": "Newest first. `q` narrows it to the names and handles it is found in. For administrators: these people did not ask to be listed.\n\nWho may call it: an administrator.",
         "operationId": "getActivitypubKnownProfiles",
         "parameters": [
           {
@@ -1415,7 +1415,7 @@
             "bearer": []
           }
         ],
-        "summary": "Who from other networks is kept here",
+        "summary": "Who from other servers is kept here",
         "tags": [
           "activitypub-service"
         ],
@@ -1646,7 +1646,7 @@
                 }
               }
             },
-            "description": "the account could not be found, as for a lookup; `lookup_is_here` for one on this site, which is not moved to: a username is changed instead"
+            "description": "the account could not be found, as for a lookup; `lookup_is_here` for one on this server, which is not moved to: a username is changed instead"
           },
           "409": {
             "content": {
@@ -1833,7 +1833,7 @@
     },
     "/activitypub/refused-accounts": {
       "get": {
-        "description": "Newest first. `q` narrows it to the names, handles and reasons it is found in.\n\nWho may call it: a site administrator.",
+        "description": "Newest first. `q` narrows it to the names, handles and reasons it is found in.\n\nWho may call it: an administrator.",
         "operationId": "getActivitypubRefusedAccounts",
         "parameters": [
           {
@@ -1914,7 +1914,7 @@
         "x-viewer": "admin"
       },
       "post": {
-        "description": "By the profile kept here (`actor_id`), or by a handle or an address (`address`): `@user@server`, an actor's address, a Bluesky handle or a DID. Nothing from it is taken, nothing is sent to it, it cannot be looked up or followed, and what is here of it is removed: at once on the fediverse, within a minute on Bluesky.\n\nWho may call it: a site administrator.",
+        "description": "By the profile kept here (`actor_id`), or by a handle or an address (`address`): `@user@server`, an actor's address, a Bluesky handle or a DID. Nothing from it is taken, nothing is sent to it, it cannot be looked up or followed, and what is here of it is removed: at once on the fediverse, within a minute on Bluesky.\n\nWho may call it: an administrator.",
         "operationId": "postActivitypubRefusedAccounts",
         "requestBody": {
           "content": {
@@ -1994,7 +1994,7 @@
             "bearer": []
           }
         ],
-        "summary": "Refuse an account from another network",
+        "summary": "Refuse an account from another server",
         "tags": [
           "activitypub-service"
         ],
@@ -2004,7 +2004,7 @@
     },
     "/activitypub/refused-accounts/{id}": {
       "delete": {
-        "description": "What was removed does not come back: the account can be looked up and followed again.\n\nWho may call it: a site administrator.",
+        "description": "What was removed does not come back: the account can be looked up and followed again.\n\nWho may call it: an administrator.",
         "operationId": "deleteActivitypubRefusedAccountsById",
         "parameters": [
           {
@@ -2085,7 +2085,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "somebody else's, and the viewer is not a site administrator, nor an administrator of the channel asked about"
+            "description": "somebody else's, and the viewer is not an administrator, nor an administrator of the channel asked about"
           },
           "404": {
             "description": "there is no such person"

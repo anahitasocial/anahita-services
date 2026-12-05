@@ -150,8 +150,8 @@ it, and anybody else is told there is none.
 | --- | --- |
 | `EXPORT_EVERY_DAYS` | Days somebody waits between one export and the next. `7` unless said; `0` for no wait |
 | `EXPORT_KEEP_DAYS` | Days an archive is kept. `7` unless said |
-| `PUBLIC_WEB_URL` | Worker: the site's address, for the links in an archive back to where each thing is |
-| `SITE_NAME` | Worker: the site's name, for the page's heading. `Anahita` unless said |
+| `PUBLIC_WEB_URL` | Worker: the server's address, for the links in an archive back to where each thing is |
+| `SITE_NAME` | Worker: the server's name, for the page's heading. `Anahita` unless said |
 | `EXPORT_WORK_DIR` | Worker: where an archive is made before it is stored. `/work` in the image. Needs room for the largest one |
 
 ## Running it, and not running it

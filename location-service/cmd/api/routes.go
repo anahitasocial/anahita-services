@@ -103,7 +103,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	locations.POST("/:id/inbounds/", r.handler.Inbound.Add, r.authorize).
 		Summary("Tie a post to a location").
-		Describe("For the post's author, the owner of the profile it is on, and site "+
+		Describe("For the post's author, the owner of the profile it is on, and the server's "+
 			"administrators.").
 		Viewer(apidoc.SignedIn).
 		Scope(media).
@@ -116,7 +116,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	locations.DELETE("/:id/inbounds/:source_id", r.handler.Inbound.Delete, r.authorize).
 		Summary("Untie a post from a location").
-		Describe("For the post's author, the owner of the profile it is on, and site "+
+		Describe("For the post's author, the owner of the profile it is on, and the server's "+
 			"administrators.").
 		Viewer(apidoc.SignedIn).
 		Scope(media).

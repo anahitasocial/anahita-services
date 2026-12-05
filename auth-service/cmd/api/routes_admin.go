@@ -41,7 +41,7 @@ func (r *Routes) inviteAdminRoutes(api *apidoc.Router) {
 		Scope(libs_constants.OAuthScopeActorsWrite).
 		Takes(&requests.InviteAdd{}).
 		Sends(http.StatusOK, responses.InviteItem{}).
-		Sends(http.StatusForbidden, refusal, "`invitations_closed`: the site takes no one new; "+
+		Sends(http.StatusForbidden, refusal, "`invitations_closed`: the server takes no one new; "+
 			"or, without a body, the viewer may not invite").
 		Sends(http.StatusConflict, refusal,
 			"`too_many_invitations`: the viewer has as many waiting as they may, and it says how "+
@@ -119,7 +119,7 @@ func (r *Routes) adminRoutes(api *apidoc.Router) {
 	accounts := api.Group("/accounts", r.authorize)
 
 	accounts.GET("", h.Accounts.Browse).
-		Summary("People, groups, events or channels, for cleaning up a site").
+		Summary("People, groups, events or channels, for cleaning up a server").
 		Describe("Least recently active first, by default; purged ones are not listed. Removing "+
 			"them is the purge (`DELETE /people`, `DELETE /groups`, account-lifecycle.md).").
 		Viewer(apidoc.SuperAdmin).

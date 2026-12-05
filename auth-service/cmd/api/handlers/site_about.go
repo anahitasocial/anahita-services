@@ -20,7 +20,7 @@ var siteSays = about.FromEnv()
 // the reader's app to choose from.
 type SiteAbout struct {
 	// The site's rules, and the version agreed to: everybody ticks each
-	// before using the site, and again when the version is raised.
+	// before using the server, and again when the version is raised.
 	Rules about.Rules `json:"rules"`
 	// Shown on the About page, under "Our promises to you".
 	Promises []about.Item `json:"promises"`

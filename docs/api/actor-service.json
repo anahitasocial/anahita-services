@@ -174,7 +174,7 @@
             "type": "string"
           },
           "enabled": {
-            "description": "Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.",
+            "description": "Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.",
             "type": "boolean"
           },
           "event": {
@@ -550,7 +550,7 @@
         "type": "object"
       },
       "EventAddress": {
-        "description": "EventAddress is where an event is held, as it was typed: the node's own address fields. It is not a place on the site's map. Nobody else can find it, tag it or search for it.",
+        "description": "EventAddress is where an event is held, as it was typed: the node's own address fields. It is not a place on the server's map. Nobody else can find it, tag it or search for it.",
         "properties": {
           "city": {
             "type": "string"
@@ -1080,7 +1080,7 @@
           },
           "written_by": {
             "$ref": "#/components/schemas/Author",
-            "description": "Which of a channel's admins wrote it, sent to its admins and the site's administrators only: everybody else sees the channel alone."
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
           }
         },
         "required": [
@@ -1738,7 +1738,7 @@
             "$ref": "#/components/schemas/Editor"
           },
           "enabled": {
-            "description": "Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.",
+            "description": "Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.",
             "type": "boolean"
           },
           "featured_at": {
@@ -1961,7 +1961,7 @@
             "$ref": "#/components/schemas/Editor"
           },
           "enabled": {
-            "description": "Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.",
+            "description": "Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.",
             "type": "boolean"
           },
           "event": {
@@ -2205,7 +2205,7 @@
             "$ref": "#/components/schemas/Editor"
           },
           "enabled": {
-            "description": "Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.",
+            "description": "Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.",
             "type": "boolean"
           },
           "featured_at": {
@@ -2469,7 +2469,7 @@
             "$ref": "#/components/schemas/Editor"
           },
           "enabled": {
-            "description": "Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.",
+            "description": "Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.",
             "type": "boolean"
           },
           "featured_at": {
@@ -3834,7 +3834,7 @@
     },
     "/channels/{id}/enabled": {
       "patch": {
-        "description": "Reversible, site administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
+        "description": "Reversible, administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
         "operationId": "patchChannelsByIdEnabled",
         "parameters": [
           {
@@ -4509,7 +4509,7 @@
     },
     "/channels/{id}/spam": {
       "post": {
-        "description": "A moderator's decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. Administrators and super administrators; never an administrator's or a super administrator's account, nor one's own. Queued, and done by the sweeper.\n\nWho may call it: a site administrator.",
+        "description": "A moderator's decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. Administrators and super administrators; never an administrator's or a super administrator's account, nor one's own. Queued, and done by the sweeper.\n\nWho may call it: an administrator.",
         "operationId": "postChannelsByIdSpam",
         "parameters": [
           {
@@ -6354,7 +6354,7 @@
     },
     "/events/{id}/enabled": {
       "patch": {
-        "description": "Reversible, site administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
+        "description": "Reversible, administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
         "operationId": "patchEventsByIdEnabled",
         "parameters": [
           {
@@ -8574,7 +8574,7 @@
     },
     "/groups/{id}/enabled": {
       "patch": {
-        "description": "Reversible, site administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
+        "description": "Reversible, administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
         "operationId": "patchGroupsByIdEnabled",
         "parameters": [
           {
@@ -9448,7 +9448,7 @@
     },
     "/groups/{id}/spam": {
       "post": {
-        "description": "A moderator's decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. Administrators and super administrators; never an administrator's or a super administrator's account, nor one's own. Queued, and done by the sweeper.\n\nWho may call it: a site administrator.",
+        "description": "A moderator's decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. Administrators and super administrators; never an administrator's or a super administrator's account, nor one's own. Queued, and done by the sweeper.\n\nWho may call it: an administrator.",
         "operationId": "postGroupsByIdSpam",
         "parameters": [
           {
@@ -10343,7 +10343,7 @@
     },
     "/people/{id}/enabled": {
       "patch": {
-        "description": "Reversible, site administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
+        "description": "Reversible, administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
         "operationId": "patchPeopleByIdEnabled",
         "parameters": [
           {
@@ -11072,7 +11072,7 @@
     },
     "/people/{id}/spam": {
       "post": {
-        "description": "A moderator's decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. Administrators and super administrators; never an administrator's or a super administrator's account, nor one's own. Queued, and done by the sweeper.\n\nWho may call it: a site administrator.",
+        "description": "A moderator's decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. Administrators and super administrators; never an administrator's or a super administrator's account, nor one's own. Queued, and done by the sweeper.\n\nWho may call it: an administrator.",
         "operationId": "postPeopleByIdSpam",
         "parameters": [
           {

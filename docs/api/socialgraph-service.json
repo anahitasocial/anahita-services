@@ -96,7 +96,7 @@
             "type": "string"
           },
           "enabled": {
-            "description": "Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.",
+            "description": "Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.",
             "type": "boolean"
           },
           "event": {
@@ -348,7 +348,7 @@
         "type": "object"
       },
       "EventAddress": {
-        "description": "EventAddress is where an event is held, as it was typed: the node's own address fields. It is not a place on the site's map. Nobody else can find it, tag it or search for it.",
+        "description": "EventAddress is where an event is held, as it was typed: the node's own address fields. It is not a place on the server's map. Nobody else can find it, tag it or search for it.",
         "properties": {
           "city": {
             "type": "string"
@@ -1008,7 +1008,7 @@
     },
     "/socialgraph/{actor_id}/blocks/": {
       "get": {
-        "description": "A person's own, for them; a group's or an event's, for whoever looks after it, and site administrators.\n\nWho may call it: somebody signed in.",
+        "description": "A person's own, for them; a group's or an event's, for whoever looks after it, and the server's administrators.\n\nWho may call it: somebody signed in.",
         "operationId": "getSocialgraphByActorIdBlocks",
         "parameters": [
           {

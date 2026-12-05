@@ -82,7 +82,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	feed.GET("/:channel_id", r.handler.Connect.ShowFeed, r.authorize).
 		Summary("A channel's feed").
-		Describe("The feed a channel reads, for its admins and the site's administrators.").
+		Describe("The feed a channel reads, for its admins and the server's administrators.").
 		Viewer(apidoc.SignedIn).
 		Takes(&handlers.ChannelFeedRequest{}).
 		Sends(http.StatusOK, handlers.ChannelFeed{}).

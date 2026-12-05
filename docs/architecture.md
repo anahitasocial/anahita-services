@@ -67,7 +67,7 @@ react. Event names are versioned constants in `anahita-libs/event`, shaped
 | `import-export-worker` | — | — | Makes each archive asked for, and deletes the ones kept their time. Answers no requests |
 | `web-shell` | 8102 | — | Sends the web app, with each page's own title, description and picture written into `index.html`, so a shared link shows as itself. On the web app's host, not the API's. Optional. See [The web shell](web-shell.md) |
 | `atproto-service` | 8106 | — | Bluesky: accounts there are looked up and followed from here, and their posts kept as they are written; for whoever connects their own Bluesky account, their public posts, replies, likes, reposts and follows are written there as them. The one service that holds a connection open to the outside. Optional. See [Bluesky](federation.md#bluesky) |
-| `activitypub-service` | 8105 | — | Makes the installation a server of the fediverse: people who choose to be found, and their posts, replies, likes, reposts and follows both ways; also the list of servers the site refuses. The one service that reads what other servers send. Optional. See [Federation](federation.md) |
+| `activitypub-service` | 8105 | — | Makes the installation a server of the fediverse: people who choose to be found, and their posts, replies, likes, reposts and follows both ways; also the list of servers this server refuses. The one service that reads what other servers send. Optional. See [Federation](federation.md) |
 | `abuse-report-service` | 8099 | — | Reports of people and posts, and the cases administrators decide. See [Abuse reports](abuse-reports.md) |
 | `graph-grpc-service` | — | 50054 | Node/edge graph: actors, media, edges, traversal, trending |
 | `file-grpc-service` | — | 50055 | File storage on any S3-compatible object store; checks what each upload really is, and signs the addresses large files are sent to directly |
@@ -121,7 +121,7 @@ proxying, so the services only ever see bearer tokens.
 
 A list of posts is always one profile's: `GET /notes/<owner id>/`, and the same
 for `/articles/`, `/topics/` and `/photos/`. There is no list of every post of
-a type across the site, and a request without an owner is refused. Posts are
+a type across the server, and a request without an owner is refused. Posts are
 discovered through feeds, search, hashtags and profiles.
 
 ### No stories
@@ -290,7 +290,7 @@ those lists are empty.
 | `replies` | The replies its owner wrote, wherever the threads are. Each is sent with what it answers as `parent`, and with `root`: the post at the top of its thread and, as `root.owner`, the profile that thread is on |
 | `reposts` | What its owner reposted, and nothing else. Each is sent with the post it reposts as `parent`, with that post's author, owner and date |
 | `tagged` | The photos and videos a person is in, their tag approved, whoever posted them ([Permissions](permissions.md#people-in-pictures-and-videos)) |
-| `liked` | The posts a person liked, whoever posted them, the latest liked first; not replies, and not a removed post. Sent to that person alone, signed in: anybody else, the site's administrators among them, is refused with 403. It is their profile's Likes tab, which only they see |
+| `liked` | The posts a person liked, whoever posted them, the latest liked first; not replies, and not a removed post. Sent to that person alone, signed in: anybody else, the server's administrators among them, is refused with 403. It is their profile's Likes tab, which only they see |
 
 - **Reposts are not among the posts unless the profile asks for it.** The
   choice is kept on the actor as `show_reposts_on_profile`, off until somebody
@@ -302,7 +302,7 @@ those lists are empty.
 - **A reply is listed only to somebody who can see the post at the top of its
   thread**, like everywhere else a reply turns up. Not one that was removed,
   and not one that was hidden from its thread.
-- **On a site that shows visitors a preview**, the list of replies answers a
+- **On a server that shows visitors a preview**, the list of replies answers a
   visitor 401 `members_only`: replies are not part of a preview.
 
 A reply read on its own (`GET /notes/<id>`) carries `root` too, with its
@@ -438,9 +438,9 @@ which is under Apache 2.0 so that services of others' own can make them
 | `ratelimit` | A counter in Valkey: so many of something in a window, for each person |
 | `safehttp` | An HTTP client for going where somebody else said to: public addresses only, decided at the moment of connecting. For link previews and for speaking to other servers |
 | `policy` | The installation's settings on who may see what, which several services must agree on |
-| `federation` | What the services that speak to other servers share: the text of a post there and back (Markdown to HTML that is safe to send, HTML that arrived to Markdown that is safe to keep); the queue of what is to be sent; copying pictures, avatars and covers in, removing them after a while and copying them back when asked (`media.go`); the cards of links; the limits on what is kept from elsewhere (`retention.go`); custom emoji; and the servers the site refuses |
+| `federation` | What the services that speak to other servers share: the text of a post there and back (Markdown to HTML that is safe to send, HTML that arrived to Markdown that is safe to keep); the queue of what is to be sent; copying pictures, avatars and covers in, removing them after a while and copying them back when asked (`media.go`); the cards of links; the limits on what is kept from elsewhere (`retention.go`); custom emoji; and the servers this server refuses |
 | `site` | Where the installation is, as the internet sees it: its domain, and the addresses of its web app and API. See [What a node is called elsewhere](#what-a-node-is-called-elsewhere) |
-| `posts` | What every post shares: how long a short post may be, and the kinds of post (`kinds.go`), each with its type, its word, its page in the web app and whether it goes to the fediverse and Bluesky, which every service reads from there |
+| `posts` | What every post shares: how long a short post may be, and the kinds of post (`kinds.go`), each with its type, its word, its page in the web app and whether it goes to other servers, which every service reads from there |
 | `language` | The language a post is written in |
 | `feeds` | What a custom feed is made of, and the rules a definition keeps |
 | `linkpreviews` | What a link's preview is, and the copy of one a note keeps |
@@ -491,10 +491,10 @@ by servers this one may never hear from again.
    in what the API sends a browser: the web app has no use for it.
 3. **The addresses it goes into are made in one place,** `anahita-libs/site`,
    from one reading of the settings (`PUBLIC_DOMAIN`, `PUBLIC_WEB_URL`,
-   `PUBLIC_API_URL`; see [Configuration](configuration.md#site-identity)). Two
+   `PUBLIC_API_URL`; see [Configuration](configuration.md#server-identity)). Two
    services that disagreed about the host would make one person two.
    `CanFederate` says whether other servers could reach those addresses at
-   all: names on the internet, over https. A site on a developer's machine is
+   all: names on the internet, over https. A server on a developer's machine is
    neither.
 
 4. **What came from another server is a node too,** so that feeds, follows
@@ -567,8 +567,8 @@ migrations as well; they were folded into the two files (roadmap row 27),
 and `migrations/` holds only what is written after. How to change the schema
 is in [`migration-job/migrations/README.md`](../migration-job/migrations/README.md).
 
-What a site's own data needs beyond the upgrade (avatars set by hand,
-posts moved between profiles) is that site's, and lives with its own
+What a server's own data needs beyond the upgrade (avatars set by hand,
+posts moved between profiles) is that server's, and lives with its own
 deployment, not here.
 
 ### NULL only where it means something

@@ -71,7 +71,7 @@ func NewVideo(node *entities.AnahitaNode) *Video {
 	return out
 }
 
-// Elsewhere is a video or a sound a post from another network carries,
+// Elsewhere is a video or a sound a post from another server carries,
 // not kept here until somebody plays it (roadmap rows 120 and 137): what
 // it is, and the page it is on there. Played by asking
 // `POST /videos/elsewhere/:id`.

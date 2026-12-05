@@ -203,7 +203,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Summary("Give it a content warning, or take it off").
 		Describe("Its kind, and for `other` its words: shown in place of the post until a reader "+
 			"chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a "+
-			"reply, its author alone. A site administrator who did not write it gives or takes "+
+			"reply, its author alone. An administrator who did not write it gives or takes "+
 			"off a warning as a moderator, on any post, and its author is told; its author may "+
 			"not change what a moderator gave.").
 		Viewer(apidoc.SignedIn).
@@ -251,7 +251,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			route.
 				Summary(what).
 				Describe("A profile has one pin: pinning another post moves it. For the profile "+
-					"and its administrators, and site administrators (permissions.md). Answers "+
+					"and its administrators, and the server's administrators (permissions.md). Answers "+
 					"with the post.").
 				Viewer(apidoc.SignedIn).
 				Scope(write).

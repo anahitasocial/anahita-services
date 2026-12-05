@@ -1,4 +1,4 @@
-# Keeping what comes from other networks within bounds (item 47)
+# Keeping what comes from other servers within bounds (item 47)
 
 Raised by the user on 2026-10-13: "We may want to clip the imported content
 from the fediverse and limit them to the latest 100 from each outside
@@ -12,13 +12,13 @@ do: by age more than by number, and pictures and videos before words.
 Nothing that arrives from Mastodon or Bluesky is ever removed. Every post
 of every account followed from here is kept, with its pictures copied into
 the installation's storage at every size a photo is kept at, for good. A
-site of a few people who each follow a few hundred busy accounts stores
+server of a few people who each follow a few hundred busy accounts stores
 far more of other people's posts than of its own, and pays for it. An
-installation is not meant to be an archive of other networks.
+installation is not meant to be an archive of other servers.
 
 The aim is that a small installation is safe **without its operator doing
 anything**: the limits are on from the first day, with numbers a household
-could afford, and a larger site raises them.
+could afford, and a larger server raises them.
 
 ## What other projects do
 
@@ -119,7 +119,7 @@ Asked by the user: only what comes from elsewhere, or what is written
 here too? Only what comes from elsewhere. That is a copy, and the thing
 itself is still on its own server. What somebody wrote here is theirs, is
 the only one there is, and is not an operator's to delete by a setting: it
-would undo what the site says of itself, that what you post stays yours.
+would undo what the server says of itself, that what you post stays yours.
 None of the projects above do it.
 
 What some of them have is each person's own choice to have their old posts
@@ -130,7 +130,7 @@ feature of its own and is not part of this.
 
 In the sweeper that already runs each hour (`graph-grpc-service/sweeper`),
 under its lock, a few hundred at a time and oldest first, so that it never
-holds up the site and a long backlog is worked off over several runs.
+holds up the server and a long backlog is worked off over several runs.
 
 Copying a file again is asked of the service the post came through
 (`activitypub-service`, `atproto-service`), which already knows how.
@@ -147,13 +147,13 @@ removed with its pictures when nothing does.
 
 ## For the recipes (item 40)
 
-Each recipe sets these for its kind of site: a household low, a newsroom
+Each recipe sets these for its kind of server: a household low, a newsroom
 high. They belong with the sizes in `k8s/`.
 
 ## To decide when it is built
 
 - Whether an administrator sees, in the admin area, how much of the
-  storage is other networks' and how much is the site's own. It is what
+  storage is other servers' and how much is the server's own. It is what
   an operator would want to know before choosing a number.
 - Whether a picture that was removed is copied again when the post comes
   into view in a feed, or only when the post is opened. Only when opened

@@ -68,7 +68,7 @@ admins. Whoever makes one is its first admin and its first follower. In the
 web app an event's admins are called its **hosts**. A person looks after
 their own profile and has no admins.
 
-A group left without an admin is listed for the site's administrators to
+A group left without an admin is listed for the server's administrators to
 appoint one ([Account lifecycle](account-lifecycle.md#groups-left-without-an-administrator)).
 
 ## The API

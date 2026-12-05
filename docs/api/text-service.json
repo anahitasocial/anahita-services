@@ -132,7 +132,7 @@
         "type": "object"
       },
       "Elsewhere": {
-        "description": "Elsewhere is a video or a sound a post from another network carries, not kept here until somebody plays it (roadmap rows 120 and 137): what it is, and the page it is on there. Played by asking `POST /videos/elsewhere/:id`.",
+        "description": "Elsewhere is a video or a sound a post from another server carries, not kept here until somebody plays it (roadmap rows 120 and 137): what it is, and the page it is on there. Played by asking `POST /videos/elsewhere/:id`.",
         "properties": {
           "kind": {
             "description": "`video` or `audio`.",
@@ -527,7 +527,7 @@
           },
           "written_by": {
             "$ref": "#/components/schemas/Author",
-            "description": "Which of a channel's admins wrote it, sent to its admins and the site's administrators only: everybody else sees the channel alone."
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
           }
         },
         "required": [
@@ -729,7 +729,7 @@
           },
           "written_by": {
             "$ref": "#/components/schemas/Author",
-            "description": "Which of a channel's admins wrote it, sent to its admins and the site's administrators only: everybody else sees the channel alone."
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
           }
         },
         "required": [
@@ -1768,7 +1768,7 @@
     },
     "/articles/{id}/pin": {
       "delete": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "deleteArticlesByIdPin",
         "parameters": [
           {
@@ -1831,7 +1831,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putArticlesByIdPin",
         "parameters": [
           {
@@ -2263,7 +2263,7 @@
     },
     "/articles/{id}/warning": {
       "patch": {
-        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "patchArticlesByIdWarning",
         "parameters": [
           {
@@ -3606,7 +3606,7 @@
     },
     "/notes/{id}/pin": {
       "delete": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "deleteNotesByIdPin",
         "parameters": [
           {
@@ -3669,7 +3669,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putNotesByIdPin",
         "parameters": [
           {
@@ -4162,7 +4162,7 @@
     },
     "/notes/{id}/replies/thread": {
       "post": {
-        "description": "Up to ten notes, made together in order, all or none: the first a reply to the post or the reply `id`, and each after it a reply to the one before. Each is checked as a reply is; one with `uploads` is a photo post, its pictures uploaded for the viewer. They go to other networks in order, and whoever is told of the thread is told of its first note.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Up to ten notes, made together in order, all or none: the first a reply to the post or the reply `id`, and each after it a reply to the one before. Each is checked as a reply is; one with `uploads` is a photo post, its pictures uploaded for the viewer. They go to other servers in order, and whoever is told of the thread is told of its first note.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "postNotesByIdRepliesThread",
         "parameters": [
           {
@@ -4454,7 +4454,7 @@
         "x-viewer": "anyone"
       },
       "post": {
-        "description": "Up to ten notes, made together in order, all or none: the first a post on the profile `owner_id`, with what a post takes, and each after it a reply to the one before, written by the viewer. Each is checked as a note is; one with `uploads` is a photo post, its pictures checked as a photo post's, uploaded for the profile it is on: `owner_id` for the first, the viewer for the rest. They go to other networks in order, and whoever is told of the thread is told of its first note.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Up to ten notes, made together in order, all or none: the first a post on the profile `owner_id`, with what a post takes, and each after it a reply to the one before, written by the viewer. Each is checked as a note is; one with `uploads` is a photo post, its pictures checked as a photo post's, uploaded for the profile it is on: `owner_id` for the first, the viewer for the rest. They go to other servers in order, and whoever is told of the thread is told of its first note.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "postNotesByOwnerIdThread",
         "parameters": [
           {
@@ -4597,7 +4597,7 @@
     },
     "/notes/{id}/warning": {
       "patch": {
-        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "patchNotesByIdWarning",
         "parameters": [
           {
@@ -5565,7 +5565,7 @@
     },
     "/topics/{id}/pin": {
       "delete": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "deleteTopicsByIdPin",
         "parameters": [
           {
@@ -5628,7 +5628,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putTopicsByIdPin",
         "parameters": [
           {
@@ -6060,7 +6060,7 @@
     },
     "/topics/{id}/warning": {
       "patch": {
-        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "patchTopicsByIdWarning",
         "parameters": [
           {

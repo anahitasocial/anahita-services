@@ -2,11 +2,11 @@
 
 [Documentation](README.md) › Customising
 
-The pages for changing how a site looks, what it says and what it allows,
+The pages for changing how a server looks, what it says and what it allows,
 without changing the code.
 
 1. **Its name and look.** The name and description:
-   [Site identity](configuration.md#site-identity) here, and in the web app,
+   [Server identity](configuration.md#server-identity) here, and in the web app,
    [Name, description and logo](https://github.com/anahitasocial/anahita-web/blob/main/docs/customising.md#name-description-and-logo).
    Logo, colours, fonts and the home page visitors see:
    [Themes](https://github.com/anahitasocial/anahita-web/blob/main/docs/customising.md#themes).
@@ -38,5 +38,5 @@ without changing the code.
    on its About page, and the rules a new group starts from:
    [Rules and promises](configuration.md#rules-and-promises).
 
-Not written yet: starting configurations for kinds of site (a school, a
+Not written yet: starting configurations for kinds of server (a school, a
 newsroom, a library), planned in [recipes.md](plans/recipes.md).

@@ -253,7 +253,7 @@ func operationID(method, path string) string {
 var accessWords = map[Access]string{
 	Anyone:     "anyone, signed in or not",
 	SignedIn:   "somebody signed in",
-	Admin:      "a site administrator",
+	Admin:      "an administrator",
 	SuperAdmin: "a super administrator",
 }
 

@@ -124,7 +124,7 @@ wrong with it.
 ## Breaking a rule
 
 Besides a reason from the list, a report can say which rule was broken: one
-of the site's rules (`site.json`, [configuration.md](configuration.md)) or
+of the server's rules (`site.json`, [configuration.md](configuration.md)) or
 one of the rules of the group or event it was posted in, or of the group or
 event itself. The rules are the reasons here, so they are not in the reasons
 file.
@@ -135,12 +135,12 @@ file.
 | --- | --- |
 | `reason_key` | `rule` |
 | `rule` | The rule's title as the reporter read it, up to 100 characters |
-| `rule_profile_id` | `0` for the site's rules, or the group's or event's id |
+| `rule_profile_id` | `0` for the server's rules, or the group's or event's id |
 
 1. **A group's or an event's rule is checked:** it must be one of its rules
    now, and the thing reported must be the group or event, be posted in it,
    or be a reply in a thread posted in it. Otherwise `rule_not_applicable`.
-2. **The site's rules are taken as given.** This service does not read
+2. **The server's rules are taken as given.** This service does not read
    `site.json`; the administrator reading the report has the rules in front
    of them.
 3. **Stored with the report**, in `abuse_reports.rule_title` and
@@ -157,17 +157,17 @@ A group's or an event's administrators see the reports against its rules:
 | Answer | Meaning |
 | --- | --- |
 | 200 | The cases with a report against its rules, newest first, each with those reports: `rule`, `details` and `created_at` |
-| 403 | You administer neither it nor the site |
+| 403 | You administer neither it nor the server |
 | 404 | There is no such group or event |
 
-- **Nobody's name.** Who reported is shown to the site's administrators
+- **Nobody's name.** Who reported is shown to the server's administrators
   only.
 - **Never what is about them.** A report on the group or event itself, or on
   something the viewer is answerable for, is left out: whoever is reported
   is not told.
 - **They act where it is.** Deleting a post on its page closes its case, as
   for any deleted post. Deciding a case (Dismiss, Close) stays with the
-  site's administrators, whose case it is.
+  server's administrators, whose case it is.
 
 ## What administrators do
 
@@ -191,7 +191,7 @@ group reported can be removed as spam from its case, which is then closed as
 `removed_as_spam` ([Removing as spam](account-lifecycle.md#removing-as-spam)).
 An account from another network, or a post of one, can be refused from its
 case, which is then closed as `refused`
-([Accounts that are refused](federation.md#accounts-that-are-refused)); if
+([Profiles that are refused](federation.md#profiles-that-are-refused)); if
 the case was closed first by the account being removed, it stays recorded as
 `deleted`. A post can be given a content warning from its case, which is
 then closed as `warned` ([A warning the administrators

@@ -48,7 +48,7 @@ type Event struct {
 }
 
 // EventAddress is where an event is held, as it was typed: the node's own
-// address fields. It is not a place on the site's map. Nobody else can find
+// address fields. It is not a place on the server's map. Nobody else can find
 // it, tag it or search for it.
 type EventAddress struct {
 	Street        string `json:"street,omitempty"`

@@ -233,7 +233,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	socialgraph.GET("/:actor_id/blocks/", r.handler.Block.Browse, r.authorize).
 		Summary("Whom a profile has blocked").
 		Describe("A person's own, for them; a group's or an event's, for whoever looks after it, "+
-			"and site administrators.").
+			"and the server's administrators.").
 		Viewer(apidoc.SignedIn).
 		Takes(sg.Browse).
 		Sends(http.StatusOK, actors).

@@ -4,7 +4,7 @@ Anahita is a social software platform organizations use to foster community
 engagement in settings such as schools, newsrooms, libraries, university
 research groups, or non-governmental organizations.
 
-Anahita instances communicate with each other and the global network of
+Anahita servers communicate with each other and the global network of
 social networks, blogs, and online forums that utilize either ActivityPub or
 the AT Protocol. This enables seamless interaction while keeping your
 original data and files on your server, governed by your privacy and
@@ -45,7 +45,7 @@ Five choices, each a rule for whoever changes the code.
    need more than a stream of short posts.
 
 Each has a cost. A chronological feed asks people to choose whom to follow
-with care. Without tracking, there is less to tell an operator how the site
+with care. Without tracking, there is less to tell an operator how the server
 is used. Without ranking by engagement, a lively post does not reach
 strangers on its own. These are costs Anahita chooses to pay.
 

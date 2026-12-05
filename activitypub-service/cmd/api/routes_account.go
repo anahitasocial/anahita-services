@@ -21,7 +21,7 @@ func (r *Routes) accountRoutes(activitypub *apidoc.Router) {
 		Unbound().
 		Sends(http.StatusOK, handlers.Settings{}).
 		Sends(http.StatusBadRequest, responses.Refusal{}, "`person_unreadable`").
-		Refuses(http.StatusForbidden, "somebody else's, and the viewer is not a site "+
+		Refuses(http.StatusForbidden, "somebody else's, and the viewer is not an "+
 			"administrator, nor an administrator of the channel asked about").
 		Refuses(http.StatusNotFound, "there is no such person")
 
@@ -56,7 +56,7 @@ func (r *Routes) accountRoutes(activitypub *apidoc.Router) {
 	activitypub.PUT("/aliases", r.handler.EditAliases).
 		Summary("Name the old accounts the viewer's account also is").
 		Describe("Each is found on its own server and kept, as a lookup is; the list takes the "+
-			"place of the one before. For somebody on the fediverse; not an account on this site. "+
+			"place of the one before. For somebody on the fediverse; not an account on this server. "+
 			"Their followers' servers are sent their description again.").
 		Viewer(apidoc.SignedIn).
 		Takes(&handlers.AliasesRequest{}).
@@ -65,7 +65,7 @@ func (r *Routes) accountRoutes(activitypub *apidoc.Router) {
 			"`also_known_as_required` or `too_many_aliases`").
 		Sends(http.StatusNotFound, handlers.AliasRefusal{},
 			"one could not be found, as for a lookup (`lookup_not_found`, `lookup_is_here` for "+
-				"one on this site, …), with `alias` naming it").
+				"one on this server, …), with `alias` naming it").
 		Sends(http.StatusConflict, responses.Refusal{}, "`not_on_fediverse` or `not_a_person`").
 		Sends(http.StatusBadGateway, responses.Refusal{}, "`lookup_failed`")
 
@@ -93,7 +93,7 @@ func (r *Routes) accountRoutes(activitypub *apidoc.Router) {
 			"prove who they are again first (`/reauth`)").
 		Sends(http.StatusNotFound, responses.Refusal{},
 			"the account could not be found, as for a lookup; `lookup_is_here` for one on this "+
-				"site, which is not moved to: a username is changed instead").
+				"server, which is not moved to: a username is changed instead").
 		Sends(http.StatusConflict, responses.Refusal{},
 			"`not_on_fediverse`, `not_a_person`, `moved_already`, `moved_lately` or "+
 				"`not_named_there`: the new account does not name this one").

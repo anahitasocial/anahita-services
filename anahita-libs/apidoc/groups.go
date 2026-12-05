@@ -48,7 +48,7 @@ var Groups = []Group{
 		"atproto-service",
 		"syndication-service",
 	}},
-	{"Run a site", []string{
+	{"Run a server", []string{
 		"abuse-report-service",
 	}},
 }

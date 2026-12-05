@@ -276,7 +276,7 @@ func newShared() *shared {
 	}
 
 	// enabled marks as Shared what changed describes.
-	enabledChange := changed("Turn a profile on or off", "Reversible, site administrators only. "+
+	enabledChange := changed("Turn a profile on or off", "Reversible, administrators only. "+
 		"Off, it is out of sight and may not act; nothing is deleted.", &handlers.EnabledRequest{})
 	enabled := func(route *apidoc.Route) {
 		route.Shared("profiles").With(enabledChange)

@@ -80,7 +80,7 @@ their own server, never here.
 | `admin_add` | Somebody becomes an administrator of a profile | Its other administrators |
 | `event_rsvp` | Somebody answers an event | Its administrators |
 | `event_changed`, `event_cancelled`, `event_reminder` | An event moves, is called off, or is near | Each person who answered it |
-| `medium_warned` | The site's administrators gave a post a content warning ([Content warnings](content-warnings.md#a-warning-the-administrators-gave)); its subject is the author, not the administrator | The post's author, a person here |
+| `medium_warned` | The server's administrators gave a post a content warning ([Content warnings](content-warnings.md#a-warning-the-administrators-gave)); its subject is the author, not the administrator | The post's author, a person here |
 
 **Subscribers.** Following a profile, or becoming one of its
 administrators, subscribes to it; each is a reason to stay subscribed, and
@@ -101,7 +101,7 @@ Nobody is told of a post they may not see, and nobody is shown one:
    registered member, with `permissions.CanReadEach`: the post, and the
    reply that holds what was done. A post for a profile's followers is told
    to its followers, not to everybody subscribed; one for its
-   administrators, to its administrators. Asked as a member, a site
+   administrators, to its administrators. Asked as a member, an
    administrator is told what they would be as one.
 2. **When the list is read,** the viewer is asked about every post and
    reply in it at once. A notification about one they may no longer see (it

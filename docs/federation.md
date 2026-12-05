@@ -46,7 +46,7 @@ Bluesky account they already have. See [Bluesky](#bluesky).
 25. [Replies](#replies)
 26. [Likes and reposts](#likes-and-reposts)
 27. [Servers that are refused](#servers-that-are-refused)
-28. [Accounts that are refused](#accounts-that-are-refused)
+28. [Profiles that are refused](#profiles-that-are-refused)
 29. [Pictures that are removed](#pictures-that-are-removed)
 30. [Posts and people that are removed](#posts-and-people-that-are-removed)
 31. [Bluesky](#bluesky)
@@ -83,14 +83,14 @@ people own, and where, follows from that.
 
 Anahita is an ActivityPub server in its own right. Somebody who turns
 federation on becomes `@name@your-site.example`: other servers find them by
-WebFinger, read their profile from Anahita at an address on the site's
+WebFinger, read their profile from Anahita at an address on the server's
 domain, and deliver follows, replies, likes and reposts to its inbox, each
 request signed and checked. Anahita delivers their public posts, replies,
 likes, reposts and follows to their followers' servers itself, signed with
 a key it made for them.
 
-Nobody needs an account anywhere else. The identity belongs to the site's
-domain, as on any fediverse server: if the site goes, or changes its
+Nobody needs an account anywhere else. The identity belongs to the server's
+domain, as on any fediverse server: if the server goes, or changes its
 domain, the identities go with it (moving an account to another server,
 ActivityPub's `Move`, is not built). Other servers keep copies of what they
 received, as they do of any federated post; deletions are sent to them, and
@@ -112,13 +112,13 @@ hosts nobody's repository and gives nobody a Bluesky identity:
   AppView, and keeps what it finds in its own database.
 
 Somebody with no Bluesky account is not on Bluesky through Anahita. Running
-a PDS beside Anahita, so that members get an identity under the site's
+a PDS beside Anahita, so that members get an identity under the server's
 domain, is written down for later (`docs/plans/atproto-server.md`).
 
 ### Who owns what
 
 1. **Everything posted here is kept here,** in the installation's database
-   and storage, run by whoever runs the site. That is the fediverse's sense
+   and storage, run by whoever runs the server. That is the fediverse's sense
    of owning: choosing one's host, or being it.
 2. **A copy of a connected person's public posts goes to Bluesky.** Each
    picture is uploaded, made small enough for Bluesky's limit of two
@@ -140,7 +140,7 @@ domain, is written down for later (`docs/plans/atproto-server.md`).
 5. **Disconnecting stops new copies and takes nothing back.** What was
    written to Bluesky stays there, and can no longer be removed from here.
 6. **Only what is public goes out,** on either network: followers-only and
-   members-only posts, a site kept to its members, and anybody who did not
+   members-only posts, a server kept to its members, and anybody who did not
    turn federation on or connect an account send nothing.
 7. **What comes in is copied in,** pictures included, into the
    installation's own storage, so that a reader's browser never asks another
@@ -173,7 +173,7 @@ Two names are told to other servers and kept by them for ever:
 
 | | Example | What it is |
 | --- | --- | --- |
-| The handle domain | `example.org` | The part of `ana@example.org` after the `@`. The host people know the site by, which is the web app's |
+| The handle domain | `example.org` | The part of `ana@example.org` after the `@`. The host people know the server by, which is the web app's |
 | The API's address | `https://api.example.org` | Where other servers fetch people and posts, and send what they have for people here |
 
 **Change either afterwards and everybody here becomes somebody new on
@@ -181,21 +181,21 @@ every other server, with no followers.** Settle them before the first
 person turns federation on. Try things out under a name you will throw
 away, never the one you mean to keep (see step 8).
 
-### 2. Be a site that can federate
+### 2. Be a server that can federate
 
 - **Reachable over https at those names,** with a certificate other
   servers trust. [Deploying](deploying.md) covers the ingress and
   cert-manager.
-- **Open to read:** `SITE_READ_ACCESS=public`, which is the default. A site
+- **Open to read:** `SITE_READ_ACCESS=public`, which is the default. A server
   for members, or one that shows visitors a preview, does not federate:
   federating would send out what it keeps in ([Privacy](privacy.md)).
 
 ### 3. Settings
 
-On a site whose web app is at `https://DOMAIN_NAME` and whose API is at
+On a server whose web app is at `https://DOMAIN_NAME` and whose API is at
 `https://api.DOMAIN_NAME`, with `ENV=prod`, **nothing has to be set**: the
 names are worked out. Otherwise say them
-([Configuration](configuration.md#site-identity)):
+([Configuration](configuration.md#server-identity)):
 
 ~~~
 PUBLIC_DOMAIN=example.org
@@ -309,7 +309,7 @@ them. A public note they post arrives there within seconds.
 - **On one machine:** [the federation lab](federation-lab.md) runs this
   installation and another server side by side, with names and
   certificates of their own. Nothing leaves the machine.
-- **Against real servers, before a site is live:** a tunnel from your
+- **Against real servers, before a server is live:** a tunnel from your
   machine to a hostname you will never use for anything else, with the
   three `PUBLIC_` settings saying that name. Remember that the servers you
   try it against keep the people they met under that name. Turning
@@ -338,7 +338,7 @@ them. A public note they post arrives there within seconds.
 3. **Refuse a server** that sends abuse: see
    [Servers that are refused](#servers-that-are-refused).
 4. **Refuse one account** that does, here or on Bluesky: see
-   [Accounts that are refused](#accounts-that-are-refused).
+   [Profiles that are refused](#profiles-that-are-refused).
 5. **The service's log** says why anything that arrived was refused
    (`inbox: … refused: …`), and what a lookup could not do.
 6. **Clocks.** A request dated more than fifteen minutes from now is
@@ -351,8 +351,8 @@ them. A public note they post arrives there within seconds.
 | --- | --- |
 | Nobody here is found by their handle from another server | The web app's host does not send `/.well-known/webfinger` on to the API (step 5). Try the `curl` of step 6 |
 | One person is not found | They have not turned it on; or their profile is not open to everybody; or the other server asked earlier and is remembering the answer |
-| The Fediverse card says the site has no address other servers can reach | The `PUBLIC_` settings, or `DOMAIN_NAME` and `ENV`, say `localhost`, a private address, or `http` (step 3) |
-| The card says the site keeps what is on it to its members | `SITE_READ_ACCESS` is not `public` (step 2) |
+| The Fediverse card says the server has no address other servers can reach | The `PUBLIC_` settings, or `DOMAIN_NAME` and `ENV`, say `localhost`, a private address, or `http` (step 3) |
+| The card says the server keeps what is on it to its members | `SITE_READ_ACCESS` is not `public` (step 2) |
 | A follow from another server stays "requested" there | This installation's answer did not arrive: look at `activitypub_deliveries`. Or their request was refused: look at the log |
 | Everything arriving is refused with "the signature is not this key's" | A proxy in front of the API is replacing `Host`, or rewriting the path |
 | Everything arriving is refused with "date is missing or too far from now" | This server's clock, or theirs |
@@ -380,7 +380,7 @@ is never told *why* somebody is not there.
 A **channel**, a profile its admins post on as it ([Channels](channels.md)),
 is on the fediverse once one of its admins turns it on, off until then as a
 person is, and only while it is public, enabled and not on its way to being
-deleted, on a site that federates. It is an `Organization`, found by
+deleted, on a server that federates. It is an `Organization`, found by
 its handle as a person is.
 
 Groups and events are not on the fediverse yet.
@@ -442,7 +442,7 @@ A person's choices go in their actor (`ap/actor.go`), read from
 `activitypub_accounts`.
 
 **Here, too** (roadmap row 185 of anahita-web): `discoverable` lists a
-profile on the site's own Explore page and People page, in their Local
+profile on the server's own Explore page and People page, in their Local
 and Remote tabs. It is kept on the profile itself, `nodes.discoverable`:
 a person's own choice, written there by the same setting
 (`SetDiscoverable`); and for somebody on another server, what their server
@@ -620,9 +620,9 @@ the old one sends its followers' servers a `Move` (roadmap row 124, part 2;
 **Believed** when it is signed by the old account and names it as what
 moved, as everything in the inbox is checked, and when the new account,
 read afresh from its own server, names the old one in its `alsoKnownAs`.
-Neither may be on a server or an account this site refuses
+Neither may be on a server or an account this server refuses
 ([Servers that are refused](#servers-that-are-refused),
-[Accounts that are refused](#accounts-that-are-refused)). A `Move` of
+[Profiles that are refused](#profiles-that-are-refused)). A `Move` of
 somebody nobody here has kept does nothing.
 
 **Then,** in the background, after the inbox has answered:
@@ -650,7 +650,7 @@ A person here moves their account in from elsewhere, or away to elsewhere,
 as Mastodon's people do (roadmap row 124, part 3;
 [Moving](plans/done/moving.md#part-3-moving-yourself)). Both are under Settings ›
 Fediverse, for somebody on the fediverse. Not to another account on this
-site: changing one's username does what that would.
+server: changing one's username does what that would.
 
 **Moving in.** The person names the old accounts this one also is, at most
 five, each found on its own server and kept (`PUT /activitypub/aliases`).
@@ -895,7 +895,7 @@ written, what is stored of it is removed.
 - **Pictures, and a video when it is played.** A video's preview (`icon`)
   is kept as the post's picture when it has none of its own; the video is
   copied here the first time somebody plays it, and played from here
-  ([Videos from other networks](videos.md#videos-from-other-networks)). The
+  ([Videos from other servers](videos.md#videos-from-other-servers)). The
   post ends with a line leading to its page, `▶ the server's name`, for
   whatever reads it as words. A sound is led to as that line, until audio
   (roadmap row 137).
@@ -1241,7 +1241,7 @@ Signed in, for the person themselves:
 | `GET /activitypub/settings` | Whether they are on the fediverse, whether they could be, and what they are or would be called. An administrator may ask it of somebody else, with `?person_id=`, to read and not to change |
 | `PUT /activitypub/settings` `{ "enabled": true }` | Turns it on or off |
 | `PUT /activitypub/settings` `{ "discoverable": false, "indexable": false }` | Whether other servers may list them, and find them in search; either alone. See [Listed and found](#listed-and-found) |
-| `GET /activitypub/known-profiles` | Administrators: who from other networks is kept here, for the list in the site settings' Federated tab |
+| `GET /activitypub/known-profiles` | Administrators: who from other servers is kept here, for the Remote profiles tab of Server settings › Federated |
 | `GET /activitypub/aliases`, `PUT /activitypub/aliases` `{ "also_known_as": ["ana@old.example"] }` | The old accounts the viewer's also is, for moving in ([Moving one's own account](#moving-ones-own-account)) |
 | `GET /activitypub/move`, `POST /activitypub/move` `{ "to": "ana@new.example" }`, `DELETE /activitypub/move` | Whether the viewer's account moved; moving it away, after step-up; coming back |
 | `GET /activitypub/lookup?q=@alice@mastodon.example` | Finds somebody on another server, by handle or by the address of their profile, and keeps them; or a post, by its address |
@@ -1260,8 +1260,8 @@ When `available` is false, `reason` says why:
 
 | `reason` | Means |
 | --- | --- |
-| `site_private` | The site is for members, or shows visitors a preview |
-| `site_unreachable` | The site has no address another server could reach |
+| `site_private` | The server is for members, or shows visitors a preview |
+| `site_unreachable` | The server has no address another server could reach |
 | `profile_not_public` | Their profile is not open to everybody |
 
 Turning it on when it is not available is refused with `409` and the reason.
@@ -1347,8 +1347,8 @@ server it knows.
 ## Servers that are refused
 
 A list kept by super administrators (`federation_domain_blocks`), for the
-whole site. Each person may also block a server for themselves alone
-([Permissions](permissions.md#blocking-a-server)). A server on the site's
+whole server. Each person may also block a server for themselves alone
+([Permissions](permissions.md#blocking-a-server)). A server on the server's
 list:
 
 - is not listened to: what it sends is answered `403` before its key is
@@ -1377,9 +1377,10 @@ reason is for the super administrators who come after, and is never sent to
 the server refused. A change takes up to half a minute to take hold in
 every copy of the service.
 
-In the web app the list is in **Site settings, under Federated**: the
-servers refused with why, a search by name or reason, a button beside each
-to stop refusing it, and a dialog to refuse another. It is read a page at a
+In the web app the list is in **Server settings, under Federated**, in
+the **Refused servers** tab: the servers refused with why, a search by name
+or reason, a button beside each to stop refusing it, and a dialog to refuse
+another. It is read a page at a
 time as it is scrolled, so a list of thousands is no heavier than a list of
 ten.
 
@@ -1387,10 +1388,10 @@ ten.
 the inbox, counted before anything is read, and answered `429` beyond
 that.
 
-## Accounts that are refused
+## Profiles that are refused
 
-One account at a time, on the fediverse or on Bluesky, refused for the whole
-site by an **administrator** (`federation_account_blocks`, planned in
+One profile at a time, from another server, refused for the whole
+server by an **administrator** (`federation_account_blocks`, planned in
 [plans/done/refused-accounts.md](plans/done/refused-accounts.md)). Where a server is
 refused for everybody on it, this is for one account that did wrong: a
 spammer on a large server, somebody harassing people from Bluesky.
@@ -1428,9 +1429,10 @@ found. Both lists are served by activitypub-service, the one for Bluesky too,
 and read by both services; a change takes up to half a minute to take hold in
 every copy of them.
 
-In the web app it is in **Site settings, under Federated**, in the
-**Accounts** tab beside **Servers**; **Refuse on this site** in the menu of a
-profile from another network; and **Refuse account** on a report about one.
+In the web app it is in **Server settings, under Federated**, in the
+**Refused profiles** tab beside **Refused servers**; **Refuse on this
+server** in the menu of a profile from another server; and **Refuse
+account** on a report about one.
 
 ## Pictures that are removed
 
@@ -1502,7 +1504,7 @@ only their latest. `0` turns any of the three off.
    conversation somebody here is in.
 3. **Never anything written here.** Only what has an address on another
    server is looked at, and only what is owned by somebody of another
-   server. The operator's settings do not clip what the site's own people
+   server. The operator's settings do not clip what the server's own people
    wrote, at any age or number.
 4. **"Left alone"** is as for pictures: by when the post was last written
    here.
@@ -1526,7 +1528,7 @@ only their latest. `0` turns any of the three off.
 
 A video from elsewhere is copied only when played, and its copy removed
 `REMOTE_VIDEO_DAYS` after it was last played
-([Videos from other networks](videos.md#videos-from-other-networks)).
+([Videos from other servers](videos.md#videos-from-other-servers)).
 
 ## Bluesky
 
@@ -1548,9 +1550,9 @@ without that account being told.
 
 So it asks nothing of the installation but a way out to the internet: no
 public name, no certificate. It works on a developer's machine as it is.
-**Only a site open to read writes to Bluesky** (`SITE_READ_ACCESS` left
+**Only a server open to read writes to Bluesky** (`SITE_READ_ACCESS` left
 out or `public`), and only for somebody whose profile anybody may see. On
-a site kept to its members, or one that shows visitors a preview,
+a server kept to its members, or one that shows visitors a preview,
 connecting an account is not offered and nothing leaves; reading still
 works.
 
@@ -1570,7 +1572,7 @@ ask, and offers nothing.
 | `ATPROTO_PLC_URL` | Optional. The directory a DID is looked up in. Left out, Bluesky's, `https://plc.directory` |
 | `CRYPT_BACKEND`, `CRYPT_LOCAL_KEY` (or `AWS_KMS_KEY_ID`) | The same as auth-service's. The token of each connected account is kept encrypted under them; without them nobody can connect an account and nothing is written to Bluesky |
 | `SITE_READ_ACCESS` | The same as every service's. Anything but `public` (or left out) turns writing to Bluesky off |
-| `FEDERATION_PROTOCOLS` | Read by auth-service, not this service: add `atproto` (`activitypub,atproto`) so that NodeInfo says the site is on Bluesky and the web app's front page says so |
+| `FEDERATION_PROTOCOLS` | Read by auth-service, not this service: add `atproto` (`activitypub,atproto`) so that NodeInfo says the server is on Bluesky and the web app's front page says so |
 
 The rest is what every service has: the database, the graph and file
 services, the bus, and the settings for checking who is signed in.
@@ -1598,7 +1600,7 @@ page. How a handle is written says which network is asked:
 | `400 lookup_unreadable` | What was typed is not a handle, a DID or the address of a profile |
 | `404 lookup_is_here` | The handle is this installation's own name, or one under it |
 | `404 lookup_not_found` | Nobody is there: never made, closed, taken down, or put away by its owner |
-| `404 lookup_refused` | The handle is under a name on the list of [servers that are refused](#servers-that-are-refused), or `bsky.app` is on it, which refuses the whole of Bluesky; or the account itself is [refused](#accounts-that-are-refused) by its DID |
+| `404 lookup_refused` | The handle is under a name on the list of [servers that are refused](#servers-that-are-refused), or `bsky.app` is on it, which refuses the whole of Bluesky; or the account itself is [refused](#profiles-that-are-refused) by its DID |
 | `502 lookup_failed` | Bluesky could not be reached or understood |
 | `429 too_many_lookups` | The limit |
 
@@ -1658,7 +1660,7 @@ It is kept the way a post from the fediverse is:
    kept as the post's picture, with the video's alt text, and the post ends
    with a line leading to its page, `▶ bsky.app`. The video itself is
    copied here from its author's own server the first time somebody plays
-   it ([Videos from other networks](videos.md#videos-from-other-networks)). A post marked as
+   it ([Videos from other servers](videos.md#videos-from-other-servers)). A post marked as
    not to be shown plainly keeps no picture, and only the line.
 
 When somebody is first followed, their twenty most recent posts are read,

@@ -2,7 +2,7 @@
 
 [Documentation](README.md) › Developing
 
-The pages for writing your own app or service against an Anahita site.
+The pages for writing your own app or service against an Anahita server.
 
 1. **The API.** How requests and answers are shaped, lists and paging,
    lengths, what the viewer may do, and refusals: [The API](api.md). Every
@@ -11,9 +11,9 @@ The pages for writing your own app or service against an Anahita site.
 2. **Signing in.** An app signs people in with OAuth, and asks for the scopes
    it needs: [OAuth scopes and clients](oauth.md), and
    [Signing in](api.md#signing-in).
-3. **How the site is put together.** The services, the routes, the graph of
+3. **How the server is put together.** The services, the routes, the graph of
    nodes and edges, and the shared library: [Architecture](architecture.md).
-4. **Services a site may not run.** What an app is told when one is missing:
+4. **Services a server may not run.** What an app is told when one is missing:
    [Services an installation may not run](api.md#services-an-installation-may-not-run).
 5. **A service you can replace.** Recommendations keep a contract that
    another service can keep in their place:
@@ -22,8 +22,8 @@ The pages for writing your own app or service against an Anahita site.
    Gemini, Cursor or VS Code, over MCP: [Anahita MCP](ai-agents.md).
 7. **The web app** as an example of a client:
    [its architecture](https://github.com/anahitasocial/anahita-web/blob/main/docs/architecture.md).
-8. **Other networks.** What an Anahita site sends to the fediverse and
-   Bluesky, and takes from them: [Federation](federation.md).
+8. **Other servers.** What an Anahita server sends to other servers, and
+   takes from them: [Federation](federation.md).
 9. **Over gRPC, inside the cluster.** A service of your own, in any
    language, calling the graph, files and mail services directly:
    [Services over gRPC](grpc.md), with examples in Go,

@@ -26,7 +26,7 @@ API. Every service with routes is described.
 **For reading, open [`docs/api/index.html`](api/index.html) in a browser.** It
 is the same reference as a page: a section for each service, under the same
 groups as these docs (Profiles, Accounts and the graph, Posts, Fediverse and
-Bluesky, Run a site), each route with
+Bluesky, Run a server), each route with
 what it takes and answers, and every shape by name, with a box that filters
 them. It is one file and fetches nothing, so it opens with the network off. A
 route is linked to by its `operationId` (`api/index.html#getHashtagsByAlias`),
@@ -43,7 +43,7 @@ they are out of date (see [Describing a route](#describing-a-route)). Each
 operation says:
 
 - who may call it, in words and as `x-viewer`: `anyone` (signed in or not),
-  `signed_in`, `admin` (a site administrator, or a super administrator) or
+  `signed_in`, `admin` (an administrator, or a super administrator) or
   `super_admin`, with the OAuth scope its token must carry, and `x-step-up`
   where the person must just have proved who they are again;
 - what it takes: values in the path, the query and the body, with what each
@@ -185,11 +185,11 @@ in the reference.
 ## Services an installation may not run
 
 Some services are optional: recommendations, abuse reports, link previews,
-video, data export, channels' feeds, and the two for other networks
+video, data export, channels' feeds, and the two for other servers
 ([architecture.md](architecture.md)). Where one is not run, its routes are
 not there, and a client takes a `404`, or a `501` or above from the gateway,
 for there being nothing, not for a failure, as the web app does. What an installation speaks
-to other networks is in its NodeInfo (`/.well-known/nodeinfo`,
+to other servers is in its NodeInfo (`/.well-known/nodeinfo`,
 [federation.md](federation.md)).
 
 ## Describing a route

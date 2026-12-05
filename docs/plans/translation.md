@@ -64,7 +64,7 @@ written to, and the two Mastodon uses to begin with:
   all without the installation saying so, since it was written elsewhere.
 - Whether an installation may offer both services and let each reader
   choose.
-- Recipes ([recipes.md](recipes.md)): which kinds of site get a
+- Recipes ([recipes.md](recipes.md)): which kinds of server get a
   LibreTranslate of their own to begin with.
 
 ## Depends on

@@ -96,7 +96,7 @@
             "type": "string"
           },
           "enabled": {
-            "description": "Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.",
+            "description": "Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.",
             "type": "boolean"
           },
           "event": {
@@ -330,7 +330,7 @@
         "type": "object"
       },
       "Elsewhere": {
-        "description": "Elsewhere is a video or a sound a post from another network carries, not kept here until somebody plays it (roadmap rows 120 and 137): what it is, and the page it is on there. Played by asking `POST /videos/elsewhere/:id`.",
+        "description": "Elsewhere is a video or a sound a post from another server carries, not kept here until somebody plays it (roadmap rows 120 and 137): what it is, and the page it is on there. Played by asking `POST /videos/elsewhere/:id`.",
         "properties": {
           "kind": {
             "description": "`video` or `audio`.",
@@ -444,7 +444,7 @@
         "type": "object"
       },
       "EventAddress": {
-        "description": "EventAddress is where an event is held, as it was typed: the node's own address fields. It is not a place on the site's map. Nobody else can find it, tag it or search for it.",
+        "description": "EventAddress is where an event is held, as it was typed: the node's own address fields. It is not a place on the server's map. Nobody else can find it, tag it or search for it.",
         "properties": {
           "city": {
             "type": "string"
@@ -801,7 +801,7 @@
           },
           "written_by": {
             "$ref": "#/components/schemas/Author",
-            "description": "Which of a channel's admins wrote it, sent to its admins and the site's administrators only: everybody else sees the channel alone."
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
           }
         },
         "required": [

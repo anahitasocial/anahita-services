@@ -54,7 +54,7 @@ func (r *Routes) discoveryRoutes(api *apidoc.Router) {
 	// Public: no middleware, so the caller is never known. It is read before
 	// signing up.
 	api.GET("/site", h.NodeInfo.Site).
-		Summary("What this site says about itself").
+		Summary("What this server says about itself").
 		Describe("Its rules, which everybody agrees to by ticking each one, with the version "+
 			"agreed to; its promises, for its About page; and the rules a new group is offered to "+
 			"start from. Every text in every language it is written in, by the web app's language "+

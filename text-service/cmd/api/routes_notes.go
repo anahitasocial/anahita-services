@@ -88,7 +88,7 @@ func (r *Routes) notesRoutes(api *apidoc.Router, d postDocs) {
 			"profile `owner_id`, with what a post takes, and each after it a reply to the one "+
 			"before, written by the viewer. Each is checked as a note is; one with `uploads` is a "+
 			"photo post, its pictures checked as a photo post's, uploaded for the profile it is "+
-			"on: `owner_id` for the first, the viewer for the rest. They go to other networks in "+
+			"on: `owner_id` for the first, the viewer for the rest. They go to other servers in "+
 			"order, and whoever is told of the thread is told of its first note.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
@@ -110,7 +110,7 @@ func (r *Routes) notesRoutes(api *apidoc.Router, d postDocs) {
 		Describe("Up to ten notes, made together in order, all or none: the first a reply to the "+
 			"post or the reply `id`, and each after it a reply to the one before. Each is checked "+
 			"as a reply is; one with `uploads` is a photo post, its pictures uploaded for the "+
-			"viewer. They go to other networks in order, and whoever is told of the thread is "+
+			"viewer. They go to other servers in order, and whoever is told of the thread is "+
 			"told of its first note.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).

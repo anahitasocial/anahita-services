@@ -78,7 +78,7 @@ the check is one small internal gRPC service on a glibc base
    their own (`C2PA_TRUST_LIST`).
 4. **Updating** is changing the library's version and checksums in
    `dockerfiles/credentials-service.dockerfile`, as with any image.
-5. **Off by default for a site that does not want it:** a site without the
+5. **Off by default for a server that does not want it:** a server without the
    service running treats every file as having none. Its time is bounded
    (two seconds a photo); an upload never waits longer or fails because of it.
 
@@ -111,8 +111,8 @@ was posted here." A link to C2PA's own explanation.
 ## Out of scope
 
 1. **Signing Anahita's own sizes of a picture,** so that its credentials go
-   on to other sites: a certificate from an authority on the trust list for
-   each site, a yearly cost, and worth it only when other networks read them.
+   on to other servers: a certificate from an authority on the trust list for
+   each server, a yearly cost, and worth it only when other servers read them.
    Mastodon and Bluesky remove them today.
 2. **Pictures from other servers:** their credentials are removed before
    they reach us.

@@ -174,7 +174,7 @@
             "type": "string"
           },
           "enabled": {
-            "description": "Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.",
+            "description": "Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.",
             "type": "boolean"
           },
           "event": {
@@ -489,7 +489,7 @@
         "type": "object"
       },
       "Elsewhere": {
-        "description": "Elsewhere is a video or a sound a post from another network carries, not kept here until somebody plays it (roadmap rows 120 and 137): what it is, and the page it is on there. Played by asking `POST /videos/elsewhere/:id`.",
+        "description": "Elsewhere is a video or a sound a post from another server carries, not kept here until somebody plays it (roadmap rows 120 and 137): what it is, and the page it is on there. Played by asking `POST /videos/elsewhere/:id`.",
         "properties": {
           "kind": {
             "description": "`video` or `audio`.",
@@ -603,7 +603,7 @@
         "type": "object"
       },
       "EventAddress": {
-        "description": "EventAddress is where an event is held, as it was typed: the node's own address fields. It is not a place on the site's map. Nobody else can find it, tag it or search for it.",
+        "description": "EventAddress is where an event is held, as it was typed: the node's own address fields. It is not a place on the server's map. Nobody else can find it, tag it or search for it.",
         "properties": {
           "city": {
             "type": "string"
@@ -1083,7 +1083,7 @@
           },
           "written_by": {
             "$ref": "#/components/schemas/Author",
-            "description": "Which of a channel's admins wrote it, sent to its admins and the site's administrators only: everybody else sees the channel alone."
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
           }
         },
         "required": [
@@ -1285,7 +1285,7 @@
           },
           "written_by": {
             "$ref": "#/components/schemas/Author",
-            "description": "Which of a channel's admins wrote it, sent to its admins and the site's administrators only: everybody else sees the channel alone."
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
           }
         },
         "required": [
@@ -1689,7 +1689,7 @@
           },
           "written_by": {
             "$ref": "#/components/schemas/Author",
-            "description": "Which of a channel's admins wrote it, sent to its admins and the site's administrators only: everybody else sees the channel alone."
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
           }
         },
         "required": [
@@ -2801,7 +2801,7 @@
             "type": "integer"
           },
           "rule": {
-            "description": "With reason_key \"rule\": the rule broken, by its title, and whose rule it is, 0 for the site's.",
+            "description": "With reason_key \"rule\": the rule broken, by its title, and whose rule it is, 0 for the server's.",
             "type": "string"
           },
           "rule_profile": {
@@ -3596,7 +3596,7 @@
             "$ref": "#/components/schemas/Editor"
           },
           "enabled": {
-            "description": "Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.",
+            "description": "Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.",
             "type": "boolean"
           },
           "featured_at": {
@@ -3819,7 +3819,7 @@
             "$ref": "#/components/schemas/Editor"
           },
           "enabled": {
-            "description": "Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.",
+            "description": "Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.",
             "type": "boolean"
           },
           "event": {
@@ -4063,7 +4063,7 @@
             "$ref": "#/components/schemas/Editor"
           },
           "enabled": {
-            "description": "Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.",
+            "description": "Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.",
             "type": "boolean"
           },
           "featured_at": {
@@ -4327,7 +4327,7 @@
             "$ref": "#/components/schemas/Editor"
           },
           "enabled": {
-            "description": "Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.",
+            "description": "Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.",
             "type": "boolean"
           },
           "featured_at": {
@@ -5023,7 +5023,7 @@
         "properties": {
           "metadata": {
             "additionalProperties": {},
-            "description": "What the web app reads of the installation: `nodeName`, `nodeDescription`, `logoUrl`, `registrationMode`, `approvalRequired`, `invitationsAccepted`, `invitesFrom`, `groupsFrom`, `eventsFrom`, `channelsFrom`, `locationsFrom`, `minContentAccess`, `readAccess`, `networks`, `photoMaxFiles`, `siteRules`, `spamRemovalMaxDays`, `accountGraceDays`, `videoUploads`, `videoMaxBytes`, `videoMaxSeconds`, `animationMaxBytes`, `animationMaxSeconds`, `audioMaxBytes`, `audioMaxSeconds`, `audioUploads`, `audioRecording`, `postMaxLength`, `postLinkLength`, `offers` (what the instance offers: `profiles` and `posts`), `termsOfServiceUrl`, `privacyPolicyUrl`, and the support contacts `supportEmail`, `supportPhone` and `supportWebsite`.",
+            "description": "What the web app reads of the installation: `nodeName`, `nodeDescription`, `logoUrl`, `registrationMode`, `approvalRequired`, `invitationsAccepted`, `invitesFrom`, `groupsFrom`, `eventsFrom`, `channelsFrom`, `locationsFrom`, `minContentAccess`, `readAccess`, `networks`, `photoMaxFiles`, `siteRules`, `spamRemovalMaxDays`, `accountGraceDays`, `videoUploads`, `videoMaxBytes`, `videoMaxSeconds`, `animationMaxBytes`, `animationMaxSeconds`, `audioMaxBytes`, `audioMaxSeconds`, `audioUploads`, `audioRecording`, `postMaxLength`, `postLinkLength`, `offers` (what the server offers: `profiles` and `posts`), `termsOfServiceUrl`, `privacyPolicyUrl`, and the support contacts `supportEmail`, `supportPhone` and `supportWebsite`.",
             "type": [
               "object",
               "null"
@@ -5843,7 +5843,7 @@
           },
           "rules": {
             "$ref": "#/components/schemas/auth.Rules",
-            "description": "The site's rules, and the version agreed to: everybody ticks each before using the site, and again when the version is raised."
+            "description": "The site's rules, and the version agreed to: everybody ticks each before using the server, and again when the version is raised."
           }
         },
         "required": [
@@ -7957,7 +7957,7 @@
     },
     "/abuse-reports": {
       "post": {
-        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the site's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
         "operationId": "postAbuseReports",
         "requestBody": {
           "content": {
@@ -7975,7 +7975,7 @@
                     "type": "string"
                   },
                   "rule": {
-                    "description": "With reason_key \"rule\": the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the site's, or the group or event the reported thing belongs to (roadmap row 102, part 6).",
+                    "description": "With reason_key \"rule\": the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the server's, or the group or event the reported thing belongs to (roadmap row 102, part 6).",
                     "maxLength": 100,
                     "type": "string"
                   },
@@ -8048,7 +8048,7 @@
     },
     "/abuse-reports/": {
       "post": {
-        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the site's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
         "operationId": "postAbuseReports2",
         "requestBody": {
           "content": {
@@ -8066,7 +8066,7 @@
                     "type": "string"
                   },
                   "rule": {
-                    "description": "With reason_key \"rule\": the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the site's, or the group or event the reported thing belongs to (roadmap row 102, part 6).",
+                    "description": "With reason_key \"rule\": the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the server's, or the group or event the reported thing belongs to (roadmap row 102, part 6).",
                     "maxLength": 100,
                     "type": "string"
                   },
@@ -8139,7 +8139,7 @@
     },
     "/abuse-reports/cases": {
       "get": {
-        "description": "What was reported, one case for each thing, however many reported it.\n\nWho may call it: a site administrator, with a token that carries `actors:read`.",
+        "description": "What was reported, one case for each thing, however many reported it.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
         "operationId": "getAbuseReportsCases",
         "parameters": [
           {
@@ -8251,7 +8251,7 @@
     },
     "/abuse-reports/cases/summary": {
       "get": {
-        "description": "Who may call it: a site administrator, with a token that carries `actors:read`.",
+        "description": "Who may call it: an administrator, with a token that carries `actors:read`.",
         "operationId": "getAbuseReportsCasesSummary",
         "responses": {
           "200": {
@@ -8288,7 +8288,7 @@
     },
     "/abuse-reports/cases/{id}": {
       "get": {
-        "description": "With each report, and the earlier cases about the same thing.\n\nWho may call it: a site administrator, with a token that carries `actors:read`.",
+        "description": "With each report, and the earlier cases about the same thing.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
         "operationId": "getAbuseReportsCasesById",
         "parameters": [
           {
@@ -8351,7 +8351,7 @@
     },
     "/abuse-reports/cases/{id}/reopen": {
       "post": {
-        "description": "Who may call it: a site administrator, with a token that carries `actors:write`.",
+        "description": "Who may call it: an administrator, with a token that carries `actors:write`.",
         "operationId": "postAbuseReportsCasesByIdReopen",
         "parameters": [
           {
@@ -8409,7 +8409,7 @@
     },
     "/abuse-reports/cases/{id}/resolve": {
       "post": {
-        "description": "Who may call it: a site administrator, with a token that carries `actors:write`.",
+        "description": "Who may call it: an administrator, with a token that carries `actors:write`.",
         "operationId": "postAbuseReportsCasesByIdResolve",
         "parameters": [
           {
@@ -8510,7 +8510,7 @@
     },
     "/abuse-reports/profiles/{id}/cases": {
       "get": {
-        "description": "The cases with a report against a group's or an event's rules, newest first, each with those reports: the rule, the reporter's words and when, never who made them. For its administrators and the site's. They act on what was reported where it is, by deleting or hiding it, which closes its case; deciding the case stays with the site's administrators.\n\nWho may call it: somebody signed in, with a token that carries `actors:read`.",
+        "description": "The cases with a report against a group's or an event's rules, newest first, each with those reports: the rule, the reporter's words and when, never who made them. For its administrators and the server's. They act on what was reported where it is, by deleting or hiding it, which closes its case; deciding the case stays with the server's administrators.\n\nWho may call it: somebody signed in, with a token that carries `actors:read`.",
         "operationId": "getAbuseReportsProfilesByIdCases",
         "parameters": [
           {
@@ -8595,7 +8595,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer administers neither it nor the site"
+            "description": "the viewer administers neither it nor the server"
           },
           "404": {
             "description": "there is no such group or event"
@@ -8899,7 +8899,7 @@
             ]
           }
         ],
-        "summary": "People, groups, events or channels, for cleaning up a site",
+        "summary": "People, groups, events or channels, for cleaning up a server",
         "tags": [
           "auth-service"
         ],
@@ -9031,7 +9031,7 @@
     },
     "/accounts/{id}/person-type": {
       "patch": {
-        "description": "Registered, administrator or super administrator. An administrator may make somebody registered an administrator; making a super administrator, and taking a type away, are a super administrator's. Nobody changes their own, so the last super administrator cannot be demoted: one who wants to step down makes somebody else a super administrator first. Recorded with who did it (`made-registered`, `made-admin`, `made-super-admin`). It takes effect at the person's next token, within fifteen minutes.\n\nWho may call it: a site administrator, with a token that carries `actors:write`, who has just proved who they are again.",
+        "description": "Registered, administrator or super administrator. An administrator may make somebody registered an administrator; making a super administrator, and taking a type away, are a super administrator's. Nobody changes their own, so the last super administrator cannot be demoted: one who wants to step down makes somebody else a super administrator first. Recorded with who did it (`made-registered`, `made-admin`, `made-super-admin`). It takes effect at the person's next token, within fifteen minutes.\n\nWho may call it: an administrator, with a token that carries `actors:write`, who has just proved who they are again.",
         "operationId": "patchAccountsByIdPersonType",
         "parameters": [
           {
@@ -9166,7 +9166,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "Each is found on its own server and kept, as a lookup is; the list takes the place of the one before. For somebody on the fediverse; not an account on this site. Their followers' servers are sent their description again.\n\nWho may call it: somebody signed in.",
+        "description": "Each is found on its own server and kept, as a lookup is; the list takes the place of the one before. For somebody on the fediverse; not an account on this server. Their followers' servers are sent their description again.\n\nWho may call it: somebody signed in.",
         "operationId": "putActivitypubAliases",
         "requestBody": {
           "content": {
@@ -9218,7 +9218,7 @@
                 }
               }
             },
-            "description": "one could not be found, as for a lookup (`lookup_not_found`, `lookup_is_here` for one on this site, …), with `alias` naming it"
+            "description": "one could not be found, as for a lookup (`lookup_not_found`, `lookup_is_here` for one on this server, …), with `alias` naming it"
           },
           "409": {
             "content": {
@@ -9532,7 +9532,7 @@
     },
     "/activitypub/known-profiles": {
       "get": {
-        "description": "Newest first. `q` narrows it to the names and handles it is found in. For administrators: these people did not ask to be listed.\n\nWho may call it: a site administrator.",
+        "description": "Newest first. `q` narrows it to the names and handles it is found in. For administrators: these people did not ask to be listed.\n\nWho may call it: an administrator.",
         "operationId": "getActivitypubKnownProfiles",
         "parameters": [
           {
@@ -9605,7 +9605,7 @@
             "bearer": []
           }
         ],
-        "summary": "Who from other networks is kept here",
+        "summary": "Who from other servers is kept here",
         "tags": [
           "activitypub-service"
         ],
@@ -9836,7 +9836,7 @@
                 }
               }
             },
-            "description": "the account could not be found, as for a lookup; `lookup_is_here` for one on this site, which is not moved to: a username is changed instead"
+            "description": "the account could not be found, as for a lookup; `lookup_is_here` for one on this server, which is not moved to: a username is changed instead"
           },
           "409": {
             "content": {
@@ -10023,7 +10023,7 @@
     },
     "/activitypub/refused-accounts": {
       "get": {
-        "description": "Newest first. `q` narrows it to the names, handles and reasons it is found in.\n\nWho may call it: a site administrator.",
+        "description": "Newest first. `q` narrows it to the names, handles and reasons it is found in.\n\nWho may call it: an administrator.",
         "operationId": "getActivitypubRefusedAccounts",
         "parameters": [
           {
@@ -10104,7 +10104,7 @@
         "x-viewer": "admin"
       },
       "post": {
-        "description": "By the profile kept here (`actor_id`), or by a handle or an address (`address`): `@user@server`, an actor's address, a Bluesky handle or a DID. Nothing from it is taken, nothing is sent to it, it cannot be looked up or followed, and what is here of it is removed: at once on the fediverse, within a minute on Bluesky.\n\nWho may call it: a site administrator.",
+        "description": "By the profile kept here (`actor_id`), or by a handle or an address (`address`): `@user@server`, an actor's address, a Bluesky handle or a DID. Nothing from it is taken, nothing is sent to it, it cannot be looked up or followed, and what is here of it is removed: at once on the fediverse, within a minute on Bluesky.\n\nWho may call it: an administrator.",
         "operationId": "postActivitypubRefusedAccounts",
         "requestBody": {
           "content": {
@@ -10184,7 +10184,7 @@
             "bearer": []
           }
         ],
-        "summary": "Refuse an account from another network",
+        "summary": "Refuse an account from another server",
         "tags": [
           "activitypub-service"
         ],
@@ -10194,7 +10194,7 @@
     },
     "/activitypub/refused-accounts/{id}": {
       "delete": {
-        "description": "What was removed does not come back: the account can be looked up and followed again.\n\nWho may call it: a site administrator.",
+        "description": "What was removed does not come back: the account can be looked up and followed again.\n\nWho may call it: an administrator.",
         "operationId": "deleteActivitypubRefusedAccountsById",
         "parameters": [
           {
@@ -10275,7 +10275,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "somebody else's, and the viewer is not a site administrator, nor an administrator of the channel asked about"
+            "description": "somebody else's, and the viewer is not an administrator, nor an administrator of the channel asked about"
           },
           "404": {
             "description": "there is no such person"
@@ -10617,7 +10617,7 @@
                 }
               }
             },
-            "description": "`version_not_current`: the site's rules are at another version now"
+            "description": "`version_not_current`: the server's rules are at another version now"
           }
         },
         "security": [
@@ -10625,7 +10625,7 @@
             "bearer": []
           }
         ],
-        "summary": "Agree to the site's rules",
+        "summary": "Agree to the server's rules",
         "tags": [
           "auth-service"
         ],
@@ -11721,7 +11721,7 @@
     },
     "/articles/{id}/pin": {
       "delete": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "deleteArticlesByIdPin",
         "parameters": [
           {
@@ -11784,7 +11784,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putArticlesByIdPin",
         "parameters": [
           {
@@ -12216,7 +12216,7 @@
     },
     "/articles/{id}/warning": {
       "patch": {
-        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "patchArticlesByIdWarning",
         "parameters": [
           {
@@ -13691,7 +13691,7 @@
     },
     "/avatars/{uuid}/{size}": {
       "get": {
-        "description": "For other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. Only what anybody may see is answered for; anything else, on a site for members included, is not found, in the same words as what does not exist.\n\nWho may call it: anyone, signed in or not.",
+        "description": "For other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. Only what anybody may see is answered for; anything else, on a server for members included, is not found, in the same words as what does not exist.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getAvatarsByUuidBySize",
         "parameters": [
           {
@@ -14313,7 +14313,7 @@
         "x-viewer": "signed_in"
       },
       "get": {
-        "description": "The feed a channel reads, for its admins and the site's administrators.\n\nWho may call it: somebody signed in.",
+        "description": "The feed a channel reads, for its admins and the server's administrators.\n\nWho may call it: somebody signed in.",
         "operationId": "getChannelsConnectFeedsByChannelId",
         "parameters": [
           {
@@ -15434,7 +15434,7 @@
     },
     "/channels/{id}/enabled": {
       "patch": {
-        "description": "Reversible, site administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
+        "description": "Reversible, administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
         "operationId": "patchChannelsByIdEnabled",
         "parameters": [
           {
@@ -16109,7 +16109,7 @@
     },
     "/channels/{id}/spam": {
       "post": {
-        "description": "A moderator's decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. Administrators and super administrators; never an administrator's or a super administrator's account, nor one's own. Queued, and done by the sweeper.\n\nWho may call it: a site administrator.",
+        "description": "A moderator's decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. Administrators and super administrators; never an administrator's or a super administrator's account, nor one's own. Queued, and done by the sweeper.\n\nWho may call it: an administrator.",
         "operationId": "postChannelsByIdSpam",
         "parameters": [
           {
@@ -16844,7 +16844,7 @@
     },
     "/covers/{uuid}/{size}": {
       "get": {
-        "description": "For other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. Only what anybody may see is answered for; anything else, on a site for members included, is not found, in the same words as what does not exist.\n\nWho may call it: anyone, signed in or not.",
+        "description": "For other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. Only what anybody may see is answered for; anything else, on a server for members included, is not found, in the same words as what does not exist.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getCoversByUuidBySize",
         "parameters": [
           {
@@ -18789,7 +18789,7 @@
     },
     "/events/{id}/enabled": {
       "patch": {
-        "description": "Reversible, site administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
+        "description": "Reversible, administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
         "operationId": "patchEventsByIdEnabled",
         "parameters": [
           {
@@ -22355,7 +22355,7 @@
     },
     "/groups/{id}/enabled": {
       "patch": {
-        "description": "Reversible, site administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
+        "description": "Reversible, administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
         "operationId": "patchGroupsByIdEnabled",
         "parameters": [
           {
@@ -23229,7 +23229,7 @@
     },
     "/groups/{id}/spam": {
       "post": {
-        "description": "A moderator's decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. Administrators and super administrators; never an administrator's or a super administrator's account, nor one's own. Queued, and done by the sweeper.\n\nWho may call it: a site administrator.",
+        "description": "A moderator's decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. Administrators and super administrators; never an administrator's or a super administrator's account, nor one's own. Queued, and done by the sweeper.\n\nWho may call it: an administrator.",
         "operationId": "postGroupsByIdSpam",
         "parameters": [
           {
@@ -23877,7 +23877,7 @@
     },
     "/hashtags/{alias}": {
       "delete": {
-        "description": "The posts it was in stay, their words unchanged.\n\nWho may call it: a site administrator, with a token that carries `taxonomy:write`.",
+        "description": "The posts it was in stay, their words unchanged.\n\nWho may call it: an administrator, with a token that carries `taxonomy:write`.",
         "operationId": "deleteHashtagsById",
         "parameters": [
           {
@@ -24651,7 +24651,7 @@
                 }
               }
             },
-            "description": "`invitations_closed`: the site takes no one new; or, without a body, the viewer may not invite"
+            "description": "`invitations_closed`: the server takes no one new; or, without a body, the viewer may not invite"
           },
           "409": {
             "content": {
@@ -25421,7 +25421,7 @@
         "x-viewer": "anyone"
       },
       "post": {
-        "description": "It needs a point: one given (`latitude`, `longitude`), placed on a map, or an address to find it by. The address is optional, since a beach or a trail has none. Answers with the location.\n\nWho may call it: a site administrator, with a token that carries `taxonomy:write`.",
+        "description": "It needs a point: one given (`latitude`, `longitude`), placed on a map, or an address to find it by. The address is optional, since a beach or a trail has none. Answers with the location.\n\nWho may call it: an administrator, with a token that carries `taxonomy:write`.",
         "operationId": "postLocations",
         "requestBody": {
           "content": {
@@ -25734,7 +25734,7 @@
     },
     "/locations/{id}": {
       "delete": {
-        "description": "Who may call it: a site administrator, with a token that carries `taxonomy:write`.",
+        "description": "Who may call it: an administrator, with a token that carries `taxonomy:write`.",
         "operationId": "deleteLocationsById",
         "parameters": [
           {
@@ -25826,7 +25826,7 @@
         "x-viewer": "anyone"
       },
       "patch": {
-        "description": "A point given (`latitude`, `longitude`) is kept as it is; without one, a changed address is found on the map again, and clearing the address keeps the point. Answers with the location.\n\nWho may call it: a site administrator, with a token that carries `taxonomy:write`.",
+        "description": "A point given (`latitude`, `longitude`) is kept as it is; without one, a changed address is found on the map again, and clearing the address keeps the point. Answers with the location.\n\nWho may call it: an administrator, with a token that carries `taxonomy:write`.",
         "operationId": "patchLocationsById",
         "parameters": [
           {
@@ -26104,7 +26104,7 @@
     },
     "/locations/{id}/inbounds/": {
       "post": {
-        "description": "For the post's author, the owner of the profile it is on, and site administrators.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "For the post's author, the owner of the profile it is on, and the server's administrators.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "postLocationsByIdInbounds",
         "parameters": [
           {
@@ -26197,7 +26197,7 @@
     },
     "/locations/{id}/inbounds/{source_id}": {
       "delete": {
-        "description": "For the post's author, the owner of the profile it is on, and site administrators.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "For the post's author, the owner of the profile it is on, and the server's administrators.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "deleteLocationsByIdInboundsBySourceId",
         "parameters": [
           {
@@ -26919,7 +26919,7 @@
     },
     "/notes/{id}/pin": {
       "delete": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "deleteNotesByIdPin",
         "parameters": [
           {
@@ -26982,7 +26982,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putNotesByIdPin",
         "parameters": [
           {
@@ -27475,7 +27475,7 @@
     },
     "/notes/{id}/replies/thread": {
       "post": {
-        "description": "Up to ten notes, made together in order, all or none: the first a reply to the post or the reply `id`, and each after it a reply to the one before. Each is checked as a reply is; one with `uploads` is a photo post, its pictures uploaded for the viewer. They go to other networks in order, and whoever is told of the thread is told of its first note.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Up to ten notes, made together in order, all or none: the first a reply to the post or the reply `id`, and each after it a reply to the one before. Each is checked as a reply is; one with `uploads` is a photo post, its pictures uploaded for the viewer. They go to other servers in order, and whoever is told of the thread is told of its first note.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "postNotesByIdRepliesThread",
         "parameters": [
           {
@@ -27767,7 +27767,7 @@
         "x-viewer": "anyone"
       },
       "post": {
-        "description": "Up to ten notes, made together in order, all or none: the first a post on the profile `owner_id`, with what a post takes, and each after it a reply to the one before, written by the viewer. Each is checked as a note is; one with `uploads` is a photo post, its pictures checked as a photo post's, uploaded for the profile it is on: `owner_id` for the first, the viewer for the rest. They go to other networks in order, and whoever is told of the thread is told of its first note.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Up to ten notes, made together in order, all or none: the first a post on the profile `owner_id`, with what a post takes, and each after it a reply to the one before, written by the viewer. Each is checked as a note is; one with `uploads` is a photo post, its pictures checked as a photo post's, uploaded for the profile it is on: `owner_id` for the first, the viewer for the rest. They go to other servers in order, and whoever is told of the thread is told of its first note.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "postNotesByOwnerIdThread",
         "parameters": [
           {
@@ -27910,7 +27910,7 @@
     },
     "/notes/{id}/warning": {
       "patch": {
-        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "patchNotesByIdWarning",
         "parameters": [
           {
@@ -32148,7 +32148,7 @@
     },
     "/people/{id}/enabled": {
       "patch": {
-        "description": "Reversible, site administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
+        "description": "Reversible, administrators only. Off, it is out of sight and may not act; nothing is deleted.\n\nWho may call it: somebody signed in.",
         "operationId": "patchPeopleByIdEnabled",
         "parameters": [
           {
@@ -32877,7 +32877,7 @@
     },
     "/people/{id}/spam": {
       "post": {
-        "description": "A moderator's decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. Administrators and super administrators; never an administrator's or a super administrator's account, nor one's own. Queued, and done by the sweeper.\n\nWho may call it: a site administrator.",
+        "description": "A moderator's decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. Administrators and super administrators; never an administrator's or a super administrator's account, nor one's own. Queued, and done by the sweeper.\n\nWho may call it: an administrator.",
         "operationId": "postPeopleByIdSpam",
         "parameters": [
           {
@@ -33989,7 +33989,7 @@
     },
     "/photos/{id}/pin": {
       "delete": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "deletePhotosByIdPin",
         "parameters": [
           {
@@ -34052,7 +34052,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putPhotosByIdPin",
         "parameters": [
           {
@@ -34512,7 +34512,7 @@
     },
     "/photos/{id}/warning": {
       "patch": {
-        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "patchPhotosByIdWarning",
         "parameters": [
           {
@@ -36169,7 +36169,7 @@
     },
     "/signup": {
       "get": {
-        "description": "Or a page that says the site takes no registrations, or only by invitation.\n\nWho may call it: anyone, signed in or not.",
+        "description": "Or a page that says the server takes no registrations, or only by invitation.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getSignup",
         "responses": {
           "200": {
@@ -36335,7 +36335,7 @@
     },
     "/signup-requests": {
       "get": {
-        "description": "Where registration is by approval: oldest first, each with whether the username asked for is still free.\n\nWho may call it: a site administrator, with a token that carries `actors:read`.",
+        "description": "Where registration is by approval: oldest first, each with whether the username asked for is still free.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
         "operationId": "getSignupRequests",
         "parameters": [
           {
@@ -36418,7 +36418,7 @@
     },
     "/signup-requests/{id}/approve": {
       "post": {
-        "description": "Makes the account, and tells them by mail.\n\nWho may call it: a site administrator, with a token that carries `actors:write`.",
+        "description": "Makes the account, and tells them by mail.\n\nWho may call it: an administrator, with a token that carries `actors:write`.",
         "operationId": "postSignupRequestsByIdApprove",
         "parameters": [
           {
@@ -36500,7 +36500,7 @@
     },
     "/signup-requests/{id}/reject": {
       "post": {
-        "description": "They are told by mail; the note is not sent.\n\nWho may call it: a site administrator, with a token that carries `actors:write`.",
+        "description": "They are told by mail; the note is not sent.\n\nWho may call it: an administrator, with a token that carries `actors:write`.",
         "operationId": "postSignupRequestsByIdReject",
         "parameters": [
           {
@@ -36820,7 +36820,7 @@
             "bearer": []
           }
         ],
-        "summary": "What this site says about itself",
+        "summary": "What this server says about itself",
         "tags": [
           "auth-service"
         ],
@@ -37133,7 +37133,7 @@
     },
     "/socialgraph/{actor_id}/blocks/": {
       "get": {
-        "description": "A person's own, for them; a group's or an event's, for whoever looks after it, and site administrators.\n\nWho may call it: somebody signed in.",
+        "description": "A person's own, for them; a group's or an event's, for whoever looks after it, and the server's administrators.\n\nWho may call it: somebody signed in.",
         "operationId": "getSocialgraphByActorIdBlocks",
         "parameters": [
           {
@@ -39494,7 +39494,7 @@
     },
     "/topics/{id}/pin": {
       "delete": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "deleteTopicsByIdPin",
         "parameters": [
           {
@@ -39557,7 +39557,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putTopicsByIdPin",
         "parameters": [
           {
@@ -39989,7 +39989,7 @@
     },
     "/topics/{id}/warning": {
       "patch": {
-        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "patchTopicsByIdWarning",
         "parameters": [
           {
@@ -41072,7 +41072,7 @@
             "bearer": []
           }
         ],
-        "summary": "How a video from another network stands",
+        "summary": "How a video from another server stands",
         "tags": [
           "video-service"
         ],
@@ -41080,7 +41080,7 @@
         "x-viewer": "signed_in"
       },
       "post": {
-        "description": "Of a post from Bluesky or the fediverse that says it carries one (`media_elsewhere`). It is copied here by the worker, one file up to 720, and played from this site's storage, never from its own server; asked again, the copy is said to be played. Ask with GET until it is ready, when `video` is what plays. Thirty in ten minutes.\n\nWho may call it: somebody signed in.",
+        "description": "Of a post from Bluesky or the fediverse that says it carries one (`media_elsewhere`). It is copied here by the worker, one file up to 720, and played from this server's storage, never from its own server; asked again, the copy is said to be played. Ask with GET until it is ready, when `video` is what plays. Thirty in ten minutes.\n\nWho may call it: somebody signed in.",
         "operationId": "postVideosElsewhereById",
         "parameters": [
           {
@@ -41129,7 +41129,7 @@
             "bearer": []
           }
         ],
-        "summary": "Ask for a video from another network",
+        "summary": "Ask for a video from another server",
         "tags": [
           "video-service"
         ],
@@ -42143,7 +42143,7 @@
     },
     "/videos/{id}/pin": {
       "delete": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "deleteVideosByIdPin",
         "parameters": [
           {
@@ -42206,7 +42206,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server's administrators (permissions.md). Answers with the post.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putVideosByIdPin",
         "parameters": [
           {
@@ -42515,7 +42515,7 @@
     },
     "/videos/{id}/warning": {
       "patch": {
-        "description": "A video or a sound. Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "A video or a sound. Its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. An empty `warning` takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "patchVideosByIdWarning",
         "parameters": [
           {
@@ -43815,7 +43815,7 @@
       ]
     },
     {
-      "name": "Run a site",
+      "name": "Run a server",
       "tags": [
         "abuse-report-service"
       ]

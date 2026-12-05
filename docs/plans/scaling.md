@@ -4,7 +4,7 @@ Asked for by the user on 2026-11-07, after asking what Mastodon's and
 Pixelfed's monoliths do at scale that Anahita does not: "write a plan for
 testing and scaling up anahita". Planned the same day. Not started, and
 **kept for later on 2026-11-08, at the user's word:** Anahita as it is can
-take tens of thousands, and no site is likely to pass several thousand
+take tens of thousands, and no server is likely to pass several thousand
 people for a while; it is last in the roadmap's order.
 
 ## Contents
@@ -26,7 +26,7 @@ people for a while; it is last in the roadmap's order.
 ## Why
 
 Anahita is built of services so that each can be given what it needs: video
-more workers, search more memory, without the rest. Whether one site can
+more workers, search more memory, without the rest. Whether one server can
 serve a hundred thousand people has never been measured. Today's ceiling is
 estimated, not known, at several thousand to twenty thousand people active
 in a month. This plan measures first, then changes what the measurement
@@ -35,9 +35,9 @@ system built the same way: Go services, MySQL, RabbitMQ, Redis, Kubernetes.
 
 ## The target
 
-Set by the user on 2026-11-03: **100,000 active people on one site, with
-room toward a few hundred thousand.** Millions on one site is not a goal: the
-fediverse grows by many sites, not one large one.
+Set by the user on 2026-11-03: **100,000 active people on one server, with
+room toward a few hundred thousand.** Millions on one server is not a goal: the
+fediverse grows by many servers, not one large one.
 
 An active person, for the test, does in an hour of use what the model in
 [Phase 2](#phase-2-the-load-test) says, and is online for a share of the day;
@@ -66,7 +66,7 @@ Checked against the code on 2026-11-07.
 8. **Nothing is measured:** no metrics from the services, no traces.
 9. **Already as it should be:** what is sent to other servers waits in a
    table that any number of workers take from (`FOR UPDATE SKIP LOCKED`,
-   `anahita-libs/federation/queue.go`); copies from other networks are
+   `anahita-libs/federation/queue.go`); copies from other servers are
    pruned by age; each service can be given its own copies and resources.
 
 ## What Mastodon and Pixelfed do
@@ -78,7 +78,7 @@ Both are monoliths, and neither scales by being one. They scale by:
    each kind of work, each with its own workers; a job survives a restart
    and is tried again.
 3. **Home timelines written ahead:** a new post's ID is put into a Redis list
-   for each follower on the site, and reading the home feed reads the list.
+   for each follower on the server, and reading the home feed reads the list.
 4. **Caches** of posts, profiles and counts, so that most reads never reach
    the database.
 5. **Read replicas** of the database, and a pooler in front of it.
@@ -103,7 +103,7 @@ Nothing can be tuned that cannot be seen.
 
 ## Phase 2: the load test
 
-1. **A population made for it:** a generator writes a site of 100,000
+1. **A population made for it:** a generator writes a server of 100,000
    people (and a second of 300,000) into a copy of the schema: follows as
    real networks have them, most following a few hundred and a few
    followed by tens of thousands; posts, replies, likes and photos over two
@@ -123,8 +123,8 @@ Nothing can be tuned that cannot be seen.
    a read, a second for a write), or errors past 0.1%.
 5. **Where:** a cluster made for the test and taken down after, in
    ca-central-1: EKS with Aurora MySQL, ElastiCache and Amazon MQ, sized as a
-   large site would be, so that what is learned applies to the managed path;
-   and the same population on one k3s server, banu.io's size, to know what
+   large server would be, so that what is learned applies to the managed path;
+   and the same population on one k3s machine, banu.io's size, to know what
    one server holds. The cost of each run is written down.
 6. **Run again after each phase below,** so that each change is shown to
    have helped.
@@ -148,11 +148,11 @@ Nothing can be tuned that cannot be seen.
 
 Amazon RDS for MySQL, and Aurora, give one address that writes and reads,
 and addresses that only read, Aurora's one reader address spreading reads
-over all its replicas (the user, 2026-11-07). A site on one server has the
+over all its replicas (the user, 2026-11-07). A server on one machine has the
 same with a MySQL replica and ProxySQL.
 
 1. **Two addresses:** `DSN` writes, `DSN_READ` reads, and a service without
-   `DSN_READ` uses `DSN` for both, so that nothing changes for a small site.
+   `DSN_READ` uses `DSN` for both, so that nothing changes for a small server.
    Two pools in `anahita-libs/data`.
 2. **Reads go to a replica, except** what must see a write just made: the
    answer to the write itself, and what the same person reads in the next
@@ -168,7 +168,7 @@ same with a MySQL replica and ProxySQL.
 1. **MySQL's own full-text index** on names, handles and post text, with
    the ngram parser for languages written without spaces; the same ranking
    on what it finds.
-2. **Behind an interface,** so that a large site may use Meilisearch or
+2. **Behind an interface,** so that a large server may use Meilisearch or
    OpenSearch, kept up to date from the event bus, without the rest
    knowing.
 3. About one session for the first, two more for the second if the test
@@ -190,7 +190,7 @@ chosen, they are still found.
 Each is planned on its own when the test shows it is the next limit.
 
 1. **Home feeds written ahead,** as Mastodon's: a new post's ID put into a
-   Redis list for each follower on the site, the latest few hundred kept;
+   Redis list for each follower on the server, the latest few hundred kept;
    the busiest profiles' posts added when the feed is read, not written into
    a hundred thousand lists; the feed worked out as now for somebody whose
    list has gone, as after a long absence. About three to four sessions.
@@ -202,7 +202,7 @@ Each is planned on its own when the test shows it is the next limit.
 
 ## Phase 7: what was learned
 
-1. **`docs/scaling.md`:** what each size of site needs, measured, not
+1. **`docs/scaling.md`:** what each size of server needs, measured, not
    guessed: how many copies of what, how large a database, which phases it
    needs, and what it costs a month, on one server and on EKS. The recipes'
    sizes (`k8s/sizes/{small,medium,large}`, row 30) are made from it.
@@ -213,8 +213,8 @@ Each is planned on its own when the test shows it is the next limit.
 
 ## Out of scope
 
-1. Millions of people on one site.
-2. More than one region, and a site that survives a region going down.
+1. Millions of people on one server.
+2. More than one region, and a server that survives a region going down.
 3. Changing database: MySQL stays.
 
 ## Documentation

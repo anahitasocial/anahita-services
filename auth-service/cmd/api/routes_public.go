@@ -153,7 +153,7 @@ func (r *Routes) signupRoutes(api *apidoc.Router) {
 	// through a bundle with hundreds of packages behind it.
 	api.GET("/signup", h.Signup.Form).
 		With(form("The signup page",
-			"Or a page that says the site takes no registrations, or only by invitation."))
+			"Or a page that says the server takes no registrations, or only by invitation."))
 
 	api.POST("/signup", h.Signup.Add).
 		With(submit("Sign up",

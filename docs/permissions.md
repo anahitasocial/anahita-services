@@ -91,7 +91,7 @@ audiences of posts and profiles in one place.
 
 These people are allowed whatever a profile has set:
 
-- **Site administrators and super administrators**
+- **Administrators and super administrators**
 - **The profile's owner**: the person, or for a group its administrators
 
 The one exception is editing somebody else's reply, which nobody but its
@@ -145,13 +145,13 @@ told to no other server: groups are not on the fediverse.
 
 | Request | Allowed to |
 | --- | --- |
-| `POST` and `DELETE /socialgraph/<person>/blocks/<group>` | The group's administrators, and site administrators |
+| `POST` and `DELETE /socialgraph/<person>/blocks/<group>` | The group's administrators, and the server's administrators |
 | `GET /socialgraph/<group>/blocks/` | The same |
 
 Posts and replies in a group carry `authorized.block_from_owner`, true for the
-group's administrators and for site administrators on what somebody else wrote
+group's administrators and for the server's administrators on what somebody else wrote
 there (`permissions.CanBlockFromOwner`). In feeds and lists it is true for the
-group's administrators only; a site administrator blocks from the post's own
+group's administrators only; an administrator blocks from the post's own
 page.
 
 A post's access is always one of the levels above. There is no way to share a
@@ -187,7 +187,7 @@ Which audiences a post may have depends on where it is:
 | Your own profile | `public`, `registered`, `followers`, `leaders`, `mutuals`, `myself` |
 | Somebody else's profile | `public`, `registered`, `followers`, `leaders`, `mutuals` |
 | A group, as one of its followers | `public`, `registered`, `followers` |
-| A group, as one of its administrators, or as a site administrator | `public`, `registered`, `followers`, `admins` |
+| A group, as one of its administrators, or as an administrator | `public`, `registered`, `followers`, `admins` |
 
 Anything else is refused with 422 `access_not_allowed`, and the answer lists
 the audiences that are allowed. Two of the gaps are deliberate:
@@ -321,7 +321,7 @@ somebody in any one of them may reply.
 5. **The older switch**, `comment_status`, is kept in step: off is `nobody`,
    and turning it on makes `nobody` `anyone`. A post closed before this
    setting existed has no value stored and still reads as `nobody`.
-6. **A post from another server** (the fediverse or Bluesky) can be replied
+6. **A post from another server** can be replied
    to here by anybody who can see it, and its `reply_access` reads `anyone`.
    Who its author lets reply is their server's to hold to; nothing of it is
    kept here.
@@ -341,7 +341,7 @@ Three kinds of people can deal with what is said under a post:
 - **the author of the root**, wherever it is posted;
 - **the profile the root is on**: the person, or a group's or a website's
   administrators;
-- **site administrators.**
+- **the server's administrators.**
 
 The first is there for somebody who posts in a group they do not administer.
 The replies are under their post, and they can act on them without being one
@@ -376,11 +376,11 @@ there.
 
 ### Posting and replying as a channel
 
-Only a channel's admins, and the site's administrators, post on a channel,
+Only a channel's admins, and the server's administrators, post on a channel,
 whatever its saved features say (`CanPostTo`); what they post is the
 channel's, its owner and author. Under a channel's own post, a reply in
 words by one of its admins is the channel's too. Which admin wrote each is
-kept as `written_by`, sent to the channel's admins and the site's
+kept as `written_by`, sent to the channel's admins and the server's
 administrators alone. Anywhere else a reply is its writer's. Who may make a
 channel and connect its feed is `CHANNELS_FROM`, administrators unless set.
 See [Channels](channels.md).
@@ -406,7 +406,7 @@ socialgraph-service asks them.
 | --- | --- |
 | Follow a profile | Yourself, a profile you can see, and that has not blocked you; not somebody elsewhere who approves their followers, who is asked |
 | Unfollow | Always yours to do, whether or not you can still see the profile |
-| Remove a follower | Whoever looks after the profile: the person, a group's administrators, a site administrator. Not a block: the follower is not told, and may follow again ([Federation](federation.md#being-followed-from-another-server) for a follower elsewhere) |
+| Remove a follower | Whoever looks after the profile: the person, a group's administrators, an administrator. Not a block: the follower is not told, and may follow again ([Federation](federation.md#being-followed-from-another-server) for a follower elsewhere) |
 | Ask to follow | Yourself, of a profile that lets people ask, or somebody elsewhere who approves their followers, that has not blocked you, when you do not follow it already |
 | Accept a request | Whoever looks after the profile that was asked |
 | Ignore a request, or take it back | Whoever looks after the profile, or whoever asked |
@@ -483,7 +483,7 @@ empty for whoever may see the profile, which is where every profile starts.
    whatever this says.
 2. **The counts stay,** on the profile and on the fediverse, whose
    collections say how many and never who ([Federation](federation.md)).
-3. **The profile itself, its admins and the site's administrators** always
+3. **The profile itself, its admins and the server's administrators** always
    see its lists.
 4. **Set with `PATCH /people|groups|events/:id/graph-access`** (`graph_access`),
    by whoever may edit the profile; a group or an event refuses `leaders`
@@ -504,7 +504,7 @@ each person is in the graph (`data/repositories/invites.go`).
 
 **Who can invite** is the group's setting, `invite` under socialgraph-service:
 `admins` or `followers`. Default, and what a group that never set it gets:
-`admins`. Site administrators always can. Only to a group the inviter can see
+`admins`. Administrators always can. Only to a group the inviter can see
 that is in use. Nobody is invited to follow a person.
 
 **Who can be invited:** a person who follows the inviter. The answer for
@@ -531,7 +531,7 @@ an account here who neither follow the group nor have asked to, latest follower 
 name with `?q=` (roadmap row 183 of anahita-web). Whoever would be answered
 `pending` or `cooldown` is in the list with that answer as `standing`, so
 that they can be shown and not ticked. The same rule as inviting decides who
-may ask (403 otherwise). Followers from the fediverse and Bluesky are not
+may ask (403 otherwise). Followers from other servers are not
 listed: an invitation is answered here, and no other server acts on one.
 
 **An invitation** waits 30 days, then lapses. While it waits, the person
@@ -551,7 +551,7 @@ stops the next one. Whoever invited is not told of a refusal.
 | See who is still to answer | Whoever looks after the group |
 | Take an invitation back | Whoever made it, or whoever looks after the group |
 
-**Adding a follower without asking** is for site administrators alone
+**Adding a follower without asking** is for administrators alone
 (`CanAddOthersAsFollowers`), for moderation and for moving data. It was the
 group's `follower` setting, which is still stored and is no longer read.
 
@@ -716,7 +716,7 @@ it.
 ### Taking a post out of a quote
 
 The author of a quoted post can remove it from any note that quotes it
-(`DELETE /notes/<the quoting note>/quote`), and so can a site administrator.
+(`DELETE /notes/<the quoting note>/quote`), and so can an administrator.
 The note stays, saying "Post removed by its author". It cannot be undone, and
 the note cannot be made to quote the post again.
 
@@ -747,7 +747,7 @@ only while its saver can still see it.
 
 ## Mutes
 
-Somebody signed in can mute a person, here, on the fediverse or on Bluesky,
+Somebody signed in can mute a person, here or on another server,
 when they would rather not see them without blocking them (roadmap row 133).
 A mute is theirs alone: the person muted is not told, nothing is sent to
 their server, and nobody else can see whom somebody muted.
@@ -794,7 +794,7 @@ A profile read by somebody signed in says `is_muted_by_viewer`, with
 ## Blocking a server
 
 A person may block a whole server for themselves (roadmap row 152), as a
-super administrator refuses one for the site
+super administrator refuses one for the server
 ([Federation](federation.md#servers-that-are-refused)). For them alone:
 
 1. **Nothing from it is shown:** posts, replies, reposts and quotes from
@@ -830,11 +830,11 @@ and so on), marked as pinned.
    pin here will be a pin there with nothing left over.
 2. **The pin is the profile's, not the post's.** It is set by whoever the
    profile belongs to: a person on their own profile, and a group's
-   administrators in the group; and site administrators, who may change any
+   administrators in the group; and the server's administrators, who may change any
    post. The author of a post in a group they do not run can edit and remove
    their post, and cannot pin it.
 3. **Offered in feeds to whoever runs the profile.** Feeds and lists offer Pin
-   to the profile and its administrators only; a site administrator pins from
+   to the profile and its administrators only; an administrator pins from
    the post's own page (`permissions.RunsProfile`).
 4. **Only a post at the top level.** A reply is read in its thread.
 5. **It changes the order and nothing else.** A pinned post is seen by exactly
@@ -857,7 +857,7 @@ address asks.
 | The post's author | Always, whatever the post says |
 | Somebody who can see the post, when it does not | No (`403`) |
 | Somebody who cannot see the post | No, and told there is no such post (`404`) |
-| A visitor on a site in `preview` mode | No |
+| A visitor on a server in `preview` mode | No |
 
 Allowing download never widens who can see a post: it is asked only of
 somebody who already can.
@@ -880,7 +880,7 @@ A custom feed is its maker's, and has an audience of its own. See
    uses. A public feed built on a private group shows that group's posts to
    its followers alone. A feed never widens what anybody may see.
 3. **Whoever may see a feed** may read it, copy it, and keep it on their home
-   page. Its owner, and site administrators, may change and delete it.
+   page. Its owner, and administrators, may change and delete it.
 4. **Making and changing one** needs somebody signed in, with the
    `media:write` scope. A person owns 10 at most.
 5. **No new public feed** on an installation that takes no new public content
@@ -924,7 +924,7 @@ administrator is made from `SUPER_ADMIN_EMAIL` (see
 | Of whom | A person here: not a group, not a profile from another server, not a deleted person |
 | Recorded | In `node_deletion_logs`, as `made-registered`, `made-admin` or `made-super-admin`, with who did it |
 | When it takes effect | At the person's next token, within fifteen minutes |
-| Who is told it | The person themselves and the site's administrators. A profile's `person_type`, read alone or in the list of people, is left out for anybody else, signed in or not: it would tell a stranger whom to aim at, and nobody else has a use for it (`actor-service/responses/person.go`, `typeFor`; the user, 2026-10-28) |
+| Who is told it | The person themselves and the server's administrators. A profile's `person_type`, read alone or in the list of people, is left out for anybody else, signed in or not: it would tell a stranger whom to aim at, and nobody else has a use for it (`actor-service/responses/person.go`, `typeFor`; the user, 2026-10-28) |
 
 What sets a super administrator apart is the installation's configuration and
 its system tasks, which is why an administrator may add administrators but not
@@ -945,13 +945,13 @@ own rule, set in code and not changeable per profile:
 
 | Action | Who may |
 | --- | --- |
-| Disable or enable | Site administrators and super administrators |
+| Disable or enable | Administrators and super administrators |
 | Archive | The person themselves, a group's administrators, or a super administrator |
-| Delete, with 30 days to restore | The person themselves, a group's administrators, or a site administrator |
+| Delete, with 30 days to restore | The person themselves, a group's administrators, or an administrator |
 | Purge, with no way back | Super administrators only |
-| Remove as spam, at once and with no way back | Site administrators and super administrators; never an administrator's or a super administrator's account, nor their own: see [Removing as spam](account-lifecycle.md#removing-as-spam) |
+| Remove as spam, at once and with no way back | Administrators and super administrators; never an administrator's or a super administrator's account, nor their own: see [Removing as spam](account-lifecycle.md#removing-as-spam) |
 | See the list of accounts and their activity | Super administrators only |
-| Appoint an administrator to any group | Site administrators and super administrators |
+| Appoint an administrator to any group | Administrators and super administrators |
 | Change a person's account type | Administrators make administrators of registered people; the rest is super administrators'; never their own: see [Account types](#account-types) |
 
 What each one does is in [Account lifecycle](account-lifecycle.md).
@@ -967,7 +967,7 @@ The defaults live in `graph-grpc-defaults/actor_features/`:
 | `group.json` | Groups, layered over `default.json` |
 | `event.json` | Events, layered over `default.json` |
 | `channel.json` | Channels, layered over `default.json`: nothing for followers to add; notes, photos, videos and sounds for its admins, articles and topics for them to turn on |
-| `instance.json` | Not in the image: what the whole site offers, which every profile is cut to after the others are layered ([What a site offers](instance-features.md)) |
+| `instance.json` | Not in the image: what the whole server offers, which every profile is cut to after the others are layered ([What a server offers](instance-features.md)) |
 
 Each service lists its `add_permissions` as an entity and a level:
 
@@ -1010,12 +1010,12 @@ to pick up a change.
 
 Only use the values listed under [Accepted values](#accepted-values). A value
 the permission checks do not recognise refuses everybody except the owner, the
-profile's administrators and site administrators, and nothing reports it.
+profile's administrators and the server's administrators, and nothing reports it.
 
 ## What profile owners can change
 
 A profile's owner and its administrators can change the levels for their own
-profile under **Settings › Permissions**. Site administrators can too, for any
+profile under **Settings › Permissions**. The server's administrators can too, for any
 profile.
 
 - A profile that has never saved this tab follows the defaults, including any

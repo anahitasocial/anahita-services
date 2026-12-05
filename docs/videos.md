@@ -21,7 +21,7 @@ Its routes are in the API reference: [video-service](api/index.html#video-servic
 9. [GIFs and animated PNGs](#gifs-and-animated-pngs)
 10. [Downloading](#downloading)
 11. [Audio posts](#audio-posts)
-12. [Videos from other networks](#videos-from-other-networks)
+12. [Videos from other servers](#videos-from-other-servers)
 13. [Endpoints](#endpoints)
 14. [Settings](#settings)
 15. [Storage](#storage)
@@ -257,14 +257,14 @@ As for a photo, and by the same rules: see
 A sound is a post of its own kind, made by this service and its worker and
 sent as a video is: see [Audio posts](audio.md).
 
-## Videos from other networks
+## Videos from other servers
 
 A post from Bluesky or the fediverse that carries a video is kept with its
 poster as its picture, and says where the video is (`media_elsewhere` in
 its meta: its kind, the file's address, its page and its site), roadmap
 row 120 ([Audio and video from everywhere](plans/audio-and-video.md)). The
 video is **copied here the first time somebody presses play,** and played
-from this site's storage, **never from its own server,** which would tell
+from this server's storage, **never from its own server,** which would tell
 that server who watched.
 
 1. **Pressing play,** somebody signed in asks for it
@@ -272,7 +272,7 @@ that server who watched.
    and asks after it (`GET`) every two seconds. Somebody signed out is led
    to its page there.
 2. **The worker** fetches it, from public addresses only and not from a
-   server this site refuses, at most `REMOTE_MEDIA_MAX_BYTES` and
+   server refused here, at most `REMOTE_MEDIA_MAX_BYTES` and
    `REMOTE_MEDIA_MAX_SECONDS`, and keeps **one file,** at 720 or its own
    height when smaller. An MP4 that already plays everywhere (H.264 in
    4:2:0, AAC or no sound, 720 or less) is kept as it is, made to start at
@@ -339,7 +339,7 @@ Kubernetes.
 | `ANIMATION_MAX_BYTES` | The largest GIF or animated PNG taken. 25 MB (`26214400`) unless said, and never more than `VIDEO_MAX_BYTES` |
 | `ANIMATION_MAX_SECONDS` | The longest one. `30` unless said, and never more than `VIDEO_MAX_SECONDS` |
 | `AUDIO_UPLOADS` | `off` where no sound may be posted, chosen or recorded; on unless said, where videos may be. Off, no profile has audio posts (no Audio button, no Audio tab), `video-service` refuses a sound (`audio_off`), and those posted already go on being shown. Read by `graph-grpc-service`, `video-service` and `auth-service` |
-| `AUDIO_RECORDING` | `on` where the web app may offer to record a sound with the microphone; off unless said, and never where `AUDIO_UPLOADS` is off. Recording people, and posting what one has no right to, are a site's to allow (the user, 2026-11-08): read the [terms](https://github.com/anahitasocial/anahita-web/blob/main/src/statics/legal/tos.md) first. A recording arrives as a file, as one chosen does, so this says what is offered, not what is taken. Read by `auth-service`, which says it in NodeInfo |
+| `AUDIO_RECORDING` | `on` where the web app may offer to record a sound with the microphone; off unless said, and never where `AUDIO_UPLOADS` is off. Recording people, and posting what one has no right to, are a server's to allow (the user, 2026-11-08): read the [terms](https://github.com/anahitasocial/anahita-web/blob/main/src/statics/legal/tos.md) first. A recording arrives as a file, as one chosen does, so this says what is offered, not what is taken. Read by `auth-service`, which says it in NodeInfo |
 | `AUDIO_MAX_BYTES` | The largest file taken to make an audio post. 500 MB unless said |
 | `AUDIO_MAX_SECONDS` | The longest audio post. `3600`, an hour, unless said |
 | `REMOTE_MEDIA_MAX_BYTES` | The largest file from another network copied here. 100 MB unless said |
@@ -410,7 +410,7 @@ once; each needs processor and working space of its own.
 | The uploads | `video-service/data/repositories/uploads.go`, table `video_uploads`, tested in `uploads_integration_test.go` |
 | Where large files may be written and read | `file-grpc-service/data/services/uploads.go` (`UploadsPrefix`, `WorkerPrefix`) |
 | Audio posts | `video-service/encode/audio.go` (tested in `audio_test.go`), `video-service/worker/worker.go` (`makeAudio`), `anahita-libs/videos/audio.go`; the kind of upload in `video_uploads.kind` |
-| Videos from other networks | `video-service/cmd/api/handlers/elsewhere.go`, `video-service/worker/elsewhere.go` (tested in `elsewhere_test.go`), `video-service/data/repositories/elsewhere.go`, table `media_elsewhere`; what a post says of one, `anahita-libs/videos/elsewhere.go`; kept when a post arrives by `atproto-service/cmd/api/handlers/elsewhere.go` and `activitypub-service/cmd/api/handlers/inbox.go` |
+| Videos from other servers | `video-service/cmd/api/handlers/elsewhere.go`, `video-service/worker/elsewhere.go` (tested in `elsewhere_test.go`), `video-service/data/repositories/elsewhere.go`, table `media_elsewhere`; what a post says of one, `anahita-libs/videos/elsewhere.go`; kept when a post arrives by `atproto-service/cmd/api/handlers/elsewhere.go` and `activitypub-service/cmd/api/handlers/inbox.go` |
 | Settings | `video-service/config/config.go`, `anahita-libs/videos/settings.go` |
 | The two images | `dockerfiles/video-service.dockerfile`, `dockerfiles/video-worker.dockerfile` |
 
@@ -419,7 +419,7 @@ once; each needs processor and working space of its own.
 1. Telling the uploader, by a notification, that a video is ready or has
    failed. The composer asks.
 2. Changing size while playing (HLS), captions, and a choice of poster.
-3. Sound from other networks played here: phase 3 of
+3. Sound from other servers played here: phase 3 of
    [Audio and video from everywhere](plans/audio-and-video.md); a sound from
    Mastodon leads to its page until then.
 4. Animated WebP, until ffmpeg reads one; and keeping what is see-through in

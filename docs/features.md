@@ -97,7 +97,7 @@ is gathered at the end, [for planning](#not-built).
 | Feature | Anahita | |
 | --- | --- | --- |
 | Video transcoding | yes | [Videos](videos.md) |
-| Play videos from other servers | yes | Copied here when first played, never streamed from their server ([Videos](videos.md#videos-from-other-networks)) |
+| Play videos from other servers | yes | Copied here when first played, never streamed from their server ([Videos](videos.md#videos-from-other-servers)) |
 | Adaptive streaming (HLS) | no | |
 | Live streaming | no | |
 | Subtitles and captions | no | |
@@ -155,7 +155,7 @@ is gathered at the end, [for planning](#not-built).
 | CAPTCHA on sign up | no | A hidden field and a timing check instead ([Registration](registration.md#protection-against-bots)) |
 | Moderation audit log | partly | Each case records who decided it and what was done |
 | Appeal moderation decisions | no | On the roadmap, kept for later (row 158) |
-| Custom content rules | yes | The site's, a group's and an event's rules |
+| Custom content rules | yes | The server's, a group's and an event's rules |
 
 ## Discovery
 
@@ -164,7 +164,7 @@ is gathered at the end, [for planning](#not-built).
 | Full-text search | yes | [Search](search.md) |
 | Trending content | yes | [Hashtags and locations](hashtags.md#trending) |
 | Profile directory | yes | |
-| Local timeline | yes | A custom feed of Everyone, Posted: On this site, shared with whoever the site wants to show it to ([Custom feeds](feeds.md)) |
+| Local timeline | yes | A custom feed of Everyone, Posted: On this server, shared with whoever the server wants to show it to ([Custom feeds](feeds.md)) |
 | Federated timeline | no | |
 | RSS feeds | yes | Profiles, hashtags, locations and shared custom feeds, the newest 20 public posts ([Web shell](web-shell.md#rss-feeds)) |
 | Relay support | no | |
@@ -232,7 +232,7 @@ Every **no** and **planned** above, gathered for planning.
    Mastodon's do not have a place for (2026-10-12).
 2. Lists: custom feeds are lists already (2026-11-22).
 3. Unlisted posts: Anahita has no public timeline to leave a post out of;
-   a site's timeline is a feed somebody makes (2026-11-22).
+   a server's timeline is a feed somebody makes (2026-11-22).
 
 **Not built, and open to plan:**
 

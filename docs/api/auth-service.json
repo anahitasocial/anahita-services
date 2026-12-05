@@ -469,7 +469,7 @@
         "properties": {
           "metadata": {
             "additionalProperties": {},
-            "description": "What the web app reads of the installation: `nodeName`, `nodeDescription`, `logoUrl`, `registrationMode`, `approvalRequired`, `invitationsAccepted`, `invitesFrom`, `groupsFrom`, `eventsFrom`, `channelsFrom`, `locationsFrom`, `minContentAccess`, `readAccess`, `networks`, `photoMaxFiles`, `siteRules`, `spamRemovalMaxDays`, `accountGraceDays`, `videoUploads`, `videoMaxBytes`, `videoMaxSeconds`, `animationMaxBytes`, `animationMaxSeconds`, `audioMaxBytes`, `audioMaxSeconds`, `audioUploads`, `audioRecording`, `postMaxLength`, `postLinkLength`, `offers` (what the instance offers: `profiles` and `posts`), `termsOfServiceUrl`, `privacyPolicyUrl`, and the support contacts `supportEmail`, `supportPhone` and `supportWebsite`.",
+            "description": "What the web app reads of the installation: `nodeName`, `nodeDescription`, `logoUrl`, `registrationMode`, `approvalRequired`, `invitationsAccepted`, `invitesFrom`, `groupsFrom`, `eventsFrom`, `channelsFrom`, `locationsFrom`, `minContentAccess`, `readAccess`, `networks`, `photoMaxFiles`, `siteRules`, `spamRemovalMaxDays`, `accountGraceDays`, `videoUploads`, `videoMaxBytes`, `videoMaxSeconds`, `animationMaxBytes`, `animationMaxSeconds`, `audioMaxBytes`, `audioMaxSeconds`, `audioUploads`, `audioRecording`, `postMaxLength`, `postLinkLength`, `offers` (what the server offers: `profiles` and `posts`), `termsOfServiceUrl`, `privacyPolicyUrl`, and the support contacts `supportEmail`, `supportPhone` and `supportWebsite`.",
             "type": [
               "object",
               "null"
@@ -1289,7 +1289,7 @@
           },
           "rules": {
             "$ref": "#/components/schemas/auth.Rules",
-            "description": "The site's rules, and the version agreed to: everybody ticks each before using the site, and again when the version is raised."
+            "description": "The site's rules, and the version agreed to: everybody ticks each before using the server, and again when the version is raised."
           }
         },
         "required": [
@@ -1847,7 +1847,7 @@
             ]
           }
         ],
-        "summary": "People, groups, events or channels, for cleaning up a site",
+        "summary": "People, groups, events or channels, for cleaning up a server",
         "tags": [
           "auth-service"
         ],
@@ -1979,7 +1979,7 @@
     },
     "/accounts/{id}/person-type": {
       "patch": {
-        "description": "Registered, administrator or super administrator. An administrator may make somebody registered an administrator; making a super administrator, and taking a type away, are a super administrator's. Nobody changes their own, so the last super administrator cannot be demoted: one who wants to step down makes somebody else a super administrator first. Recorded with who did it (`made-registered`, `made-admin`, `made-super-admin`). It takes effect at the person's next token, within fifteen minutes.\n\nWho may call it: a site administrator, with a token that carries `actors:write`, who has just proved who they are again.",
+        "description": "Registered, administrator or super administrator. An administrator may make somebody registered an administrator; making a super administrator, and taking a type away, are a super administrator's. Nobody changes their own, so the last super administrator cannot be demoted: one who wants to step down makes somebody else a super administrator first. Recorded with who did it (`made-registered`, `made-admin`, `made-super-admin`). It takes effect at the person's next token, within fifteen minutes.\n\nWho may call it: an administrator, with a token that carries `actors:write`, who has just proved who they are again.",
         "operationId": "patchAccountsByIdPersonType",
         "parameters": [
           {
@@ -2284,7 +2284,7 @@
                 }
               }
             },
-            "description": "`version_not_current`: the site's rules are at another version now"
+            "description": "`version_not_current`: the server's rules are at another version now"
           }
         },
         "security": [
@@ -2292,7 +2292,7 @@
             "bearer": []
           }
         ],
-        "summary": "Agree to the site's rules",
+        "summary": "Agree to the server's rules",
         "tags": [
           "auth-service"
         ],
@@ -3487,7 +3487,7 @@
                 }
               }
             },
-            "description": "`invitations_closed`: the site takes no one new; or, without a body, the viewer may not invite"
+            "description": "`invitations_closed`: the server takes no one new; or, without a body, the viewer may not invite"
           },
           "409": {
             "content": {
@@ -6206,7 +6206,7 @@
     },
     "/signup": {
       "get": {
-        "description": "Or a page that says the site takes no registrations, or only by invitation.\n\nWho may call it: anyone, signed in or not.",
+        "description": "Or a page that says the server takes no registrations, or only by invitation.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getSignup",
         "responses": {
           "200": {
@@ -6372,7 +6372,7 @@
     },
     "/signup-requests": {
       "get": {
-        "description": "Where registration is by approval: oldest first, each with whether the username asked for is still free.\n\nWho may call it: a site administrator, with a token that carries `actors:read`.",
+        "description": "Where registration is by approval: oldest first, each with whether the username asked for is still free.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
         "operationId": "getSignupRequests",
         "parameters": [
           {
@@ -6455,7 +6455,7 @@
     },
     "/signup-requests/{id}/approve": {
       "post": {
-        "description": "Makes the account, and tells them by mail.\n\nWho may call it: a site administrator, with a token that carries `actors:write`.",
+        "description": "Makes the account, and tells them by mail.\n\nWho may call it: an administrator, with a token that carries `actors:write`.",
         "operationId": "postSignupRequestsByIdApprove",
         "parameters": [
           {
@@ -6537,7 +6537,7 @@
     },
     "/signup-requests/{id}/reject": {
       "post": {
-        "description": "They are told by mail; the note is not sent.\n\nWho may call it: a site administrator, with a token that carries `actors:write`.",
+        "description": "They are told by mail; the note is not sent.\n\nWho may call it: an administrator, with a token that carries `actors:write`.",
         "operationId": "postSignupRequestsByIdReject",
         "parameters": [
           {
@@ -6857,7 +6857,7 @@
             "bearer": []
           }
         ],
-        "summary": "What this site says about itself",
+        "summary": "What this server says about itself",
         "tags": [
           "auth-service"
         ],

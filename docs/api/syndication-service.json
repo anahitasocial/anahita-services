@@ -229,7 +229,7 @@
         "x-viewer": "signed_in"
       },
       "get": {
-        "description": "The feed a channel reads, for its admins and the site's administrators.\n\nWho may call it: somebody signed in.",
+        "description": "The feed a channel reads, for its admins and the server's administrators.\n\nWho may call it: somebody signed in.",
         "operationId": "getChannelsConnectFeedsByChannelId",
         "parameters": [
           {

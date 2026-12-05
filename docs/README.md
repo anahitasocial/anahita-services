@@ -10,7 +10,7 @@ order to read them.
 | To | Read |
 | --- | --- |
 | Understand the ideas behind it | [Why Anahita](why-anahita.md) |
-| Put an instance on the web | [Setting up](setting-up.md) |
+| Put a server on the web | [Setting up](setting-up.md) |
 | Change how it looks, what it says and what it allows | [Customising](customising.md) |
 | Run it from day to day: upgrades, storage, accounts, reports | [Operating](operating.md) |
 | Write an app or a service against it | [Developing](developing.md) |
@@ -35,12 +35,12 @@ The pages, grouped by what they are about, each group in the order to read it.
    6. [Tests](getting-started.md#tests)
    7. [Other targets](getting-started.md#other-targets)
    8. [With an AI agent](getting-started.md#with-an-ai-agent)
-2. [Setting up](setting-up.md) — putting an instance on the web, step by step
+2. [Setting up](setting-up.md) — putting a server on the web, step by step
 3. [Configuration](configuration.md) — every environment variable
    1. [Shared](configuration.md#shared)
    2. [Client addresses](configuration.md#client-addresses)
    3. [Internal calls](configuration.md#internal-calls)
-   4. [Site identity](configuration.md#site-identity)
+   4. [Server identity](configuration.md#server-identity)
    5. [Registration](configuration.md#registration)
    6. [Privacy of the installation](configuration.md#privacy-of-the-installation)
    7. [First super administrator](configuration.md#first-super-administrator)
@@ -55,7 +55,7 @@ The pages, grouped by what they are about, each group in the order to read it.
    16. [The web shell](configuration.md#the-web-shell)
    17. [Video](configuration.md#video)
    18. [Download your data](configuration.md#download-your-data)
-4. [Deploying](deploying.md) — a live site on Kubernetes, on any provider
+4. [Deploying](deploying.md) — a live server on Kubernetes, on any provider
    1. [What you need](deploying.md#what-you-need)
    2. [How the manifests are laid out](deploying.md#how-the-manifests-are-laid-out)
    3. [Hostnames](deploying.md#hostnames)
@@ -69,13 +69,13 @@ The pages, grouped by what they are about, each group in the order to read it.
    11. [Running more than one copy of a service](deploying.md#running-more-than-one-copy-of-a-service)
    12. [Trying it on your own machine](deploying.md#trying-it-on-your-own-machine)
    13. [One machine without Kubernetes](deploying.md#one-machine-without-kubernetes)
-5. [Deploying on EKS](deploying-eks.md) — an example of a site on Amazon EKS, with RDS, ElastiCache, S3 and SES, its costs, and deleting it all
+5. [Deploying on EKS](deploying-eks.md) — an example of a server on Amazon EKS, with RDS, ElastiCache, S3 and SES, its costs, and deleting it all
 6. [Releases](releases.md) — Embryo and Birth, what a version number says, and how Anahita Web and the other clients follow the services' releases
    1. [With Anahita Web](releases.md#with-anahita-web)
    2. [Version numbers](releases.md#version-numbers)
    3. [Making one](releases.md#making-one)
    4. [What is rebuilt](releases.md#what-is-rebuilt)
-7. [Licensing](licensing.md) — what the licences allow, for running a site and for building on it
+7. [Licensing](licensing.md) — what the licences allow, for running a server and for building on it
 
 ### AI agents
 
@@ -93,7 +93,7 @@ The pages, grouped by what they are about, each group in the order to read it.
 3. [How things are found](how-things-are-found.md) — the home page, custom feeds, search, suggestions and trending: what each orders by, and what is never used
 4. [Features](features.md) — what Anahita does, by the 128 questions FediDB compares fediverse software by, and what is not built yet
 
-### Run a site
+### Run a server
 
 1. [Operating](operating.md) — from day to day: upgrades, storage, accounts, reports
 2. [Customising](customising.md) — how it looks, what it says and what it allows
@@ -110,7 +110,7 @@ The pages, grouped by what they are about, each group in the order to read it.
    10. [NodeInfo](registration.md#nodeinfo)
    11. [The first super administrator](registration.md#the-first-super-administrator)
    12. [Where the code is](registration.md#where-the-code-is)
-4. [Privacy](privacy.md) — who can see a post, a profile and the site, and the settings an installation makes
+4. [Privacy](privacy.md) — who can see a post, a profile and the server, and the settings an installation makes
    1. [The audiences](privacy.md#the-audiences)
    2. [Who can see a post](privacy.md#who-can-see-a-post)
    3. [Who can see a profile or a group](privacy.md#who-can-see-a-profile-or-a-group)
@@ -141,11 +141,11 @@ The pages, grouped by what they are about, each group in the order to read it.
    7. [The sweeper](account-lifecycle.md#the-sweeper)
    8. [Groups left without an administrator](account-lifecycle.md#groups-left-without-an-administrator)
    9. [Where the code is](account-lifecycle.md#where-the-code-is)
-7. [What a site offers](instance-features.md) — instance.json: the kinds of profile and of post a site offers, and what it leaves out
+7. [What a server offers](instance-features.md) — instance.json: the kinds of profile and of post a server offers, and what it leaves out
    1. [The file](instance-features.md#the-file)
    2. [What follows from it](instance-features.md#what-follows-from-it)
    3. [Video and sound](instance-features.md#video-and-sound)
-   4. [Giving a site its own](instance-features.md#giving-a-site-its-own)
+   4. [Giving a server its own](instance-features.md#giving-a-server-its-own)
    5. [Where the code is](instance-features.md#where-the-code-is)
 
 ### Profiles
@@ -306,14 +306,14 @@ five, under Profiles.
    9. [GIFs and animated PNGs](videos.md#gifs-and-animated-pngs)
    10. [Downloading](videos.md#downloading)
    11. [Audio posts](videos.md#audio-posts), a pointer to [Audio posts](audio.md)
-   12. [Videos from other networks](videos.md#videos-from-other-networks)
+   12. [Videos from other servers](videos.md#videos-from-other-servers)
    13. [Endpoints](videos.md#endpoints)
    14. [Settings](videos.md#settings)
    15. [Storage](videos.md#storage)
    16. [Running it, and not running it](videos.md#running-it-and-not-running-it)
    17. [Where the code is](videos.md#where-the-code-is)
    18. [What is not built](videos.md#what-is-not-built)
-3. [Audio posts](audio.md) — a sound posted or recorded: one M4A at an even loudness, its cover, its waveform, its listening card, and how it goes to the fediverse and Bluesky
+3. [Audio posts](audio.md) — a sound posted or recorded: one M4A at an even loudness, its cover, its waveform, its listening card, and how it goes to other servers
    1. [Posting one](audio.md#posting-one)
    2. [What the worker does](audio.md#what-the-worker-does)
    3. [The post](audio.md#the-post)
@@ -419,7 +419,7 @@ five, under Profiles.
    27. [Posts and people that are removed](federation.md#posts-and-people-that-are-removed)
    28. [Bluesky](federation.md#bluesky)
    29. [Where the code is](federation.md#where-the-code-is)
-2. [A channel's feed](channels.md#its-feed) — a website's feed read and posted as a channel's notes, on the fediverse and Bluesky as the channel's ([Channels](channels.md), under Profiles above)
+2. [A channel's feed](channels.md#its-feed) — a website's feed read and posted as a channel's notes, on other servers as the channel's ([Channels](channels.md), under Profiles above)
 3. [The federation lab](federation-lab.md) — trying federation on one machine: names, certificates, and another server to talk to
    1. [Why it is needed](federation-lab.md#why-it-is-needed)
    2. [What is in it](federation-lab.md#what-is-in-it)
@@ -496,8 +496,8 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Notifications: right, then worth acting on](plans/done/notifications.md) | 79, 80 | done 2026-10-19 |
 | [Sign in with a code; codes instead of links](plans/done/login-code.md) | 6, 6b | done 2026-10-03 (step-up by code left out by decision) |
 | [Notes as replies](plans/done/notes-as-replies.md) | 7 | done 2026-10-05: every comment is a reply, a post's author chooses who can reply, and comment-service is removed |
-| [Federation: ActivityPub and AT Protocol](plans/federation.md) | 8 | phase 0 done 2026-10-12; phase 1, ActivityPub, mostly built 2026-10-13: see [Federation](federation.md). AT Protocol built 2026-10-13 as connected accounts: everybody reads Bluesky, and whoever connects their own account posts, replies, likes, reposts and follows there. Hosting Bluesky identities on a server of the site's own is [plans/atproto-server.md](plans/atproto-server.md), to be decided |
-| [Keeping what comes from other networks within bounds](plans/remote-content-limits.md) | 47 | built 2026-10-13 (`REMOTE_*`); videos built 2026-11-08 in [Audio and video from everywhere](plans/audio-and-video.md) |
+| [Federation: ActivityPub and AT Protocol](plans/federation.md) | 8 | phase 0 done 2026-10-12; phase 1, ActivityPub, mostly built 2026-10-13: see [Federation](federation.md). AT Protocol built 2026-10-13 as connected accounts: everybody reads Bluesky, and whoever connects their own account posts, replies, likes, reposts and follows there. Hosting Bluesky identities on a PDS of the server's own is [plans/atproto-server.md](plans/atproto-server.md), to be decided |
+| [Keeping what comes from other servers within bounds](plans/remote-content-limits.md) | 47 | built 2026-10-13 (`REMOTE_*`); videos built 2026-11-08 in [Audio and video from everywhere](plans/audio-and-video.md) |
 | [Anahita as an AT Protocol server](plans/atproto-server.md) | 51 | recorded 2026-10-14; to be decided in the future |
 | [Link previews](plans/done/link-previews.md) | 10 | built 2026-10-11, with the web shell of its part B |
 | [Downloading what a post holds](plans/done/downloads.md) | 37 | built 2026-10-11 |
@@ -520,7 +520,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [One clean schema](plans/done/migration-baseline.md) | 27 | done 2026-10-17: the migrations folded into `init.sql` and `legacy/upgrade.sql`, the PHP upgrade fixed, `make schema_test`, NULL only where it means something ([The database](architecture.md#the-database)) |
 | [The API reference, made from the code](plans/done/api-reference.md) | 38 | done 2026-10-15: every route described, `docs/api/index.html`, answers checked in the handler tests |
 | [Documentation agents can use, and an MCP server](plans/done/docs-for-agents.md) | 39 | done 2026-10-27: the MCP server is anahita-mcp |
-| [Anahita Recipes: a site ready to run, for each purpose](plans/recipes.md) | 40 | planned again 2026-11-07 by purpose: `commons` and `php-migration` first, each a directory that stands alone in `anahita-recipes`; anahita-web's roadmap row 30 |
+| [Anahita Recipes: a server ready to run, for each purpose](plans/recipes.md) | 40 | planned again 2026-11-07 by purpose: `commons` and `php-migration` first, each a directory that stands alone in `anahita-recipes`; anahita-web's roadmap row 30 |
 | [Running Anahita on k3s and on EKS](plans/done/k3s-and-eks.md) | 76 | done 2026-11-18: the `k3s` overlay and its components, tried on k3d; the k3s manual became the recipes, run on banu.io; [Deploying on EKS](deploying-eks.md), an example not run on EKS (the user's choice) |
 | [Sweeping away unused hashtags and locations](plans/done/tag-sweep.md) | 88 | done 2026-10-27: the sweeper removes a hashtag or location no post carries, a day old, but a location a feed names; `sweeper -tags-only` |
 | [Sweeping away stored files nothing names](plans/done/file-sweep.md) | 89 | done 2026-11-07: a nightly sweep through file-grpc-service's `Browse` removes what no row names under `assets/v1/`, a day old, kept unless sure; dry until FILE_SWEEP=on |
@@ -532,7 +532,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [WebP, HEIC and AVIF photos](plans/done/photo-formats.md) | 135 | done 2026-11-09; planned 2026-11-08: taken in and kept as JPEG, WebP by Go, HEIC and AVIF by `heif-convert` in photo-service's image |
 | [Pictures, GIFs, videos and sounds in a thread's notes](plans/done/thread-media.md) | 143 | done 2026-11-09: photos in any note, set in the thread's own transaction (2026-11-08); a GIF, a video or a sound in any note, the notes after it kept with its upload and made by the worker once it is ready |
 | [Short posts of 500 characters](plans/done/short-posts.md) | 144 | done 2026-11-08: 500 for every short post, articles, topics and events keeping 8,000; a link counted as 23, and shortened for Bluesky; a count like Bluesky's |
-| [What a site offers](plans/done/instance-features.md) | 139 | done 2026-11-18; its first part built 2026-11-09: instance.json, the kinds of profile and post a site offers; lists' layouts and the tutorials later |
+| [What a site offers](plans/done/instance-features.md) | 139 | done 2026-11-18; its first part built 2026-11-09: instance.json, the kinds of profile and post a server offers; lists' layouts and the tutorials later |
 | [Direct messages, and being found on the fediverse](plans/direct-messages.md) | 123 | planned 2026-11-03: listed on FediDB, FediDB's 128 questions answered in features.md, then messages here and with the fediverse as private mentions, with consent first |
 | [Moving: who you follow, your followers, and your posts](plans/done/moving.md) | 124 | done 2026-11-18: parts 1 to 3 built 2026-11-08 (lists in and out; following somebody who moved; moving one's own account); part 4, posts, is row 160 of its own; brought forward 2026-11-08, with blocks, mutes and saved posts, from a download or a single CSV; planned 2026-11-03: following out and in as Mastodon's CSV, heeding others' moves, moving oneself between Anahitas and with Mastodon with a signpost left behind, then posts between Anahitas |
 | [Muting profiles](plans/done/muting.md) | 133 | done 2026-11-08: a mute hides somebody's posts, reposts and replies from the person who muted, everywhere but their own profile, and their notifications by a tick; for a day, a week, a month or until unmuted; nobody told, nothing sent; Mute in a person's menu and on what they posted, Settings › Privacy › Muted |
@@ -542,7 +542,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Testing and scaling Anahita](plans/scaling.md) | 141 | planned 2026-11-07: metrics, a load test of 100,000 and 300,000 people, durable shared queues, a writer and readers, search on an index; feeds written ahead and caches only if the test calls for them |
 | [Imports, and moving a WordPress blog](plans/imports.md) | 142 | phase 1 built 2026-11-08, imports in import-export-service; the WordPress plugin and the redirect script later; planned 2026-11-07: imports in import-export-service, no new service, asking the owning services; a WordPress plugin that sends chosen posts with their dates, sent nowhere, then gives an index.php that redirects |
 | [Dependency alerts](plans/done/dependency-alerts.md) | 93 | done 2026-11-01, `v1.0.9`: the 744 alerts were 12 packages; Go 1.27.3, gRPC 1.85.0 and the rest in every module, and security updates now one pull request |
-| [Refusing an account from another network](plans/done/refused-accounts.md) | 94 | done 2026-10-29: administrators refuse one fediverse or Bluesky account for the site, by its address or DID, and what is here of it is removed; listed in Site settings → Fediverse → Accounts |
+| [Refusing an account from another network](plans/done/refused-accounts.md) | 94 | done 2026-10-29: administrators refuse one fediverse or Bluesky account for the server, by its address or DID, and what is here of it is removed; listed in Server settings → Federated → Refused profiles |
 | [Animated images: GIF, APNG and animated WebP, through the video service](plans/done/animated-images.md) | 41 | done 2026-10-14: GIFs and animated PNGs (not WebP), and video posts going to other servers and Bluesky |
 | [A command-line client for Anahita](plans/cli-client.md) | 42 | recorded 2026-10-12 for later; waits for the API reference |
 | [Translating posts](plans/translation.md) | 43 | recorded 2026-10-12 for later: LibreTranslate and DeepL behind one interface |
@@ -565,5 +565,5 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [One actor service: people and groups merged](plans/done/actor-service.md) | 29 | done 2026-10-05 (nothing needing a signed-in session was tried) |
 | [Several images per photo post; photo sets removed](plans/done/photo-albums.md) | 17, 18 | 18 done 2026-10-03; 17 done 2026-10-05 (posting and the web parts not yet tried in a browser) |
 | [Language on posts](plans/done/content-language.md) | 20 | done 2026-10-05 in a smaller form: the author chooses, nothing is detected |
-| [Instance privacy and the composer audience picker](plans/done/instance-privacy.md) | 13 | done 2026-10-05 (the web parts not yet tried in a browser) |
+| [Server privacy and the composer audience picker](plans/done/instance-privacy.md) | 13 | done 2026-10-05 (the web parts not yet tried in a browser) |
 | [Cloud-neutral storage and deployment](plans/done/cloud-neutral.md) | 9 | done 2026-10-03 (non-AWS providers other than Garage untested) |

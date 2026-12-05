@@ -88,7 +88,7 @@ a public issue.
 | The services and `anahita-libs` | [GNU AGPL-3.0](LICENSE): anyone may run, change and share them; whoever runs a changed version for others offers those people its source |
 | The gRPC and protocol buffer definitions, `anahita-libs/proto` | [Apache 2.0](anahita-libs/proto/LICENSE): talk to Anahita's services from your own, in any language, under any licence |
 
-[Licensing](docs/licensing.md) says what this means for running a site and
+[Licensing](docs/licensing.md) says what this means for running a server and
 for building on Anahita. Copyright 2008–2026 Rastin Mehr Design Studio Inc.
 (rmd studio); see [NOTICE](NOTICE). Anahita is a registered trademark of
 Rastin Mehr Design Studio Inc. in Canada.

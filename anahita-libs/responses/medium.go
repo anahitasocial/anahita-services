@@ -98,7 +98,7 @@ type MediumNodeItem struct {
 	// Related Entities
 	Author *Author `json:"author,omitempty"`
 	// Which of a channel's admins wrote it, sent to its admins and the
-	// site's administrators only: everybody else sees the channel alone.
+	// server's administrators only: everybody else sees the channel alone.
 	WrittenBy *Author `json:"written_by,omitempty"`
 	// The profile it is on.
 	Owner *Owner `json:"owner,omitempty"`
@@ -231,7 +231,7 @@ type MediumNode struct {
 	// Related Entities
 	Author *Author `json:"author,omitempty"`
 	// Which of a channel's admins wrote it, sent to its admins and the
-	// site's administrators only: everybody else sees the channel alone.
+	// server's administrators only: everybody else sees the channel alone.
 	WrittenBy *Author `json:"written_by,omitempty"`
 	// Who changed it last. Never on a channel's post, which its admins
 	// change as the channel.

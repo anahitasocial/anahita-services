@@ -237,7 +237,7 @@
         "type": "object"
       },
       "EventAddress": {
-        "description": "EventAddress is where an event is held, as it was typed: the node's own address fields. It is not a place on the site's map. Nobody else can find it, tag it or search for it.",
+        "description": "EventAddress is where an event is held, as it was typed: the node's own address fields. It is not a place on the server's map. Nobody else can find it, tag it or search for it.",
         "properties": {
           "city": {
             "type": "string"
@@ -677,7 +677,7 @@
           },
           "written_by": {
             "$ref": "#/components/schemas/Author",
-            "description": "Which of a channel's admins wrote it, sent to its admins and the site's administrators only: everybody else sees the channel alone."
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
           }
         },
         "required": [
@@ -1432,7 +1432,7 @@
             "type": "integer"
           },
           "rule": {
-            "description": "With reason_key \"rule\": the rule broken, by its title, and whose rule it is, 0 for the site's.",
+            "description": "With reason_key \"rule\": the rule broken, by its title, and whose rule it is, 0 for the server's.",
             "type": "string"
           },
           "rule_profile": {
@@ -1482,7 +1482,7 @@
   "paths": {
     "/abuse-reports": {
       "post": {
-        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the site's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
         "operationId": "postAbuseReports",
         "requestBody": {
           "content": {
@@ -1500,7 +1500,7 @@
                     "type": "string"
                   },
                   "rule": {
-                    "description": "With reason_key \"rule\": the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the site's, or the group or event the reported thing belongs to (roadmap row 102, part 6).",
+                    "description": "With reason_key \"rule\": the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the server's, or the group or event the reported thing belongs to (roadmap row 102, part 6).",
                     "maxLength": 100,
                     "type": "string"
                   },
@@ -1573,7 +1573,7 @@
     },
     "/abuse-reports/": {
       "post": {
-        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the site's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
         "operationId": "postAbuseReports2",
         "requestBody": {
           "content": {
@@ -1591,7 +1591,7 @@
                     "type": "string"
                   },
                   "rule": {
-                    "description": "With reason_key \"rule\": the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the site's, or the group or event the reported thing belongs to (roadmap row 102, part 6).",
+                    "description": "With reason_key \"rule\": the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the server's, or the group or event the reported thing belongs to (roadmap row 102, part 6).",
                     "maxLength": 100,
                     "type": "string"
                   },
@@ -1664,7 +1664,7 @@
     },
     "/abuse-reports/cases": {
       "get": {
-        "description": "What was reported, one case for each thing, however many reported it.\n\nWho may call it: a site administrator, with a token that carries `actors:read`.",
+        "description": "What was reported, one case for each thing, however many reported it.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
         "operationId": "getAbuseReportsCases",
         "parameters": [
           {
@@ -1776,7 +1776,7 @@
     },
     "/abuse-reports/cases/summary": {
       "get": {
-        "description": "Who may call it: a site administrator, with a token that carries `actors:read`.",
+        "description": "Who may call it: an administrator, with a token that carries `actors:read`.",
         "operationId": "getAbuseReportsCasesSummary",
         "responses": {
           "200": {
@@ -1813,7 +1813,7 @@
     },
     "/abuse-reports/cases/{id}": {
       "get": {
-        "description": "With each report, and the earlier cases about the same thing.\n\nWho may call it: a site administrator, with a token that carries `actors:read`.",
+        "description": "With each report, and the earlier cases about the same thing.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
         "operationId": "getAbuseReportsCasesById",
         "parameters": [
           {
@@ -1876,7 +1876,7 @@
     },
     "/abuse-reports/cases/{id}/reopen": {
       "post": {
-        "description": "Who may call it: a site administrator, with a token that carries `actors:write`.",
+        "description": "Who may call it: an administrator, with a token that carries `actors:write`.",
         "operationId": "postAbuseReportsCasesByIdReopen",
         "parameters": [
           {
@@ -1934,7 +1934,7 @@
     },
     "/abuse-reports/cases/{id}/resolve": {
       "post": {
-        "description": "Who may call it: a site administrator, with a token that carries `actors:write`.",
+        "description": "Who may call it: an administrator, with a token that carries `actors:write`.",
         "operationId": "postAbuseReportsCasesByIdResolve",
         "parameters": [
           {
@@ -2035,7 +2035,7 @@
     },
     "/abuse-reports/profiles/{id}/cases": {
       "get": {
-        "description": "The cases with a report against a group's or an event's rules, newest first, each with those reports: the rule, the reporter's words and when, never who made them. For its administrators and the site's. They act on what was reported where it is, by deleting or hiding it, which closes its case; deciding the case stays with the site's administrators.\n\nWho may call it: somebody signed in, with a token that carries `actors:read`.",
+        "description": "The cases with a report against a group's or an event's rules, newest first, each with those reports: the rule, the reporter's words and when, never who made them. For its administrators and the server's. They act on what was reported where it is, by deleting or hiding it, which closes its case; deciding the case stays with the server's administrators.\n\nWho may call it: somebody signed in, with a token that carries `actors:read`.",
         "operationId": "getAbuseReportsProfilesByIdCases",
         "parameters": [
           {
@@ -2120,7 +2120,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer administers neither it nor the site"
+            "description": "the viewer administers neither it nor the server"
           },
           "404": {
             "description": "there is no such group or event"

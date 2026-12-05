@@ -1,9 +1,9 @@
-# What a site offers
+# What a server offers
 
-Anahita is small services, each doing one thing, and a site runs and shows
+Anahita is small services, each doing one thing, and a server runs and shows
 only what it offers. One file says what that is: `instance.json`, beside
-the files that say what each kind of profile has. An instance is one big
-profile, and every profile on it has only what it has. A site of notes and
+the files that say what each kind of profile has. A server is one big
+profile, and every profile on it has only what it has. A server of notes and
 photos alone, for example, offers no articles, topics, events, channels or
 videos: they are in no composer, menu or tab, and the services refuse them.
 
@@ -14,7 +14,7 @@ Built for the recipes, roadmap row 139 ([the plan](plans/done/instance-features.
 1. [The file](#the-file)
 2. [What follows from it](#what-follows-from-it)
 3. [Video and sound](#video-and-sound)
-4. [Giving a site its own](#giving-a-site-its-own)
+4. [Giving a server its own](#giving-a-server-its-own)
 5. [Where the code is](#where-the-code-is)
 
 ## The file
@@ -34,7 +34,7 @@ form: a list of services, each with the kinds it offers.
 ]
 ```
 
-That is a site of people and groups, notes and photos.
+That is a server of people and groups, notes and photos.
 
 | In the file | Means |
 | --- | --- |
@@ -51,7 +51,7 @@ offered: it is an account. The kinds of post are `note`, `article` and
 
 **Replies** are a kind of text-service's too, `reply`: a reply is saved as
 a note that answers a post, and is offered where `reply` is listed or
-`note` is, as before it was a kind. A site of photos alone keeps the
+`note` is, as before it was a kind. A server of photos alone keeps the
 conversation under them and takes no notes of its own:
 
 ```json
@@ -66,7 +66,7 @@ everything, as no file does.
 
 ## What follows from it
 
-1. **Every profile has only what the instance offers,** whatever its kind's
+1. **Every profile has only what the server offers,** whatever its kind's
    file or its own saved choices say: its composers and tabs, and who may
    add each kind, come from those features, so a kind that is off is
    neither shown nor taken.
@@ -79,7 +79,7 @@ everything, as no file does.
    `reply` nor `note` is offered.
    `GROUPS_FROM`, `EVENTS_FROM` and `CHANNELS_FROM` still say who may make
    one where it is offered.
-3. **What is already there stays,** readable at its address: a site that
+3. **What is already there stays,** readable at its address: a server that
    turns articles off keeps those written before.
 4. **Posts from other servers are shown as they are:** an article from the
    fediverse still shows in a feed. This is about what is made here.
@@ -94,10 +94,10 @@ everything, as no file does.
 `VIDEO_UPLOADS` and `AUDIO_UPLOADS` go together with the file: video is
 offered where the file offers it **and** `VIDEO_UPLOADS` is `on`, sound the
 same with `AUDIO_UPLOADS` ([Configuration](configuration.md#video)). A
-site that set them changes nothing. NodeInfo's `videoUploads` and
+server that set them changes nothing. NodeInfo's `videoUploads` and
 `audioUploads` say both together.
 
-## Giving a site its own
+## Giving a server its own
 
 graph-grpc-service alone reads the file; every other service asks it
 (`ReadInstance`, on the graph's gRPC service), so there is one file in one

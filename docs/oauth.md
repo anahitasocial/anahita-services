@@ -65,7 +65,7 @@ be registered again without it, and the seeded clients are in
 `oauth:*` is the sole super-admin-only family. A token carrying
 `oauth:write` is equivalent to owning the identity provider — its holder
 can add a redirect URI to any client and harvest authorization codes for
-every person on the site.
+every person on the server.
 
 ## Seeding clients
 
@@ -90,7 +90,7 @@ docker compose restart auth-service
 This removes the client's row and nothing else: the schema has no foreign
 keys, so its refresh tokens and authorizations stay. They name the client by
 its `client_id`, so when the restart seeds the client again, they work with it
-as before, and nobody is signed out. On a live site, `PATCH /clients/:id`
+as before, and nobody is signed out. On a live server, `PATCH /clients/:id`
 instead.
 
 `DELETE /clients/:id` is different: it revokes the client's refresh tokens and

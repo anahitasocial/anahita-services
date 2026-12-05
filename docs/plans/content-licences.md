@@ -20,7 +20,7 @@
 2. **Each entry:**
    - `key`, a `label` per language, `url` (the deed), `spdx` (for example `CC-BY-4.0`) and an icon;
    - `allows_sharing` (false only for `arr`), `allows_commercial`, `allows_derivatives`, `requires_attribution`.
-3. **Instance settings:** the file can drop licences, and `DEFAULT_CONTENT_LICENSE` sets the instance default (normally `arr`).
+3. **Server settings:** the file can drop licences, and `DEFAULT_CONTENT_LICENSE` sets the server default (normally `arr`).
 4. **Legacy keys:** unknown or removed keys still display for posts that already use them, but can't be chosen for new ones.
 
 **Data**
@@ -30,7 +30,7 @@
 
 **API**
 1. Media create and edit accept `license`, validated against the catalogue.
-2. The default is resolved in this order: the composer's choice, then the default of the profile or group it's posted to, then the author's default, then the instance default.
+2. The default is resolved in this order: the composer's choice, then the default of the profile or group it's posted to, then the author's default, then the server default.
 3. **Changing a licence later is allowed,** but the web app warns that CC licences can't be withdrawn for copies people already obtained. `license_changed_at` records when it changed.
 4. Media responses gain `license: { key, label, url, spdx, allows_sharing, … }` and an `attribution` string:
    - generated on the server, for example `"Sunset at Jericho Beach" by Ana (https://DOMAIN/photos/123-sunset) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)`;
@@ -74,7 +74,7 @@
 The ActivityPub `license` property is a one-line addition inside item 8.
 
 ## Verification
-1. A post created with no choice gets the profile default, then the group default in a group, then the instance default. An explicit choice overrides all of them.
+1. A post created with no choice gets the profile default, then the group default in a group, then the server default. An explicit choice overrides all of them.
 2. An `arr` post shows no Download (except to its owner), and a CC BY post shows Download and a correct attribution line.
 3. A followers-only CC0 photo can't be downloaded by a stranger (403 or 404).
 4. Removing BY-ND from the mounted `licenses.json` hides it from the picker, while existing BY-ND posts still show their badge.

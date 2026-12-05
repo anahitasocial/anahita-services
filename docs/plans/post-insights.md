@@ -24,7 +24,7 @@ Profile-level analytics (how many visited the profile, how many went on to follo
 
 ## Decisions
 - **View counts are a plain number, never a list.** Nobody, including the author, can see *who* viewed a post. This keeps the rule set in the pinned-posts plan (item 15): no view tracking of people.
-- **The view count is shown to the author only** (and to the admins of the profile or group the post is on, and site admins). Likes, reposts, quotes and replies stay visible to everyone who can see the post, as today and as on Mastodon and Bluesky.
+- **The view count is shown to the author only** (and to the admins of the profile or group the post is on, and administrators). Likes, reposts, quotes and replies stay visible to everyone who can see the post, as today and as on Mastodon and Bluesky.
 - **No profile analytics.** Profile visits and "viewed, then followed" funnels need per-person tracking over time, which is the surveillance this project avoids, and no fediverse server offers it. A profile already shows its follower count.
 
 ## Design
@@ -34,7 +34,7 @@ Profile-level analytics (how many visited the profile, how many went on to follo
 3. The author's own views are not counted. Logged-out views are counted once per IP hash per day, with the same expiring key.
 4. Increments go to a Redis counter and are flushed to `nodes.view_count` in batches by the sweeper (every few minutes), so a popular post doesn't cause a database write per view.
 5. Without Redis (cookie sessions), views are not counted and the insight view says so. No silent wrong numbers.
-6. **Federation (item 8):** views on other servers can't be counted. The insight view labels the number "Views on this site".
+6. **Federation (item 8):** views on other servers can't be counted. The insight view labels the number "Views on this server".
 
 **Insights endpoint**
 1. `GET /{ns}/:id/insights`, in each media service through a shared handler in `anahita-libs`:
@@ -42,7 +42,7 @@ Profile-level analytics (how many visited the profile, how many went on to follo
    { "views": 412, "likes": 37, "replies": 9, "reposts": 5, "quotes": 2,
      "first_viewed_at": "…", "views_by_day": [ { "day": "2026-10-01", "views": 120 }, … ] }
    ```
-2. `views` and `views_by_day` are returned only to the author, the profile's admins and site admins. Everyone else who can see the post gets the other counts.
+2. `views` and `views_by_day` are returned only to the author, the profile's admins and administrators. Everyone else who can see the post gets the other counts.
 3. `views_by_day` covers the last 30 days, from a small table `node_views_daily(node_id, day, views)` that the same flush writes. It holds totals only.
 4. **Lists:** the existing likes and reposts endpoints, plus `GET /{ns}/:id/quotes` from item 25. Each list applies blocks and actor access for the viewer, so a liker whose profile the viewer can't see is omitted, and the count next to the list says "37 likes" while the list may show fewer.
 
@@ -69,9 +69,9 @@ Profile-level analytics (how many visited the profile, how many went on to follo
 ## Verification
 1. Opening a post twice in a day as the same person counts one view; the author's own visits count none.
 2. No table or key maps a viewer to a post after 24 h; the Redis keys expire and `node_views_daily` holds only totals.
-3. A non-author gets no `views` field. The author, a group admin (for a group post) and a site admin do.
+3. A non-author gets no `views` field. The author, a group admin (for a group post) and an administrator do.
 4. The Likes tab hides a liker the viewer has blocked; the count is unchanged.
-5. With Redis off, the panel shows "Views aren't counted on this site" rather than 0.
+5. With Redis off, the panel shows "Views aren't counted on this server" rather than 0.
 
 ## Dependencies
 - **Soft:** item 7 (replies replace comments in the count), item 25 (quotes count and list), item 8 phase 2 (remote likes and reposts), item 15 (the no-tracking rule this follows).

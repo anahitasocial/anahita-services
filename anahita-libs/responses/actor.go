@@ -29,7 +29,7 @@ type ActorNodeItem struct {
 	WebsiteURL string `json:"website_url,omitempty"`
 	// A mark kept from earlier versions of Anahita. Nothing sets it yet.
 	Verified bool `json:"verified,omitempty"`
-	// Whether it is enabled: false when a site administrator has disabled it,
+	// Whether it is enabled: false when an administrator has disabled it,
 	// or while it is being deleted.
 	//
 	// No omitempty. false is the zero value, so omitempty would drop the field

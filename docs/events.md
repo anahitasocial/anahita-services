@@ -50,14 +50,14 @@ maybe.
    the group sees that only once they have. The relation says so as
    `via_host`.
 5. **Where it is held** is an address kept on the event's own node
-   (`geo_address` and the fields beside it), not a place on the site's map.
+   (`geo_address` and the fields beside it), not a place on the server's map.
    Places are public and shared, and an event at somebody's home should not
    put their home among them. Nothing searches for an event by it. A public
    venue can be tagged on the event like a place on any post.
 6. **Its place on a map** is kept only when whoever saves the event asks for
    a map (`show_map`), since finding it sends the address to a geocoder. The
    point is sent with the address and to nobody who is not sent the address.
-7. **Its address on the site** is set when it is made and does not change when it is
+7. **Its address on the server** is set when it is made and does not change when it is
    renamed, since invitations and calendars link to it.
 
 ## What is on
@@ -65,7 +65,7 @@ maybe.
 **What is on** (`GET /events/`) lists every event still to come or on now
 that the viewer may see, by the same gate as any list of profiles, whoever
 hosts it, and not called off: soonest first, never ranked. A visitor gets
-the public ones. A site administrator is gated as anybody is: it is a list
+the public ones. An administrator is gated as anybody is: it is a list
 of things to go to. It can be narrowed:
 
 | Parameter | Narrows it to |

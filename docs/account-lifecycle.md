@@ -25,9 +25,9 @@ Its routes are in the API reference: [actor-service](api/index.html#actor-servic
 
 | | What it does | Undone by | Who may |
 | --- | --- | --- | --- |
-| **Disable** | The account cannot be used or seen. Nothing is removed | Enabling it again | Site administrators |
+| **Disable** | The account cannot be used or seen. Nothing is removed | Enabling it again | Administrators |
 | **Archive** | The account stops being live: it cannot sign in or post, and it is no longer suggested to anybody. Everything it posted stays readable at the same addresses | Nothing. It is permanent | The person themselves, a group's administrators, or a super administrator |
-| **Delete** | The account disappears at once and is purged 30 days later | Restoring it within the 30 days | The person themselves, a group's administrators, or a site administrator |
+| **Delete** | The account disappears at once and is purged 30 days later | Restoring it within the 30 days | The person themselves, a group's administrators, or an administrator |
 | **Purge** | Everything the account owned or wrote is removed for good | Nothing | Super administrators, or the 30 days running out |
 
 Deleting, archiving and purging ask the person doing it to prove who they are
@@ -41,7 +41,7 @@ answer is 409, and says to make somebody else a super administrator first (see
 
 Thirty days unless the installation says otherwise, in `ACCOUNT_GRACE_DAYS`
 ([Account cleanup](configuration.md#account-cleanup)); the web app says the
-site's number.
+server's number.
 
 A deleted account is hidden immediately and its sessions are ended. Nothing it
 owns is touched, so restoring it brings it back whole.
@@ -161,7 +161,7 @@ deleted account waits, since by the time those run out it may be too late.
 | `POST /people/:id/spam` | Removes a person as spam |
 | `POST /groups/:id/spam` | Removes a group as spam |
 
-1. **Site administrators and super administrators** may, with no proof of
+1. **Administrators and super administrators** may, with no proof of
    identity: the web app asks once more, saying it cannot be undone, and
    spam is removed often and in a hurry.
 2. **Never an administrator's or a super administrator's account,** nor the
@@ -182,7 +182,7 @@ deleted account waits, since by the time those run out it may be too late.
 
 ## The accounts list
 
-`GET /accounts` lists the site's people or groups for cleanup, least recently
+`GET /accounts` lists the server's people or groups for cleanup, least recently
 active first. Super administrators only.
 
 | Parameter | Value |
@@ -286,7 +286,7 @@ Purging a person who was a group's only administrator leaves the group in
 place with nobody running it. Find these with
 `GET /accounts?kind=group&has_admin=false`.
 
-A site administrator can then appoint one of its followers with
+An administrator can then appoint one of its followers with
 `POST /groups/:id/admins/`, giving that person's id as `admin_id`.
 
 ## Where the code is

@@ -15,7 +15,7 @@ On Kubernetes the same variables go in an overlay's `config.env` and
 2. [Client addresses](#client-addresses)
 3. [Internal calls](#internal-calls)
 4. [MySQL, RabbitMQ and Garage on the cluster](#mysql-rabbitmq-and-garage-on-the-cluster)
-5. [Site identity](#site-identity)
+5. [Server identity](#server-identity)
 6. [Rules and promises](#rules-and-promises)
 7. [Registration](#registration)
 8. [Privacy of the installation](#privacy-of-the-installation)
@@ -134,7 +134,7 @@ settings, which repeat the same accounts.
 Changing a password here after the first start changes nothing in MySQL or
 RabbitMQ, which keep the one they began with: change it there too.
 
-## Site identity
+## Server identity
 
 Read by auth-service, and mail-grpc-service for the branding. `PUBLIC_DOMAIN`
 and `PUBLIC_API_URL` are for what speaks to other servers
@@ -148,9 +148,9 @@ settings are under [Federation](#federation).
 | Variable | Value |
 | --- | --- |
 | `DOMAIN_NAME` | The installation's domain. Public URLs are derived from it on staging and production |
-| `PUBLIC_DOMAIN` | Optional. The domain in a person's handle, `ana@example.org`, as other servers will know them. Left out, it is `DOMAIN_NAME` on a live site, `staging.DOMAIN_NAME` on a staging one, or the host of `PUBLIC_WEB_URL` when that is set. **Not to be changed once anybody here has been spoken of to another server:** they would become somebody else there |
-| `FEDERATION_PROTOCOLS` | Optional, read by auth-service. The other networks the installation takes part in, with commas between: `activitypub` when `activitypub-service` is run for real, `atproto` when `atproto-service` is. NodeInfo's `protocols` claims the first; both are in `metadata.networks`, which the web app's front page reads to say that the site is part of the fediverse, with Mastodon and Bluesky. Left out, nothing is claimed. See [Federation](federation.md#setting-it-up) |
-| `PUBLIC_API_URL` | Optional. The address other servers reach the API at. Left out, `https://api.DOMAIN_NAME` on a live site and `https://api.staging.DOMAIN_NAME` on a staging one. The same warning applies: the address of every person and post, as told to other servers, begins with it |
+| `PUBLIC_DOMAIN` | Optional. The domain in a person's handle, `ana@example.org`, as other servers will know them. Left out, it is `DOMAIN_NAME` on a live server, `staging.DOMAIN_NAME` on a staging one, or the host of `PUBLIC_WEB_URL` when that is set. **Not to be changed once anybody here has been spoken of to another server:** they would become somebody else there |
+| `FEDERATION_PROTOCOLS` | Optional, read by auth-service. The networks the installation takes part in, with commas between: `activitypub` when `activitypub-service` is run for real, `atproto` when `atproto-service` is. NodeInfo's `protocols` claims the first; both are in `metadata.networks`, which the web app's front page reads to say that the server is part of the fediverse, with Mastodon and Bluesky. Left out, nothing is claimed. See [Federation](federation.md#setting-it-up) |
+| `PUBLIC_API_URL` | Optional. The address other servers reach the API at. Left out, `https://api.DOMAIN_NAME` on a live server and `https://api.staging.DOMAIN_NAME` on a staging one. The same warning applies: the address of every person and post, as told to other servers, begins with it |
 | `SITE_NAME` | Name shown on auth pages and in email |
 | `ANAHITA_INSTANCE_NAME` | How this installation introduces itself to other servers, published as `nodeName` in NodeInfo. Optional — falls back to `SITE_NAME`, then `DOMAIN_NAME` |
 | `ANAHITA_INSTANCE_DESCRIPTION` | A sentence about this installation, published as `nodeDescription`. Optional, and left empty rather than generated when unset |
@@ -164,7 +164,7 @@ settings are under [Federation](#federation).
 
 ## Rules and promises
 
-What the site says about itself to the people who use it (roadmap row 102):
+What the server says about itself to the people who use it (roadmap row 102):
 its **rules**, which everybody agrees to by ticking each one; its
 **promises**, on its About page under "Our promises to you"; and the
 **rule suggestions** a new group's administrators may start from. They are
@@ -173,7 +173,7 @@ the operator's, in a JSON file read by auth-service and served on
 
 | Variable | Value |
 | --- | --- |
-| `SITE_RULES` | `on` unless `off`. On, everybody ticks the site's rules before using it, and again when their version is raised; off, nobody is asked. Whoever installs Anahita makes its creator's pledge either way ([Registration](registration.md#the-sites-rules)). Read by auth-service and published as `metadata.siteRules` in NodeInfo; see [Registration](registration.md#the-sites-rules) |
+| `SITE_RULES` | `on` unless `off`. On, everybody ticks the server's rules before using it, and again when their version is raised; off, nobody is asked. Whoever installs Anahita makes its creator's pledge either way ([Registration](registration.md#the-servers-rules)). Read by auth-service and published as `metadata.siteRules` in NodeInfo; see [Registration](registration.md#the-servers-rules) |
 | `SITE_DEFAULTS_PATH` | Where the file is. `/app/defaults/site.json` in the image, which holds `auth-defaults/site.json`; docker-compose mounts the working tree's copy there. On Kubernetes, mount a ConfigMap over that path to change it |
 
 ```json
@@ -202,8 +202,8 @@ the operator's, in a JSON file read by auth-service and served on
    correction that leaves it as it is asks nobody. A version is digits and
    dots, up to three parts.
 3. **`{{days}}`** is filled in with the days a deleted account can be brought
-   back (30), so a promise never says what the site does not do.
-4. **At most ten rules and ten promises;** `"items": []` is a site with no
+   back (30), so a promise never says what the server does not do.
+4. **At most ten rules and ten promises;** `"items": []` is a server with no
    rules.
 5. **It is read again when it changes,** without a restart. What it leaves
    out is as it comes, and a file that cannot be understood is not taken:
@@ -238,7 +238,7 @@ a restart.
 
 | Variable | Value |
 | --- | --- |
-| `SITE_READ_ACCESS` | What somebody who is **not signed in** may read: `public` (the default), everything that is public; `preview`, only the start of it; `registered`, nothing, a members-only site |
+| `SITE_READ_ACCESS` | What somebody who is **not signed in** may read: `public` (the default), everything that is public; `preview`, only the start of it; `registered`, nothing, a members-only server |
 | `MIN_CONTENT_ACCESS` | The widest audience anything **new** may be given: `public` (the default) or `registered` |
 
 A value that is not understood is treated as `registered`, the strictest, and
@@ -443,7 +443,7 @@ a super administrator uses to find accounts nobody uses.
 | Variable | Value |
 | --- | --- |
 | `ACCOUNT_DORMANT_DAYS` | How many days without activity make an account `dormant` in that list. Optional: unset, 730 (two years). It only sorts accounts into tiers; nothing is removed because of it |
-| `ACCOUNT_GRACE_DAYS` | How many days a deleted profile can be brought back before it is purged: a person by signing in again, a group or an event by an administrator. 30 unless said. Read by auth-service (the dates it tells people, `metadata.accountGraceDays` in NodeInfo, the site's promise), graph-grpc-service and the account sweeper (when it purges); all three must have the same. Not kept per profile: changing it moves the date of every profile already waiting |
+| `ACCOUNT_GRACE_DAYS` | How many days a deleted profile can be brought back before it is purged: a person by signing in again, a group or an event by an administrator. 30 unless said. Read by auth-service (the dates it tells people, `metadata.accountGraceDays` in NodeInfo, the server's promise), graph-grpc-service and the account sweeper (when it purges); all three must have the same. Not kept per profile: changing it moves the date of every profile already waiting |
 
 Two things about purging are fixed in the code and are not settings: one purge request names
 at most 500 accounts, and a purge works through an account 500 posts at a
@@ -465,8 +465,8 @@ Service addresses (`MAIL_SERVICE_ADDR`, `FILE_SERVICE_ADDR`,
 `docker-compose.yml` itself and need no entry in `.env`. They default to
 `/app/defaults`, `/app/defaults/actor_features` and
 `/app/defaults/search_ranking.json`, where the images keep their copies
-(what the site offers is a file in the second, `instance.json`: [What a
-site offers](instance-features.md));
+(what the server offers is a file in the second, `instance.json`: [What a
+server offers](instance-features.md));
 docker-compose points them at the working tree so an edit shows without a
 rebuild. The last is the weights search orders "Most relevant" by; see
 [Search](search.md#tuning-it).
@@ -474,14 +474,14 @@ rebuild. The last is the weights search orders "Most relevant" by; see
 ## Federation
 
 Read by `activitypub-service` and `atproto-service`, the two services that
-speak to other networks. How to set either up, in order, is in
+speak to other servers. How to set either up, in order, is in
 [Federation](federation.md#setting-it-up) and, for Bluesky,
 [Running it](federation.md#running-it).
 
 | Variable | Value |
 | --- | --- |
 | `FEDERATION_PROTOCOLS` | Read by auth-service: the networks to announce in NodeInfo, `activitypub`, `atproto`, or both with a comma. Left out, none |
-| `ACTIVITYPUB_LAB` | Development only, for [the federation lab](federation-lab.md): lets activitypub-service reach the lab's private addresses. Never on a live site |
+| `ACTIVITYPUB_LAB` | Development only, for [the federation lab](federation-lab.md): lets activitypub-service reach the lab's private addresses. Never on a live server |
 | `ATPROTO_APPVIEW_URL`, `ATPROTO_JETSTREAM_URL`, `ATPROTO_CDN_URL`, `ATPROTO_PLC_URL` | Where atproto-service reads Bluesky from; all optional, Bluesky's own when left out. See [Running it](federation.md#running-it) |
 | `FEDERATION_LOCATIONS` | Read by activitypub-service. Whether a post from another server is tagged with the places it names, Pixelfed's `location` above all: each matched to a location here, or made. `on` unless `off`. See [Federation](federation.md#posts-coming-in) |
 | `LINK_PREVIEW_URL` | Where `link-preview-service` is, for the card of a link in a post from elsewhere. Left out, such posts have no card |
@@ -490,12 +490,12 @@ speak to other networks. How to set either up, in order, is in
 | `AUDIO_UPLOADS` | Optional, read by `graph-grpc-service`, `video-service` and `auth-service`. `off` lets no sound be posted, chosen or recorded, where videos may be; on unless said. See [Audio posts](audio.md#settings) |
 | `AUDIO_RECORDING` | Optional, read by `auth-service`, which tells the web app. `on` offers a microphone in the composer, to record a sound; off unless said, and never where audio posts are off. See [Audio posts](audio.md#settings) |
 | `AUDIO_MAX_BYTES`, `AUDIO_MAX_SECONDS` | Optional, read by `video-service` and `video-worker`. The largest file taken to make an audio post, and the longest one: 500 MB and an hour unless said. See [Audio posts](audio.md#settings) |
-| `REMOTE_MEDIA_MAX_BYTES`, `REMOTE_MEDIA_MAX_SECONDS`, `REMOTE_VIDEO_DAYS` | Optional, read by `video-service` and `video-worker`. The largest and the longest video from another network copied here when it is played (100 MB, an hour), and how many days a copy is kept after it was last played (`7`; `0` for good). See [Videos from other networks](videos.md#videos-from-other-networks) |
+| `REMOTE_MEDIA_MAX_BYTES`, `REMOTE_MEDIA_MAX_SECONDS`, `REMOTE_VIDEO_DAYS` | Optional, read by `video-service` and `video-worker`. The largest and the longest video from another server copied here when it is played (100 MB, an hour), and how many days a copy is kept after it was last played (`7`; `0` for good). See [Videos from other servers](videos.md#videos-from-other-servers) |
 | `REMOTE_POSTS_DAYS` | Optional, read by the same two, and **off when left out**. Any post from another server that has been left alone this many days is removed, whoever wrote it and whoever follows them. What it removes is not got back by asking |
 | `REMOTE_POSTS_KEPT` | Optional, read by the same two, and **off when left out**. The most posts kept of one person on another server, the newest. What it removes is not got back by asking |
 
 Writing to Bluesky also needs `CRYPT_BACKEND` and `CRYPT_LOCAL_KEY` (or
-`AWS_KMS_KEY_ID`), the same as auth-service's, and a site open to read
+`AWS_KMS_KEY_ID`), the same as auth-service's, and a server open to read
 (`SITE_READ_ACCESS`).
 
 ## The web shell
@@ -542,4 +542,4 @@ Only where `import-export-service` and its worker run. See
 | --- | --- |
 | `EXPORT_EVERY_DAYS` | Days between one export and the next. 7 unless said; 0 for no wait |
 | `EXPORT_KEEP_DAYS` | Days an archive is kept. 7 unless said |
-| `SITE_NAME` | The site's name, for the heading of an archive's page |
+| `SITE_NAME` | The server's name, for the heading of an archive's page |

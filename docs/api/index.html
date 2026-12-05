@@ -91,7 +91,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#atproto-service">Bluesky</a> <span class="count">7</span></li>
 <li><a href="#syndication-service">Channels</a> <span class="count">7</span></li>
 </ul>
-<p class="group">Run a site</p>
+<p class="group">Run a server</p>
 <ul>
 <li><a href="#abuse-report-service">Abuse reports</a> <span class="count">9</span></li>
 </ul>
@@ -360,7 +360,7 @@ who may call it: somebody signed in.">
 </details>
 <details class="route" id="postPeopleByIdSpam" data-search="post /people/{id}/spam remove a person as spam a moderator&#39;s decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. administrators and super administrators; never an administrator&#39;s or a super administrator&#39;s account, nor one&#39;s own. queued, and done by the sweeper.
 
-who may call it: a site administrator.">
+who may call it: an administrator.">
 <summary><span class="method post">POST</span> <code class="path">/people/{id}/spam</code> <span class="summary">Remove a person as spam</span></summary>
 <div class="description"><p>A moderator&#39;s decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as <code>removed-as-spam</code> with who decided. Administrators and super administrators; never an administrator&#39;s or a super administrator&#39;s account, nor one&#39;s own. Queued, and done by the sweeper.</p></div>
 <p class="who"><strong>Who:</strong> an administrator</p>
@@ -639,11 +639,11 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>actor/cmd/api/handlers.(*personHandler).EditDownloadDefault</code></p>
 </details>
-<details class="route" id="patchPeopleByIdEnabled" data-search="patch /people/{id}/enabled turn a profile on or off reversible, site administrators only. off, it is out of sight and may not act; nothing is deleted.
+<details class="route" id="patchPeopleByIdEnabled" data-search="patch /people/{id}/enabled turn a profile on or off reversible, administrators only. off, it is out of sight and may not act; nothing is deleted.
 
 who may call it: somebody signed in.">
 <summary><span class="method patch">PATCH</span> <code class="path">/people/{id}/enabled</code> <span class="summary">Turn a profile on or off</span></summary>
-<div class="description"><p>Reversible, site administrators only. Off, it is out of sight and may not act; nothing is deleted.</p></div>
+<div class="description"><p>Reversible, administrators only. Off, it is out of sight and may not act; nothing is deleted.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in</p>
 <h4>Takes</h4>
 <table>
@@ -1144,7 +1144,7 @@ who may call it: somebody signed in.">
 </details>
 <details class="route" id="postGroupsByIdSpam" data-search="post /groups/{id}/spam remove a group as spam a moderator&#39;s decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. administrators and super administrators; never an administrator&#39;s or a super administrator&#39;s account, nor one&#39;s own. queued, and done by the sweeper.
 
-who may call it: a site administrator.">
+who may call it: an administrator.">
 <summary><span class="method post">POST</span> <code class="path">/groups/{id}/spam</code> <span class="summary">Remove a group as spam</span></summary>
 <div class="description"><p>A moderator&#39;s decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as <code>removed-as-spam</code> with who decided. Administrators and super administrators; never an administrator&#39;s or a super administrator&#39;s account, nor one&#39;s own. Queued, and done by the sweeper.</p></div>
 <p class="who"><strong>Who:</strong> an administrator</p>
@@ -1391,11 +1391,11 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>actor/cmd/api/handlers.(*groupHandler).EditDownloadDefault</code></p>
 </details>
-<details class="route" id="patchGroupsByIdEnabled" data-search="patch /groups/{id}/enabled turn a profile on or off reversible, site administrators only. off, it is out of sight and may not act; nothing is deleted.
+<details class="route" id="patchGroupsByIdEnabled" data-search="patch /groups/{id}/enabled turn a profile on or off reversible, administrators only. off, it is out of sight and may not act; nothing is deleted.
 
 who may call it: somebody signed in.">
 <summary><span class="method patch">PATCH</span> <code class="path">/groups/{id}/enabled</code> <span class="summary">Turn a profile on or off</span></summary>
-<div class="description"><p>Reversible, site administrators only. Off, it is out of sight and may not act; nothing is deleted.</p></div>
+<div class="description"><p>Reversible, administrators only. Off, it is out of sight and may not act; nothing is deleted.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in</p>
 <h4>Takes</h4>
 <table>
@@ -2210,11 +2210,11 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>actor/cmd/api/handlers.(*groupHandler).DeletionCounts</code></p>
 </details>
-<details class="route" id="patchEventsByIdEnabled" data-search="patch /events/{id}/enabled turn a profile on or off reversible, site administrators only. off, it is out of sight and may not act; nothing is deleted.
+<details class="route" id="patchEventsByIdEnabled" data-search="patch /events/{id}/enabled turn a profile on or off reversible, administrators only. off, it is out of sight and may not act; nothing is deleted.
 
 who may call it: somebody signed in.">
 <summary><span class="method patch">PATCH</span> <code class="path">/events/{id}/enabled</code> <span class="summary">Turn a profile on or off</span></summary>
-<div class="description"><p>Reversible, site administrators only. Off, it is out of sight and may not act; nothing is deleted.</p></div>
+<div class="description"><p>Reversible, administrators only. Off, it is out of sight and may not act; nothing is deleted.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in</p>
 <h4>Takes</h4>
 <table>
@@ -2575,7 +2575,7 @@ who may call it: anyone, signed in or not.">
 </details>
 <details class="route" id="postChannelsByIdSpam" data-search="post /channels/{id}/spam remove a channel as spam a moderator&#39;s decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as `removed-as-spam` with who decided. administrators and super administrators; never an administrator&#39;s or a super administrator&#39;s account, nor one&#39;s own. queued, and done by the sweeper.
 
-who may call it: a site administrator.">
+who may call it: an administrator.">
 <summary><span class="method post">POST</span> <code class="path">/channels/{id}/spam</code> <span class="summary">Remove a channel as spam</span></summary>
 <div class="description"><p>A moderator&#39;s decision (roadmap row 102): everything of it destroyed at once, with no thirty days, and recorded as <code>removed-as-spam</code> with who decided. Administrators and super administrators; never an administrator&#39;s or a super administrator&#39;s account, nor one&#39;s own. Queued, and done by the sweeper.</p></div>
 <p class="who"><strong>Who:</strong> an administrator</p>
@@ -2822,11 +2822,11 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>actor/cmd/api/handlers.(*groupHandler).EditDownloadDefault</code></p>
 </details>
-<details class="route" id="patchChannelsByIdEnabled" data-search="patch /channels/{id}/enabled turn a profile on or off reversible, site administrators only. off, it is out of sight and may not act; nothing is deleted.
+<details class="route" id="patchChannelsByIdEnabled" data-search="patch /channels/{id}/enabled turn a profile on or off reversible, administrators only. off, it is out of sight and may not act; nothing is deleted.
 
 who may call it: somebody signed in.">
 <summary><span class="method patch">PATCH</span> <code class="path">/channels/{id}/enabled</code> <span class="summary">Turn a profile on or off</span></summary>
-<div class="description"><p>Reversible, site administrators only. Off, it is out of sight and may not act; nothing is deleted.</p></div>
+<div class="description"><p>Reversible, administrators only. Off, it is out of sight and may not act; nothing is deleted.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in</p>
 <h4>Takes</h4>
 <table>
@@ -3080,10 +3080,10 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>auth/cmd/api/handlers.(*oauthHandler).Discovery</code></p>
 </details>
-<details class="route" id="getAccounts" data-search="get /accounts people, groups, events or channels, for cleaning up a site least recently active first, by default; purged ones are not listed. removing them is the purge (`delete /people`, `delete /groups`, account-lifecycle.md).
+<details class="route" id="getAccounts" data-search="get /accounts people, groups, events or channels, for cleaning up a server least recently active first, by default; purged ones are not listed. removing them is the purge (`delete /people`, `delete /groups`, account-lifecycle.md).
 
 who may call it: a super administrator, with a token that carries `actors:read`.">
-<summary><span class="method get">GET</span> <code class="path">/accounts</code> <span class="summary">People, groups, events or channels, for cleaning up a site</span></summary>
+<summary><span class="method get">GET</span> <code class="path">/accounts</code> <span class="summary">People, groups, events or channels, for cleaning up a server</span></summary>
 <div class="description"><p>Least recently active first, by default; purged ones are not listed. Removing them is the purge (<code>DELETE /people</code>, <code>DELETE /groups</code>, <a href="../account-lifecycle.md">account-lifecycle.md</a>).</p></div>
 <p class="who"><strong>Who:</strong> a super administrator, with <code>actors:read</code></p>
 <h4>Takes</h4>
@@ -3160,7 +3160,7 @@ who may call it: a super administrator, with a token that carries `actors:read`.
 </details>
 <details class="route" id="patchAccountsByIdPersonType" data-search="patch /accounts/{id}/person-type change a person&#39;s type registered, administrator or super administrator. an administrator may make somebody registered an administrator; making a super administrator, and taking a type away, are a super administrator&#39;s. nobody changes their own, so the last super administrator cannot be demoted: one who wants to step down makes somebody else a super administrator first. recorded with who did it (`made-registered`, `made-admin`, `made-super-admin`). it takes effect at the person&#39;s next token, within fifteen minutes.
 
-who may call it: a site administrator, with a token that carries `actors:write`, who has just proved who they are again.">
+who may call it: an administrator, with a token that carries `actors:write`, who has just proved who they are again.">
 <summary><span class="method patch">PATCH</span> <code class="path">/accounts/{id}/person-type</code> <span class="summary">Change a person&#39;s type</span></summary>
 <div class="description"><p>Registered, administrator or super administrator. An administrator may make somebody registered an administrator; making a super administrator, and taking a type away, are a super administrator&#39;s. Nobody changes their own, so the last super administrator cannot be demoted: one who wants to step down makes somebody else a super administrator first. Recorded with who did it (<code>made-registered</code>, <code>made-admin</code>, <code>made-super-admin</code>). It takes effect at the person&#39;s next token, within fifteen minutes.</p></div>
 <p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code>, who has just proved who they are again</p>
@@ -3215,10 +3215,10 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>auth/cmd/api/handlers.(*agreementsHandler).EditPrivacy</code></p>
 </details>
-<details class="route" id="patchAgreementsRules" data-search="patch /agreements/rules agree to the site&#39;s rules the viewer&#39;s own agreement, each rule ticked, of the version `get /site` has now (roadmap row 102).
+<details class="route" id="patchAgreementsRules" data-search="patch /agreements/rules agree to the server&#39;s rules the viewer&#39;s own agreement, each rule ticked, of the version `get /site` has now (roadmap row 102).
 
 who may call it: somebody signed in.">
-<summary><span class="method patch">PATCH</span> <code class="path">/agreements/rules</code> <span class="summary">Agree to the site&#39;s rules</span></summary>
+<summary><span class="method patch">PATCH</span> <code class="path">/agreements/rules</code> <span class="summary">Agree to the server&#39;s rules</span></summary>
 <div class="description"><p>The viewer&#39;s own agreement, each rule ticked, of the version <code>GET /site</code> has now (roadmap row 102).</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in</p>
 <h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
@@ -3235,7 +3235,7 @@ who may call it: somebody signed in.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-auth.Accepted">auth.Accepted</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td><code>version_malformed</code>: the version is not a dotted number; <code>not_accepted</code>: <code>accepted</code> is false; or, without a body, the request is not well formed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">409</td><td><code>version_not_current</code>: the site&#39;s rules are at another version now<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">409</td><td><code>version_not_current</code>: the server&#39;s rules are at another version now<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>auth/cmd/api/handlers.(*agreementsHandler).EditRules</code></p>
@@ -3667,7 +3667,7 @@ who may call it: somebody signed in, with a token that carries `actors:write`.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-auth.InviteItem">auth.InviteItem</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td><code>invitations_closed</code>: the site takes no one new; or, without a body, the viewer may not invite<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">403</td><td><code>invitations_closed</code>: the server takes no one new; or, without a body, the viewer may not invite<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">409</td><td><code>too_many_invitations</code>: the viewer has as many waiting as they may, and it says how one frees; or, without a body, the address has an account<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td>too many invitations, from the viewer or to the address, for now</td></tr>
 </tbody>
@@ -4561,11 +4561,11 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>auth/cmd/api/handlers.(*reauthHandler).AddPassword</code></p>
 </details>
-<details class="route" id="getSignup" data-search="get /signup the signup page or a page that says the site takes no registrations, or only by invitation.
+<details class="route" id="getSignup" data-search="get /signup the signup page or a page that says the server takes no registrations, or only by invitation.
 
 who may call it: anyone, signed in or not.">
 <summary><span class="method get">GET</span> <code class="path">/signup</code> <span class="summary">The signup page</span></summary>
-<div class="description"><p>Or a page that says the site takes no registrations, or only by invitation.</p></div>
+<div class="description"><p>Or a page that says the server takes no registrations, or only by invitation.</p></div>
 <p class="who"><strong>Who:</strong> anyone, signed in or not</p>
 <h4>Answers</h4>
 <table class="answers">
@@ -4605,7 +4605,7 @@ who may call it: anyone, signed in or not.">
 </details>
 <details class="route" id="getSignupRequests" data-search="get /signup-requests the requests to join waiting for an answer where registration is by approval: oldest first, each with whether the username asked for is still free.
 
-who may call it: a site administrator, with a token that carries `actors:read`.">
+who may call it: an administrator, with a token that carries `actors:read`.">
 <summary><span class="method get">GET</span> <code class="path">/signup-requests</code> <span class="summary">The requests to join waiting for an answer</span></summary>
 <div class="description"><p>Where registration is by approval: oldest first, each with whether the username asked for is still free.</p></div>
 <p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
@@ -4630,7 +4630,7 @@ who may call it: a site administrator, with a token that carries `actors:read`."
 </details>
 <details class="route" id="postSignupRequestsByIdApprove" data-search="post /signup-requests/{id}/approve approve a request to join makes the account, and tells them by mail.
 
-who may call it: a site administrator, with a token that carries `actors:write`.">
+who may call it: an administrator, with a token that carries `actors:write`.">
 <summary><span class="method post">POST</span> <code class="path">/signup-requests/{id}/approve</code> <span class="summary">Approve a request to join</span></summary>
 <div class="description"><p>Makes the account, and tells them by mail.</p></div>
 <p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code></p>
@@ -4663,7 +4663,7 @@ who may call it: a site administrator, with a token that carries `actors:write`.
 </details>
 <details class="route" id="postSignupRequestsByIdReject" data-search="post /signup-requests/{id}/reject turn down a request to join they are told by mail; the note is not sent.
 
-who may call it: a site administrator, with a token that carries `actors:write`.">
+who may call it: an administrator, with a token that carries `actors:write`.">
 <summary><span class="method post">POST</span> <code class="path">/signup-requests/{id}/reject</code> <span class="summary">Turn down a request to join</span></summary>
 <div class="description"><p>They are told by mail; the note is not sent.</p></div>
 <p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code></p>
@@ -4771,10 +4771,10 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>auth/cmd/api/handlers.(*signupHandler).Resend</code></p>
 </details>
-<details class="route" id="getSite" data-search="get /site what this site says about itself its rules, which everybody agrees to by ticking each one, with the version agreed to; its promises, for its about page; and the rules a new group is offered to start from. every text in every language it is written in, by the web app&#39;s language names. the operator&#39;s, in `site.json` (configuration.md, `site_defaults_path`).
+<details class="route" id="getSite" data-search="get /site what this server says about itself its rules, which everybody agrees to by ticking each one, with the version agreed to; its promises, for its about page; and the rules a new group is offered to start from. every text in every language it is written in, by the web app&#39;s language names. the operator&#39;s, in `site.json` (configuration.md, `site_defaults_path`).
 
 who may call it: anyone, signed in or not.">
-<summary><span class="method get">GET</span> <code class="path">/site</code> <span class="summary">What this site says about itself</span></summary>
+<summary><span class="method get">GET</span> <code class="path">/site</code> <span class="summary">What this server says about itself</span></summary>
 <div class="description"><p>Its rules, which everybody agrees to by ticking each one, with the version agreed to; its promises, for its About page; and the rules a new group is offered to start from. Every text in every language it is written in, by the web app&#39;s language names. The operator&#39;s, in <code>site.json</code> (<a href="../configuration.md">configuration.md</a>, <code>SITE_DEFAULTS_PATH</code>).</p></div>
 <p class="who"><strong>Who:</strong> anyone, signed in or not</p>
 <h4>Answers</h4>
@@ -5265,11 +5265,11 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>socialgraph/cmd/api/handlers.(*serverBlockHandler).Delete</code></p>
 </details>
-<details class="route" id="getSocialgraphByActorIdBlocks" data-search="get /socialgraph/{actor_id}/blocks/ whom a profile has blocked a person&#39;s own, for them; a group&#39;s or an event&#39;s, for whoever looks after it, and site administrators.
+<details class="route" id="getSocialgraphByActorIdBlocks" data-search="get /socialgraph/{actor_id}/blocks/ whom a profile has blocked a person&#39;s own, for them; a group&#39;s or an event&#39;s, for whoever looks after it, and the server&#39;s administrators.
 
 who may call it: somebody signed in.">
 <summary><span class="method get">GET</span> <code class="path">/socialgraph/{actor_id}/blocks/</code> <span class="summary">Whom a profile has blocked</span></summary>
-<div class="description"><p>A person&#39;s own, for them; a group&#39;s or an event&#39;s, for whoever looks after it, and site administrators.</p></div>
+<div class="description"><p>A person&#39;s own, for them; a group&#39;s or an event&#39;s, for whoever looks after it, and the server&#39;s administrators.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in</p>
 <h4>Takes</h4>
 <table>
@@ -5910,11 +5910,11 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>identityimage/cmd/api/handlers.(*imageHandler).DeleteAvatar</code></p>
 </details>
-<details class="route" id="getAvatarsByUuidBySize" data-search="get /avatars/{uuid}/{size} a public profile&#39;s avatar, at an address that does not change for other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. only what anybody may see is answered for; anything else, on a site for members included, is not found, in the same words as what does not exist.
+<details class="route" id="getAvatarsByUuidBySize" data-search="get /avatars/{uuid}/{size} a public profile&#39;s avatar, at an address that does not change for other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. only what anybody may see is answered for; anything else, on a server for members included, is not found, in the same words as what does not exist.
 
 who may call it: anyone, signed in or not.">
 <summary><span class="method get">GET</span> <code class="path">/avatars/{uuid}/{size}</code> <span class="summary">A public profile&#39;s avatar, at an address that does not change</span></summary>
-<div class="description"><p>For other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. Only what anybody may see is answered for; anything else, on a site for members included, is not found, in the same words as what does not exist.</p></div>
+<div class="description"><p>For other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. Only what anybody may see is answered for; anything else, on a server for members included, is not found, in the same words as what does not exist.</p></div>
 <p class="who"><strong>Who:</strong> anyone, signed in or not</p>
 <h4>Takes</h4>
 <table>
@@ -5989,11 +5989,11 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>identityimage/cmd/api/handlers.(*imageHandler).DeleteCover</code></p>
 </details>
-<details class="route" id="getCoversByUuidBySize" data-search="get /covers/{uuid}/{size} a public profile&#39;s or post&#39;s cover, at an address that does not change for other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. only what anybody may see is answered for; anything else, on a site for members included, is not found, in the same words as what does not exist.
+<details class="route" id="getCoversByUuidBySize" data-search="get /covers/{uuid}/{size} a public profile&#39;s or post&#39;s cover, at an address that does not change for other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. only what anybody may see is answered for; anything else, on a server for members included, is not found, in the same words as what does not exist.
 
 who may call it: anyone, signed in or not.">
 <summary><span class="method get">GET</span> <code class="path">/covers/{uuid}/{size}</code> <span class="summary">A public profile&#39;s or post&#39;s cover, at an address that does not change</span></summary>
-<div class="description"><p>For other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. Only what anybody may see is answered for; anything else, on a site for members included, is not found, in the same words as what does not exist.</p></div>
+<div class="description"><p>For other servers, which keep the address of a picture for weeks: a redirect to a freshly signed address in storage. Only what anybody may see is answered for; anything else, on a server for members included, is not found, in the same words as what does not exist.</p></div>
 <p class="who"><strong>Who:</strong> anyone, signed in or not</p>
 <h4>Takes</h4>
 <table>
@@ -6730,11 +6730,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*mediumHandler).EditCommentStatus</code></p>
 </details>
-<details class="route" id="putArticlesByIdPin" data-search="put /articles/{id}/pin pin it to the profile it is on a profile has one pin: pinning another post moves it. for the profile and its administrators, and site administrators (permissions.md). answers with the post.
+<details class="route" id="putArticlesByIdPin" data-search="put /articles/{id}/pin pin it to the profile it is on a profile has one pin: pinning another post moves it. for the profile and its administrators, and the server&#39;s administrators (permissions.md). answers with the post.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method put">PUT</span> <code class="path">/articles/{id}/pin</code> <span class="summary">Pin it to the profile it is on</span></summary>
-<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
+<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server&#39;s administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -6756,11 +6756,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*mediumHandler).Pin</code></p>
 </details>
-<details class="route" id="deleteArticlesByIdPin" data-search="delete /articles/{id}/pin take its pin off a profile has one pin: pinning another post moves it. for the profile and its administrators, and site administrators (permissions.md). answers with the post.
+<details class="route" id="deleteArticlesByIdPin" data-search="delete /articles/{id}/pin take its pin off a profile has one pin: pinning another post moves it. for the profile and its administrators, and the server&#39;s administrators (permissions.md). answers with the post.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method delete">DELETE</span> <code class="path">/articles/{id}/pin</code> <span class="summary">Take its pin off</span></summary>
-<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
+<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server&#39;s administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -6875,11 +6875,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*mediumHandler).EditReplyAccess</code></p>
 </details>
-<details class="route" id="patchArticlesByIdWarning" data-search="patch /articles/{id}/warning give it a content warning, or take it off its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. an empty `warning` takes it off. whoever may edit the post may; a reply, its author alone. a site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.
+<details class="route" id="patchArticlesByIdWarning" data-search="patch /articles/{id}/warning give it a content warning, or take it off its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. an empty `warning` takes it off. whoever may edit the post may; a reply, its author alone. an administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/articles/{id}/warning</code> <span class="summary">Give it a content warning, or take it off</span></summary>
-<div class="description"><p>Its kind, and for <code>other</code> its words: shown in place of the post until a reader chooses to see it. An empty <code>warning</code> takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.</p></div>
+<div class="description"><p>Its kind, and for <code>other</code> its words: shown in place of the post until a reader chooses to see it. An empty <code>warning</code> takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7274,11 +7274,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*mediumHandler).HideReply</code></p>
 </details>
-<details class="route" id="putNotesByIdPin" data-search="put /notes/{id}/pin pin it to the profile it is on a profile has one pin: pinning another post moves it. for the profile and its administrators, and site administrators (permissions.md). answers with the post.
+<details class="route" id="putNotesByIdPin" data-search="put /notes/{id}/pin pin it to the profile it is on a profile has one pin: pinning another post moves it. for the profile and its administrators, and the server&#39;s administrators (permissions.md). answers with the post.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method put">PUT</span> <code class="path">/notes/{id}/pin</code> <span class="summary">Pin it to the profile it is on</span></summary>
-<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
+<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server&#39;s administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7300,11 +7300,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*mediumHandler).Pin</code></p>
 </details>
-<details class="route" id="deleteNotesByIdPin" data-search="delete /notes/{id}/pin take its pin off a profile has one pin: pinning another post moves it. for the profile and its administrators, and site administrators (permissions.md). answers with the post.
+<details class="route" id="deleteNotesByIdPin" data-search="delete /notes/{id}/pin take its pin off a profile has one pin: pinning another post moves it. for the profile and its administrators, and the server&#39;s administrators (permissions.md). answers with the post.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method delete">DELETE</span> <code class="path">/notes/{id}/pin</code> <span class="summary">Take its pin off</span></summary>
-<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
+<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server&#39;s administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7443,11 +7443,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*mediumHandler).AddReply</code></p>
 </details>
-<details class="route" id="postNotesByIdRepliesThread" data-search="post /notes/{id}/replies/thread reply with a thread up to ten notes, made together in order, all or none: the first a reply to the post or the reply `id`, and each after it a reply to the one before. each is checked as a reply is; one with `uploads` is a photo post, its pictures uploaded for the viewer. they go to other networks in order, and whoever is told of the thread is told of its first note.
+<details class="route" id="postNotesByIdRepliesThread" data-search="post /notes/{id}/replies/thread reply with a thread up to ten notes, made together in order, all or none: the first a reply to the post or the reply `id`, and each after it a reply to the one before. each is checked as a reply is; one with `uploads` is a photo post, its pictures uploaded for the viewer. they go to other servers in order, and whoever is told of the thread is told of its first note.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method post">POST</span> <code class="path">/notes/{id}/replies/thread</code> <span class="summary">Reply with a thread</span></summary>
-<div class="description"><p>Up to ten notes, made together in order, all or none: the first a reply to the post or the reply <code>id</code>, and each after it a reply to the one before. Each is checked as a reply is; one with <code>uploads</code> is a photo post, its pictures uploaded for the viewer. They go to other networks in order, and whoever is told of the thread is told of its first note.</p></div>
+<div class="description"><p>Up to ten notes, made together in order, all or none: the first a reply to the post or the reply <code>id</code>, and each after it a reply to the one before. Each is checked as a reply is; one with <code>uploads</code> is a photo post, its pictures uploaded for the viewer. They go to other servers in order, and whoever is told of the thread is told of its first note.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7535,11 +7535,11 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*mediumHandler).Thread</code></p>
 </details>
-<details class="route" id="postNotesByOwnerIdThread" data-search="post /notes/{id}/thread post a thread up to ten notes, made together in order, all or none: the first a post on the profile `owner_id`, with what a post takes, and each after it a reply to the one before, written by the viewer. each is checked as a note is; one with `uploads` is a photo post, its pictures checked as a photo post&#39;s, uploaded for the profile it is on: `owner_id` for the first, the viewer for the rest. they go to other networks in order, and whoever is told of the thread is told of its first note.
+<details class="route" id="postNotesByOwnerIdThread" data-search="post /notes/{id}/thread post a thread up to ten notes, made together in order, all or none: the first a post on the profile `owner_id`, with what a post takes, and each after it a reply to the one before, written by the viewer. each is checked as a note is; one with `uploads` is a photo post, its pictures checked as a photo post&#39;s, uploaded for the profile it is on: `owner_id` for the first, the viewer for the rest. they go to other servers in order, and whoever is told of the thread is told of its first note.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method post">POST</span> <code class="path">/notes/{id}/thread</code> <span class="summary">Post a thread</span></summary>
-<div class="description"><p>Up to ten notes, made together in order, all or none: the first a post on the profile <code>owner_id</code>, with what a post takes, and each after it a reply to the one before, written by the viewer. Each is checked as a note is; one with <code>uploads</code> is a photo post, its pictures checked as a photo post&#39;s, uploaded for the profile it is on: <code>owner_id</code> for the first, the viewer for the rest. They go to other networks in order, and whoever is told of the thread is told of its first note.</p></div>
+<div class="description"><p>Up to ten notes, made together in order, all or none: the first a post on the profile <code>owner_id</code>, with what a post takes, and each after it a reply to the one before, written by the viewer. Each is checked as a note is; one with <code>uploads</code> is a photo post, its pictures checked as a photo post&#39;s, uploaded for the profile it is on: <code>owner_id</code> for the first, the viewer for the rest. They go to other servers in order, and whoever is told of the thread is told of its first note.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7576,11 +7576,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*noteHandler).AddThread</code></p>
 </details>
-<details class="route" id="patchNotesByIdWarning" data-search="patch /notes/{id}/warning give it a content warning, or take it off its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. an empty `warning` takes it off. whoever may edit the post may; a reply, its author alone. a site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.
+<details class="route" id="patchNotesByIdWarning" data-search="patch /notes/{id}/warning give it a content warning, or take it off its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. an empty `warning` takes it off. whoever may edit the post may; a reply, its author alone. an administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/notes/{id}/warning</code> <span class="summary">Give it a content warning, or take it off</span></summary>
-<div class="description"><p>Its kind, and for <code>other</code> its words: shown in place of the post until a reader chooses to see it. An empty <code>warning</code> takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.</p></div>
+<div class="description"><p>Its kind, and for <code>other</code> its words: shown in place of the post until a reader chooses to see it. An empty <code>warning</code> takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7836,11 +7836,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*mediumHandler).EditCommentStatus</code></p>
 </details>
-<details class="route" id="putTopicsByIdPin" data-search="put /topics/{id}/pin pin it to the profile it is on a profile has one pin: pinning another post moves it. for the profile and its administrators, and site administrators (permissions.md). answers with the post.
+<details class="route" id="putTopicsByIdPin" data-search="put /topics/{id}/pin pin it to the profile it is on a profile has one pin: pinning another post moves it. for the profile and its administrators, and the server&#39;s administrators (permissions.md). answers with the post.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method put">PUT</span> <code class="path">/topics/{id}/pin</code> <span class="summary">Pin it to the profile it is on</span></summary>
-<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
+<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server&#39;s administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7862,11 +7862,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*mediumHandler).Pin</code></p>
 </details>
-<details class="route" id="deleteTopicsByIdPin" data-search="delete /topics/{id}/pin take its pin off a profile has one pin: pinning another post moves it. for the profile and its administrators, and site administrators (permissions.md). answers with the post.
+<details class="route" id="deleteTopicsByIdPin" data-search="delete /topics/{id}/pin take its pin off a profile has one pin: pinning another post moves it. for the profile and its administrators, and the server&#39;s administrators (permissions.md). answers with the post.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method delete">DELETE</span> <code class="path">/topics/{id}/pin</code> <span class="summary">Take its pin off</span></summary>
-<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
+<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server&#39;s administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7981,11 +7981,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*mediumHandler).EditReplyAccess</code></p>
 </details>
-<details class="route" id="patchTopicsByIdWarning" data-search="patch /topics/{id}/warning give it a content warning, or take it off its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. an empty `warning` takes it off. whoever may edit the post may; a reply, its author alone. a site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.
+<details class="route" id="patchTopicsByIdWarning" data-search="patch /topics/{id}/warning give it a content warning, or take it off its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. an empty `warning` takes it off. whoever may edit the post may; a reply, its author alone. an administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/topics/{id}/warning</code> <span class="summary">Give it a content warning, or take it off</span></summary>
-<div class="description"><p>Its kind, and for <code>other</code> its words: shown in place of the post until a reader chooses to see it. An empty <code>warning</code> takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.</p></div>
+<div class="description"><p>Its kind, and for <code>other</code> its words: shown in place of the post until a reader chooses to see it. An empty <code>warning</code> takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -8325,11 +8325,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>photo/cmd/api/handlers.(*photoHandler).EditFiles</code></p>
 </details>
-<details class="route" id="putPhotosByIdPin" data-search="put /photos/{id}/pin pin it to the profile it is on a profile has one pin: pinning another post moves it. for the profile and its administrators, and site administrators (permissions.md). answers with the post.
+<details class="route" id="putPhotosByIdPin" data-search="put /photos/{id}/pin pin it to the profile it is on a profile has one pin: pinning another post moves it. for the profile and its administrators, and the server&#39;s administrators (permissions.md). answers with the post.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method put">PUT</span> <code class="path">/photos/{id}/pin</code> <span class="summary">Pin it to the profile it is on</span></summary>
-<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
+<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server&#39;s administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -8351,11 +8351,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>photo/cmd/api/handlers.(*photoHandler).Pin</code></p>
 </details>
-<details class="route" id="deletePhotosByIdPin" data-search="delete /photos/{id}/pin take its pin off a profile has one pin: pinning another post moves it. for the profile and its administrators, and site administrators (permissions.md). answers with the post.
+<details class="route" id="deletePhotosByIdPin" data-search="delete /photos/{id}/pin take its pin off a profile has one pin: pinning another post moves it. for the profile and its administrators, and the server&#39;s administrators (permissions.md). answers with the post.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method delete">DELETE</span> <code class="path">/photos/{id}/pin</code> <span class="summary">Take its pin off</span></summary>
-<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
+<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server&#39;s administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -8484,11 +8484,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>photo/cmd/api/handlers.(*photoHandler).EditReplyAccess</code></p>
 </details>
-<details class="route" id="patchPhotosByIdWarning" data-search="patch /photos/{id}/warning give it a content warning, or take it off its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. an empty `warning` takes it off. whoever may edit the post may; a reply, its author alone. a site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.
+<details class="route" id="patchPhotosByIdWarning" data-search="patch /photos/{id}/warning give it a content warning, or take it off its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. an empty `warning` takes it off. whoever may edit the post may; a reply, its author alone. an administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/photos/{id}/warning</code> <span class="summary">Give it a content warning, or take it off</span></summary>
-<div class="description"><p>Its kind, and for <code>other</code> its words: shown in place of the post until a reader chooses to see it. An empty <code>warning</code> takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.</p></div>
+<div class="description"><p>Its kind, and for <code>other</code> its words: shown in place of the post until a reader chooses to see it. An empty <code>warning</code> takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -8643,10 +8643,10 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <p class="group">Posts</p>
 <h2>Video and audio posts <code>video-service</code></h2>
 <p>Posts of a video, a GIF or an animated PNG, sent straight to storage in parts and made ready by a worker in several sizes; and replies with one. Audio posts too: a sound uploaded or recorded, made one M4A at an even loudness, with its cover, its waveform and a listening card for Bluesky, at <code>/audio/{id}</code> in the web app and <code>/videos/{id}</code> here (<a href="../audio.md">audio.md</a>). Optional: off until the installation turns video on (<code>AUDIO_UPLOADS</code> for sound).</p>
-<details class="route" id="getVideosElsewhereById" data-search="get /videos/elsewhere/{id} how a video from another network stands waiting or working while it is copied; ready, with `video`; failed, with why, when the post is to lead to its page instead; removed when there is no copy, and it is to be asked for again.
+<details class="route" id="getVideosElsewhereById" data-search="get /videos/elsewhere/{id} how a video from another server stands waiting or working while it is copied; ready, with `video`; failed, with why, when the post is to lead to its page instead; removed when there is no copy, and it is to be asked for again.
 
 who may call it: somebody signed in.">
-<summary><span class="method get">GET</span> <code class="path">/videos/elsewhere/{id}</code> <span class="summary">How a video from another network stands</span></summary>
+<summary><span class="method get">GET</span> <code class="path">/videos/elsewhere/{id}</code> <span class="summary">How a video from another server stands</span></summary>
 <div class="description"><p>waiting or working while it is copied; ready, with <code>video</code>; failed, with why, when the post is to lead to its page instead; removed when there is no copy, and it is to be asked for again.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in</p>
 <h4>Takes</h4>
@@ -8666,11 +8666,11 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).ReadElsewhere</code></p>
 </details>
-<details class="route" id="postVideosElsewhereById" data-search="post /videos/elsewhere/{id} ask for a video from another network of a post from bluesky or the fediverse that says it carries one (`media_elsewhere`). it is copied here by the worker, one file up to 720, and played from this site&#39;s storage, never from its own server; asked again, the copy is said to be played. ask with get until it is ready, when `video` is what plays. thirty in ten minutes.
+<details class="route" id="postVideosElsewhereById" data-search="post /videos/elsewhere/{id} ask for a video from another server of a post from bluesky or the fediverse that says it carries one (`media_elsewhere`). it is copied here by the worker, one file up to 720, and played from this server&#39;s storage, never from its own server; asked again, the copy is said to be played. ask with get until it is ready, when `video` is what plays. thirty in ten minutes.
 
 who may call it: somebody signed in.">
-<summary><span class="method post">POST</span> <code class="path">/videos/elsewhere/{id}</code> <span class="summary">Ask for a video from another network</span></summary>
-<div class="description"><p>Of a post from Bluesky or the fediverse that says it carries one (<code>media_elsewhere</code>). It is copied here by the worker, one file up to 720, and played from this site&#39;s storage, never from its own server; asked again, the copy is said to be played. Ask with GET until it is ready, when <code>video</code> is what plays. Thirty in ten minutes.</p></div>
+<summary><span class="method post">POST</span> <code class="path">/videos/elsewhere/{id}</code> <span class="summary">Ask for a video from another server</span></summary>
+<div class="description"><p>Of a post from Bluesky or the fediverse that says it carries one (<code>media_elsewhere</code>). It is copied here by the worker, one file up to 720, and played from this server&#39;s storage, never from its own server; asked again, the copy is said to be played. Ask with GET until it is ready, when <code>video</code> is what plays. Thirty in ten minutes.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in</p>
 <h4>Takes</h4>
 <table>
@@ -9024,11 +9024,11 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).File</code></p>
 </details>
-<details class="route" id="putVideosByIdPin" data-search="put /videos/{id}/pin pin it to the profile it is on a profile has one pin: pinning another post moves it. for the profile and its administrators, and site administrators (permissions.md). answers with the post.
+<details class="route" id="putVideosByIdPin" data-search="put /videos/{id}/pin pin it to the profile it is on a profile has one pin: pinning another post moves it. for the profile and its administrators, and the server&#39;s administrators (permissions.md). answers with the post.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method put">PUT</span> <code class="path">/videos/{id}/pin</code> <span class="summary">Pin it to the profile it is on</span></summary>
-<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
+<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server&#39;s administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -9050,11 +9050,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).Pin</code></p>
 </details>
-<details class="route" id="deleteVideosByIdPin" data-search="delete /videos/{id}/pin take its pin off a profile has one pin: pinning another post moves it. for the profile and its administrators, and site administrators (permissions.md). answers with the post.
+<details class="route" id="deleteVideosByIdPin" data-search="delete /videos/{id}/pin take its pin off a profile has one pin: pinning another post moves it. for the profile and its administrators, and the server&#39;s administrators (permissions.md). answers with the post.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method delete">DELETE</span> <code class="path">/videos/{id}/pin</code> <span class="summary">Take its pin off</span></summary>
-<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and site administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
+<div class="description"><p>A profile has one pin: pinning another post moves it. For the profile and its administrators, and the server&#39;s administrators (<a href="../permissions.md">permissions.md</a>). Answers with the post.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -9136,11 +9136,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).EditReplyAccess</code></p>
 </details>
-<details class="route" id="patchVideosByIdWarning" data-search="patch /videos/{id}/warning give it a content warning, or take it off a video or a sound. its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. an empty `warning` takes it off. whoever may edit the post may; a reply, its author alone. a site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.
+<details class="route" id="patchVideosByIdWarning" data-search="patch /videos/{id}/warning give it a content warning, or take it off a video or a sound. its kind, and for `other` its words: shown in place of the post until a reader chooses to see it. an empty `warning` takes it off. whoever may edit the post may; a reply, its author alone. an administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/videos/{id}/warning</code> <span class="summary">Give it a content warning, or take it off</span></summary>
-<div class="description"><p>A video or a sound. Its kind, and for <code>other</code> its words: shown in place of the post until a reader chooses to see it. An empty <code>warning</code> takes it off. Whoever may edit the post may; a reply, its author alone. A site administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.</p></div>
+<div class="description"><p>A video or a sound. Its kind, and for <code>other</code> its words: shown in place of the post until a reader chooses to see it. An empty <code>warning</code> takes it off. Whoever may edit the post may; a reply, its author alone. An administrator who did not write it gives or takes off a warning as a moderator, on any post, and its author is told; its author may not change what a moderator gave.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -9684,7 +9684,7 @@ who may call it: somebody signed in.">
 </details>
 <details class="route" id="deleteHashtagsById" data-search="delete /hashtags/{alias} delete a hashtag the posts it was in stay, their words unchanged.
 
-who may call it: a site administrator, with a token that carries `taxonomy:write`.">
+who may call it: an administrator, with a token that carries `taxonomy:write`.">
 <summary><span class="method delete">DELETE</span> <code class="path">/hashtags/{alias}</code> <span class="summary">Delete a hashtag</span></summary>
 <div class="description"><p>The posts it was in stay, their words unchanged.</p></div>
 <p class="who"><strong>Who:</strong> an administrator, with <code>taxonomy:write</code></p>
@@ -9771,7 +9771,7 @@ who may call it: anyone, signed in or not.">
 </details>
 <details class="route" id="postLocations" data-search="post /locations/ add a location it needs a point: one given (`latitude`, `longitude`), placed on a map, or an address to find it by. the address is optional, since a beach or a trail has none. answers with the location.
 
-who may call it: a site administrator, with a token that carries `taxonomy:write`.">
+who may call it: an administrator, with a token that carries `taxonomy:write`.">
 <summary><span class="method post">POST</span> <code class="path">/locations/</code> <span class="summary">Add a location</span></summary>
 <div class="description"><p>It needs a point: one given (<code>latitude</code>, <code>longitude</code>), placed on a map, or an address to find it by. The address is optional, since a beach or a trail has none. Answers with the location.</p></div>
 <p class="who"><strong>Who:</strong> an administrator, with <code>taxonomy:write</code></p>
@@ -9866,7 +9866,7 @@ who may call it: anyone, signed in or not.">
 </details>
 <details class="route" id="patchLocationsById" data-search="patch /locations/{id} change a location a point given (`latitude`, `longitude`) is kept as it is; without one, a changed address is found on the map again, and clearing the address keeps the point. answers with the location.
 
-who may call it: a site administrator, with a token that carries `taxonomy:write`.">
+who may call it: an administrator, with a token that carries `taxonomy:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/locations/{id}</code> <span class="summary">Change a location</span></summary>
 <div class="description"><p>A point given (<code>latitude</code>, <code>longitude</code>) is kept as it is; without one, a changed address is found on the map again, and clearing the address keeps the point. Answers with the location.</p></div>
 <p class="who"><strong>Who:</strong> an administrator, with <code>taxonomy:write</code></p>
@@ -9903,7 +9903,7 @@ who may call it: a site administrator, with a token that carries `taxonomy:write
 </table>
 <p class="handler">Answered by <code>location/cmd/api/handlers.(*locationHandler).Edit</code></p>
 </details>
-<details class="route" id="deleteLocationsById" data-search="delete /locations/{id} delete a location who may call it: a site administrator, with a token that carries `taxonomy:write`.">
+<details class="route" id="deleteLocationsById" data-search="delete /locations/{id} delete a location who may call it: an administrator, with a token that carries `taxonomy:write`.">
 <summary><span class="method delete">DELETE</span> <code class="path">/locations/{id}</code> <span class="summary">Delete a location</span></summary>
 <p class="who"><strong>Who:</strong> an administrator, with <code>taxonomy:write</code></p>
 <h4>Takes</h4>
@@ -9952,11 +9952,11 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>location/cmd/api/handlers.(*inboundHandler).Browse</code></p>
 </details>
-<details class="route" id="postLocationsByIdInbounds" data-search="post /locations/{id}/inbounds/ tie a post to a location for the post&#39;s author, the owner of the profile it is on, and site administrators.
+<details class="route" id="postLocationsByIdInbounds" data-search="post /locations/{id}/inbounds/ tie a post to a location for the post&#39;s author, the owner of the profile it is on, and the server&#39;s administrators.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method post">POST</span> <code class="path">/locations/{id}/inbounds/</code> <span class="summary">Tie a post to a location</span></summary>
-<div class="description"><p>For the post&#39;s author, the owner of the profile it is on, and site administrators.</p></div>
+<div class="description"><p>For the post&#39;s author, the owner of the profile it is on, and the server&#39;s administrators.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -9985,11 +9985,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>location/cmd/api/handlers.(*inboundHandler).Add</code></p>
 </details>
-<details class="route" id="deleteLocationsByIdInboundsBySourceId" data-search="delete /locations/{id}/inbounds/{source_id} untie a post from a location for the post&#39;s author, the owner of the profile it is on, and site administrators.
+<details class="route" id="deleteLocationsByIdInboundsBySourceId" data-search="delete /locations/{id}/inbounds/{source_id} untie a post from a location for the post&#39;s author, the owner of the profile it is on, and the server&#39;s administrators.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method delete">DELETE</span> <code class="path">/locations/{id}/inbounds/{source_id}</code> <span class="summary">Untie a post from a location</span></summary>
-<div class="description"><p>For the post&#39;s author, the owner of the profile it is on, and site administrators.</p></div>
+<div class="description"><p>For the post&#39;s author, the owner of the profile it is on, and the server&#39;s administrators.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -10608,11 +10608,11 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).ReadAliases</code></p>
 </details>
-<details class="route" id="putActivitypubAliases" data-search="put /activitypub/aliases name the old accounts the viewer&#39;s account also is each is found on its own server and kept, as a lookup is; the list takes the place of the one before. for somebody on the fediverse; not an account on this site. their followers&#39; servers are sent their description again.
+<details class="route" id="putActivitypubAliases" data-search="put /activitypub/aliases name the old accounts the viewer&#39;s account also is each is found on its own server and kept, as a lookup is; the list takes the place of the one before. for somebody on the fediverse; not an account on this server. their followers&#39; servers are sent their description again.
 
 who may call it: somebody signed in.">
 <summary><span class="method put">PUT</span> <code class="path">/activitypub/aliases</code> <span class="summary">Name the old accounts the viewer&#39;s account also is</span></summary>
-<div class="description"><p>Each is found on its own server and kept, as a lookup is; the list takes the place of the one before. For somebody on the fediverse; not an account on this site. Their followers&#39; servers are sent their description again.</p></div>
+<div class="description"><p>Each is found on its own server and kept, as a lookup is; the list takes the place of the one before. For somebody on the fediverse; not an account on this server. Their followers&#39; servers are sent their description again.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in</p>
 <h4>Takes, as <code>application/json</code></h4>
 <table>
@@ -10627,7 +10627,7 @@ who may call it: somebody signed in.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-activitypub.Aliases">activitypub.Aliases</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td><code>also_known_as_required</code> or <code>too_many_aliases</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">404</td><td>one could not be found, as for a lookup (<code>lookup_not_found</code>, <code>lookup_is_here</code> for one on this site, …), with <code>alias</code> naming it<div class="body"><a href="#schema-activitypub.AliasRefusal">activitypub.AliasRefusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">404</td><td>one could not be found, as for a lookup (<code>lookup_not_found</code>, <code>lookup_is_here</code> for one on this server, …), with <code>alias</code> naming it<div class="body"><a href="#schema-activitypub.AliasRefusal">activitypub.AliasRefusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">409</td><td><code>not_on_fediverse</code> or <code>not_a_person</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s5">502</td><td><code>lookup_failed</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -10728,10 +10728,10 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).Intent</code></p>
 </details>
-<details class="route" id="getActivitypubKnownProfiles" data-search="get /activitypub/known-profiles who from other networks is kept here newest first. `q` narrows it to the names and handles it is found in. for administrators: these people did not ask to be listed.
+<details class="route" id="getActivitypubKnownProfiles" data-search="get /activitypub/known-profiles who from other servers is kept here newest first. `q` narrows it to the names and handles it is found in. for administrators: these people did not ask to be listed.
 
-who may call it: a site administrator.">
-<summary><span class="method get">GET</span> <code class="path">/activitypub/known-profiles</code> <span class="summary">Who from other networks is kept here</span></summary>
+who may call it: an administrator.">
+<summary><span class="method get">GET</span> <code class="path">/activitypub/known-profiles</code> <span class="summary">Who from other servers is kept here</span></summary>
 <div class="description"><p>Newest first. <code>q</code> narrows it to the names and handles it is found in. For administrators: these people did not ask to be listed.</p></div>
 <p class="who"><strong>Who:</strong> an administrator</p>
 <h4>Takes</h4>
@@ -10815,7 +10815,7 @@ who may call it: somebody signed in, who has just proved who they are again.">
 <tr><td class="status s4">400</td><td><code>to_required</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td><code>step_up_required</code>: the viewer must prove who they are again first (<code>/reauth</code>)<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">404</td><td>the account could not be found, as for a lookup; <code>lookup_is_here</code> for one on this site, which is not moved to: a username is changed instead<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">404</td><td>the account could not be found, as for a lookup; <code>lookup_is_here</code> for one on this server, which is not moved to: a username is changed instead<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">409</td><td><code>not_on_fediverse</code>, <code>not_a_person</code>, <code>moved_already</code>, <code>moved_lately</code> or <code>not_named_there</code>: the new account does not name this one<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s5">502</td><td><code>lookup_failed</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -10890,7 +10890,7 @@ who may call it: somebody signed in.">
 </details>
 <details class="route" id="getActivitypubRefusedAccounts" data-search="get /activitypub/refused-accounts the accounts refused newest first. `q` narrows it to the names, handles and reasons it is found in.
 
-who may call it: a site administrator.">
+who may call it: an administrator.">
 <summary><span class="method get">GET</span> <code class="path">/activitypub/refused-accounts</code> <span class="summary">The accounts refused</span></summary>
 <div class="description"><p>Newest first. <code>q</code> narrows it to the names, handles and reasons it is found in.</p></div>
 <p class="who"><strong>Who:</strong> an administrator</p>
@@ -10913,10 +10913,10 @@ who may call it: a site administrator.">
 </table>
 <p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).BrowseRefusedAccounts</code></p>
 </details>
-<details class="route" id="postActivitypubRefusedAccounts" data-search="post /activitypub/refused-accounts refuse an account from another network by the profile kept here (`actor_id`), or by a handle or an address (`address`): `@user@server`, an actor&#39;s address, a bluesky handle or a did. nothing from it is taken, nothing is sent to it, it cannot be looked up or followed, and what is here of it is removed: at once on the fediverse, within a minute on bluesky.
+<details class="route" id="postActivitypubRefusedAccounts" data-search="post /activitypub/refused-accounts refuse an account from another server by the profile kept here (`actor_id`), or by a handle or an address (`address`): `@user@server`, an actor&#39;s address, a bluesky handle or a did. nothing from it is taken, nothing is sent to it, it cannot be looked up or followed, and what is here of it is removed: at once on the fediverse, within a minute on bluesky.
 
-who may call it: a site administrator.">
-<summary><span class="method post">POST</span> <code class="path">/activitypub/refused-accounts</code> <span class="summary">Refuse an account from another network</span></summary>
+who may call it: an administrator.">
+<summary><span class="method post">POST</span> <code class="path">/activitypub/refused-accounts</code> <span class="summary">Refuse an account from another server</span></summary>
 <div class="description"><p>By the profile kept here (<code>actor_id</code>), or by a handle or an address (<code>address</code>): <code>@user@server</code>, an actor&#39;s address, a Bluesky handle or a DID. Nothing from it is taken, nothing is sent to it, it cannot be looked up or followed, and what is here of it is removed: at once on the fediverse, within a minute on Bluesky.</p></div>
 <p class="who"><strong>Who:</strong> an administrator</p>
 <h4>Takes, as <code>application/json</code></h4>
@@ -10943,7 +10943,7 @@ who may call it: a site administrator.">
 </details>
 <details class="route" id="deleteActivitypubRefusedAccountsById" data-search="delete /activitypub/refused-accounts/{id} stop refusing an account what was removed does not come back: the account can be looked up and followed again.
 
-who may call it: a site administrator.">
+who may call it: an administrator.">
 <summary><span class="method delete">DELETE</span> <code class="path">/activitypub/refused-accounts/{id}</code> <span class="summary">Stop refusing an account</span></summary>
 <div class="description"><p>What was removed does not come back: the account can be looked up and followed again.</p></div>
 <p class="who"><strong>Who:</strong> an administrator</p>
@@ -10981,7 +10981,7 @@ who may call it: a site administrator.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-activitypub.Settings">activitypub.Settings</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td><code>person_unreadable</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>somebody else&#39;s, and the viewer is not a site administrator, nor an administrator of the channel asked about</td></tr>
+<tr><td class="status s4">403</td><td>somebody else&#39;s, and the viewer is not an administrator, nor an administrator of the channel asked about</td></tr>
 <tr><td class="status s4">404</td><td>there is no such person</td></tr>
 </tbody>
 </table>
@@ -11495,11 +11495,11 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>syndication/cmd/api/handlers.(*connectHandler).Start</code></p>
 </details>
-<details class="route" id="getChannelsConnectFeedsByChannelId" data-search="get /channels/_connect/feeds/{channel_id} a channel&#39;s feed the feed a channel reads, for its admins and the site&#39;s administrators.
+<details class="route" id="getChannelsConnectFeedsByChannelId" data-search="get /channels/_connect/feeds/{channel_id} a channel&#39;s feed the feed a channel reads, for its admins and the server&#39;s administrators.
 
 who may call it: somebody signed in.">
 <summary><span class="method get">GET</span> <code class="path">/channels/_connect/feeds/{channel_id}</code> <span class="summary">A channel&#39;s feed</span></summary>
-<div class="description"><p>The feed a channel reads, for its admins and the site&#39;s administrators.</p></div>
+<div class="description"><p>The feed a channel reads, for its admins and the server&#39;s administrators.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in</p>
 <h4>Takes</h4>
 <table>
@@ -11659,14 +11659,14 @@ who may call it: anyone, signed in or not.">
 </details>
 </section>
 <section id="abuse-report-service" class="service">
-<p class="group">Run a site</p>
+<p class="group">Run a server</p>
 <h2>Abuse reports <code>abuse-report-service</code></h2>
 <p>Reporting a post, a reply or a profile, and the administrators&#39; queue of what was reported. Optional: an installation may not run it (<a href="../abuse-reports.md">abuse-reports.md</a>).</p>
-<details class="route" id="postAbuseReports" data-search="post /abuse-reports report something nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. a thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. twenty reports an hour at most. with `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the site&#39;s (`rule_profile_id` 0, from `get /site`) or those of the group or event it is in, or is (its id).
+<details class="route" id="postAbuseReports" data-search="post /abuse-reports report something nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. a thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. twenty reports an hour at most. with `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server&#39;s (`rule_profile_id` 0, from `get /site`) or those of the group or event it is in, or is (its id).
 
 who may call it: somebody signed in, with a token that carries `account:write`.">
 <summary><span class="method post">POST</span> <code class="path">/abuse-reports</code> <span class="summary">Report something</span></summary>
-<div class="description"><p>Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With <code>reason_key</code> <code>rule</code>, it breaks one of the rules everybody ticked, named by its title in <code>rule</code>: the site&#39;s (<code>rule_profile_id</code> 0, from <code>GET /site</code>) or those of the group or event it is in, or is (its id).</p></div>
+<div class="description"><p>Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With <code>reason_key</code> <code>rule</code>, it breaks one of the rules everybody ticked, named by its title in <code>rule</code>: the server&#39;s (<code>rule_profile_id</code> 0, from <code>GET /site</code>) or those of the group or event it is in, or is (its id).</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>account:write</code></p>
 <h4>Takes, as <code>application/json</code></h4>
 <table>
@@ -11674,7 +11674,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>details</code></td><td>string</td><td>What the reporter adds in their own words. Needed where the reason says so. At most 1000 characters.</td></tr>
 <tr><td><code>reason_key</code> <span class="required">always</span></td><td>string</td><td>Why, by the reason&#39;s key (GET /abuse-reports/reasons). At most 64 characters.</td></tr>
-<tr><td><code>rule</code></td><td>string</td><td>With reason_key &#34;rule&#34;: the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the site&#39;s, or the group or event the reported thing belongs to (roadmap row 102, part 6). At most 100 characters.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>With reason_key &#34;rule&#34;: the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the server&#39;s, or the group or event the reported thing belongs to (roadmap row 102, part 6). At most 100 characters.</td></tr>
 <tr><td><code>rule_profile_id</code></td><td>integer</td><td> At least 0.</td></tr>
 <tr><td><code>target_id</code> <span class="required">always</span></td><td>integer</td><td>The id of what is reported: a post, a reply, a profile. At least 1.</td></tr>
 </tbody>
@@ -11693,11 +11693,11 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </table>
 <p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*reportsHandler).Add</code></p>
 </details>
-<details class="route" id="postAbuseReports2" data-search="post /abuse-reports/ report something nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. a thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. twenty reports an hour at most. with `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the site&#39;s (`rule_profile_id` 0, from `get /site`) or those of the group or event it is in, or is (its id).
+<details class="route" id="postAbuseReports2" data-search="post /abuse-reports/ report something nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. a thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. twenty reports an hour at most. with `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server&#39;s (`rule_profile_id` 0, from `get /site`) or those of the group or event it is in, or is (its id).
 
 who may call it: somebody signed in, with a token that carries `account:write`.">
 <summary><span class="method post">POST</span> <code class="path">/abuse-reports/</code> <span class="summary">Report something</span></summary>
-<div class="description"><p>Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With <code>reason_key</code> <code>rule</code>, it breaks one of the rules everybody ticked, named by its title in <code>rule</code>: the site&#39;s (<code>rule_profile_id</code> 0, from <code>GET /site</code>) or those of the group or event it is in, or is (its id).</p></div>
+<div class="description"><p>Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With <code>reason_key</code> <code>rule</code>, it breaks one of the rules everybody ticked, named by its title in <code>rule</code>: the server&#39;s (<code>rule_profile_id</code> 0, from <code>GET /site</code>) or those of the group or event it is in, or is (its id).</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>account:write</code></p>
 <h4>Takes, as <code>application/json</code></h4>
 <table>
@@ -11705,7 +11705,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>details</code></td><td>string</td><td>What the reporter adds in their own words. Needed where the reason says so. At most 1000 characters.</td></tr>
 <tr><td><code>reason_key</code> <span class="required">always</span></td><td>string</td><td>Why, by the reason&#39;s key (GET /abuse-reports/reasons). At most 64 characters.</td></tr>
-<tr><td><code>rule</code></td><td>string</td><td>With reason_key &#34;rule&#34;: the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the site&#39;s, or the group or event the reported thing belongs to (roadmap row 102, part 6). At most 100 characters.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>With reason_key &#34;rule&#34;: the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the server&#39;s, or the group or event the reported thing belongs to (roadmap row 102, part 6). At most 100 characters.</td></tr>
 <tr><td><code>rule_profile_id</code></td><td>integer</td><td> At least 0.</td></tr>
 <tr><td><code>target_id</code> <span class="required">always</span></td><td>integer</td><td>The id of what is reported: a post, a reply, a profile. At least 1.</td></tr>
 </tbody>
@@ -11726,7 +11726,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </details>
 <details class="route" id="getAbuseReportsCases" data-search="get /abuse-reports/cases cases what was reported, one case for each thing, however many reported it.
 
-who may call it: a site administrator, with a token that carries `actors:read`.">
+who may call it: an administrator, with a token that carries `actors:read`.">
 <summary><span class="method get">GET</span> <code class="path">/abuse-reports/cases</code> <span class="summary">Cases</span></summary>
 <div class="description"><p>What was reported, one case for each thing, however many reported it.</p></div>
 <p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
@@ -11752,7 +11752,7 @@ who may call it: a site administrator, with a token that carries `actors:read`."
 </table>
 <p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*casesHandler).Browse</code></p>
 </details>
-<details class="route" id="getAbuseReportsCasesSummary" data-search="get /abuse-reports/cases/summary how many cases are open who may call it: a site administrator, with a token that carries `actors:read`.">
+<details class="route" id="getAbuseReportsCasesSummary" data-search="get /abuse-reports/cases/summary how many cases are open who may call it: an administrator, with a token that carries `actors:read`.">
 <summary><span class="method get">GET</span> <code class="path">/abuse-reports/cases/summary</code> <span class="summary">How many cases are open</span></summary>
 <p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
 <h4>Answers</h4>
@@ -11767,7 +11767,7 @@ who may call it: a site administrator, with a token that carries `actors:read`."
 </details>
 <details class="route" id="getAbuseReportsCasesById" data-search="get /abuse-reports/cases/{id} one case with each report, and the earlier cases about the same thing.
 
-who may call it: a site administrator, with a token that carries `actors:read`.">
+who may call it: an administrator, with a token that carries `actors:read`.">
 <summary><span class="method get">GET</span> <code class="path">/abuse-reports/cases/{id}</code> <span class="summary">One case</span></summary>
 <div class="description"><p>With each report, and the earlier cases about the same thing.</p></div>
 <p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
@@ -11791,7 +11791,7 @@ who may call it: a site administrator, with a token that carries `actors:read`."
 </table>
 <p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*casesHandler).Read</code></p>
 </details>
-<details class="route" id="postAbuseReportsCasesByIdReopen" data-search="post /abuse-reports/cases/{id}/reopen reopen a case who may call it: a site administrator, with a token that carries `actors:write`.">
+<details class="route" id="postAbuseReportsCasesByIdReopen" data-search="post /abuse-reports/cases/{id}/reopen reopen a case who may call it: an administrator, with a token that carries `actors:write`.">
 <summary><span class="method post">POST</span> <code class="path">/abuse-reports/cases/{id}/reopen</code> <span class="summary">Reopen a case</span></summary>
 <p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code></p>
 <h4>Takes</h4>
@@ -11814,7 +11814,7 @@ who may call it: a site administrator, with a token that carries `actors:read`."
 </table>
 <p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*casesHandler).Reopen</code></p>
 </details>
-<details class="route" id="postAbuseReportsCasesByIdResolve" data-search="post /abuse-reports/cases/{id}/resolve decide a case who may call it: a site administrator, with a token that carries `actors:write`.">
+<details class="route" id="postAbuseReportsCasesByIdResolve" data-search="post /abuse-reports/cases/{id}/resolve decide a case who may call it: an administrator, with a token that carries `actors:write`.">
 <summary><span class="method post">POST</span> <code class="path">/abuse-reports/cases/{id}/resolve</code> <span class="summary">Decide a case</span></summary>
 <p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code></p>
 <h4>Takes</h4>
@@ -11846,11 +11846,11 @@ who may call it: a site administrator, with a token that carries `actors:read`."
 </table>
 <p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*casesHandler).Resolve</code></p>
 </details>
-<details class="route" id="getAbuseReportsProfilesByIdCases" data-search="get /abuse-reports/profiles/{id}/cases a group&#39;s or an event&#39;s reports the cases with a report against a group&#39;s or an event&#39;s rules, newest first, each with those reports: the rule, the reporter&#39;s words and when, never who made them. for its administrators and the site&#39;s. they act on what was reported where it is, by deleting or hiding it, which closes its case; deciding the case stays with the site&#39;s administrators.
+<details class="route" id="getAbuseReportsProfilesByIdCases" data-search="get /abuse-reports/profiles/{id}/cases a group&#39;s or an event&#39;s reports the cases with a report against a group&#39;s or an event&#39;s rules, newest first, each with those reports: the rule, the reporter&#39;s words and when, never who made them. for its administrators and the server&#39;s. they act on what was reported where it is, by deleting or hiding it, which closes its case; deciding the case stays with the server&#39;s administrators.
 
 who may call it: somebody signed in, with a token that carries `actors:read`.">
 <summary><span class="method get">GET</span> <code class="path">/abuse-reports/profiles/{id}/cases</code> <span class="summary">A group&#39;s or an event&#39;s reports</span></summary>
-<div class="description"><p>The cases with a report against a group&#39;s or an event&#39;s rules, newest first, each with those reports: the rule, the reporter&#39;s words and when, never who made them. For its administrators and the site&#39;s. They act on what was reported where it is, by deleting or hiding it, which closes its case; deciding the case stays with the site&#39;s administrators.</p></div>
+<div class="description"><p>The cases with a report against a group&#39;s or an event&#39;s rules, newest first, each with those reports: the rule, the reporter&#39;s words and when, never who made them. For its administrators and the server&#39;s. They act on what was reported where it is, by deleting or hiding it, which closes its case; deciding the case stays with the server&#39;s administrators.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>actors:read</code></p>
 <h4>Takes</h4>
 <table>
@@ -11868,7 +11868,7 @@ who may call it: somebody signed in, with a token that carries `actors:read`.">
 <tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-abusereport.ProfileCase">abusereport.ProfileCase</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer administers neither it nor the site</td></tr>
+<tr><td class="status s4">403</td><td>the viewer administers neither it nor the server</td></tr>
 <tr><td class="status s4">404</td><td>there is no such group or event</td></tr>
 </tbody>
 </table>
@@ -11960,7 +11960,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>cover_urls</code></td><td>map of <a href="#schema-Image">Image</a></td><td>Its cover picture, in each size there is: <code>medium</code>, <code>large</code>.</td></tr>
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was made.</td></tr>
 <tr><td><code>deleted_at</code></td><td>time</td><td>Present only while the actor is scheduled for deletion, so the settings page can offer Restore instead of the delete form. Deleting also clears Enabled, and a client reading only that cannot tell an account on its way out from one an administrator disabled.</td></tr>
-<tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.</td></tr>
+<tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.</td></tr>
 <tr><td><code>event</code></td><td><a href="#schema-Event">Event</a></td><td>On an event: when it is, how many may go and are going, and what the viewer answered. Left out on anything else.</td></tr>
 <tr><td><code>featured_at</code></td><td>time</td><td>Set only while the installation features this actor, so a super administrator&#39;s profile menu can show the toggle&#39;s state.</td></tr>
 <tr><td><code>follower_count</code></td><td>integer</td><td>How many follow it.</td></tr>
@@ -12072,7 +12072,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </div>
 <div class="route schema" id="schema-Elsewhere" data-search="elsewhere kind page site">
 <h3>Elsewhere</h3>
-<p>A video or a sound a post from another network carries, not kept here until somebody plays it (roadmap rows 120 and 137): what it is, and the page it is on there. Played by asking <code>POST /videos/elsewhere/:id</code>.</p>
+<p>A video or a sound a post from another server carries, not kept here until somebody plays it (roadmap rows 120 and 137): what it is, and the page it is on there. Played by asking <code>POST /videos/elsewhere/:id</code>.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
@@ -12109,7 +12109,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </div>
 <div class="route schema" id="schema-EventAddress" data-search="eventaddress city country latitude longitude postal_code state_province street">
 <h3>EventAddress</h3>
-<p>Where an event is held, as it was typed: the node&#39;s own address fields. It is not a place on the site&#39;s map. Nobody else can find it, tag it or search for it.</p>
+<p>Where an event is held, as it was typed: the node&#39;s own address fields. It is not a place on the server&#39;s map. Nobody else can find it, tag it or search for it.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
@@ -12284,7 +12284,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>video</code></td><td><a href="#schema-Video">Video</a></td><td>What a video post plays, or a post from elsewhere once its video was copied here.</td></tr>
 <tr><td><code>view_count</code> <span class="required">always</span></td><td>integer</td><td>How many times it has been read.</td></tr>
 <tr><td><code>warning</code></td><td><a href="#schema-Warning">Warning</a></td><td>Its content warning, when it has one: shown in place of the post until the reader chooses to see it.</td></tr>
-<tr><td><code>written_by</code></td><td><a href="#schema-Author">Author</a></td><td>Which of a channel&#39;s admins wrote it, sent to its admins and the site&#39;s administrators only: everybody else sees the channel alone.</td></tr>
+<tr><td><code>written_by</code></td><td><a href="#schema-Author">Author</a></td><td>Which of a channel&#39;s admins wrote it, sent to its admins and the server&#39;s administrators only: everybody else sees the channel alone.</td></tr>
 </tbody>
 </table>
 </div>
@@ -12333,7 +12333,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>uri</code></td><td>string</td><td>What it is called on the server it came from, and that server, when it came from another. Left out of everything made here.</td></tr>
 <tr><td><code>video</code></td><td><a href="#schema-Video">Video</a></td><td>What a video post plays, or a post from elsewhere once its video was copied here.</td></tr>
 <tr><td><code>warning</code></td><td><a href="#schema-Warning">Warning</a></td><td>Its content warning, when it has one: shown in place of the post until the reader chooses to see it.</td></tr>
-<tr><td><code>written_by</code></td><td><a href="#schema-Author">Author</a></td><td>Which of a channel&#39;s admins wrote it, sent to its admins and the site&#39;s administrators only: everybody else sees the channel alone.</td></tr>
+<tr><td><code>written_by</code></td><td><a href="#schema-Author">Author</a></td><td>Which of a channel&#39;s admins wrote it, sent to its admins and the server&#39;s administrators only: everybody else sees the channel alone.</td></tr>
 </tbody>
 </table>
 </div>
@@ -12453,7 +12453,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>verified</code></td><td>boolean</td><td>A mark kept from earlier versions of Anahita. Nothing sets it yet.</td></tr>
 <tr><td><code>video</code></td><td><a href="#schema-Video">Video</a></td><td>What a video post plays.</td></tr>
 <tr><td><code>warning</code></td><td><a href="#schema-Warning">Warning</a></td><td>A post&#39;s content warning, when it has one.</td></tr>
-<tr><td><code>written_by</code></td><td><a href="#schema-Author">Author</a></td><td>Which of a channel&#39;s admins wrote it, sent to its admins and the site&#39;s administrators only: everybody else sees the channel alone.</td></tr>
+<tr><td><code>written_by</code></td><td><a href="#schema-Author">Author</a></td><td>Which of a channel&#39;s admins wrote it, sent to its admins and the server&#39;s administrators only: everybody else sees the channel alone.</td></tr>
 </tbody>
 </table>
 </div>
@@ -12868,7 +12868,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>reason_label</code> <span class="required">always</span></td><td>string</td><td>What it is called.</td></tr>
 <tr><td><code>reporter</code></td><td><a href="#schema-NodeItem">NodeItem</a></td><td>Who reported it.</td></tr>
 <tr><td><code>reporter_id</code> <span class="required">always</span></td><td>integer</td><td>Their id.</td></tr>
-<tr><td><code>rule</code></td><td>string</td><td>With reason_key &#34;rule&#34;: the rule broken, by its title, and whose rule it is, 0 for the site&#39;s.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>With reason_key &#34;rule&#34;: the rule broken, by its title, and whose rule it is, 0 for the server&#39;s.</td></tr>
 <tr><td><code>rule_profile</code></td><td><a href="#schema-NodeItem">NodeItem</a></td><td>The group or event whose rule it is.</td></tr>
 <tr><td><code>rule_profile_id</code></td><td>integer</td><td></td></tr>
 <tr><td><code>updated_at</code> <span class="required">always</span></td><td>time</td><td>When it was last changed: a second report by the same person updates it.</td></tr>
@@ -13220,7 +13220,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was made.</td></tr>
 <tr><td><code>deleted_at</code></td><td>time</td><td>Present only while the actor is scheduled for deletion, so the settings page can offer Restore instead of the delete form. Deleting also clears Enabled, and a client reading only that cannot tell an account on its way out from one an administrator disabled.</td></tr>
 <tr><td><code>editor</code></td><td><a href="#schema-Editor">Editor</a></td><td></td></tr>
-<tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.</td></tr>
+<tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.</td></tr>
 <tr><td><code>featured_at</code></td><td>time</td><td>Set only while the installation features this actor, so a super administrator&#39;s profile menu can show the toggle&#39;s state.</td></tr>
 <tr><td><code>features</code></td><td>list of <a href="#schema-NodeFeature">NodeFeature</a></td><td></td></tr>
 <tr><td><code>follower_count</code></td><td>integer</td><td>How many follow it.</td></tr>
@@ -13281,7 +13281,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was made.</td></tr>
 <tr><td><code>deleted_at</code></td><td>time</td><td>Present only while the actor is scheduled for deletion, so the settings page can offer Restore instead of the delete form. Deleting also clears Enabled, and a client reading only that cannot tell an account on its way out from one an administrator disabled.</td></tr>
 <tr><td><code>editor</code></td><td><a href="#schema-Editor">Editor</a></td><td></td></tr>
-<tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.</td></tr>
+<tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.</td></tr>
 <tr><td><code>event</code></td><td><a href="#schema-Event">Event</a></td><td>On an event: when it is, how many may go and are going, and what the viewer answered. Left out on anything else.</td></tr>
 <tr><td><code>featured_at</code></td><td>time</td><td>Set only while the installation features this actor, so a super administrator&#39;s profile menu can show the toggle&#39;s state.</td></tr>
 <tr><td><code>features</code></td><td>list of <a href="#schema-NodeFeature">NodeFeature</a></td><td></td></tr>
@@ -13347,7 +13347,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was made.</td></tr>
 <tr><td><code>deleted_at</code></td><td>time</td><td>Present only while the actor is scheduled for deletion, so the settings page can offer Restore instead of the delete form. Deleting also clears Enabled, and a client reading only that cannot tell an account on its way out from one an administrator disabled.</td></tr>
 <tr><td><code>editor</code></td><td><a href="#schema-Editor">Editor</a></td><td></td></tr>
-<tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.</td></tr>
+<tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.</td></tr>
 <tr><td><code>featured_at</code></td><td>time</td><td>Set only while the installation features this actor, so a super administrator&#39;s profile menu can show the toggle&#39;s state.</td></tr>
 <tr><td><code>features</code></td><td>list of <a href="#schema-NodeFeature">NodeFeature</a></td><td></td></tr>
 <tr><td><code>follower_count</code></td><td>integer</td><td>How many follow it.</td></tr>
@@ -13424,7 +13424,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was made.</td></tr>
 <tr><td><code>deleted_at</code></td><td>time</td><td>Present only while the actor is scheduled for deletion, so the settings page can offer Restore instead of the delete form. Deleting also clears Enabled, and a client reading only that cannot tell an account on its way out from one an administrator disabled.</td></tr>
 <tr><td><code>editor</code></td><td><a href="#schema-Editor">Editor</a></td><td></td></tr>
-<tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is enabled: false when a site administrator has disabled it, or while it is being deleted.</td></tr>
+<tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is enabled: false when an administrator has disabled it, or while it is being deleted.</td></tr>
 <tr><td><code>featured_at</code></td><td>time</td><td>Set only while the installation features this actor, so a super administrator&#39;s profile menu can show the toggle&#39;s state.</td></tr>
 <tr><td><code>features</code></td><td>list of <a href="#schema-NodeFeature">NodeFeature</a></td><td></td></tr>
 <tr><td><code>follower_count</code></td><td>integer</td><td>How many follow it.</td></tr>
@@ -13687,7 +13687,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>metadata</code> <span class="required">always</span></td><td>map of anything or null</td><td>What the web app reads of the installation: <code>nodeName</code>, <code>nodeDescription</code>, <code>logoUrl</code>, <code>registrationMode</code>, <code>approvalRequired</code>, <code>invitationsAccepted</code>, <code>invitesFrom</code>, <code>groupsFrom</code>, <code>eventsFrom</code>, <code>channelsFrom</code>, <code>locationsFrom</code>, <code>minContentAccess</code>, <code>readAccess</code>, <code>networks</code>, <code>photoMaxFiles</code>, <code>siteRules</code>, <code>spamRemovalMaxDays</code>, <code>accountGraceDays</code>, <code>videoUploads</code>, <code>videoMaxBytes</code>, <code>videoMaxSeconds</code>, <code>animationMaxBytes</code>, <code>animationMaxSeconds</code>, <code>audioMaxBytes</code>, <code>audioMaxSeconds</code>, <code>audioUploads</code>, <code>audioRecording</code>, <code>postMaxLength</code>, <code>postLinkLength</code>, <code>offers</code> (what the instance offers: <code>profiles</code> and <code>posts</code>), <code>termsOfServiceUrl</code>, <code>privacyPolicyUrl</code>, and the support contacts <code>supportEmail</code>, <code>supportPhone</code> and <code>supportWebsite</code>.</td></tr>
+<tr><td><code>metadata</code> <span class="required">always</span></td><td>map of anything or null</td><td>What the web app reads of the installation: <code>nodeName</code>, <code>nodeDescription</code>, <code>logoUrl</code>, <code>registrationMode</code>, <code>approvalRequired</code>, <code>invitationsAccepted</code>, <code>invitesFrom</code>, <code>groupsFrom</code>, <code>eventsFrom</code>, <code>channelsFrom</code>, <code>locationsFrom</code>, <code>minContentAccess</code>, <code>readAccess</code>, <code>networks</code>, <code>photoMaxFiles</code>, <code>siteRules</code>, <code>spamRemovalMaxDays</code>, <code>accountGraceDays</code>, <code>videoUploads</code>, <code>videoMaxBytes</code>, <code>videoMaxSeconds</code>, <code>animationMaxBytes</code>, <code>animationMaxSeconds</code>, <code>audioMaxBytes</code>, <code>audioMaxSeconds</code>, <code>audioUploads</code>, <code>audioRecording</code>, <code>postMaxLength</code>, <code>postLinkLength</code>, <code>offers</code> (what the server offers: <code>profiles</code> and <code>posts</code>), <code>termsOfServiceUrl</code>, <code>privacyPolicyUrl</code>, and the support contacts <code>supportEmail</code>, <code>supportPhone</code> and <code>supportWebsite</code>.</td></tr>
 <tr><td><code>openRegistrations</code> <span class="required">always</span></td><td>boolean</td><td>Whether anybody may sign up without being invited or approved.</td></tr>
 <tr><td><code>protocols</code> <span class="required">always</span></td><td>list of string or null</td><td>What it speaks with other servers: <code>activitypub</code>, when it federates.</td></tr>
 <tr><td><code>services</code> <span class="required">always</span></td><td><a href="#schema-auth.nodeInfoServices">auth.nodeInfoServices</a></td><td>What it bridges to: nothing.</td></tr>
@@ -13978,7 +13978,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>promises</code> <span class="required">always</span></td><td>list of <a href="#schema-auth.Item">auth.Item</a> or null</td><td>Shown on the About page, under &#34;Our promises to you&#34;.</td></tr>
 <tr><td><code>rule_suggestions</code> <span class="required">always</span></td><td>list of <a href="#schema-auth.Item">auth.Item</a> or null</td><td>Offered to a group&#39;s administrators when they write its rules.</td></tr>
-<tr><td><code>rules</code> <span class="required">always</span></td><td><a href="#schema-auth.Rules">auth.Rules</a></td><td>The site&#39;s rules, and the version agreed to: everybody ticks each before using the site, and again when the version is raised.</td></tr>
+<tr><td><code>rules</code> <span class="required">always</span></td><td><a href="#schema-auth.Rules">auth.Rules</a></td><td>The site&#39;s rules, and the version agreed to: everybody ticks each before using the server, and again when the version is raised.</td></tr>
 </tbody>
 </table>
 </div>

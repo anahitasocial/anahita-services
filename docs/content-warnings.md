@@ -74,7 +74,7 @@ migration `20261122000017_content_warnings`; and on `video_uploads`,
 
 ## A warning the administrators gave
 
-A site administrator who did not write a post gives it its warning as a
+An administrator who did not write a post gives it its warning as a
 moderator (built on 2026-11-16), from three places:
 
 1. **A report:** somebody reports a post as **Should have a content
@@ -95,7 +95,7 @@ Taking it off takes the mark with it.
    `warning_not_allowed`, unless they ask for the warning it already has.
    The web app does not offer them the choice on such a post. They can
    report it, as with any decision.
-3. **It goes to the fediverse and Bluesky** as an author's does, and an
+3. **It goes to other servers** as an author's does, and an
    edit there does not take it off here.
 
 ## What each reader chooses
@@ -134,7 +134,7 @@ and nothing is read again when a choice changes.
 
 1. **Everywhere a post is drawn** in the web app (below).
 2. **A link pasted elsewhere** shows nothing of the post: web-shell gives no
-   picture of it (the site's own is used), and the warning in place of its
+   picture of it (the server's own is used), and the warning in place of its
    words, "Content warning: graphic media" or "Content warning: " and the
    author's words ([The web shell](web-shell.md)).
 3. **Other servers** are told, and their warnings are read
@@ -151,7 +151,7 @@ and nothing is read again when a choice changes.
 2. **The reply form** has the same, an icon among its pictures and GIF.
 3. **A post's menu**, on its own page, has **Content warning** for whoever
    may edit it, and a reply's menu for its writer; not on a warning the
-   administrators gave. A site administrator has it on every post and
+   administrators gave. An administrator has it on every post and
    reply they did not write, and a case about a post has it in its ⋮ menu
    ([A warning the administrators gave](#a-warning-the-administrators-gave)).
 4. **A post with one** shows the warning with its kind's icon and
@@ -195,7 +195,7 @@ holds:
    ([A warning the administrators gave](#a-warning-the-administrators-gave)).
 4. **No guessing:** nothing looks at a picture to decide whether AI made
    it.
-5. **Not sent to other networks,** which have no field for it, and not read
+5. **Not sent to other servers,** which have no field for it, and not read
    from them: on the fediverse, as a warning, it would hide the post. A
    link pasted elsewhere shows the post as it is.
 

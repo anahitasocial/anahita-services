@@ -6,7 +6,7 @@ Who can see what on an installation. There are three layers, and something is
 seen only by somebody who gets past all of them:
 
 1. **The installation**: what people who are not signed in may read at all,
-   and whether anything new may be public. Set by whoever runs the site.
+   and whether anything new may be public. Set by whoever runs the server.
 2. **The profile**: who can see a person's profile or a group. Set by its
    owner or administrators.
 3. **The post**: who can see one post. Set by its author.
@@ -66,7 +66,7 @@ Which audiences a post may have depends on where it is:
 | Your own profile | `public`, `registered`, `followers`, `leaders`, `mutuals`, `myself` |
 | Somebody else's profile | `public`, `registered`, `followers`, `leaders`, `mutuals` |
 | A group, as one of its followers | `public`, `registered`, `followers` |
-| A group, as one of its administrators, or as a site administrator | `public`, `registered`, `followers`, `admins` |
+| A group, as one of its administrators, or as an administrator | `public`, `registered`, `followers`, `admins` |
 
 Anything else is refused with 422 `access_not_allowed`, and the answer lists
 the audiences that are allowed.
@@ -120,13 +120,13 @@ What somebody who is **not signed in** may read.
 | --- | --- |
 | `public` (the default) | Everything that is public |
 | `preview` | Only the start of what is public |
-| `registered` | Nothing. A members-only site |
+| `registered` | Nothing. A members-only server |
 
 Signed-in people see exactly the same under all three. Nothing stored changes,
 so any of them can be switched to any other: a post that says `public` is
 public again the moment the setting is `public`.
 
-**`registered`, the members-only site.** Every route that serves content
+**`registered`, the members-only server.** Every route that serves content
 answers 401 `members_only` to a visitor: profiles, posts, feeds, replies,
 hashtags, locations, followers and search. What stays open is what people need to
 get in: signing in and up, password reset, accepting an invitation, the OAuth
@@ -167,18 +167,18 @@ With `registered`:
 
 ### Using them together
 
-| `SITE_READ_ACCESS` | `MIN_CONTENT_ACCESS` | The site |
+| `SITE_READ_ACCESS` | `MIN_CONTENT_ACCESS` | The server |
 | --- | --- | --- |
 | `public` | `public` | Open. The default |
 | `public` | `registered` | Old public posts stay readable by visitors; nothing new is added to them |
 | `preview` | `public` | Visitors see the start of things; people still post publicly, which is what makes a preview worth having |
-| `registered` | `public` | Members-only. "Public" then means every signed-in person, and would mean everybody again if the site were opened |
-| `registered` | `registered` | Fully private, and it would stay private if the site were opened later |
+| `registered` | `public` | Members-only. "Public" then means every signed-in person, and would mean everybody again if the server were opened |
+| `registered` | `registered` | Fully private, and it would stay private if the server were opened later |
 
 ### Making what is already public members-only
 
 `MIN_CONTENT_ACCESS=registered` does not reach back. A super administrator can
-bring the rest into line, once: **Site Settings › Privacy › Make everything
+bring the rest into line, once: **Server settings › Privacy › Make everything
 public members-only**.
 
 1. It changes every public person, group and post to `registered`. Hashtags and
@@ -221,7 +221,7 @@ policy: SITE_READ_ACCESS is "privat", which is not "public", "preview" or "regis
 ## Checking them
 
 NodeInfo says what the installation is set to, and answers on every kind of
-site:
+server:
 
 ~~~sh
 curl -s https://api.example.org/nodeinfo/2.1 | grep -E 'readAccess|minContentAccess'
@@ -243,16 +243,16 @@ and `5` any person's id:
 
 1. **The audience button** offers what the server says a post may have there.
    A choice wider than the profile is greyed out, with the reason.
-2. **On a members-only site**, a visitor sees a notice with a Sign in button
+2. **On a members-only server**, a visitor sees a notice with a Sign in button
    and the home page, in place of whatever they asked for and at the same
    address. The search box and the People, Groups, Hashtags and Locations menu
    entries are not shown. Pages carry `robots: noindex`.
-3. **On a preview site**, a visitor sees a notice above each page, "Sign in to
+3. **On a preview server**, a visitor sees a notice above each page, "Sign in to
    read more" under a post that was cut, and a sign-in prompt where a post's
    replies or a profile's list of followers would be. The app does not ask the
    server for those.
 4. **Where nothing new may be public**, "Public" is not offered.
-5. **Site Settings › Privacy**, for super administrators, shows the two
+5. **Server settings › Privacy**, for super administrators, shows the two
    settings as the server has them.
 
 ## Where it is enforced, and how it is tested
@@ -264,18 +264,18 @@ Each rule lives in one place, with tests that run without a database.
 | Reading the two settings, and treating a bad value as the strictest | `anahita-libs/policy` | `policy_test.go` |
 | Which audiences a post may have | `permissions.MediumAudiences` in `anahita-libs/permissions/audience.go` | `audience_test.go` |
 | Who can see a post, a profile or a group | `SetMediumAccessQuery` and `SetActorAccessQuery` in `graph-grpc-service/data/repositories/` (`access_medium.go`, `access_actor.go`, `access.go`) | `access_test.go` |
-| Refusing a visitor on a members-only site | `SetViewer` in `anahita-libs/middleware/oauth.go` | `members_only_test.go`, `signed_in_test.go` |
-| Cutting what a visitor is sent on a preview site | `anahita-libs/middleware/preview.go` | `preview_test.go` |
+| Refusing a visitor on a members-only server | `SetViewer` in `anahita-libs/middleware/oauth.go` | `members_only_test.go`, `signed_in_test.go` |
+| Cutting what a visitor is sent on a preview server | `anahita-libs/middleware/preview.go` | `preview_test.go` |
 | Making everything public members-only | `nodes_public_access.go` in graph-grpc-service, which records it in table `site_actions`; the endpoint in auth-service (`public_content.go`) | `nodes_public_access_test.go`, `public_content_test.go` |
 | What NodeInfo reports | auth-service | `node_info_privacy_test.go` |
-| Sending nothing out on a preview or members-only site | `siteFederates` in `activitypub-service/cmd/api/handlers/handlers.go`; `canWrite` in `atproto-service/cmd/api/handlers/settings.go` | `handlers_test.go` (activitypub-service), `out_test.go` (atproto-service) |
+| Sending nothing out on a preview or members-only server | `siteFederates` in `activitypub-service/cmd/api/handlers/handlers.go`; `canWrite` in `atproto-service/cmd/api/handlers/settings.go` | `handlers_test.go` (activitypub-service), `out_test.go` (atproto-service) |
 
 Three tests are guards. They read the code and fail when something new goes
 around a rule:
 
 - **`TestEveryRouteNamesItsViewer`** reads every service's routes and fails if
   one has neither `Authorize` nor `SetViewer` in front of it. Such a route
-  would serve visitors on a members-only site.
+  would serve visitors on a members-only server.
 - **`TestTheRoutesAPreviewLeavesOutSaySo`** checks that replies and the
   follower lists are marked as left out of a preview.
 - **`TestEveryHandlerThatSetsAnAudienceChecksIt`** checks that every handler
@@ -298,8 +298,8 @@ through `SetViewer`.
 2. With `MIN_CONTENT_ACCESS=registered`, nothing new is public, so nothing
    new is sent.
 3. With `SITE_READ_ACCESS` set to `preview` or `registered`, the installation
-   sends nothing to the fediverse or to Bluesky, and connecting a Bluesky
-   account is not offered. On a preview site, sending out would give away
+   sends nothing to other servers, and connecting a Bluesky
+   account is not offered. On a preview server, sending out would give away
    the whole of what the preview holds back. Reading from elsewhere still
    works.
 4. What came from elsewhere is copied in, so a reader's browser never asks

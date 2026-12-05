@@ -5,13 +5,13 @@
 Anahita's docs and API reference, in the AI agent you already use: Claude,
 Gemini, Cursor, VS Code, or any other that takes an MCP server. The agent
 then answers from the docs as they are today, not from what it remembers:
-how to set up a site, how federation works, which route follows a profile
+how to set up a server, how federation works, which route follows a profile
 and what it answers.
 
 The server is [anahita-mcp](https://github.com/anahitasocial/anahita-mcp),
 open source under MIT. It reads, and only reads: these docs, the web app's,
-and the API reference. It knows nothing of any one site: a model
-working inside a site is a separate plan,
+and the API reference. It knows nothing of any one server: a model
+working inside one is a separate plan,
 [Anahita AI](plans/anahita-ai.md). There are two ways to use it.
 
 | Way | Address or command | For |
@@ -70,7 +70,7 @@ on every change to it and every night.
 
 ## Your own copy
 
-An operator can host the server for their own site's docs, on any server
+An operator can host the MCP server for their own docs, on any machine
 (`npx -y anahita-mcp --http`) or on AWS Lambda:
 [Hosting it](https://github.com/anahitasocial/anahita-mcp/blob/main/docs/hosting.md).
 
