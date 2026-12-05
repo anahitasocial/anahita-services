@@ -34,6 +34,13 @@ type BlocksInterface interface {
 	Browse(search string, limit, offset int) ([]*DomainBlock, int, error)
 	Add(block *DomainBlock) error
 	Delete(domain string) error
+	// All is the whole list, by name: to download, and to compare a file
+	// with.
+	All() ([]*DomainBlock, error)
+	// AddMany refuses servers that are not refused yet, in one
+	// transaction, and leaves those that are as they were. It says how
+	// many it refused.
+	AddMany(blocks []*DomainBlock) (int, error)
 }
 
 // How long the list is remembered before it is read again. It is asked of
@@ -205,4 +212,72 @@ func (repo *Blocks) Delete(domain string) error {
 	_, err := repo.db.ExecContext(ctx, deleteBlock, domain)
 	repo.forget()
 	return err
+}
+
+const allBlocks = `
+SELECT domain, reason, created_by, created_at
+FROM federation_domain_blocks
+ORDER BY domain`
+
+func (repo *Blocks) All() ([]*DomainBlock, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), blocksTimeout)
+	defer cancel()
+
+	rows, err := repo.db.QueryContext(ctx, allBlocks)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	blocks := []*DomainBlock{}
+	for rows.Next() {
+		block := &DomainBlock{}
+		if err := rows.Scan(&block.Domain, &block.Reason, &block.CreatedBy, &block.CreatedAt); err != nil {
+			return nil, err
+		}
+		blocks = append(blocks, block)
+	}
+	return blocks, rows.Err()
+}
+
+// A server refused already keeps its reason.
+const addBlockIfNew = `
+INSERT IGNORE INTO federation_domain_blocks (domain, reason, created_by, created_at)
+VALUES (?, ?, ?, ?)`
+
+// How long a whole file may take: thousands of rows, one at a time.
+const blocksManyTimeout = 30 * time.Second
+
+func (repo *Blocks) AddMany(blocks []*DomainBlock) (int, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), blocksManyTimeout)
+	defer cancel()
+
+	tx, err := repo.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	stmt, err := tx.PrepareContext(ctx, addBlockIfNew)
+	if err != nil {
+		return 0, err
+	}
+	defer stmt.Close()
+
+	now := time.Now().UTC()
+	added := 0
+	for _, block := range blocks {
+		result, err := stmt.ExecContext(ctx, block.Domain, block.Reason, block.CreatedBy, now)
+		if err != nil {
+			return 0, err
+		}
+		if n, _ := result.RowsAffected(); n > 0 {
+			added++
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	repo.forget()
+	return added, nil
 }

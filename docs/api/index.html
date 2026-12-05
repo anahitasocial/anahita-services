@@ -87,7 +87,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Fediverse and Bluesky</p>
 <ul>
-<li><a href="#activitypub-service">The fediverse</a> <span class="count">32</span></li>
+<li><a href="#activitypub-service">The fediverse</a> <span class="count">34</span></li>
 <li><a href="#atproto-service">Bluesky</a> <span class="count">7</span></li>
 <li><a href="#syndication-service">Channels</a> <span class="count">7</span></li>
 </ul>
@@ -97,7 +97,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">186</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">188</span></li>
 </ul>
 </nav>
 <main>
@@ -10715,6 +10715,47 @@ who may call it: a super administrator.">
 </table>
 <p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).AddBlock</code></p>
 </details>
+<details class="route" id="getActivitypubBlocksExport" data-search="get /activitypub/blocks/export the servers refused, as a file mastodon&#39;s csv, every one `suspend`, its reason as the public comment: to share, or to take to another server.
+
+who may call it: a super administrator.">
+<summary><span class="method get">GET</span> <code class="path">/activitypub/blocks/export</code> <span class="summary">The servers refused, as a file</span></summary>
+<div class="description"><p>Mastodon&#39;s CSV, every one <code>suspend</code>, its reason as the public comment: to share, or to take to another server.</p></div>
+<p class="who"><strong>Who:</strong> a super administrator</p>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>the file<div class="body">file <span class="media">text/csv</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).ExportBlocks</code></p>
+</details>
+<details class="route" id="postActivitypubBlocksImport" data-search="post /activitypub/blocks/import refuse servers from a file mastodon&#39;s csv (`#domain,#severity,…`, as shared lists are) or one name a line, at most 10,000 lines and 1 mb. only `suspend`, or no severity, is a refusal; `silence` and `noop` are left out. without `apply` nothing changes and the answer says what would: how many are new, refused already, left out for their severity, and not names, with a few of each. with `apply=true` the new ones are refused in one go, each with the file&#39;s public comment, or the file&#39;s name and the date, as its reason; those refused already keep theirs.
+
+who may call it: a super administrator.">
+<summary><span class="method post">POST</span> <code class="path">/activitypub/blocks/import</code> <span class="summary">Refuse servers from a file</span></summary>
+<div class="description"><p>Mastodon&#39;s CSV (<code>#domain,#severity,…</code>, as shared lists are) or one name a line, at most 10,000 lines and 1 MB. Only <code>suspend</code>, or no severity, is a refusal; <code>silence</code> and <code>noop</code> are left out. Without <code>apply</code> nothing changes and the answer says what would: how many are new, refused already, left out for their severity, and not names, with a few of each. With <code>apply=true</code> the new ones are refused in one go, each with the file&#39;s public comment, or the file&#39;s name and the date, as its reason; those refused already keep theirs.</p></div>
+<p class="who"><strong>Who:</strong> a super administrator</p>
+<h4>Takes, as <code>multipart/form-data</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>apply</code></td><td>string</td><td>&#34;true&#34; to refuse them; otherwise nothing changes, and the answer says what would.</td></tr>
+<tr><td><code>file</code> <span class="required">always</span></td><td>file</td><td>The file: Mastodon&#39;s CSV (<code>#domain,#severity,…</code>) or one name a line.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-activitypub.BlocksImport">activitypub.BlocksImport</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>file_empty</code>: no file, or nothing in it; <code>file_too_large</code>: over 1 MB; <code>too_many_lines</code>: over 10,000 lines<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).ImportBlocks</code></p>
+</details>
 <details class="route" id="deleteActivitypubBlocksByDomain" data-search="delete /activitypub/blocks/{domain} stop refusing a server who may call it: a super administrator.">
 <summary><span class="method delete">DELETE</span> <code class="path">/activitypub/blocks/{domain}</code> <span class="summary">Stop refusing a server</span></summary>
 <p class="who"><strong>Who:</strong> a super administrator</p>
@@ -12988,6 +13029,31 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>also_known_as</code> <span class="required">always</span></td><td>list of <a href="#schema-activitypub.Alias">activitypub.Alias</a> or null</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-activitypub.BlocksImport" data-search="activitypub.blocksimport already applied new severity unreadable">
+<h3>activitypub.BlocksImport</h3>
+<p>What a file does, or would do.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>already</code> <span class="required">always</span></td><td><a href="#schema-activitypub.BlocksImportGroup">activitypub.BlocksImportGroup</a></td><td>Refused already, by name or by a name they are under; left as they are.</td></tr>
+<tr><td><code>applied</code> <span class="required">always</span></td><td>boolean</td><td>Whether it was done.</td></tr>
+<tr><td><code>new</code> <span class="required">always</span></td><td><a href="#schema-activitypub.BlocksImportGroup">activitypub.BlocksImportGroup</a></td><td>Refused by it, or to be: not refused yet.</td></tr>
+<tr><td><code>severity</code> <span class="required">always</span></td><td><a href="#schema-activitypub.BlocksImportGroup">activitypub.BlocksImportGroup</a></td><td>Left out for their severity, <code>silence</code> or <code>noop</code>: not a refusal.</td></tr>
+<tr><td><code>unreadable</code> <span class="required">always</span></td><td><a href="#schema-activitypub.BlocksImportGroup">activitypub.BlocksImportGroup</a></td><td>Left out for not being a server&#39;s name, or for being this one.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-activitypub.BlocksImportGroup" data-search="activitypub.blocksimportgroup count some">
+<h3>activitypub.BlocksImportGroup</h3>
+<p>How many of the file are of one kind, and the first few of them.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>count</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>some</code> <span class="required">always</span></td><td>list of string or null</td><td></td></tr>
 </tbody>
 </table>
 </div>

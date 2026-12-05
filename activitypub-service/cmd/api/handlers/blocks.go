@@ -5,7 +5,6 @@ import (
 	"anahita-libs/responses"
 	"log"
 	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
 
@@ -34,8 +33,6 @@ type BlockRequest struct {
 	// Why it is refused.
 	Reason string `json:"reason"`
 }
-
-var domainShape = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$`)
 
 // How many of the list are sent at once, asked for or not.
 const (
@@ -88,7 +85,7 @@ func (h *Handlers) AddBlock(c echo.Context) error {
 	}
 
 	domain := repositories.CleanDomain(req.Domain)
-	if len(domain) > 255 || !domainShape.MatchString(domain) {
+	if !federation.IsDomainName(domain) {
 		return refuse(c, http.StatusBadRequest, "domain_unreadable")
 	}
 	// Not this installation itself, by either of its names.
@@ -96,10 +93,7 @@ func (h *Handlers) AddBlock(c echo.Context) error {
 		return refuse(c, http.StatusBadRequest, "domain_is_here")
 	}
 
-	reason := strings.TrimSpace(req.Reason)
-	if len([]rune(reason)) > 500 {
-		reason = string([]rune(reason)[:500])
-	}
+	reason := cut(strings.TrimSpace(req.Reason), 500)
 
 	block := &repositories.DomainBlock{Domain: domain, Reason: reason, CreatedBy: viewer.ID}
 	if err := h.Blocks.Add(block); err != nil {
@@ -115,7 +109,7 @@ func (h *Handlers) DeleteBlock(c echo.Context) error {
 		return c.NoContent(http.StatusForbidden)
 	}
 	domain := repositories.CleanDomain(c.Param("domain"))
-	if !domainShape.MatchString(domain) {
+	if !federation.IsDomainName(domain) {
 		return c.NoContent(http.StatusNotFound)
 	}
 	if err := h.Blocks.Delete(domain); err != nil {

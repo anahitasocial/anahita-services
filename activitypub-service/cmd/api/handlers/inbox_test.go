@@ -247,6 +247,20 @@ func (f *fakeBlocks) Delete(domain string) error {
 	delete(f.domains, domain)
 	return nil
 }
+func (f *fakeBlocks) All() ([]*repositories.DomainBlock, error) {
+	all, _, err := f.Browse("", len(f.domains)+1, 0)
+	return all, err
+}
+func (f *fakeBlocks) AddMany(blocks []*repositories.DomainBlock) (int, error) {
+	added := 0
+	for _, block := range blocks {
+		if _, kept := f.domains[block.Domain]; !kept {
+			f.domains[block.Domain] = block.Reason
+			added++
+		}
+	}
+	return added, nil
+}
 
 // DeleteRemote as the graph does it: only something from elsewhere, and
 // only its owner's.

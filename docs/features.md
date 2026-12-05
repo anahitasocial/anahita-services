@@ -150,7 +150,7 @@ is gathered at the end, [for planning](#not-built).
 | Block servers (admin) | yes | [Federation](federation.md) |
 | Limit servers | no | |
 | Allowlist federation | no | |
-| Import server blocklists | planned | [Refusing servers from a file](plans/domain-block-import.md) |
+| Import server blocklists | yes | Mastodon's CSV or one name a line, looked at before it is applied; the list downloaded as the same CSV: [Servers that are refused](federation.md#servers-that-are-refused) |
 | Approve sign-ups | yes | [Registration](registration.md#the-approval-queue) |
 | Invite links | yes | [Registration](registration.md#invitations) |
 | CAPTCHA on sign up | no | A hidden field and a timing check instead ([Registration](registration.md#protection-against-bots)) |
@@ -221,11 +221,9 @@ Every **no** and **planned** above, gathered for planning.
 2. Translating posts: [Translation](plans/translation.md)
 3. Albums or collections: [Collections and timelines](plans/collections.md)
 4. Verified profile links: [Verified domains](plans/verified-domains.md)
-5. Importing server blocklists:
-   [Refusing servers from a file](plans/domain-block-import.md)
-6. Forwarding reports and joining fediverse groups: roadmap rows 177 and
+5. Forwarding reports and joining fediverse groups: roadmap rows 177 and
    73, plans to be written
-7. An official mobile app, Anahita Mobile
+6. An official mobile app, Anahita Mobile
 
 **Decided against, or put off, with why:**
 

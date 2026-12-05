@@ -512,6 +512,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
 | [A profile's link card](plans/profile-cards.md) | row 172 | planned 2026-11-23 |
+| [Refusing servers from a file](plans/done/domain-block-import.md) | row 108 | built 2026-12-05: Mastodon's CSV or one name a line, looked at before it is applied; the list downloaded as the same CSV |
 | [Camera details](plans/done/camera-details.md) | row 192 | built 2026-12-05: eight details read at upload, never where it was taken; shown and sent as `exifData` only while its author shares them |
 | [Following from another server](plans/done/remote-interaction.md) | row 134 | built 2026-11-23 |
 | [Search engine indexing](plans/done/search-engines.md) | row 174 | built 2026-11-22 |
@@ -558,7 +559,6 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Sweeping away stored files nothing names](plans/done/file-sweep.md) | 89 | done 2026-11-07: a nightly sweep through file-grpc-service's `Browse` removes what no row names under `assets/v1/`, a day old, kept unless sure; dry until FILE_SWEEP=on |
 | [BREAD names in the services' code](plans/done/bread-names.md) | 127 | done 2026-11-07: thirty functions named List, Remove or Update renamed Browse, Delete and Edit; five gRPC methods under both names for one release |
 | [Threads that read as threads](plans/done/threads.md) | 126 | done 2026-11-07: a thread's next note and its length in a list, counted when a page is read; the writer's notes first on its page; the composer's count, Add to thread (once a note has words, since 2026-11-08), and Split into a thread |
-| [Refusing servers from a file](plans/domain-block-import.md) | 91 | planned 2026-10-27: a CSV of servers to refuse, Mastodon's own shape or one name a line, looked at before it is applied; the list downloaded as one too |
 | [A second profile posting to a Bluesky account](plans/bluesky-posting-only.md) | 92 | planned 2026-10-28: a profile the same person looks after (a blog, a group) connects their Bluesky account to send its posts there, posting only: nothing from Bluesky is kept as it, and the account stays the first profile's |
 | [Audio and video from everywhere](plans/audio-and-video.md) | 120, 137 | phases 1 and 2 done 2026-11-08 (videos from Bluesky and the fediverse played here; audio posts), phase 3 next; planned 2026-11-08: videos and sounds from Bluesky and the fediverse copied here on first play, one size, kept for `REMOTE_VIDEO_DAYS`; audio posts, a kind of their own, up to an hour, out to the fediverse as `Audio` |
 | [WebP, HEIC and AVIF photos](plans/done/photo-formats.md) | 135 | done 2026-11-09; planned 2026-11-08: taken in and kept as JPEG, WebP by Go, HEIC and AVIF by `heif-convert` in photo-service's image |

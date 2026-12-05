@@ -1375,6 +1375,8 @@ removed one by one, as any post or person is.
 | `GET /activitypub/blocks?q=&limit=&start=` | A page of the list, by name, with `pagination.total`. `q` narrows it to the names and reasons it is found in; `limit` is 50 unless asked, 200 at most |
 | `POST /activitypub/blocks` `{ "domain": "spam.example", "reason": "…" }` | Refuses a server, or changes why. The domain may be typed as a name, an address or a handle |
 | `DELETE /activitypub/blocks/spam.example` | Stops refusing it |
+| `POST /activitypub/blocks/import`, a form with `file` and `apply` | Refuses servers from a file; see below |
+| `GET /activitypub/blocks/export` | The list as Mastodon's CSV, `refused-servers.csv` |
 
 **Super administrators only,** like the rest of what is set for the whole
 installation: refusing a server is a choice made for everybody on it, and
@@ -1383,10 +1385,48 @@ reason is for the super administrators who come after, and is never sent to
 the server refused. A change takes up to half a minute to take hold in
 every copy of the service.
 
+**Refusing servers from a file** (roadmap row 108 of anahita-web): a list
+communities share, or another server's own, refused at once. Two shapes are
+read:
+
+| Shape | Looks like |
+| --- | --- |
+| Mastodon's, as it exports its own and shared lists are | `#domain,#severity,#reject_media,#reject_reports,#public_comment,#obfuscate`, a heading and one server a line, the columns in any order |
+| One name a line | `spam.example`; a first line `domain` is a heading, a line starting with `#` a comment |
+
+Only a refusal is taken: Mastodon's `suspend`, or no severity. `silence`
+(hidden, not refused) and `noop` have nothing like them here, and are left
+out rather than made into refusals nobody asked for. A name obfuscated with
+`*`, a line that is not a server's name, and this server itself are left
+out too. A server refused already, by its own name or a name it is under,
+stays as it is, with its reason. Each new one is refused with the file's
+`#public_comment` as its reason, or "From `<file name>`, `<date>`". At most
+10,000 lines and 1 MB: more is refused whole (`too_many_lines`,
+`file_too_large`), as is a file with nothing in it (`file_empty`).
+
+It is looked at first. Without `apply=true` nothing changes, and the answer
+says what would; with it, the new ones are refused in one transaction and
+the answer is the same, with `applied`:
+
+```json
+{ "applied": false,
+  "new":        { "count": 312, "some": ["spam.example", "…"] },
+  "already":    { "count": 40,  "some": ["…"] },
+  "severity":   { "count": 18,  "some": ["…"] },
+  "unreadable": { "count": 2,   "some": ["bad*.example"] } }
+```
+
+`some` is the first five of each. The download is the same CSV, every
+server `suspend` and its reason the public comment, so a list made here can
+be shared or taken to another server, and read back by the import changes
+nothing. Nothing is sent to the servers refused, as with one.
+
 In the web app the list is in **Server settings, under Federated**, in
 the **Refused servers** tab: the servers refused with why, a search by name
 or reason, a button beside each to stop refusing it, and a dialog to refuse
-another. It is read a page at a
+another. Import and Download are in the ⋮ of the card's header; a file
+chosen opens a dialog saying what it would do, a sentence for each kind,
+and refuses nothing until **Refuse 312**. The list is read a page at a
 time as it is scrolled, so a list of thousands is no heavier than a list of
 ten.
 

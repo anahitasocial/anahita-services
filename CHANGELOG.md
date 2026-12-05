@@ -22,6 +22,11 @@ Releases before v1.0.17 are described on GitHub, under
   theirs. Upgrading runs the migration `20261205000001_camera_details`:
   three columns, nothing rewritten. Deploy every service together, since
   an older one that edits a person would not carry the setting.
+- Refusing servers from a file (row 108): `POST /activitypub/blocks/import`
+  reads Mastodon's CSV or one name a line, says what it would do, and with
+  `apply=true` refuses the new ones; `silence` and `noop` are left out.
+  `GET /activitypub/blocks/export` is the list as the same CSV. Super
+  administrators only.
 
 ## v1.9.9 Birth, 2026-12-05
 

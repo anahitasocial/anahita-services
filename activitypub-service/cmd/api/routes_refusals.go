@@ -33,6 +33,32 @@ func (r *Routes) refusalRoutes(activitypub *apidoc.Router) {
 			"`domain_required`: the request names no server; `domain_unreadable`: it is not a "+
 				"server's name; `domain_is_here`: it is this installation")
 
+	activitypub.POST("/blocks/import", r.handler.ImportBlocks).
+		Summary("Refuse servers from a file").
+		Describe("Mastodon's CSV (`#domain,#severity,…`, as shared lists are) or one name a line, "+
+			"at most 10,000 lines and 1 MB. Only `suspend`, or no severity, is a refusal; `silence` "+
+			"and `noop` are left out. Without `apply` nothing changes and the answer says what "+
+			"would: how many are new, refused already, left out for their severity, and not "+
+			"names, with a few of each. With `apply=true` the new ones are refused in one go, "+
+			"each with the file's public comment, or the file's name and the date, as its reason; "+
+			"those refused already keep theirs.").
+		Viewer(apidoc.SuperAdmin).
+		Takes(&handlers.BlocksImportRequest{}).
+		Unbound().
+		Sends(http.StatusOK, handlers.BlocksImport{}).
+		Sends(http.StatusBadRequest, responses.Refusal{},
+			"`file_empty`: no file, or nothing in it; `file_too_large`: over 1 MB; "+
+				"`too_many_lines`: over 10,000 lines")
+
+	activitypub.GET("/blocks/export", r.handler.ExportBlocks).
+		Summary("The servers refused, as a file").
+		Describe("Mastodon's CSV, every one `suspend`, its reason as the public comment: to "+
+			"share, or to take to another server.").
+		Viewer(apidoc.SuperAdmin).
+		Unbound().
+		Media("text/csv").
+		Sends(http.StatusOK, apidoc.File{}, "the file")
+
 	// --- Accounts refused ---
 	// The accounts refused one by one, on the fediverse and on Bluesky
 	// (docs/plans/done/refused-accounts.md), and who from other networks is
