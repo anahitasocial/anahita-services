@@ -49,7 +49,7 @@ type signupFloods struct {
 const accountsToday = `
 SELECT accounts
 FROM signup_days
-WHERE day = UTC_DATE()`
+WHERE counted_on = UTC_DATE()`
 
 func (repo *signupFloods) AccountsToday() (int, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
@@ -64,7 +64,7 @@ func (repo *signupFloods) AccountsToday() (int, error) {
 }
 
 const addAccount = `
-INSERT INTO signup_days (day, accounts)
+INSERT INTO signup_days (counted_on, accounts)
 VALUES (UTC_DATE(), 1)
 ON DUPLICATE KEY UPDATE accounts = accounts + 1`
 

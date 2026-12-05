@@ -2546,9 +2546,9 @@ WHERE created_ip LIKE '%.%.%.%' AND created_ip NOT LIKE '%:%';
 
 -- How many accounts the open form made each day (UTC), for SIGNUP_DAILY_MAX.
 CREATE TABLE IF NOT EXISTS signup_days (
-    `day` date NOT NULL,
+    `counted_on` date NOT NULL,
     `accounts` int unsigned NOT NULL DEFAULT 0,
-    PRIMARY KEY (`day`)
+    PRIMARY KEY (`counted_on`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- When the administrators were last told of each thing, so that each
