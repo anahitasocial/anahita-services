@@ -117,3 +117,17 @@ var RegistrationModes = []string{
 	RegistrationModeInvite,
 	RegistrationModeClosed,
 }
+
+// Sign-ups when many come at once (roadmap row 190 of anahita-web).
+const (
+	// DefaultSignupDailyMax is how many accounts the open form makes in a
+	// day before the rest wait for approval, unless SIGNUP_DAILY_MAX says.
+	DefaultSignupDailyMax = 200
+
+	// SignupAwayDays is how long no administrator may have been about
+	// before an open server takes requests for approval, as Mastodon's.
+	SignupAwayDays = 7
+
+	// SignupReasonMax is the most "Why do you want to join?" may hold.
+	SignupReasonMax = 500
+)

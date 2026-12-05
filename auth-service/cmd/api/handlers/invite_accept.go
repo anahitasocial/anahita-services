@@ -489,6 +489,7 @@ func (h *inviteHandler) acceptIntoQueue(
 
 	source := newConsentSource(c)
 	sr.CreatedIP = source.ip
+	sr.Network = signupSubnet(source.ip)
 	// The site's rules, ticked on the form (roadmap row 102).
 	if lines, version := h.rulesToTick(c, false); len(lines) > 0 {
 		sr.RulesVersion = version
@@ -519,12 +520,8 @@ func (h *inviteHandler) acceptIntoQueue(
 		log.Printf("invite accept: could not consume token %d: %v", token.ID, err)
 	}
 
-	notifyRequest := *stored
-	go func() {
-		if err := h.Notif.Signup.EmailSignupRequestReceived(&notifyRequest); err != nil {
-			log.Println("invite accept: notifying administrators failed:", err)
-		}
-	}()
+	// Once when the queue stops being empty, then a summary a day.
+	h.queueJoined(stored)
 
 	return h.renderTemplate(c, "signup_request_sent.html", map[string]any{
 		"Email":    stored.Email,

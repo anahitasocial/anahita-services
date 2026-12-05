@@ -6,7 +6,9 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"anahita-libs/constants"
@@ -15,7 +17,9 @@ import (
 
 	auth_constants "auth/constants"
 	"auth/data/entities"
+	"auth/data/repositories"
 	auth_requests "auth/requests"
+	"auth/screening"
 
 	"github.com/labstack/echo/v4"
 )
@@ -59,6 +63,18 @@ type SignupRequestItem struct {
 	InvitedBy int64 `json:"invited_by,omitempty"`
 	// The address they asked from.
 	CreatedIP string `json:"created_ip"`
+	// The network that address is in, /24 or /64; "" for a request made
+	// before it was kept.
+	Network string `json:"network"`
+	// How many requests came from that network on the day this one did,
+	// this one among them, whatever became of them.
+	FromNetwork int `json:"from_network"`
+	// The domain of their email address.
+	Domain string `json:"domain"`
+	// Why an open server sent it to approval: `cap` (the day's accounts
+	// were made), `away` (no administrator about for a week), `domain` or
+	// `address` (an administrators' rule); "" in approval mode.
+	QueuedBecause string `json:"queued_because"`
 	// When they asked.
 	CreatedAt string `json:"created_at"`
 
@@ -89,6 +105,9 @@ func (h *signupRequestsHandler) mapSignupRequest(
 		Status:        sr.Status,
 		InvitedBy:     sr.InvitedBy,
 		CreatedIP:     sr.CreatedIP,
+		Network:       sr.Network,
+		Domain:        screening.DomainOf(sr.Email),
+		QueuedBecause: sr.QueuedBecause,
 		CreatedAt:     sr.CreatedAt.Format(time.RFC3339),
 		UsernameTaken: taken,
 	}
@@ -121,21 +140,41 @@ func (h *signupRequestsHandler) Browse(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 	limit, offset := req.Limit, req.Offset
+	filter := repositories.SignupRequestFilter{
+		Network: strings.TrimSpace(req.Network),
+		Domain:  screening.CleanDomain(req.Domain),
+	}
 
-	requests, err := h.Repos.SignupRequests.BrowsePending(limit, offset)
+	requests, err := h.Repos.SignupRequests.BrowsePending(filter, limit, offset)
 	if err != nil {
 		log.Println("signup requests browse:", err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
 
-	total, err := h.Repos.SignupRequests.CountPending()
+	total, err := h.Repos.SignupRequests.CountPending(filter)
 	if err != nil {
 		log.Println("signup requests browse: count failed:", err)
 	}
 
+	// How many came from each network that day, in one query for the page.
+	var networks []string
+	for _, sr := range requests {
+		if sr.Network != "" && !slices.Contains(networks, sr.Network) {
+			networks = append(networks, sr.Network)
+		}
+	}
+	counts, err := h.Repos.SignupRequests.FromNetworks(networks)
+	if err != nil {
+		log.Println("signup requests browse: counting networks failed:", err)
+	}
+
 	items := make([]SignupRequestItem, 0, len(requests))
 	for _, sr := range requests {
-		items = append(items, h.mapSignupRequest(sr))
+		item := h.mapSignupRequest(sr)
+		if sr.Network != "" {
+			item.FromNetwork = counts[repositories.NetworkDay(sr.Network, sr.CreatedAt)]
+		}
+		items = append(items, item)
 	}
 
 	return c.JSON(http.StatusOK, &libs_responses.List[SignupRequestItem]{
@@ -179,6 +218,50 @@ func (h *signupRequestsHandler) Approve(c echo.Context) error {
 	body := &decisionBody{}
 	_ = c.Bind(body)
 
+	personID, refused := h.approve(sr, viewer.ID, body.Note)
+	if refused != nil {
+		return refused.send(c)
+	}
+
+	return c.JSON(http.StatusOK, &SignupDecided{
+		Status:   entities.SignupRequestStatusApproved,
+		PersonID: personID,
+	})
+}
+
+// decisionRefused is why a request could not be answered: what a single
+// answer sends, and what a bulk one lists.
+type decisionRefused struct {
+	status      int
+	code        string
+	description string
+}
+
+func (r *decisionRefused) send(c echo.Context) error {
+	if r.code == "" {
+		return c.NoContent(r.status)
+	}
+	return refuse(c, r.status, r.code, r.description)
+}
+
+var (
+	refusedUsernameTaken = &decisionRefused{http.StatusConflict, "username_taken",
+		"The username on this request has been taken since it was submitted. Ask them to " +
+			"choose another, or reject it."}
+	refusedAlreadyDecided = &decisionRefused{http.StatusConflict, "already_decided",
+		"Another administrator has already answered this request."}
+	refusedNotVerified = &decisionRefused{http.StatusConflict, "not_verified",
+		"This person has not confirmed their email address yet."}
+	refusedNotFound = &decisionRefused{status: http.StatusNotFound, code: "not_found",
+		description: "There is no such request."}
+	refusedFailed = &decisionRefused{status: http.StatusInternalServerError}
+)
+
+// approve makes the account a pending, confirmed request asks for, and
+// tells them; the person's id, or why not.
+func (h *signupRequestsHandler) approve(
+	sr *entities.SignupRequest, decidedBy int64, note string,
+) (int64, *decisionRefused) {
 	// The username is checked again HERE, not only when they asked.
 	//
 	// A request can wait for days, and somebody else can take the name in the
@@ -187,12 +270,9 @@ func (h *signupRequestsHandler) Approve(c echo.Context) error {
 	// in the queue looking untouched.
 	if taken, err := h.Repos.Users.IsUsername(sr.Username); err != nil {
 		log.Println("signup requests approve: username check failed:", err)
-		return c.NoContent(http.StatusInternalServerError)
+		return 0, refusedFailed
 	} else if taken {
-		return refuse(c, http.StatusConflict, "username_taken",
-			"The username on this request has been taken since "+
-				"it was submitted. Ask them to choose another, or "+
-				"reject it.")
+		return 0, refusedUsernameTaken
 	}
 
 	// The account, through the same path signup uses: the actor first, then
@@ -202,7 +282,8 @@ func (h *signupRequestsHandler) Approve(c echo.Context) error {
 	actor.Service = constants.PersonService
 	actor.Alias = sr.Username
 	actor.Name = sr.Name
-	actor.Body = sr.Body
+	// Not the request's body: that answers "Why do you want to join?", for
+	// the administrators, and is not a bio (roadmap row 190).
 	actor.WebsiteURL = sr.WebsiteURL
 	// Public, unless the installation allows nothing new to be: then a new
 	// profile is for signed-in people, like everything else created here.
@@ -216,10 +297,9 @@ func (h *signupRequestsHandler) Approve(c echo.Context) error {
 	if err != nil {
 		log.Println("signup requests approve: could not create the actor:", err)
 		if isDuplicateHandle(err) {
-			return refuse(c, http.StatusConflict, "username_taken",
-				"That username was taken moments ago. Please try again.")
+			return 0, refusedUsernameTaken
 		}
-		return c.NoContent(http.StatusInternalServerError)
+		return 0, refusedFailed
 	}
 
 	user := entities.NewUser()
@@ -247,7 +327,7 @@ func (h *signupRequestsHandler) Approve(c echo.Context) error {
 			log.Printf("signup requests approve: orphaned actor %d: %v (purge also failed: %v)",
 				created.ID, err, purgeErr)
 		}
-		return c.NoContent(http.StatusInternalServerError)
+		return 0, refusedFailed
 	}
 
 	// The site's rules, as the request agreed to them on the form, recorded
@@ -268,7 +348,7 @@ func (h *signupRequestsHandler) Approve(c echo.Context) error {
 	// stale entry. The other order would mark somebody approved and leave them
 	// with no account at all.
 	if err := h.Repos.SignupRequests.Decide(
-		sr.ID, entities.SignupRequestStatusApproved, viewer.ID, body.Note,
+		sr.ID, entities.SignupRequestStatusApproved, decidedBy, note,
 	); err != nil {
 		log.Printf("signup requests approve: account %d created but the "+
 			"request was not marked approved: %v", created.ID, err)
@@ -300,10 +380,7 @@ func (h *signupRequestsHandler) Approve(c echo.Context) error {
 		}
 	}()
 
-	return c.JSON(http.StatusOK, &SignupDecided{
-		Status:   entities.SignupRequestStatusApproved,
-		PersonID: created.ID,
-	})
+	return created.ID, nil
 }
 
 // Reject refuses a request.
@@ -325,16 +402,26 @@ func (h *signupRequestsHandler) Reject(c echo.Context) error {
 	body := &decisionBody{}
 	_ = c.Bind(body)
 
+	if refused := h.reject(sr, viewer.ID, body.Note); refused != nil {
+		return refused.send(c)
+	}
+
+	return c.JSON(http.StatusOK, &SignupDecided{Status: entities.SignupRequestStatusRejected})
+}
+
+// reject turns a request down and tells them; or why not.
+func (h *signupRequestsHandler) reject(
+	sr *entities.SignupRequest, decidedBy int64, note string,
+) *decisionRefused {
 	if err := h.Repos.SignupRequests.Decide(
-		sr.ID, entities.SignupRequestStatusRejected, viewer.ID, body.Note,
+		sr.ID, entities.SignupRequestStatusRejected, decidedBy, note,
 	); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			// Somebody else decided it between the read and the write.
-			return refuse(c, http.StatusConflict, "already_decided",
-				"Another administrator has already answered this request.")
+			return refusedAlreadyDecided
 		}
 		log.Println("signup requests reject:", err)
-		return c.NoContent(http.StatusInternalServerError)
+		return refusedFailed
 	}
 
 	notifyRequest := *sr
@@ -344,7 +431,122 @@ func (h *signupRequestsHandler) Reject(c echo.Context) error {
 		}
 	}()
 
-	return c.JSON(http.StatusOK, &SignupDecided{Status: entities.SignupRequestStatusRejected})
+	return nil
+}
+
+// SignupRequestsDecision answers many requests at once.
+type SignupRequestsDecision struct {
+	// The requests' ids, 200 at most.
+	IDs []int64 `json:"ids"`
+	// Why, for the record: the administrators see it, the people do not.
+	Note string `json:"note"`
+}
+
+// SignupRequestsDecided says what became of each.
+type SignupRequestsDecided struct {
+	// The ids answered.
+	Done []int64 `json:"done"`
+	// The ids that could not be, each with why: `username_taken`,
+	// `already_decided`, `not_verified`, `not_found` or `failed`.
+	Refused []SignupRequestRefused `json:"refused"`
+}
+
+// SignupRequestRefused is one request a bulk answer left.
+type SignupRequestRefused struct {
+	ID    int64  `json:"id"`
+	Error string `json:"error"`
+}
+
+// signupBulkMax is how many requests one bulk answer takes.
+const signupBulkMax = 200
+
+// ApproveMany approves many requests at once, one after another.
+//
+//	POST /signup-requests/approve
+func (h *signupRequestsHandler) ApproveMany(c echo.Context) error {
+	viewer := getViewer(c)
+	if err := h.Perms.SignupRequest.CanApprove(viewer); err != nil {
+		return c.NoContent(http.StatusForbidden)
+	}
+	return h.decideMany(c, func(sr *entities.SignupRequest, note string) *decisionRefused {
+		_, refused := h.approve(sr, viewer.ID, note)
+		return refused
+	})
+}
+
+// RejectMany turns many requests down at once.
+//
+//	POST /signup-requests/reject
+func (h *signupRequestsHandler) RejectMany(c echo.Context) error {
+	viewer := getViewer(c)
+	if err := h.Perms.SignupRequest.CanReject(viewer); err != nil {
+		return c.NoContent(http.StatusForbidden)
+	}
+	return h.decideMany(c, func(sr *entities.SignupRequest, note string) *decisionRefused {
+		return h.reject(sr, viewer.ID, note)
+	})
+}
+
+func (h *signupRequestsHandler) decideMany(
+	c echo.Context, decide func(*entities.SignupRequest, string) *decisionRefused,
+) error {
+	req := &SignupRequestsDecision{}
+	if err := c.Bind(req); err != nil || len(req.IDs) == 0 {
+		return refuse(c, http.StatusBadRequest, "ids_required", "Name the requests to answer.")
+	}
+	if len(req.IDs) > signupBulkMax {
+		return refuse(c, http.StatusBadRequest, "too_many", "At most 200 requests at once.")
+	}
+
+	answer := &SignupRequestsDecided{Done: []int64{}, Refused: []SignupRequestRefused{}}
+	seen := map[int64]bool{}
+	for _, id := range req.IDs {
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		sr, refused := h.readPending(id)
+		if refused == nil {
+			refused = decide(sr, req.Note)
+		}
+		if refused != nil {
+			code := refused.code
+			if code == "" {
+				code = "failed"
+			}
+			answer.Refused = append(answer.Refused, SignupRequestRefused{ID: id, Error: code})
+			continue
+		}
+		answer.Done = append(answer.Done, id)
+	}
+	return c.JSON(http.StatusOK, answer)
+}
+
+// readPending loads a request that is waiting for an answer, or says why
+// it is not.
+func (h *signupRequestsHandler) readPending(id int64) (*entities.SignupRequest, *decisionRefused) {
+	if id <= 0 {
+		return nil, refusedNotFound
+	}
+	sr, err := h.Repos.SignupRequests.ReadByID(id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, refusedNotFound
+		}
+		log.Println("signup requests: read failed:", err)
+		return nil, refusedFailed
+	}
+	if sr.IsDecided() {
+		return nil, refusedAlreadyDecided
+	}
+	// An unverified request is not in the queue and must not be decidable from
+	// it — approving one would create an account on an address nobody has
+	// shown they can receive mail at, which is the whole thing verification is
+	// for.
+	if !sr.IsEmailVerified() {
+		return nil, refusedNotVerified
+	}
+	return sr, nil
 }
 
 // readPendingSignupRequest loads the request named in the path, or writes the
@@ -360,30 +562,16 @@ func (h *signupRequestsHandler) readPendingSignupRequest(
 		return nil, false
 	}
 
-	sr, err := h.Repos.SignupRequests.ReadByID(id)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
+	sr, refused := h.readPending(id)
+	if refused != nil {
+		if refused == refusedNotFound {
 			_ = c.NoContent(http.StatusNotFound)
-			return nil, false
+		} else if refused == refusedAlreadyDecided {
+			_ = refuse(c, http.StatusConflict, "already_decided",
+				"This request has already been answered.")
+		} else {
+			_ = refused.send(c)
 		}
-		log.Println("signup requests: read failed:", err)
-		_ = c.NoContent(http.StatusInternalServerError)
-		return nil, false
-	}
-
-	if sr.IsDecided() {
-		_ = refuse(c, http.StatusConflict, "already_decided",
-			"This request has already been answered.")
-		return nil, false
-	}
-
-	// An unverified request is not in the queue and must not be decidable from
-	// it — approving one would create an account on an address nobody has
-	// shown they can receive mail at, which is the whole thing verification is
-	// for.
-	if !sr.IsEmailVerified() {
-		_ = refuse(c, http.StatusConflict, "not_verified",
-			"This person has not confirmed their email address yet.")
 		return nil, false
 	}
 

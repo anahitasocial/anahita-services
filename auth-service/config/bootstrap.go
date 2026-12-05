@@ -243,6 +243,19 @@ func (config *Config) GetInvitePendingMax(isAdmin bool) int {
 	return constants.DefaultInvitePendingMax
 }
 
+// GetSignupDailyMax is how many accounts the open form makes in a day
+// (UTC) before the rest wait for approval; 0 is no limit, and so is a
+// number below it.
+func (config *Config) GetSignupDailyMax() int {
+	return max(config.SignupDailyMax, 0)
+}
+
+// SignupReasonRequired says whether "Why do you want to join?" must be
+// answered in approval mode. Optional unless said "required".
+func (config *Config) SignupReasonRequired() bool {
+	return strings.EqualFold(strings.TrimSpace(config.SignupReason), "required")
+}
+
 // GetSupportEmail returns the address people are told to write to.
 func (config *Config) GetSupportEmail() string {
 	return strings.TrimSpace(config.SupportEmail)
@@ -292,6 +305,8 @@ func (config *Config) GetSuperAdminName() string {
 // bootstrapFromEnv fills in the settings above. Called by NewConfig.
 func (config *Config) bootstrapFromEnv() {
 	config.RegistrationMode = os.Getenv("REGISTRATION_MODE")
+	config.SignupDailyMax = getenv.Int("SIGNUP_DAILY_MAX", constants.DefaultSignupDailyMax)
+	config.SignupReason = os.Getenv("SIGNUP_REASON")
 	config.SupportPhone = os.Getenv("SUPPORT_PHONE")
 	config.SupportWebsite = os.Getenv("SUPPORT_WEBSITE")
 	config.InvitesFrom = os.Getenv("INVITES_FROM")

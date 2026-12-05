@@ -18,11 +18,12 @@ Its routes are in the API reference: [auth-service](api/index.html#auth-service)
 6. [The approval queue](#the-approval-queue)
 7. [Protection against bots](#protection-against-bots)
 8. [Who may sign up](#who-may-sign-up)
-9. [Terms of Service and Privacy Policy](#terms-of-service-and-privacy-policy)
-10. [Onboarding](#onboarding)
-11. [NodeInfo](#nodeinfo)
-12. [The first super administrator](#the-first-super-administrator)
-13. [Where the code is](#where-the-code-is)
+9. [When many come at once](#when-many-come-at-once)
+10. [Terms of Service and Privacy Policy](#terms-of-service-and-privacy-policy)
+11. [Onboarding](#onboarding)
+12. [NodeInfo](#nodeinfo)
+13. [The first super administrator](#the-first-super-administrator)
+14. [Where the code is](#where-the-code-is)
 
 ## Where it happens
 
@@ -63,17 +64,18 @@ suspends invitations already sent.
 | Email | required | from the invitation | required |
 | Password | required | required | required |
 | Display name | — | optional | required |
-| Bio | — | — | required |
-| Website | — | — | required |
+| Why do you want to join? | — | — | optional, or required with `SIGNUP_REASON=required`; at most 500 letters |
+| Website | — | — | optional |
 
 1. Passwords are at least 15 characters.
 2. Usernames are 3–30 letters, numbers, `_` or `-` (Mastodon's 30), and
    share one namespace with every other profile, groups included.
 3. In `approval` mode the extra fields are the request: an administrator
-   cannot decide on an email address alone.
+   cannot decide on an email address alone. The answer to "Why do you want
+   to join?" is for the administrators, and does not become the profile's
+   bio.
 4. A display name is optional everywhere. An empty one displays as the username.
-5. Avatar, bio and pronouns for everyone else are for onboarding, after signing
-   in.
+5. Avatar, bio and pronouns are for onboarding, after signing in.
 
 ## Email verification
 
@@ -117,7 +119,10 @@ address.
 ## The approval queue
 
 In `approval` mode somebody signing up confirms their email first, and only
-then joins the queue. No account exists until the request is approved.
+then joins the queue. No account exists until the request is approved. An
+open server sends sign-ups here too, when a rule says to
+([Who may sign up](#who-may-sign-up)) or when many come at once
+([When many come at once](#when-many-come-at-once)).
 
 Rows live in `signup_requests`. The name is deliberate: a follow request is a
 request to follow, a signup request is a request to sign up. "Application" is
@@ -125,16 +130,30 @@ avoided because everywhere else in this product it means an OAuth client.
 
 | Endpoint | Does |
 | --- | --- |
-| `GET /signup-requests` | Lists pending requests, oldest first |
+| `GET /signup-requests` | Lists pending requests, oldest first; `network` or `domain` narrows it to one |
 | `POST /signup-requests/:id/approve` | Creates the account |
 | `POST /signup-requests/:id/reject` | Rejects the request |
+| `POST /signup-requests/approve` | Approves many, `ids`, 200 at most, one after another |
+| `POST /signup-requests/reject` | Rejects many, `ids`, 200 at most |
 
-All three are for administrators. Approval checks again that the username is
+All five are for administrators. Approval checks again that the username is
 still free, since somebody else may have taken it while the request waited.
+Answering many goes on past those that cannot be answered and lists them
+with why (`username_taken`, `already_decided`, `not_verified`, `not_found`).
 
-When a request joins the queue, every administrator and super administrator
-is emailed a link to it, however many there are:
-`/admin/signup-requests` in the web app, a tab of its administration area.
+Each request comes with what a flood shares: the domain of its email
+address, the network it came from (`/24`, or `/64` for IPv6, as the rate
+limits count them), and how many requests came from that network the same
+day (UTC); and, on an open server, why it was sent here (`queued_because`:
+`cap`, `away`, `domain` or `address`).
+
+Every administrator and super administrator is emailed when the queue
+stops being empty, about the request that joined it, and then once a day
+while it is not, with how many wait: never once for each request. Each
+mail links to `/admin/signup-requests` in the web app, a tab of its
+administration area. `signup_notices` keeps when they were last told, so
+that each mail goes once however many copies of auth-service run; an hourly
+check sends the day's summary when nobody joins the queue that day.
 
 `approve` and `reject` are named in the path rather than being a bare `POST`
 and `DELETE` the way follow requests are answered. Ignoring a follow request is
@@ -147,7 +166,9 @@ decision, so it skips the queue. An invitation from someone who is not one
 the queue like any other request.
 
 Administrators work through the queue in the web app's administration area,
-under Signup requests.
+under Sign-up requests: they tick requests, one or many, and approve or
+reject them together, and tap a request's domain or network to see only
+the requests from it.
 
 ## Protection against bots
 
@@ -188,8 +209,9 @@ things are asked, and the strictest answer wins:
    accepted here right now". Which rule refused it is not said.
 5. **Sent to approval** makes an open server (`REGISTRATION_MODE=open`)
    treat the sign-up as `approval` mode would: the email is confirmed, then
-   it waits in [the approval queue](#the-approval-queue). A server in
-   `approval` mode queues everybody anyway.
+   it waits in [the approval queue](#the-approval-queue), with the rule's
+   kind as `queued_because`. A server in `approval` mode queues everybody
+   anyway.
 6. Invitations are not screened: somebody vouched for the person.
 
 The rules are kept in `signup_email_domains` and `signup_address_rules`.
@@ -214,6 +236,28 @@ answer the queue: in the web app, the Sign-up rules tab of the
 administration area (`/admin/signup-rules`). The throwaway domains are not
 listed there. `make disposable_domains` refreshes them from the open list
 before a release.
+
+## When many come at once
+
+An open server (`REGISTRATION_MODE=open`) sends whoever signs up to the
+approval queue, in place of making the account, while either is so:
+
+| When | `queued_because` |
+| --- | --- |
+| The open form made `SIGNUP_DAILY_MAX` accounts today (UTC), 200 unless set; `0` for no limit | `cap` |
+| No administrator or super administrator has signed in or used a session for 7 days, as Mastodon does | `away` |
+
+1. They are told that their request waits for an answer, and confirm
+   their email address as any request does.
+2. The administrators are emailed once on the day the limit is reached.
+   The accounts are counted in `signup_days`, one row a day.
+3. "Used a session" is a refresh token made for an administrator, at a
+   sign-in or a session's refresh; an administrator who stays signed in is
+   about. It is read again every ten minutes.
+4. Invitations are neither counted nor held back.
+5. A flood that gets past is a queue, then: the administrators turn a
+   network or a domain down at once ([The approval queue](#the-approval-queue)),
+   and a rule keeps it out ([Who may sign up](#who-may-sign-up)).
 
 ## Terms of Service and Privacy Policy
 
@@ -387,6 +431,7 @@ Nothing in signup can create a super administrator. On a fresh database, set
 | Invitations | `auth-service/cmd/api/handlers/invite.go`, `invite_accept.go`, `auth-service/cmd/api/permissions/invite.go`, table `tokens` (type `invite`) |
 | The approval queue | `auth-service/cmd/api/handlers/signup_requests.go`, `auth-service/data/repositories/signup_requests.go`, table `signup_requests` |
 | Who may sign up | `auth-service/screening/` (`Screen`, `disposable_email_domains.txt`), `auth-service/cmd/api/handlers/signup_rules.go`, `auth-service/data/repositories/signup_rules.go`, tables `signup_email_domains` and `signup_address_rules` |
+| When many come at once | `auth-service/cmd/api/handlers/signup_floods.go` (`floodGate`, `queueJoined`, `WatchSignupQueue`), `auth-service/data/repositories/signup_floods.go`, tables `signup_days` and `signup_notices`; settings `SIGNUP_DAILY_MAX`, `SIGNUP_REASON` |
 | Terms of Service and Privacy Policy | `auth-service/cmd/api/handlers/agreements.go`, the `tos_accepted_*` and `pp_accepted_*` columns of table `auth_accounts` |
 | Onboarding | `auth-service/cmd/api/handlers/onboarding.go`, `onboarding_test.go`; `onboarded_at` and `invited_by` in table `auth_accounts` |
 | Featured profiles | `actor-service/cmd/api/handlers/person.go` and `group.go` (`SetFeatured`, which `channel.go` and `event.go` share), `featured_at` in table `nodes` |

@@ -239,6 +239,10 @@ func main() {
 	}
 	h := handlers.NewHandlers(hEnv)
 
+	// The approval queue's summary for the administrators, once a day while
+	// it is not empty (roadmap row 190).
+	go hEnv.WatchSignupQueue(context.Background())
+
 	// 12a. The first super administrator.
 	//
 	// Runs after the notifiers so the set-password link can be emailed, and

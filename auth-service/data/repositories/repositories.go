@@ -61,6 +61,7 @@ type Repositories struct {
 	SignupRequests   SignupRequestsInterface
 	// The administrators' rules for sign-ups: email domains and addresses.
 	SignupRules         SignupRulesInterface
+	SignupFloods        SignupFloodsInterface
 	Accounts            AccountsInterface
 	OAuthClients        OAuthClientsInterface
 	OAuthAuthorizations OAuthAuthorizationsInterface
@@ -81,6 +82,7 @@ func NewRepositories(dbPool *sql.DB) *Repositories {
 		AuthLogs:            NewAuthLogs(db),
 		Tokens:              NewTokens(db),
 		SignupRules:         NewSignupRules(db),
+		SignupFloods:        NewSignupFloods(db),
 		SignupRequests:      NewSignupRequests(db),
 		Accounts:            NewAccounts(db),
 		OAuthClients:        NewOAuthClients(db),

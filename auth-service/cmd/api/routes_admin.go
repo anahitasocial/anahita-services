@@ -84,12 +84,32 @@ func (r *Routes) adminRoutes(api *apidoc.Router) {
 
 	signupRequests.GET("", h.SignupRequests.Browse).
 		Summary("The requests to join waiting for an answer").
-		Describe("Where registration is by approval: oldest first, each with whether the username "+
-			"asked for is still free.").
+		Describe("Oldest first, each with whether the username asked for is still free, its "+
+			"email domain, its network and how many came from that network that day, and why an "+
+			"open server sent it here. `network` and `domain` narrow the queue to one.").
 		Viewer(apidoc.Admin).
 		Scope(libs_constants.OAuthScopeActorsRead).
 		Takes(&requests.SignupRequestBrowse{}).
 		Sends(http.StatusOK, libs_responses.List[handlers.SignupRequestItem]{})
+
+	signupRequests.POST("/approve", h.SignupRequests.ApproveMany).
+		Summary("Approve many requests to join").
+		Describe("One after another, as one approval each; those that cannot be are listed with "+
+			"why, and the rest go ahead.").
+		Viewer(apidoc.Admin).
+		Scope(libs_constants.OAuthScopeActorsWrite).
+		Takes(&handlers.SignupRequestsDecision{}).
+		Sends(http.StatusOK, handlers.SignupRequestsDecided{}).
+		Sends(http.StatusBadRequest, refusal, "`ids_required`: no ids; `too_many`: more than 200")
+
+	signupRequests.POST("/reject", h.SignupRequests.RejectMany).
+		Summary("Turn down many requests to join").
+		Describe("Each is told by mail; the note is not sent.").
+		Viewer(apidoc.Admin).
+		Scope(libs_constants.OAuthScopeActorsWrite).
+		Takes(&handlers.SignupRequestsDecision{}).
+		Sends(http.StatusOK, handlers.SignupRequestsDecided{}).
+		Sends(http.StatusBadRequest, refusal, "`ids_required`: no ids; `too_many`: more than 200")
 
 	signupRequests.POST("/:id/approve", h.SignupRequests.Approve).
 		Summary("Approve a request to join").

@@ -219,12 +219,8 @@ func (h *signupHandler) confirmSignupRequest(
 
 		// Now, and not when the request was made: an unconfirmed request
 		// is one nobody can even receive mail at.
-		notifyRequest := *sr
-		go func() {
-			if err := h.Notif.Signup.EmailSignupRequestReceived(&notifyRequest); err != nil {
-				log.Println("signup confirm: notifying administrators failed:", err)
-			}
-		}()
+		// Once when the queue stops being empty, then a summary a day.
+		h.queueJoined(sr)
 	}
 
 	return h.renderTemplate(c, "signup_request_sent.html", map[string]any{

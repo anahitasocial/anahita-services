@@ -106,18 +106,20 @@
         </div>
         <span class="helper-text">How your name appears to other people.</span>
 
+        <!-- Optional unless the operator says (SIGNUP_REASON; roadmap row
+             190). Not the profile's bio: that is onboarding's. -->
         <div class="text-field">
             <textarea
                 id="body"
                 name="body"
                 placeholder=" "
-                required
+                {{if .ReasonRequired}}required{{end}}
                 maxlength="500"
                 rows="4"
             ></textarea>
-            <label for="body">About you</label>
+            <label for="body">Why do you want to join?{{if not .ReasonRequired}} (optional){{end}}</label>
         </div>
-        <span class="helper-text">A few sentences. Somebody reads this before deciding.</span>
+        <span class="helper-text">A few sentences, at most 500 letters. Somebody reads this before deciding.</span>
 
         <div class="text-field">
             <input

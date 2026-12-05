@@ -159,6 +159,7 @@ func (h *signupHandler) Form(c echo.Context) error {
 	data["CSRFToken"] = token
 	data["HoneypotField"] = honeypotField
 	data["NeedsApproval"] = h.Config.RequiresRegistrationApproval()
+	data["ReasonRequired"] = h.Config.SignupReasonRequired()
 	return h.renderTemplate(c, "signup.html", data)
 }
 
@@ -316,6 +317,7 @@ func (h *signupHandler) Add(c echo.Context) error {
 	// The administrators' rules, the throwaway domains and the mail
 	// servers (roadmap row 190): refused here, or sent to approval below.
 	sentToApproval := false
+	queuedBecause := ""
 	if h.Screener != nil {
 		switch result := h.Screener.Screen(req.Email, clientIP); result.Verdict {
 		case screening.Refuse:
@@ -324,6 +326,7 @@ func (h *signupHandler) Add(c echo.Context) error {
 		case screening.Approval:
 			log.Printf("signup: sent to approval by screening (%s)", result.Reason)
 			sentToApproval = true
+			queuedBecause = result.Reason
 		}
 	}
 
@@ -347,12 +350,19 @@ func (h *signupHandler) Add(c echo.Context) error {
 	// In `approval` mode this is a REQUEST, not an account. Nothing is created
 	// in `nodes` or `auth_accounts` until an administrator says so.
 	if h.Config.RequiresRegistrationApproval() {
-		return h.addSignupRequest(c, req, true)
+		return h.addSignupRequest(c, req, true, "")
 	}
-	// An open server sends to approval whoever its rules say to, with what
-	// the open form asked.
+	// An open server sends to approval whoever its rules say to, and
+	// everybody once the day's accounts are made or while no administrator
+	// is about (roadmap row 190), with what the open form asked.
+	if !sentToApproval {
+		if why := h.floodGate(); why != "" {
+			log.Printf("signup: sent to approval (%s)", why)
+			sentToApproval, queuedBecause = true, why
+		}
+	}
 	if sentToApproval {
-		return h.addSignupRequest(c, req, false)
+		return h.addSignupRequest(c, req, false, queuedBecause)
 	}
 
 	user := entities.NewUser()
@@ -421,6 +431,9 @@ func (h *signupHandler) Add(c echo.Context) error {
 	if lines, version := h.rulesToTick(c, false); len(lines) > 0 {
 		h.recordRules(c, user.ID, version)
 	}
+
+	// One more of the day's accounts (SIGNUP_DAILY_MAX).
+	h.countAccount()
 
 	// Confirm the address before the account can be used.
 	//
@@ -531,6 +544,7 @@ func (h *signupHandler) renderSignupError(c echo.Context, message string) error 
 	data["CSRFToken"] = token
 	data["HoneypotField"] = honeypotField
 	data["NeedsApproval"] = h.Config.RequiresRegistrationApproval()
+	data["ReasonRequired"] = h.Config.SignupReasonRequired()
 	data["Error"] = message
 	return h.renderTemplate(c, "signup.html", data)
 }
@@ -552,7 +566,7 @@ func (h *signupHandler) renderSignupError(c echo.Context, message string) error 
 // asked says whether the form asked for a name and a few words: it does in
 // `approval` mode, and not on an open server whose rules sent somebody here.
 func (h *signupHandler) addSignupRequest(
-	c echo.Context, req *requests.SignupAddRequest, asked bool,
+	c echo.Context, req *requests.SignupAddRequest, asked bool, queuedBecause string,
 ) error {
 	// The three fields that exist so a human has something to decide on.
 	// Required here rather than in the struct tag, because the same struct
@@ -563,9 +577,11 @@ func (h *signupHandler) addSignupRequest(
 	if asked && name == "" {
 		return h.renderSignupError(c, "Please tell us your name.")
 	}
-	if asked && body == "" {
+	// "Why do you want to join?", optional unless the operator says
+	// (SIGNUP_REASON; roadmap row 190).
+	if asked && body == "" && h.Config.SignupReasonRequired() {
 		return h.renderSignupError(c,
-			"Please say a little about yourself — somebody reads this before "+
+			"Please say why you want to join — somebody reads this before "+
 				"deciding.")
 	}
 
@@ -594,6 +610,8 @@ func (h *signupHandler) addSignupRequest(
 
 	source := newConsentSource(c)
 	sr.CreatedIP = source.ip
+	sr.Network = signupSubnet(source.ip)
+	sr.QueuedBecause = queuedBecause
 	// The site's rules, ticked on the form (roadmap row 102).
 	if lines, version := h.rulesToTick(c, false); len(lines) > 0 {
 		sr.RulesVersion = version

@@ -6011,9 +6011,18 @@
             "description": "The address they asked from.",
             "type": "string"
           },
+          "domain": {
+            "description": "The domain of their email address.",
+            "type": "string"
+          },
           "email": {
             "description": "Their address, confirmed.",
             "type": "string"
+          },
+          "from_network": {
+            "description": "How many requests came from that network on the day this one did, this one among them, whatever became of them.",
+            "format": "int64",
+            "type": "integer"
           },
           "id": {
             "description": "The request's id: what answering it names.",
@@ -6027,6 +6036,14 @@
           },
           "name": {
             "description": "Their name.",
+            "type": "string"
+          },
+          "network": {
+            "description": "The network that address is in, /24 or /64; \"\" for a request made before it was kept.",
+            "type": "string"
+          },
+          "queued_because": {
+            "description": "Why an open server sent it to approval: `cap` (the day's accounts were made), `away` (no administrator about for a week), `domain` or `address` (an administrators' rule); \"\" in approval mode.",
             "type": "string"
           },
           "status": {
@@ -6055,8 +6072,60 @@
           "website_url",
           "status",
           "created_ip",
+          "network",
+          "from_network",
+          "domain",
+          "queued_because",
           "created_at",
           "username_taken"
+        ],
+        "type": "object"
+      },
+      "auth.SignupRequestRefused": {
+        "description": "SignupRequestRefused is one request a bulk answer left.",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "error"
+        ],
+        "type": "object"
+      },
+      "auth.SignupRequestsDecided": {
+        "description": "SignupRequestsDecided says what became of each.",
+        "properties": {
+          "done": {
+            "description": "The ids answered.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "refused": {
+            "description": "The ids that could not be, each with why: `username_taken`, `already_decided`, `not_verified`, `not_found` or `failed`.",
+            "items": {
+              "$ref": "#/components/schemas/auth.SignupRequestRefused"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "done",
+          "refused"
         ],
         "type": "object"
       },
@@ -36785,7 +36854,7 @@
     },
     "/signup-requests": {
       "get": {
-        "description": "Where registration is by approval: oldest first, each with whether the username asked for is still free.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
+        "description": "Oldest first, each with whether the username asked for is still free, its email domain, its network and how many came from that network that day, and why an open server sent it here. `network` and `domain` narrow the queue to one.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
         "operationId": "getSignupRequests",
         "parameters": [
           {
@@ -36807,6 +36876,22 @@
               "format": "int64",
               "minimum": 0,
               "type": "integer"
+            }
+          },
+          {
+            "description": "Only the requests from this network, as the queue gives it: 203.0.113.0/24.",
+            "in": "query",
+            "name": "network",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only the requests with an email address at this domain, or under it.",
+            "in": "query",
+            "name": "domain",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -36863,6 +36948,148 @@
           "auth-service"
         ],
         "x-handler": "auth/cmd/api/handlers.(*signupRequestsHandler).Browse",
+        "x-viewer": "admin"
+      }
+    },
+    "/signup-requests/approve": {
+      "post": {
+        "description": "One after another, as one approval each; those that cannot be are listed with why, and the rest go ahead.\n\nWho may call it: an administrator, with a token that carries `actors:write`.",
+        "operationId": "postSignupRequestsApprove",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ids": {
+                    "description": "The requests' ids, 200 at most.",
+                    "items": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "note": {
+                    "description": "Why, for the record: the administrators see it, the people do not.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth.SignupRequestsDecided"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`ids_required`: no ids; `too_many`: more than 200"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:write"
+            ]
+          }
+        ],
+        "summary": "Approve many requests to join",
+        "tags": [
+          "auth-service"
+        ],
+        "x-handler": "auth/cmd/api/handlers.(*signupRequestsHandler).ApproveMany",
+        "x-viewer": "admin"
+      }
+    },
+    "/signup-requests/reject": {
+      "post": {
+        "description": "Each is told by mail; the note is not sent.\n\nWho may call it: an administrator, with a token that carries `actors:write`.",
+        "operationId": "postSignupRequestsReject",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ids": {
+                    "description": "The requests' ids, 200 at most.",
+                    "items": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "note": {
+                    "description": "Why, for the record: the administrators see it, the people do not.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth.SignupRequestsDecided"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`ids_required`: no ids; `too_many`: more than 200"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:write"
+            ]
+          }
+        ],
+        "summary": "Turn down many requests to join",
+        "tags": [
+          "auth-service"
+        ],
+        "x-handler": "auth/cmd/api/handlers.(*signupRequestsHandler).RejectMany",
         "x-viewer": "admin"
       }
     },

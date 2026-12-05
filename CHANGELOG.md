@@ -37,6 +37,20 @@ Releases before v1.0.17 are described on GitHub, under
   Invitations are not screened. Upgrading runs the migration
   `20261205000003_signup_rules`: two new tables. The gateway routes
   `/signup-rules` to auth-service, so nginx is rebuilt too.
+- When many come at once (row 190, phase 2): an open server sends sign-ups
+  to the approval queue once the open form has made `SIGNUP_DAILY_MAX`
+  accounts in a day (200 unless set, `0` for no limit), and while no
+  administrator has been about for a week. Administrators are emailed when
+  the queue stops being empty and then once a day while it is not, never
+  once for each request; and once on the day the limit is reached. The
+  queue gives each request's email domain, network, how many came from that
+  network that day and why it waits, narrows to a network or a domain, and
+  answers many at once (`POST /signup-requests/approve`, `/reject`). In
+  approval mode the form asks "Why do you want to join?", optional unless
+  `SIGNUP_REASON=required`; the answer no longer becomes the profile's bio.
+  Upgrading runs the migration `20261205000004_signup_floods`: two columns
+  on `signup_requests`, IPv4 networks filled in for the requests already
+  there, and two small tables.
 
 ### Fixed
 

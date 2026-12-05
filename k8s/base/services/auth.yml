@@ -370,6 +370,18 @@ spec:
                   name: anahita-config
                   key: INVITE_PENDING_MAX_ADMIN
                   optional: true
+            - name: SIGNUP_DAILY_MAX
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: SIGNUP_DAILY_MAX
+                  optional: true
+            - name: SIGNUP_REASON
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: SIGNUP_REASON
+                  optional: true
             - name: TOS_URL
               valueFrom:
                 configMapKeyRef:

@@ -228,6 +228,8 @@ Read by auth-service.
 | `EVENTS_FROM` | `registered` (default), `administrators` or `super-administrators` — the minimum role that may make an event of their own. Read by actor-service, which enforces it, and by auth-service, which publishes it in NodeInfo as `eventsFrom`; give both the same value. An event made for a group is for that group's administrators whatever this says |
 | `INVITE_PENDING_MAX` | Outstanding invitations one person may have at once. Default `5` |
 | `INVITE_PENDING_MAX_ADMIN` | The same for administrators. Default `100` |
+| `SIGNUP_DAILY_MAX` | How many accounts the open form makes in a day (UTC) before the rest wait in the approval queue; the administrators are told once that day. Default `200`; `0` for no limit. See [Registration](registration.md#when-many-come-at-once) |
+| `SIGNUP_REASON` | Whether "Why do you want to join?" must be answered on the form in `approval` mode: `optional` (default) or `required`. At most 500 letters either way |
 | `TOS_URL`, `PRIVACY_URL` | Where the Terms and Privacy Policy are read: a path on the web app or a full URL. Default `/legal/tos` and `/legal/privacy`. Their versions are held by the web app, not here |
 
 ## Privacy of the installation

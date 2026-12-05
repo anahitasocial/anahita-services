@@ -194,6 +194,12 @@ services:
       # members and 100 for administrators.
       INVITE_PENDING_MAX: ${INVITE_PENDING_MAX:-}
       INVITE_PENDING_MAX_ADMIN: ${INVITE_PENDING_MAX_ADMIN:-}
+      # How many accounts the open form makes in a day (UTC) before the rest
+      # wait for approval: 200 unless set, 0 for no limit. Whether "Why do
+      # you want to join?" must be answered in approval mode: optional
+      # unless "required" (roadmap row 190).
+      SIGNUP_DAILY_MAX: ${SIGNUP_DAILY_MAX:-}
+      SIGNUP_REASON: ${SIGNUP_REASON:-}
       # Where the Terms and the Privacy Policy can be read. Their VERSIONS are
       # not set here — the web app holds them beside the text, in
       # statics/legal/index.js, and raising one is what re-prompts people. Either a path on the web app —

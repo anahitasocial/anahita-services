@@ -77,6 +77,11 @@ type SignupRequestBrowse struct {
 	Limit uint64 `query:"limit" validate:"max=100"`
 	// How many to skip.
 	Offset uint64 `query:"start"`
+	// Only the requests from this network, as the queue gives it:
+	// 203.0.113.0/24.
+	Network string `query:"network"`
+	// Only the requests with an email address at this domain, or under it.
+	Domain string `query:"domain"`
 }
 
 // SignupRequestDecision answers one request.

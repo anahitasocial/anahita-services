@@ -65,7 +65,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Accounts and the graph</p>
 <ul>
-<li><a href="#auth-service">Accounts and signing in</a> <span class="count">103</span></li>
+<li><a href="#auth-service">Accounts and signing in</a> <span class="count">105</span></li>
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">6</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
@@ -97,7 +97,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">190</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">192</span></li>
 </ul>
 </nav>
 <main>
@@ -4635,11 +4635,11 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>auth/cmd/api/handlers.(*signupHandler).Add</code></p>
 </details>
-<details class="route" id="getSignupRequests" data-search="get /signup-requests the requests to join waiting for an answer where registration is by approval: oldest first, each with whether the username asked for is still free.
+<details class="route" id="getSignupRequests" data-search="get /signup-requests the requests to join waiting for an answer oldest first, each with whether the username asked for is still free, its email domain, its network and how many came from that network that day, and why an open server sent it here. `network` and `domain` narrow the queue to one.
 
 who may call it: an administrator, with a token that carries `actors:read`.">
 <summary><span class="method get">GET</span> <code class="path">/signup-requests</code> <span class="summary">The requests to join waiting for an answer</span></summary>
-<div class="description"><p>Where registration is by approval: oldest first, each with whether the username asked for is still free.</p></div>
+<div class="description"><p>Oldest first, each with whether the username asked for is still free, its email domain, its network and how many came from that network that day, and why an open server sent it here. <code>network</code> and <code>domain</code> narrow the queue to one.</p></div>
 <p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
 <h4>Takes</h4>
 <table>
@@ -4647,6 +4647,8 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tbody>
 <tr><td><code>limit</code></td><td>query</td><td>integer</td><td>How many on a page: 50 unless said. At least 0. At most 100.</td></tr>
 <tr><td><code>start</code></td><td>query</td><td>integer</td><td>How many to skip. At least 0.</td></tr>
+<tr><td><code>network</code></td><td>query</td><td>string</td><td>Only the requests from this network, as the queue gives it: 203.0.113.0/24.</td></tr>
+<tr><td><code>domain</code></td><td>query</td><td>string</td><td>Only the requests with an email address at this domain, or under it.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -4659,6 +4661,56 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>auth/cmd/api/handlers.(*signupRequestsHandler).Browse</code></p>
+</details>
+<details class="route" id="postSignupRequestsApprove" data-search="post /signup-requests/approve approve many requests to join one after another, as one approval each; those that cannot be are listed with why, and the rest go ahead.
+
+who may call it: an administrator, with a token that carries `actors:write`.">
+<summary><span class="method post">POST</span> <code class="path">/signup-requests/approve</code> <span class="summary">Approve many requests to join</span></summary>
+<div class="description"><p>One after another, as one approval each; those that cannot be are listed with why, and the rest go ahead.</p></div>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code></p>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>ids</code></td><td>list of integer</td><td>The requests&#39; ids, 200 at most.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>Why, for the record: the administrators see it, the people do not.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-auth.SignupRequestsDecided">auth.SignupRequestsDecided</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>ids_required</code>: no ids; <code>too_many</code>: more than 200<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>auth/cmd/api/handlers.(*signupRequestsHandler).ApproveMany</code></p>
+</details>
+<details class="route" id="postSignupRequestsReject" data-search="post /signup-requests/reject turn down many requests to join each is told by mail; the note is not sent.
+
+who may call it: an administrator, with a token that carries `actors:write`.">
+<summary><span class="method post">POST</span> <code class="path">/signup-requests/reject</code> <span class="summary">Turn down many requests to join</span></summary>
+<div class="description"><p>Each is told by mail; the note is not sent.</p></div>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code></p>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>ids</code></td><td>list of integer</td><td>The requests&#39; ids, 200 at most.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>Why, for the record: the administrators see it, the people do not.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-auth.SignupRequestsDecided">auth.SignupRequestsDecided</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>ids_required</code>: no ids; <code>too_many</code>: more than 200<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>auth/cmd/api/handlers.(*signupRequestsHandler).RejectMany</code></p>
 </details>
 <details class="route" id="postSignupRequestsByIdApprove" data-search="post /signup-requests/{id}/approve approve a request to join makes the account, and tells them by mail.
 
@@ -14262,7 +14314,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-auth.SignupRequestItem" data-search="auth.signuprequestitem body created_at created_ip email id invited_by name status username username_taken website_url">
+<div class="route schema" id="schema-auth.SignupRequestItem" data-search="auth.signuprequestitem body created_at created_ip domain email from_network id invited_by name network queued_because status username username_taken website_url">
 <h3>auth.SignupRequestItem</h3>
 <p>What an administrator sees.</p>
 <table>
@@ -14271,14 +14323,40 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>body</code> <span class="required">always</span></td><td>string</td><td>What they say of themselves.</td></tr>
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>string</td><td>When they asked.</td></tr>
 <tr><td><code>created_ip</code> <span class="required">always</span></td><td>string</td><td>The address they asked from.</td></tr>
+<tr><td><code>domain</code> <span class="required">always</span></td><td>string</td><td>The domain of their email address.</td></tr>
 <tr><td><code>email</code> <span class="required">always</span></td><td>string</td><td>Their address, confirmed.</td></tr>
+<tr><td><code>from_network</code> <span class="required">always</span></td><td>integer</td><td>How many requests came from that network on the day this one did, this one among them, whatever became of them.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>The request&#39;s id: what answering it names.</td></tr>
 <tr><td><code>invited_by</code></td><td>integer</td><td>Who invited them, when somebody did: a person&#39;s id.</td></tr>
 <tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td>Their name.</td></tr>
+<tr><td><code>network</code> <span class="required">always</span></td><td>string</td><td>The network that address is in, /24 or /64; &#34;&#34; for a request made before it was kept.</td></tr>
+<tr><td><code>queued_because</code> <span class="required">always</span></td><td>string</td><td>Why an open server sent it to approval: <code>cap</code> (the day&#39;s accounts were made), <code>away</code> (no administrator about for a week), <code>domain</code> or <code>address</code> (an administrators&#39; rule); &#34;&#34; in approval mode.</td></tr>
 <tr><td><code>status</code> <span class="required">always</span></td><td>string</td><td><code>pending</code>.</td></tr>
 <tr><td><code>username</code> <span class="required">always</span></td><td>string</td><td>The username asked for.</td></tr>
 <tr><td><code>username_taken</code> <span class="required">always</span></td><td>boolean</td><td>UsernameTaken says whether the name they asked for is still free.</td></tr>
 <tr><td><code>website_url</code> <span class="required">always</span></td><td>string</td><td>Their website.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-auth.SignupRequestRefused" data-search="auth.signuprequestrefused error id">
+<h3>auth.SignupRequestRefused</h3>
+<p>One request a bulk answer left.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>error</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-auth.SignupRequestsDecided" data-search="auth.signuprequestsdecided done refused">
+<h3>auth.SignupRequestsDecided</h3>
+<p>SignupRequestsDecided says what became of each.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>done</code> <span class="required">always</span></td><td>list of integer or null</td><td>The ids answered.</td></tr>
+<tr><td><code>refused</code> <span class="required">always</span></td><td>list of <a href="#schema-auth.SignupRequestRefused">auth.SignupRequestRefused</a> or null</td><td>The ids that could not be, each with why: <code>username_taken</code>, <code>already_decided</code>, <code>not_verified</code>, <code>not_found</code> or <code>failed</code>.</td></tr>
 </tbody>
 </table>
 </div>

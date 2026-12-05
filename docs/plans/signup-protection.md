@@ -146,7 +146,7 @@ people share one (a school, a mobile network). So:
 | Phase | | Notes |
 | --- | --- | --- |
 | 1. Domains and addresses | ✅ | Done 2026-12-05: [Who may sign up](../registration.md#who-may-sign-up) |
-| 2. Floods and the queue | ⬜ | By the end of December 2026 |
+| 2. Floods and the queue | ✅ | Done 2026-12-05: [When many come at once](../registration.md#when-many-come-at-once) |
 | 3. Defaults, the firewall and a load test | ⬜ | By the end of December 2026 |
 
 Planned 2026-11-30.

@@ -223,6 +223,14 @@ type Config struct {
 	// constants.RegistrationMode*. Empty means unset, which reads as closed.
 	RegistrationMode string
 
+	// SignupDailyMax is how many accounts the open form makes in a day
+	// (UTC) before the rest wait for approval; 0 for no limit (roadmap row
+	// 190). SignupReason is whether "Why do you want to join?" must be
+	// answered in approval mode: "optional" unless "required". See
+	// bootstrap.go.
+	SignupDailyMax int
+	SignupReason   string
+
 	// SuperAdmin* seed the first super administrator at boot. Optional; see
 	// bootstrap.go and services/super_admin_seed.go.
 	SuperAdminEmail    string

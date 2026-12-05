@@ -362,10 +362,16 @@ CREATE TABLE IF NOT EXISTS signup_requests (
     -- where it came from is harder to moderate, and a spam wave is usually
     -- recognisable by its source long before its content.
     `created_ip` varchar(45) NOT NULL DEFAULT '',
+    -- The network it came from, /24 or /64, which a flood shares: what the
+    -- queue counts and narrows by (roadmap row 190).
+    `network` varchar(49) NOT NULL DEFAULT '',
     `created_user_agent` varchar(255) NOT NULL DEFAULT '',
     -- The version of the site's rules it agreed to on the form, recorded on
     -- the account when it is approved (roadmap row 102).
     `rules_accepted_version` varchar(20) NOT NULL DEFAULT '',
+    -- Why an open server sent it to approval: 'cap', 'away', 'domain' or
+    -- 'address'; '' in approval mode, where everybody asks.
+    `queued_because` varchar(20) NOT NULL DEFAULT '',
 
     `created_at` datetime NOT NULL,
     `updated_at` datetime NOT NULL,
@@ -374,7 +380,8 @@ CREATE TABLE IF NOT EXISTS signup_requests (
     UNIQUE KEY `email` (`email`),
     KEY `status` (`status`),
     KEY `username` (`username`),
-    KEY `created_at` (`created_at`)
+    KEY `created_at` (`created_at`),
+    KEY `network_created_at` (`network`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- Email domains administrators refuse sign-ups from, or send to approval
@@ -405,6 +412,22 @@ CREATE TABLE IF NOT EXISTS signup_address_rules (
     `created_at` datetime NOT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `cidr` (`cidr`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- How many accounts the open form made each day (UTC), for SIGNUP_DAILY_MAX.
+CREATE TABLE IF NOT EXISTS signup_days (
+    `day` date NOT NULL,
+    `accounts` int unsigned NOT NULL DEFAULT 0,
+    PRIMARY KEY (`day`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- When the administrators were last told of each thing, so that each
+-- email goes once however many copies of auth-service run: 'queue' (the
+-- queue has people in it) and 'cap' (the day's accounts were made).
+CREATE TABLE IF NOT EXISTS signup_notices (
+    `kind` varchar(20) NOT NULL,
+    `sent_at` datetime NOT NULL,
+    PRIMARY KEY (`kind`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 -- --------------------------------------------------------
 

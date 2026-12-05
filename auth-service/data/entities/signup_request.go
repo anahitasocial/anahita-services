@@ -54,10 +54,16 @@ type SignupRequest struct {
 	DecidedAt    *time.Time
 	DecisionNote string
 
-	CreatedIP        string
+	CreatedIP string
+	// The network CreatedIP is in, /24 or /64, which a flood shares: what
+	// the queue counts and narrows by (roadmap row 190).
+	Network          string
 	CreatedUserAgent string
 	// The version of the site's rules it agreed to on the form, or "".
 	RulesVersion string
+	// Why an open server sent it to approval, one of SignupQueued*; "" in
+	// approval mode, where everybody asks.
+	QueuedBecause string
 
 	CreatedAt time.Time
 	UpdatedAt time.Time
@@ -119,3 +125,15 @@ func (s *SignupRequest) Validate() error {
 
 	return nil
 }
+
+// Why a sign-up on an open server waits for approval (roadmap row 190).
+const (
+	// SignupQueuedCap: the day's accounts were made (SIGNUP_DAILY_MAX).
+	SignupQueuedCap = "cap"
+	// SignupQueuedAway: no administrator has been about for a week.
+	SignupQueuedAway = "away"
+	// SignupQueuedDomain: an administrators' rule for its email domain.
+	SignupQueuedDomain = "domain"
+	// SignupQueuedAddress: an administrators' rule for its address.
+	SignupQueuedAddress = "address"
+)

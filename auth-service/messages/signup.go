@@ -19,8 +19,20 @@ const (
 
 	SignupRequestReceivedSubject     = "Someone has asked to join {{site}}"
 	SignupRequestReceivedTitle       = "A new signup request"
-	SignupRequestReceivedBody        = "Hi %s, %s (@%s) has asked to join {{site}} and is waiting for a decision.\n\nThey said:\n%s"
+	SignupRequestReceivedBody        = "Hi %s, %s has asked to join {{site}} and is waiting for a decision."
+	SignupRequestReceivedSaid        = "\n\nWhy they want to join:\n%s"
 	SignupRequestReceivedActionLabel = "Review signup requests"
+
+	// While the queue is not empty, a summary a day, in place of a mail
+	// for each request (roadmap row 190).
+	SignupQueueWaitingSubject = "%d requests to join {{site}} are waiting"
+	SignupQueueWaitingTitle   = "Requests to join are waiting"
+	SignupQueueWaitingBody    = "Hi %s, %d people have asked to join {{site}} and are waiting for a decision, the first of them since %s."
+
+	// Once on the day the open form made all the accounts it may.
+	SignupCapReachedSubject = "{{site}} made today's %d accounts"
+	SignupCapReachedTitle   = "Sign-ups wait for approval today"
+	SignupCapReachedBody    = "Hi %s, {{site}} made %d accounts today, the most SIGNUP_DAILY_MAX allows in a day. Until midnight (UTC), whoever signs up waits for a decision in the approval queue."
 
 	SignupRequestApprovedSubject     = "You're in"
 	SignupRequestApprovedTitle       = "Welcome to {{site}}"

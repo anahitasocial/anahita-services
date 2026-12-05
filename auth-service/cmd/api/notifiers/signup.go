@@ -3,6 +3,7 @@ package notifiers
 import (
 	"errors"
 	"fmt"
+	"time"
 
 	"auth/data/entities"
 	"auth/messages"
@@ -30,15 +31,65 @@ func (h *signupNotifier) EmailConfirmCode(user *entities.User, code string) erro
 	)
 }
 
-// EmailSignupRequestReceived tells the administrators somebody is waiting.
+// EmailSignupRequestReceived tells the administrators somebody is waiting:
+// the first of them, when the queue stops being empty (roadmap row 190;
+// the handlers decide when).
 //
 // Sent once the address is CONFIRMED, not when the request is submitted —
 // otherwise this is the thing a spam wave turns into a mail flood aimed at the
 // people who would otherwise be dealing with it.
+func (h *signupNotifier) EmailSignupRequestReceived(sr *entities.SignupRequest) error {
+	who := "@" + sr.Username
+	if sr.Name != "" {
+		who = fmt.Sprintf("%s (@%s)", sr.Name, sr.Username)
+	}
+	return h.tellAdministrators(
+		messages.SignupRequestReceivedSubject,
+		messages.SignupRequestReceivedTitle,
+		func(admin *entities.User) string {
+			body := fmt.Sprintf(messages.SignupRequestReceivedBody, admin.Name, who)
+			if sr.Body != "" {
+				body += fmt.Sprintf(messages.SignupRequestReceivedSaid, sr.Body)
+			}
+			return body
+		},
+	)
+}
+
+// EmailSignupQueueWaiting tells the administrators how many are waiting,
+// and since when: once a day while the queue is not empty (roadmap row
+// 190), in place of a mail for each request.
+func (h *signupNotifier) EmailSignupQueueWaiting(count int, since time.Time) error {
+	return h.tellAdministrators(
+		fmt.Sprintf(messages.SignupQueueWaitingSubject, count),
+		messages.SignupQueueWaitingTitle,
+		func(admin *entities.User) string {
+			return fmt.Sprintf(messages.SignupQueueWaitingBody,
+				admin.Name, count, since.UTC().Format("2 January 2006"))
+		},
+	)
+}
+
+// EmailSignupCapReached tells the administrators the open form made the
+// day's accounts, and that the rest of the day's wait for approval.
+func (h *signupNotifier) EmailSignupCapReached(most int) error {
+	return h.tellAdministrators(
+		fmt.Sprintf(messages.SignupCapReachedSubject, most),
+		messages.SignupCapReachedTitle,
+		func(admin *entities.User) string {
+			return fmt.Sprintf(messages.SignupCapReachedBody, admin.Name, most)
+		},
+	)
+}
+
+// tellAdministrators sends one mail to every administrator and super
+// administrator, with the way to the queue.
 //
 // Errors are accumulated rather than short-circuiting, so one administrator
 // with a dead address does not stop the others being told.
-func (h *signupNotifier) EmailSignupRequestReceived(sr *entities.SignupRequest) error {
+func (h *signupNotifier) tellAdministrators(
+	subject, title string, body func(admin *entities.User) string,
+) error {
 	admins, err := administrators(h.Repos)
 	if err != nil {
 		return err
@@ -53,24 +104,16 @@ func (h *signupNotifier) EmailSignupRequestReceived(sr *entities.SignupRequest) 
 
 	var sendErrors []error
 	for _, admin := range admins {
-		body := fmt.Sprintf(
-			messages.SignupRequestReceivedBody,
-			admin.Name,
-			sr.Name,
-			sr.Username,
-			sr.Body,
-		)
-
 		if err := h.send(
 			admin.Email,
-			messages.SignupRequestReceivedSubject,
-			messages.SignupRequestReceivedTitle,
-			body,
+			subject,
+			title,
+			body(admin),
 			messages.SignupRequestReceivedActionLabel,
 			actionURL,
 		); err != nil {
 			sendErrors = append(sendErrors,
-				fmt.Errorf("signup request notice to admin %d failed: %w", admin.ID, err))
+				fmt.Errorf("signup notice to admin %d failed: %w", admin.ID, err))
 		}
 	}
 
