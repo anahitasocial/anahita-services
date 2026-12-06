@@ -110,4 +110,4 @@ its Go offer classical keys alone.
 | TLS to MySQL | `anahita-libs/data/tls.go`, `k8s/components/mysql/mysql-tls.yml` |
 | TLS to RabbitMQ | `anahita-libs/event/tls.go`, `k8s/components/rabbitmq/rabbitmq-tls.yml` |
 | The installation's authority | `k8s/base/grpc-tls.yml` |
-| Why and how it was built | [TLS to MySQL and RabbitMQ](plans/database-and-bus-tls.md) (roadmap row 194) |
+| Why and how it was built | [TLS to MySQL and RabbitMQ](plans/done/database-and-bus-tls.md) (roadmap row 194) |
