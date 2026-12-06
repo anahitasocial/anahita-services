@@ -1,0 +1,253 @@
+# Groups on the fediverse (roadmap row 73)
+
+anahita-web roadmap row 73, taken back by the user on 2026-11-29 and
+planned on 2026-12-06, after Pixelfed and Lemmy began federating groups
+and the user cloned Friendica and NodeBB to compare: "Devise your cleanest
+architecture that fits within the existing Anahita graph architecture and
+existing groups and events implementations." Events are a plan of their
+own, [federated-events.md](federated-events.md) (row 200).
+
+People here follow groups on other servers and post in them, and a group
+here is followed and posted in from other servers. A post in a group is
+always its author's own, and the group repeats it to its followers.
+
+We speak ActivityPub and FEP-1b12, the group FEP, as written, and no
+project's dialect of it (the user, 2026-12-06). What the others do is read
+only to check that what we send is understood. Pixelfed matters most: its
+communities are the ones Anahita is likeliest to share a social graph with.
+
+## Status
+
+| # | What | Status |
+| --- | --- | --- |
+| 1 | Following a group on another server, and its posts kept here | ⬜ |
+| 2 | Posting and replying in a group on another server | ⬜ |
+| 3 | A group here on the fediverse, its followers' posts repeated by it | ⬜ |
+| 4 | Posts from elsewhere in a group here, and looking after them | ⬜ |
+| 5 | The web app | ⬜ |
+| 6 | Tried against Pixelfed first, then Lemmy, Friendica and NodeBB; the docs | ⬜ |
+
+## Contents
+
+1. [What there is](#what-there-is)
+2. [What the others do](#what-the-others-do)
+3. [Settled](#settled)
+4. [The graph](#the-graph)
+5. [Phases](#phases)
+6. [Not in this plan](#not-in-this-plan)
+7. [Documentation](#documentation)
+
+## What there is
+
+1. **A group stays here.** activitypub-service serves only a person and a
+   channel (`isFederatingType` in `cmd/api/handlers/handlers.go`), and
+   sends a post only when it is on its author's own profile
+   (`note.OwnerID != note.CreatedBy` in `goesOutAsPost`, `notes.go`).
+2. **A group elsewhere cannot be followed.** A profile from another server
+   is kept only when its `type` is a person's, an organisation's, a
+   service's or an application's (`personLike` in `remote/actor.go`), and
+   only the first type in a list is read (`firstString`).
+3. **A post from elsewhere is its author's, on their own profile.** The
+   graph keeps a post from another server only when it is owned by a
+   profile from another server, and makes its owner its author
+   (`nodes_remote.go`: `ErrRemoteOwner`, `created_by` set to `owner_id`).
+4. **What a group is here fits FEP-1b12 already.** A post in a group is
+   owned by the group and written by its author (`owner_id`,
+   `created_by`); a group is followed, looked after by its admins
+   (`edge.actor.admin.v1`), and has rules each follower agrees to; who may
+   post on it is a level of its own (`followers` by default, or admins
+   only). A channel is on the fediverse once one of its admins turns it on
+   (Settings, Federated), and the same can be true of a group.
+5. **Row 102 settled** that a group's follow from another server becomes a
+   request, since its rules are agreed to one by one here.
+
+## What the others do
+
+Read in the projects' own code on 2026-12-06 (Pixelfed's `newui` branch,
+where its groups were rewritten that day, Lemmy, Friendica, NodeBB). They
+agree, and what they agree on is FEP-1b12.
+
+| | Lemmy | Pixelfed (branch `newui`) | Friendica | NodeBB |
+| --- | --- | --- | --- | --- |
+| A group is | a `Group` | a `Group` | a `Group` (a community account) | a `Group` (a category) |
+| A post names its group by | `audience` | `audience` | `audience` | `audience`, read with `target` |
+| The group repeats it with | `Announce` | `Announce` | `Announce` | `Announce` |
+| A first post is sent as | `Page`, with a title | `Page`, with a title, `Photo` when it has none | `Note` or `Article`, `Page` for a link | `Note` or `Article`, `name` when it has a title |
+| Joining, leaving | `Follow`, `Undo` | `Follow` or `Join`, `Undo` or `Leave` | `Follow`, `Undo` | `Follow`, `Undo` |
+| Only moderators post | `postingRestrictedToMods` | `postingRestrictedToMods` | | `postingRestrictedToMods` |
+| Moderators listed | `attributedTo`, a collection | `moderators`, and `attributedTo` naming the same collection | | |
+
+1. **A post with no title is taken.** Lemmy makes its title of the first
+   line of its words (`crates/apub/objects/src/objects/post.rs`), so a
+   note goes as a `Note`, with nothing made up for it.
+2. **A type is one word.** Lemmy refuses to send `Group` among others
+   (issue 6769, open), and NodeBB takes only `Group`
+   (`acceptableGroupTypes`). Ours are sent as `Group` alone.
+3. **NodeBB names the group in the post** as a `Mention`, so that Mastodon
+   delivers it there too.
+4. **Pixelfed chooses how to speak to a server by its software** (its
+   NodeInfo name, `GroupDialectService`): FEP-1b12 to Lemmy, PieFed and any
+   server it does not know, which is ours; a repeat of the post to Mastodon
+   and the like; Smithereen's wall to Smithereen. So FEP-1b12 as written is
+   what Pixelfed speaks to us.
+5. **What else Pixelfed's code asks of us:**
+   1. `manuallyApprovesFollowers` makes a group private to Pixelfed
+      (`GroupRemoteService`), whose posts it then keeps from everybody else.
+      A public group here does not send it, even when a follow waits for
+      its admins: Pixelfed waits for the `Accept` of a follow anyway, as
+      Lemmy and Mastodon do.
+   2. It reads the moderators from `moderators`, Lemmy from `attributedTo`;
+      both are sent, naming one collection.
+   3. A group post's pictures are taken (`Image`), and its video is not:
+      a video post in a group on Pixelfed arrives as its words.
+   4. A group repeats a post as `Announce` of the `Create`, or of the post
+      itself; both are read.
+   5. Its private groups share with the servers it names alone (PieFed
+      today), so joining one from here waits for Pixelfed to name Anahita.
+6. **Nobody puts a group on Bluesky.** Friendica's Bluesky addon leaves
+   group posts out. Bluesky's own Communities, announced in June 2026,
+   have no lexicon yet.
+
+## Settled
+
+Proposed here, for the user to read.
+
+1. **A group is on the fediverse when its admins turn it on,** in its
+   settings (Federated), as a channel's do, and only while it is open to
+   everybody (`public`), enabled and not on its way to being deleted, on a
+   server that federates: `isFederatingType` takes a group, and
+   `mayFederate` is unchanged. Turned off, its addresses answer `404`, as a
+   person's do.
+2. **It is a `Group`, at the address every profile has,**
+   `/ap/users/<uuid>`, with its inbox, outbox, followers and following
+   there. WebFinger finds it by its handle, as a person; `!name@server`,
+   as Lemmy writes a group, is read as `name@server`. A group's handle
+   changes when it is renamed, so other servers keep its address, which
+   does not.
+3. **What it says of itself:** its name, description, profile photo and
+   cover photo, as a person's; `postingRestrictedToMods` when only its admins may post;
+   `moderators`, and `attributedTo` naming the same collection: its admins
+   who are on the fediverse themselves, and nobody who is not. Never
+   `manuallyApprovesFollowers` (What the others do, 5.1).
+4. **A post in a group is its author's.** It goes out when its author is on
+   the fediverse, and the group is, and it is open to everybody: the same
+   rule as for a post on one's own profile, with "on a group on the
+   fediverse" beside "on one's own profile". The rest of the group's posts
+   stay here, read only by people here, and the group's settings say so.
+5. **It goes out twice, once by each of the two who sent it:** the author's
+   `Create`, with `audience` the group, to their own followers' servers,
+   and the group's `Announce` of that `Create` to the group's followers'
+   servers, each server once. The `Create` names the group in `to` and as
+   a `Mention`, so Mastodon shows where it was posted.
+6. **As what:** a note, a photo post, a video post and an audio post as
+   they go now; an article as an `Article`. A topic, which stays here on a
+   person's profile (the user, 2026-10-17), goes from a group as a `Page`
+   with its title as `name`, the post Lemmy and the forums are made of.
+7. **A reply in a group's thread** goes as replies go
+   ([Replies](../federation.md#replies)), with `audience`, and the group
+   repeats it too, whoever wrote it. That is how Lemmy's comments reach
+   its followers.
+8. **Following a group here from elsewhere** is a request when the group
+   has rules (row 102), or approves its followers, which its admins accept or decline as any request;
+   their server is sent an `Accept` or a `Reject` then. A group with no
+   rules is followed at once, as a person is.
+9. **Posting in a group here from elsewhere.** A `Create` naming the group
+   (in `audience`, `to` or `cc`), from somebody whom the group's posting
+   level lets post, is kept as a post on the group, written by them, and
+   repeated by the group. From anybody else it is not kept, and their
+   server is told nothing.
+10. **Looking after it.** An admin's deletion of a post in the group is the
+    group's `Delete`, which it repeats; blocking somebody elsewhere from the
+    group is the group's `Block`, with the group as `target`, as Lemmy's
+    ban. A `Delete` repeated by a group elsewhere removes the post here
+    (the graph removes a post from elsewhere in its owner's name, and the
+    group is its owner).
+11. **A group elsewhere is a profile from elsewhere of a type of its own,**
+    `node.actor.activitypub-service.group.v1`. `type` is read as a list,
+    and `Group` anywhere in it is a group. It is followed with the same
+    button and the same `Follow`. What it repeats (`Announce` of a
+    `Create`) is kept as a post on it, written by its author, fetched as
+    any profile from elsewhere is. A `Page` keeps its `name` as its first
+    line, unless its words begin with it already, or it is Pixelfed's
+    `Photo` or `Photos`, said of pictures with no words. It is then in its followers' feeds with
+    nothing changed in the feeds, which show what the profiles they follow
+    own.
+12. **Posting in a group elsewhere** is for somebody on the fediverse who
+    follows it, unless it says only moderators post. Their post is owned by
+    the group and written by them, and goes as a `Create` with `audience`,
+    to the group's inbox and to their own followers' servers.
+13. **Only what is public.** A private group, here or elsewhere, waits for
+    Pixelfed's pending joins to settle, and Bluesky waits for Communities
+    (below).
+14. **Who follows a group is not said,** only how many, as for a person.
+
+## The graph
+
+Two changes, both in `graph-grpc-service/data/repositories/nodes_remote.go`
+and the rules beside it.
+
+| What | Today | With this plan |
+| --- | --- | --- |
+| A profile from elsewhere | a person, from the fediverse or Bluesky | also a group from the fediverse, `node.actor.activitypub-service.group.v1`, in `IsRemoteActorType` |
+| A post from elsewhere | owned by its author, a profile from elsewhere | also owned by a group, elsewhere or here, and written by its author, a person from elsewhere (`created_by`) |
+| A post here | owned by a profile here | also owned by a group elsewhere, written by somebody here |
+
+Everything else is what there is: follows and requests
+(`edge.actor.follow.v1`, `edge.actor.follow-request.v1`), the posting
+level (`CanPostTo`), admins (`edge.actor.admin.v1`), blocks. A group
+elsewhere has no admins here; its moderators are read from it and kept in
+its `meta`, for `postingRestrictedToMods` and for showing them.
+
+## Phases
+
+1. **Following a group elsewhere.** The node type; `type` read as a list;
+   `!name@server` in a lookup; following by `Follow`; an `Announce` of a
+   `Create`, `Update` or `Delete` from a group that somebody here follows,
+   kept, changed or removed, with its author fetched; the group's recent
+   posts read once when it is first followed, as a person's are
+   (`backfill.go`). activitypub-service.
+2. **Posting in a group elsewhere.** The graph's third change; the
+   composer's check (`CanPostTo`) for a group elsewhere; the `Create`
+   with `audience`; replies under its posts. text-service,
+   photo-service, video-service, activitypub-service.
+3. **A group here on the fediverse.** Turning it on; the `Group` actor and
+   WebFinger; follows from elsewhere, as requests when there are rules; a
+   post in it by somebody on the fediverse sent as its `Create` and the
+   group's `Announce`; `Update` and `Delete` the same way; `attributedTo`
+   and `postingRestrictedToMods`. activitypub-service, actor-service.
+4. **Posts from elsewhere in a group here.** Kept, checked against the
+   posting level and blocks, repeated by the group; deleting and blocking
+   by its admins sent as the group's.
+5. **The web app.** A group's Federated tab (rule 15 of anahita-web's
+   AGENTS.md), with what goes out and what stays said beside it; a group
+   from elsewhere shown as a group, its posts by their authors; posting in
+   it from its page.
+6. **Tried and written down.** The federation lab against Pixelfed's
+   groups first (its `newui` branch until they are released), then Lemmy
+   and, as far as they can be run, Friendica and NodeBB;
+   then [federation.md](../federation.md), [groups.md](../groups.md) and
+   the web app's docs.
+
+## Not in this plan
+
+1. **Bluesky.** Bluesky announced Communities in June 2026, with their own
+   handles and feeds, and has published no lexicon for them. AT Protocol's
+   spaces (`com.atproto.space`, merged into atproto on 2026-11-30) share
+   records with members alone and are likely what they will be made of.
+   Groups go to Bluesky when Communities have a lexicon to match.
+2. **Private groups,** on either network, after public ones work.
+3. **`Join` and `Leave`,** which only Pixelfed's branch sends; read as
+   `Follow` and `Undo` if it ships them.
+4. **Locking a thread and pinning** (`Lock`, `featured`), which Lemmy has,
+   until somebody asks.
+
+## Documentation
+
+1. [federation.md](../federation.md): who is on the fediverse, what other
+   servers are told, posts going out and coming in, a section of its own
+   for groups, and "Groups and events are not on the fediverse yet" taken
+   out.
+2. [groups.md](../groups.md), [permissions.md](../permissions.md#posting)
+   and [the-graph.md](../the-graph.md) (the new type, and what a post from
+   elsewhere may be owned by).
+3. anahita-web: the roadmap, `docs/README.md` and the CHANGELOGs.
