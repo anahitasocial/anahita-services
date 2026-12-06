@@ -465,6 +465,13 @@ func (h *Handlers) toReaders(ctx context.Context, author *entities.AnahitaNode, 
 // links made of them. Somebody here is linked only when they are on the
 // fediverse; somebody elsewhere, only when they are known here.
 //
+// In the text, somebody elsewhere links to their profile's page, as
+// Mastodon writes it: its app opens a link as the profile it names only
+// when it is the page it keeps for them (roadmap row 199). Somebody here
+// keeps their address: Mastodon keeps a page only on the host of the
+// profile's address (`mismatching_origin?`), and ours are on the API's
+// host, so for ours it keeps the address as their page.
+//
 // Everybody `text` names is read before it is needed, in a read for each
 // kind of profile and not one for each name (roadmap row 170). A name not
 // read ahead, which the words as rendered could hold where the text as
@@ -472,6 +479,8 @@ func (h *Handlers) toReaders(ctx context.Context, author *entities.AnahitaNode, 
 func (h *Handlers) linksFor(text string) federation.Links {
 	here := map[string]*entities.AnahitaNode{}
 	elsewhere := map[string]string{}
+	// The page of each somebody elsewhere who has one kept, by address.
+	pages := map[string]string{}
 	var hereNames, elsewhereNames []string
 	for _, mention := range entities.ParseMentions(text) {
 		if mention.Host == "" || h.isOurDomain(mention.Host) {
@@ -518,6 +527,7 @@ func (h *Handlers) linksFor(text string) federation.Links {
 			if alias := strings.ToLower(known.Alias); known.URI != "" {
 				if _, ok := elsewhere[alias]; ok {
 					elsewhere[alias] = known.URI
+					pages[known.URI] = known.WebsiteURL
 				}
 			}
 		}
@@ -544,7 +554,17 @@ func (h *Handlers) linksFor(text string) federation.Links {
 			req.Alias = alias
 			req.NodeType = constants.NodeActorActivityPubPersonEntityType
 			if known, err := h.Nodes.ReadByAlias(req); err == nil && known != nil && known.URI != "" {
+				pages[known.URI] = known.WebsiteURL
 				return known.URI
+			}
+			return ""
+		},
+		MentionPage: func(user, host, href string) string {
+			if host == "" || h.isOurDomain(host) {
+				return ""
+			}
+			if page := pages[href]; strings.HasPrefix(page, "https://") {
+				return page
 			}
 			return ""
 		},

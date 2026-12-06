@@ -513,3 +513,29 @@ func TestEverybodyAPostNamesIsReadTogether(t *testing.T) {
 		t.Errorf("linked %v, want %v", linked, want)
 	}
 }
+
+// Somebody elsewhere is a link to their page in the text, which Mastodon's
+// app opens as their profile; somebody here keeps their address, which is
+// what Mastodon keeps as our people's page. The tags name both by address
+// (roadmap row 199).
+func TestTheTextLinksSomebodyElsewhereToTheirPage(t *testing.T) {
+	w := newWorld()
+	alice := entities.NewAnahitaNode()
+	alice.ID, alice.Alias, alice.URI = 20, "alice@mastodon.example", aliceID
+	alice.Type = constants.NodeActorActivityPubPersonEntityType
+	alice.WebsiteURL = "https://mastodon.example/@alice"
+	w.nodes.people = append(w.nodes.people, alice)
+
+	body := "With @ana and @alice@mastodon.example"
+	rendered := federation.ToHTML(body, w.h.linksFor(body))
+
+	if !strings.Contains(rendered.HTML, `href="https://mastodon.example/@alice"`) || strings.Contains(rendered.HTML, `href="`+aliceID+`"`) {
+		t.Errorf("alice is linked as %s", rendered.HTML)
+	}
+	if !strings.Contains(rendered.HTML, `href="https://api.example.org/ap/users/`+anaUUID+`"`) {
+		t.Errorf("ana is linked as %s", rendered.HTML)
+	}
+	if len(rendered.Mentions) != 2 || rendered.Mentions[1].Href != aliceID {
+		t.Errorf("named %v", rendered.Mentions)
+	}
+}

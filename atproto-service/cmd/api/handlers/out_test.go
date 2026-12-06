@@ -1767,3 +1767,44 @@ func TestAQuoteOfAPostFromTheFediverseStaysOffBluesky(t *testing.T) {
 		t.Errorf("a refused quote came to Bluesky as its words:\n%s", out)
 	}
 }
+
+// THE RULE THIS GUARDS (roadmap row 199): a post written to Bluesky names
+// a Bluesky account by its DID, kept here or asked of Bluesky; somebody
+// here by their own account only when their posts go there; somebody on
+// the fediverse by a link to this server's page for them; and leaves
+// everybody else as words.
+func TestANoteNamesPeopleOnBluesky(t *testing.T) {
+	w, _ := writingWorld(t)
+	w.connect()
+	w.alice(true)
+	w.nodes.kept = append(w.nodes.kept,
+		&entities.AnahitaNode{ID: 81, Type: constants.NodeActorPersonEntityType, Alias: "naomi", Enabled: true},
+		&entities.AnahitaNode{
+			ID: 80, Type: constants.NodeMediumNoteEntityType, Enabled: true, OwnerID: anaID, CreatedBy: anaID,
+			Access: constants.AnahitaAccessPublic,
+			Body:   "@ana @alice.bsky.social @bob.bsky.social @naomi @holden@mastodon.example",
+		})
+	w.heard("node.medium.text-service.note.added.v1", event.EventPayload{ObjectType: constants.NodeMediumNoteEntityType, ObjectID: 80})
+	if failed := w.drain(); len(failed) != 0 {
+		t.Fatal(failed)
+	}
+
+	raw, _ := json.Marshal(w.writer.records["app.bsky.feed.post/"+w.sent.rows[0].RKey])
+	var post bsky.OutPost
+	if err := json.Unmarshal(raw, &post); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, facet := range post.Facets {
+		feature := facet.Features[0]
+		got = append(got, post.Text[facet.Index.ByteStart:facet.Index.ByteEnd]+" "+feature["did"]+feature["uri"])
+	}
+	want := []string{
+		"@ana " + anaDID,
+		"@alice.bsky.social " + aliceDID,
+		"@holden@mastodon.example https://anahita.example/@holden@mastodon.example",
+	}
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("marked\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+}

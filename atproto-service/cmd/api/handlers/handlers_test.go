@@ -73,6 +73,12 @@ func (f *fakeNodes) Read(id int64) (*entities.AnahitaNode, error) {
 	return copied(f.find(func(n *entities.AnahitaNode) bool { return n.ID == id }))
 }
 
+func (f *fakeNodes) ReadByAlias(req *services.GraphNodeReadByAlias) (*entities.AnahitaNode, error) {
+	return copied(f.find(func(n *entities.AnahitaNode) bool {
+		return strings.EqualFold(n.Alias, req.Alias) && n.Type == req.NodeType
+	}))
+}
+
 func (f *fakeNodes) ReadByURI(uri string) (*entities.AnahitaNode, error) {
 	return copied(f.find(func(n *entities.AnahitaNode) bool { return n.URI == uri }))
 }

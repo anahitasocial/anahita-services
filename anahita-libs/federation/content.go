@@ -32,6 +32,12 @@ type Links struct {
 	// @alice@mastodon.social, ("alice", "mastodon.social"). Empty for
 	// somebody who cannot be found, whose name is then left as written.
 	Mention func(user, host string) string
+	// MentionPage, when given, is where the link in the text leads for
+	// somebody Mention found, given their address: their profile's page,
+	// which is what Mastodon's app opens as their profile, in the app
+	// (roadmap row 199). Empty keeps the address. The Mention tag beside
+	// the text always has the address.
+	MentionPage func(user, host, href string) string
 	// Hashtag is the address of a hashtag's page, given without its #.
 	Hashtag func(tag string) string
 }
@@ -281,7 +287,13 @@ func linkText(text *html.Node, links Links, rendered *Rendered) {
 			}
 			name := source[mention.Start:mention.End]
 			rendered.Mentions = appendNamed(rendered.Mentions, Named{Name: strings.ToLower(name), Href: href})
-			names = append(names, found{mention.Start, mention.End, mentionLink(mention.User, href)})
+			page := href
+			if links.MentionPage != nil {
+				if p := links.MentionPage(mention.User, mention.Host, href); p != "" {
+					page = p
+				}
+			}
+			names = append(names, found{mention.Start, mention.End, mentionLink(mention.User, page)})
 		}
 	}
 

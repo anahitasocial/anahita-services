@@ -2,8 +2,10 @@ package bsky
 
 import (
 	"anahita-libs/constants"
+	"anahita-libs/data/entities"
 	"anahita-libs/posts"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 )
@@ -222,6 +224,55 @@ type OutFacet struct {
 		ByteEnd   int `json:"byteEnd"`
 	} `json:"index"`
 	Features []map[string]string `json:"features"`
+}
+
+// Mentioned is who a name in a post's words is, on Bluesky: an account,
+// by its DID, which Bluesky makes a mention and tells; or, for somebody
+// it has no account for, a page to link the name to. Neither leaves the
+// name as words.
+type Mentioned struct {
+	DID  string
+	Page string
+}
+
+// WithMentions marks the names in a post's words, @ana, @ana.bsky.social
+// and @alice@mastodon.social, as `who` says each is (roadmap row 199). A
+// name inside a link is left to the link, and one the cut runs through is
+// left as words. Called before anything is added after the words.
+func (p *OutPost) WithMentions(who func(entities.Mention) Mentioned) {
+	for _, mention := range entities.ParseMentions(p.Text) {
+		if p.Cut && mention.End >= len(p.Text)-len("…") {
+			continue
+		}
+		if p.marked(mention.Start, mention.End) {
+			continue
+		}
+		var feature map[string]string
+		switch found := who(mention); {
+		case strings.HasPrefix(found.DID, "did:"):
+			feature = map[string]string{"$type": "app.bsky.richtext.facet#mention", "did": found.DID}
+		case strings.HasPrefix(found.Page, "https://"):
+			feature = map[string]string{"$type": "app.bsky.richtext.facet#link", "uri": found.Page}
+		default:
+			continue
+		}
+		facet := OutFacet{Features: []map[string]string{feature}}
+		facet.Index.ByteStart, facet.Index.ByteEnd = mention.Start, mention.End
+		p.Facets = append(p.Facets, facet)
+	}
+	sort.SliceStable(p.Facets, func(i, j int) bool {
+		return p.Facets[i].Index.ByteStart < p.Facets[j].Index.ByteStart
+	})
+}
+
+// marked says whether a stretch of the words is marked already.
+func (p *OutPost) marked(start, end int) bool {
+	for _, facet := range p.Facets {
+		if start < facet.Index.ByteEnd && facet.Index.ByteStart < end {
+			return true
+		}
+	}
+	return false
 }
 
 // OutSubject is a like or a repost as it is written: of which post.

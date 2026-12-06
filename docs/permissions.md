@@ -585,8 +585,15 @@ profile does not fetch older ones.
 ## Mentions
 
 A post mentions a profile when it names it: by its `@handle`, or by its
-address on a line of its own, which shows its card. People, groups and
-events can be mentioned, here or on another server.
+address on a line of its own, which shows its card. People, channels,
+groups and events can be mentioned, here or on another server.
+
+A handle is read as the services read it (`entities.ParseMentions`):
+`@ana` is somebody here; `@alice@mastodon.social`, with a second `@` and a
+host, is somebody on the fediverse; `@ana.bsky.social`, a name with a dot
+and more of a domain, is somebody on Bluesky, whole (roadmap row 199).
+Neither is ever whoever here shares the first part of it. A full stop with
+nothing after it ends the sentence: "thanks @worf." names `worf`.
 
 1. **actor-service keeps the mentions,** as `edge.tag.mention.v1` from the
    profile to the post, each time a post is added or edited: it adds what is
@@ -598,24 +605,29 @@ events can be mentioned, here or on another server.
    `leaders` (people they follow), `mutuals` or `admins` ("Nobody", but
    themselves). Somebody they block may not mention them either. A mention
    that isn't allowed is no edge at all, and nobody is told; the `@handle`
-   stays in the text as written. Groups and events may always be mentioned.
+   stays in the text as written. Channels, groups and events may always be
+   mentioned.
    The rule is `permissions.CanMention`.
-3. **The person is told,** in their notifications, "mentioned you in a post"
-   or "in a reply" (`actor_mention`, `actor_mention_reply`), from the event
-   `edge.mention.actor-service.added.v1`. Only a person here, never for a
+3. **The person is told,** in their notifications, "mentioned you in a
+   post" or "in a reply" (`actor_mention`, `actor_mention_reply`), from the
+   event `edge.mention.actor-service.added.v1`. Only somebody here, never for a
    draft, never for naming themselves, and only when they may see the post,
    so being named in a private group's post tells nobody outside it that the
-   post exists. A group or an event mentioned is told nothing. Taken out of
-   the post in an edit, the news of it goes
-   (`edge.mention.actor-service.deleted.v1`).
+   post exists. A channel, a group or an event mentioned tells its admins,
+   an event's hosts, "mentioned it in a post" (`profile_mention`,
+   `profile_mention_reply`, roadmap row 199), each when they may see the
+   post, never its author. Taken out of the post in an edit, the news of
+   it goes from everybody told (`edge.mention.actor-service.deleted.v1`).
 4. **A mention is not a citation.** A post naming a post cites it; naming a
    profile mentions it (the user, 2026-10-17).
 5. **The web app offers profiles while writing** (anahita-web row 198):
    `@` and a few letters offer the profiles whose handle or name has them,
    from `GET /search/?scope=actors&sort=relevant`, whom the writer follows
    first among those that match alike; a whole `@name@server` that search
-   does not know is looked up on its server (`GET /activitypub/lookup`).
-   The one picked is put in whole, `@name` or `@name@server`.
+   does not know is looked up on its server (`GET /activitypub/lookup`),
+   and a whole Bluesky handle on Bluesky (`GET /atproto/lookup`, row 199).
+   The one picked is put in whole, `@name`, `@name@server` or
+   `@name.bsky.social`.
 
 ## People in pictures and videos
 

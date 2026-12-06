@@ -10,6 +10,31 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- Posts written to Bluesky carry their mentions: a Bluesky handle as a
+  mention of that account; somebody here as a mention of their own
+  Bluesky account, when their posts go there and they let the author
+  mention them; somebody on the fediverse as a link to this server's page
+  for them. Until now every name went as plain words.
+- A channel, a group or an event named in a post tells its admins, or an
+  event's hosts, "mentioned it in a post" (`profile_mention`,
+  `profile_mention_reply`), each when they may see the post. Until now
+  only a person named was told.
+
+### Fixed
+
+- A Bluesky handle in a post, `@worf.bsky.social`, names that profile on
+  Bluesky. It was read as `@worf`, whoever here has that handle, who was
+  told they were mentioned. "thanks @worf." still names `worf`.
+- Somebody on another server named in a post is linked to their profile's
+  page in what other servers are sent, as Mastodon links them, so its app
+  opens them as a profile rather than in a new tab. The `Mention` tag
+  still names them by their address, and somebody here is linked as
+  before.
+
 ## v1.12.1 Birth, 2026-12-05
 
 ### Fixed

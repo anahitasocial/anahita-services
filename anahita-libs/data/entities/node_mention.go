@@ -14,14 +14,21 @@ const MentionRegexPattern = `(?:^|\s)@([\w-]+)`
 // a sentence is not taken for part of the name.
 const mentionHostPattern = `^@([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+)`
 
+// The rest of a Bluesky handle, after the first part of it: one or more
+// parts, each after a dot, as a domain's are (@ana.bsky.social). A full stop
+// with nothing after it ends a sentence, and is no part of a name.
+const mentionDomainPattern = `^(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+`
+
 var (
-	mentionRegex     = regexp.MustCompile(MentionRegexPattern)
-	mentionHostRegex = regexp.MustCompile(mentionHostPattern)
+	mentionRegex       = regexp.MustCompile(MentionRegexPattern)
+	mentionHostRegex   = regexp.MustCompile(mentionHostPattern)
+	mentionDomainRegex = regexp.MustCompile(mentionDomainPattern)
 )
 
 // Mention is somebody named in a piece of text.
 type Mention struct {
-	// User is the name after the first @.
+	// User is the name after the first @: a whole Bluesky handle, dots
+	// and all, for one (ana.bsky.social).
 	User string
 	// Host is the name after a second @, in lower case: mastodon.social in
 	// @alice@mastodon.social. Empty when there was none, which is somebody
@@ -33,13 +40,23 @@ type Mention struct {
 }
 
 // IsLocal says whether the person named is on this installation: no host was
-// given, or the one given is ours.
+// given, and it is no Bluesky handle, or the one given is ours.
 func (m Mention) IsLocal(domain string) bool {
-	return m.Host == "" || strings.EqualFold(m.Host, domain)
+	if m.Host == "" {
+		return !m.IsBluesky()
+	}
+	return strings.EqualFold(m.Host, domain)
+}
+
+// IsBluesky says whether the name is a Bluesky handle: a domain, with no
+// second @ (@ana.bsky.social). A handle here has no dot in it, so the two
+// are never the same name (roadmap row 199).
+func (m Mention) IsBluesky() bool {
+	return m.Host == "" && strings.Contains(m.User, ".")
 }
 
 // ParseMentions finds everybody named in a piece of text, in the order they
-// are named: @ana, and @alice@mastodon.social.
+// are named: @ana, @alice@mastodon.social and @ana.bsky.social.
 //
 // A name begins the text or follows a space, as it always has, so the
 // address in "write to ana@example.org" names nobody.
@@ -50,6 +67,10 @@ func (m Mention) IsLocal(domain string) bool {
 // somebody here is not them. So a name followed by @ and a host is that
 // person, there; and a name followed by @ and something that is no host is
 // nobody at all.
+//
+// AND SO IS THE DOT. Read as it was until row 199, "@worf.bsky.social"
+// named worf, here. A name followed by a dot and more of a domain is that
+// Bluesky handle, whole.
 func ParseMentions(text string) []Mention {
 	mentions := []Mention{}
 
@@ -68,6 +89,9 @@ func ParseMentions(text string) []Mention {
 			}
 			mention.Host = strings.ToLower(host[1])
 			mention.End += len(host[0])
+		} else if domain := mentionDomainRegex.FindString(rest); domain != "" {
+			mention.User += domain
+			mention.End += len(domain)
 		}
 
 		mentions = append(mentions, mention)

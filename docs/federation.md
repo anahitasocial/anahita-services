@@ -711,6 +711,15 @@ it that runs; the people it names and its first ten hashtags are links, and
 are listed beside the text; its language is said when its author said one. It can also
 be fetched, at `/ap/notes/<uuid>`.
 
+Somebody it names on another server is a link to their profile's page, as
+Mastodon writes one, and listed beside the text by their address (a
+`Mention`): Mastodon's app opens a link as a profile only when it is the
+page it keeps for them (roadmap row 199). Somebody here is a link to their
+address: Mastodon keeps a page only on the host of the profile's address,
+and ours are on the API's host, so the address is what it keeps as their
+page (`linksFor` in activitypub-service's `notes.go`). A Bluesky handle
+(`@ana.bsky.social`) is no profile of the fediverse, and stays words.
+
 | Then | Other servers are sent |
 | --- | --- |
 | The note is changed | An `Update`, with the note as it is now |
@@ -1855,7 +1864,14 @@ its own. The card says to use one and where to make it.
    Bluesky's app shows one, 23 characters at most with the whole address
    beside it (`bsky.ShortLink`, roadmap row 144), and what is longer than
    three hundred letters is cut
-   with a mark to say so; a note so cut carries a card of itself here,
+   with a mark to say so. The people it names are marked as who they are
+   there (`bsky.OutPost.WithMentions`, `out_mentions.go`, roadmap row 199):
+   a Bluesky handle, `@ana.bsky.social`, as a mention of that account, by
+   the DID kept here or asked of Bluesky; somebody here as a mention of
+   their own Bluesky account, when their posts go there already and they
+   let the author mention them; somebody on the fediverse,
+   `@alice@mastodon.social`, as a link to this server's page for them,
+   Bluesky having no account for them; anybody else as words; a note so cut carries a card of itself here,
    where the rest is. Not a channel's note from its feed, which is only the
    item's title, summary and link: it keeps the card of its link, picture
    and all, since the whole of it is there. A post with pictures or a video has no room for a

@@ -33,6 +33,8 @@ var topicOf = map[string]string{
 	"reply_add":                   TopicReplies,
 	"actor_mention":               TopicMentions,
 	"actor_mention_reply":         TopicMentions,
+	"profile_mention":             TopicMentions,
+	"profile_mention_reply":       TopicMentions,
 	"actor_tag_request":           TopicMentions,
 	"actor_tag":                   TopicMentions,
 	"actor_tag_accept":            TopicMentions,

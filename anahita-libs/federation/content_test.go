@@ -241,3 +241,28 @@ func TestThereAndBack(t *testing.T) {
 		}
 	}
 }
+
+// Somebody elsewhere is linked to their page in the text, which is what
+// Mastodon opens as their profile in its app, and named by their address
+// beside it, which is how their server knows who is meant (roadmap row
+// 199).
+func TestAMentionLinksToAPageAndIsNamedByItsAddress(t *testing.T) {
+	paged := links
+	paged.MentionPage = func(user, host, href string) string {
+		if host == "mastodon.social" {
+			return "https://mastodon.social/@" + user
+		}
+		return ""
+	}
+	got := ToHTML("@ana and @alice@mastodon.social", paged)
+
+	if !strings.Contains(got.HTML, `href="https://mastodon.social/@alice"`) || strings.Contains(got.HTML, `href="https://mastodon.social/users/alice"`) {
+		t.Errorf("alice's link: %s", got.HTML)
+	}
+	if !strings.Contains(got.HTML, `href="https://api.example.org/ap/users/1111"`) {
+		t.Errorf("ana's link: %s", got.HTML)
+	}
+	if want := "[{@ana https://api.example.org/ap/users/1111} {@alice@mastodon.social https://mastodon.social/users/alice}]"; fmt.Sprint(got.Mentions) != want {
+		t.Errorf("mentions %v", got.Mentions)
+	}
+}

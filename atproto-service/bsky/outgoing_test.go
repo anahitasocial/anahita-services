@@ -1,6 +1,7 @@
 package bsky
 
 import (
+	"anahita-libs/data/entities"
 	"encoding/json"
 	"strings"
 	"testing"
@@ -153,5 +154,45 @@ func TestAWarningGoesAsASelfLabel(t *testing.T) {
 	plain.WithLabel("")
 	if sent, _ := json.Marshal(plain); strings.Contains(string(sent), "labels") {
 		t.Errorf("no warning, but: %s", sent)
+	}
+}
+
+// Names are marked as who they are on Bluesky: an account by its DID, a
+// page for somebody it has none for, and nothing for nobody it knows; a
+// name in a link stays the link's (roadmap row 199).
+func TestNamesAreMarkedAsWhoTheyAreOnBluesky(t *testing.T) {
+	post := NewOutPost("Hi @worf.bsky.social, @rastin, @alice@mastodon.social and @nobody, see [@worf](https://example.org/w) #trek", "", time.Time{})
+	post.WithMentions(func(m entities.Mention) Mentioned {
+		switch {
+		case m.IsBluesky() && m.User == "worf.bsky.social":
+			return Mentioned{DID: "did:plc:worf"}
+		case m.Host == "" && m.User == "rastin":
+			return Mentioned{DID: "did:plc:rastin"}
+		case m.Host == "mastodon.social":
+			return Mentioned{Page: "https://example.org/@alice@mastodon.social"}
+		}
+		return Mentioned{}
+	})
+
+	var got []string
+	last := -1
+	for _, facet := range post.Facets {
+		if facet.Index.ByteStart < last {
+			t.Errorf("facets out of order: %+v", post.Facets)
+		}
+		last = facet.Index.ByteStart
+		words := post.Text[facet.Index.ByteStart:facet.Index.ByteEnd]
+		feature := facet.Features[0]
+		got = append(got, words+" "+feature["did"]+feature["uri"]+feature["tag"])
+	}
+	want := []string{
+		"@worf.bsky.social did:plc:worf",
+		"@rastin did:plc:rastin",
+		"@alice@mastodon.social https://example.org/@alice@mastodon.social",
+		"@worf https://example.org/w",
+		"#trek trek",
+	}
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
 }

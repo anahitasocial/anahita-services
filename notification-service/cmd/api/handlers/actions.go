@@ -41,10 +41,12 @@ var postNews = map[string]bool{
 }
 
 var replyable = map[string]bool{
-	NotificationTypeReplyAdd:          true,
-	NotificationTypeActorMention:      true,
-	NotificationTypeActorMentionReply: true,
-	NotificationTypeQuoteAdd:          true,
+	NotificationTypeReplyAdd:            true,
+	NotificationTypeActorMention:        true,
+	NotificationTypeActorMentionReply:   true,
+	NotificationTypeProfileMention:      true,
+	NotificationTypeProfileMentionReply: true,
+	NotificationTypeQuoteAdd:            true,
 }
 
 // setActions gives each notification what its reader can do from it. One

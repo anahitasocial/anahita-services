@@ -70,6 +70,7 @@ For a channel's post or reply, its author is each of its admins, who
 write as it. Somebody whose post came from another server is told by
 their own server, never here.
 | `actor_mention`, `actor_mention_reply` | A post or a reply names a person | The person, when they may see it ([Permissions](permissions.md)) |
+| `profile_mention`, `profile_mention_reply` | A post or a reply names a channel, a group or an event (roadmap row 199) | Its admins, an event's hosts, each when they may see it; never the author |
 | `actor_tag_request` | A person is tagged in a photo or a video, and the tag waits for them | The person, when they may see the post ([Permissions](permissions.md#people-in-pictures-and-videos)) |
 | `actor_tag` | A person is tagged at once, as they chose | The person, likewise |
 | `actor_tag_accept` | A person approves being tagged; its subject is them | The post's author |
@@ -143,7 +144,7 @@ of, for everybody who was told, whoever's hand removed it:
 | A post or a reply | Every notification naming it as object, `comment_id` or target: its likes, reposts, quotes, mentions, and the replies under it |
 | A repost, taken back | Its `repost_add`, found by the repost's id in `comment_id` |
 | A like, taken back | Its `voteup` |
-| A name, taken out of a post in an edit | Its `actor_mention` (actor-service says so, `edge.mention.*.deleted.v1`) |
+| A name, taken out of a post in an edit | Its `actor_mention` or `profile_mention`, from everybody told (actor-service says so, `edge.mention.*.deleted.v1`) |
 | A tag, taken off by the person or the author | Its `actor_tag_request`, `actor_tag` and `actor_tag_accept` (`edge.tag.*.deleted.v1`) |
 | A follow | Its `actor_follow`, and the subscription unless they administer the profile |
 | An administrator | Their `admin_add`, and the subscription unless they follow the profile |
@@ -166,7 +167,7 @@ none. `medium_warned` and `domain_lapsed` are in no kind of thing: they cannot b
 | `likes` | `voteup` |
 | `reposts` | `repost_add`, `quote_add` |
 | `replies` | `reply_add` |
-| `mentions` | `actor_mention`, `actor_mention_reply`, `actor_tag_request`, `actor_tag`, `actor_tag_accept` |
+| `mentions` | `actor_mention`, `actor_mention_reply`, `profile_mention`, `profile_mention_reply`, `actor_tag_request`, `actor_tag`, `actor_tag_accept` |
 | `follows` | `actor_follow`, `actor_follow_request`, `actor_follow_request_accept`, `actor_moved`, `actor_moved_asked` |
 | `posts` | `note_add`, `article_add`, `photo_add`, `topic_add`, `video_add`, `audio_add` |
 | `events` | `event_rsvp`, `event_changed`, `event_cancelled`, `event_reminder` |
@@ -195,7 +196,7 @@ stored: `notification-service/cmd/api/handlers/actions.go`):
 | `answer_tag` | `actor_tag_request` | The tag is still waiting: accept (`PUT /people/:id/tags/:post_id`) or decline (`DELETE`) |
 | `follow` | `actor_follow` | The reader does not follow whoever followed |
 | `notify_off` | `note_add`, `article_add`, `photo_add`, `topic_add`, `video_add`, `audio_add` | The reader is still told of the profile's new posts: Turn off ends the subscription to it, with Undo |
-| `reply` | `reply_add`, `actor_mention`, `actor_mention_reply`, `quote_add` | Always: the web app leads to the post, to be read and answered there |
+| `reply` | `reply_add`, `actor_mention`, `actor_mention_reply`, `profile_mention`, `profile_mention_reply`, `quote_add` | Always: the web app leads to the post, to be read and answered there |
 
 An event's notifications have none: whoever is told has answered the event
 already, and changes the answer on its page. An invitation is answered

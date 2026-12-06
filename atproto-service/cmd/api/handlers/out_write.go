@@ -211,6 +211,8 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video 
 		}
 	}
 	post := bsky.NewOutPost(words, note.Language, writtenAt(note))
+	// Who it names, as mentions there, or links (roadmap row 199).
+	post.WithMentions(h.mentioned(ctx, note))
 	// Its content warning, as the self-label of its kind; Other, in its
 	// author's words, has none on Bluesky (roadmap row 122).
 	post.WithLabel(entities.WarningLabel(note.Warning))
