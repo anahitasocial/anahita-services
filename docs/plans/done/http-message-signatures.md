@@ -29,7 +29,11 @@ reading Evan Prodromou's
 2. Row 4 waits for other servers: Mastodon reads ML-DSA-44 keys from
    `assertionMethod`, but few servers run that yet, and a signature they
    cannot read would be refused. A setting then, as the double knock is.
-3. The setting is `ACTIVITYPUB_HTTP_SIGNATURES`, not `AP_HTTP_SIGNATURES`,
+3. Released in v1.12.0, its migration renumbered in v1.12.1; on banu.io
+   since 2026-12-06. Tried there: a follow from a Mastodon 5.0 server
+   accepted and answered, and Mastodon servers' second knock, RFC 9421,
+   read at the shared inbox. Row 4 is kept for later, the row closed.
+4. The setting is `ACTIVITYPUB_HTTP_SIGNATURES`, not `AP_HTTP_SIGNATURES`,
    as activitypub-service's other settings are named.
 
 ## Contents
@@ -43,7 +47,7 @@ reading Evan Prodromou's
 ## Why
 
 The connections are post-quantum already (rows 194 and 195, and
-[Post-quantum encryption](../post-quantum.md)). What proves who sent an
+[Post-quantum encryption](../../post-quantum.md)). What proves who sent an
 activity is not: `activitypub-service/httpsig` speaks draft-cavage-12 alone,
 with RSA and SHA-256, and a profile has one key. Evan's article, for
 developers:

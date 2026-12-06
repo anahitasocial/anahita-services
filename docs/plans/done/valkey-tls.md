@@ -1,7 +1,7 @@
 # TLS to Valkey (roadmap row 195)
 
 anahita-web roadmap row 195, asked for by the user on 2026-12-05 after row
-194 ([TLS to MySQL and RabbitMQ](done/database-and-bus-tls.md)): the
+194 ([TLS to MySQL and RabbitMQ](database-and-bus-tls.md)): the
 `valkey` component, in the cluster, is the last of the services' own
 connections in plain text. Garage is not part of it
 ([Garage](#garage)).
@@ -12,7 +12,7 @@ connections in plain text. Garage is not part of it
 | --- | --- | --- |
 | 1 | The services: `VALKEY_TLS` on by default outside development, the installation's authority trusted | ✅ |
 | 2 | The `valkey` component: TLS alone, its certificate from the authority, reloaded on its own | ✅ |
-| 3 | The docs, the changelog, the recipes and banu.io | 🚧 |
+| 3 | The docs, the changelog, the recipes and banu.io | ✅ |
 
 1. Rows 1 and 2 (2026-12-05): `anahita-libs/sessions` (`valkeyTLSFromEnv`,
    `valkeyAuthorities`: the public authorities and the installation's, or
@@ -21,9 +21,10 @@ connections in plain text. Garage is not part of it
    `local` overlays. Tried on k3d: `X25519MLKEM768` agreed, checked with
    `openssl s_client`; plain text reset; 12 clients over TLS; a key kept
    across a restart of Valkey; no errors in any service; the API answering.
-2. Row 3: the docs and the changelog done. The recipes need nothing but the
-   version: their `valkey` component and `ENV=prod` turn it on. banu.io
-   neither, but the upgrade itself, at a quiet hour.
+2. Row 3: the docs and the changelog done, released in v1.11.0. The
+   recipes needed nothing but the version: their `valkey` component and
+   `ENV=prod` turn it on. banu.io went from v1.10.0 to v1.12.1 on
+   2026-12-06 with nothing changed by hand; still signed in after it.
 
 ## Contents
 
@@ -116,7 +117,7 @@ its traffic never leaves the machine; banu.io and the `aws` overlay use S3
 itself, over HTTPS. A cluster of several machines encrypts the traffic
 between them instead, which covers Garage, Valkey and everything else at
 once: k3s's WireGuard backend, or a service mesh
-([Post-quantum encryption](../post-quantum.md#what-is-not-yet)).
+([Post-quantum encryption](../../post-quantum.md#what-is-not-yet)).
 
 ## Phases
 
