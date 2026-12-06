@@ -13,6 +13,9 @@ func (f fakeValkeyConnection) GetValkeyDB() int          { return 2 }
 
 func TestValkeyOptions(t *testing.T) {
 	conn := fakeValkeyConnection{addr: "cache.example.com:6380"}
+	// A developer's machine, where unset means off (valkey_tls_test.go).
+	t.Setenv("ENV", "dev")
+	t.Setenv(ValkeyTLSCAEnv, "")
 
 	t.Run("no TLS unless asked for", func(t *testing.T) {
 		for _, value := range []string{"", "false", "0"} {

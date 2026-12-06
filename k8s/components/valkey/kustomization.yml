@@ -3,3 +3,4 @@ kind: Component
 
 resources:
   - valkey.yml
+  - valkey-tls.yml

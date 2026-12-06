@@ -10,6 +10,35 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- The services reach Valkey over TLS, the server's certificate checked
+  (row 195): `VALKEY_TLS`, now on unless set otherwise, except in
+  development, and `VALKEY_TLS_CA`. The `valkey` component has its
+  certificate from the installation's own authority, listens over TLS
+  alone, still on 6379, and reloads a renewed certificate itself; keys are
+  agreed with `X25519MLKEM768`, post-quantum. A managed Valkey, as
+  ElastiCache, is checked against the public authorities, with nothing to
+  set ([TLS to Valkey](docs/configuration.md#tls-to-valkey)).
+
+### Changed
+
+- `VALKEY_TLS` reads `on` and `off` as well as `true` and `false`, as
+  `MYSQL_TLS` and `AMQP_TLS` do.
+
+### Upgrading
+
+1. **Valkey over TLS** (row 195). On Kubernetes with the `valkey`
+   component, apply as usual: Valkey restarts with its certificate and its
+   data, so nobody is signed out, and the services follow. In the minute
+   between, a request from a service of the release before may fail: do it
+   at a quiet hour. With a Valkey of your own without TLS, set
+   `VALKEY_TLS=false` in `config.env` first, or the services cannot reach
+   it; with one whose certificate is from a private authority, set
+   `VALKEY_TLS_CA` ([TLS to Valkey](docs/configuration.md#tls-to-valkey)).
+
 ## v1.10.0 Birth, 2026-12-05
 
 ### Added

@@ -42,6 +42,7 @@ remain enough.
 | A browser or an app to the server | `X25519MLKEM768`, with Traefik v3 or any ingress built on Go 1.24 or later, or on OpenSSL 3.5 | The ingress controller ([Deploying](deploying.md#what-you-need)) |
 | One service to another, over gRPC | `X25519MLKEM768`, both sides Go; each side shows a certificate | `GRPC_TLS` ([Internal calls](configuration.md#internal-calls)) |
 | The services to RabbitMQ | `X25519MLKEM768`, offered first by RabbitMQ 4.4 on Erlang 29 and OpenSSL 3.5 | `AMQP_TLS` ([TLS to RabbitMQ](configuration.md#tls-to-rabbitmq)) |
+| The services to Valkey | `X25519MLKEM768`, with OpenSSL 3.5 in the `valkey` image; a managed Valkey, as its provider offers | `VALKEY_TLS` ([TLS to Valkey](configuration.md#tls-to-valkey)) |
 | The server to other servers, for federation | `X25519MLKEM768` when the other server offers it; otherwise what it offers | Nothing: the services' Go offers it first |
 
 ## What is not yet
@@ -49,7 +50,6 @@ remain enough.
 | Connection | Today | When |
 | --- | --- | --- |
 | The services to MySQL | TLS, with P-256. MySQL 9.6 chooses its own key exchanges, and offers no post-quantum one | MySQL 26.x, whose `tls_kex` lets the server choose `X25519MLKEM768`; the services offer it already |
-| The services to Valkey, in the cluster | Plain text: the `valkey` component has no TLS. What a session holds is sealed with AES-GCM before it is stored | Planned as roadmap row 195 ([TLS to Valkey](plans/valkey-tls.md)). A managed Valkey, as ElastiCache on AWS, is reached with `VALKEY_TLS=true` already |
 | The services to Garage, in the cluster | Plain text (`http://garage:3900`): the files people upload | Not planned: see below. A store of one's own, as S3, is reached over `https://` |
 
 Garage's S3 API has no TLS of its own; it would need a proxy in front of
@@ -59,7 +59,7 @@ there is nothing to encrypt.
 
 A cluster of several machines is different: whatever is not encrypted
 crosses the network between them. Encrypt that network as a whole, which
-covers Garage, Valkey and anything else at once: k3s's WireGuard backend
+covers Garage and anything else at once: k3s's WireGuard backend
 (`--flannel-backend=wireguard-native`) or a service mesh such as Linkerd.
 WireGuard's own key exchange is classical, X25519, unless a pre-shared key
 is added to it.

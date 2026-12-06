@@ -20,11 +20,21 @@ spec:
         - name: valkey
           image: valkey/valkey:9.2-alpine
           # Asks for a password only when VALKEY_PASSWORD is set, so it always
-          # matches what the services are given.
+          # matches what the services are given. TLS alone, on 6379 still
+          # (valkey-tls.yml): the password signs in, not a certificate, and
+          # keys are agreed with X25519MLKEM768 first, OpenSSL 3.5's own.
           command:
             - sh
             - -c
-            - exec valkey-server --maxmemory-policy noeviction --appendonly yes ${VALKEY_PASSWORD:+--requirepass "$VALKEY_PASSWORD"}
+            - >-
+              exec valkey-server --maxmemory-policy noeviction --appendonly yes
+              --port 0 --tls-port 6379
+              --tls-cert-file /run/secrets/valkey/tls.crt
+              --tls-key-file /run/secrets/valkey/tls.key
+              --tls-ca-cert-file /run/secrets/valkey/ca.crt
+              --tls-auth-clients no
+              --tls-auto-reload-interval 86400
+              ${VALKEY_PASSWORD:+--requirepass "$VALKEY_PASSWORD"}
           ports:
             - name: valkey
               containerPort: 6379
@@ -38,6 +48,9 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: tls
+              mountPath: /run/secrets/valkey
+              readOnly: true
           readinessProbe:
             tcpSocket:
               port: valkey
@@ -46,6 +59,11 @@ spec:
             requests:
               cpu: 25m
               memory: 64Mi
+      volumes:
+        # From the Certificate in valkey-tls.yml.
+        - name: tls
+          secret:
+            secretName: anahita-valkey-tls
   volumeClaimTemplates:
     - metadata:
         name: data

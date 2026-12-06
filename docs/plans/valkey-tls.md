@@ -10,9 +10,20 @@ connections in plain text. Garage is not part of it
 
 | # | What | Status |
 | --- | --- | --- |
-| 1 | The services: `VALKEY_TLS` on by default outside development, the installation's authority trusted | ⬜ |
-| 2 | The `valkey` component: TLS alone, its certificate from the authority, reloaded on its own | ⬜ |
-| 3 | The docs, the changelog, the recipes and banu.io | ⬜ |
+| 1 | The services: `VALKEY_TLS` on by default outside development, the installation's authority trusted | ✅ |
+| 2 | The `valkey` component: TLS alone, its certificate from the authority, reloaded on its own | ✅ |
+| 3 | The docs, the changelog, the recipes and banu.io | 🚧 |
+
+1. Rows 1 and 2 (2026-12-05): `anahita-libs/sessions` (`valkeyTLSFromEnv`,
+   `valkeyAuthorities`: the public authorities and the installation's, or
+   `VALKEY_TLS_CA`), `VALKEY_TLS_CA` in the 20 workloads, the `valkey`
+   component's Certificate and flags, `VALKEY_TLS=true` in the `k3d` and
+   `local` overlays. Tried on k3d: `X25519MLKEM768` agreed, checked with
+   `openssl s_client`; plain text reset; 12 clients over TLS; a key kept
+   across a restart of Valkey; no errors in any service; the API answering.
+2. Row 3: the docs and the changelog done. The recipes need nothing but the
+   version: their `valkey` component and `ENV=prod` turn it on. banu.io
+   neither, but the upgrade itself, at a quiet hour.
 
 ## Contents
 

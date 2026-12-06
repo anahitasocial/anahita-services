@@ -214,7 +214,7 @@ If a service mesh such as Linkerd already encrypts traffic between pods, set
 
 On a cluster of several machines, encrypt the network between them as a
 whole, for what is not encrypted on its own: the `garage` component, whose
-S3 API has no TLS, and, until roadmap row 195, the `valkey` component. A
+S3 API has no TLS. A
 service mesh does it, or k3s's WireGuard backend
 (`--flannel-backend=wireguard-native`). On one machine, as the recipes run,
 that traffic never leaves it
@@ -222,9 +222,10 @@ that traffic never leaves it
 
 The same authority gives the `mysql` component its certificate, so that the
 services reach the database over TLS, and it refuses them in plain text
-([TLS to MySQL](configuration.md#tls-to-mysql)); and the `rabbitmq`
-component, which listens over TLS alone
-([TLS to RabbitMQ](configuration.md#tls-to-rabbitmq)).
+([TLS to MySQL](configuration.md#tls-to-mysql)); and the `rabbitmq` and
+`valkey` components, which listen over TLS alone
+([TLS to RabbitMQ](configuration.md#tls-to-rabbitmq),
+[TLS to Valkey](configuration.md#tls-to-valkey)).
 
 ## Object storage
 
@@ -399,7 +400,7 @@ To use a managed service instead, remove its line from `components:` in
 | Service | In `config.env` | In `secrets.env` |
 | --- | --- | --- |
 | MySQL 8 or later | `MYSQL_HOST`, `MYSQL_TLS_CA` | `DSN`, `MYSQL_USER`, `MYSQL_PASSWORD` |
-| Valkey, or Redis | `VALKEY_ADDR`, and `VALKEY_TLS=true` if it requires TLS | `VALKEY_PASSWORD` |
+| Valkey, or Redis | `VALKEY_ADDR`; `VALKEY_TLS=false` for one without TLS, `VALKEY_TLS_CA` for one with a private certificate | `VALKEY_PASSWORD` |
 | RabbitMQ 4 | `AMQP_TLS_CA=/etc/ssl/certs/ca-certificates.crt`, the public authorities, for a broker with a public certificate | `AMQP_ADDR`, beginning `amqps://` |
 
 **From Redis to Valkey** (roadmap row 165). Until Valkey took its place,

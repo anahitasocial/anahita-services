@@ -1,0 +1,28 @@
+# TLS to Valkey (anahita-web roadmap row 195): the server's certificate,
+# from the installation's own authority (base/grpc-tls.yml), naming it as the
+# services dial it. The services check it against the ca.crt they mount
+# already (VALKEY_TLS, anahita-libs/sessions).
+#
+# No reload job, as MySQL needs: Valkey reads renewed files on its own each
+# day (--tls-auto-reload-interval in valkey.yml).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: anahita-valkey
+spec:
+  secretName: anahita-valkey-tls
+  commonName: valkey
+  dnsNames:
+    - valkey
+    - valkey.anahita.svc
+    - valkey.anahita.svc.cluster.local
+  usages:
+    - server auth
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: anahita-grpc
+    kind: Issuer

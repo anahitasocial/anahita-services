@@ -16,26 +16,27 @@ On Kubernetes the same variables go in an overlay's `config.env` and
 3. [Internal calls](#internal-calls)
 4. [TLS to MySQL](#tls-to-mysql)
 5. [TLS to RabbitMQ](#tls-to-rabbitmq)
-6. [MySQL, RabbitMQ and Garage on the cluster](#mysql-rabbitmq-and-garage-on-the-cluster)
-7. [Server identity](#server-identity)
-8. [Rules and promises](#rules-and-promises)
-9. [Registration](#registration)
-10. [Privacy of the installation](#privacy-of-the-installation)
-11. [First super administrator](#first-super-administrator)
-12. [OAuth signing and encryption](#oauth-signing-and-encryption)
-13. [Storage](#storage)
-14. [Locations](#locations)
-15. [Notifications](#notifications)
-16. [Trending](#trending)
-17. [Explore](#explore)
-18. [Mail](#mail)
-19. [Abuse reports](#abuse-reports)
-20. [Account cleanup](#account-cleanup)
-21. [Federation](#federation)
-22. [The web shell](#the-web-shell)
-23. [Photos](#photos)
-24. [Video](#video)
-25. [Download your data](#download-your-data)
+6. [TLS to Valkey](#tls-to-valkey)
+7. [MySQL, RabbitMQ and Garage on the cluster](#mysql-rabbitmq-and-garage-on-the-cluster)
+8. [Server identity](#server-identity)
+9. [Rules and promises](#rules-and-promises)
+10. [Registration](#registration)
+11. [Privacy of the installation](#privacy-of-the-installation)
+12. [First super administrator](#first-super-administrator)
+13. [OAuth signing and encryption](#oauth-signing-and-encryption)
+14. [Storage](#storage)
+15. [Locations](#locations)
+16. [Notifications](#notifications)
+17. [Trending](#trending)
+18. [Explore](#explore)
+19. [Mail](#mail)
+20. [Abuse reports](#abuse-reports)
+21. [Account cleanup](#account-cleanup)
+22. [Federation](#federation)
+23. [The web shell](#the-web-shell)
+24. [Photos](#photos)
+25. [Video](#video)
+26. [Download your data](#download-your-data)
 
 ## Shared
 
@@ -45,7 +46,7 @@ On Kubernetes the same variables go in an overlay's `config.env` and
 | `DSN` | services with a database | MySQL DSN, e.g. `root:root@(mysql:3306)/anahita?parseTime=true` |
 | `VALKEY_ADDR`, `VALKEY_PASSWORD` | HTTP services | Valkey, for sessions and rate limits, e.g. `valkey:6379`. Redis answers the same. Their names before Valkey, `REDIS_ADDR`, `REDIS_PASSWORD`, `REDIS_DB` and `REDIS_TLS`, are still read for one release |
 | `VALKEY_DB` | HTTP services | Optional. The Valkey database number, `0` when left out. Useful when several installations share one Valkey |
-| `VALKEY_TLS` | HTTP services | `true` to connect to Valkey over TLS, which most managed Valkey and Redis services require. The certificate is checked against the host in `VALKEY_ADDR`. Default `false` |
+| `VALKEY_TLS` | HTTP services | `true` or `on` for TLS to Valkey, `false` or `off` for plain text. Unset means on, except with `ENV=dev` ([TLS to Valkey](#tls-to-valkey)) |
 | `SECURE_COOKIE_KEY` | HTTP services | Key that seals what a session holds, in its cookie or in Valkey (AES-GCM: unreadable, and refused if changed). Changing it signs everybody out. auth-service also derives from it the key that sign-in codes are hashed with, so changing it invalidates the codes outstanding at that moment |
 | `AMQP_ADDR` | publishers and consumers | RabbitMQ, e.g. `amqps://anahita:secret@rabbitmq:5671` on Kubernetes, `amqp://rabbitmq:5672` in `docker-compose.yml` ([TLS to RabbitMQ](#tls-to-rabbitmq)) |
 | `OAUTH_ISSUER` | all HTTP services | Issuer URL that tokens are signed with and checked against |
@@ -162,6 +163,25 @@ Keys are agreed with `X25519MLKEM768`, post-quantum: RabbitMQ 4.4 runs on
 Erlang 29 and OpenSSL 3.5, and offers it first, as the services do. A
 renewed certificate is taken within minutes, by new connections; there is
 no reload job.
+
+### TLS to Valkey
+
+The services reach Valkey over TLS too (anahita-web roadmap row 195). On
+Kubernetes the `valkey` component's certificate comes from the
+installation's own authority, and it listens over TLS alone, still on
+6379, so `VALKEY_ADDR` does not change. A managed Valkey, as ElastiCache,
+works with nothing set: its certificate is checked against the public
+authorities.
+
+| Variable | Used by | Value |
+| --- | --- | --- |
+| `VALKEY_TLS` | HTTP services | `true` or `on`, `false` or `off`. Unset means on, except with `ENV=dev`, so `docker-compose.yml` stays in plain text. Any other value stops the service |
+| `VALKEY_TLS_CA` | the same | An authority to trust beside the public ones, for a Valkey with a private certificate. Default `/run/secrets/grpc/ca.crt`, the installation's own, left out where it is not mounted; one named here that cannot be read stops the service |
+
+The server's name is the host in `VALKEY_ADDR`. Keys are agreed with
+`X25519MLKEM768`: the `valkey` image has OpenSSL 3.5. The password still
+signs in; Valkey asks for no certificate from the services. It reads a
+renewed certificate on its own once a day (`--tls-auto-reload-interval`).
 
 ### MySQL, RabbitMQ and Garage on the cluster
 
