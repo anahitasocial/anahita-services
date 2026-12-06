@@ -22,7 +22,9 @@ reading Evan Prodromou's
    `remote.KeyOwner` reads `controller`; the inbox verifies with whichever
    key is named; `fetch` knocks twice, tried against a stand-in server that
    reads RFC 9421 alone; `keys.GenerateOf` and `actor_keys` with one key of
-   each kind (migration 20261205000002, tried up and down on MySQL 9.6);
+   each kind (migration 20261205000007, tried up and down on MySQL 9.6;
+   first numbered 20261205000002, a version taken already, which stopped
+   v1.12.0's migrations, fixed in v1.12.1);
    `assertionMethod` in every description, the installation's too.
 2. Row 4 waits for other servers: Mastodon reads ML-DSA-44 keys from
    `assertionMethod`, but few servers run that yet, and a signature they

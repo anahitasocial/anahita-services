@@ -10,6 +10,20 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+- The migrations run again: v1.12.0's own, which keeps one signing key of
+  each kind for a profile, had a version another migration had already, and
+  the migration job stopped on it before applying anything. It is
+  20261205000007 now, and `make test` refuses two migrations with one
+  version. Profiles publish their ML-DSA-44 key once it has run.
+
+### Upgrading
+
+- Nothing to do: the migration that did not run in v1.12.0 runs now.
+
 ## v1.12.0 Birth, 2026-12-05
 
 ### Added
@@ -28,7 +42,7 @@ Releases before v1.0.17 are described on GitHub, under
 ### Changed
 
 - `actor_keys` keeps one key in use of each kind for a profile (migration
-  20261205000002).
+  20261205000007).
 
 ### Upgrading
 

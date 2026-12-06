@@ -876,6 +876,7 @@ docs_check:
 test: schema_test docs_check
 	@echo "Checking legacy/upgrade.sql statement order..."
 	python3 migration-job/check_sql_order.py
+	python3 migration-job/check_migration_versions.py
 	@echo "Testing anahita-libs..."
 	@cd anahita-libs && go test ./...
 	@cd ${AUTH_SRV} && go test ./...

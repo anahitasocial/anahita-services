@@ -13,7 +13,9 @@ A schema change is three things, in one commit:
    application.
 
 Then `make schema_test` checks that the two ways of building a database still
-agree.
+agree, and `make test` that no two migrations share a version: goose stops
+on a duplicate before it applies anything. Number a new one after the last
+file here.
 
 A migration runs once: its version is kept in `goose_db_version`. On each
 start the job takes out the versions of the folded migrations, numbered as
