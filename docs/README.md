@@ -120,7 +120,15 @@ The pages, grouped by what they are about, each group in the order to read it.
    7. [What the web app does](privacy.md#what-the-web-app-does)
    8. [Where it is enforced, and how it is tested](privacy.md#where-it-is-enforced-and-how-it-is-tested)
    9. [Federation](privacy.md#federation)
-5. [Abuse reports](abuse-reports.md) — reporting, the reasons list, and what administrators do
+5. [Post-quantum encryption](post-quantum.md) — which connections are safe from a quantum computer already, which are not yet, and how to check them
+   1. [Why now](post-quantum.md#why-now)
+   2. [What is post-quantum today](post-quantum.md#what-is-post-quantum-today)
+   3. [What is not yet](post-quantum.md#what-is-not-yet)
+   4. [Signatures and certificates](post-quantum.md#signatures-and-certificates)
+   5. [Checking a connection](post-quantum.md#checking-a-connection)
+   6. [Turning it off](post-quantum.md#turning-it-off)
+   7. [Where it is set](post-quantum.md#where-it-is-set)
+6. [Abuse reports](abuse-reports.md) — reporting, the reasons list, and what administrators do
    1. [Reports and cases](abuse-reports.md#reports-and-cases)
    2. [Reporting something](abuse-reports.md#reporting-something)
    3. [The reasons list](abuse-reports.md#the-reasons-list)
@@ -131,7 +139,7 @@ The pages, grouped by what they are about, each group in the order to read it.
    8. [When the reported thing is deleted](abuse-reports.md#when-the-reported-thing-is-deleted)
    9. [Who sees what](abuse-reports.md#who-sees-what)
    10. [Where the code is](abuse-reports.md#where-the-code-is)
-6. [Account lifecycle](account-lifecycle.md) — disabling, archiving, deleting, purging, and clearing out unused accounts
+7. [Account lifecycle](account-lifecycle.md) — disabling, archiving, deleting, purging, and clearing out unused accounts
    1. [The four states](account-lifecycle.md#the-four-states)
    2. [Deleting and the 30 days](account-lifecycle.md#deleting-and-the-30-days)
    3. [What a purge removes](account-lifecycle.md#what-a-purge-removes)
@@ -141,13 +149,13 @@ The pages, grouped by what they are about, each group in the order to read it.
    7. [The sweeper](account-lifecycle.md#the-sweeper)
    8. [Groups left without an administrator](account-lifecycle.md#groups-left-without-an-administrator)
    9. [Where the code is](account-lifecycle.md#where-the-code-is)
-7. [What a server offers](instance-features.md) — instance.json: the kinds of profile and of post a server offers, and what it leaves out
+8. [What a server offers](instance-features.md) — instance.json: the kinds of profile and of post a server offers, and what it leaves out
    1. [The file](instance-features.md#the-file)
    2. [What follows from it](instance-features.md#what-follows-from-it)
    3. [Video and sound](instance-features.md#video-and-sound)
    4. [Giving a server its own](instance-features.md#giving-a-server-its-own)
    5. [Where the code is](instance-features.md#where-the-code-is)
-8. [The load test](load-test.md) — many sign-ups at once, and the first quarter of an hour of the people they make, tried on the development stack
+9. [The load test](load-test.md) — many sign-ups at once, and the first quarter of an hour of the people they make, tried on the development stack
    1. [What it does](load-test.md#what-it-does)
    2. [Before](load-test.md#before)
    3. [Running it](load-test.md#running-it)
