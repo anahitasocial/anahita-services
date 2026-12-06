@@ -212,6 +212,14 @@ There is no rule yet about which service may call which.
 If a service mesh such as Linkerd already encrypts traffic between pods, set
 `GRPC_TLS=off` in `config.env` and leave this to the mesh.
 
+On a cluster of several machines, encrypt the network between them as a
+whole, for what is not encrypted on its own: the `garage` component, whose
+S3 API has no TLS, and, until roadmap row 195, the `valkey` component. A
+service mesh does it, or k3s's WireGuard backend
+(`--flannel-backend=wireguard-native`). On one machine, as the recipes run,
+that traffic never leaves it
+([Post-quantum encryption](post-quantum.md#what-is-not-yet)).
+
 The same authority gives the `mysql` component its certificate, so that the
 services reach the database over TLS, and it refuses them in plain text
 ([TLS to MySQL](configuration.md#tls-to-mysql)); and the `rabbitmq`
