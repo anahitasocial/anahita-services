@@ -374,3 +374,39 @@ func TestFromEnv(t *testing.T) {
 		})
 	}
 }
+
+// The calls between the services agree on a key with ML-KEM, a hybrid with
+// X25519, which a quantum computer recording them now could not undo later.
+// Go's own default since 1.24: setting CurvePreferences here, or
+// GODEBUG=tlsmlkem=0 anywhere, would take it away, and this says so.
+func TestTheKeyIsAgreedWithMLKEM(t *testing.T) {
+	ca := newAuthority(t)
+	serverDir, clientDir := t.TempDir(), t.TempDir()
+	ca.issue(t, serverDir, ca, "localhost")
+	ca.issue(t, clientDir, ca, "some-caller")
+
+	serverEnd, clientEnd := net.Pipe()
+	server := tls.Server(serverEnd, mustStore(t, serverDir).serverConfig())
+	clientConfig := mustStore(t, clientDir).clientConfig()
+	clientConfig.ServerName = "localhost"
+	clientConfig.NextProtos = []string{"h2"}
+	client := tls.Client(clientEnd, clientConfig)
+	// The pipe's ends, not the TLS connections: closing those would wait
+	// on a pipe that holds nothing.
+	defer serverEnd.Close()
+	defer clientEnd.Close()
+
+	done := make(chan error, 1)
+	go func() { done <- server.Handshake() }()
+	if err := client.Handshake(); err != nil {
+		t.Fatalf("client: %v", err)
+	}
+	if err := <-done; err != nil {
+		t.Fatalf("server: %v", err)
+	}
+
+	state := client.ConnectionState()
+	if state.Version != tls.VersionTLS13 || state.CurveID != tls.X25519MLKEM768 {
+		t.Errorf("agreed %s with %s, not TLS 1.3 with X25519MLKEM768", tls.VersionName(state.Version), state.CurveID)
+	}
+}
