@@ -71,6 +71,10 @@ var actorContext = []any{
 		// As Mastodon declares them: each an address.
 		"alsoKnownAs": map[string]string{"@id": "as:alsoKnownAs", "@type": "@id"},
 		"movedTo":     map[string]string{"@id": "as:movedTo", "@type": "@id"},
+		// A profile's links, as Mastodon declares them.
+		"schema":        "http://schema.org#",
+		"PropertyValue": "schema:PropertyValue",
+		"value":         "schema:value",
 	},
 }
 
@@ -104,6 +108,17 @@ type Actor struct {
 	// (roadmap row 124, part 3).
 	AlsoKnownAs []string `json:"alsoKnownAs,omitempty"`
 	MovedTo     string   `json:"movedTo,omitempty"`
+	// The links on a profile: its verified domain (roadmap row 63 of
+	// anahita-web).
+	Attachment []ProfileLink `json:"attachment,omitempty"`
+}
+
+// ProfileLink is one of a profile's links, as Mastodon sends them: a
+// name, and the link as HTML.
+type ProfileLink struct {
+	Type  string `json:"type"`
+	Name  string `json:"name"`
+	Value string `json:"value"`
 }
 
 type Endpoints struct {

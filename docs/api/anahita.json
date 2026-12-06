@@ -2939,6 +2939,13 @@
             },
             "type": "array"
           },
+          "attachment": {
+            "description": "The links on a profile: its verified domain (roadmap row 63 of anahita-web).",
+            "items": {
+              "$ref": "#/components/schemas/activitypub.ProfileLink"
+            },
+            "type": "array"
+          },
           "discoverable": {
             "description": "Whether other servers may list them, and find them in search: their own choices.",
             "type": "boolean"
@@ -3429,6 +3436,26 @@
           "content",
           "to",
           "cc"
+        ],
+        "type": "object"
+      },
+      "activitypub.ProfileLink": {
+        "description": "ProfileLink is one of a profile's links, as Mastodon sends them: a name, and the link as HTML.",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "value"
         ],
         "type": "object"
       },

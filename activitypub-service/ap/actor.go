@@ -2,6 +2,7 @@ package ap
 
 import (
 	"anahita-libs/constants"
+	"html"
 	"path"
 	"strings"
 	"time"
@@ -58,8 +59,27 @@ func NewActor(a Addresses, person *entities.AnahitaNode, publicKeyPEM string) *A
 	if person.CoverFilename != "" {
 		actor.Image = &Image{Type: "Image", MediaType: mediaType(person.CoverFilename), URL: a.Cover(uuid, person.CoverFilename)}
 	}
+	if link := domainLink(person); link != nil {
+		actor.Attachment = []ProfileLink{*link}
+	}
 
 	return actor
+}
+
+// domainLink is the domain a profile proved, as a link on its profile
+// (roadmap row 63 of anahita-web). Mastodon ticks it once the site links
+// back to the profile with rel="me", which it checks only of a link whose
+// text is its address, on a host in ASCII: the domain is kept in punycode.
+func domainLink(node *entities.AnahitaNode) *ProfileLink {
+	if !node.Verified || node.VerifiedDomain == "" {
+		return nil
+	}
+	address := html.EscapeString("https://" + node.VerifiedDomain)
+	return &ProfileLink{
+		Type:  "PropertyValue",
+		Name:  "Website",
+		Value: `<a href="` + address + `" rel="me nofollow noopener noreferrer" target="_blank">` + address + `</a>`,
+	}
 }
 
 func actorType(node *entities.AnahitaNode) string {

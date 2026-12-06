@@ -1001,10 +1001,39 @@ func (h *actorHandler) SetVerifiedDomain(ctx context.Context, req *graphpb.Actor
 	if err != nil {
 		return nil, err
 	}
+	if changed {
+		go h.announceMarked(req.Id)
+	}
 	if changed && req.Reason == "lapsed" {
 		go h.announceLapsed(req.Id)
 	}
 	return &graphpb.ActorSetVerifiedDomainResponse{Changed: changed}, nil
+}
+
+// announceMarked says a profile changed when its mark did, as an edit
+// says it: activitypub-service sends it again to its followers' servers,
+// with its domain as a link, or without it.
+func (h *actorHandler) announceMarked(id int64) {
+	profile, err := h.env.Repos.Nodes.Read(id)
+	if err != nil || profile == nil {
+		log.Println(err)
+		return
+	}
+	parts := strings.Split(profile.Type, ".")
+	if len(parts) < 4 {
+		return
+	}
+	routingKey := fmt.Sprintf(event.EventFormatNodeActorEdited, strings.Split(profile.Service, "-")[0], parts[3])
+	payload := &event.EventPayload{
+		Name:          routingKey,
+		SourceService: profile.Service,
+		SubjectID:     profile.ID,
+		ObjectID:      profile.ID,
+		TargetID:      profile.ID,
+	}
+	if err := h.env.Publisher.Publish(payload, routingKey); err != nil {
+		log.Println(err)
+	}
 }
 
 // announceLapsed says a profile's domain lapsed, so that it, or its admins,

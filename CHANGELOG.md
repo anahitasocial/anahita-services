@@ -44,6 +44,10 @@ Releases before v1.0.17 are described on GitHub, under
   found again it comes back (row 63, phase 2).
 - A post's `author` is sent with `verified` and `verified_domain` too, so
   that the mark is shown beside the name on a post (row 63, phase 3).
+- A verified domain goes to the fediverse as a profile link, which
+  Mastodon ticks once the site links back with `rel="me"`; when the mark
+  changes, the profile is sent again to its followers' servers (row 63,
+  phase 4; [Federation](docs/federation.md#what-other-servers-are-told)).
 
 ### Changed
 

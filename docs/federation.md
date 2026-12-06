@@ -405,7 +405,7 @@ No more than the person's public profile already shows a visitor.
 | --- | --- |
 | `/.well-known/webfinger?resource=acct:ana@example.org` | Where the person is: their address, and their page, `https://example.org/@ana`, which is also their `url`, the link Mastodon shows for their profile; and where they are sent from a page elsewhere ([From a page on another server](#from-a-page-on-another-server)). Also answered for their address and for their page's, and for the older `/people/ana` |
 | `/.well-known/host-meta` | Where WebFinger is, for servers that ask the older way |
-| `/ap/users/<uuid>` | Who they are: name, username, what they say of themselves as HTML that is safe to show, their avatar and cover at [addresses that stay](architecture.md#what-a-node-is-called-elsewhere), when they joined, whether a follow waits to be approved, and the public half of their signing key |
+| `/ap/users/<uuid>` | Who they are: name, username, what they say of themselves as HTML that is safe to show, their avatar and cover at [addresses that stay](architecture.md#what-a-node-is-called-elsewhere), their verified domain as a link (below), when they joined, whether a follow waits to be approved, and the public half of their signing key |
 | `/ap/users/<uuid>/followers`, `/following` | How many, and never who |
 | `/ap/users/<uuid>/outbox` | How many posts, and not the posts |
 | `/ap/notes/<uuid>` | One public post, as other servers read it |
@@ -422,6 +422,16 @@ to the profile's or the post's page in the web app, its `url`, as Mastodon
 does. Some software links to a profile by its address (Bonfire does), and
 its readers land on the page, not on the JSON. Servers get the JSON as
 before; `Vary: Accept` keeps the two apart in caches.
+
+**A verified domain** ([Profiles](profiles.md#its-domain)) goes as a
+profile link, as Mastodon sends a profile's links: a `PropertyValue` in
+`attachment`, named Website, its value a link whose text is its address,
+`https://example.org`, in punycode. Mastodon ticks it once the site's home
+page links back to the profile's `url` with `rel="me"`; it looks at a link
+only if its text is its address, on a host in ASCII. When the mark comes
+on, changes or comes off, the profile is sent again to its followers'
+servers, as an edit of it is: graph-grpc-service says the profile was
+edited (`node.actor.…edited.v1`).
 
 ## Listed and found
 

@@ -39,7 +39,7 @@ is gathered at the end, [for planning](#not-built).
 | Passkeys and security keys | yes | [Signing in](signing-in.md) |
 | Sign in with an organisation's accounts | planned | OpenID Connect, CAS and LDAP in the first quarter of 2027; SAML built when an organisation asks for it, and reached through Keycloak until then: [Signing in with an organisation's own accounts](plans/organisation-sign-in.md) (row 159) |
 | Profile metadata fields | no | One website link, and pronouns |
-| Verified profile links | planned | [Verified domains](plans/verified-domains.md) |
+| Verified profile links | yes | A domain proved by a DNS record, the mark beside the name, and a link Mastodon ticks ([Profiles](profiles.md#its-domain)) |
 | Profile header image | yes | A cover photo |
 | Bot accounts | no | |
 | Several identities under one login | partly | A channel's admins post and reply as it ([Channels](channels.md)) |
@@ -221,9 +221,8 @@ Every **no** and **planned** above, gathered for planning.
 1. Direct messages: [Direct messages](plans/direct-messages.md)
 2. Translating posts: [Translation](plans/translation.md)
 3. Albums or collections: [Collections and timelines](plans/collections.md)
-4. Verified profile links: [Verified domains](plans/verified-domains.md)
-5. Joining fediverse groups: roadmap row 73, its plan to be written
-6. An official mobile app, Anahita Mobile
+4. Joining fediverse groups: roadmap row 73, its plan to be written
+5. An official mobile app, Anahita Mobile
 
 **Decided against, or put off, with why:**
 

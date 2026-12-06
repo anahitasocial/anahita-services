@@ -97,7 +97,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">194</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">195</span></li>
 </ul>
 </nav>
 <main>
@@ -13521,7 +13521,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-activitypub.Actor" data-search="activitypub.actor @context alsoknownas discoverable endpoints followers following icon id image inbox indexable manuallyapprovesfollowers movedto name outbox preferredusername publickey published summary type url">
+<div class="route schema" id="schema-activitypub.Actor" data-search="activitypub.actor @context alsoknownas attachment discoverable endpoints followers following icon id image inbox indexable manuallyapprovesfollowers movedto name outbox preferredusername publickey published summary type url">
 <h3>activitypub.Actor</h3>
 <p>Somebody, as they are described to another server.</p>
 <table>
@@ -13529,6 +13529,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>@context</code></td><td>anything</td><td></td></tr>
 <tr><td><code>alsoKnownAs</code></td><td>list of string</td><td>The old accounts they also are, and the account they moved to (roadmap row 124, part 3).</td></tr>
+<tr><td><code>attachment</code></td><td>list of <a href="#schema-activitypub.ProfileLink">activitypub.ProfileLink</a></td><td>The links on a profile: its verified domain (roadmap row 63 of anahita-web).</td></tr>
 <tr><td><code>discoverable</code> <span class="required">always</span></td><td>boolean</td><td>Whether other servers may list them, and find them in search: their own choices.</td></tr>
 <tr><td><code>endpoints</code></td><td><a href="#schema-activitypub.Endpoints">activitypub.Endpoints</a></td><td></td></tr>
 <tr><td><code>followers</code> <span class="required">always</span></td><td>string</td><td></td></tr>
@@ -13746,6 +13747,18 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td></td></tr>
 <tr><td><code>updated</code></td><td>string</td><td></td></tr>
 <tr><td><code>url</code></td><td>string</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-activitypub.ProfileLink" data-search="activitypub.profilelink name type value">
+<h3>activitypub.ProfileLink</h3>
+<p>One of a profile&#39;s links, as Mastodon sends them: a name, and the link as HTML.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>value</code> <span class="required">always</span></td><td>string</td><td></td></tr>
 </tbody>
 </table>
 </div>

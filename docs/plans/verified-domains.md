@@ -14,7 +14,7 @@ nobody else can write.
 | 1 | `verified_domains`, the DNS check, its routes; `verified` set by the check alone | ✅ |
 | 2 | Checked again every day, as a channel's is; lapsed when gone a week, its owner told | ✅ |
 | 3 | Settings: the record to add, Check now, its state; the badge beside the name, the domain in its tooltip and the About card | ✅ |
-| 4 | The fediverse: the domain sent as a profile link Mastodon can tick | ⬜ |
+| 4 | The fediverse: the domain sent as a profile link Mastodon can tick | ✅ |
 | 5 | The docs; tried with a real domain's record; changelogs | ⬜ |
 
 1. Phase 1 (2026-12-05): the routes in syndication-service
@@ -39,9 +39,15 @@ nobody else can write.
    card, and the `domain_lapsed` notification. A post's `author` now
    carries `verified` and `verified_domain`. Tried on the development
    stack at desktop and mobile sizes, a lapse included.
-4. Not yet: the `_atproto` record as a second proof (The proof, 2.2); it
-   needs the person's DID from atproto-service, and comes with phase 4,
-   the other networks.
+4. Phase 4 (2026-12-05): the profile link in the actor's `attachment`
+   (`activitypub-service/ap/actor.go`, `domainLink`), sent again to
+   followers' servers when the mark changes (graph-grpc-service's
+   `announceMarked`, and `updated_at`), and in the Domain card the link to
+   paste on the site, for a person or a channel. Tried on the development
+   stack: the actor's document, and a lapse sent on as an edit.
+5. The `_atproto` record as a second proof is left out (the user,
+   2026-12-05): checking it needs the DID only atproto-service keeps, and
+   the `_anahita` record proves a domain for everybody (Settled, 8).
 
 ## Contents
 
@@ -58,17 +64,14 @@ nobody else can write.
    by whoever may edit it. `example.org`, or a name under it,
    `news.example.org`. Stored in punycode; shown in Unicode only when each
    of its labels is in one script, the usual defence against look-alikes.
-2. **A TXT record, either of two:**
-   1. `_anahita.<domain>`, holding the token, `anahita-` and 32 hexadecimal
-      characters, made for that profile and that domain: the record a
-      channel proves its website's domain with already
-      ([Channels](../channels.md#proving-a-domain)), through the same
-      `anahita-libs/domains`, built to be shared. A channel may also prove it
-      by a file on its site; a profile by the record alone, the most solid
-      (the user, 2026-11-23);
-   2. `_atproto.<domain>`, holding `did=<their DID>`, for a person whose
-      connected Bluesky account already uses the domain as its handle: the
-      record Bluesky asked of them proves it here too, with nothing to add.
+2. **A TXT record,** `_anahita.<domain>`, holding the token, `anahita-`
+   and 32 hexadecimal characters, made for that profile and that domain:
+   the record a channel proves its website's domain with already
+   ([Channels](../channels.md#proving-a-domain)), through the same
+   `anahita-libs/domains`, built to be shared. A channel may also prove it
+   by a file on its site; a profile by the record alone, the most solid
+   (the user, 2026-11-23). Bluesky's `_atproto` record is not a second
+   proof (Settled, 8).
 3. **Looked up as a channel's is** (`domains.Checker`), and rate-limited,
    as lookups are.
 4. **One profile for each domain:** a domain verified by one is refused to
@@ -105,9 +108,7 @@ checker and the daily look; the same for each kind of profile, as
    link (a `PropertyValue`), as Mastodon shows profile links. Mastodon ticks
    it itself when the site links back to the profile with `rel="me"`; the
    settings say so in a line, with the link to paste.
-3. **On Bluesky:** nothing is changed from here. Settings say how to use
-   the domain as a Bluesky handle, in Bluesky; done, the `_atproto` record
-   proves it here as well.
+3. **On Bluesky:** nothing is changed from here.
 
 ## What exists
 
@@ -131,6 +132,8 @@ checker and the daily look; the same for each kind of profile, as
    settled, and Bluesky's own app does it.
 3. Marks for accounts from elsewhere, and a WebFinger file for one's own
    domain.
+4. Bluesky's `_atproto` record as a proof, and a line in settings on
+   using the domain as a Bluesky handle (Settled, 8).
 
 ## Settled
 
@@ -158,6 +161,9 @@ checker and the daily look; the same for each kind of profile, as
 7. **The mark is kept on the node** (2026-12-05): `nodes.verified_domain`
    beside `verified`, so that every profile answer, and the fediverse's
    (phase 4), carries the domain with no call to syndication-service.
+8. **No `_atproto` proof** (the user, 2026-12-05): it needs the person's
+   DID, which only atproto-service keeps, and no service asks another for
+   it; the `_anahita` record proves a domain for Bluesky's people too.
 
 ## Documentation
 

@@ -100,6 +100,10 @@ profile proves it: the person, the admins, or the server's administrators.
 5. **A channel with a feed** is verified by the domain its feed was proved
    on, with nothing more to do; its domain changes, or comes off, only with
    the feed (`has_feed`). Taking the feed off leaves the proof.
+6. **On the fediverse,** a person or a channel that is on it is sent with
+   the domain as a profile link, which Mastodon ticks once the site links
+   back with `rel="me"`; the settings give the link to paste
+   ([Federation](federation.md#what-other-servers-are-told)).
 
 The routes are syndication-service's, beside a channel's proof, and the
 gateway sends them there; `PUT` and `DELETE` need a step-up first, the

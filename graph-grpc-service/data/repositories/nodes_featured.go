@@ -51,10 +51,13 @@ func (r *nodesRepo) SetDiscoverable(id int64, discoverable bool) (bool, error) {
 
 // The mark of a domain proved (roadmap row 63 of anahita-web): verified
 // says there is one, verified_domain is which. Only on a profile made here.
+// A change is a change to the profile (updated_at), which other servers
+// are sent: the domain goes to the fediverse as a link.
 const setVerifiedDomain = `
 UPDATE nodes
 SET verified = ?,
-    verified_domain = ?
+    verified_domain = ?,
+    updated_at = NOW()
 WHERE id = ?
   AND type LIKE 'node.actor.%'
   AND uri IS NULL
@@ -76,7 +79,8 @@ func (r *nodesRepo) SetVerifiedDomain(id int64, domain string) (bool, error) {
 const lapseVerifiedDomain = `
 UPDATE nodes
 SET verified = 0,
-    verified_domain = ''
+    verified_domain = '',
+    updated_at = NOW()
 WHERE id = ?
   AND verified_domain = ?`
 
@@ -84,7 +88,8 @@ WHERE id = ?
 const restoreVerifiedDomain = `
 UPDATE nodes
 SET verified = 1,
-    verified_domain = ?
+    verified_domain = ?,
+    updated_at = NOW()
 WHERE id = ?
   AND type LIKE 'node.actor.%'
   AND uri IS NULL
