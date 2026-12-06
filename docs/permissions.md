@@ -610,6 +610,12 @@ events can be mentioned, here or on another server.
    (`edge.mention.actor-service.deleted.v1`).
 4. **A mention is not a citation.** A post naming a post cites it; naming a
    profile mentions it (the user, 2026-10-17).
+5. **The web app offers profiles while writing** (anahita-web row 198):
+   `@` and a few letters offer the profiles whose handle or name has them,
+   from `GET /search/?scope=actors&sort=relevant`, whom the writer follows
+   first among those that match alike; a whole `@name@server` that search
+   does not know is looked up on its server (`GET /activitypub/lookup`).
+   The one picked is put in whole, `@name` or `@name@server`.
 
 ## People in pictures and videos
 
