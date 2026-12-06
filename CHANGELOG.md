@@ -35,6 +35,12 @@ Releases before v1.0.17 are described on GitHub, under
   still names them by their address, and somebody here is linked as
   before.
 
+### Upgrading
+
+- Nothing to do: no migration, and no setting changes. Deploy
+  activitypub-service, atproto-service, notification-service and
+  actor-service together, as `make apply` does.
+
 ## v1.12.1 Birth, 2026-12-05
 
 ### Fixed
