@@ -41,7 +41,11 @@ definitions, so that they can be copied.
 Anahita's services accept only callers with a certificate from the server's
 own authority, `anahita-grpc`, which cert-manager keeps in the cluster
 ([Certificates between the services](deploying.md#certificates-between-the-services)).
-Ask it for one for your service:
+The same authority gives MySQL and RabbitMQ their certificates, so its
+`ca.crt` checks them too; they still ask for a password, not a certificate
+([TLS to MySQL](configuration.md#tls-to-mysql),
+[TLS to RabbitMQ](configuration.md#tls-to-rabbitmq)). Ask it for one for
+your service:
 
 ```yaml
 apiVersion: cert-manager.io/v1

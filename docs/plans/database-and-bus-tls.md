@@ -13,7 +13,7 @@ for order.*
 | --- | --- | --- |
 | 1 | MySQL: the services, the jobs and the server, in the cluster and on RDS | ✅ |
 | 2 | RabbitMQ: 4.x on Erlang 28, then TLS, and the services through it | ✅ |
-| 3 | banu.io, the recipes, the docs and the changelog | ⬜ |
+| 3 | banu.io, the recipes, the docs and the changelog | 🚧 |
 
 1. Phase 1 (2026-12-05): `anahita-libs/data` (`tls.go`: `MYSQL_TLS`,
    `MYSQL_TLS_CA`, a connector with the server checked), the settings and
@@ -33,6 +33,17 @@ for order.*
    in `db-data/rabbitmq4/`. Tried on k3d: 13 connections, all TLS 1.3 on
    5671; `X25519MLKEM768` agreed, checked with `openssl s_client`; 5672
    closed; no bus errors in any service.
+3. Phase 3 (2026-12-05), so far:
+   1. The recipes and banu.io kept MySQL's size in a list of arguments,
+      which replaced the component's and would have dropped its TLS: now a
+      patch that adds them after it (`mysql-args.yml`; anahita-recipes
+      `7b1a064`), built the same as before with v1.9.10, and with every TLS
+      flag with `main`.
+   2. banu.io's plan for the switch: its `docs/plans/database-and-bus-tls.md`.
+   3. `docs/grpc.md`: the authority checks MySQL and RabbitMQ too.
+   4. Left for the release: `AMQP_ADDR` as `amqps://…:5671` in the recipes'
+      `init.sh` and `secrets.env.example`, in the commit that moves them to
+      it, for it works only with its broker; then their smoke tests on it.
 
 ## Contents
 
