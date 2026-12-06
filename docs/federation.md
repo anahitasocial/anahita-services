@@ -1255,20 +1255,21 @@ asked for.** The host is part of what is signed. The gateway and the
 manifests here pass it on; a proxy put in front that does not will make
 every signature fail, in both directions.
 
-- A key is made when a person turns federation on (RSA, 2048 bits, which is
-  what every server understands), and for anybody on the fediverse who has
-  none the first time one is asked for: a website's, for one.
-- Beside it, an ML-DSA-44 key (FIPS 204, post-quantum), made the first time
-  the profile's description is read, and published there in
-  `assertionMethod` as a Multikey, `#ml-dsa-44-key`. Nothing is signed with
-  it yet: that waits for other servers to read it.
-- The private halves are kept in `actor_keys`, one of each kind in use, encrypted by the means
-  auth-service keeps its secrets: `CRYPT_BACKEND` and `CRYPT_LOCAL_KEY`
-  ([Configuration](configuration.md)). **Losing that key loses every
-  person's signing key,** and with it their followers elsewhere: it is in
-  the backups an installation cannot do without.
-- Everybody is told the same key. A server that was told one will refuse
-  what is signed with another.
+1. A key is made when a person turns federation on (RSA, 2048 bits, which is
+   what every server understands), and for anybody on the fediverse who has
+   none the first time one is asked for: a website's, for one.
+2. Beside it, an ML-DSA-44 key (FIPS 204, post-quantum), made the first time
+   the profile's description is read, and published there in
+   `assertionMethod` as a Multikey, `#ml-dsa-44-key`. Nothing is signed with
+   it yet: that waits for other servers to read it.
+3. The private halves are kept in `actor_keys`, one of each kind in use,
+   encrypted by the means auth-service keeps its secrets: `CRYPT_BACKEND`
+   and `CRYPT_LOCAL_KEY`
+   ([Configuration](configuration.md)). **Losing that key loses every
+   person's signing key,** and with it their followers elsewhere: it is in
+   the backups an installation cannot do without.
+4. Everybody is told the same key. A server that was told one will refuse
+   what is signed with another.
 
 ## The API
 
