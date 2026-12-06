@@ -19,7 +19,7 @@ connections in plain text. Garage is not part of it
 1. [Why](#why)
 2. [What there is](#what-there-is)
 3. [Proposed](#proposed)
-4. [To be decided](#to-be-decided)
+4. [Settled](#settled)
 5. [Garage](#garage)
 6. [Phases](#phases)
 7. [Documentation](#documentation)
@@ -77,18 +77,24 @@ with OpenSSL 3.5.
 4. **Development:** `docker-compose.yml` stays in plain text; the `k3d`
    and `local` overlays set `VALKEY_TLS=true`, as they set the other two.
 
-## To be decided
+## Settled
+
+Both settled by the user on 2026-12-05: "off (false) on dev stack, and on
+(true) outside dev".
+
 
 1. **`true` and `false`, or `on` and `off`?** `MYSQL_TLS` and `AMQP_TLS`
    say `on` and `off`; `VALKEY_TLS` has said `true` and `false` since row
    165, and the `aws` overlay and servers set it so.
-   - **Proposed:** keep `true` and `false`, and accept `on` and `off` too,
-     so that nobody's setting breaks and the three read alike.
+   - **Settled:** both: `true` and `false` keep their meaning, and `on` and
+     `off` mean the same, so that nobody's setting breaks and the three
+     read alike.
 2. **On by default?** A server with a Valkey of its own without TLS, and
    no `VALKEY_TLS` set, stops at the upgrade until it sets
    `VALKEY_TLS=false`.
-   - **Proposed:** yes, as the other two: failing closed, said in the
-     changelog's Upgrading steps, at a minor release.
+   - **Settled:** yes. Off (false) on the development stack, `ENV=dev`;
+     on (true) everywhere else, failing closed, said in the changelog's
+     Upgrading steps, at a minor release.
 
 ## Garage
 
