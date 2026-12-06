@@ -77,7 +77,7 @@ appoint one ([Account lifecycle](account-lifecycle.md#groups-left-without-an-adm
 
 A person, a group or a channel proves it holds a domain, `example.org` or a
 name under it, `news.example.org`, and is shown with a mark beside its
-name ([roadmap row 63](plans/verified-domains.md)). Whoever may edit the
+name ([roadmap row 63](plans/done/verified-domains.md)). Whoever may edit the
 profile proves it: the person, the admins, or the server's administrators.
 
 1. **The proof** is a TXT record at `_anahita.<domain>` holding the token

@@ -15,7 +15,7 @@ nobody else can write.
 | 2 | Checked again every day, as a channel's is; lapsed when gone a week, its owner told | ✅ |
 | 3 | Settings: the record to add, Check now, its state; the badge beside the name, the domain in its tooltip and the About card | ✅ |
 | 4 | The fediverse: the domain sent as a profile link Mastodon can tick | ✅ |
-| 5 | The docs; tried with a real domain's record; changelogs | ⬜ |
+| 5 | The docs; tried with a real domain's record; changelogs | ✅ |
 
 1. Phase 1 (2026-12-05): the routes in syndication-service
    (`cmd/api/handlers/domain.go`), the gateway's
@@ -48,6 +48,12 @@ nobody else can write.
 5. The `_atproto` record as a second proof is left out (the user,
    2026-12-05): checking it needs the DID only atproto-service keeps, and
    the `_anahita` record proves a domain for everybody (Settled, 8).
+6. Phase 5 (2026-12-05): tried with a real domain, rastinmehr.com, on the
+   development stack: the token added as a second TXT value beside a
+   channel's, found by the first Check, the mark and the About card shown,
+   then removed. The docs and both changelogs were written with each
+   phase. Mastodon's `rel="me"` tick is tried on a server that federates,
+   after the next release.
 
 ## Contents
 
@@ -67,7 +73,7 @@ nobody else can write.
 2. **A TXT record,** `_anahita.<domain>`, holding the token, `anahita-`
    and 32 hexadecimal characters, made for that profile and that domain:
    the record a channel proves its website's domain with already
-   ([Channels](../channels.md#proving-a-domain)), through the same
+   ([Channels](../../channels.md#proving-a-domain)), through the same
    `anahita-libs/domains`, built to be shared. A channel may also prove it
    by a file on its site; a profile by the record alone, the most solid
    (the user, 2026-11-23). Bluesky's `_atproto` record is not a second
@@ -145,7 +151,7 @@ checker and the daily look; the same for each kind of profile, as
    is fair to count the channel's Atom or RSS feed as an automatic proof").
    A feed is connected only once its site's domain is proved, by the record
    or the file, and looked at again each day (`not_proved`,
-   [Channels](../channels.md#proving-a-domain)): that proof is the
+   [Channels](../../channels.md#proving-a-domain)): that proof is the
    channel's, with nothing more to do. A channel with no feed proves its
    domain as a person or a group does.
 4. **A verified channel that adds a feed** (the user, 2026-11-23): a feed

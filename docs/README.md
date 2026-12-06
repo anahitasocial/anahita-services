@@ -519,6 +519,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
 | [A profile's link card](plans/profile-cards.md) | row 172 | planned 2026-11-23 |
+| [Verified domains](plans/done/verified-domains.md) | row 63 | done 2026-12-05: a domain proved by a TXT record for a person, a group or a channel, the mark beside the name, looked at daily and lapsed after a week, and a profile link on the fediverse |
 | [Refusing servers from a file](plans/done/domain-block-import.md) | row 108 | built 2026-12-05: Mastodon's CSV or one name a line, looked at before it is applied; the list downloaded as the same CSV |
 | [Camera details](plans/done/camera-details.md) | row 192 | built 2026-12-05: camera details read at upload, never where it was taken; shown and sent as `exifData` only while its author shares them |
 | [Reports sent to other servers](plans/done/report-forwarding.md) | row 177 | done 2026-12-05: a `Flag` sent from the server at the reporter's choice, one from another server opening a case, and Bluesky's reports from the reporter's own account |
@@ -551,7 +552,6 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Post insights](plans/post-insights.md) | 22, set aside: a post's activity was built instead | not started |
 | [Profile tabs for replies and reposts](plans/done/profile-tabs-and-reposts.md) | 24 | done 2026-10-05 |
 | [Quote posts](plans/done/quote-posts.md) | 25 | done 2026-10-05 |
-| [Verified domains](plans/verified-domains.md) | row 63 | planned again 2026-11-23 |
 | [Collections and timelines](plans/collections.md) | 34 | shape decided 2026-10-06, timelines 2026-11-29; not scheduled |
 | [Signing in with an organisation's own accounts](plans/organisation-sign-in.md) | row 159 | planned 2026-11-30: OpenID Connect, CAS and LDAP in the first quarter of 2027, SAML when an organisation asks |
 | [Lists of profiles](plans/lists.md) | row 189 | kept for later, 2026-11-30 |
