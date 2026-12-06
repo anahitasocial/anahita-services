@@ -30,6 +30,20 @@ spec:
                   name: anahita-config
                   key: GRPC_TLS
                   optional: true
+            # TLS to MySQL (anahita-libs/data): on unless MYSQL_TLS says off,
+            # or ENV is dev; the server checked against MYSQL_TLS_CA.
+            - name: MYSQL_TLS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: MYSQL_TLS
+                  optional: true
+            - name: MYSQL_TLS_CA
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: MYSQL_TLS_CA
+                  optional: true
             - name: FILE_SERVICE_ADDR
               valueFrom:
                 configMapKeyRef:
@@ -94,6 +108,9 @@ spec:
             - name: grpc-tls
               mountPath: /run/secrets/grpc
               readOnly: true
+            - name: mysql-ca
+              mountPath: /run/secrets/mysql-ca
+              readOnly: true
       volumes:
         # Where an archive is made before it is stored: as much room as the
         # largest one, which is every picture and video one person posted.
@@ -104,3 +121,9 @@ spec:
         - name: grpc-tls
           secret:
             secretName: anahita-grpc-client
+        # A MySQL of one's own, as RDS: its authority, made by an
+        # overlay (MYSQL_TLS_CA=/run/secrets/mysql-ca/ca.crt). None here.
+        - name: mysql-ca
+          configMap:
+            name: anahita-mysql-ca
+            optional: true

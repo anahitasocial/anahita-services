@@ -52,11 +52,40 @@ spec:
                   name: anahita-config
                   key: GRPC_TLS
                   optional: true
+            # TLS to MySQL (anahita-libs/data): on unless MYSQL_TLS says off,
+            # or ENV is dev; the server checked against MYSQL_TLS_CA.
+            - name: MYSQL_TLS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: MYSQL_TLS
+                  optional: true
+            - name: MYSQL_TLS_CA
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: MYSQL_TLS_CA
+                  optional: true
             - name: AMQP_ADDR
               valueFrom:
                 secretKeyRef:
                   name: anahita-secrets
                   key: AMQP_ADDR
+            # TLS to RabbitMQ (anahita-libs/event): on unless AMQP_TLS says
+            # off, or ENV is dev; AMQP_ADDR is then amqps://, the broker
+            # checked against AMQP_TLS_CA.
+            - name: AMQP_TLS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: AMQP_TLS
+                  optional: true
+            - name: AMQP_TLS_CA
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: AMQP_TLS_CA
+                  optional: true
             - name: SECURE_COOKIE_KEY
               valueFrom:
                 secretKeyRef:
@@ -231,6 +260,9 @@ spec:
             - name: grpc-tls
               mountPath: /run/secrets/grpc
               readOnly: true
+            - name: mysql-ca
+              mountPath: /run/secrets/mysql-ca
+              readOnly: true
       volumes:
         # The certificate this service presents when it calls a gRPC
         # service, and serves its internal calls with, from
@@ -238,6 +270,12 @@ spec:
         - name: grpc-tls
           secret:
             secretName: anahita-grpc-atproto
+        # A MySQL of one's own, as RDS: its authority, made by an
+        # overlay (MYSQL_TLS_CA=/run/secrets/mysql-ca/ca.crt). None here.
+        - name: mysql-ca
+          configMap:
+            name: anahita-mysql-ca
+            optional: true
 ---
 apiVersion: v1
 kind: Service

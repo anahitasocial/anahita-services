@@ -33,6 +33,20 @@ spec:
                   name: anahita-config
                   key: GRPC_TLS
                   optional: true
+            # TLS to MySQL (anahita-libs/data): on unless MYSQL_TLS says off,
+            # or ENV is dev; the server checked against MYSQL_TLS_CA.
+            - name: MYSQL_TLS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: MYSQL_TLS
+                  optional: true
+            - name: MYSQL_TLS_CA
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: MYSQL_TLS_CA
+                  optional: true
             # What people who are not signed in may see, and whether anything
             # new may be public. The same for every service.
             - name: SITE_READ_ACCESS
@@ -126,12 +140,21 @@ spec:
             - name: grpc-tls
               mountPath: /run/secrets/grpc
               readOnly: true
+            - name: mysql-ca
+              mountPath: /run/secrets/mysql-ca
+              readOnly: true
       volumes:
         # The certificate this service presents when it calls a gRPC
         # service, from k8s/base/grpc-tls.yml.
         - name: grpc-tls
           secret:
             secretName: anahita-grpc-client
+        # A MySQL of one's own, as RDS: its authority, made by an
+        # overlay (MYSQL_TLS_CA=/run/secrets/mysql-ca/ca.crt). None here.
+        - name: mysql-ca
+          configMap:
+            name: anahita-mysql-ca
+            optional: true
 ---
 apiVersion: v1
 kind: Service

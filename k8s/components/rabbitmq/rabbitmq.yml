@@ -19,10 +19,13 @@ spec:
     spec:
       containers:
         - name: rabbitmq
-          image: rabbitmq:3.12-alpine
+          # 4.x: Erlang 28 and later agree keys with X25519MLKEM768. A 3.12
+          # volume cannot be read by 4.x; see the CHANGELOG's upgrading
+          # steps for row 194.
+          image: rabbitmq:4.4-alpine
           ports:
-            - name: amqp
-              containerPort: 5672
+            - name: amqps
+              containerPort: 5671
           env:
             # The account in AMQP_ADDR. Created when the volume is empty;
             # changing it later means changing it in RabbitMQ too.
@@ -39,15 +42,30 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/rabbitmq
+            - name: tls
+              mountPath: /run/secrets/rabbitmq
+              readOnly: true
+            - name: tls-conf
+              mountPath: /etc/rabbitmq/conf.d/30-tls.conf
+              subPath: 30-tls.conf
+              readOnly: true
           readinessProbe:
             tcpSocket:
-              port: amqp
+              port: amqps
             initialDelaySeconds: 10
             periodSeconds: 10
           resources:
             requests:
               cpu: 50m
               memory: 128Mi
+      volumes:
+        # From the Certificate in rabbitmq-tls.yml.
+        - name: tls
+          secret:
+            secretName: anahita-rabbitmq-tls
+        - name: tls-conf
+          configMap:
+            name: rabbitmq-tls
   volumeClaimTemplates:
     - metadata:
         name: data
@@ -65,6 +83,6 @@ spec:
   selector:
     app: rabbitmq
   ports:
-    - name: amqp
-      port: 5672
-      targetPort: amqp
+    - name: amqps
+      port: 5671
+      targetPort: amqps

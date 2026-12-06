@@ -1,0 +1,77 @@
+# TLS to MySQL (anahita-web roadmap row 194): the server's certificate, from
+# the installation's own authority (base/grpc-tls.yml), naming it as the
+# services dial it. The services check it against the ca.crt they mount
+# already (MYSQL_TLS_CA, anahita-libs/data).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: anahita-mysql
+spec:
+  secretName: anahita-mysql-tls
+  commonName: mysql
+  dnsNames:
+    - mysql
+    - mysql.anahita.svc
+    - mysql.anahita.svc.cluster.local
+  usages:
+    - server auth
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: anahita-grpc
+    kind: Issuer
+---
+# MySQL reads its certificate at start, and again only when told to. The
+# certificate is renewed 30 days before it ends; told every day, MySQL takes
+# the new one within a day of it.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mysql-tls-reload
+spec:
+  schedule: "15 4 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: mysql-tls-reload
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: reload
+              image: mysql:9.6
+              command: ["mysql"]
+              args:
+                - --host=$(MYSQL_HOST)
+                - --user=root
+                - --ssl-mode=VERIFY_IDENTITY
+                - --ssl-ca=/run/secrets/grpc/ca.crt
+                - --execute=ALTER INSTANCE RELOAD TLS
+              env:
+                - name: MYSQL_HOST
+                  valueFrom:
+                    configMapKeyRef:
+                      name: anahita-config
+                      key: MYSQL_HOST
+                - name: MYSQL_PWD
+                  valueFrom:
+                    secretKeyRef:
+                      name: anahita-secrets
+                      key: MYSQL_ROOT_PASSWORD
+              volumeMounts:
+                - name: grpc-tls
+                  mountPath: /run/secrets/grpc
+                  readOnly: true
+          volumes:
+            - name: grpc-tls
+              secret:
+                secretName: anahita-grpc-client

@@ -1,3 +1,6 @@
 # Real secrets. Each overlay ships a secrets.env.example to copy.
 *secret*.yml
 secrets.env
+# Downloaded by the operator, from AWS (docs/deploying-eks.md): it changes
+# as AWS's authorities do, so it is not kept here.
+rds-global-bundle.pem

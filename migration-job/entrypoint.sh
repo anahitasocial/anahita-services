@@ -5,6 +5,29 @@ set -e  # Exit immediately if a command fails
 export GOOSE_DRIVER=mysql
 export GOOSE_DBSTRING="$MYSQL_USER:$MYSQL_PASSWORD@tcp($MYSQL_HOST:3306)/$MYSQL_DATABASE?parseTime=true"
 
+# TLS to MySQL, decided as the services decide it (anahita-libs/data):
+# MYSQL_TLS on or off; unset, on unless ENV is dev or unset. The server is
+# checked against MYSQL_TLS_CA, the installation's authority by default.
+# goose takes it in -certfile: it drops any tls= from its DSN.
+case "$(echo "${MYSQL_TLS:-}" | tr '[:upper:]' '[:lower:]')" in
+    on) mysql_tls=on ;;
+    off) mysql_tls=off ;;
+    "") if [ -n "${ENV:-}" ] && [ "$ENV" != dev ]; then mysql_tls=on; else mysql_tls=off; fi ;;
+    *) echo "MYSQL_TLS must be on or off, not $MYSQL_TLS" >&2; exit 1 ;;
+esac
+MYSQL_TLS_FLAGS=()
+GOOSE_TLS_FLAGS=()
+if [ "$mysql_tls" = on ]; then
+    ca="${MYSQL_TLS_CA:-/run/secrets/grpc/ca.crt}"
+    if [ ! -r "$ca" ]; then
+        echo "MYSQL_TLS is on, and the authority $ca cannot be read (set MYSQL_TLS_CA, or MYSQL_TLS=off)" >&2
+        exit 1
+    fi
+    MYSQL_TLS_FLAGS=(--ssl --ssl-ca="$ca" --ssl-verify-server-cert)
+    GOOSE_TLS_FLAGS=(-certfile "$ca")
+    echo "MySQL over TLS, checked against $ca."
+fi
+
 # stamp_migrations records every migration as already applied.
 #
 # schema/init.sql and legacy/upgrade.sql both produce the whole schema, every
@@ -19,7 +42,7 @@ export GOOSE_DBSTRING="$MYSQL_USER:$MYSQL_PASSWORD@tcp($MYSQL_HOST:3306)/$MYSQL_
 stamp_migrations() {
     echo "Recording the schema as current so goose does not replay it..."
 
-    mysql -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" <<'SQL'
+    mysql "${MYSQL_TLS_FLAGS[@]}" -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" <<'SQL'
 CREATE TABLE IF NOT EXISTS goose_db_version (
     id serial NOT NULL,
     version_id bigint NOT NULL,
@@ -39,7 +62,7 @@ SQL
     done
 
     for version in $versions; do
-        mysql -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "
+        mysql "${MYSQL_TLS_FLAGS[@]}" -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "
             INSERT INTO goose_db_version (version_id, is_applied)
             SELECT $version, 1 FROM DUAL
             WHERE NOT EXISTS (
@@ -54,7 +77,7 @@ echo "Checking database migration status..."
 
 # Wait for MySQL to be ready
 echo "Waiting for MySQL to be available..."
-until mysql -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" -e "SELECT 1" &>/dev/null; do
+until mysql "${MYSQL_TLS_FLAGS[@]}" -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" -e "SELECT 1" &>/dev/null; do
   sleep 2
   echo "Still waiting for MySQL..."
 done
@@ -62,21 +85,21 @@ done
 echo "MySQL is ready. Proceeding with migration..."
 
 # Check if the database is empty (no tables at all)
-TABLE_COUNT=$(mysql -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" -D "$MYSQL_DATABASE" -se "
+TABLE_COUNT=$(mysql "${MYSQL_TLS_FLAGS[@]}" -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" -D "$MYSQL_DATABASE" -se "
 SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$MYSQL_DATABASE';")
 
 TABLE_COUNT=${TABLE_COUNT//[^0-9]/}  # Trim non-numeric chars
 
 if [[ -z "$TABLE_COUNT" || "$TABLE_COUNT" -eq 0 ]]; then
     echo "No tables found. Running initial schema setup..."
-    mysql -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" < ./schema/init.sql
+    mysql "${MYSQL_TLS_FLAGS[@]}" -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" < ./schema/init.sql
     echo "Initial schema setup completed."
     stamp_migrations
     exit 0
 fi
 
 # Check if legacy tables exist
-LEGACY_TABLES=$(mysql -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" -D "$MYSQL_DATABASE" -se "
+LEGACY_TABLES=$(mysql "${MYSQL_TLS_FLAGS[@]}" -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" -D "$MYSQL_DATABASE" -se "
 SELECT COUNT(*) FROM information_schema.tables
 WHERE table_schema = '$MYSQL_DATABASE'
 AND (table_name LIKE '%_edges' OR table_name LIKE '%_nodes');")
@@ -85,7 +108,7 @@ LEGACY_TABLES=${LEGACY_TABLES//[^0-9]/}
 
 if [[ -n "$LEGACY_TABLES" && "$LEGACY_TABLES" -gt 0 ]]; then
     echo "Legacy tables detected. Running legacy schema upgrade..."
-    mysql -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" < ./legacy/upgrade.sql
+    mysql "${MYSQL_TLS_FLAGS[@]}" -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" < ./legacy/upgrade.sql
     echo "Legacy schema upgrade completed."
     stamp_migrations
     exit 0
@@ -113,9 +136,9 @@ for file in ./migrations/*.sql; do
     [ -e "$file" ] || continue
     kept="$kept, $(basename "$file" | cut -d_ -f1)"
 done
-mysql -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "
+mysql "${MYSQL_TLS_FLAGS[@]}" -h "$MYSQL_HOST" -P 3306 -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "
     DELETE FROM goose_db_version
     WHERE version_id BETWEEN 1 AND 20261122000001
         AND version_id NOT IN ($kept);"
-goose -dir ./migrations up
+goose "${GOOSE_TLS_FLAGS[@]}" -dir ./migrations up
 echo "Goose migrations completed."

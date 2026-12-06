@@ -3,3 +3,4 @@ kind: Component
 
 resources:
   - rabbitmq.yml
+  - rabbitmq-tls.yml

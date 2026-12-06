@@ -88,7 +88,7 @@ func (p *Publisher) channel() (*amqp.Channel, error) {
 
 	// Once, without waiting: an event is sent while somebody waits for an
 	// answer, and the next event tries again.
-	conn, err := amqp.Dial(p.config.GetAmqpAddr())
+	conn, err := dial(p.config.GetAmqpAddr())
 	if err != nil {
 		return nil, err
 	}

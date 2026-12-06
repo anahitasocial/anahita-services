@@ -28,6 +28,11 @@ configMapGenerator:
     behavior: merge
     envs:
       - config.env
+  # RDS's authorities, which the services check MySQL against (config.env,
+  # MYSQL_TLS_CA). AWS's bundle, downloaded by the operator.
+  - name: anahita-mysql-ca
+    files:
+      - ca.crt=rds-global-bundle.pem
   - name: anahita-oauth-clients
     files:
       - oauth_seed_clients.json

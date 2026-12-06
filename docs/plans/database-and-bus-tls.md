@@ -2,7 +2,8 @@
 
 *Asked for by the user on 2026-12-05, after the post-quantum audit of that
 day found the calls between the services encrypted and these two
-connections not encrypted at all. Not begun. See anahita-web's
+connections not encrypted at all. Its four open points settled by the
+user the same day, as proposed; begun the same day. See anahita-web's
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md)
 for order.*
 
@@ -10,15 +11,34 @@ for order.*
 
 | # | What | Status |
 | --- | --- | --- |
-| 1 | MySQL: the services, the jobs and the server, in the cluster and on RDS | ⬜ |
-| 2 | RabbitMQ: 4.x on Erlang 28, then TLS, and the services through it | ⬜ |
+| 1 | MySQL: the services, the jobs and the server, in the cluster and on RDS | ✅ |
+| 2 | RabbitMQ: 4.x on Erlang 28, then TLS, and the services through it | ✅ |
 | 3 | banu.io, the recipes, the docs and the changelog | ⬜ |
+
+1. Phase 1 (2026-12-05): `anahita-libs/data` (`tls.go`: `MYSQL_TLS`,
+   `MYSQL_TLS_CA`, a connector with the server checked), the settings and
+   an optional `anahita-mysql-ca` volume in the 20 workloads that read
+   `DSN`, the `mysql` component's Certificate, flags and
+   `mysql-tls-reload`, the migration and backup jobs, and RDS's bundle in
+   the `aws` overlay. Tried on k3d: 20 connections from the services, all
+   TLS 1.3; plain text refused (3159); the migration job (its `mysql` and
+   goose), the backup and the reload connected; every overlay builds.
+2. Phase 2 (2026-12-05): `anahita-libs/event` (`tls.go`: `AMQP_TLS`,
+   `AMQP_TLS_CA`, `amqps://` required with TLS on, `DialTLS`), the two
+   settings in the 15 workloads that read `AMQP_ADDR`, and the `rabbitmq`
+   component on `rabbitmq:4.4-alpine` (Erlang 29, OpenSSL 3.5.10) with its
+   Certificate and `30-tls.conf`. A fresh broker, not an upgrade through
+   3.13: every queue is a service's own, exclusive and not durable, so
+   nothing kept is lost. `docker-compose.yml` runs 4.4 too, in plain text,
+   in `db-data/rabbitmq4/`. Tried on k3d: 13 connections, all TLS 1.3 on
+   5671; `X25519MLKEM768` agreed, checked with `openssl s_client`; 5672
+   closed; no bus errors in any service.
 
 ## Contents
 
 1. [Why](#why)
 2. [What there is](#what-there-is)
-3. [To be decided](#to-be-decided)
+3. [Settled](#settled)
 4. [Proposed](#proposed)
 5. [Left for later](#left-for-later)
 6. [Phases](#phases)
@@ -60,23 +80,26 @@ recorded now could not be read later.
 6. **The recipes** are k3s overlays built from these k8s files, and get
    whatever they get.
 
-## To be decided
+## Settled
+
+The user, 2026-12-05: "I'm ok with your proposed yes", for all four.
+
 
 1. **Passwords alone, or certificates too?** The services hold client
    certificates from the installation's authority already, and both
    servers can ask for one.
-   - **Proposed:** TLS with the server checked, and the passwords as now.
+   - **Settled:** TLS with the server checked, and the passwords as now.
      Client certificates can come later, as one more setting, if somebody
      asks (minimal).
 2. **RabbitMQ's upgrade in this row?** Post-quantum key agreement needs
    Erlang 28, which RabbitMQ supports fully from 4.3.6 and 4.4.0.
-   - **Proposed:** yes, first in phase 2: 3.12 is out of support anyway.
+   - **Settled:** yes, first in phase 2: 3.12 is out of support anyway.
 3. **On by default?**
-   - **Proposed:** yes, everywhere but development, as `GRPC_TLS` is, and
+   - **Settled:** yes, everywhere but development, as `GRPC_TLS` is, and
      failing closed: a service that is told to use TLS and cannot does not
      fall back to plain text.
 4. **RDS's authority:** AWS's bundle is in no system's trust store.
-   - **Proposed:** the AWS overlay makes a ConfigMap from the bundle the
+   - **Settled:** the AWS overlay makes a ConfigMap from the bundle the
      operator downloads (`global-bundle.pem`, kustomize's
      `configMapGenerator`), mounted where `MYSQL_TLS_CA` points; not baked
      into the images.
@@ -109,27 +132,35 @@ recorded now could not be read later.
      `ssl_options.supported_groups.1 = x25519mlkem768` on Erlang 28.
 4. **Renewal:** cert-manager replaces the files; MySQL reads them only on
    `ALTER INSTANCE RELOAD TLS`, and RabbitMQ keeps them in a cache.
-   - **Proposed:** the daily backup job, which signs in as root already,
-     reloads MySQL's; RabbitMQ's cache is cleared the way its docs say,
-     to be checked when it is built. The certificates live 90 days and
-     renew 30 days early, so a daily reload is in time.
-5. **The jobs:** `goose`'s command and the migration job's `mysql` take
-   the CA through `SSL_CERT_FILE` and `--ssl-ca` with the server's name
-   checked; the migration job mounts the installation's CA, which it does
-   not now. `mysqldump` the same, with `--ssl-mode=VERIFY_IDENTITY`.
+   - **Built:** a CronJob of the `mysql` component, `mysql-tls-reload`,
+     tells MySQL each day at 04:15 UTC: in the component, not the backup
+     job, for the `generic` overlay runs MySQL with no backup. The
+     certificates live 90 days and renew 30 days early, so a daily reload
+     is in time. RabbitMQ needs nothing: Erlang notices renewed files on
+     its own within minutes, and new connections take them.
+5. **The jobs:** the migration job's `mysql` takes the CA in `--ssl-ca`
+   with `--ssl-verify-server-cert`, and goose in its own `-certfile`: goose
+   3.6.1 drops any `tls=` from its DSN. The migration job mounts the
+   installation's CA, which it did not. `mysqldump` with
+   `--ssl-mode=VERIFY_IDENTITY`.
 6. **On RDS:** `require_secure_transport` set in its parameter group, so
    that a forgotten setting fails rather than sending in plain text.
 7. **Post-quantum:** the services offer `X25519MLKEM768` first. MySQL
-   agrees to it if the image's OpenSSL is 3.5 or later; which it is, and
-   whether RDS does, is checked and written down, not assumed. RabbitMQ
-   with Erlang 28 and the setting above.
+   9.6 agrees only P-256 and P-384, though its image's OpenSSL is 3.5.1:
+   its key exchanges are its own choice, set by `tls_kex` only from MySQL
+   26.x (Left for later, 4). RabbitMQ with Erlang 28 and the setting
+   above.
 
 ## Left for later
 
-1. Client certificates for MySQL and RabbitMQ (To be decided, 1).
+1. Client certificates for MySQL and RabbitMQ (Settled, 1).
 2. Development with TLS: `docker compose` stays plain, as gRPC does
    there; k3d is where it is tried.
 3. Amazon MQ in place of RabbitMQ in the cluster on AWS.
+4. **Post-quantum MySQL:** `tls_kex=X25519MLKEM768:…` needs MySQL 26.x,
+   an upgrade of the database of its own, with banu.io's data; RDS
+   whenever AWS offers it. Until then the connections are TLS 1.3 with
+   P-256, checked and encrypted, not post-quantum.
 
 ## Phases
 

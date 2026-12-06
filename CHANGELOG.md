@@ -48,6 +48,19 @@ Releases before v1.0.17 are described on GitHub, under
   Mastodon ticks once the site links back with `rel="me"`; when the mark
   changes, the profile is sent again to its followers' servers (row 63,
   phase 4; [Federation](docs/federation.md#what-other-servers-are-told)).
+- The services reach MySQL over TLS, the server's certificate checked
+  (row 194, phase 1): `MYSQL_TLS`, on except in development, and
+  `MYSQL_TLS_CA`. The `mysql` component has its certificate from the
+  installation's own authority, refuses plain text, and reads a renewed
+  certificate each day (`mysql-tls-reload`); the migration and backup jobs
+  connect the same way. On AWS, RDS is checked against AWS's bundle
+  ([TLS to MySQL](docs/configuration.md#tls-to-mysql)).
+- The services reach RabbitMQ over TLS, the broker's certificate checked
+  (row 194, phase 2): `AMQP_TLS`, on except in development, and
+  `AMQP_TLS_CA`. The `rabbitmq` component is RabbitMQ 4.4, has its
+  certificate from the installation's own authority, and listens on 5671
+  alone; keys are agreed with `X25519MLKEM768`, post-quantum
+  ([TLS to RabbitMQ](docs/configuration.md#tls-to-rabbitmq)).
 
 ### Changed
 
@@ -84,6 +97,28 @@ Releases before v1.0.17 are described on GitHub, under
    graph-grpc-service, actor-service, syndication-service and the gateway
    (nginx) together, with syndication-worker and notification-service:
    the gateway sends `/:kind/:id/domain` to syndication-service.
+4. **MySQL over TLS** (row 194). On Kubernetes, apply everything at once:
+   the `mysql` component restarts with its certificate and refuses plain
+   text, and the services and jobs, from this release, reach it over TLS.
+   With a MySQL of your own, give its authority first
+   (`anahita-mysql-ca` and `MYSQL_TLS_CA`, or for RDS the bundle in
+   `k8s/overlays/aws/rds-global-bundle.pem`), or set `MYSQL_TLS=off`
+   until it is ready: with neither, the services do not start
+   ([TLS to MySQL](docs/configuration.md#tls-to-mysql)).
+5. **RabbitMQ 4.4, over TLS** (row 194). RabbitMQ 4 cannot read 3.12's
+   volume, so the broker starts again, empty. That loses nothing kept: the
+   queues are the services' own, made as each starts and gone when it
+   stops. Remove the old broker and its volume, change `AMQP_ADDR` in
+   `secrets.env` to `amqps://…@rabbitmq:5671`, and apply:
+
+   ~~~sh
+   kubectl --kubeconfig ~/.kube/<your-site>.yaml -n anahita delete statefulset/rabbitmq pvc/data-rabbitmq-0
+   ~~~
+
+   Events sent in the minute it takes are lost, as in any restart of the
+   broker: do it at a quiet hour. With a broker of your own, give it TLS
+   first, or set `AMQP_TLS=off`
+   ([TLS to RabbitMQ](docs/configuration.md#tls-to-rabbitmq)).
 
 ## v1.9.10 Birth, 2026-12-05
 

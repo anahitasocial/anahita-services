@@ -23,6 +23,13 @@ spec:
           image: mysql:9.6
           args:
             - --group_concat_max_len=64000
+            # TLS only (mysql-tls.yml): a connection in plain text is
+            # refused, whatever a client asks for.
+            - --ssl-ca=/run/secrets/mysql/ca.crt
+            - --ssl-cert=/run/secrets/mysql/tls.crt
+            - --ssl-key=/run/secrets/mysql/tls.key
+            - --require-secure-transport=ON
+            - --tls-version=TLSv1.2,TLSv1.3
           ports:
             - name: mysql
               containerPort: 3306
@@ -52,6 +59,9 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/mysql
+            - name: tls
+              mountPath: /run/secrets/mysql
+              readOnly: true
           readinessProbe:
             exec:
               command: ["mysqladmin", "ping", "-h", "127.0.0.1"]
@@ -61,6 +71,10 @@ spec:
             requests:
               cpu: 100m
               memory: 512Mi
+      volumes:
+        - name: tls
+          secret:
+            secretName: anahita-mysql-tls
   volumeClaimTemplates:
     - metadata:
         name: data

@@ -126,6 +126,7 @@ and the nodes' security group `eksctl-anahita-cluster-ClusterSharedNodeSecurityG
    | Database | `anahita`, with its own user, which needs every right on it ([Database, Valkey and RabbitMQ](deploying.md#database-valkey-and-rabbitmq)) |
    | Backups | Automated, kept 7 days or more |
    | Character set | `utf8mb4`, the default |
+   | Parameter group | Its own, with `require_secure_transport` set to `1`, so that nothing reaches it in plain text |
 
 3. **ElastiCache:**
 
@@ -138,6 +139,16 @@ and the nodes' security group `eksctl-anahita-cluster-ClusterSharedNodeSecurityG
 
 Put the database's address in `MYSQL_HOST` and `DSN`, and the cache's
 primary address in `VALKEY_ADDR`.
+
+The services reach RDS over TLS and check its certificate against AWS's
+own authorities, which are in no system's trust store. Download AWS's
+bundle beside the overlay's files; `kustomization.yml` makes it the
+`anahita-mysql-ca` ConfigMap, and `config.env` points `MYSQL_TLS_CA` at it
+([TLS to MySQL](configuration.md#tls-to-mysql)):
+
+~~~sh
+curl -fsSL -o k8s/overlays/aws/rds-global-bundle.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
+~~~
 
 ## Mail
 

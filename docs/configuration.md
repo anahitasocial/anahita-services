@@ -14,26 +14,28 @@ On Kubernetes the same variables go in an overlay's `config.env` and
 1. [Shared](#shared)
 2. [Client addresses](#client-addresses)
 3. [Internal calls](#internal-calls)
-4. [MySQL, RabbitMQ and Garage on the cluster](#mysql-rabbitmq-and-garage-on-the-cluster)
-5. [Server identity](#server-identity)
-6. [Rules and promises](#rules-and-promises)
-7. [Registration](#registration)
-8. [Privacy of the installation](#privacy-of-the-installation)
-9. [First super administrator](#first-super-administrator)
-10. [OAuth signing and encryption](#oauth-signing-and-encryption)
-11. [Storage](#storage)
-12. [Locations](#locations)
-13. [Notifications](#notifications)
-14. [Trending](#trending)
-15. [Explore](#explore)
-16. [Mail](#mail)
-17. [Abuse reports](#abuse-reports)
-18. [Account cleanup](#account-cleanup)
-19. [Federation](#federation)
-20. [The web shell](#the-web-shell)
-21. [Photos](#photos)
-22. [Video](#video)
-23. [Download your data](#download-your-data)
+4. [TLS to MySQL](#tls-to-mysql)
+5. [TLS to RabbitMQ](#tls-to-rabbitmq)
+6. [MySQL, RabbitMQ and Garage on the cluster](#mysql-rabbitmq-and-garage-on-the-cluster)
+7. [Server identity](#server-identity)
+8. [Rules and promises](#rules-and-promises)
+9. [Registration](#registration)
+10. [Privacy of the installation](#privacy-of-the-installation)
+11. [First super administrator](#first-super-administrator)
+12. [OAuth signing and encryption](#oauth-signing-and-encryption)
+13. [Storage](#storage)
+14. [Locations](#locations)
+15. [Notifications](#notifications)
+16. [Trending](#trending)
+17. [Explore](#explore)
+18. [Mail](#mail)
+19. [Abuse reports](#abuse-reports)
+20. [Account cleanup](#account-cleanup)
+21. [Federation](#federation)
+22. [The web shell](#the-web-shell)
+23. [Photos](#photos)
+24. [Video](#video)
+25. [Download your data](#download-your-data)
 
 ## Shared
 
@@ -45,7 +47,7 @@ On Kubernetes the same variables go in an overlay's `config.env` and
 | `VALKEY_DB` | HTTP services | Optional. The Valkey database number, `0` when left out. Useful when several installations share one Valkey |
 | `VALKEY_TLS` | HTTP services | `true` to connect to Valkey over TLS, which most managed Valkey and Redis services require. The certificate is checked against the host in `VALKEY_ADDR`. Default `false` |
 | `SECURE_COOKIE_KEY` | HTTP services | Key that seals what a session holds, in its cookie or in Valkey (AES-GCM: unreadable, and refused if changed). Changing it signs everybody out. auth-service also derives from it the key that sign-in codes are hashed with, so changing it invalidates the codes outstanding at that moment |
-| `AMQP_ADDR` | publishers and consumers | RabbitMQ, e.g. `amqp://rabbitmq:5672` |
+| `AMQP_ADDR` | publishers and consumers | RabbitMQ, e.g. `amqps://anahita:secret@rabbitmq:5671` on Kubernetes, `amqp://rabbitmq:5672` in `docker-compose.yml` ([TLS to RabbitMQ](#tls-to-rabbitmq)) |
 | `OAUTH_ISSUER` | all HTTP services | Issuer URL that tokens are signed with and checked against |
 | `OAUTH_JWKS_URL` | all HTTP services | Where public signing keys are fetched. Defaults to auth-service inside the network |
 | `WEB_ORIGIN` | nginx, actor-service | The web app's origin, e.g. `https://example.org`. For nginx, the one origin allowed to call the API with the session cookie. For actor-service, where the link in an event's calendar file leads; without it the link is left out. Default `http://localhost:3000` |
@@ -121,6 +123,45 @@ it does not name every service.
 A service written in another language joins in by loading the same three
 files in its gRPC library: present `tls.crt` and `tls.key`, trust `ca.crt`,
 and, for a server, require a client certificate.
+
+### TLS to MySQL
+
+The services reach MySQL over TLS, and check its certificate against an
+authority they trust (anahita-web roadmap row 194). On Kubernetes the
+`mysql` component's certificate comes from the installation's own
+authority, which every service mounts already, and it refuses a connection
+in plain text; there is nothing to configure. A MySQL of your own, such as
+RDS, takes its authority in `MYSQL_TLS_CA`
+([Database, Valkey and RabbitMQ](deploying.md#database-valkey-and-rabbitmq)).
+
+| Variable | Used by | Value |
+| --- | --- | --- |
+| `MYSQL_TLS` | services with a database, the migration job | `on` or `off`. Unset means `on`, except with `ENV=dev`, so `docker-compose.yml` stays in plain text. A service with it on and no authority to check MySQL against does not start |
+| `MYSQL_TLS_CA` | the same | The authority the server's certificate is checked against. Default `/run/secrets/grpc/ca.crt`, the installation's own; `/run/secrets/mysql-ca/ca.crt` for one an overlay puts in the `anahita-mysql-ca` ConfigMap |
+
+A `DSN` that says `tls=` itself keeps its own choice. The services offer
+`X25519MLKEM768`, post-quantum, first; MySQL 9.6 agrees P-256, for only
+MySQL 26.x lets the server choose post-quantum key exchanges. The `mysql`
+component's server reads a renewed certificate when `mysql-tls-reload`
+tells it to, every day at 04:15 UTC.
+
+### TLS to RabbitMQ
+
+The services reach RabbitMQ over TLS in the same way, and check its
+certificate against the same authority. On Kubernetes the `rabbitmq`
+component's certificate comes from the installation's own authority, and it
+listens on 5671, `amqps`, alone: its plain port, 5672, is closed. There is
+nothing to configure but `AMQP_ADDR`, which begins `amqps://`.
+
+| Variable | Used by | Value |
+| --- | --- | --- |
+| `AMQP_TLS` | publishers and consumers | `on` or `off`. Unset means `on`, except with `ENV=dev`, so `docker-compose.yml` stays in plain text. With it on, an `AMQP_ADDR` that begins `amqp://` is refused, and so is a missing authority: the service does not start |
+| `AMQP_TLS_CA` | the same | The authority the broker's certificate is checked against. Default `/run/secrets/grpc/ca.crt`, the installation's own |
+
+Keys are agreed with `X25519MLKEM768`, post-quantum: RabbitMQ 4.4 runs on
+Erlang 29 and OpenSSL 3.5, and offers it first, as the services do. A
+renewed certificate is taken within minutes, by new connections; there is
+no reload job.
 
 ### MySQL, RabbitMQ and Garage on the cluster
 

@@ -1116,9 +1116,11 @@ services:
       anahita-network:
         ipv4_address: 172.20.1.39
 
-# RabbitMQ - message broker
+# RabbitMQ - message broker. Plain text on a developer's machine (ENV=dev);
+# TLS in the clusters (k8s/components/rabbitmq). 4.x cannot read a 3.12
+# volume, so it has its own folder: ./db-data/rabbitmq/ can be deleted.
   rabbitmq:
-    image: 'rabbitmq:3.12-alpine'
+    image: 'rabbitmq:4.4-alpine'
     restart: always
     ports:
         - "5672:5672"
@@ -1126,7 +1128,7 @@ services:
         mode: replicated
         replicas: 1
     volumes:
-        - ./db-data/rabbitmq/:/var/lib/rabbitmq/
+        - ./db-data/rabbitmq4/:/var/lib/rabbitmq/
     networks:
       anahita-network:
         ipv4_address: 172.20.1.31

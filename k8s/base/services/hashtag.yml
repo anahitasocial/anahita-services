@@ -108,6 +108,21 @@ spec:
                 secretKeyRef:
                   name: anahita-secrets
                   key: AMQP_ADDR
+            # TLS to RabbitMQ (anahita-libs/event): on unless AMQP_TLS says
+            # off, or ENV is dev; AMQP_ADDR is then amqps://, the broker
+            # checked against AMQP_TLS_CA.
+            - name: AMQP_TLS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: AMQP_TLS
+                  optional: true
+            - name: AMQP_TLS_CA
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: AMQP_TLS_CA
+                  optional: true
           readinessProbe:
             httpGet:
               path: /ping

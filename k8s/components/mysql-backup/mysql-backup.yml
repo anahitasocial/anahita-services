@@ -25,7 +25,8 @@ spec:
           restartPolicy: Never
           initContainers:
             # The dump: one transaction, so it is consistent without locking
-            # the site; routines, triggers and events with it.
+            # the site; routines, triggers and events with it. Over TLS, the
+            # server checked against the installation's authority.
             - name: dump
               image: mysql:9.6
               command: ["bash", "-c"]
@@ -33,7 +34,8 @@ spec:
                 - |
                   set -euo pipefail
                   name="$MYSQL_DATABASE-$(date -u +%Y-%m-%dT%H%MZ).sql.gz"
-                  mysqldump -h "$MYSQL_HOST" -u root --single-transaction --set-gtid-purged=OFF \
+                  mysqldump -h "$MYSQL_HOST" -u root --ssl-mode=VERIFY_IDENTITY --ssl-ca=/run/secrets/grpc/ca.crt \
+                    --single-transaction --set-gtid-purged=OFF \
                     --routines --triggers --events "$MYSQL_DATABASE" | gzip > "/backup/$name"
                   echo "$name" > /backup/name
                   echo "mysql-backup: dumped $name, $(du -h "/backup/$name" | cut -f1)."
@@ -56,6 +58,9 @@ spec:
               volumeMounts:
                 - name: backup
                   mountPath: /backup
+                - name: grpc-tls
+                  mountPath: /run/secrets/grpc
+                  readOnly: true
           containers:
             - name: upload
               image: amazon/aws-cli:2.37.10
@@ -124,3 +129,6 @@ spec:
           volumes:
             - name: backup
               emptyDir: {}
+            - name: grpc-tls
+              secret:
+                secretName: anahita-grpc-client

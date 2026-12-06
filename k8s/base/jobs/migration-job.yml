@@ -42,3 +42,41 @@ spec:
                 secretKeyRef:
                   name: anahita-secrets
                   key: MYSQL_PASSWORD
+            # TLS to MySQL, decided as the services decide it
+            # (anahita-libs/data): on unless MYSQL_TLS says off, or ENV is
+            # dev; the server checked against MYSQL_TLS_CA.
+            - name: ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: ENV
+            - name: MYSQL_TLS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: MYSQL_TLS
+                  optional: true
+            - name: MYSQL_TLS_CA
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: MYSQL_TLS_CA
+                  optional: true
+          volumeMounts:
+            - name: grpc-tls
+              mountPath: /run/secrets/grpc
+              readOnly: true
+            - name: mysql-ca
+              mountPath: /run/secrets/mysql-ca
+              readOnly: true
+      volumes:
+        # The installation's authority, as every service mounts it.
+        - name: grpc-tls
+          secret:
+            secretName: anahita-grpc-client
+        # A MySQL of one's own, as RDS: its authority, made by an overlay
+        # (MYSQL_TLS_CA=/run/secrets/mysql-ca/ca.crt). None here.
+        - name: mysql-ca
+          configMap:
+            name: anahita-mysql-ca
+            optional: true

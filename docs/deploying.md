@@ -212,6 +212,12 @@ There is no rule yet about which service may call which.
 If a service mesh such as Linkerd already encrypts traffic between pods, set
 `GRPC_TLS=off` in `config.env` and leave this to the mesh.
 
+The same authority gives the `mysql` component its certificate, so that the
+services reach the database over TLS, and it refuses them in plain text
+([TLS to MySQL](configuration.md#tls-to-mysql)); and the `rabbitmq`
+component, which listens over TLS alone
+([TLS to RabbitMQ](configuration.md#tls-to-rabbitmq)).
+
 ## Object storage
 
 Uploads go to a bucket on any store that speaks the S3 API, set with the
@@ -384,9 +390,9 @@ To use a managed service instead, remove its line from `components:` in
 
 | Service | In `config.env` | In `secrets.env` |
 | --- | --- | --- |
-| MySQL 8 or later | `MYSQL_HOST` | `DSN`, `MYSQL_USER`, `MYSQL_PASSWORD` |
+| MySQL 8 or later | `MYSQL_HOST`, `MYSQL_TLS_CA` | `DSN`, `MYSQL_USER`, `MYSQL_PASSWORD` |
 | Valkey, or Redis | `VALKEY_ADDR`, and `VALKEY_TLS=true` if it requires TLS | `VALKEY_PASSWORD` |
-| RabbitMQ | | `AMQP_ADDR` |
+| RabbitMQ 4 | `AMQP_TLS_CA=/etc/ssl/certs/ca-certificates.crt`, the public authorities, for a broker with a public certificate | `AMQP_ADDR`, beginning `amqps://` |
 
 **From Redis to Valkey** (roadmap row 165). Until Valkey took its place,
 the component was `redis` and the settings `REDIS_*`. The old names are read
@@ -398,6 +404,12 @@ then remove what `kubectl apply` leaves behind:
 ~~~sh
 kubectl --kubeconfig ~/.kube/<your-site>.yaml -n anahita delete statefulset/redis service/redis pvc/data-redis-0
 ~~~
+
+**A MySQL of your own is reached over TLS.** Put its authority in an
+`anahita-mysql-ca` ConfigMap, as the `aws` overlay does from RDS's bundle,
+and set `MYSQL_TLS_CA=/run/secrets/mysql-ca/ca.crt`; have the server refuse
+plain text (`require_secure_transport`). `MYSQL_TLS=off` only for one that
+has no TLS ([TLS to MySQL](configuration.md#tls-to-mysql)).
 
 The database account needs every right on its own database, including
 creating and dropping stored procedures, which the upgrade from the PHP
