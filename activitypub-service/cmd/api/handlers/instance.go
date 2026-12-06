@@ -38,7 +38,9 @@ func (h *Handlers) InstanceActor(c echo.Context) error {
 	}
 
 	c.Response().Header().Set("Cache-Control", "public, max-age=180")
-	return activityJSON(c, ap.NewInstanceActor(h.addresses, publicKey))
+	actor := ap.NewInstanceActor(h.addresses, publicKey)
+	actor.AssertionMethod = h.multikeysOf(instanceNodeID, actor.ID)
+	return activityJSON(c, actor)
 }
 
 // signing is the private halves that have been read, so that each is
@@ -61,7 +63,7 @@ func (h *Handlers) signerFor(nodeID int64, keyID string) (string, *rsa.PrivateKe
 	if _, err := h.publicKeyOf(nodeID); err != nil {
 		return "", nil, err
 	}
-	kept, err := h.Keys.Active(nodeID)
+	kept, err := h.Keys.Active(nodeID, keys.Algorithm)
 	if err != nil || kept == nil {
 		return "", nil, err
 	}

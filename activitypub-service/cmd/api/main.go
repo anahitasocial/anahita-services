@@ -105,6 +105,9 @@ func main() {
 		log.Println("ACTIVITYPUB_LAB is on: private addresses are fetched from. For the federation lab only.")
 		client = fetch.NewWith(userAgent, h.SignAsInstance, fetch.LabAddresses)
 	}
+	if err := client.SignWith(config.HTTPSignatures); err != nil {
+		log.Fatalf("ACTIVITYPUB_HTTP_SIGNATURES: %v", err)
+	}
 	env.Fetcher = client
 	env.Poster = client
 	env.Lab = config.Lab

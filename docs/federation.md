@@ -1231,10 +1231,24 @@ description. What the installation asks for in nobody's name, such as a
 lookup, it signs as itself (`/ap/actor`): many servers answer nobody who
 does not say who is asking.
 
-The signature is over the request's target, its host, its date and, when it
-has a body, a digest of the body (`activitypub-service/httpsig`). Each of
-the four is one an attack goes through without, and each has a test. A
-request dated more than fifteen minutes from now is refused.
+Two forms of signature are read and sent (`activitypub-service/httpsig`):
+
+| | Draft-cavage | RFC 9421, HTTP Message Signatures |
+| --- | --- | --- |
+| Read | When the request has no `Signature-Input` | When it has |
+| What must be signed | The target, the host, the date and, with a body, its `Digest` | `@method`, `@target-uri`, `created`, `keyid` and, with a body, its `Content-Digest` |
+| Keys | RSA | RSA, ECDSA P-256, Ed25519 and ML-DSA-44, post-quantum |
+| Sent | First, every time | After a 400 or 401 to draft-cavage, once; or alone, with `ACTIVITYPUB_HTTP_SIGNATURES=rfc9421` |
+
+Each part that must be signed is one an attack goes through without, and
+each has a test. A request dated, or `created`, more than fifteen minutes
+from now either way is refused, and so is one past its `expires`.
+
+A key named by a request is the one in the sender's `publicKey`, or one of
+the Multikeys (FEP-521a) in their `assertionMethod` or `authentication`:
+controlled by them, named on their own server, ten at most. The RSA key is
+kept with the profile; the others are read from their description each
+time they sign, until somebody signs with them often enough to keep them.
 
 **Behind a proxy, the `Host` the service is given must be the one that was
 asked for.** The host is part of what is signed. The gateway and the
@@ -1244,7 +1258,11 @@ every signature fail, in both directions.
 - A key is made when a person turns federation on (RSA, 2048 bits, which is
   what every server understands), and for anybody on the fediverse who has
   none the first time one is asked for: a website's, for one.
-- The private half is kept in `actor_keys`, encrypted by the means
+- Beside it, an ML-DSA-44 key (FIPS 204, post-quantum), made the first time
+  the profile's description is read, and published there in
+  `assertionMethod` as a Multikey, `#ml-dsa-44-key`. Nothing is signed with
+  it yet: that waits for other servers to read it.
+- The private halves are kept in `actor_keys`, one of each kind in use, encrypted by the means
   auth-service keeps its secrets: `CRYPT_BACKEND` and `CRYPT_LOCAL_KEY`
   ([Configuration](configuration.md)). **Losing that key loses every
   person's signing key,** and with it their followers elsewhere: it is in

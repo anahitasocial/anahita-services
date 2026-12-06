@@ -75,6 +75,11 @@ var actorContext = []any{
 		"schema":        "http://schema.org#",
 		"PropertyValue": "schema:PropertyValue",
 		"value":         "schema:value",
+		// Multikeys (FEP-521a), in the terms of the security vocabulary.
+		"Multikey":           "sec:Multikey",
+		"assertionMethod":    map[string]string{"@id": "sec:assertionMethod", "@type": "@id", "@container": "@set"},
+		"controller":         map[string]string{"@id": "sec:controller", "@type": "@id"},
+		"publicKeyMultibase": "sec:publicKeyMultibase",
 	},
 }
 
@@ -111,6 +116,18 @@ type Actor struct {
 	// The links on a profile: its verified domain (roadmap row 63 of
 	// anahita-web).
 	Attachment []ProfileLink `json:"attachment,omitempty"`
+	// Their other keys, as Multikeys (FEP-521a): ML-DSA-44, post-quantum,
+	// beside the RSA key in publicKey (roadmap row 196).
+	AssertionMethod []Multikey `json:"assertionMethod,omitempty"`
+}
+
+// Multikey is a public key as FEP-521a and W3C Controlled Identifiers
+// publish it: its kind in the multicodec prefix of publicKeyMultibase.
+type Multikey struct {
+	ID                 string `json:"id"`
+	Type               string `json:"type"`
+	Controller         string `json:"controller"`
+	PublicKeyMultibase string `json:"publicKeyMultibase"`
 }
 
 // ProfileLink is one of a profile's links, as Mastodon sends them: a

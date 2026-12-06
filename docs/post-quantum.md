@@ -71,12 +71,19 @@ once it exists: a signature made today cannot be broken later in a way
 that matters, as a recorded key exchange can. They are all classical for
 now, and will change with the standards around them.
 
+The fediverse is ready for the change on this side
+([Signing keys and signed requests](federation.md#signing-keys-and-signed-requests)):
+a request signed with RFC 9421 (HTTP Message Signatures) is read with an
+RSA, ECDSA, Ed25519 or ML-DSA-44 key, post-quantum (FIPS 204), as other
+servers publish them; and each profile here publishes an ML-DSA-44 key of
+its own beside its RSA key, as a Multikey.
+
 | What is signed | With | Waiting for |
 | --- | --- | --- |
 | The server's public certificate | RSA or ECDSA, from Let's Encrypt | Let's Encrypt's post-quantum certificates, ML-DSA, planned for 2027 |
 | The certificates between the services, MySQL and RabbitMQ | ECDSA P-256, from the installation's own authority (cert-manager) | ML-DSA in cert-manager, in alpha since v1.22 |
 | Sign-in tokens (OAuth) | RS256 | A post-quantum JWT algorithm, still a draft |
-| What is sent to the fediverse (HTTP signatures) | RSA-2048, each profile its own key | A fediverse standard that other servers read |
+| What is sent to the fediverse (HTTP signatures) | RSA-2048, each profile its own key; draft-cavage, and RFC 9421 to a server that asks for it | Other servers reading ML-DSA-44 signatures, before Anahita signs with the ML-DSA-44 key each profile already publishes |
 | What is sent to Bluesky | P-256 or secp256k1, as AT Protocol requires | AT Protocol itself |
 
 ## Checking a connection

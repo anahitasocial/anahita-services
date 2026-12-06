@@ -10,6 +10,30 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- HTTP Message Signatures, RFC 9421 (row 196). A request to an inbox
+  signed with RFC 9421 is read, with RSA, ECDSA P-256, Ed25519 or
+  ML-DSA-44 keys, post-quantum, from the sender's `publicKey` or their
+  Multikeys (FEP-521a). What is sent is signed with draft-cavage first, as
+  before, and again with RFC 9421 after a 400 or 401;
+  `ACTIVITYPUB_HTTP_SIGNATURES=rfc9421` signs with RFC 9421 alone
+  ([Signing keys and signed requests](docs/federation.md#signing-keys-and-signed-requests)).
+- Each profile publishes an ML-DSA-44 key beside its RSA key, in
+  `assertionMethod` as a Multikey, made the first time its description is
+  read. Nothing is signed with it yet.
+
+### Changed
+
+- `actor_keys` keeps one key in use of each kind for a profile (migration
+  20261205000002).
+
+### Upgrading
+
+- Nothing to do: the migration runs with the release.
+
 ## v1.11.0 Birth, 2026-12-05
 
 ### Added

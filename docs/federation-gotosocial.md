@@ -203,7 +203,7 @@ GoToSocial posts carry an `interactionPolicy`: `canLike`, `canReply` and
 | What helps GoToSocial | This server |
 | --- | --- |
 | Every GET signed | ✅ |
-| Draft-cavage, never RFC 9421 | ✅ `httpsig.Sign` signs draft-cavage only |
+| Draft-cavage, never RFC 9421 | ✅ draft-cavage first; RFC 9421 only after a 400 or 401, which GoToSocial does not answer to a good draft-cavage signature |
 | One RSA key, the `keyId` the same as `publicKey.id` | ✅ `#main-key` both |
 | GoToSocial's `/main-key` key ids read | ✅ (the lab follows and posts both ways) |
 | Answers in the type asked for | ✅ `activityJSON` |

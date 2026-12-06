@@ -1,7 +1,11 @@
 package handlers
 
 import (
+	"activitypub/multikey"
+	"crypto/mldsa"
+	"crypto/x509"
 	"encoding/json"
+	"encoding/pem"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -152,26 +156,41 @@ func (f *fakeAccounts) Set(id int64, enabled bool) error {
 	return nil
 }
 
+// The RSA keys in kept, counted in adds; the ML-DSA-44 keys in mldsa.
 type fakeKeys struct {
-	mu   sync.Mutex
-	kept map[int64]*repositories.Key
-	adds int
+	mu    sync.Mutex
+	kept  map[int64]*repositories.Key
+	adds  int
+	mldsa map[int64]*repositories.Key
 }
 
-func (f *fakeKeys) Active(id int64) (*repositories.Key, error) {
+func (f *fakeKeys) of(algorithm string) map[int64]*repositories.Key {
+	if algorithm == keys.Algorithm {
+		return f.kept
+	}
+	if f.mldsa == nil {
+		f.mldsa = map[int64]*repositories.Key{}
+	}
+	return f.mldsa
+}
+
+func (f *fakeKeys) Active(id int64, algorithm string) (*repositories.Key, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return f.kept[id], nil
+	return f.of(algorithm)[id], nil
 }
 
 func (f *fakeKeys) Add(key *repositories.Key) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if f.kept[key.NodeID] != nil {
+	kept := f.of(key.Algorithm)
+	if kept[key.NodeID] != nil {
 		return repositories.ErrKeyExists
 	}
-	f.kept[key.NodeID] = key
-	f.adds++
+	kept[key.NodeID] = key
+	if key.Algorithm == keys.Algorithm {
+		f.adds++
+	}
 	return nil
 }
 
@@ -485,6 +504,32 @@ func TestAPersonIsDescribedAsTheirPublicProfileIs(t *testing.T) {
 		t.Error("the two halves are of different keys")
 	}
 
+	// Beside it, their post-quantum key, ML-DSA-44, as a Multikey
+	// (roadmap row 196), whose private half is kept as the RSA key's is.
+	if len(actor.AssertionMethod) != 1 {
+		t.Fatalf("assertionMethod %+v", actor.AssertionMethod)
+	}
+	pq := actor.AssertionMethod[0]
+	if pq.ID != base+"#ml-dsa-44-key" || pq.Type != "Multikey" || pq.Controller != base {
+		t.Errorf("Multikey %+v", pq)
+	}
+	pqPublic, err := multikey.Decode(pq.PublicKeyMultibase)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pqKept := w.keys.mldsa[anaID]
+	if pqKept == nil || pqKept.Algorithm != keys.AlgorithmMLDSA44 || !strings.HasPrefix(pqKept.PrivateEncrypted, "sealed:") {
+		t.Fatalf("kept %+v", pqKept)
+	}
+	block, _ := pem.Decode([]byte(strings.TrimPrefix(pqKept.PrivateEncrypted, "sealed:")))
+	pqPrivate, err := x509.ParsePKCS8PrivateKey(block.Bytes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !pqPrivate.(*mldsa.PrivateKey).Public().(*mldsa.PublicKey).Equal(pqPublic) {
+		t.Error("the two halves of the ML-DSA-44 key are of different keys")
+	}
+
 	// Asked again, and by many at once, it is the same key.
 	var wait sync.WaitGroup
 	for i := 0; i < 8; i++ {
@@ -494,7 +539,8 @@ func TestAPersonIsDescribedAsTheirPublicProfileIs(t *testing.T) {
 			again := w.get(w.h.Actor, "/", "uuid", anaUUID)
 			var a ap.Actor
 			_ = json.Unmarshal(again.Body.Bytes(), &a)
-			if a.PublicKey.PublicKeyPem != actor.PublicKey.PublicKeyPem {
+			if a.PublicKey.PublicKeyPem != actor.PublicKey.PublicKeyPem ||
+				len(a.AssertionMethod) != 1 || a.AssertionMethod[0].PublicKeyMultibase != pq.PublicKeyMultibase {
 				t.Error("somebody was told a different key")
 			}
 		}()

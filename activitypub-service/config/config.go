@@ -32,6 +32,10 @@ type Config struct {
 	// a report another server sent (ABUSE_REPORT_INTERNAL_HOST; roadmap row
 	// 177).
 	AbuseReportHost string
+	// How requests to other servers are signed (ACTIVITYPUB_HTTP_SIGNATURES;
+	// roadmap row 196): `cavage`, the default, draft-cavage and RFC 9421
+	// after a 400 or 401; `rfc9421`, RFC 9421 alone.
+	HTTPSignatures string
 }
 
 func NewConfig() *Config {
@@ -44,6 +48,7 @@ func NewConfig() *Config {
 		CryptLocalKey:  os.Getenv("CRYPT_LOCAL_KEY"),
 		AwsKmsKeyId:    os.Getenv("AWS_KMS_KEY_ID"),
 	}
+	config.HTTPSignatures = strings.ToLower(strings.TrimSpace(os.Getenv("ACTIVITYPUB_HTTP_SIGNATURES")))
 	config.AbuseReportHost = strings.TrimSpace(os.Getenv("ABUSE_REPORT_INTERNAL_HOST"))
 	if config.AbuseReportHost == "" {
 		config.AbuseReportHost = "abuse-report-service"

@@ -1351,7 +1351,8 @@ CREATE TABLE IF NOT EXISTS actor_keys (
     `revoked_at` datetime DEFAULT NULL,
     `active_node_id` bigint unsigned GENERATED ALWAYS AS (IF(`revoked_at` IS NULL, `node_id`, NULL)) STORED,
     PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_active_node_id` (`active_node_id`),
+    -- One key in use of each kind: RSA, and ML-DSA-44 beside it.
+    UNIQUE KEY `uq_active_node_id` (`active_node_id`, `algorithm`),
     KEY `node_id` (`node_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 

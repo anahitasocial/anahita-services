@@ -78,7 +78,7 @@ func (h *Handlers) Inbox(c echo.Context) error {
 		return c.NoContent(http.StatusRequestEntityTooLarge)
 	}
 
-	sig, err := httpsig.Parse(req)
+	sig, err := httpsig.ParseIncoming(req)
 	if err != nil {
 		return c.NoContent(http.StatusUnauthorized)
 	}
@@ -186,7 +186,7 @@ func (h *Handlers) Inbox(c echo.Context) error {
 // one their own server gives for them now. A signature that fails against a
 // kept key is tried once more against a fresh one: people's keys do change,
 // and a kept one that is out of date must not shut them out for good.
-func (h *Handlers) signedBy(ctx context.Context, req *http.Request, body []byte, sig *httpsig.Signature) (*remote.Actor, error) {
+func (h *Handlers) signedBy(ctx context.Context, req *http.Request, body []byte, sig *httpsig.Incoming) (*remote.Actor, error) {
 	if h.Site.IsOurs(sig.KeyID) {
 		return nil, errors.New("signed in the name of this installation")
 	}
@@ -195,7 +195,7 @@ func (h *Handlers) signedBy(ctx context.Context, req *http.Request, body []byte,
 
 	if kept, err := h.Actors.ReadByKeyID(sig.KeyID); err == nil && kept != nil {
 		if key, err := keys.ParsePublic(kept.PublicKey); err == nil {
-			if err := httpsig.Verify(req, body, sig, key, now); err == nil {
+			if err := sig.Verify(req, body, key, now); err == nil {
 				return &remote.Actor{
 					ID: kept.URI, Inbox: kept.Inbox, SharedInbox: kept.SharedInbox,
 					KeyID: kept.KeyID, PublicKeyPEM: kept.PublicKey, Locked: kept.Locked,
@@ -207,6 +207,9 @@ func (h *Handlers) signedBy(ctx context.Context, req *http.Request, body []byte,
 		}
 	}
 
+	// Their key from their own server: the one in `publicKey`, or, signed
+	// with RFC 9421, one of their Multikeys (Ed25519, ML-DSA-44), which is
+	// read afresh each time and not kept.
 	owner, err := remote.KeyOwner(ctx, h.Fetcher, sig.KeyID)
 	if err != nil {
 		return nil, err
@@ -215,14 +218,11 @@ func (h *Handlers) signedBy(ctx context.Context, req *http.Request, body []byte,
 	if err != nil {
 		return nil, err
 	}
-	if actor.KeyID != sig.KeyID {
-		return nil, errors.New("the key named is not the one its owner has")
+	key := actor.Key(sig.KeyID)
+	if key == nil {
+		return nil, errors.New("the key named is not one its owner has")
 	}
-	key, err := keys.ParsePublic(actor.PublicKeyPEM)
-	if err != nil {
-		return nil, err
-	}
-	if err := httpsig.Verify(req, body, sig, key, now); err != nil {
+	if err := sig.Verify(req, body, key, now); err != nil {
 		return nil, err
 	}
 	return actor, nil

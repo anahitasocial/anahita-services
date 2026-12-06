@@ -19,16 +19,17 @@ type Key struct {
 	CreatedAt        time.Time
 }
 
-// ErrKeyExists says a node already has a key in use. Two requests can both
+// ErrKeyExists says a node already has a key of that kind in use. Two requests can both
 // find none and both make one; the second to save is told this, and reads
 // the first one's.
 var ErrKeyExists = errors.New("the node has a key already")
 
 // KeysInterface is the signing keys of the people here.
 type KeysInterface interface {
-	// Active is the key a node signs with now, or nil when it has none.
-	Active(nodeID int64) (*Key, error)
-	// Add keeps a new key for a node that has none in use.
+	// Active is a node's key of a kind (keys.Algorithm, keys.AlgorithmMLDSA44)
+	// in use now, or nil when it has none.
+	Active(nodeID int64, algorithm string) (*Key, error)
+	// Add keeps a new key for a node that has none of its kind in use.
 	Add(key *Key) error
 }
 
@@ -44,14 +45,15 @@ const readActiveKey = `
 SELECT id, node_id, algorithm, public_key, private_key_encrypted, created_at
 FROM actor_keys
 WHERE node_id = ?
+  AND algorithm = ?
   AND revoked_at IS NULL`
 
-func (repo *Keys) Active(nodeID int64) (*Key, error) {
+func (repo *Keys) Active(nodeID int64, algorithm string) (*Key, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
 	key := &Key{}
-	err := repo.db.QueryRowContext(ctx, readActiveKey, nodeID).Scan(
+	err := repo.db.QueryRowContext(ctx, readActiveKey, nodeID, algorithm).Scan(
 		&key.ID, &key.NodeID, &key.Algorithm, &key.PublicKey, &key.PrivateEncrypted, &key.CreatedAt,
 	)
 	if errors.Is(err, sql.ErrNoRows) {

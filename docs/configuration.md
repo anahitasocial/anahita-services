@@ -552,6 +552,7 @@ speak to other servers. How to set either up, in order, is in
 | Variable | Value |
 | --- | --- |
 | `FEDERATION_PROTOCOLS` | Read by auth-service: the networks to announce in NodeInfo, `activitypub`, `atproto`, or both with a comma. Left out, none |
+| `ACTIVITYPUB_HTTP_SIGNATURES` | Optional, read by activitypub-service. How requests to other servers are signed: `cavage`, when left out, signs with draft-cavage and again with RFC 9421 after a 400 or 401; `rfc9421` signs with RFC 9421 alone. Anything else stops the service. See [Signing keys and signed requests](federation.md#signing-keys-and-signed-requests) |
 | `ACTIVITYPUB_LAB` | Development only, for [the federation lab](federation-lab.md): lets activitypub-service reach the lab's private addresses. Never on a live server |
 | `ATPROTO_APPVIEW_URL`, `ATPROTO_JETSTREAM_URL`, `ATPROTO_CDN_URL`, `ATPROTO_PLC_URL` | Where atproto-service reads Bluesky from; all optional, Bluesky's own when left out. See [Running it](federation.md#running-it) |
 | `FEDERATION_LOCATIONS` | Read by activitypub-service. Whether a post from another server is tagged with the places it names, Pixelfed's `location` above all: each matched to a location here, or made. `on` unless `off`. See [Federation](federation.md#posts-coming-in) |

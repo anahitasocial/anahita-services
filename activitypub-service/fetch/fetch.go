@@ -50,12 +50,52 @@ var (
 // Signer is who a fetch is signed as: the name of a key, and the key.
 type Signer func() (keyID string, key *rsa.PrivateKey, err error)
 
+// How requests are signed (ACTIVITYPUB_HTTP_SIGNATURES; roadmap row 196).
+const (
+	// SignCavage signs with draft-cavage, which nearly every server reads,
+	// and knocks again with RFC 9421 when the answer is 400 or 401.
+	SignCavage = "cavage"
+	// SignRFC9421 signs with RFC 9421 alone.
+	SignRFC9421 = "rfc9421"
+)
+
 // Client reads from other servers.
 type Client struct {
 	http      *http.Client
 	signer    Signer
 	userAgent string
 	now       func() time.Time
+	// rfc9421 signs with RFC 9421 alone, not draft-cavage first.
+	rfc9421 bool
+}
+
+// SignWith sets how requests are signed: SignCavage, the default, or
+// SignRFC9421. Anything else is an error.
+func (c *Client) SignWith(how string) error {
+	switch strings.ToLower(strings.TrimSpace(how)) {
+	case "", SignCavage:
+		c.rfc9421 = false
+	case SignRFC9421:
+		c.rfc9421 = true
+	default:
+		return fmt.Errorf("%q is not a way of signing: %s or %s", how, SignCavage, SignRFC9421)
+	}
+	return nil
+}
+
+// sign signs a request in one form or the other.
+func (c *Client) sign(req *http.Request, body []byte, keyID string, key *rsa.PrivateKey, rfc9421 bool) error {
+	if rfc9421 {
+		return httpsig.SignMessage(req, body, keyID, key, c.now())
+	}
+	return httpsig.Sign(req, body, keyID, key, c.now())
+}
+
+// knockAgain is an answer to draft-cavage that RFC 9421 may mend: a server
+// that reads RFC 9421 alone answers 400 or 401, as Mastodon's double knock
+// expects.
+func knockAgain(status int) bool {
+	return status == http.StatusBadRequest || status == http.StatusUnauthorized
 }
 
 // New is a client that goes only to public addresses.
@@ -156,24 +196,33 @@ func (c *Client) Post(ctx context.Context, inbox string, body []byte, signer Sig
 		return fmt.Errorf("%w: %s", ErrNotAllowed, inbox)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, inbox, bytes.NewReader(body))
-	if err != nil {
-		return fmt.Errorf("%w: %v", ErrNotAllowed, err)
-	}
-	req.Header.Set("Content-Type", "application/activity+json")
-	req.Header.Set("User-Agent", c.userAgent)
-
 	keyID, key, err := signer()
 	if err != nil {
 		return err
 	}
-	if err := httpsig.Sign(req, body, keyID, key, c.now()); err != nil {
-		return err
+	send := func(rfc9421 bool) (*http.Response, error) {
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, inbox, bytes.NewReader(body))
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", ErrNotAllowed, err)
+		}
+		req.Header.Set("Content-Type", "application/activity+json")
+		req.Header.Set("User-Agent", c.userAgent)
+		if err := c.sign(req, body, keyID, key, rfc9421); err != nil {
+			return nil, err
+		}
+		return c.http.Do(req)
 	}
 
-	resp, err := c.http.Do(req)
+	resp, err := send(c.rfc9421)
 	if err != nil {
 		return err
+	}
+	if !c.rfc9421 && knockAgain(resp.StatusCode) {
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
+		resp.Body.Close()
+		if resp, err = send(true); err != nil {
+			return err
+		}
 	}
 	defer resp.Body.Close()
 	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
@@ -199,26 +248,34 @@ func (c *Client) get(ctx context.Context, address, accepts string, sign bool, in
 			return "", fmt.Errorf("%w: %s", ErrNotAllowed, address)
 		}
 
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
-		if err != nil {
-			return "", fmt.Errorf("%w: %v", ErrNotAllowed, err)
-		}
-		req.Header.Set("Accept", accepts)
-		req.Header.Set("User-Agent", c.userAgent)
-
-		if sign && c.signer != nil {
-			keyID, key, err := c.signer()
+		send := func(rfc9421 bool) (*http.Response, error) {
+			req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
 			if err != nil {
-				return "", err
+				return nil, fmt.Errorf("%w: %v", ErrNotAllowed, err)
 			}
-			if err := httpsig.Sign(req, nil, keyID, key, c.now()); err != nil {
-				return "", err
+			req.Header.Set("Accept", accepts)
+			req.Header.Set("User-Agent", c.userAgent)
+			if sign && c.signer != nil {
+				keyID, key, err := c.signer()
+				if err != nil {
+					return nil, err
+				}
+				if err := c.sign(req, nil, keyID, key, rfc9421); err != nil {
+					return nil, err
+				}
 			}
+			return c.http.Do(req)
 		}
 
-		resp, err := c.http.Do(req)
+		resp, err := send(c.rfc9421)
 		if err != nil {
 			return "", err
+		}
+		if sign && c.signer != nil && !c.rfc9421 && knockAgain(resp.StatusCode) {
+			resp.Body.Close()
+			if resp, err = send(true); err != nil {
+				return "", err
+			}
 		}
 
 		switch {

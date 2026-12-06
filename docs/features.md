@@ -176,7 +176,8 @@ is gathered at the end, [for planning](#not-built).
 | Feature | Anahita | |
 | --- | --- | --- |
 | NodeInfo | yes | [Registration](registration.md#nodeinfo) |
-| RFC 9421 HTTP signatures | no | The older draft signatures Mastodon uses |
+| RFC 9421 HTTP signatures | yes | Read with RSA, ECDSA, Ed25519 and ML-DSA-44 keys; sent after a draft signature is refused ([Federation](federation.md#signing-keys-and-signed-requests)) |
+| Post-quantum keys (FEP-521a) | yes | Each profile publishes an ML-DSA-44 Multikey; others' are read |
 | Object integrity proofs | no | |
 | Group federation (FEP-1b12) | planned | Roadmap row 73: both ways, each post its author's own, sent out only with their consent |
 | Fetches missing replies | no | |
@@ -247,7 +248,7 @@ Every **no** and **planned** above, gathered for planning.
 7. **Moderation:** limiting servers; federating only with a list; appeals
    (row 158, kept for later).
 8. **Discovery:** a federated timeline; relays.
-9. **Federation:** RFC 9421 signatures; object integrity proofs; fetching
+9. **Federation:** object integrity proofs; fetching
    missing replies; Diaspora; nomadic identity; Webmentions; ActivityPub's
    client-to-server API.
 10. **Apps:** push notifications; webhooks.

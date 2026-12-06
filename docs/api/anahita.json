@@ -2939,6 +2939,13 @@
             },
             "type": "array"
           },
+          "assertionMethod": {
+            "description": "Their other keys, as Multikeys (FEP-521a): ML-DSA-44, post-quantum, beside the RSA key in publicKey (roadmap row 196).",
+            "items": {
+              "$ref": "#/components/schemas/activitypub.Multikey"
+            },
+            "type": "array"
+          },
           "attachment": {
             "description": "The links on a profile: its verified domain (roadmap row 63 of anahita-web).",
             "items": {
@@ -3323,6 +3330,30 @@
             "$ref": "#/components/schemas/activitypub.Alias"
           }
         },
+        "type": "object"
+      },
+      "activitypub.Multikey": {
+        "description": "Multikey is a public key as FEP-521a and W3C Controlled Identifiers publish it: its kind in the multicodec prefix of publicKeyMultibase.",
+        "properties": {
+          "controller": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "publicKeyMultibase": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "controller",
+          "publicKeyMultibase"
+        ],
         "type": "object"
       },
       "activitypub.Note": {

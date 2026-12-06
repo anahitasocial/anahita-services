@@ -185,7 +185,7 @@ Pixelfed also receives `Flag`, `Block`, `Add`, `View`, `QuoteRequest`
 | What helps Pixelfed | This server |
 | --- | --- |
 | Signed draft-cavage over `(request-target) host date digest` | ✅ `httpsig.Sign` |
-| Pixelfed's own signatures read | ✅ draft-cavage, which Pixelfed sends unless it hears RFC 9421 from here |
+| Pixelfed's own signatures read | ✅ draft-cavage, which Pixelfed sends unless it hears RFC 9421 from here, and RFC 9421 if it does |
 | Signed fetches | ✅ |
 | Ids without a fragment, served where they point | ✅ `/ap/notes/<uuid>` |
 | The full Public address | ✅ `ap.Public` |

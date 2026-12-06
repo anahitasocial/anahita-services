@@ -1,7 +1,10 @@
 package handlers
 
 import (
+	"activitypub/multikey"
 	"context"
+	"crypto"
+	"crypto/mldsa"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -18,6 +21,9 @@ import (
 )
 
 var remoteKey, _ = keys.Generate()
+
+// Alice's post-quantum key, published as a Multikey beside her RSA key.
+var remoteMLDSA, _ = mldsa.GenerateKey(mldsa.MLDSA44())
 
 const aliceID = "https://mastodon.example/users/alice"
 
@@ -71,8 +77,20 @@ func (f *fakeFetcher) Object(_ context.Context, address string, into any) (strin
 		"icon":                      map[string]any{"url": "https://mastodon.example/a.png"},
 		"image":                     map[string]any{"url": "https://mastodon.example/header.png"},
 		"manuallyApprovesFollowers": true,
+		"assertionMethod": []any{map[string]any{
+			"id": aliceID + "#ml-dsa-44-key", "type": "Multikey", "controller": aliceID,
+			"publicKeyMultibase": mustMultikey(remoteMLDSA.Public()),
+		}},
 	})
 	return address, json.Unmarshal(raw, into)
+}
+
+func mustMultikey(key crypto.PublicKey) string {
+	value, err := multikey.Encode(key)
+	if err != nil {
+		panic(err)
+	}
+	return value
 }
 
 type fakeActors struct {

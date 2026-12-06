@@ -4,6 +4,7 @@ package remote
 
 import (
 	"context"
+	"crypto"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 	"strings"
 
 	"activitypub/keys"
+	"activitypub/multikey"
 
 	"anahita-libs/federation"
 )
@@ -42,6 +44,10 @@ type Actor struct {
 	// KeyID and PublicKeyPEM are the key they sign with.
 	KeyID        string
 	PublicKeyPEM string
+	// Multikeys are the other keys they publish (FEP-521a), in
+	// `assertionMethod` and `authentication`, by their ids: Ed25519,
+	// ML-DSA-44 and others, which they may sign requests with (RFC 9421).
+	Multikeys map[string]crypto.PublicKey
 	// Icon is the address of their avatar there, and Header of the wide
 	// picture across the top of their profile. "" for none.
 	Icon   string
@@ -100,6 +106,9 @@ type wire struct {
 	ManuallyApprovesFollowers bool            `json:"manuallyApprovesFollowers"`
 	Discoverable              bool            `json:"discoverable"`
 	AlsoKnownAs               json.RawMessage `json:"alsoKnownAs"`
+	// Their other keys, as Multikeys (FEP-521a).
+	AssertionMethod json.RawMessage `json:"assertionMethod"`
+	Authentication  json.RawMessage `json:"authentication"`
 }
 
 // Fetch reads who is at an address, and believes only what that server may
@@ -192,8 +201,70 @@ func read(w *wire, from string, isOurs func(string) bool) (*Actor, error) {
 		actor.Header = header.String()
 	}
 	actor.AlsoKnownAs = addresses(w.AlsoKnownAs)
+	actor.Multikeys = multikeys(w.ID, id.Host, w.AssertionMethod, w.Authentication)
 
 	return actor, nil
+}
+
+// Key is their key of that id: the one in `publicKey`, or one of their
+// Multikeys; nil when they have none of that id.
+func (a *Actor) Key(keyID string) crypto.PublicKey {
+	if keyID == a.KeyID {
+		if key, err := keys.ParsePublic(a.PublicKeyPEM); err == nil {
+			return key
+		}
+		return nil
+	}
+	return a.Multikeys[keyID]
+}
+
+// multikeysMax is how many of somebody's Multikeys are read: a few kinds of
+// key, and old ones beside new, not a list to be flooded with.
+const multikeysMax = 10
+
+// multikeys reads the Multikeys in `assertionMethod` and `authentication`:
+// each one theirs (its `controller` is them) and named on their own server.
+// A key given by its address alone, a kind that is not read, or one that
+// cannot be read is passed over.
+func multikeys(owner, host string, fields ...json.RawMessage) map[string]crypto.PublicKey {
+	found := map[string]crypto.PublicKey{}
+	for _, raw := range fields {
+		var many []json.RawMessage
+		if len(raw) > 0 && raw[0] == '[' {
+			if json.Unmarshal(raw, &many) != nil {
+				continue
+			}
+		} else if len(raw) > 0 {
+			many = []json.RawMessage{raw}
+		}
+		for _, one := range many {
+			if len(found) == multikeysMax {
+				return found
+			}
+			var key struct {
+				ID                 string          `json:"id"`
+				Type               json.RawMessage `json:"type"`
+				Controller         string          `json:"controller"`
+				PublicKeyMultibase string          `json:"publicKeyMultibase"`
+			}
+			if json.Unmarshal(one, &key) != nil || firstString(key.Type) != "Multikey" || key.Controller != owner {
+				continue
+			}
+			if address, err := httpsURL(key.ID); err != nil || !strings.EqualFold(address.Host, host) {
+				continue
+			}
+			if _, seen := found[key.ID]; seen {
+				continue
+			}
+			if public, err := multikey.Decode(key.PublicKeyMultibase); err == nil {
+				found[key.ID] = public
+			}
+		}
+	}
+	if len(found) == 0 {
+		return nil
+	}
+	return found
 }
 
 // KeyOwner finds whose a key is, from the key's own address.
@@ -202,7 +273,8 @@ func read(w *wire, from string, isOurs func(string) bool) (*Actor, error) {
 // servers name a key as their owner's address with a fragment
 // (…/users/alice#main-key), and fetching that fetches the owner. Some give
 // the key an address of its own (…/users/alice/main-key), which answers
-// with the key and says whose it is. Either way the owner must be on the
+// with the key and says whose it is: its `owner`, or its `controller` for a
+// Multikey (FEP-521a). Either way the owner must be on the
 // key's own server: a server cannot lend its users' names to another's key.
 func KeyOwner(ctx context.Context, fetcher Fetcher, keyID string) (string, error) {
 	key, err := httpsURL(keyID)
@@ -211,9 +283,10 @@ func KeyOwner(ctx context.Context, fetcher Fetcher, keyID string) (string, error
 	}
 
 	var found struct {
-		ID        string `json:"id"`
-		Owner     string `json:"owner"`
-		PublicKey struct {
+		ID         string `json:"id"`
+		Owner      string `json:"owner"`
+		Controller string `json:"controller"`
+		PublicKey  struct {
 			Owner string `json:"owner"`
 		} `json:"publicKey"`
 	}
@@ -224,6 +297,9 @@ func KeyOwner(ctx context.Context, fetcher Fetcher, keyID string) (string, error
 	owner := found.PublicKey.Owner
 	if owner == "" {
 		owner = found.Owner
+	}
+	if owner == "" {
+		owner = found.Controller
 	}
 	if owner == "" {
 		owner = found.ID

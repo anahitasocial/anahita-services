@@ -218,6 +218,9 @@ met is answered 202 and set aside: there is nothing of theirs to change.
 | --- | --- |
 | Draft-cavage over `(request-target) host date digest` | ✅ `httpsig.Sign` |
 | Mastodon's draft-cavage read the first time | ✅ |
+| Mastodon's RFC 9421, after its second knock | ✅ `httpsig.VerifyMessage`, with RSA, Ed25519 and ML-DSA-44 keys |
+| A server that wants RFC 9421 answered | ✅ RFC 9421 after a 400 or 401, as Mastodon does |
+| Keys in `assertionMethod` as Multikeys | ✅ an ML-DSA-44 key, `#ml-dsa-44-key` |
 | Signed fetches | ✅ |
 | The Accept header Mastodon answers | ✅ `fetch.accept` |
 | Each thing served at its `id`, without `#` | ✅ |

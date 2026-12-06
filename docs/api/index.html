@@ -97,7 +97,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">195</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">196</span></li>
 </ul>
 </nav>
 <main>
@@ -13521,7 +13521,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-activitypub.Actor" data-search="activitypub.actor @context alsoknownas attachment discoverable endpoints followers following icon id image inbox indexable manuallyapprovesfollowers movedto name outbox preferredusername publickey published summary type url">
+<div class="route schema" id="schema-activitypub.Actor" data-search="activitypub.actor @context alsoknownas assertionmethod attachment discoverable endpoints followers following icon id image inbox indexable manuallyapprovesfollowers movedto name outbox preferredusername publickey published summary type url">
 <h3>activitypub.Actor</h3>
 <p>Somebody, as they are described to another server.</p>
 <table>
@@ -13529,6 +13529,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>@context</code></td><td>anything</td><td></td></tr>
 <tr><td><code>alsoKnownAs</code></td><td>list of string</td><td>The old accounts they also are, and the account they moved to (roadmap row 124, part 3).</td></tr>
+<tr><td><code>assertionMethod</code></td><td>list of <a href="#schema-activitypub.Multikey">activitypub.Multikey</a></td><td>Their other keys, as Multikeys (FEP-521a): ML-DSA-44, post-quantum, beside the RSA key in publicKey (roadmap row 196).</td></tr>
 <tr><td><code>attachment</code></td><td>list of <a href="#schema-activitypub.ProfileLink">activitypub.ProfileLink</a></td><td>The links on a profile: its verified domain (roadmap row 63 of anahita-web).</td></tr>
 <tr><td><code>discoverable</code> <span class="required">always</span></td><td>boolean</td><td>Whether other servers may list them, and find them in search: their own choices.</td></tr>
 <tr><td><code>endpoints</code></td><td><a href="#schema-activitypub.Endpoints">activitypub.Endpoints</a></td><td></td></tr>
@@ -13714,6 +13715,19 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>may_move_at</code></td><td>time</td><td>When it may move again: thirty days after the last move.</td></tr>
 <tr><td><code>moved_at</code></td><td>time</td><td></td></tr>
 <tr><td><code>moved_to</code></td><td><a href="#schema-activitypub.Alias">activitypub.Alias</a></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-activitypub.Multikey" data-search="activitypub.multikey controller id publickeymultibase type">
+<h3>activitypub.Multikey</h3>
+<p>A public key as FEP-521a and W3C Controlled Identifiers publish it: its kind in the multicodec prefix of publicKeyMultibase.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>controller</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>publicKeyMultibase</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td></td></tr>
 </tbody>
 </table>
 </div>
