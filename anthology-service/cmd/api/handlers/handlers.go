@@ -42,10 +42,15 @@ func getViewer(c echo.Context) *entities.Viewer {
 // cover, and every picture of the posts in it.
 func batchPresignPaths(env *Env, items []*entities.AnahitaNode) {
 	var portraitNodes []entities.AnahitaNodePortraitInterface
+	var coverNodes []entities.AnahitaNodeCoverInterface
 	var ownerAvatarNodes []entities.AnahitaNodeAvatarInterface
 	var authorAvatarNodes []entities.AnahitaNodeAvatarInterface
 	for _, item := range items {
 		portraitNodes = append(portraitNodes, item)
+		// A collection's cover, or an article's in it.
+		if item.CoverFilename != "" {
+			coverNodes = append(coverNodes, item)
+		}
 		ownerAvatarNodes = append(ownerAvatarNodes, item.Owner)
 		authorAvatarNodes = append(authorAvatarNodes, item.Author)
 	}
@@ -54,6 +59,9 @@ func batchPresignPaths(env *Env, items []*entities.AnahitaNode) {
 	services.BatchPresignPhotoFiles(env.Srv.FilesGRPC, items)
 
 	services.BatchPresignPortrait(env.Srv.FilesGRPC, portraitNodes)
+	if len(coverNodes) > 0 {
+		services.BatchPresignCover(env.Srv.FilesGRPC, coverNodes)
+	}
 	services.BatchPresignAvatar(env.Srv.FilesGRPC, ownerAvatarNodes)
 	services.BatchPresignAvatar(env.Srv.FilesGRPC, authorAvatarNodes)
 }

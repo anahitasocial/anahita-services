@@ -215,7 +215,8 @@ web app reads it the same way.
    [Recommendations](recommendations.md) weigh. `GET /notes/:id/cited_by`
    lists the posts citing a post of any kind, and the notes quoting it,
    together, newest first, as the viewer may see them; the web app shows them
-   in a post's Cited by tab, beside Replies and Locations. A quote is listed
+   in a post's Cited by, beside Replies and Locations, when anything cites
+   it. A quote is listed
    there but not counted as a citation: it has its own `quote_count`. What an article or a topic cites is listed at the
    end of its own text.
 5. **A page elsewhere** is shown by its card, kept in the post's `meta` under
