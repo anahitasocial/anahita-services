@@ -36,7 +36,10 @@ Notes, 2026-12-06:
    `components/FocalPointDialog.jsx`): the whole picture with a ring at
    the point, and under it each shape the picture is cut to. A photo's
    point is saved with its post; a cover's and a profile photo's at once,
-   with `PATCH /covers/:node_id/` and `PATCH /avatars/:node_id/`.
+   with `PATCH /covers/:node_id/` and `PATCH /avatars/:node_id/`. A cover
+   is dragged into place over its band instead, at the user's word the
+   same day: its point is worked out from where it is dragged
+   (anahita-web's `components/CoverReposition.jsx`).
 6. **Done 2026-12-06,** looked at in headless Chrome at both sizes with a
    red square near the edge of a blue picture, for all three kinds.
 
