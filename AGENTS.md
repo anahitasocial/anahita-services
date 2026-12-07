@@ -129,6 +129,13 @@ check what is found against the code and the logs before acting on it.
    arise. A rare need is met by what is there already (a username changed,
    not an account moved within the server), or waits until somebody asks for
    it; when in doubt, leave it out (the user, 2026-11-08).
+10. The composer is a guided, step-by-step workflow for making content,
+   which makes sure nothing incomplete goes to other servers: not a CMS
+   where things are made bare and filled in later. Every kind of post is
+   made there. What takes time to gather, as a collection, is a draft
+   there, kept on the server and seen by its author alone, until Publish
+   walks through what it needs, its cover included. Either way it goes out
+   once, complete (the user, 2026-12-07).
 
 ## Wording, in anything people read
 
