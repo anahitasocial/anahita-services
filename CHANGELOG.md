@@ -14,14 +14,16 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Added
 
-- Collections: posts gathered and put in order by somebody, a post of its
-  own with a title, a description and a cover, on any kind of profile.
-  Up to 100 posts of any kind but replies, put in by whoever may change
-  it from what they can see, and each shown only to somebody who could
-  see it anyway; a post in one lists it under Cited by, and its author
-  is told, and can always take it out. Served by a new service, anthology-service, at
-  `/collections/` ([Collections](docs/collections.md)). The web app's
-  part, and federation, come next.
+- Collections: posts gathered and put in order by somebody, a post of
+  its own with a title, a description and a cover, on any kind of
+  profile. Up to 100 posts of any kind but replies, put in by whoever
+  may change it from what they can see, and each shown only to somebody
+  who could see it anyway; a post in one lists it under Cited by, and
+  its author is told, and can always take it out. Served by a new
+  service, anthology-service, at `/collections/`
+  ([Collections](docs/collections.md)), which also says which of a
+  profile's collections hold a post. The web app's part, and federation,
+  come next.
 
 ### Upgrading
 

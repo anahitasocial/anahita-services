@@ -246,7 +246,7 @@ docker rm -fv anahita-test
 
 | Variable | Tests it turns on |
 | --- | --- |
-| `ACCESS_TEST_DSN` | `graph-grpc-service`: who can see what, purging, relationships. Run with `-p 1`, and without `-v` |
+| `ACCESS_TEST_DSN` | `graph-grpc-service`: who can see what, a collection's posts, purging, relationships. Run with `-p 1`, and without `-v` |
 | `AUTH_TEST_DSN` | `auth-service`: codes |
 | `ABUSE_TEST_DSN` | `abuse-report-service`: cases |
 | `RECOMMENDATION_TEST_DSN` | `recommendation-service`: the signals |

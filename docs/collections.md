@@ -92,6 +92,7 @@ the code ([anthology-service](api/index.html)).
 | `PATCH /collections/:id` `{title, content, language}` | whoever may change it | Its title and description |
 | `DELETE /collections/:id` | whoever may delete it | Delete it; its posts stay |
 | `GET /collections/:id/items` | anybody it is shown to | Its posts in order, as the viewer may see them |
+| `GET /collections/for/:post_id?owner_id=` | signed in | Which of a profile's collections hold the post, of the ones the viewer may see; the viewer's own unless `owner_id` names another: what Add to collection ticks |
 | `PUT /collections/:id/items/:post_id` | whoever may change it | Put a post at the end; `item_not_allowed`, `collection_full` |
 | `DELETE /collections/:id/items/:post_id` | whoever may change it, and the post's author | Take a post out |
 | `PATCH /collections/:id/items` `{order}` | whoever may change it | A new order; `order_mismatch` |
@@ -103,6 +104,7 @@ the code ([anthology-service](api/index.html)).
 | --- | --- |
 | The routes and handlers | `anthology-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go` |
 | The author told | `notification-service/cmd/api/handlers/event_edge_item.go` |
+| The tests | `anthology-service/cmd/api/handlers/items_test.go` (putting in, taking out, ordering, which hold a post); `graph-grpc-service/data/repositories/collection_items_integration_test.go` (the order, and who sees which, against MySQL: `ACCESS_TEST_DSN`, [Getting started](getting-started.md)) |
 | Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` |
 | Items in order | `BrowseNeighbours` with the `arranged` ordering (`graph-grpc-service/data/repositories/graph.go`) |
 | Citations counted | `graph-grpc-service/data/repositories/citations.go` |
@@ -115,9 +117,8 @@ Not yet, in the order of [the plan](plans/collections.md#status):
    card to Bluesky. A collection stays on this server until then.
 2. Pinning several collections to the top of a profile's Collections tab
    (`edge.medium.collection-pin.v1`).
-3. "Which of mine hold this post", for the web app's picker.
-4. On a group, followers putting posts in, by the group's setting.
-5. A rate limit on putting posts in.
-6. The web app: the Collections tab, Add to collection, the full-screen
+3. On a group, followers putting posts in, by the group's setting.
+4. A rate limit on putting posts in.
+5. The web app: the Collections tab, Add to collection, the full-screen
    editor.
-7. Albums, playlists and timelines.
+6. Albums, playlists and timelines.

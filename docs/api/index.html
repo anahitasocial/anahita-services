@@ -78,7 +78,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#photo-service">Photo posts</a> <span class="count">17</span></li>
 <li><a href="#video-service">Video and audio posts</a> <span class="count">22</span></li>
 <li><a href="#audio">Audio posts</a> <span class="count">1</span></li>
-<li><a href="#anthology-service">Collections</a> <span class="count">16</span></li>
+<li><a href="#anthology-service">Collections</a> <span class="count">17</span></li>
 <li><a href="#like-service">Likes</a> <span class="count">3</span></li>
 <li><a href="#link-preview-service">Link previews</a> <span class="count">4</span></li>
 <li><a href="#hashtag-service">Hashtags</a> <span class="count">10</span></li>
@@ -98,7 +98,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">196</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">197</span></li>
 </ul>
 </nav>
 <main>
@@ -9605,6 +9605,30 @@ who may call it: somebody signed in.">
 <p class="group">Posts</p>
 <h2>Collections <code>anthology-service</code></h2>
 <p>Posts gathered and put in order by somebody: each a post of its own, with a title, a description and a cover, holding up to 100 posts of any kind (<a href="../collections.md">collections.md</a>).</p>
+<details class="route" id="getCollectionsForByPostId" data-search="get /collections/for/{post_id} which of a profile&#39;s collections hold a post the ids of the ones the viewer may see, of the viewer&#39;s own unless `owner_id` names another profile: what add to collection ticks.
+
+who may call it: somebody signed in.">
+<summary><span class="method get">GET</span> <code class="path">/collections/for/{post_id}</code> <span class="summary">Which of a profile&#39;s collections hold a post</span></summary>
+<div class="description"><p>The ids of the ones the viewer may see, of the viewer&#39;s own unless <code>owner_id</code> names another profile: what Add to collection ticks.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>post_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+<tr><td><code>owner_id</code></td><td>query</td><td>integer</td><td>Whose collections: the viewer&#39;s when not given.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-anthology.HoldersResponse">anthology.HoldersResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Holders</code></p>
+</details>
 <details class="route" id="getCollectionsById" data-search="get /collections/{id} one collection without its posts, which are read with `get /collections/{id}/items`.
 
 who may call it: anyone, signed in or not.">
@@ -14744,6 +14768,16 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>pending</code> <span class="required">always</span></td><td>boolean</td><td>Waiting for their approval: shown only to them and the post&#39;s author.</td></tr>
 <tr><td><code>person</code> <span class="required">always</span></td><td>one of <a href="#schema-NodeItem">NodeItem</a>, null</td><td>Who.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-anthology.HoldersResponse" data-search="anthology.holdersresponse data">
+<h3>anthology.HoldersResponse</h3>
+<p>The ids of the collections that hold it.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>data</code> <span class="required">always</span></td><td>list of integer or null</td><td></td></tr>
 </tbody>
 </table>
 </div>

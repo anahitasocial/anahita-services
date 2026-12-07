@@ -4855,6 +4855,25 @@
         ],
         "type": "object"
       },
+      "anthology.HoldersResponse": {
+        "description": "HoldersResponse is the ids of the collections that hold it.",
+        "properties": {
+          "data": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "atproto.ImportPreview": {
         "description": "ImportPreview is what following here whoever the viewer follows on Bluesky would do, before it is done.",
         "properties": {
@@ -17672,6 +17691,62 @@
         "x-handler": "auth/cmd/api/handlers.(*oauthHandler).RotateClientSecret",
         "x-step-up": true,
         "x-viewer": "super_admin"
+      }
+    },
+    "/collections/for/{post_id}": {
+      "get": {
+        "description": "The ids of the ones the viewer may see, of the viewer's own unless `owner_id` names another profile: what Add to collection ticks.\n\nWho may call it: somebody signed in.",
+        "operationId": "getCollectionsForByPostId",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Whose collections: the viewer's when not given.",
+            "in": "query",
+            "name": "owner_id",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/anthology.HoldersResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Which of a profile's collections hold a post",
+        "tags": [
+          "anthology-service"
+        ],
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Holders",
+        "x-viewer": "signed_in"
       }
     },
     "/collections/{id}": {

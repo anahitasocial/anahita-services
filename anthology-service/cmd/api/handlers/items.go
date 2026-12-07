@@ -59,6 +59,19 @@ type OrderRequest struct {
 	Order []int64 `json:"order" validate:"required,max=100,dive,gt=0"`
 }
 
+// HoldersRequest asks which of a profile's collections hold a post.
+type HoldersRequest struct {
+	// The post's id.
+	PostID int64 `param:"post_id" validate:"required,numeric"`
+	// Whose collections: the viewer's when not given.
+	OwnerID int64 `query:"owner_id" validate:"omitempty,numeric"`
+}
+
+// HoldersResponse is the ids of the collections that hold it.
+type HoldersResponse struct {
+	Data []int64 `json:"data"`
+}
+
 // Items lists the posts in a collection, in its order, as the viewer may
 // see each: a post they could not see anyway is left out, and the total
 // is of the ones they can.
@@ -111,6 +124,17 @@ func (h *collectionHandler) Items(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	items := inOrder(ids, read)
+
+	batchPresignPaths(h.Env, items)
+	an_handlers.SetListPostFlags(c, h.Srv.ActorsGRPC, h.Srv.SocialgraphGRPC, items, viewer)
+	resp.Data = (&responses.MediumNodeResponse{}).MapMediumNodeItems(items)
+	return c.JSON(http.StatusOK, resp)
+}
+
+// inOrder is the posts read whole, in the order of the ids: BatchRead
+// answers in its own. One it did not answer for is left out.
+func inOrder(ids []int64, read []*entities.AnahitaNode) []*entities.AnahitaNode {
 	byID := map[int64]*entities.AnahitaNode{}
 	for _, node := range read {
 		if node != nil {
@@ -123,11 +147,7 @@ func (h *collectionHandler) Items(c echo.Context) error {
 			items = append(items, node)
 		}
 	}
-
-	batchPresignPaths(h.Env, items)
-	an_handlers.SetListPostFlags(c, h.Srv.ActorsGRPC, h.Srv.SocialgraphGRPC, items, viewer)
-	resp.Data = (&responses.MediumNodeResponse{}).MapMediumNodeItems(items)
-	return c.JSON(http.StatusOK, resp)
+	return items
 }
 
 // PutItem puts a post at the end of a collection. Anybody who may change
@@ -355,4 +375,53 @@ func (h *collectionHandler) wrote(postID int64, viewer *entities.Viewer) bool {
 	}
 	post, err := h.Srv.MediaGRPC.Read(postID, viewer)
 	return err == nil && post != nil && post.CreatedBy == viewer.ID
+}
+
+// Holders names which of a profile's collections hold a post, of the ones
+// the viewer may see: what Add to collection ticks, beside the list of
+// them from Browse.
+func (h *collectionHandler) Holders(c echo.Context) error {
+	var (
+		req    = &HoldersRequest{}
+		viewer = getViewer(c)
+	)
+	if !an_handlers.Bound(c, req) {
+		return c.NoContent(http.StatusBadRequest)
+	}
+	owner := req.OwnerID
+	if owner == 0 {
+		owner = viewer.ID
+	}
+	resp := &HoldersResponse{Data: []int64{}}
+
+	// Every collection citing it, then those of the owner the viewer may
+	// see. A post is in few collections; a limit on reading them would
+	// leave some out.
+	edges, err := h.Srv.GraphEdgeGRPC.BatchReadByFilters(&services.GraphEdgeBatchReadByFiltersRequest{
+		NodeBID:   req.PostID,
+		NodeAType: constants.NodeMediumCollectionType,
+		Types:     []string{libs.EdgeMediumCitationType},
+	})
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	ids := []int64{}
+	for _, edge := range edges {
+		ids = append(ids, edge.NodeAID)
+	}
+	if len(ids) == 0 {
+		return c.JSON(http.StatusOK, resp)
+	}
+	nodes, err := h.Srv.MediaGRPC.BatchRead(ids, viewer)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	for _, node := range nodes {
+		if node != nil && node.OwnerID == owner && node.Type == constants.NodeMediumCollectionType {
+			resp.Data = append(resp.Data, node.ID)
+		}
+	}
+	return c.JSON(http.StatusOK, resp)
 }

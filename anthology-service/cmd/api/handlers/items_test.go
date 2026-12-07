@@ -1,0 +1,397 @@
+package handlers
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"sort"
+	"strconv"
+	"strings"
+	"testing"
+
+	libs "anahita-libs/constants"
+	"anahita-libs/data/entities"
+	"anahita-libs/data/services"
+	"anahita-libs/permissions"
+	"anahita-libs/responses"
+	"anahita-libs/validators"
+	anthperms "anthology/cmd/api/permissions"
+	"anthology/constants"
+	anthology "anthology/data/services"
+
+	"github.com/go-playground/validator/v10"
+	"github.com/labstack/echo/v4"
+)
+
+// The world these tests are in (roadmap row 66): Naomi (1) owns the
+// collection 200 and is the only one who may change it; Holden (2) and
+// Amos (3) may not. Holden owns the collection 201.
+const (
+	naomi, holden, amos = 1, 2, 3
+	holdensNote         = 10
+	aReply              = 11
+	anotherCollection   = 12
+	hiddenPost          = 13
+	amosNote            = 14
+	walks, holdens      = 200, 201
+)
+
+// Posts by id, read as anybody may read them; BatchRead answers backwards,
+// so that keeping the order is the handler's work.
+type fakeMedia struct {
+	services.MediaGRPCInterface
+	nodes map[int64]*entities.AnahitaNode
+}
+
+func (f *fakeMedia) Read(id int64, viewer *entities.Viewer) (*entities.AnahitaNode, error) {
+	if node, ok := f.nodes[id]; ok {
+		return node, nil
+	}
+	return nil, errors.New("no such node")
+}
+
+func (f *fakeMedia) BatchRead(ids []int64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+	out := []*entities.AnahitaNode{}
+	for i := len(ids) - 1; i >= 0; i-- {
+		if node, ok := f.nodes[ids[i]]; ok {
+			out = append(out, node)
+		}
+	}
+	return out, nil
+}
+
+// Who may see what: everything but the hidden ones.
+type fakeGraphNode struct {
+	services.GraphNodeGRPCInterface
+	hidden map[int64]bool
+}
+
+func (f *fakeGraphNode) FilterVisible(ids []int64, viewer *entities.Viewer) ([]int64, error) {
+	out := []int64{}
+	for _, id := range ids {
+		if !f.hidden[id] {
+			out = append(out, id)
+		}
+	}
+	return out, nil
+}
+
+// The citation edges, and what was asked of them.
+type fakeEdges struct {
+	services.GraphEdgeGRPCInterface
+	held    []*entities.AnahitaEdge
+	added   []*entities.AnahitaEdge
+	edited  []*entities.AnahitaEdge
+	deleted []int64
+}
+
+func (f *fakeEdges) BatchReadByFilters(req *services.GraphEdgeBatchReadByFiltersRequest) ([]*entities.AnahitaEdge, error) {
+	out := []*entities.AnahitaEdge{}
+	for _, edge := range f.held {
+		if req.NodeAID > 0 && edge.NodeAID != req.NodeAID {
+			continue
+		}
+		if req.NodeBID > 0 && edge.NodeBID != req.NodeBID {
+			continue
+		}
+		if req.NodeAType != "" && edge.NodeAType != req.NodeAType {
+			continue
+		}
+		out = append(out, edge)
+	}
+	return out, nil
+}
+
+func (f *fakeEdges) BatchAdd(edges []*entities.AnahitaEdge) ([]*entities.AnahitaEdge, error) {
+	f.added = append(f.added, edges...)
+	return edges, nil
+}
+
+func (f *fakeEdges) BatchEdit(edges []*entities.AnahitaEdge) ([]*entities.AnahitaEdge, error) {
+	f.edited = append(f.edited, edges...)
+	return edges, nil
+}
+
+func (f *fakeEdges) BatchDelete(ids []int64) error {
+	f.deleted = append(f.deleted, ids...)
+	return nil
+}
+
+// Nobody is related to anybody.
+type fakeSocialgraph struct {
+	services.SocialgraphGRPCInterface
+}
+
+func (fakeSocialgraph) Browse(ids []int64, viewer int64) (map[int64]*entities.ActorRelation, error) {
+	return map[int64]*entities.ActorRelation{}, nil
+}
+
+// Anybody may read; only the editor may change.
+type fakePerms struct {
+	permissions.MediumPermissionsInterface
+	editor int64
+}
+
+func (fakePerms) CanRead(*permissions.MediumAccessContext) (bool, error) { return true, nil }
+func (p fakePerms) CanEdit(ctx *permissions.MediumAccessContext) (bool, error) {
+	if ctx.Viewer.ID != p.editor {
+		return false, errors.New("not the editor")
+	}
+	return true, nil
+}
+
+func node(id int64, kind string, owner, author int64) *entities.AnahitaNode {
+	n := entities.NewAnahitaNode()
+	n.ID, n.Type, n.OwnerID, n.CreatedBy = id, kind, owner, author
+	n.Access = libs.AnahitaAccessPublic
+	return n
+}
+
+const note = "node.medium.text-service.note.v1"
+
+func citation(collection, ownerType string, from, to int64, ordering int32) *entities.AnahitaEdge {
+	return &entities.AnahitaEdge{
+		ID: from*1000 + to, Type: libs.EdgeMediumCitationType,
+		NodeAID: from, NodeAType: ownerType, NodeBID: to, NodeBType: note,
+		Ordering: ordering, CreatedBy: naomi,
+	}
+}
+
+// world is the handler, with Walks holding the given posts in that order.
+func world(holding ...int64) (*collectionHandler, *fakeEdges) {
+	reply := node(aReply, note, holden, holden)
+	reply.RootID = holdensNote
+	edges := &fakeEdges{}
+	for i, id := range holding {
+		edges.held = append(edges.held, citation("", constants.NodeMediumCollectionType, walks, id, int32(i+1)))
+	}
+	return &collectionHandler{&Env{
+		Perms: &anthperms.Permissions{Media: fakePerms{editor: naomi}},
+		Srv: &anthology.Services{
+			MediaGRPC: &fakeMedia{nodes: map[int64]*entities.AnahitaNode{
+				walks:             node(walks, constants.NodeMediumCollectionType, naomi, naomi),
+				holdens:           node(holdens, constants.NodeMediumCollectionType, holden, holden),
+				holdensNote:       node(holdensNote, note, holden, holden),
+				aReply:            reply,
+				anotherCollection: node(anotherCollection, constants.NodeMediumCollectionType, naomi, naomi),
+				hiddenPost:        node(hiddenPost, note, amos, amos),
+				amosNote:          node(amosNote, note, amos, amos),
+			}},
+			GraphNodeGRPC:   &fakeGraphNode{hidden: map[int64]bool{hiddenPost: true}},
+			GraphEdgeGRPC:   edges,
+			SocialgraphGRPC: fakeSocialgraph{},
+		},
+	}}, edges
+}
+
+// ask makes a request of a handler as somebody, with the route's
+// parameters, a query and a JSON body.
+func ask(handler echo.HandlerFunc, as int64, params map[string]int64, query string, body any) *httptest.ResponseRecorder {
+	e := echo.New()
+	e.Validator = validators.NewRequestValidator(validator.New())
+	var payload string
+	if body != nil {
+		raw, _ := json.Marshal(body)
+		payload = string(raw)
+	}
+	// Echo binds the query of a GET alone; a body is a PATCH's.
+	method := http.MethodGet
+	if body != nil {
+		method = http.MethodPatch
+	}
+	req := httptest.NewRequest(method, "/?"+query, strings.NewReader(payload))
+	if body != nil {
+		req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
+	}
+	rec := httptest.NewRecorder()
+	c := e.NewContext(req, rec)
+	names, values := []string{}, []string{}
+	for name, value := range params {
+		names = append(names, name)
+		values = append(values, strconv.FormatInt(value, 10))
+	}
+	c.SetParamNames(names...)
+	c.SetParamValues(values...)
+	viewer := entities.NewViewer()
+	if as > 0 {
+		viewer.ID, viewer.PersonType, viewer.Authenticated = as, libs.PersonTypeRegistered, true
+	}
+	c.Set(libs.ViewerContextKey, viewer)
+	_ = handler(c)
+	return rec
+}
+
+func refusal(t *testing.T, rec *httptest.ResponseRecorder) string {
+	t.Helper()
+	got := responses.Refusal{}
+	_ = json.Unmarshal(rec.Body.Bytes(), &got)
+	return got.Error
+}
+
+// THE RULE THIS GUARDS: whoever may change a collection puts in, at its
+// end, any post they can see but a reply or a collection; one in it
+// already stays where it is; it holds at most 100; nobody else puts in.
+func TestAPostIsPutAtTheEndByWhoeverMayChangeIt(t *testing.T) {
+	h, edges := world(amosNote)
+	put := func(as, post int64) *httptest.ResponseRecorder {
+		return ask(h.PutItem, as, map[string]int64{"id": walks, "post_id": post}, "", nil)
+	}
+
+	if rec := put(naomi, holdensNote); rec.Code != http.StatusOK || len(edges.added) != 1 {
+		t.Fatalf("Naomi puts in Holden's note: %d, added %d", rec.Code, len(edges.added))
+	}
+	added := edges.added[0]
+	if added.NodeAID != walks || added.NodeBID != holdensNote || added.Ordering != 2 ||
+		added.Type != libs.EdgeMediumCitationType || added.CreatedBy != naomi {
+		t.Errorf("added %+v; want a citation from 200 to 10, second, by Naomi", added)
+	}
+
+	if rec := put(naomi, amosNote); rec.Code != http.StatusOK || len(edges.added) != 1 {
+		t.Errorf("a post in it already: %d, added %d more", rec.Code, len(edges.added)-1)
+	}
+	for name, each := range map[string]struct {
+		as, post int64
+		status   int
+		err      string
+	}{
+		"a reply":                       {naomi, aReply, http.StatusUnprocessableEntity, ErrItemNotAllowed},
+		"a collection":                  {naomi, anotherCollection, http.StatusUnprocessableEntity, ErrItemNotAllowed},
+		"itself":                        {naomi, walks, http.StatusUnprocessableEntity, ErrItemNotAllowed},
+		"a post Naomi may not see":      {naomi, hiddenPost, http.StatusNotFound, ""},
+		"a post that is not":            {naomi, 999, http.StatusNotFound, ""},
+		"Holden, who may not change it": {holden, holdensNote, http.StatusForbidden, ""},
+	} {
+		rec := put(each.as, each.post)
+		if rec.Code != each.status || (each.err != "" && refusal(t, rec) != each.err) {
+			t.Errorf("%s: %d %q; want %d %q", name, rec.Code, refusal(t, rec), each.status, each.err)
+		}
+	}
+	if len(edges.added) != 1 {
+		t.Errorf("%d added by what was refused", len(edges.added)-1)
+	}
+
+	// Not a collection at all: as if there were none.
+	rec := ask(h.PutItem, naomi, map[string]int64{"id": holdensNote, "post_id": amosNote}, "", nil)
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("putting into a note: %d; want 404", rec.Code)
+	}
+}
+
+func TestAFullCollectionTakesNoMore(t *testing.T) {
+	full := []int64{}
+	for i := int64(0); i < constants.MaxItems; i++ {
+		full = append(full, 1000+i)
+	}
+	h, edges := world(full...)
+	rec := ask(h.PutItem, naomi, map[string]int64{"id": walks, "post_id": holdensNote}, "", nil)
+	if rec.Code != http.StatusUnprocessableEntity || refusal(t, rec) != ErrCollectionFull || len(edges.added) != 0 {
+		t.Errorf("the 101st: %d %q, added %d", rec.Code, refusal(t, rec), len(edges.added))
+	}
+}
+
+// THE RULE THIS GUARDS: a post is taken out by whoever may change the
+// collection, and by its own author, never asked before it was put in;
+// by nobody else.
+func TestAPostIsTakenOutByAnEditorOrItsAuthor(t *testing.T) {
+	out := func(as, post int64) (int, []int64) {
+		h, edges := world(holdensNote, amosNote)
+		rec := ask(h.DeleteItem, as, map[string]int64{"id": walks, "post_id": post}, "", nil)
+		return rec.Code, edges.deleted
+	}
+	for name, each := range map[string]struct {
+		as, post int64
+		status   int
+		gone     int
+	}{
+		"Naomi, its editor":                {naomi, amosNote, http.StatusOK, 1},
+		"Holden, of his own":               {holden, holdensNote, http.StatusOK, 1},
+		"Holden, of Amos's":                {holden, amosNote, http.StatusForbidden, 0},
+		"Amos, of a post it does not hold": {amos, anotherCollection, http.StatusNotFound, 0},
+	} {
+		status, deleted := out(each.as, each.post)
+		if status != each.status || len(deleted) != each.gone {
+			t.Errorf("%s: %d, deleted %v; want %d, %d deleted", name, status, deleted, each.status, each.gone)
+		}
+	}
+}
+
+// THE RULE THIS GUARDS: a new order names every post the collection
+// holds, each once, and gives them the places 1 to n.
+func TestANewOrderNamesEachPostOnce(t *testing.T) {
+	h, edges := world(holdensNote, amosNote, hiddenPost)
+	order := func(as int64, ids ...int64) *httptest.ResponseRecorder {
+		return ask(h.EditOrder, as, map[string]int64{"id": walks}, "", map[string][]int64{"order": ids})
+	}
+
+	if rec := order(naomi, hiddenPost, holdensNote, amosNote); rec.Code != http.StatusOK || len(edges.edited) != 3 {
+		t.Fatalf("a new order: %d, edited %d", rec.Code, len(edges.edited))
+	}
+	got := map[int64]int32{}
+	for _, edge := range edges.edited {
+		got[edge.NodeBID] = edge.Ordering
+	}
+	if got[hiddenPost] != 1 || got[holdensNote] != 2 || got[amosNote] != 3 {
+		t.Errorf("places %v; want 13 first, 10 second, 14 third", got)
+	}
+
+	for name, ids := range map[string][]int64{
+		"one left out":  {holdensNote, amosNote},
+		"one twice":     {holdensNote, amosNote, amosNote},
+		"one not in it": {holdensNote, amosNote, aReply},
+		"one too many":  {holdensNote, amosNote, hiddenPost, aReply},
+	} {
+		if rec := order(naomi, ids...); rec.Code != http.StatusUnprocessableEntity || refusal(t, rec) != ErrOrderMismatch {
+			t.Errorf("%s: %d %q; want order_mismatch", name, rec.Code, refusal(t, rec))
+		}
+	}
+	if rec := order(holden, amosNote, holdensNote, hiddenPost); rec.Code != http.StatusForbidden {
+		t.Errorf("Holden orders Naomi's: %d; want 403", rec.Code)
+	}
+	if len(edges.edited) != 3 {
+		t.Errorf("%d edited by what was refused", len(edges.edited)-3)
+	}
+}
+
+// THE RULE THIS GUARDS: Add to collection is told which of one profile's
+// collections hold a post, the viewer's own unless another is named.
+func TestWhichCollectionsHoldAPost(t *testing.T) {
+	h, edges := world(holdensNote)
+	edges.held = append(edges.held,
+		citation("", constants.NodeMediumCollectionType, holdens, holdensNote, 1),
+		// An article citing it is not a collection.
+		citation("", "node.medium.text-service.article.v1", amosNote, holdensNote, 0),
+	)
+	holders := func(as int64, query string) []int64 {
+		rec := ask(h.Holders, as, map[string]int64{"post_id": holdensNote}, query, nil)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%d", rec.Code)
+		}
+		got := HoldersResponse{}
+		_ = json.Unmarshal(rec.Body.Bytes(), &got)
+		sort.Slice(got.Data, func(i, j int) bool { return got.Data[i] < got.Data[j] })
+		return got.Data
+	}
+	if got := holders(naomi, ""); len(got) != 1 || got[0] != walks {
+		t.Errorf("Naomi's: %v; want [200]", got)
+	}
+	if got := holders(holden, ""); len(got) != 1 || got[0] != holdens {
+		t.Errorf("Holden's: %v; want [201]", got)
+	}
+	if got := holders(naomi, "owner_id=2"); len(got) != 1 || got[0] != holdens {
+		t.Errorf("Holden's, asked by Naomi: %v; want [201]", got)
+	}
+	if got := holders(amos, ""); len(got) != 0 {
+		t.Errorf("Amos's: %v; want none", got)
+	}
+}
+
+// The posts read whole come in the order the graph gave, whatever order
+// they were read in; one not read is left out.
+func TestItemsKeepTheirOrder(t *testing.T) {
+	read := []*entities.AnahitaNode{node(3, note, 1, 1), node(1, note, 1, 1), nil}
+	got := inOrder([]int64{1, 2, 3}, read)
+	if len(got) != 2 || got[0].ID != 1 || got[1].ID != 3 {
+		t.Errorf("in order %v; want 1 then 3", got)
+	}
+}

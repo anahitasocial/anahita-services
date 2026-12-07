@@ -111,6 +111,14 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusForbidden, "the viewer may not see it").
 		Refuses(http.StatusNotFound, "there is no such collection")
 
+	collections.GET("/for/:post_id", r.handler.Collection.Holders, r.authorize).
+		Summary("Which of a profile's collections hold a post").
+		Describe("The ids of the ones the viewer may see, of the viewer's own unless "+
+			"`owner_id` names another profile: what Add to collection ticks.").
+		Viewer(apidoc.SignedIn).
+		Takes(&handlers.HoldersRequest{}).
+		Sends(http.StatusOK, handlers.HoldersResponse{})
+
 	collections.PUT("/:id/items/:post_id", r.handler.Collection.PutItem, r.authorize).
 		Summary("Put a post in a collection").
 		Describe("At the end. Any post the viewer can see, of any kind, but a reply or a "+

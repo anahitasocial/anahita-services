@@ -385,6 +385,8 @@ Notes, 2026-12-07:
    with three people ([Collections](../collections.md)).
 2. **The author told,** 2026-12-07: `collection_item_add`, from
    anthology-service's `edge.item` events.
-3. **Still to do in phase 1:** pinned collections,
-   "which of mine hold this post", a group's followers adding, a rate
-   limit, federation, and the web app.
+3. **Which of mine hold this post,** 2026-12-07:
+   `GET /collections/for/:post_id`, for the picker. Unit tests of the
+   handlers, and an integration test of the order and who sees which.
+4. **Still to do in phase 1:** pinned collections, a group's followers
+   adding, a rate limit, federation, and the web app.
