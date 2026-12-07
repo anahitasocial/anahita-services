@@ -3,20 +3,21 @@
 Posts gathered and put in order by somebody: a reading list, the best of
 a year, the posts of a project. A collection is a post of its own, with a
 title, a description and a cover, and holds up to 100 posts of any kind.
-anthology-service serves it; the plan is
-[collections.md](plans/collections.md), roadmap row 66, where albums,
-playlists and timelines follow as kinds of their own.
+An album is a kind of its own, of photo posts alone. anthology-service
+serves both; the plan is [collections.md](plans/collections.md), roadmap
+row 66, where playlists and timelines follow as kinds of their own.
 
 ## Contents
 
 1. [What a collection is](#what-a-collection-is)
-2. [What is in it](#what-is-in-it)
-3. [Who sees what](#who-sees-what)
-4. [Pinned collections](#pinned-collections)
-5. [On other servers](#on-other-servers)
-6. [Routes](#routes)
-7. [Where the code is](#where-the-code-is)
-8. [What is not built](#what-is-not-built)
+2. [Albums](#albums)
+3. [What is in it](#what-is-in-it)
+4. [Who sees what](#who-sees-what)
+5. [Pinned collections](#pinned-collections)
+6. [On other servers](#on-other-servers)
+7. [Routes](#routes)
+8. [Where the code is](#where-the-code-is)
+9. [What is not built](#what-is-not-built)
 
 ## What a collection is
 
@@ -40,6 +41,29 @@ server that does not want them says so in its `instance.json`:
 `{ "service": "anthology-service", "enabled": false }`
 ([What a server offers](instance-features.md)).
 
+## Albums
+
+An album is photo posts gathered and put in order, read as their
+pictures: a media node of its own type,
+`node.medium.anthology-service.album.v1`, a kind of collection chosen when
+it is made and never changed (the plan's decision 23). Everything on this
+page is true of it as of a collection, at `/albums/` in place of
+`/collections/`, served by the same handlers, each given its kind
+(`constants.Kind` in `anthology-service/constants`):
+
+1. **It holds photo posts alone.** Anything else is refused with
+   `item_not_allowed`, and so is a collection of any kind: no collection
+   holds an album, nor an album a collection.
+2. **It is offered as `album`,** apart from `collection`: who may make one
+   is its own feature permission, and a server may offer one kind and not
+   the other (`node_types` of anthology-service in `instance.json`).
+3. **Its pins are its own:** a profile pins up to six albums, apart from
+   its collections.
+4. **A new one tells** whoever is subscribed to its profile (`album_add`),
+   as a new collection does.
+5. **It stays on this server** for now: it goes to the fediverse and
+   Bluesky as a post that links back, which is not built yet.
+
 ## What is in it
 
 Each post in a collection is an `edge.medium.citation.v1` from the
@@ -52,8 +76,8 @@ collection to the post, the one edge an article's embedded posts are
 2. **It is cited.** The post lists the collection under Cited by
    (`GET /notes/:id/cited_by`), and its `citation_count` counts whoever
    made the collection once, as for an article.
-3. **What it may hold:** any post but a reply or another collection, each
-   once, up to 100 (`MaxItems`).
+3. **What it may hold:** any post but a reply or a collection of any
+   kind, each once, up to 100 (`MaxItems`); an album, photo posts alone.
 4. **Taking one out** takes its edge away, and its citation with it.
    Deleting the collection takes all its edges away and leaves the posts
    alone; deleting a post takes it out of every collection.
@@ -120,7 +144,8 @@ its posts, in order ([Data export](data-export.md)).
 
 ## Routes
 
-All through the gateway's `/collections/`. Reads need no token; every
+All through the gateway's `/collections/`, and an album's the same at
+`/albums/`. Reads need no token; every
 change needs one with `media:write`. The API reference has each, from
 the code ([anthology-service](api/index.html)).
 
@@ -156,6 +181,5 @@ the code ([anthology-service](api/index.html)).
 
 Not yet, in the order of [the plan](plans/collections.md#status):
 
-- The web app: the Collections tab, Add to collection, the full-screen
-  editor.
-- Albums, playlists and timelines.
+- Albums going to the fediverse and Bluesky, as a post that links back.
+- Playlists and timelines.

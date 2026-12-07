@@ -46,7 +46,7 @@ type PinsEditRequest struct {
 
 // Pins lists the collections a profile pinned, in its order, as the
 // viewer may see them.
-func (h *collectionHandler) Pins(c echo.Context) error {
+func (h *CollectionHandler) Pins(c echo.Context) error {
 	var (
 		req    = &PinsRequest{}
 		viewer = getViewer(c)
@@ -59,7 +59,7 @@ func (h *collectionHandler) Pins(c echo.Context) error {
 
 // answerPins answers with a profile's pinned collections. Not bound again:
 // after EditPins, the body has been read.
-func (h *collectionHandler) answerPins(c echo.Context, ownerID int64, viewer *entities.Viewer) error {
+func (h *CollectionHandler) answerPins(c echo.Context, ownerID int64, viewer *entities.Viewer) error {
 	list, err := h.pinned(ownerID, viewer)
 	if err != nil {
 		log.Println(err)
@@ -81,7 +81,7 @@ func (h *collectionHandler) answerPins(c echo.Context, ownerID int64, viewer *en
 // EditPins sets a profile's pinned collections, in this order: pinning,
 // unpinning and ordering are each a new list. For whoever runs the
 // profile; each must be one of its own collections.
-func (h *collectionHandler) EditPins(c echo.Context) error {
+func (h *CollectionHandler) EditPins(c echo.Context) error {
 	var (
 		req    = &PinsEditRequest{}
 		viewer = getViewer(c)
@@ -117,7 +117,7 @@ func (h *collectionHandler) EditPins(c echo.Context) error {
 	ownerType := ""
 	for _, id := range ids {
 		collection, err := h.Srv.MediaGRPC.Read(id, viewer)
-		if err != nil || collection == nil || collection.Type != constants.NodeMediumCollectionType ||
+		if err != nil || collection == nil || collection.Type != h.kind.Type ||
 			collection.OwnerID != req.OwnerID {
 			return c.JSON(http.StatusUnprocessableEntity, responses.Refusal{
 				Error:       ErrPinNotAllowed,
@@ -132,7 +132,7 @@ func (h *collectionHandler) EditPins(c echo.Context) error {
 	if err := h.Srv.GraphEdgeGRPC.BatchDeleteByFilters(&services.GraphEdgeBatchDeleteByFiltersRequest{
 		NodeAID:   req.OwnerID,
 		Types:     []string{libs.EdgeMediumCollectionPinType},
-		NodeBType: constants.NodeMediumCollectionType,
+		NodeBType: h.kind.Type,
 	}); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
@@ -145,7 +145,7 @@ func (h *collectionHandler) EditPins(c echo.Context) error {
 				NodeAID:    req.OwnerID,
 				NodeAType:  ownerType,
 				NodeBID:    id,
-				NodeBType:  constants.NodeMediumCollectionType,
+				NodeBType:  h.kind.Type,
 				Ordering:   int32(place + 1),
 				CreatedBy:  viewer.ID,
 				ModifiedBy: viewer.ID,
@@ -162,11 +162,11 @@ func (h *collectionHandler) EditPins(c echo.Context) error {
 
 // pinned is a profile's pinned collections, in its order, of the ones the
 // viewer may see.
-func (h *collectionHandler) pinned(ownerID int64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+func (h *CollectionHandler) pinned(ownerID int64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
 	edges, err := h.Srv.GraphEdgeGRPC.BatchReadByFilters(&services.GraphEdgeBatchReadByFiltersRequest{
 		NodeAID:   ownerID,
 		Types:     []string{libs.EdgeMediumCollectionPinType},
-		NodeBType: constants.NodeMediumCollectionType,
+		NodeBType: h.kind.Type,
 	})
 	if err != nil {
 		return nil, err
@@ -199,7 +199,7 @@ func (h *collectionHandler) pinned(ownerID int64, viewer *entities.Viewer) ([]*e
 	}
 	out := []*entities.AnahitaNode{}
 	for _, node := range inOrder(visible, read) {
-		if node.Type == constants.NodeMediumCollectionType && node.OwnerID == ownerID {
+		if node.Type == h.kind.Type && node.OwnerID == ownerID {
 			out = append(out, node)
 		}
 	}

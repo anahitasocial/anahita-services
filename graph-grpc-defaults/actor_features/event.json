@@ -41,11 +41,12 @@
     },
     {
         "service": "anthology-service",
-        "node_types": ["collection"],
-        "composers": ["collection"],
+        "node_types": ["collection", "album"],
+        "composers": ["collection", "album"],
         "enabled": true,
         "add_permissions": [
-            { "entity": "collection", "access": "followers" }
+            { "entity": "collection", "access": "followers" },
+            { "entity": "album", "access": "followers" }
         ],
         "include_common_permissions": ["content_creator"]
     }

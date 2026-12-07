@@ -30,13 +30,18 @@ Releases before v1.0.17 are described on GitHub, under
   a `Remove` for each post put in or taken out
   ([Posts going out](docs/federation.md#posts-going-out)), and to
   Bluesky as a post with a card that leads to it. A person's data export
-  has each of their collections with its posts, in order. The web app's
-  part comes next.
+  has each of their collections with its posts, in order.
+- Albums: photo posts alone, gathered and put in order, a kind of
+  collection of its own (`node.medium.anthology-service.album.v1`) at
+  `/albums/`, with every route a collection has and pins of its own;
+  offered as `album`. Albums stay on this server until they go out as a
+  post that links back ([Albums](docs/collections.md#albums)).
 
 ### Upgrading
 
 - Nothing to do: anthology-service is in the Kubernetes base and in
-  Docker Compose, and the gateway sends `/collections/` to it. A server
+  Docker Compose, and the gateway sends `/collections/` and `/albums/`
+  to it. A server
   that does not want collections turns them off in its `instance.json`,
   `{ "service": "anthology-service", "enabled": false }`.
 

@@ -8,6 +8,7 @@ import (
 	"anahita-libs/ratelimit"
 	"anthology/cmd/api/permissions"
 	"anthology/config"
+	"anthology/constants"
 	anthology "anthology/data/services"
 
 	"github.com/labstack/echo/v4"
@@ -24,12 +25,14 @@ type Env struct {
 }
 
 type Handlers struct {
-	Collection *collectionHandler
+	Collection *CollectionHandler
+	Album      *CollectionHandler
 }
 
 func NewHandlers(env *Env) *Handlers {
 	return &Handlers{
-		Collection: &collectionHandler{env},
+		Collection: &CollectionHandler{Env: env, kind: constants.Collection},
+		Album:      &CollectionHandler{Env: env, kind: constants.Album},
 	}
 }
 

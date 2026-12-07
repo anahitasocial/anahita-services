@@ -17,7 +17,7 @@ import (
 // The same for every kind of post, in anahita-libs/handlers
 // (PostSettings).
 
-func (h *collectionHandler) settings() an_handlers.PostSettings {
+func (h *CollectionHandler) settings() an_handlers.PostSettings {
 	return an_handlers.PostSettings{
 		Media:       h.Srv.MediaGRPC,
 		Socialgraph: h.Srv.SocialgraphGRPC,
@@ -31,23 +31,23 @@ func (h *collectionHandler) settings() an_handlers.PostSettings {
 	}
 }
 
-func (h *collectionHandler) EditAccess(c echo.Context) error { return h.settings().EditAccess(c) }
-func (h *collectionHandler) EditCommentStatus(c echo.Context) error {
+func (h *CollectionHandler) EditAccess(c echo.Context) error { return h.settings().EditAccess(c) }
+func (h *CollectionHandler) EditCommentStatus(c echo.Context) error {
 	return h.settings().EditCommentStatus(c)
 }
-func (h *collectionHandler) EditReplyAccess(c echo.Context) error {
+func (h *CollectionHandler) EditReplyAccess(c echo.Context) error {
 	return h.settings().EditReplyAccess(c)
 }
-func (h *collectionHandler) EditQuotePolicy(c echo.Context) error {
+func (h *CollectionHandler) EditQuotePolicy(c echo.Context) error {
 	return h.settings().EditQuotePolicy(c)
 }
-func (h *collectionHandler) EditWarning(c echo.Context) error { return h.settings().EditWarning(c) }
-func (h *collectionHandler) Pin(c echo.Context) error         { return h.settings().Pin(c) }
-func (h *collectionHandler) Unpin(c echo.Context) error       { return h.settings().Unpin(c) }
+func (h *CollectionHandler) EditWarning(c echo.Context) error { return h.settings().EditWarning(c) }
+func (h *CollectionHandler) Pin(c echo.Context) error         { return h.settings().Pin(c) }
+func (h *CollectionHandler) Unpin(c echo.Context) error       { return h.settings().Unpin(c) }
 
 // answerPost answers with a collection: what the viewer may do with it,
 // and its cover signed.
-func (h *collectionHandler) answerPost(c echo.Context, post *entities.AnahitaNode) error {
+func (h *CollectionHandler) answerPost(c echo.Context, post *entities.AnahitaNode) error {
 	if err := h.onAfterFetched(c, post); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
@@ -57,6 +57,6 @@ func (h *collectionHandler) answerPost(c echo.Context, post *entities.AnahitaNod
 }
 
 // getMediumAccessContext is who the viewer is to a post's owner and author.
-func (h *collectionHandler) getMediumAccessContext(post *entities.AnahitaNode, viewer *entities.Viewer) (*permissions.MediumAccessContext, error) {
+func (h *CollectionHandler) getMediumAccessContext(post *entities.AnahitaNode, viewer *entities.Viewer) (*permissions.MediumAccessContext, error) {
 	return an_handlers.AccessContext(h.Srv.SocialgraphGRPC, post, viewer)
 }

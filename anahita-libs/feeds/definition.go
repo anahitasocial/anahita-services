@@ -173,7 +173,7 @@ var mediaTypes = func() map[string]string {
 	return types
 }()
 
-var mediaOrder = []string{"note", "article", "topic", "photo", "video", "audio", "collection"}
+var mediaOrder = []string{"note", "article", "topic", "photo", "video", "audio", "collection", "album"}
 
 // A person is somebody here or on another server: a feed kept to posts on
 // people's profiles has the posts of people followed on Mastodon and

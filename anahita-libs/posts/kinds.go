@@ -40,6 +40,9 @@ var Kinds = []Kind{
 	// To the fediverse as an OrderedCollection, to Bluesky as a post with
 	// a link card (docs/collections.md).
 	{Type: constants.NodeMediumCollectionEntityType, Name: "collection", Path: "collections", Federates: true},
+	// Stays here until it goes out as a post linking back (docs/plans/
+	// collections.md, decision 30).
+	{Type: constants.NodeMediumAlbumEntityType, Name: "album", Path: "albums", Federates: false},
 }
 
 // KindOf is the kind of a post's type.

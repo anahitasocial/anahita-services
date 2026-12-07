@@ -47,7 +47,7 @@ That is a server of people and groups, notes and photos.
 `event` and `channel` (`website`, its old name, read for one release). A person is always
 offered: it is an account. The kinds of post are `note`, `article` and
 `topic` (text-service), `photo` (photo-service), `video` and `audio`
-(video-service), and `collection` (anthology-service).
+(video-service), and `collection` and `album` (anthology-service).
 
 **Replies** are a kind of text-service's too, `reply`: a reply is saved as
 a note that answers a post, and is offered where `reply` is listed or
@@ -74,7 +74,7 @@ everything, as no file does.
    actor-service a group or an event, syndication-service a website,
    text-service a note, an article, a topic or a thread of notes,
    photo-service a photo, video-service a video or a sound, and
-   anthology-service a collection.
+   anthology-service a collection or an album.
    graph-grpc-service refuses to save a post of a kind that is off,
    whichever service asks, as a last check, and a reply where neither
    `reply` nor `note` is offered.

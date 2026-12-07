@@ -31,6 +31,10 @@ const (
 	// an edge.medium.citation.v1 from it to the post, its place in the
 	// edge's ordering.
 	NodeMediumCollectionEntityType = "node.medium.anthology-service.collection.v1"
+	// An album: photo posts alone, gathered and put in order, read as their
+	// pictures. A collection's kind of its own (docs/collections.md), its
+	// items held as a collection's are.
+	NodeMediumAlbumEntityType = "node.medium.anthology-service.album.v1"
 	// A channel: a site's feed, verified, as a profile to follow. Served by
 	// actor-service as a group is; connected, and its feed read, by
 	// Channel-service (docs/plans/done/channel.md).
