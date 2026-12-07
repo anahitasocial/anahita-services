@@ -144,12 +144,12 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Summary("Put a post in a collection").
 		Describe("At the end. Any post the viewer can see, of any kind, but a reply or a "+
 			"collection; one in it already stays where it is. For whoever may change the "+
-			"collection.").
+			"collection, and on a group whoever the group lets post collections there.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
 		Takes(&handlers.ItemRequest{}).
 		SendsNothing(http.StatusOK, "it is in the collection").
-		Refuses(http.StatusForbidden, "the viewer may not change the collection").
+		Refuses(http.StatusForbidden, "the viewer may not put posts in the collection").
 		Refuses(http.StatusNotFound, "there is no such collection or post that the viewer may see").
 		Refuses(http.StatusTooManyRequests, "the viewer put in 200 posts in the last hour").
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{},

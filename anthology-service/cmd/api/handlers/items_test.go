@@ -70,13 +70,23 @@ func (f *fakeMedia) BrowsePhotoFiles(ids []int64) ([]*entities.PhotoFile, error)
 	return nil, nil
 }
 
-// Every profile a public person.
+// Every profile a public person, but Rocinante, a group; each lets whoever
+// its setting says post collections there.
 type fakeActors struct {
 	services.ActorsGRPCInterface
+	// Who may post collections on a profile: followers, admins.
+	collectionsBy string
 }
 
-func (fakeActors) Read(id int64, viewer *entities.Viewer) (*entities.AnahitaNode, error) {
-	return node(id, libs.NodeActorPersonEntityType, id, id), nil
+func (f fakeActors) Read(id int64, viewer *entities.Viewer) (*entities.AnahitaNode, error) {
+	kind := libs.NodeActorPersonEntityType
+	if id == rocinante {
+		kind = libs.NodeActorGroupEntityType
+	}
+	actor := node(id, kind, id, id)
+	actor.FeaturesRaw = []byte(`[{"service":"anthology-service","add_permissions":[{"entity":"collection","access":"` +
+		f.collectionsBy + `"}]}]`)
+	return actor, nil
 }
 
 // Every address signed as it is.
@@ -163,29 +173,35 @@ func (f *fakeEdges) BatchDelete(ids []int64) error {
 	return nil
 }
 
-// Nobody is related to anybody, but for the admins of a profile.
+// Nobody is related to anybody, but for the admins and the followers of
+// a profile.
 type fakeSocialgraph struct {
 	services.SocialgraphGRPCInterface
 	// The admins of each profile.
 	admins map[int64][]int64
+	// The followers of each profile.
+	followers map[int64][]int64
 }
 
 func (f fakeSocialgraph) Browse(ids []int64, viewer int64) (map[int64]*entities.ActorRelation, error) {
 	out := map[int64]*entities.ActorRelation{}
 	for _, id := range ids {
+		rel := &entities.ActorRelation{}
 		for _, admin := range f.admins[id] {
-			if admin == viewer {
-				out[id] = &entities.ActorRelation{HasAdmin: true}
-			}
+			rel.HasAdmin = rel.HasAdmin || admin == viewer
 		}
+		for _, follower := range f.followers[id] {
+			rel.IsLeading = rel.IsLeading || follower == viewer
+		}
+		out[id] = rel
 	}
 	return out, nil
 }
 
-// Anybody may read; only the editor may change.
+// Anybody may read. A profile changes its own collections, and Holden
+// Rocinante's, as its admin.
 type fakePerms struct {
 	permissions.MediumPermissionsInterface
-	editor int64
 }
 
 func (fakePerms) CanRead(*permissions.MediumAccessContext) (bool, error)   { return true, nil }
@@ -193,16 +209,21 @@ func (fakePerms) CanDelete(*permissions.MediumAccessContext) (bool, error) { ret
 func (fakePerms) CanAdministrate(*permissions.MediumAccessContext) (bool, error) {
 	return false, nil
 }
-func (p fakePerms) CanEdit(ctx *permissions.MediumAccessContext) (bool, error) {
-	if ctx.Viewer.ID != p.editor {
-		return false, errors.New("not the editor")
+func (fakePerms) CanEdit(ctx *permissions.MediumAccessContext) (bool, error) {
+	owner := ctx.Medium.GetOwnerID()
+	if ctx.Viewer.ID == owner || (owner == rocinante && ctx.Viewer.ID == holden) {
+		return true, nil
 	}
-	return true, nil
+	return false, errors.New("not an editor")
 }
 
 func node(id int64, kind string, owner, author int64) *entities.AnahitaNode {
 	n := entities.NewAnahitaNode()
 	n.ID, n.Type, n.OwnerID, n.CreatedBy = id, kind, owner, author
+	n.OwnerType = libs.NodeActorPersonEntityType
+	if owner == rocinante {
+		n.OwnerType = libs.NodeActorGroupEntityType
+	}
 	n.Access = libs.AnahitaAccessPublic
 	return n
 }
@@ -226,7 +247,7 @@ func world(holding ...int64) (*collectionHandler, *fakeEdges) {
 		edges.held = append(edges.held, citation("", constants.NodeMediumCollectionType, walks, id, int32(i+1)))
 	}
 	return &collectionHandler{&Env{
-		Perms: &anthperms.Permissions{Media: fakePerms{editor: naomi}},
+		Perms: &anthperms.Permissions{Media: fakePerms{}},
 		Srv: &anthology.Services{
 			MediaGRPC: &fakeMedia{nodes: map[int64]*entities.AnahitaNode{
 				walks:             node(walks, constants.NodeMediumCollectionType, naomi, naomi),
@@ -239,11 +260,15 @@ func world(holding ...int64) (*collectionHandler, *fakeEdges) {
 				rocinantes:        node(rocinantes, constants.NodeMediumCollectionType, rocinante, holden),
 				unseen:            node(unseen, constants.NodeMediumCollectionType, naomi, naomi),
 			}},
-			GraphNodeGRPC:   &fakeGraphNode{hidden: map[int64]bool{hiddenPost: true, unseen: true}},
-			GraphEdgeGRPC:   edges,
-			FilesGRPC:       fakeFiles{},
-			ActorsGRPC:      fakeActors{},
-			SocialgraphGRPC: fakeSocialgraph{admins: map[int64][]int64{rocinante: {holden}}},
+			GraphNodeGRPC: &fakeGraphNode{hidden: map[int64]bool{hiddenPost: true, unseen: true}},
+			GraphEdgeGRPC: edges,
+			FilesGRPC:     fakeFiles{},
+			ActorsGRPC:    fakeActors{collectionsBy: libs.AnahitaAccessFollowers},
+			SocialgraphGRPC: fakeSocialgraph{
+				admins: map[int64][]int64{rocinante: {holden}},
+				// Amos follows Rocinante and Naomi.
+				followers: map[int64][]int64{rocinante: {amos}, naomi: {amos}},
+			},
 		},
 	}}, edges
 }
@@ -279,6 +304,7 @@ func ask(handler echo.HandlerFunc, as int64, params map[string]int64, query stri
 	viewer := entities.NewViewer()
 	if as > 0 {
 		viewer.ID, viewer.PersonType, viewer.Authenticated = as, libs.PersonTypeRegistered, true
+		viewer.Scopes = []string{libs.OAuthScopeMediaWrite}
 	}
 	c.Set(libs.ViewerContextKey, viewer)
 	_ = handler(c)
@@ -491,5 +517,44 @@ func TestPuttingPostsInIsLimited(t *testing.T) {
 	}
 	if code := put(holden, rocinantes, amosNote); code == http.StatusTooManyRequests {
 		t.Errorf("Holden counted with Naomi")
+	}
+}
+
+// THE RULE THIS GUARDS (the user, 2026-12-07): on a group, whoever the
+// group lets post collections there puts posts in its collections, its
+// followers when its setting says so, and does no more: taking out and
+// ordering stay with whoever may change it. Not on a person's profile,
+// nor without the scope to write.
+func TestAGroupsFollowersPutPostsInByItsSetting(t *testing.T) {
+	h, edges := world(amosNote)
+	put := func(as, in, post int64) int {
+		return ask(h.PutItem, as, map[string]int64{"id": in, "post_id": post}, "", nil).Code
+	}
+
+	if code := put(amos, rocinantes, holdensNote); code != http.StatusOK || len(edges.added) != 1 {
+		t.Fatalf("Amos, who follows Rocinante: %d, added %d", code, len(edges.added))
+	}
+	if code := put(naomi, rocinantes, amosNote); code != http.StatusForbidden {
+		t.Errorf("Naomi, who does not follow it: %d; want 403", code)
+	}
+	if code := ask(h.EditOrder, amos, map[string]int64{"id": rocinantes}, "", map[string][]int64{"order": {holdensNote}}).Code; code != http.StatusForbidden {
+		t.Errorf("Amos orders it: %d; want 403", code)
+	}
+	if code := ask(h.DeleteItem, amos, map[string]int64{"id": rocinantes, "post_id": holdensNote}, "", nil).Code; code != http.StatusForbidden {
+		t.Errorf("Amos takes out Holden's note: %d; want 403", code)
+	}
+	// A person's setting is for posting on their profile, not in their
+	// collections.
+	if code := put(amos, walks, holdensNote); code != http.StatusForbidden {
+		t.Errorf("Amos, who follows Naomi, into her collection: %d; want 403", code)
+	}
+
+	// Admins alone, by the group's setting.
+	h.Srv.ActorsGRPC = fakeActors{collectionsBy: libs.AnahitaAccessAdmins}
+	if code := put(amos, rocinantes, amosNote); code != http.StatusForbidden {
+		t.Errorf("Amos, where admins alone post: %d; want 403", code)
+	}
+	if code := put(holden, rocinantes, amosNote); code != http.StatusOK {
+		t.Errorf("Holden, its admin: %d; want 200", code)
 	}
 }

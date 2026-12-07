@@ -317,8 +317,8 @@ When it is public and its profile federates:
 8. **Cited by:** a post in one lists it there, as it lists an article.
 9. **Its author is told:** "Naomi added your post to her timeline", and
    from the post's ⋮, or from the notification, can take it out.
-10. **A group's setting:** who may add to its collections, admins or
-   followers too, beside its other settings of who may post.
+10. **A group's setting:** who may add to its collections is who may post
+   collections there, the setting it has already (the user, 2026-12-07).
 
 ## Estimate
 
@@ -394,5 +394,8 @@ Notes, 2026-12-07:
    pinned post.
 5. **A rate limit,** 2026-12-07: 200 posts put in an hour, for each
    person, every attempt counted.
-6. **Still to do in phase 1:** a group's followers adding, federation,
-   and the web app.
+6. **A group's followers adding,** 2026-12-07: by the group's own
+   setting of who may post collections there, no new setting (the
+   user's choice); they put posts in, and taking out and ordering stay
+   with its admins.
+7. **Still to do in phase 1:** federation, and the web app.

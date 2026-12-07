@@ -9826,11 +9826,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditOrder</code></p>
 </details>
-<details class="route" id="putCollectionsByIdItemsByPostId" data-search="put /collections/{id}/items/{post_id} put a post in a collection at the end. any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. for whoever may change the collection.
+<details class="route" id="putCollectionsByIdItemsByPostId" data-search="put /collections/{id}/items/{post_id} put a post in a collection at the end. any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. for whoever may change the collection, and on a group whoever the group lets post collections there.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method put">PUT</span> <code class="path">/collections/{id}/items/{post_id}</code> <span class="summary">Put a post in a collection</span></summary>
-<div class="description"><p>At the end. Any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. For whoever may change the collection.</p></div>
+<div class="description"><p>At the end. Any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. For whoever may change the collection, and on a group whoever the group lets post collections there.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -9846,7 +9846,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s2">200</td><td>it is in the collection</td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not change the collection</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not put posts in the collection</td></tr>
 <tr><td class="status s4">404</td><td>there is no such collection or post that the viewer may see</td></tr>
 <tr><td class="status s4">422</td><td><code>item_not_allowed</code>: a reply or a collection; <code>collection_full</code>: it holds 100 posts<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td>the viewer put in 200 posts in the last hour</td></tr>

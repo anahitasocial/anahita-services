@@ -59,7 +59,11 @@ collection to the post, the one edge an article's embedded posts are
 
 Whoever may change the collection puts posts in, takes them out and orders
 them: its author, or on a group, an event or a channel its admins or
-hosts. They may put in any post they can see, of anybody, as anybody may
+hosts. On a group, whoever the group lets post collections there puts
+posts in too, its followers where its setting says so, the same setting
+of who may post, kept in its features (`add_permissions`, the user,
+2026-12-07); they put posts in and do no more. Not on a person's
+profile, whose setting is for posting there, nor an event's. They may put in any post they can see, of anybody, as anybody may
 cite a post in an article. Its author may always take their own post
 out. One person puts in at most 200 posts an hour, every attempt counted
 in Valkey (`ItemsPerHour`, `anthology-service/constants`): two whole
@@ -112,7 +116,7 @@ the code ([anthology-service](api/index.html)).
 | `GET /collections/:owner_id/pins` | anybody | A profile's pinned collections, in its order, as the viewer may see them |
 | `PUT /collections/:owner_id/pins` `{ids}` | whoever runs the profile | Pin these of its collections, in this order; an empty list unpins them all; `too_many_pins`, `pin_not_allowed` |
 | `GET /collections/for/:post_id?owner_id=` | signed in | Which of a profile's collections hold the post, of the ones the viewer may see; the viewer's own unless `owner_id` names another: what Add to collection ticks |
-| `PUT /collections/:id/items/:post_id` | whoever may change it | Put a post at the end; `item_not_allowed`, `collection_full`; `429` past 200 an hour |
+| `PUT /collections/:id/items/:post_id` | whoever may change it, and on a group whoever may post collections there | Put a post at the end; `item_not_allowed`, `collection_full`; `429` past 200 an hour |
 | `DELETE /collections/:id/items/:post_id` | whoever may change it, and the post's author | Take a post out |
 | `PATCH /collections/:id/items` `{order}` | whoever may change it | A new order; `order_mismatch` |
 | `PATCH /collections/:id/{access,comment-status,reply-access,quote-policy,warning}`, `PUT` and `DELETE /collections/:id/pin` | as for any post | Its settings and its pin |
@@ -123,7 +127,7 @@ the code ([anthology-service](api/index.html)).
 | --- | --- |
 | The routes and handlers | `anthology-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/pins.go` |
 | The author told | `notification-service/cmd/api/handlers/event_edge_item.go` |
-| The tests | `anthology-service/cmd/api/handlers/items_test.go` (putting in, taking out, ordering, which hold a post) and `pins_test.go`; `graph-grpc-service/data/repositories/collection_items_integration_test.go` (the order, and who sees which, against MySQL: `ACCESS_TEST_DSN`, [Getting started](getting-started.md)) |
+| The tests | `anthology-service/cmd/api/handlers/items_test.go` (putting in, a group's followers too, taking out, ordering, which hold a post, the rate limit) and `pins_test.go`; `graph-grpc-service/data/repositories/collection_items_integration_test.go` (the order, and who sees which, against MySQL: `ACCESS_TEST_DSN`, [Getting started](getting-started.md)) |
 | Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` |
 | Items in order | `BrowseNeighbours` with the `arranged` ordering (`graph-grpc-service/data/repositories/graph.go`) |
 | Citations counted | `graph-grpc-service/data/repositories/citations.go` |
@@ -134,7 +138,6 @@ Not yet, in the order of [the plan](plans/collections.md#status):
 
 1. Federation: an `OrderedCollection` with `Add` and `Remove`, and a link
    card to Bluesky. A collection stays on this server until then.
-2. On a group, followers putting posts in, by the group's setting.
-3. The web app: the Collections tab, Add to collection, the full-screen
+2. The web app: the Collections tab, Add to collection, the full-screen
    editor.
-4. Albums, playlists and timelines.
+3. Albums, playlists and timelines.

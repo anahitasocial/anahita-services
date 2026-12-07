@@ -18394,7 +18394,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "At the end. Any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. For whoever may change the collection.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "At the end. Any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. For whoever may change the collection, and on a group whoever the group lets post collections there.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putCollectionsByIdItemsByPostId",
         "parameters": [
           {
@@ -18429,7 +18429,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change the collection"
+            "description": "the viewer may not put posts in the collection"
           },
           "404": {
             "description": "there is no such collection or post that the viewer may see"

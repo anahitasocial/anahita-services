@@ -174,9 +174,12 @@ func (h *collectionHandler) PutItem(c echo.Context) error {
 		return c.NoContent(http.StatusTooManyRequests)
 	}
 
-	collection, status := h.editableCollection(req.ID, viewer)
+	collection, status := h.readCollection(req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
+	}
+	if !h.mayPutIn(collection, viewer) {
+		return c.NoContent(http.StatusForbidden)
 	}
 
 	post, err := h.Srv.MediaGRPC.Read(req.PostID, viewer)
@@ -377,6 +380,32 @@ func (h *collectionHandler) mayChange(collection *entities.AnahitaNode, viewer *
 		return false
 	}
 	ok, _ := h.Perms.Media.CanEdit(mediumAccessCtx)
+	return ok
+}
+
+// mayPutIn says whether the viewer may put posts in a collection: whoever
+// may change it, and on a group whoever the group lets post collections
+// there, its followers when its setting says so (the user, 2026-12-07).
+// They put posts in, and no more: taking out and ordering stay with whoever
+// may change it. Not on a person's profile, whose setting is for posting
+// there, nor an event's, whose collections are its hosts'.
+func (h *collectionHandler) mayPutIn(collection *entities.AnahitaNode, viewer *entities.Viewer) bool {
+	if h.mayChange(collection, viewer) {
+		return true
+	}
+	if collection.OwnerType != libs.NodeActorGroupEntityType || !viewer.HasScope(libs.OAuthScopeMediaWrite) {
+		return false
+	}
+	group, err := h.Srv.ActorsGRPC.Read(collection.OwnerID, viewer)
+	if err != nil || group == nil || group.Type != libs.NodeActorGroupEntityType {
+		return false
+	}
+	relations, err := h.Srv.SocialgraphGRPC.Browse([]int64{group.ID}, viewer.ID)
+	if err != nil {
+		log.Println(err)
+		return false
+	}
+	ok, _ := permissions.CanPostTo(viewer, group, relations[group.ID], constants.AnthologyService, "collection")
 	return ok
 }
 
