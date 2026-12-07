@@ -247,6 +247,21 @@ service sends it, its sweeper included.
 - A post saved before it was in a library, or quoted, is still found
   where it was: those lists are the viewer's own doing.
 
+### Quiet posts
+
+A photo post put up into an album, many at once, is quiet
+(`nodes.quiet`; roadmap row 66): made with `quiet: true` on
+`POST /photos/<owner id>/`, set once. It is listed where a profile's posts
+of its kind are (its Photos tab), in its album and in search, but no feed
+shows it: the feed gate leaves it out for everybody
+(`SetFeedAccessQuery`, graph-grpc-service
+`data/repositories/access_feed.go`). The graph publishes its event as for
+any post, so its hashtags and counts are kept, but nobody is told of it:
+notification-service tells no subscriber, and neither federation service
+sends it, their sweepers included. Somebody named in it is still told,
+as a mention. The album is what people see, and is told of when it is
+made (`album_add`).
+
 ### Saved posts
 
 Somebody can save a post, of any kind, to find it again: `PUT` and

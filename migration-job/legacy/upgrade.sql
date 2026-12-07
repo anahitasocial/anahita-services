@@ -545,6 +545,9 @@ ALTER TABLE nodes ADD COLUMN `library_only` tinyint(1) NOT NULL DEFAULT 0 AFTER 
 -- nodes.draft.
 ALTER TABLE nodes ADD COLUMN `draft` tinyint(1) NOT NULL DEFAULT 0 AFTER `library_only`;
 
+-- nodes.quiet, a photo post put up into an album (20261207000001_quiet_posts).
+ALTER TABLE nodes ADD COLUMN `quiet` tinyint(1) NOT NULL DEFAULT 0 AFTER `draft`;
+
 -- nodes.warning, warning_text and warning_by_moderator: a post's content
 -- warning (20261122000017_content_warnings).
 ALTER TABLE nodes

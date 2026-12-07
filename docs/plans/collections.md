@@ -159,6 +159,12 @@ On 2026-12-07, after the web app's collections:
     its side panel, comes after the page.
 32. **The order of work:** albums, playlists, timelines, then Who can add
     for every kind.
+33. **Photos are put up into an album many at once,** each a photo post of
+    its own on the album's profile, with the album's audience, put in at
+    the end in the order chosen. Such a post is **quiet**: in its profile's
+    Photos tab, its album and search, but in no feed, and nobody is told
+    of it, here or on other servers; the album is what people see (the
+    user, 2026-12-07).
 
 ## What exists today
 

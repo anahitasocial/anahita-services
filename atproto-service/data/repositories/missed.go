@@ -52,6 +52,7 @@ WHERE note.type IN (%s)
   AND note.enabled = 1
   AND note.deleted_at IS NULL
   AND note.library_only = 0
+  AND note.quiet = 0
   AND note.draft = 0
   AND note.uri IS NULL
   AND NOT (JSON_VALID(note.meta) AND JSON_CONTAINS_PATH(note.meta, 'one', '$.bluesky'))

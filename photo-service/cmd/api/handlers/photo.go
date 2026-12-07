@@ -262,6 +262,10 @@ type PhotoAddRequest struct {
 	// editor to be shown in an article, and listed and announced nowhere.
 	// Only on the author's own profile.
 	LibraryOnly bool `json:"library_only" form:"library_only"`
+	// Put up into an album (roadmap row 66): in its profile's Photos tab,
+	// its album once put in it, and search, but in no feed, and nobody is
+	// told of it, here or on other servers. The album is what people see.
+	Quiet bool `json:"quiet" form:"quiet"`
 	// The locations its author chose for it, tied to it as it is made, so
 	// that it goes to other servers with them: the first as its
 	// `location`, all as `Place`s in its `tag` (roadmap row 82, part 3b).
@@ -332,6 +336,7 @@ func (h *photoHandler) Add(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 	medium.LibraryOnly = req.LibraryOnly
+	medium.Quiet = req.Quiet
 
 	// Who may reply, when the author says. Not saying leaves it to the
 	// profile; a value that is not one is an error.

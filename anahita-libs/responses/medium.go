@@ -60,6 +60,8 @@ type MediumNodeItem struct {
 	// photos or videos, which alone lists it with the rest (roadmap row
 	// 178).
 	LibraryOnly bool `json:"library_only,omitempty"`
+	// That it was put up into an album, and is in no feed (roadmap row 66).
+	Quiet bool `json:"quiet,omitempty"`
 	// On a note that quotes a post: that post, or why it is not shown.
 	Quote *QuoteEmbed `json:"quote,omitempty"`
 	// The id of the post it quotes, whether or not it is shown.
@@ -113,6 +115,8 @@ type MediumNodeItem struct {
 	Files []*PhotoFile `json:"files,omitempty"`
 	// On a collection: how many posts in it the viewer may see.
 	ItemCount *uint64 `json:"item_count,omitempty"`
+	// On an album: how many pictures those posts hold between them.
+	PhotoCount *uint64 `json:"photo_count,omitempty"`
 }
 
 // MediumNode is a post or a reply, read on its own or answered with after a
@@ -181,6 +185,8 @@ type MediumNode struct {
 	// That it is in its author's media library only: put up to be shown in
 	// an article, and listed nowhere else.
 	LibraryOnly bool `json:"library_only,omitempty"`
+	// That it was put up into an album, and is in no feed (roadmap row 66).
+	Quiet bool `json:"quiet,omitempty"`
 	// That it is a draft, an article or a topic still being written, seen
 	// by its author alone.
 	Draft bool `json:"draft,omitempty"`
@@ -188,6 +194,8 @@ type MediumNode struct {
 	CitationCount int64 `json:"citation_count"`
 	// On a collection: how many posts in it the viewer may see.
 	ItemCount *uint64 `json:"item_count,omitempty"`
+	// On an album: how many pictures those posts hold between them.
+	PhotoCount *uint64 `json:"photo_count,omitempty"`
 	// On a reply: removed, and kept as an empty placeholder because other
 	// replies hang from it. It carries no text and no author.
 	Deleted bool `json:"deleted,omitempty"`
@@ -288,6 +296,7 @@ func (r *MediumNodeResponse) MapMediumNodeItem(node *entities.AnahitaNode) *Medi
 		MediaElsewhere:       NewElsewhere(node),
 		Warning:              NewWarning(node),
 		LibraryOnly:          node.LibraryOnly,
+		Quiet:                node.Quiet,
 		Quote:                NewQuoteEmbed(node),
 		QuoteID:              node.QuoteID,
 		Deleted:              node.RootID > 0 && node.DeletedAt != nil,
@@ -325,8 +334,9 @@ func (r *MediumNodeResponse) MapMediumNodeItem(node *entities.AnahitaNode) *Medi
 			}
 			return nil
 		}(),
-		Files:     NewPhotoFiles(node.Files),
-		ItemCount: node.ItemCount,
+		Files:      NewPhotoFiles(node.Files),
+		ItemCount:  node.ItemCount,
+		PhotoCount: node.PhotoCount,
 	}
 }
 
@@ -363,9 +373,11 @@ func (r *MediumNodeResponse) MapMediumNode(node *entities.AnahitaNode) *MediumNo
 		AllowDownload:        allowDownloadOf(node),
 		Warning:              NewWarning(node),
 		LibraryOnly:          node.LibraryOnly,
+		Quiet:                node.Quiet,
 		Draft:                node.Draft,
 		CitationCount:        node.CitationCount,
 		ItemCount:            node.ItemCount,
+		PhotoCount:           node.PhotoCount,
 		Deleted:              node.RootID > 0 && node.DeletedAt != nil,
 		Hidden:               node.Hidden,
 		Access:               node.Access,

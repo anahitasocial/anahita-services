@@ -403,5 +403,54 @@ func (h *CollectionHandler) countItems(item *entities.AnahitaNode, viewer *entit
 		return err
 	}
 	item.ItemCount = &total
+	if len(h.kind.Holds) == 1 && h.kind.Holds[0] == libs.NodeMediumPhotoEntityType {
+		return h.countPhotos(item, viewer)
+	}
 	return nil
+}
+
+// countPhotos says how many pictures an album's posts the viewer may see
+// hold between them, a post of four photos counting four: what the web app
+// shows under its title, one picture to a tile. An album holds at most
+// MaxItems posts, listed here once more.
+func (h *CollectionHandler) countPhotos(item *entities.AnahitaNode, viewer *entities.Viewer) error {
+	var photos uint64
+	item.PhotoCount = &photos
+	if item.ItemCount == nil || *item.ItemCount == 0 || h.Srv.MediaGRPC == nil {
+		return nil
+	}
+	found, _, err := h.Srv.GraphGRPC.BrowseNeighbours(&services.GrapBrowseNeighboursRequest{
+		NodeId:      item.ID,
+		EdgeTypes:   []string{libs.EdgeMediumCitationType},
+		Direction:   libs.GraphQueryDirectionOutbound,
+		Ordering:    libs.OrderingArranged,
+		Limit:       constants.MaxItems,
+		Viewer:      viewer,
+		AccessCheck: true,
+	})
+	if err != nil || len(found) == 0 {
+		return err
+	}
+	// Their pictures, in one call; a photo post whose pictures could not be
+	// read counts one.
+	services.AttachPhotoFiles(h.Srv.MediaGRPC, found)
+	photos = picturesIn(found)
+	return nil
+}
+
+// picturesIn is how many pictures the posts hold: each its photos, and one
+// with none, which the web app shows by its own picture, counting one.
+func picturesIn(posts []*entities.AnahitaNode) uint64 {
+	var count uint64
+	for _, post := range posts {
+		if post == nil {
+			continue
+		}
+		if len(post.Files) > 1 {
+			count += uint64(len(post.Files))
+		} else {
+			count++
+		}
+	}
+	return count
 }

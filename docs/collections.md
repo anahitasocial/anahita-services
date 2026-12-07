@@ -63,6 +63,12 @@ page is true of it as of a collection, at `/albums/` in place of
    as a new collection does.
 5. **It stays on this server** for now: it goes to the fediverse and
    Bluesky as a post that links back, which is not built yet.
+6. **Photos put up into it, many at once, are quiet:** each a photo post
+   made with `quiet: true` on `POST /photos/<owner id>/`, then put in the
+   album. A quiet post is in its profile's Photos tab, its album and
+   search, but in no feed, and nobody is told of it, here or on other
+   servers ([Quiet posts](architecture.md#quiet-posts)). Somebody named in
+   one is still told, as a mention.
 
 ## What is in it
 
@@ -110,7 +116,9 @@ where they can take it out. Taken out, by anybody, the news goes too.
    can see: nothing stored would tell a stranger that hidden ones are
    there. A collection read on its own or in a list carries the same
    number, `item_count`, counted the same way, for the web app to show
-   under its title.
+   under its title. An album read on its own carries `photo_count` too:
+   how many pictures those posts hold between them, a post of four
+   photos counting four, as the web app shows them, one to a tile.
 
 ## Pinned collections
 
@@ -153,7 +161,7 @@ the code ([anthology-service](api/index.html)).
 | --- | --- | --- |
 | `GET /collections/:owner_id/` | anybody | A profile's collections, without their posts |
 | `POST /collections/:owner_id/` `{title, content, access, language, reply_access, quote_policy}` | whoever may post there | Make one, empty |
-| `GET /collections/:id` | anybody it is shown to | One collection, with `item_count`, how many of its posts the viewer may see |
+| `GET /collections/:id` | anybody it is shown to | One collection, with `item_count`, how many of its posts the viewer may see; an album has `photo_count` too, how many pictures they hold |
 | `PATCH /collections/:id` `{title, content, language}` | whoever may change it | Its title and description |
 | `DELETE /collections/:id` | whoever may delete it | Delete it; its posts stay |
 | `GET /collections/:id/items` | anybody it is shown to | Its posts in order, as the viewer may see them |

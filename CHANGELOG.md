@@ -36,6 +36,14 @@ Releases before v1.0.17 are described on GitHub, under
   `/albums/`, with every route a collection has and pins of its own;
   offered as `album`. Albums stay on this server until they go out as a
   post that links back ([Albums](docs/collections.md#albums)).
+- Quiet photo posts, for photos put up into an album many at once:
+  `quiet: true` on `POST /photos/<owner id>/` makes a post that is in its
+  profile's Photos tab, its album and search, but in no feed, and that
+  nobody is told of, here or on other servers
+  ([Quiet posts](docs/architecture.md#quiet-posts)).
+- `photo_count` on an album read on its own: how many pictures its posts
+  the viewer may see hold between them, a post of four photos counting
+  four ([What is in it](docs/collections.md#what-is-in-it)).
 
 ### Upgrading
 

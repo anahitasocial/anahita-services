@@ -142,6 +142,7 @@ func grpcToGraphNode(m *graphpb.Node) *entities.AnahitaNode {
 	n.WarningByModerator = m.WarningByModerator
 	n.LibraryOnly = m.LibraryOnly
 	n.Draft = m.Draft
+	n.Quiet = m.Quiet
 	n.CitationCount = m.CitationCount
 	n.CreatedBy = m.CreatedBy
 	n.ModifiedBy = m.ModifiedBy
@@ -340,6 +341,7 @@ func NodeToGrpc(node *entities.AnahitaNode) *graphpb.Node {
 		WarningByModerator:        node.WarningByModerator,
 		LibraryOnly:               node.LibraryOnly,
 		Draft:                     node.Draft,
+		Quiet:                     node.Quiet,
 		CitationCount:             node.CitationCount,
 		StartsAt:                  timestamppb.New(node.StartsAt),
 		EndsAt:                    timestamppb.New(node.EndsAt),

@@ -632,3 +632,17 @@ func TestAnAlbumHoldsPhotosAlone(t *testing.T) {
 		t.Errorf("an album in a collection: %d; want 422", rec.Code)
 	}
 }
+
+// An album's pictures: a post of several counts each, one of one or none
+// counts one, and one not read counts nothing.
+func TestPicturesIn(t *testing.T) {
+	several := &entities.AnahitaNode{Files: []*entities.PhotoFile{{}, {}, {}, {}}}
+	one := &entities.AnahitaNode{Files: []*entities.PhotoFile{{}}}
+	none := &entities.AnahitaNode{}
+	if got := picturesIn([]*entities.AnahitaNode{several, one, nil, none}); got != 6 {
+		t.Fatalf("pictures = %d, want 6", got)
+	}
+	if got := picturesIn(nil); got != 0 {
+		t.Fatalf("pictures of nothing = %d, want 0", got)
+	}
+}
