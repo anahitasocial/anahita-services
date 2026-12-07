@@ -342,7 +342,10 @@ size of the picture as `focal_point: [x, y]`, left out for the middle. A
 point beyond the edges is refused as `focal_point_invalid`. Moving one
 changes nothing stored: the picture is as it was, and nothing is uploaded
 again. A new profile photo or cover has the point its form names, or the
-middle; removing one clears its point.
+middle; removing one clears its point. The web app lets a cover be
+dragged up or down into place over its band, at once after its upload,
+and works its point out from where it is left: the same
+`object-position`, read backwards.
 
 Every size of a profile photo is the whole picture, only narrower, but
 `square`, which is its middle; the web app shows `small`, `medium` and
