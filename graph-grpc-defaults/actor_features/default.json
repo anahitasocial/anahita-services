@@ -48,6 +48,15 @@
             "enabled": true,
             "add_permissions": [],
             "ordering": 5
+        },
+        {
+            "service": "anthology-service",
+            "node_types": [],
+            "composers": [],
+            "optional": true,
+            "enabled": true,
+            "add_permissions": [],
+            "ordering": 6
         }
     ],
     "common_permissions": {

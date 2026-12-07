@@ -187,7 +187,7 @@ shows on the posts that have it, and cannot be chosen.
 1. **Licences here:** the catalogue and its loader, the columns and the
    migration, the defaults, the attribution line, `/licenses`, changing
    many at once, `allow_download` following the licence. text-service,
-   photo-service, video-service, collection-service when there is one,
+   photo-service, video-service, anthology-service when there is one,
    actor-service.
 2. **Other servers:** `license` and `preferredLicense` out, and kept when
    they come in. activitypub-service.

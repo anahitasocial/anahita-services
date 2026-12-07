@@ -34,6 +34,9 @@ const (
 	// followers: the newest connection first.
 	OrderingConnected = "connected"
 	OrderingOldest    = "oldest"
+	// For what somebody put in an order of their own, as a collection's
+	// items: by the edge's ordering, then as they were put in.
+	OrderingArranged  = "arranged"
 	OrderingNewest    = "newest"
 	OrderingCreatedAt = "created_at"
 	OrderingUpdatedAt = "updated_at"

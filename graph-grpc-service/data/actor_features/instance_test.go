@@ -45,7 +45,8 @@ const coffeehouse = `[
   { "service": "actor-service", "node_types": ["person", "group"] },
   { "service": "text-service",  "node_types": ["note"] },
   { "service": "photo-service", "node_types": ["photo"] },
-  { "service": "video-service", "enabled": false }
+  { "service": "video-service", "enabled": false },
+  { "service": "anthology-service", "enabled": false }
 ]`
 
 // What a person of the site has, its own saved choices given.
@@ -120,7 +121,7 @@ func TestNoInstanceFileOffersEverything(t *testing.T) {
 	if !slices.Equal(profiles, []string{"person", "group", "event", "channel"}) {
 		t.Errorf("profiles: %v", profiles)
 	}
-	for _, kind := range []string{"note", "article", "topic", "photo", "video", "audio"} {
+	for _, kind := range []string{"note", "article", "topic", "photo", "video", "audio", "collection"} {
 		if !slices.Contains(posts, kind) {
 			t.Errorf("%s is not offered: %v", kind, posts)
 		}
@@ -177,7 +178,8 @@ func TestAGalleryOffersPhotosAndRepliesAlone(t *testing.T) {
   { "service": "actor-service", "node_types": ["person"] },
   { "service": "text-service",  "node_types": ["reply"] },
   { "service": "photo-service", "node_types": ["photo"] },
-  { "service": "video-service", "enabled": false }
+  { "service": "video-service", "enabled": false },
+  { "service": "anthology-service", "enabled": false }
 ]`)
 	person := personOf(t, dir, "")
 	text := featureOf(person, "text-service")

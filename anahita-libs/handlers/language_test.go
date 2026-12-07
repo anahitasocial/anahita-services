@@ -56,10 +56,11 @@ func TestEveryPostHandlerReadsTheLanguage(t *testing.T) {
 	root := filepath.Join("..", "..")
 
 	for path, alias := range map[string]string{
-		"text-service/cmd/api/handlers/note.go":    "an_handlers",
-		"text-service/cmd/api/handlers/article.go": "an_handlers",
-		"text-service/cmd/api/handlers/topic.go":   "an_handlers",
-		"photo-service/cmd/api/handlers/photo.go":  "handlers",
+		"text-service/cmd/api/handlers/note.go":            "an_handlers",
+		"text-service/cmd/api/handlers/article.go":         "an_handlers",
+		"text-service/cmd/api/handlers/topic.go":           "an_handlers",
+		"photo-service/cmd/api/handlers/photo.go":          "handlers",
+		"anthology-service/cmd/api/handlers/collection.go": "an_handlers",
 	} {
 		source, err := os.ReadFile(filepath.Join(root, path))
 		if err != nil {

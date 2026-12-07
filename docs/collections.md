@@ -1,0 +1,118 @@
+# Collections
+
+Posts gathered and put in order by somebody: a reading list, the best of
+a year, the posts of a project. A collection is a post of its own, with a
+title, a description and a cover, and holds up to 100 posts of any kind.
+anthology-service serves it; the plan is
+[collections.md](plans/collections.md), roadmap row 66, where albums,
+playlists and timelines follow as kinds of their own.
+
+## Contents
+
+1. [What a collection is](#what-a-collection-is)
+2. [What is in it](#what-is-in-it)
+3. [Who sees what](#who-sees-what)
+4. [Routes](#routes)
+5. [Where the code is](#where-the-code-is)
+6. [What is not built](#what-is-not-built)
+
+## What a collection is
+
+A media node of the type `node.medium.anthology-service.collection.v1`,
+on any kind of profile: a person, a group, an event or a channel. Its
+`name` is its title, up to 100 characters and required; its `body` what
+it gathers, as Markdown; its cover an article's, put up with
+`POST /covers/:id/`.
+
+Everything a post has, a collection has: who may see it (`access`), likes,
+replies and who may reply, reposts, quotes and who may quote, the pin of
+its profile, hashtags and mentions in its description, reports, saving,
+its language, deleting and purging. It is listed on its profile, comes
+into the home and profile feeds as a post, and a custom feed of every
+kind has it.
+
+Who may make one on a profile is a feature permission, as for every kind
+of post (`graph-grpc-defaults/actor_features/`): a person's followers'
+level on a person, a group and an event, its admins on a channel. A
+server that does not want them says so in its `instance.json`:
+`{ "service": "anthology-service", "enabled": false }`
+([What a server offers](instance-features.md)).
+
+## What is in it
+
+Each post in a collection is an `edge.medium.citation.v1` from the
+collection to the post, the one edge an article's embedded posts are
+([The graph](the-graph.md)). So:
+
+1. **Its place is the edge's `ordering`,** from 1. A post put in goes to
+   the end; a new order is sent whole, and is refused unless it names
+   every post in the collection, each once.
+2. **It is cited.** The post lists the collection under Cited by
+   (`GET /notes/:id/cited_by`), and its `citation_count` counts whoever
+   made the collection once, as for an article.
+3. **What it may hold:** any post but a reply or another collection, each
+   once, up to 100 (`MaxItems`).
+4. **Taking one out** takes its edge away, and its citation with it.
+   Deleting the collection takes all its edges away and leaves the posts
+   alone; deleting a post takes it out of every collection.
+
+Whoever may change the collection puts posts in, takes them out and orders
+them: its author, or on a group, an event or a channel its admins or
+hosts. They may put in any post they can see, of anybody, as anybody may
+cite a post in an article. Its author may always take their own post
+out.
+
+## Who sees what
+
+1. **The collection,** whoever its `access` admits.
+2. **Each post in it,** only somebody who could see that post anyway,
+   through the gate every list of posts goes through: a public collection
+   holding a followers-only post shows it to followers and to nobody
+   else. Posts by somebody blocked, either way, are left out.
+3. **The total** of `GET /collections/:id/items` is of the posts the viewer
+   can see: nothing stored would tell a stranger that hidden ones are
+   there.
+
+## Routes
+
+All through the gateway's `/collections/`. Reads need no token; every
+change needs one with `media:write`. The API reference has each, from
+the code ([anthology-service](api/index.html)).
+
+| Route | Who | What |
+| --- | --- | --- |
+| `GET /collections/:owner_id/` | anybody | A profile's collections, without their posts |
+| `POST /collections/:owner_id/` `{title, content, access, language, reply_access, quote_policy}` | whoever may post there | Make one, empty |
+| `GET /collections/:id` | anybody it is shown to | One collection |
+| `PATCH /collections/:id` `{title, content, language}` | whoever may change it | Its title and description |
+| `DELETE /collections/:id` | whoever may delete it | Delete it; its posts stay |
+| `GET /collections/:id/items` | anybody it is shown to | Its posts in order, as the viewer may see them |
+| `PUT /collections/:id/items/:post_id` | whoever may change it | Put a post at the end; `item_not_allowed`, `collection_full` |
+| `DELETE /collections/:id/items/:post_id` | whoever may change it, and the post's author | Take a post out |
+| `PATCH /collections/:id/items` `{order}` | whoever may change it | A new order; `order_mismatch` |
+| `PATCH /collections/:id/{access,comment-status,reply-access,quote-policy,warning}`, `PUT` and `DELETE /collections/:id/pin` | as for any post | Its settings and its pin |
+
+## Where the code is
+
+| What | Where |
+| --- | --- |
+| The routes and handlers | `anthology-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go` |
+| Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` |
+| Items in order | `BrowseNeighbours` with the `arranged` ordering (`graph-grpc-service/data/repositories/graph.go`) |
+| Citations counted | `graph-grpc-service/data/repositories/citations.go` |
+
+## What is not built
+
+Not yet, in the order of [the plan](plans/collections.md#status):
+
+1. Federation: an `OrderedCollection` with `Add` and `Remove`, and a link
+   card to Bluesky. A collection stays on this server until then.
+2. The post's author told when it is put in one.
+3. Pinning several collections to the top of a profile's Collections tab
+   (`edge.medium.collection-pin.v1`).
+4. "Which of mine hold this post", for the web app's picker.
+5. On a group, followers putting posts in, by the group's setting.
+6. A rate limit on putting posts in.
+7. The web app: the Collections tab, Add to collection, the full-screen
+   editor.
+8. Albums, playlists and timelines.

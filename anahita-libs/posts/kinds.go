@@ -37,6 +37,9 @@ var Kinds = []Kind{
 	{Type: videos.AudioNodeType, Name: "audio", Path: "audio", Federates: true},
 	{Type: constants.NodeMediumArticleEntityType, Name: "article", Path: "articles", Federates: true},
 	{Type: TopicType, Name: "topic", Path: "topics", Federates: false},
+	// Here alone until it is sent as an OrderedCollection
+	// (docs/plans/collections.md, phase 1).
+	{Type: constants.NodeMediumCollectionEntityType, Name: "collection", Path: "collections", Federates: false},
 }
 
 // KindOf is the kind of a post's type.

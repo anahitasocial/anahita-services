@@ -38,5 +38,15 @@
             { "entity": "audio", "access": "admins" }
         ],
         "include_common_permissions": ["content_creator"]
+    },
+    {
+        "service": "anthology-service",
+        "node_types": ["collection"],
+        "composers": ["collection"],
+        "enabled": true,
+        "add_permissions": [
+            { "entity": "collection", "access": "admins" }
+        ],
+        "include_common_permissions": ["content_creator"]
     }
 ]

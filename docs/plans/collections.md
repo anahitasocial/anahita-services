@@ -2,8 +2,9 @@
 
 *Roadmap item 34, row 66, raised by the user on 2026-10-06; timelines added
 on 2026-11-29; albums, playlists, dates as precise as they are known, and
-federation by the specifications on 2026-12-06. **Not scheduled.** The user
-settled its shape on all three days; nothing is left open.*
+federation by the specifications on 2026-12-06; the service's name and
+what an item may be on 2026-12-07. **Begun 2026-12-07.** The user settled
+its shape on all four days; nothing is left open.*
 
 ## Contents
 
@@ -69,7 +70,7 @@ On 2026-11-29:
 On 2026-12-06:
 
 13. **Four kinds, one service:** collections, albums, playlists and
-    timelines are all collections, in collection-service, and shown
+    timelines are all collections, in anthology-service, and shown
     together under one **Collections** tab on a profile.
 14. **Collections of profiles are lists,** roadmap row 189, with Bluesky's
     starter packs and Mastodon's featured collections; collections hold
@@ -95,6 +96,16 @@ On 2026-12-06:
     group's one may add to, or a new one made there and then.
 20. **Pinned collections:** a profile pins some of its collections to the
     top of its Collections tab, in an order it chooses.
+
+On 2026-12-07:
+
+21. **anthology-service,** not collection-service, which reads as garbage
+    or data collection: an anthology is works chosen and gathered by
+    somebody, and covers all four kinds. People see **Collections**.
+22. **Posts only.** Profiles, locations and hashtags are not items:
+    profiles are lists (row 189), and the others wait until somebody asks.
+    An item is an edge to a node, so allowing another kind of node later
+    rebuilds nothing.
 
 ## What exists today
 
@@ -144,7 +155,7 @@ understood; what is sent follows the specifications.
 
 ### The four kinds
 
-1. Types `node.medium.collection-service.collection.v1`, `album.v1`,
+1. Types `node.medium.anthology-service.collection.v1`, `album.v1`,
    `playlist.v1` and `timeline.v1`. Media nodes: `name` is the title,
    `body` the description, and a cover at the shape of a link card, 1.91
    to 1, kept and served as an article's is (`/covers/:id/`).
@@ -221,7 +232,7 @@ understood; what is sent follows the specifications.
 
 ### The service
 
-A new `collection-service`, laid out like text-service and photo-service:
+A new `anthology-service`, laid out like text-service and photo-service:
 Echo, the shared media handlers, its own dockerfile, compose entry, nginx
 location, Kubernetes manifest, Makefile targets and `go.work` entry. It
 keeps no tables: a collection is a node and its items are edges, through
@@ -304,14 +315,14 @@ When it is public and its profile federates:
    2. **Horizontal:** the dates along a line, the items side by side,
       swiped on a mobile and scrolled sideways on a desktop.
 8. **Cited by:** a post in one lists it there, as it lists an article.
-9. **Its author is told:** "Ana added your post to her timeline", and
+9. **Its author is told:** "Naomi added your post to her timeline", and
    from the post's ⋮, or from the notification, can take it out.
 10. **A group's setting:** who may add to its collections, admins or
    followers too, beside its other settings of who may post.
 
 ## Estimate
 
-Not scheduled. Roughly: the service, four types, graph RPCs, citations and
+Roughly: the service, four types, graph RPCs, citations and
 tests about 4 sessions; dates and federation about 2; the full-screen
 editor, the picker with search, arranging, and reading the four kinds
 about 5; 11 in all.
@@ -341,7 +352,7 @@ about 5; 11 in all.
    every one. Purging a profile removes its collections and their edges.
 9. A profile pins up to six, in the order it chose, first in its tab; a
    seventh is refused; somebody who does not run the profile cannot pin.
-8. With collection-service not running, nothing about them shows in the web
+8. With anthology-service not running, nothing about them shows in the web
    app.
 
 ## Depends on
@@ -357,4 +368,21 @@ about 5; 11 in all.
 | Collections' shape | ✅ | The user, 2026-10-06 |
 | Timelines, citations, adding from any post, notifying the author, groups' setting, cards and the theatre, a timeline's cover | ✅ | The user, 2026-11-29 |
 | Four kinds in one service and tab, federation by the specifications, dates as precise as known, the layouts there are, the full-screen editor, Add to collection on any post, pinned collections | ✅ | The user, 2026-12-06 |
-| Work | ⬜ | Not scheduled |
+| anthology-service, and posts only | ✅ | The user, 2026-12-07 |
+| 1. Collections, end to end: anthology-service, items as citations, who sees what, pins, the author told, an `OrderedCollection` to the fediverse, the Collections tab, Add to collection, the full-screen editor, reading in the masonry and the light box | ➡️ | First, at the user's word on 2026-12-07 |
+| 2. Timelines: their design talked through with the user first, then dates as precise as known, both views, and a post that links back | ⬜ | |
+| 3. Albums and playlists | ⬜ | |
+| 4. The docs and the changelogs of each, as each lands | ⬜ | |
+
+Notes, 2026-12-07:
+
+1. **anthology-service is up,** with collections and their posts: made,
+   read, changed, deleted, listed on a profile and in feeds; posts put
+   in, taken out by an editor or their author, and ordered; each item a
+   citation, its place the edge's `ordering`, read through
+   `BrowseNeighbours` with the new `arranged` ordering, so each is shown
+   only to whoever could see it anyway. Tried on the development stack
+   with three people ([Collections](../collections.md)).
+2. **Still to do in phase 1:** the author told, pinned collections,
+   "which of mine hold this post", a group's followers adding, a rate
+   limit, federation, and the web app.

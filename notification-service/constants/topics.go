@@ -49,6 +49,7 @@ var topicOf = map[string]string{
 	"topic_add":                   TopicPosts,
 	"video_add":                   TopicPosts,
 	"audio_add":                   TopicPosts,
+	"collection_add":              TopicPosts,
 	"event_rsvp":                  TopicEvents,
 	"event_changed":               TopicEvents,
 	"event_cancelled":             TopicEvents,

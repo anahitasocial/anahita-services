@@ -5,6 +5,7 @@ use (
 	./activitypub-service
 	./actor-service
 	./anahita-libs
+	./anthology-service
 	./atproto-service
 	./auth-service
 	./feed-service

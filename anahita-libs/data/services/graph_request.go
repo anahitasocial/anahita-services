@@ -60,7 +60,7 @@ type GrapBrowseNeighboursRequest struct {
 	Direction   string   `validate:"required,oneof=IN OUT BOTH"`
 	Offset      uint64   `validate:"omitempty,numeric"`
 	Limit       uint64   `validate:"omitempty,numeric,max=100"`
-	Ordering    string   `validate:"max=10,omitempty,oneof=created_at updated_at recent popular connected"`
+	Ordering    string   `validate:"max=10,omitempty,oneof=created_at updated_at recent popular connected arranged"`
 	OrderingDir string   `validate:"max=4,omitempty,oneof=asc desc"`
 	// Only the ones whose name or alias holds this.
 	Search      string

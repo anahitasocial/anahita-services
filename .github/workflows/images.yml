@@ -1,4 +1,4 @@
-# Publishes the 30 images in dockerfiles/ to GitHub's registry, for amd64
+# Publishes the 31 images in dockerfiles/ to GitHub's registry, for amd64
 # and arm64, when a version is tagged. A tagged version is a Birth release;
 # main is the Embryo, and is not published:
 #

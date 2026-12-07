@@ -38,6 +38,8 @@ var postNews = map[string]bool{
 	"topic_add":   true,
 	"video_add":   true,
 	"audio_add":   true,
+	// A collection made on a profile one is subscribed to.
+	"collection_add": true,
 }
 
 var replyable = map[string]bool{

@@ -78,6 +78,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#photo-service">Photo posts</a> <span class="count">17</span></li>
 <li><a href="#video-service">Video and audio posts</a> <span class="count">22</span></li>
 <li><a href="#audio">Audio posts</a> <span class="count">1</span></li>
+<li><a href="#anthology-service">Collections</a> <span class="count">16</span></li>
 <li><a href="#like-service">Likes</a> <span class="count">3</span></li>
 <li><a href="#link-preview-service">Link previews</a> <span class="count">4</span></li>
 <li><a href="#hashtag-service">Hashtags</a> <span class="count">10</span></li>
@@ -9598,6 +9599,468 @@ who may call it: somebody signed in.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).UploadCover</code></p>
+</details>
+</section>
+<section id="anthology-service" class="service">
+<p class="group">Posts</p>
+<h2>Collections <code>anthology-service</code></h2>
+<p>Posts gathered and put in order by somebody: each a post of its own, with a title, a description and a cover, holding up to 100 posts of any kind (<a href="../collections.md">collections.md</a>).</p>
+<details class="route" id="getCollectionsById" data-search="get /collections/{id} one collection without its posts, which are read with `get /collections/{id}/items`.
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/collections/{id}</code> <span class="summary">One collection</span></summary>
+<div class="description"><p>Without its posts, which are read with <code>GET /collections/{id}/items</code>.</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not see it</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Read</code></p>
+</details>
+<details class="route" id="patchCollectionsById" data-search="patch /collections/{id} change a collection&#39;s title and description who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method patch">PATCH</span> <code class="path">/collections/{id}</code> <span class="summary">Change a collection&#39;s title and description</span></summary>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The collection&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>content</code></td><td>string</td><td>What it gathers, as Markdown. At most 8000 characters.</td></tr>
+<tr><td><code>language</code></td><td>string</td><td>The language it is written in, as a BCP 47 tag. At most 12 characters.</td></tr>
+<tr><td><code>title</code> <span class="required">always</span></td><td>string</td><td>Its title. At most 100 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Edit</code></p>
+</details>
+<details class="route" id="deleteCollectionsById" data-search="delete /collections/{id} delete a collection the posts in it are left alone.
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method delete">DELETE</span> <code class="path">/collections/{id}</code> <span class="summary">Delete a collection</span></summary>
+<div class="description"><p>The posts in it are left alone.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>it is gone</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not delete it</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Delete</code></p>
+</details>
+<details class="route" id="patchCollectionsByIdAccess" data-search="patch /collections/{id}/access change who may see it who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method patch">PATCH</span> <code class="path">/collections/{id}/access</code> <span class="summary">Change who may see it</span></summary>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>access</code></td><td>string</td><td>Who may see it: <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code> or <code>myself</code> (<a href="../permissions.md">permissions.md</a>). The widest an installation allows when left out. One of <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code>, <code>myself</code>. <code>public</code> unless given.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it, or it may not be shown to them</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditAccess</code></p>
+</details>
+<details class="route" id="patchCollectionsByIdCommentStatus" data-search="patch /collections/{id}/comment-status open or close replies who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method patch">PATCH</span> <code class="path">/collections/{id}/comment-status</code> <span class="summary">Open or close replies</span></summary>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>status</code></td><td>boolean</td><td>Whether it takes replies.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditCommentStatus</code></p>
+</details>
+<details class="route" id="getCollectionsByIdItems" data-search="get /collections/{id}/items the posts in a collection in its order, each only to somebody who could see it anyway: a public collection holding a followers-only post shows that post to followers alone. the total is of the ones the viewer can see.
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/collections/{id}/items</code> <span class="summary">The posts in a collection</span></summary>
+<div class="description"><p>In its order, each only to somebody who could see it anyway: a public collection holding a followers-only post shows that post to followers alone. The total is of the ones the viewer can see.</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The collection&#39;s id.</td></tr>
+<tr><td><code>start</code></td><td>query</td><td>integer</td><td>How many to pass over. At least 0.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>The most to send: up to 100. At least 0. At most 100.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-MediumNodeItem">MediumNodeItem</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not see it</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Items</code></p>
+</details>
+<details class="route" id="patchCollectionsByIdItems" data-search="patch /collections/{id}/items put a collection&#39;s posts in a new order every post it holds, each once, in the order they are to be in.
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method patch">PATCH</span> <code class="path">/collections/{id}/items</code> <span class="summary">Put a collection&#39;s posts in a new order</span></summary>
+<div class="description"><p>Every post it holds, each once, in the order they are to be in.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The collection&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>order</code> <span class="required">always</span></td><td>list of integer</td><td>Every post it holds, each once, in the order they are to be in. At most 100 of them.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>they are in the new order</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection</td></tr>
+<tr><td class="status s4">422</td><td><code>order_mismatch</code>: it does not name each post the collection holds, once<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditOrder</code></p>
+</details>
+<details class="route" id="putCollectionsByIdItemsByPostId" data-search="put /collections/{id}/items/{post_id} put a post in a collection at the end. any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. for whoever may change the collection.
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method put">PUT</span> <code class="path">/collections/{id}/items/{post_id}</code> <span class="summary">Put a post in a collection</span></summary>
+<div class="description"><p>At the end. Any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. For whoever may change the collection.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The collection&#39;s id.</td></tr>
+<tr><td><code>post_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>it is in the collection</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change the collection</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection or post that the viewer may see</td></tr>
+<tr><td class="status s4">422</td><td><code>item_not_allowed</code>: a reply or a collection; <code>collection_full</code>: it holds 100 posts<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).PutItem</code></p>
+</details>
+<details class="route" id="deleteCollectionsByIdItemsByPostId" data-search="delete /collections/{id}/items/{post_id} take a post out of a collection for whoever may change the collection, and for the post&#39;s author, who may always take their post out.
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method delete">DELETE</span> <code class="path">/collections/{id}/items/{post_id}</code> <span class="summary">Take a post out of a collection</span></summary>
+<div class="description"><p>For whoever may change the collection, and for the post&#39;s author, who may always take their post out.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The collection&#39;s id.</td></tr>
+<tr><td><code>post_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>it is out</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not take it out</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection, or the post is not in it</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).DeleteItem</code></p>
+</details>
+<details class="route" id="putCollectionsByIdPin" data-search="put /collections/{id}/pin pin it to the profile it is on a profile has one pinned post, which a collection can be: pinning another moves it (permissions.md). answers with the collection.
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method put">PUT</span> <code class="path">/collections/{id}/pin</code> <span class="summary">Pin it to the profile it is on</span></summary>
+<div class="description"><p>A profile has one pinned post, which a collection can be: pinning another moves it (<a href="../permissions.md">permissions.md</a>). Answers with the collection.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not pin it</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Pin</code></p>
+</details>
+<details class="route" id="deleteCollectionsByIdPin" data-search="delete /collections/{id}/pin take its pin off a profile has one pinned post, which a collection can be: pinning another moves it (permissions.md). answers with the collection.
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method delete">DELETE</span> <code class="path">/collections/{id}/pin</code> <span class="summary">Take its pin off</span></summary>
+<div class="description"><p>A profile has one pinned post, which a collection can be: pinning another moves it (<a href="../permissions.md">permissions.md</a>). Answers with the collection.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not pin it</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Unpin</code></p>
+</details>
+<details class="route" id="patchCollectionsByIdQuotePolicy" data-search="patch /collections/{id}/quote-policy change who may quote it who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method patch">PATCH</span> <code class="path">/collections/{id}/quote-policy</code> <span class="summary">Change who may quote it</span></summary>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>quote_policy</code> <span class="required">always</span></td><td>string</td><td>Who may quote it: <code>anyone</code>, <code>followers</code> or <code>nobody</code>. At most 16 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>quote_policy_invalid</code>, or not well formed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditQuotePolicy</code></p>
+</details>
+<details class="route" id="patchCollectionsByIdReplyAccess" data-search="patch /collections/{id}/reply-access change who may reply who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method patch">PATCH</span> <code class="path">/collections/{id}/reply-access</code> <span class="summary">Change who may reply</span></summary>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reply_access</code> <span class="required">always</span></td><td>string</td><td>Who may reply: <code>anyone</code>, <code>nobody</code>, or any of <code>followers</code>, <code>following</code> and <code>mentioned</code> joined by commas. At most 64 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>reply_access_invalid</code>, or not well formed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditReplyAccess</code></p>
+</details>
+<details class="route" id="patchCollectionsByIdWarning" data-search="patch /collections/{id}/warning give it a content warning, or take it off as for any post: its kind, and for `other` its words. an empty `warning` takes it off.
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method patch">PATCH</span> <code class="path">/collections/{id}/warning</code> <span class="summary">Give it a content warning, or take it off</span></summary>
+<div class="description"><p>As for any post: its kind, and for <code>other</code> its words. An empty <code>warning</code> takes it off.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>warning</code></td><td>string</td><td>Its kind: <code>adult</code>, <code>suggestive</code>, <code>graphic</code>, <code>nudity</code>, <code>other</code> or <code>ai</code> (Made with AI); empty takes it off. At most 16 characters.</td></tr>
+<tr><td><code>warning_text</code></td><td>string</td><td>An <code>other</code> warning&#39;s words, up to 100 characters. Not read of the other kinds. At most 400 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>warning_invalid</code>, or not well formed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td><code>warning_not_allowed</code>: a moderator gave it; or, without a body: the viewer may not change it<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditWarning</code></p>
+</details>
+<details class="route" id="getCollectionsByOwnerId" data-search="get /collections/{owner_id}/ a profile&#39;s collections those the viewer may see, without their posts.
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/collections/{owner_id}/</code> <span class="summary">A profile&#39;s collections</span></summary>
+<div class="description"><p>Those the viewer may see, without their posts.</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>start</code></td><td>query</td><td>integer</td><td>How many to pass over. At least 0.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>The most to send. At least 0. <code>20</code> unless given.</td></tr>
+<tr><td><code>ordering</code></td><td>query</td><td>string</td><td>What they are ordered by. At most 15 characters. One of <code>updated_at</code>, <code>created_at</code>, <code>enabled</code>. <code>created_at</code> unless given.</td></tr>
+<tr><td><code>dir</code></td><td>query</td><td>string</td><td>Which way the order runs. At most 4 characters. One of <code>asc</code>, <code>desc</code>. <code>desc</code> unless given.</td></tr>
+<tr><td><code>disabled</code></td><td>query</td><td>boolean</td><td>Disabled posts as well, for whoever may see them.</td></tr>
+<tr><td><code>owner_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile whose posts are listed. At least 1.</td></tr>
+<tr><td><code>library</code></td><td>query</td><td>boolean</td><td>The viewer&#39;s own media library instead: all their photo or video posts on their own profile, with those they put up from inside the article editor, which no other list holds. The owner is then the viewer, whatever the path says.</td></tr>
+<tr><td><code>drafts</code></td><td>query</td><td>boolean</td><td>The viewer&#39;s own drafts on this profile instead, articles or topics still being written, which no other list holds.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-MediumNodeItem">MediumNodeItem</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Browse</code></p>
+</details>
+<details class="route" id="postCollectionsByOwnerId" data-search="post /collections/{owner_id}/ make a collection empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time. its cover is put up as any post&#39;s is (`post /covers/{id}/`).
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method post">POST</span> <code class="path">/collections/{owner_id}/</code> <span class="summary">Make a collection</span></summary>
+<div class="description"><p>Empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time. Its cover is put up as any post&#39;s is (<code>POST /covers/{id}/</code>).</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>owner_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile it is made on.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>access</code></td><td>string</td><td>Who may see it (<a href="../permissions.md">permissions.md</a>). The widest the installation allows when left out. One of <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code>, <code>myself</code>. <code>public</code> unless given.</td></tr>
+<tr><td><code>content</code></td><td>string</td><td>What it gathers, as Markdown, if it says. At most 8000 characters.</td></tr>
+<tr><td><code>language</code></td><td>string</td><td>The language it is written in, as a BCP 47 tag: &#34;en&#34;, &#34;fr-CA&#34;. At most 12 characters.</td></tr>
+<tr><td><code>quote_policy</code></td><td>string</td><td>Who may quote it: &#34;anyone&#34;, &#34;followers&#34; or &#34;nobody&#34;. Left out, the author&#39;s own setting applies. At most 16 characters.</td></tr>
+<tr><td><code>reply_access</code></td><td>string</td><td>Who may reply: &#34;anyone&#34;, &#34;nobody&#34;, or any of &#34;followers&#34;, &#34;following&#34; and &#34;mentioned&#34; joined by commas. Left out, anyone the profile lets. At most 64 characters.</td></tr>
+<tr><td><code>title</code> <span class="required">always</span></td><td>string</td><td>Its title. At most 100 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not make one here</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Add</code></p>
 </details>
 </section>
 <section id="like-service" class="service">

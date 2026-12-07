@@ -323,6 +323,43 @@ services:
       anahita-network:
         ipv4_address: 172.20.1.13
 
+# anthology-service - collections of posts
+  anthology-service:
+    build:
+      context: .
+      dockerfile: ./dockerfiles/anthology-service.dockerfile
+    restart: always
+    ports:
+      - "8083:80"
+    depends_on:
+      - file-grpc-service
+      - graph-grpc-service
+    deploy:
+      mode: replicated
+      replicas: 1
+    environment:
+      ENV: ${ENV}
+      # Mutual TLS between the services. See docs/configuration.md, Internal calls.
+      GRPC_TLS: ${GRPC_TLS:-on}
+      # What the installation lets people who are not signed in see, and
+      # whether anything new may be public. The same for every service; see
+      # docs/configuration.md, Privacy of the installation.
+      SITE_READ_ACCESS: ${SITE_READ_ACCESS:-}
+      MIN_CONTENT_ACCESS: ${MIN_CONTENT_ACCESS:-}
+      SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
+      VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
+      VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_PASSWORD: ""
+      FILE_SERVICE_ADDR: "file-grpc-service:50051"
+      GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
+      OAUTH_ISSUER: ${OAUTH_ISSUER}
+      OAUTH_JWKS_URL: ${OAUTH_JWKS_URL:-http://auth-service:80/.well-known/jwks.json}
+    volumes:
+      - ./grpc-certs:/run/secrets/grpc:ro
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.5
+
 # photo-service - handles photos
   photo-service:
     build:

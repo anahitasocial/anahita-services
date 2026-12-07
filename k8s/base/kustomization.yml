@@ -43,6 +43,7 @@ resources:
   - services/search.yml
   - services/socialgraph.yml
   - services/text.yml
+  - services/anthology.yml
 
 # Non-secret settings, one entry per variable in docs/configuration.md. Each
 # manifest picks the ones its service reads, as docker-compose.yml does.

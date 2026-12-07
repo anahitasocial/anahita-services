@@ -20,6 +20,9 @@ type MediaGRPCInterface interface {
 
 	// Read returns a single media
 	Read(id int64, viewer *entities.Viewer) (*entities.AnahitaNode, error)
+	// BatchRead reads several, in the order asked for; one that is not
+	// there is left out.
+	BatchRead(ids []int64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
 
 	// Edit updates a media
 	Edit(medium *entities.AnahitaNode, viewer *entities.Viewer) (*entities.AnahitaNode, error)

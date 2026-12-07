@@ -339,7 +339,14 @@ five, under Profiles.
    8. [Endpoints](audio.md#endpoints)
    9. [Settings](audio.md#settings)
    10. [What is not built](audio.md#what-is-not-built)
-4. [Link previews](link-previews.md) — the card a note carries for a link: fetching a page safely, the picture, and how long a preview is kept
+4. [Collections](collections.md) — posts gathered and put in order by somebody: what is in one, who sees what, and its routes
+   1. [What a collection is](collections.md#what-a-collection-is)
+   2. [What is in it](collections.md#what-is-in-it)
+   3. [Who sees what](collections.md#who-sees-what)
+   4. [Routes](collections.md#routes)
+   5. [Where the code is](collections.md#where-the-code-is)
+   6. [What is not built](collections.md#what-is-not-built)
+5. [Link previews](link-previews.md) — the card a note carries for a link: fetching a page safely, the picture, and how long a preview is kept
    1. [Two halves](link-previews.md#two-halves)
    2. [Fetching a page safely](link-previews.md#fetching-a-page-safely)
    3. [What is read from the page](link-previews.md#what-is-read-from-the-page)
@@ -351,7 +358,7 @@ five, under Profiles.
    9. [Cards in long writing](link-previews.md#cards-in-long-writing)
    10. [Where the code is](link-previews.md#where-the-code-is)
    11. [What is not built](link-previews.md#what-is-not-built)
-5. [Hashtags and locations](hashtags.md) — how a post gets its hashtags, at most ten hashtags and five locations, and the hashtags offered while writing
+6. [Hashtags and locations](hashtags.md) — how a post gets its hashtags, at most ten hashtags and five locations, and the hashtags offered while writing
    1. [How a post gets its hashtags](hashtags.md#how-a-post-gets-its-hashtags)
    2. [At most ten hashtags](hashtags.md#at-most-ten-hashtags)
    3. [At most five locations](hashtags.md#at-most-five-locations)
@@ -359,7 +366,7 @@ five, under Profiles.
    5. [A hashtag's and a location's posts](hashtags.md#a-hashtags-and-a-locations-posts)
    6. [What the web app does](hashtags.md#what-the-web-app-does)
    7. [Where the code is](hashtags.md#where-the-code-is)
-6. [The language of a post](post-language.md) — what is stored, how it is chosen, and what uses it
+7. [The language of a post](post-language.md) — what is stored, how it is chosen, and what uses it
    1. [What it is for](post-language.md#what-it-is-for)
    2. [The tags](post-language.md#the-tags)
    3. [On a post](post-language.md#on-a-post)
@@ -367,7 +374,7 @@ five, under Profiles.
    5. [What the web app does](post-language.md#what-the-web-app-does)
    6. [Where the code is](post-language.md#where-the-code-is)
    7. [What is not built](post-language.md#what-is-not-built)
-7. [Content warnings](content-warnings.md) — what a post holds, said by its author: the kinds, what is stored and sent, and what the web app shows
+8. [Content warnings](content-warnings.md) — what a post holds, said by its author: the kinds, what is stored and sent, and what the web app shows
    1. [The kinds](content-warnings.md#the-kinds)
    2. [On a post](content-warnings.md#on-a-post)
    3. [A warning the administrators gave](content-warnings.md#a-warning-the-administrators-gave)
@@ -378,7 +385,7 @@ five, under Profiles.
    8. [On the fediverse and Bluesky](content-warnings.md#on-the-fediverse-and-bluesky)
    9. [Where the code is](content-warnings.md#where-the-code-is)
    10. [What is not built](content-warnings.md#what-is-not-built)
-8. [Custom feeds](feeds.md) — feeds people build: what one is made of, who sees it, and what they see in it
+9. [Custom feeds](feeds.md) — feeds people build: what one is made of, who sees it, and what they see in it
    1. [The home page](feeds.md#the-home-page)
    2. [A feed is a node](feeds.md#a-feed-is-a-node)
    3. [The definition](feeds.md#the-definition)
@@ -391,7 +398,7 @@ five, under Profiles.
    10. [Endpoints](feeds.md#endpoints)
    11. [Where the code is](feeds.md#where-the-code-is)
    12. [What is not built](feeds.md#what-is-not-built)
-9. [Search](search.md) — the order results come in, old and useful counting as much as new, and how an operator tunes it
+10. [Search](search.md) — the order results come in, old and useful counting as much as new, and how an operator tunes it
    1. [Two orders](search.md#two-orders)
    2. [Most relevant](search.md#most-relevant)
    3. [Old and useful counts as much as new](search.md#old-and-useful-counts-as-much-as-new)
@@ -401,7 +408,7 @@ five, under Profiles.
    7. [Where the code is](search.md#where-the-code-is)
    8. [What is not built](search.md#what-is-not-built)
 
-10. [Articles and topics](long-posts.md) — long writing: up to 8,000 characters, each a post of its own, with drafts
+11. [Articles and topics](long-posts.md) — long writing: up to 8,000 characters, each a post of its own, with drafts
 ### Fediverse and Bluesky
 
 1. [Federation](federation.md) — taking part in the fediverse and in Bluesky: turning it on, who is on the fediverse, what they are called and what is told about them, reading Bluesky and writing to it as a connected account, and who owns what
@@ -561,7 +568,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Post insights](plans/post-insights.md) | 22, set aside: a post's activity was built instead | not started |
 | [Profile tabs for replies and reposts](plans/done/profile-tabs-and-reposts.md) | 24 | done 2026-10-05 |
 | [Quote posts](plans/done/quote-posts.md) | 25 | done 2026-10-05 |
-| [Collections](plans/collections.md) | 34 | shape decided 2026-10-06, timelines 2026-11-29, four kinds and federation 2026-12-06; not scheduled |
+| [Collections](plans/collections.md) | 34, row 66 | shape decided 2026-10-06, timelines 2026-11-29, four kinds and federation 2026-12-06, anthology-service 2026-12-07; begun 2026-12-07 |
 | [Signing in with an organisation's own accounts](plans/organisation-sign-in.md) | row 159 | planned 2026-11-30: OpenID Connect, CAS and LDAP in the first quarter of 2027, SAML when an organisation asks |
 | [Lists of profiles](plans/lists.md) | row 189 | kept for later, 2026-11-30 |
 | [Sign-ups when many come at once](plans/done/signup-protection.md) | row 190 | done 2026-12-05: email domains and address rules, a daily cap, approval when nobody is about, the queue in bulk, recipes by invitation, a firewall in front, and the load test ([When many come at once](registration.md#when-many-come-at-once)) |

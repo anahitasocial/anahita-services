@@ -116,7 +116,7 @@ func TestEntityTypes(t *testing.T) {
 	if err := def.Check(); err != nil {
 		t.Fatal(err)
 	}
-	if got := len(def.MediaEntityTypes()); got != 6 {
+	if got := len(def.MediaEntityTypes()); got != 7 {
 		t.Errorf("no kind chosen is every kind, got %d", got)
 	}
 	if got := len(def.ActorEntityTypes()); got != 0 {

@@ -162,6 +162,7 @@ what it reposts.
 | | `node.medium.text-service.article.v1` | An article: long, with a title; what a website posts for each item of its feed |
 | | `node.medium.text-service.topic.v1` | A topic: a conversation with a title, started on a profile, with replies under it |
 | | `node.medium.photo-service.photo.v1` | A photo post, of one or more photos ([Photo posts](photos.md)) |
+| | `node.medium.anthology-service.collection.v1` | A collection: posts gathered and put in order ([Collections](collections.md)) |
 | | `node.medium.video-service.video.v1` | A video post ([Videos](videos.md)) |
 | | `node.medium.video-service.audio.v1` | An audio post ([Audio posts](audio.md)) |
 | Tags | `node.tag.hashtag-service.hashtag.v1` | A hashtag ([Hashtags and locations](hashtags.md)) |
@@ -211,7 +212,7 @@ There is one edge of a type between the same two nodes, never two
 | `edge.tag.location.v1` | A location | A post or a profile | It is tied to the location |
 | `edge.tag.mention.v1` | A profile | A post | The post names the profile: "this is for you" |
 | `edge.tag.person.v1` | A person | A photo or video post | The person is in it, tagged by its author; shown once they approve |
-| `edge.medium.citation.v1` | A post | A post | The first shows the second within its text, as an article or a topic does an address on a line of its own |
+| `edge.medium.citation.v1` | A post | A post | The first shows the second within its text, as an article or a topic does an address on a line of its own; or holds it, as a collection does, its place in `ordering` |
 | `edge.medium.hidden-reply.v1` | A post | A reply | The reply is hidden from the post's thread; the reply stays its author's |
 | `edge.feed.pin.v1` | A person | A custom feed | Keeps it on their home page, in the place its `ordering` says |
 
