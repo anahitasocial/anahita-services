@@ -2,19 +2,44 @@
 
 Asked for by the user on 2026-11-07, after asking how to tell AI images and
 videos apart: "let's definitely implement C2PA checking". Planned the same
-day. Not built.
+day, and checked again on 2026-12-06. Not built. **After groups, events and
+collections** (rows 73, 200, 66): the user, 2026-12-06, while they are the
+only one posting on banu.io.
+
+## Status
+
+| # | What | Status |
+| --- | --- | --- |
+| 1 | The service, with the library, the wrapper and the trust list | ⬜ |
+| 2 | Photos and videos asking it on upload | ⬜ |
+| 3 | The mark and what it proves, in the web app | ⬜ |
+| 4 | The docs and the changelogs | ⬜ |
+
+1. Checked again on 2026-12-06, and nothing in the plan changed: the
+   library is still published for glibc on both platforms
+   (`c2pa-v0.92.5-x86_64-unknown-linux-gnu.zip` and
+   `aarch64-unknown-linux-gnu.zip`, 2026-12-03), not for musl; `c2patool`
+   still for x86_64 Linux alone (v0.27.23); there is still no Go library
+   of the C2PA project's own (`duggaraju/c2pa-go` as before;
+   `richardwooding/c2pa` v0.2.0 does not check signatures; Encypher's
+   `encypher-c2pa` checks them, built from a snapshot of the Rust library,
+   and is not the project's own); Mastodon and Bluesky still remove the
+   credentials of what is uploaded to them (Mastodon issue 35100, Bluesky
+   social-app issue 7415, both open).
+2. Before it is built: the library's newest version then, and its checksums.
 
 ## Contents
 
-1. [Why](#why)
-2. [What C2PA is](#what-c2pa-is)
-3. [What is settled](#what-is-settled)
-4. [Where the check runs](#where-the-check-runs)
-5. [What is kept](#what-is-kept)
-6. [What people see](#what-people-see)
-7. [Out of scope](#out-of-scope)
-8. [Phases](#phases)
-9. [Documentation](#documentation)
+1. [Status](#status)
+2. [Why](#why)
+3. [What C2PA is](#what-c2pa-is)
+4. [What is settled](#what-is-settled)
+5. [Where the check runs](#where-the-check-runs)
+6. [What is kept](#what-is-kept)
+7. [What people see](#what-people-see)
+8. [Out of scope](#out-of-scope)
+9. [Phases](#phases)
+10. [Documentation](#documentation)
 
 ## Why
 
