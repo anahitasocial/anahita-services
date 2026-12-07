@@ -343,7 +343,7 @@ func TestWhatIsNotPublicIsNotDescribed(t *testing.T) {
 	}
 
 	// Nor is its picture any easier to reach.
-	for _, name := range []string{"person-2", "post-11", "post-12", "post-15", "post-16", "post-99", "post-10", "person-1x", "person-1/x", ""} {
+	for _, name := range []string{"person-2", "post-11", "post-12", "post-15", "post-16", "post-99", "person-1x", "person-1/x", ""} {
 		if rec := get(s, ImagePath+name); rec.Code != http.StatusNotFound {
 			t.Errorf("the picture %q answered %d, to %q", name, rec.Code, rec.Header().Get("Location"))
 		}
@@ -570,6 +570,61 @@ func TestAnArticleIsShownByItsCover(t *testing.T) {
 	}
 	if location := get(s, "/_shell/image/post-22").Header().Get("Location"); !strings.Contains(location, "covers/article/22/grinder_large.jpg") {
 		t.Errorf("the article's picture leads to %q", location)
+	}
+}
+
+// An article with no cover is shown by the first photo it shows that
+// anybody may see; with none, by its author's profile photo, small; and
+// with neither, by the server's picture.
+func TestAPostWithNoPictureOfItsOwn(t *testing.T) {
+	s, reader := newServer(t)
+	ana := reader.people["ana"]
+
+	hidden := note(23, "followers", ana)
+	hidden.Type = constants.NodeMediumPhotoEntityType
+	hidden.Portrait = map[string]entities.AnahitaNodeImage{entities.PortraitSizeLarge: {Url: "photos/23_large.jpg"}}
+	reader.media[23] = hidden
+
+	article := note(24, constants.AnahitaAccessPublic, ana)
+	article.Type = constants.NodeMediumArticleEntityType
+	article.Name = "The Roci's galley"
+	article.Body = "What we cook between burns.\n\nhttp://localhost:3000/photos/23\n\n<http://localhost:3000/photos/13-sunset>\n"
+	reader.media[24] = article
+
+	page := get(s, "/articles/24").Body.String()
+	for _, want := range []string{
+		`<meta property="og:image" content="https://www.example.org/_shell/image/post-24"/>`,
+		`<meta name="twitter:card" content="summary_large_image"/>`,
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("missing %s in\n%s", want, page)
+		}
+	}
+	if location := get(s, "/_shell/image/post-24").Header().Get("Location"); !strings.Contains(location, "photos/13_large.jpg") {
+		t.Errorf("the article's picture leads to %q, not the first photo anybody may see", location)
+	}
+
+	// A note with nothing to show: its author's profile photo, small.
+	page = get(s, "/notes/10").Body.String()
+	for _, want := range []string{
+		`<meta property="og:image" content="https://www.example.org/_shell/image/post-10"/>`,
+		`<meta name="twitter:card" content="summary"/>`,
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("missing %s in\n%s", want, page)
+		}
+	}
+	if location := get(s, "/_shell/image/post-10").Header().Get("Location"); !strings.Contains(location, "avatars/ana_large.jpg") {
+		t.Errorf("the note's picture leads to %q", location)
+	}
+
+	// An author with no profile photo: the server's picture. A page is
+	// kept a while, so it is asked of a server that has not described it.
+	s, reader = newServer(t)
+	reader.people["ana"].Avatar = nil
+	page = get(s, "/notes/10").Body.String()
+	if !strings.Contains(page, `<meta property="og:image" content="https://www.example.org/statics/media/ogimage.jpg"/>`) {
+		t.Errorf("a note whose author has no photo is not shown by the server's picture:\n%s", page)
 	}
 }
 

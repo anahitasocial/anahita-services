@@ -9,9 +9,11 @@ import (
 
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
+	"anahita-libs/embeds"
 	"anahita-libs/feeds"
 	"anahita-libs/linkpreviews"
 	"anahita-libs/posts"
+	"anahita-libs/site"
 	"anahita-libs/videos"
 )
 
@@ -425,8 +427,68 @@ func post(reader Reader, id int64, kind string) *Subject {
 			subject.ImageKey = linkpreviews.StoragePrefix + card.ImageKey
 		}
 	}
+	if subject.ImageKey != "" || subject.APIImage != "" {
+		return subject
+	}
+
+	// With none of its own, a picture it shows: the first photo or video
+	// of this server on a line of its own in an article or a topic, then
+	// the first page elsewhere whose card has a picture.
+	if key := shownPicture(reader, node); key != "" {
+		subject.ImageKey = key
+		return subject
+	}
+
+	// With nothing to show, its author's profile photo, small and square
+	// beside its words, as a profile's own link is; the server's picture
+	// only when the author has none either (server.go). Whoever may read
+	// the post sees that photo beside it already.
+	if author := node.Author; author != nil {
+		if key := pathOf(author.Avatar, entities.AvatarSizeLarge); key != "" {
+			subject.ImageKey = key
+			subject.Tags.LargeImage = false
+		}
+	}
 
 	return subject
+}
+
+// The most posts a text shows that are read to find a picture for its link:
+// each is a read, and the first few are what its reader sees first.
+const maxShownRead = 3
+
+// ours says whether an address is this server's, as text-service says it
+// when it writes a text's citations (text-service handlers/embeds.go).
+var ours = site.FromEnv().IsOurs
+
+// shownPicture is the first picture a post shows within its text, as
+// anybody may see it, or nothing.
+func shownPicture(reader Reader, node *entities.AnahitaNode) string {
+	found := embeds.Find(node.Body, ours)
+	for i, shown := range found.Posts {
+		if i == maxShownRead {
+			break
+		}
+		if shown.ID == node.ID {
+			continue
+		}
+		post, err := reader.Medium(shown.ID)
+		if err != nil || !IsPublic(post) || entities.WarningHides(post.Warning) {
+			continue
+		}
+		switch {
+		case post.Type == constants.NodeMediumPhotoEntityType && pathOf(post.Portrait, entities.PortraitSizeLarge) != "":
+			return pathOf(post.Portrait, entities.PortraitSizeLarge)
+		case post.Type == videos.NodeType && videos.FromMeta(post.Meta) != nil && videos.FromMeta(post.Meta).Poster != "":
+			return videos.FromMeta(post.Meta).Poster
+		}
+	}
+	for _, card := range linkpreviews.SnapshotsFromMeta(node.Meta) {
+		if card != nil && card.ImageKey != "" {
+			return linkpreviews.StoragePrefix + card.ImageKey
+		}
+	}
+	return ""
 }
 
 // warningDescriptions say each kind of warning, in place of a post's words.

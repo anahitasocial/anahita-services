@@ -10,6 +10,17 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Changed
+
+- A post's link, pasted elsewhere, shows a picture of the post's own far
+  more often. An article or a topic with no cover shows the first photo or
+  video it shows that anybody may see, or the picture of a page it shows by
+  its card; a post with no picture at all shows its author's profile photo,
+  small, beside its words. The server's own picture is left for a post whose
+  author has no photo either, and for one with a content warning.
+
 ## v1.12.2 Birth, 2026-12-06
 
 ### Added
