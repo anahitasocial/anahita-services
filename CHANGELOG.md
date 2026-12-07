@@ -12,6 +12,14 @@ Releases before v1.0.17 are described on GitHub, under
 
 ## Embryo
 
+### Added
+
+- A profile's link, pasted elsewhere, shows a card of its own, wide: its
+  cover photo across the top, its profile photo in a circle, and its
+  handle, on the charcoal of the app's dark mode. Drawn once and kept, and
+  drawn again when the photo, the cover or the handle changes. A profile
+  from another server keeps its profile photo.
+
 ### Changed
 
 - A post's link, pasted elsewhere, shows a picture of the post's own far

@@ -1,6 +1,7 @@
 package shell
 
 import (
+	"log"
 	"net/http"
 	"os"
 	"path"
@@ -10,6 +11,8 @@ import (
 	"time"
 
 	"anahita-libs/policy"
+
+	"webshell/shell/cards"
 )
 
 // Signer gives the address a stored picture can be read from for a while.
@@ -38,6 +41,9 @@ type Server struct {
 	// "https://api.example.org": where what other servers look for under
 	// /.well-known is answered. "" to answer for none of it.
 	APIURL string
+	// Draws and keeps profiles' link cards (roadmap row 172 of
+	// anahita-web); nil, and a profile is shown by its photo alone.
+	Cards *cards.Maker
 
 	mu   sync.Mutex
 	kept map[string]keptSubject
@@ -157,8 +163,15 @@ func (s *Server) page(w http.ResponseWriter, r *http.Request, clean string) {
 			// A profile's own address, however it was reached.
 			address = subject.Path
 		}
-		if subject.ImageKey != "" {
+		hasCard := subject.Card != nil && s.Cards != nil
+		if subject.ImageKey != "" || hasCard {
 			tags.Image = base + ImagePath + subject.ImageName
+		}
+		if hasCard {
+			// The card is the wide shape link cards are shown in, and says
+			// whose it is by the handle on it.
+			tags.LargeImage = true
+			tags.ImageAlt = subject.Card.Handle
 		}
 		if subject.FeedPath != "" {
 			tags.Feed, tags.FeedTitle = base+subject.FeedPath, subject.Tags.Title
@@ -197,12 +210,26 @@ func (s *Server) image(w http.ResponseWriter, r *http.Request, name string) {
 	}
 
 	subject := ResolveImage(s.Reader, name)
-	if subject == nil || subject.ImageKey == "" {
+	if subject == nil {
+		http.NotFound(w, r)
+		return
+	}
+	key := subject.ImageKey
+	// A profile's card, drawn the first time it is asked for; where it
+	// cannot be, its photo.
+	if subject.Card != nil && s.Cards != nil {
+		if card, err := s.Cards.Ensure(subject.CardFolder, *subject.Card); err == nil {
+			key = card
+		} else {
+			log.Printf("the card of %s: %v", name, err)
+		}
+	}
+	if key == "" {
 		http.NotFound(w, r)
 		return
 	}
 
-	address, err := s.Signer.Sign(subject.ImageKey)
+	address, err := s.Signer.Sign(key)
 	if err != nil || address == "" {
 		http.NotFound(w, r)
 		return

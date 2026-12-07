@@ -7,13 +7,12 @@ best.
 
 ## What it shows
 
-1200 × 630, flat, in the server's own colours:
+1200 × 630, flat, on the charcoal of the app's dark mode:
 
-1. The cover photo across the top, or the server's primary colour where there
-   is none.
+1. The cover photo across the top; where there is none, no band.
 2. The profile photo in a circle, over the cover's lower edge, or the
    initials' circle the web app draws where there is none.
-3. The handle, `@rastin@banu.io`.
+3. The handle, `@rastin@banu.io`, in white.
 
 The name and the description are not on it (the user, 2026-11-23). A name
 can be in any script, and a card drawn on the server has only the fonts it
@@ -52,7 +51,7 @@ analytics, and a card does not either.
 
 Cards for posts, which keep their own pictures; a card for a profile
 elsewhere, which its own server describes; and any choice of layout for a
-server. The colours are the server's, the layout is the same everywhere.
+server. The ground is the theme's, the layout is the same everywhere.
 
 ## Checking it
 
@@ -63,4 +62,26 @@ show a profile's link, and the cards looked at at their real size.
 
 ## Status
 
-1. Planned 2026-11-23.
+| # | What | Status |
+| --- | --- | --- |
+| 1 | The card drawn by web-shell, kept in storage by what is on it, the one before deleted (`web-shell/shell/cards`) | ✅ |
+| 2 | Its ground the theme's dark page, written into `index.html` by anahita-web's build | ✅ |
+| 3 | Tests of the key, of a card drawn once, and of what is never given one | ✅ |
+| 4 | Looked at on the dev stack | ✅ |
+| 5 | On banu.io: how Mastodon, Bluesky, Signal and iMessage show a profile's link | ⬜ |
+
+## Notes
+
+1. Planned 2026-11-23; built 2026-12-06.
+2. **Changed from the plan, with the user, 2026-12-06.** The ground is the
+   charcoal of the app's dark mode, the theme's dark page (`#303030` unless
+   the theme says otherwise), not white, with the handle in white. Where
+   there is no cover there is no band: the server's colour was tried there
+   and left out, for it did not look good, and with it the setting for it.
+   The photo and the handle are then in the card's middle.
+3. A JPEG, not a PNG: a cover photo makes a PNG of a megabyte.
+4. The card before is found by a file named `current` in the profile's
+   folder, which names the card, since file-grpc-service cannot list a
+   folder.
+5. The font is Roboto Medium, Latin only, 44 KB: the file the sign-in pages
+   send, made a TrueType.

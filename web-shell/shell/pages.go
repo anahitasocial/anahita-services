@@ -15,6 +15,8 @@ import (
 	"anahita-libs/posts"
 	"anahita-libs/site"
 	"anahita-libs/videos"
+
+	"webshell/shell/cards"
 )
 
 // Reader reads what a page is about, as somebody who is not signed in.
@@ -62,6 +64,10 @@ type Subject struct {
 	// The address of its RSS feed, /@ana.rss, for a profile made here
 	// (roadmap row 186 of anahita-web); "" for none.
 	FeedPath string
+	// A profile of this server: its link card, drawn and kept in CardFolder
+	// (roadmap row 172 of anahita-web), in place of its photo alone.
+	Card       *cards.Profile
+	CardFolder string
 }
 
 var (
@@ -265,6 +271,18 @@ func actor(node *entities.AnahitaNode, kind string) *Subject {
 	subject.ImageKey = pathOf(node.Avatar, entities.AvatarSizeLarge)
 	subject.Tags.NoIndex = !node.SearchEngines
 
+	// A profile of this server is shown by its card; one from elsewhere is
+	// its own server's to show, and keeps its photo.
+	if node.URI == "" && node.Alias != "" && addresses.Domain != "" {
+		subject.Card = &cards.Profile{
+			Handle:   "@" + addresses.Handle(node.Alias),
+			Name:     node.Name,
+			PhotoKey: subject.ImageKey,
+			CoverKey: pathOf(node.Cover, entities.CoverSizeLarge),
+		}
+		subject.CardFolder = fmt.Sprintf("%sweb-shell/cards/%s/%d", entities.AssetsPrefix, kind, node.ID)
+	}
+
 	return subject
 }
 
@@ -457,9 +475,12 @@ func post(reader Reader, id int64, kind string) *Subject {
 // each is a read, and the first few are what its reader sees first.
 const maxShownRead = 3
 
+// Where this server is, as every service reads it.
+var addresses = site.FromEnv()
+
 // ours says whether an address is this server's, as text-service says it
 // when it writes a text's citations (text-service handlers/embeds.go).
-var ours = site.FromEnv().IsOurs
+var ours = addresses.IsOurs
 
 // shownPicture is the first picture a post shows within its text, as
 // anybody may see it, or nothing.

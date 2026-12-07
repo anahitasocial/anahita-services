@@ -18,13 +18,14 @@ is told apart by what they say they are.
 3. [What is never described](#what-is-never-described)
 4. [Search engines](#search-engines)
 5. [Pictures](#pictures)
-6. [RSS feeds](#rss-feeds)
-7. [What other servers ask this host](#what-other-servers-ask-this-host)
-8. [Running it](#running-it)
-9. [Settings](#settings)
-10. [Not running it](#not-running-it)
-11. [Where the code is](#where-the-code-is)
-12. [What is not built](#what-is-not-built)
+6. [A profile's link card](#a-profiles-link-card)
+7. [RSS feeds](#rss-feeds)
+8. [What other servers ask this host](#what-other-servers-ask-this-host)
+9. [Running it](#running-it)
+10. [Settings](#settings)
+11. [Not running it](#not-running-it)
+12. [Where the code is](#where-the-code-is)
+13. [What is not built](#what-is-not-built)
 
 ## What it sends
 
@@ -54,9 +55,9 @@ twice.
 
 | Page | Title | Description | Picture |
 | --- | --- | --- | --- |
-| `/@<alias>` and its tabs: a person, a group, an event or a website at its alias | Its name | Its bio, or what it says of itself | Its avatar |
-| `/people/<alias>` and its tabs | The person's name | Their bio | Their avatar |
-| `/groups/<id>`, `/events/<id>`, `/channels/<id>` and their tabs | Its name | What it says of itself | Its avatar |
+| `/@<alias>` and its tabs: a person, a group, an event or a channel at its alias | Its name | Its bio, or what it says of itself | Its [link card](#a-profiles-link-card); for a profile from another server, its profile photo |
+| `/people/<alias>` and its tabs | The person's name | Their bio | Their link card |
+| `/groups/<id>`, `/events/<id>`, `/channels/<id>` and their tabs | Its name | What it says of itself | Its link card |
 | `/photos/<id>` | The photo's title | Its text | The photo |
 | `/videos/<id>` | The video's title | Its text | Its poster: for a GIF, its first picture |
 | `/audio/<id>` | Its title | Its text | Its listening card, at the API |
@@ -160,6 +161,42 @@ a freshly signed one each time it is asked for.
 The redirect is made by the same rules as the page: for what is not public
 it answers `404`. A picture is never easier to reach than the page it is
 the picture of.
+
+## A profile's link card
+
+A profile of this server that anybody may see is shown, where its link is
+shared, by a card of its own (roadmap row 172 of anahita-web), wide
+(`summary_large_image`), its `og:image:alt` its handle:
+
+1. 1200 × 630, a JPEG, on the theme's dark page, the charcoal the app is in
+   dark mode (`#303030` unless the theme says otherwise).
+2. Its cover photo across the top, cropped about its middle. With no
+   cover, no band: the photo and the handle in the card's middle.
+3. Its profile photo in a circle over the band's lower edge; with none, its
+   initials in a grey circle, as the web app draws them, or its handle's
+   where its name is in a script the font does not have.
+4. Its handle, `@ana@example.org`, in white, smaller where it is long. The
+   name is not on it: it is in the preview's title, which the reader's
+   device draws in any script; the card has one small Latin font,
+   Roboto Medium, under the SIL Open Font License, built into the shell.
+
+**Where its ground comes from.** The web app's build writes the theme's
+dark page into `index.html` as `anahita-dark-page` (anahita-web
+`vite.config.mjs` and [Themes](https://github.com/anahitasocial/anahita-web/blob/main/docs/customising.md#themes)),
+and the shell reads it when it starts. A build from before it gives the
+app's own, `#303030`.
+
+**Drawn once, kept.** The card is drawn the first time its picture is
+asked for, and kept under
+`assets/v1/web-shell/cards/<kind>/<id>/<name>.jpg`, the name made of what
+is on it: the handle, the photo, the cover, the ground. A new one of
+any of them is a new name, so a new address, which link previews fetch
+again. A file named `current` in the same folder names the card, so that
+the one before is deleted when a new one is drawn. Where a card cannot be
+drawn or kept, the profile photo is given instead.
+
+A profile from another server keeps its profile photo, small: its own
+server describes it.
 
 ## RSS feeds
 
@@ -281,6 +318,7 @@ Without that, nobody here can be found by their handle.
 | Writing the tags into `index.html` | `web-shell/shell/template.go` (`NewTemplate`, `Render`) |
 | RSS feeds | `web-shell/shell/rss.go`, tested in `rss_test.go` |
 | Reading as a visitor, and signing picture addresses | `web-shell/shell/graph.go` |
+| A profile's link card: drawing it and keeping it | `web-shell/shell/cards/cards.go`, its font in `web-shell/shell/cards/fonts/`; the ground from `index.html` in `web-shell/shell/template.go` |
 | Settings | `web-shell/config/config.go` (`PUBLIC_WEB_URL`, `WEB_BUILD_DIR`), `anahita-libs/site/addresses.go` (`FromEnv`) |
 | Running it | `web-shell/cmd/api/main.go`, `make web_shell` and `make build_web_shell` in `Makefile`, `dockerfiles/web-shell.dockerfile`, `k8s/base/services/web-shell.yml` |
 | Tests of the rules | `web-shell/shell/shell_test.go` (`TestWhatIsNotPublicIsNotDescribed`) |

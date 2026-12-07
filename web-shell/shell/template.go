@@ -44,11 +44,16 @@ type Template struct {
 	// What the build said of the whole site: the default for every page.
 	SiteName        string
 	SiteDescription string
+	// The theme's dark page (anahita-dark-page), the ground of a profile's
+	// link card (roadmap row 172 of anahita-web); "" for a build that does
+	// not say it.
+	DarkPage string
 }
 
 var (
 	titleTag  = regexp.MustCompile(`(?is)<title>(.*?)</title>`)
 	describes = regexp.MustCompile(`(?is)<meta\s+name="description"\s+content="(.*?)"\s*/?>`)
+	darkPage  = regexp.MustCompile(`(?is)<meta\s+name="anahita-dark-page"\s+content="(.*?)"\s*/?>`)
 	// Every tag this package writes, wherever the build has one of its own.
 	written = regexp.MustCompile(`(?is)\s*<(?:title>.*?</title|meta\s+(?:property="og:[^"]*"|name="(?:description|robots|twitter:[^"]*)")[^>]*|link\s+rel="(?:canonical|alternate)"[^>]*)>`)
 )
@@ -64,6 +69,10 @@ func NewTemplate(page string) (*Template, error) {
 	}
 	if found := describes.FindStringSubmatch(page); found != nil {
 		t.SiteDescription = html.UnescapeString(strings.TrimSpace(found[1]))
+	}
+
+	if found := darkPage.FindStringSubmatch(page); found != nil {
+		t.DarkPage = strings.TrimSpace(html.UnescapeString(found[1]))
 	}
 
 	end := strings.Index(strings.ToLower(page), "</head>")

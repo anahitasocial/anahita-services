@@ -94,3 +94,35 @@ func (f *FileSigner) Sign(key string) (string, error) {
 	req.Path = key
 	return f.Files.Presign(req)
 }
+
+// CardFiles is where profiles' link cards are read from and kept,
+// file-grpc-service (package cards).
+type CardFiles struct {
+	Files services.FilesGRPCInterface
+}
+
+func (f *CardFiles) Read(key string) ([]byte, error) {
+	file, err := f.Files.Read(&services.FileReadRequest{Path: key})
+	if err != nil {
+		return nil, err
+	}
+	return file.Content, nil
+}
+
+func (f *CardFiles) Exists(key string) (bool, error) {
+	return f.Files.Exists(&services.FileExistsRequest{Path: key})
+}
+
+func (f *CardFiles) Add(key string, content []byte, mimetype string) error {
+	_, err := f.Files.Add(&services.FileAddRequest{
+		Path:     key,
+		Content:  content,
+		Mimetype: mimetype,
+		Size:     int64(len(content)),
+	})
+	return err
+}
+
+func (f *CardFiles) Delete(key string) error {
+	return f.Files.Delete(&services.FileDeleteRequest{Path: key})
+}

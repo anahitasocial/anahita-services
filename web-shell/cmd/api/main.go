@@ -10,6 +10,7 @@ import (
 
 	"webshell/config"
 	"webshell/shell"
+	"webshell/shell/cards"
 
 	"anahita-libs/data/services"
 )
@@ -32,6 +33,7 @@ func main() {
 		log.Fatalf("%s/index.html: %v", config.WebBuildDir, err)
 	}
 
+	files := services.NewFilesGRPC(config)
 	server := &shell.Server{
 		Template: template,
 		Reader: &shell.GraphReader{
@@ -41,7 +43,12 @@ func main() {
 			FeedActor:  services.NewFeedActorGRPC(config),
 			FeedCustom: services.NewFeedCustomGRPC(config),
 		},
-		Signer:    &shell.FileSigner{Files: services.NewFilesGRPC(config)},
+		Signer: &shell.FileSigner{Files: files},
+		Cards: &cards.Maker{
+			Files: &shell.CardFiles{Files: files},
+			// The theme's dark page, as the build says it.
+			Ground: template.DarkPage,
+		},
 		Dir:       config.WebBuildDir,
 		PublicURL: config.PublicWebURL,
 		APIURL:    site.FromEnv().APIURL,
