@@ -249,8 +249,8 @@ which of these posts are in which of mine).
 | `DELETE /collections/:id/items/:post_id` | editors, or the post's author | Take a post out |
 | `PATCH /collections/:id/items` `{ order: [...] }` | editors | Put them in a new order |
 | `GET /collections/for/:post_id?kind=` | signed in | Which of those the viewer may edit hold this post, for the picker |
-| `PUT`, `DELETE /collections/:id/pin` | whoever runs its profile | Pin it to the top of the Collections tab, after those pinned already, or unpin it |
-| `PUT /collections/:owner_id/pins` `{ ids: [...] }` | whoever runs the profile | Put the pinned ones in a new order |
+| `GET /collections/:owner_id/pins` | anybody | Its pinned ones, in order, as the viewer may see them |
+| `PUT /collections/:owner_id/pins` `{ ids: [...] }` | whoever runs the profile | Pin these, in this order: pinning, unpinning and ordering alike (`/collections/:id/pin` is the profile's one pinned post, as for any post) |
 | The routes media share | as for any medium | `access`, `reply-access`, `quote-policy`, `pin` |
 
 An installation that does not want them does not deploy it.
@@ -388,5 +388,9 @@ Notes, 2026-12-07:
 3. **Which of mine hold this post,** 2026-12-07:
    `GET /collections/for/:post_id`, for the picker. Unit tests of the
    handlers, and an integration test of the order and who sees which.
-4. **Still to do in phase 1:** pinned collections, a group's followers
-   adding, a rate limit, federation, and the web app.
+4. **Pinned collections,** 2026-12-07: `GET` and `PUT
+   /collections/:owner_id/pins`, the whole list at once, as the home
+   page's feeds are kept; `/collections/:id/pin` stays the profile's one
+   pinned post.
+5. **Still to do in phase 1:** a group's followers adding, a rate limit,
+   federation, and the web app.

@@ -12,4 +12,6 @@ const (
 
 	// The most posts one collection holds.
 	MaxItems = 100
+	// The most a profile pins to the top of its Collections tab.
+	MaxPins = 6
 )

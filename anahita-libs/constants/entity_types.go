@@ -62,6 +62,9 @@ const (
 	// recommendations to tell which posts belong together (the user named
 	// it, 2026-10-16).
 	EdgeMediumCitationType = "edge.medium.citation.v1"
+	// From a profile to one of its collections, pinned to the top of its
+	// Collections tab, its place in ordering (roadmap row 66): at most six.
+	EdgeMediumCollectionPinType = "edge.medium.collection-pin.v1"
 	// From a person to a post they have saved, to find again. Private:
 	// nobody but that person is ever told it is there, the post's author
 	// included, and nothing is counted from it.

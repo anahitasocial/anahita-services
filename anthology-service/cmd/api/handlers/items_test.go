@@ -35,6 +35,10 @@ const (
 	hiddenPost          = 13
 	amosNote            = 14
 	walks, holdens      = 200, 201
+	// Rocinante (50) is a group Holden is an admin of, with a collection;
+	// Naomi has one nobody may see.
+	rocinante          = 50
+	rocinantes, unseen = 202, 203
 )
 
 // Posts by id, read as anybody may read them; BatchRead answers backwards,
@@ -60,6 +64,26 @@ func (f *fakeMedia) BatchRead(ids []int64, viewer *entities.Viewer) ([]*entities
 	}
 	return out, nil
 }
+
+func (f *fakeMedia) BrowsePhotoFiles(ids []int64) ([]*entities.PhotoFile, error) {
+	return nil, nil
+}
+
+// Every profile a public person.
+type fakeActors struct {
+	services.ActorsGRPCInterface
+}
+
+func (fakeActors) Read(id int64, viewer *entities.Viewer) (*entities.AnahitaNode, error) {
+	return node(id, libs.NodeActorPersonEntityType, id, id), nil
+}
+
+// Every address signed as it is.
+type fakeFiles struct {
+	services.FilesGRPCInterface
+}
+
+func (fakeFiles) BatchPresign(paths []string) ([]string, error) { return paths, nil }
 
 // Who may see what: everything but the hidden ones.
 type fakeGraphNode struct {
@@ -98,6 +122,12 @@ func (f *fakeEdges) BatchReadByFilters(req *services.GraphEdgeBatchReadByFilters
 		if req.NodeAType != "" && edge.NodeAType != req.NodeAType {
 			continue
 		}
+		if req.NodeBType != "" && edge.NodeBType != req.NodeBType {
+			continue
+		}
+		if len(req.Types) > 0 && edge.Type != req.Types[0] {
+			continue
+		}
 		out = append(out, edge)
 	}
 	return out, nil
@@ -105,6 +135,7 @@ func (f *fakeEdges) BatchReadByFilters(req *services.GraphEdgeBatchReadByFilters
 
 func (f *fakeEdges) BatchAdd(edges []*entities.AnahitaEdge) ([]*entities.AnahitaEdge, error) {
 	f.added = append(f.added, edges...)
+	f.held = append(f.held, edges...)
 	return edges, nil
 }
 
@@ -113,18 +144,41 @@ func (f *fakeEdges) BatchEdit(edges []*entities.AnahitaEdge) ([]*entities.Anahit
 	return edges, nil
 }
 
+func (f *fakeEdges) BatchDeleteByFilters(req *services.GraphEdgeBatchDeleteByFiltersRequest) error {
+	kept := []*entities.AnahitaEdge{}
+	for _, edge := range f.held {
+		if edge.NodeAID == req.NodeAID && edge.Type == req.Types[0] && edge.NodeBType == req.NodeBType {
+			f.deleted = append(f.deleted, edge.ID)
+			continue
+		}
+		kept = append(kept, edge)
+	}
+	f.held = kept
+	return nil
+}
+
 func (f *fakeEdges) BatchDelete(ids []int64) error {
 	f.deleted = append(f.deleted, ids...)
 	return nil
 }
 
-// Nobody is related to anybody.
+// Nobody is related to anybody, but for the admins of a profile.
 type fakeSocialgraph struct {
 	services.SocialgraphGRPCInterface
+	// The admins of each profile.
+	admins map[int64][]int64
 }
 
-func (fakeSocialgraph) Browse(ids []int64, viewer int64) (map[int64]*entities.ActorRelation, error) {
-	return map[int64]*entities.ActorRelation{}, nil
+func (f fakeSocialgraph) Browse(ids []int64, viewer int64) (map[int64]*entities.ActorRelation, error) {
+	out := map[int64]*entities.ActorRelation{}
+	for _, id := range ids {
+		for _, admin := range f.admins[id] {
+			if admin == viewer {
+				out[id] = &entities.ActorRelation{HasAdmin: true}
+			}
+		}
+	}
+	return out, nil
 }
 
 // Anybody may read; only the editor may change.
@@ -133,7 +187,11 @@ type fakePerms struct {
 	editor int64
 }
 
-func (fakePerms) CanRead(*permissions.MediumAccessContext) (bool, error) { return true, nil }
+func (fakePerms) CanRead(*permissions.MediumAccessContext) (bool, error)   { return true, nil }
+func (fakePerms) CanDelete(*permissions.MediumAccessContext) (bool, error) { return false, nil }
+func (fakePerms) CanAdministrate(*permissions.MediumAccessContext) (bool, error) {
+	return false, nil
+}
 func (p fakePerms) CanEdit(ctx *permissions.MediumAccessContext) (bool, error) {
 	if ctx.Viewer.ID != p.editor {
 		return false, errors.New("not the editor")
@@ -177,10 +235,14 @@ func world(holding ...int64) (*collectionHandler, *fakeEdges) {
 				anotherCollection: node(anotherCollection, constants.NodeMediumCollectionType, naomi, naomi),
 				hiddenPost:        node(hiddenPost, note, amos, amos),
 				amosNote:          node(amosNote, note, amos, amos),
+				rocinantes:        node(rocinantes, constants.NodeMediumCollectionType, rocinante, holden),
+				unseen:            node(unseen, constants.NodeMediumCollectionType, naomi, naomi),
 			}},
-			GraphNodeGRPC:   &fakeGraphNode{hidden: map[int64]bool{hiddenPost: true}},
+			GraphNodeGRPC:   &fakeGraphNode{hidden: map[int64]bool{hiddenPost: true, unseen: true}},
 			GraphEdgeGRPC:   edges,
-			SocialgraphGRPC: fakeSocialgraph{},
+			FilesGRPC:       fakeFiles{},
+			ActorsGRPC:      fakeActors{},
+			SocialgraphGRPC: fakeSocialgraph{admins: map[int64][]int64{rocinante: {holden}}},
 		},
 	}}, edges
 }

@@ -2782,6 +2782,162 @@
         "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Add",
         "x-viewer": "signed_in"
       }
+    },
+    "/collections/{owner_id}/pins": {
+      "get": {
+        "description": "In the order it chose, of the ones the viewer may see: the web app puts them first in the Collections tab. Apart from the profile's one pinned post.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getCollectionsByOwnerIdPins",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What there is.",
+                      "items": {
+                        "$ref": "#/components/schemas/MediumNodeItem"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A profile's pinned collections",
+        "tags": [
+          "anthology-service"
+        ],
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Pins",
+        "x-viewer": "anyone"
+      },
+      "put": {
+        "description": "The whole list, which pins, unpins and orders them: up to six of the profile's own collections. For whoever runs the profile. Answers with the list.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "putCollectionsByOwnerIdPins",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ids": {
+                    "description": "Its collections to pin, in their order: up to six. An empty list unpins them all.",
+                    "items": {
+                      "exclusiveMinimum": 0,
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What there is.",
+                      "items": {
+                        "$ref": "#/components/schemas/MediumNodeItem"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer does not run the profile"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`too_many_pins`: more than six; `pin_not_allowed`: one is not a collection of the profile's"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Pin a profile's collections, in order",
+        "tags": [
+          "anthology-service"
+        ],
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditPins",
+        "x-viewer": "signed_in"
+      }
     }
   },
   "servers": [

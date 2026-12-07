@@ -78,7 +78,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#photo-service">Photo posts</a> <span class="count">17</span></li>
 <li><a href="#video-service">Video and audio posts</a> <span class="count">22</span></li>
 <li><a href="#audio">Audio posts</a> <span class="count">1</span></li>
-<li><a href="#anthology-service">Collections</a> <span class="count">17</span></li>
+<li><a href="#anthology-service">Collections</a> <span class="count">19</span></li>
 <li><a href="#like-service">Likes</a> <span class="count">3</span></li>
 <li><a href="#link-preview-service">Link previews</a> <span class="count">4</span></li>
 <li><a href="#hashtag-service">Hashtags</a> <span class="count">10</span></li>
@@ -10085,6 +10085,60 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Add</code></p>
+</details>
+<details class="route" id="getCollectionsByOwnerIdPins" data-search="get /collections/{owner_id}/pins a profile&#39;s pinned collections in the order it chose, of the ones the viewer may see: the web app puts them first in the collections tab. apart from the profile&#39;s one pinned post.
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/collections/{owner_id}/pins</code> <span class="summary">A profile&#39;s pinned collections</span></summary>
+<div class="description"><p>In the order it chose, of the ones the viewer may see: the web app puts them first in the Collections tab. Apart from the profile&#39;s one pinned post.</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>owner_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-MediumNodeItem">MediumNodeItem</a> or null } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Pins</code></p>
+</details>
+<details class="route" id="putCollectionsByOwnerIdPins" data-search="put /collections/{owner_id}/pins pin a profile&#39;s collections, in order the whole list, which pins, unpins and orders them: up to six of the profile&#39;s own collections. for whoever runs the profile. answers with the list.
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method put">PUT</span> <code class="path">/collections/{owner_id}/pins</code> <span class="summary">Pin a profile&#39;s collections, in order</span></summary>
+<div class="description"><p>The whole list, which pins, unpins and orders them: up to six of the profile&#39;s own collections. For whoever runs the profile. Answers with the list.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>owner_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>ids</code></td><td>list of integer</td><td>Its collections to pin, in their order: up to six. An empty list unpins them all.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-MediumNodeItem">MediumNodeItem</a> or null } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer does not run the profile</td></tr>
+<tr><td class="status s4">422</td><td><code>too_many_pins</code>: more than six; <code>pin_not_allowed</code>: one is not a collection of the profile&#39;s<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditPins</code></p>
 </details>
 </section>
 <section id="like-service" class="service">

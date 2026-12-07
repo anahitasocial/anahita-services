@@ -22,8 +22,9 @@ Releases before v1.0.17 are described on GitHub, under
   its author is told, and can always take it out. Served by a new
   service, anthology-service, at `/collections/`
   ([Collections](docs/collections.md)), which also says which of a
-  profile's collections hold a post. The web app's part, and federation,
-  come next.
+  profile's collections hold a post. A profile pins up to six of its
+  collections to the top of its Collections tab, in its order. The web
+  app's part, and federation, come next.
 
 ### Upgrading
 

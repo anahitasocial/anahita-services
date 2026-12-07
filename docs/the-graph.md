@@ -215,6 +215,7 @@ There is one edge of a type between the same two nodes, never two
 | `edge.medium.citation.v1` | A post | A post | The first shows the second within its text, as an article or a topic does an address on a line of its own; or holds it, as a collection does, its place in `ordering` |
 | `edge.medium.hidden-reply.v1` | A post | A reply | The reply is hidden from the post's thread; the reply stays its author's |
 | `edge.feed.pin.v1` | A person | A custom feed | Keeps it on their home page, in the place its `ordering` says |
+| `edge.medium.collection-pin.v1` | A profile | One of its collections | Pins it to the top of its Collections tab, in the place its `ordering` says; at most six |
 
 ## Who may see a node
 

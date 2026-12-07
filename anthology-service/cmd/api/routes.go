@@ -111,6 +111,27 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusForbidden, "the viewer may not see it").
 		Refuses(http.StatusNotFound, "there is no such collection")
 
+	// --- Pinned to the top of a profile's Collections tab ---
+	collections.GET("/:owner_id/pins", r.handler.Collection.Pins, r.setViewer).
+		Summary("A profile's pinned collections").
+		Describe("In the order it chose, of the ones the viewer may see: the web app puts them "+
+			"first in the Collections tab. Apart from the profile's one pinned post.").
+		Viewer(apidoc.Anyone).
+		Takes(&handlers.PinsRequest{}).
+		Sends(http.StatusOK, responses.Unpaged[*responses.MediumNodeItem]{})
+
+	collections.PUT("/:owner_id/pins", r.handler.Collection.EditPins, r.authorize).
+		Summary("Pin a profile's collections, in order").
+		Describe("The whole list, which pins, unpins and orders them: up to six of the "+
+			"profile's own collections. For whoever runs the profile. Answers with the list.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.PinsEditRequest{}).
+		Sends(http.StatusOK, responses.Unpaged[*responses.MediumNodeItem]{}).
+		Refuses(http.StatusForbidden, "the viewer does not run the profile").
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{},
+			"`too_many_pins`: more than six; `pin_not_allowed`: one is not a collection of the profile's")
+
 	collections.GET("/for/:post_id", r.handler.Collection.Holders, r.authorize).
 		Summary("Which of a profile's collections hold a post").
 		Describe("The ids of the ones the viewer may see, of the viewer's own unless "+

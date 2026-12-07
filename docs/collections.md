@@ -12,9 +12,10 @@ playlists and timelines follow as kinds of their own.
 1. [What a collection is](#what-a-collection-is)
 2. [What is in it](#what-is-in-it)
 3. [Who sees what](#who-sees-what)
-4. [Routes](#routes)
-5. [Where the code is](#where-the-code-is)
-6. [What is not built](#what-is-not-built)
+4. [Pinned collections](#pinned-collections)
+5. [Routes](#routes)
+6. [Where the code is](#where-the-code-is)
+7. [What is not built](#what-is-not-built)
 
 ## What a collection is
 
@@ -78,6 +79,20 @@ where they can take it out. Taken out, by anybody, the news goes too.
    can see: nothing stored would tell a stranger that hidden ones are
    there.
 
+## Pinned collections
+
+A profile pins up to six of its own collections to the top of its
+Collections tab, in the order it chooses; the web app lists them first,
+then the rest. Each pin is an edge from the profile to the collection,
+`edge.medium.collection-pin.v1`, its place in `ordering`, as a person
+keeps feeds on their home page. Whoever runs the profile sets them, the
+whole list at once, which pins, unpins and orders them alike
+(`permissions.RunsProfile`: the person, or a group's, an event's or a
+channel's admins). They are read as each viewer may see them: one they
+may not is left out. Apart from the profile's one pinned post
+([Pinned posts](permissions.md#pinned-posts)), which a collection can
+also be. Other servers are not told: no specification says how.
+
 ## Routes
 
 All through the gateway's `/collections/`. Reads need no token; every
@@ -92,6 +107,8 @@ the code ([anthology-service](api/index.html)).
 | `PATCH /collections/:id` `{title, content, language}` | whoever may change it | Its title and description |
 | `DELETE /collections/:id` | whoever may delete it | Delete it; its posts stay |
 | `GET /collections/:id/items` | anybody it is shown to | Its posts in order, as the viewer may see them |
+| `GET /collections/:owner_id/pins` | anybody | A profile's pinned collections, in its order, as the viewer may see them |
+| `PUT /collections/:owner_id/pins` `{ids}` | whoever runs the profile | Pin these of its collections, in this order; an empty list unpins them all; `too_many_pins`, `pin_not_allowed` |
 | `GET /collections/for/:post_id?owner_id=` | signed in | Which of a profile's collections hold the post, of the ones the viewer may see; the viewer's own unless `owner_id` names another: what Add to collection ticks |
 | `PUT /collections/:id/items/:post_id` | whoever may change it | Put a post at the end; `item_not_allowed`, `collection_full` |
 | `DELETE /collections/:id/items/:post_id` | whoever may change it, and the post's author | Take a post out |
@@ -102,9 +119,9 @@ the code ([anthology-service](api/index.html)).
 
 | What | Where |
 | --- | --- |
-| The routes and handlers | `anthology-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go` |
+| The routes and handlers | `anthology-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/pins.go` |
 | The author told | `notification-service/cmd/api/handlers/event_edge_item.go` |
-| The tests | `anthology-service/cmd/api/handlers/items_test.go` (putting in, taking out, ordering, which hold a post); `graph-grpc-service/data/repositories/collection_items_integration_test.go` (the order, and who sees which, against MySQL: `ACCESS_TEST_DSN`, [Getting started](getting-started.md)) |
+| The tests | `anthology-service/cmd/api/handlers/items_test.go` (putting in, taking out, ordering, which hold a post) and `pins_test.go`; `graph-grpc-service/data/repositories/collection_items_integration_test.go` (the order, and who sees which, against MySQL: `ACCESS_TEST_DSN`, [Getting started](getting-started.md)) |
 | Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` |
 | Items in order | `BrowseNeighbours` with the `arranged` ordering (`graph-grpc-service/data/repositories/graph.go`) |
 | Citations counted | `graph-grpc-service/data/repositories/citations.go` |
@@ -115,10 +132,8 @@ Not yet, in the order of [the plan](plans/collections.md#status):
 
 1. Federation: an `OrderedCollection` with `Add` and `Remove`, and a link
    card to Bluesky. A collection stays on this server until then.
-2. Pinning several collections to the top of a profile's Collections tab
-   (`edge.medium.collection-pin.v1`).
-3. On a group, followers putting posts in, by the group's setting.
-4. A rate limit on putting posts in.
-5. The web app: the Collections tab, Add to collection, the full-screen
+2. On a group, followers putting posts in, by the group's setting.
+3. A rate limit on putting posts in.
+4. The web app: the Collections tab, Add to collection, the full-screen
    editor.
-6. Albums, playlists and timelines.
+5. Albums, playlists and timelines.
