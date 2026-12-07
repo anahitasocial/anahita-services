@@ -5,7 +5,6 @@ import (
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
-	an_handlers "anahita-libs/handlers"
 	images "anahita-libs/images"
 	"anahita-libs/photos"
 	"anahita-libs/responses"
@@ -238,95 +237,6 @@ func (h *photoHandler) Upload(c echo.Context) error {
 		Height:   upload.Height,
 		URLs:     responses.NewPortrait(preview.Files[0].Portrait),
 	})
-}
-
-// PhotoFilesRequest is the whole list of images a post is to have.
-type PhotoFilesRequest struct {
-	// The post's id.
-	ID int64 `param:"id" validate:"required,numeric"`
-	// Every image it is to have, in order. One left out is removed.
-	Files []FileRef `json:"files"`
-}
-
-// EditFiles changes a post's images: their order, their descriptions, and
-// which there are.
-//
-// The request is the whole list as it is to be. An image left out is
-// removed; one named by an upload is added. That is one rule to explain, and
-// no order of separate changes to get wrong.
-func (h *photoHandler) EditFiles(c echo.Context) error {
-	var (
-		req    = &PhotoFilesRequest{}
-		viewer = getViewer(c)
-	)
-
-	if !an_handlers.Bound(c, req) {
-		return c.NoContent(http.StatusBadRequest)
-	}
-
-	medium, err := h.Srv.MediaGRPC.Read(req.ID, viewer)
-	if err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusNotFound)
-	}
-
-	mediumAccessCtx, err := h.getMediumAccessContext(medium, viewer)
-	if err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
-	}
-	if ok, err := h.mayEdit(c, medium, viewer, mediumAccessCtx); !ok {
-		log.Println(err)
-		return c.NoContent(http.StatusForbidden)
-	}
-
-	existing, err := h.Srv.MediaGRPC.BrowsePhotoFiles([]int64{medium.ID})
-	if err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
-	}
-
-	uploads, err := h.Srv.MediaGRPC.ReadPhotoUploads(uploadIDs(req.Files))
-	if err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
-	}
-
-	plan, refused := planFiles(existing, uploads, req.Files, viewer.ID, medium.GetOwnerID())
-	if refused != "" {
-		return refuseFiles(c, refused)
-	}
-
-	if _, err := h.Srv.MediaGRPC.SetPhotoFiles(medium.ID, plan.Files, plan.UploadIDs); err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
-	}
-
-	// Only now that the post no longer names them.
-	h.deleteStored(medium, plan.Removed)
-
-	// Read again: the first image may have changed, and the post carries a
-	// copy of its name. Then marked as edited, by whoever did it.
-	medium, err = h.Srv.MediaGRPC.Read(medium.ID, viewer)
-	if err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusNotFound)
-	}
-	medium.ModifiedBy = viewer.ID
-	if medium, err = h.Srv.MediaGRPC.Edit(medium, viewer); err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
-	}
-
-	if err = h.onAfterFetched(c, medium); err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
-	}
-
-	batchPresignPaths(h.Env, []*entities.AnahitaNode{medium})
-
-	mediaResp := &responses.MediumNodeResponse{}
-	return c.JSON(http.StatusOK, mediaResp.MapMediumNode(medium))
 }
 
 // uploadIDs are the uploads a list of images names.

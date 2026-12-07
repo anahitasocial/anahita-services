@@ -244,7 +244,7 @@
         "description": "FilesRefusal says why a post's images were refused, and how many a post may have.",
         "properties": {
           "error": {
-            "description": "Why: `files_required`, `too_many_files`, `file_not_found`, `file_repeated`, `upload_not_yours`, `alt_text_too_long`, `focal_point_invalid`, `file_unreadable`, `file_unsupported` or `file_too_large`.",
+            "description": "Why: `files_required`, `too_many_files`, `file_not_found`, `file_repeated`, `upload_not_yours`, `alt_text_too_long`, `focal_point_invalid`, `file_unreadable`, `file_unsupported`, `file_too_large` or `files_fixed`.",
             "type": "string"
           },
           "max": {

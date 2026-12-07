@@ -32,8 +32,25 @@ Releases before v1.0.17 are described on GitHub, under
   Bluesky as a post with a card that leads to it. A person's data export
   has each of their collections with its posts, in order.
 
+### Changed
+
+- A published photo post's images are final: the same ones, in the same
+  order. `PATCH /photos/<id>` takes `files`, every image the post has by
+  its `id` and in its order, to change what each shows and where its
+  subject is; anything else is refused with `files_fixed`
+  ([Describing a post's images](docs/photos.md#describing-a-posts-images)).
+
+### Removed
+
+- `PATCH /photos/<id>/files`, which added, removed and reordered a
+  published post's images. For others, the post is deleted and posted
+  again.
+
 ### Upgrading
 
+- A client that changed a post's images through
+  `PATCH /photos/<id>/files` is answered 404; its descriptions and focal
+  points go with `PATCH /photos/<id>` now.
 - Nothing to do: anthology-service is in the Kubernetes base and in
   Docker Compose, and the gateway sends `/collections/` to it. A server
   that does not want collections turns them off in its `instance.json`,

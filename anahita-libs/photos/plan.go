@@ -38,6 +38,9 @@ const (
 	ErrFileUnreadable  = "file_unreadable"
 	ErrFileUnsupported = "file_unsupported"
 	ErrFileTooLarge    = "file_too_large"
+	// A published post's images are as it was posted with: the same ones,
+	// in the same order (DescribeFiles).
+	ErrFilesFixed = "files_fixed"
 )
 
 // Plan is what a post's images are to become.
@@ -155,6 +158,31 @@ func PlanFiles(
 	return plan, ""
 }
 
+// DescribeFiles is a published post's images with what each shows and its
+// focal point changed, or says why not.
+//
+// Once a post is published its images are final (the user, 2026-12-07):
+// the same ones, in the same order, as other servers were sent them. To
+// have others, the post is deleted and posted again. What may change is
+// what each shows, for people who cannot see it, and where its subject is,
+// which change nothing about what went out but its words. So wanted names
+// every image the post has, by its id, in its order, and no upload.
+func DescribeFiles(existing []*entities.PhotoFile, wanted []FileRef) ([]*entities.PhotoFile, string) {
+	if len(wanted) != len(existing) {
+		return nil, ErrFilesFixed
+	}
+	for i, ref := range wanted {
+		if ref.UploadID > 0 || ref.ID != existing[i].Filename {
+			return nil, ErrFilesFixed
+		}
+	}
+	plan, refused := PlanFiles(existing, nil, wanted, 0, 0)
+	if refused != "" {
+		return nil, refused
+	}
+	return plan.Files, ""
+}
+
 // RefusalStatus is the HTTP status a refusal is sent with.
 func RefusalStatus(code string) int {
 	switch code {
@@ -178,8 +206,8 @@ func RefusalStatus(code string) int {
 type FilesRefusal struct {
 	// Why: `files_required`, `too_many_files`, `file_not_found`,
 	// `file_repeated`, `upload_not_yours`, `alt_text_too_long`,
-	// `focal_point_invalid`, `file_unreadable`, `file_unsupported` or
-	// `file_too_large`.
+	// `focal_point_invalid`, `file_unreadable`, `file_unsupported`,
+	// `file_too_large` or `files_fixed`.
 	Error string `json:"error"`
 	// How many images a post may have.
 	Max int `json:"max"`

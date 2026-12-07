@@ -49,9 +49,6 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	// the post at the top of its thread.
 	reply := "`reply_follows_its_thread`: a reply has no setting of its own; its thread decides"
 
-	// files ends the refusals of the routes that take uploaded images.
-	files := "the images were refused; the answer says why"
-
 	// --- Photo posts ---
 	// The group carries no middleware: each route names its own. The
 	// reads are public: no token is needed, and when one is sent the
@@ -76,12 +73,14 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	photos.PATCH("/:id", r.handler.Photo.Edit, r.authorize).
 		Summary("Change a photo post's words").
-		Describe("Its title and words, both optional. Its pictures are changed with `PATCH "+
-			"/photos/{id}/files`.").
+		Describe("Its title and words, both optional, and what each of its pictures shows and "+
+			"where its subject is. The pictures themselves are final once posted: `files` names "+
+			"every one, in its order, or is refused with `files_fixed`.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
 		Takes(&handlers.PhotoEditRequest{}).
 		Sends(http.StatusOK, responses.MediumNode{}).
+		Sends(http.StatusUnprocessableEntity, handlers.FilesRefusal{}).
 		Refuses(http.StatusForbidden, "the viewer may not change it").
 		Refuses(http.StatusNotFound, "there is no such post")
 
@@ -138,18 +137,6 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusUnsupportedMediaType, handlers.FilesRefusal{}).
 		Refuses(http.StatusForbidden, "the viewer may not post here").
 		Refuses(http.StatusNotFound, "there is no such profile")
-
-	photos.PATCH("/:id/files", r.handler.Photo.EditFiles, r.authorize).
-		Summary("Change a post's images").
-		Describe("The whole list as it is to be: their order, what each shows, and which there "+
-			"are. One left out is removed; one named by an upload is added.").
-		Viewer(apidoc.SignedIn).
-		Scope(write).
-		Takes(&handlers.PhotoFilesRequest{}).
-		Sends(http.StatusOK, responses.MediumNode{}).
-		Sends(http.StatusUnprocessableEntity, handlers.FilesRefusal{}).
-		Refuses(http.StatusForbidden, "the viewer may not change it, or "+files).
-		Refuses(http.StatusNotFound, "there is no such post, or "+files)
 
 	// --- Settings ---
 	// What its author may change of a post besides its words. Every route

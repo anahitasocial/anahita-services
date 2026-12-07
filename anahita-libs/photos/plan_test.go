@@ -2,6 +2,7 @@ package photos
 
 import (
 	"anahita-libs/camera"
+	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"testing"
 )
@@ -58,5 +59,49 @@ func TestFocalPointsGoWithTheirImages(t *testing.T) {
 	_, refused = PlanFiles(nil, uploads, []FileRef{{UploadID: 9, FocalPoint: []float64{1.5, 0}}}, 1, 2)
 	if refused != ErrFocalPoint {
 		t.Errorf("a point beyond the edge: %q", refused)
+	}
+}
+
+// A published post's images are final (the user, 2026-12-07): what each
+// shows and its focal point change, but not which there are nor their
+// order.
+func TestPublishedImagesAreFinal(t *testing.T) {
+	existing := []*entities.PhotoFile{
+		{Filename: "ops.jpg", AltText: "Ops", FocalPoint: "0.5,0.5"},
+		{Filename: "promenade.jpg", AltText: ""},
+	}
+
+	files, refused := DescribeFiles(existing, []FileRef{
+		{ID: "ops.jpg", AltText: "Ops at shift change"},
+		{ID: "promenade.jpg", AltText: "The Promenade at night", FocalPoint: []float64{0, 0.25}},
+	})
+	if refused != "" {
+		t.Fatal(refused)
+	}
+	if files[0].AltText != "Ops at shift change" || files[0].FocalPoint != "0.5,0.5" {
+		t.Errorf("the first: %+v", files[0])
+	}
+	if files[1].AltText != "The Promenade at night" || files[1].FocalPoint == "" {
+		t.Errorf("the second: %+v", files[1])
+	}
+
+	for name, wanted := range map[string][]FileRef{
+		"one left out":  {{ID: "ops.jpg"}},
+		"reordered":     {{ID: "promenade.jpg"}, {ID: "ops.jpg"}},
+		"one added":     {{ID: "ops.jpg"}, {ID: "promenade.jpg"}, {UploadID: 9}},
+		"one swapped":   {{ID: "ops.jpg"}, {UploadID: 9}},
+		"one not there": {{ID: "ops.jpg"}, {ID: "quark.jpg"}},
+	} {
+		if _, refused := DescribeFiles(existing, wanted); refused != ErrFilesFixed {
+			t.Errorf("%s: %q", name, refused)
+		}
+	}
+
+	long := make([]rune, constants.PhotoAltTextMaxLength+1)
+	for i := range long {
+		long[i] = 'a'
+	}
+	if _, refused := DescribeFiles(existing, []FileRef{{ID: "ops.jpg", AltText: string(long)}, {ID: "promenade.jpg"}}); refused != ErrAltTextTooLong {
+		t.Errorf("a description too long: %q", refused)
 	}
 }

@@ -6,6 +6,7 @@ import (
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/permissions"
 	"anahita-libs/requests"
+	"anahita-libs/photos"
 	"anahita-libs/responses"
 	"log"
 	"net/http"
@@ -180,6 +181,30 @@ func (h *photoHandler) Edit(c echo.Context) error {
 		return c.NoContent(http.StatusForbidden)
 	}
 
+	// What each picture shows and where its subject is, when they are
+	// sent: the pictures themselves are final once posted
+	// (photos.DescribeFiles). Saved first, and the post read again with
+	// them, so that its being edited below tells other servers of both.
+	if req.Files != nil {
+		existing, err := h.Srv.MediaGRPC.BrowsePhotoFiles([]int64{medium.ID})
+		if err != nil {
+			log.Println(err)
+			return c.NoContent(http.StatusInternalServerError)
+		}
+		files, refused := photos.DescribeFiles(existing, req.Files)
+		if refused != "" {
+			return refuseFiles(c, refused)
+		}
+		if _, err := h.Srv.MediaGRPC.SetPhotoFiles(medium.ID, files, nil); err != nil {
+			log.Println(err)
+			return c.NoContent(http.StatusInternalServerError)
+		}
+		if medium, err = h.Srv.MediaGRPC.Read(medium.ID, viewer); err != nil {
+			log.Println(err)
+			return c.NoContent(http.StatusNotFound)
+		}
+	}
+
 	medium.Name = req.Title
 	medium.Alias = slug.Make(medium.Name)
 	medium.Body = req.Content
@@ -276,7 +301,8 @@ func NewPhotoAddRequest() *PhotoAddRequest {
 }
 
 // PhotoEditRequest changes what a photo post says. The title and the words
-// are both optional, as when it is posted.
+// are both optional, as when it is posted. Its pictures are final: what each
+// shows and its focal point may change, not which there are nor their order.
 type PhotoEditRequest struct {
 	// The post's id.
 	ID int64 `param:"id" validate:"required,numeric"`
@@ -286,6 +312,10 @@ type PhotoEditRequest struct {
 	Content string `form:"content" validate:"omitempty,max=8000,post_length"`
 	// The language it is written in, as a BCP 47 tag.
 	Language string `form:"language" validate:"omitempty,max=12"`
+	// Its pictures, when what they show or their focal points change: every
+	// one it has, by its id, in its order, each with its alt_text and,
+	// where it moves, its focal_point. Left out, they stay as they are.
+	Files []FileRef `json:"files" form:"-"`
 }
 
 // Add creates a new photo

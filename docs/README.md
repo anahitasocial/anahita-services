@@ -303,7 +303,7 @@ five, under Profiles.
    2. [Posting](photos.md#posting)
    3. [What is stored](photos.md#what-is-stored)
    4. [Reading](photos.md#reading)
-   5. [Changing a post's images](photos.md#changing-a-posts-images)
+   5. [Describing a post's images](photos.md#describing-a-posts-images)
    6. [Downloading](photos.md#downloading)
    7. [Removal](photos.md#removal)
    8. [Limits](photos.md#limits)

@@ -103,23 +103,25 @@ func TestAPhotoPostKeepsTheDefaultAudience(t *testing.T) {
 	}
 }
 
+// An edit's pictures arrive with its words, in order: what each shows and
+// where its subject is, the pictures themselves being final once posted.
 func TestTheImagesOfAnEditArriveInOrder(t *testing.T) {
 	e := echo.New()
-	req := httptest.NewRequest(http.MethodPatch, "/photos/40/files", strings.NewReader(`{
-		"files": [{"id": "b.jpg", "alt_text": "second, now first"}, {"upload_id": 9}, {"id": "a.jpg"}]
+	req := httptest.NewRequest(http.MethodPatch, "/photos/40", strings.NewReader(`{
+		"title": "Ops", "files": [{"id": "a.jpg", "alt_text": "Ops at shift change"}, {"id": "b.jpg", "focal_point": [0, 0.5]}]
 	}`))
 	req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
 	c := e.NewContext(req, httptest.NewRecorder())
 	c.SetParamNames("id")
 	c.SetParamValues("40")
 
-	bound := &PhotoFilesRequest{}
+	bound := &PhotoEditRequest{}
 	if err := c.Bind(bound); err != nil {
 		t.Fatalf("bind: %v", err)
 	}
 
-	if bound.ID != 40 || len(bound.Files) != 3 || bound.Files[0].ID != "b.jpg" ||
-		bound.Files[0].AltText != "second, now first" || bound.Files[1].UploadID != 9 {
+	if bound.ID != 40 || bound.Title != "Ops" || len(bound.Files) != 2 || bound.Files[0].ID != "a.jpg" ||
+		bound.Files[0].AltText != "Ops at shift change" || len(bound.Files[1].FocalPoint) != 2 {
 		t.Errorf("bound = %+v", bound)
 	}
 }

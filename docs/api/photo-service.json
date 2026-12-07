@@ -220,7 +220,7 @@
         "description": "FilesRefusal says why a post's images were refused, and how many a post may have.",
         "properties": {
           "error": {
-            "description": "Why: `files_required`, `too_many_files`, `file_not_found`, `file_repeated`, `upload_not_yours`, `alt_text_too_long`, `focal_point_invalid`, `file_unreadable`, `file_unsupported` or `file_too_large`.",
+            "description": "Why: `files_required`, `too_many_files`, `file_not_found`, `file_repeated`, `upload_not_yours`, `alt_text_too_long`, `focal_point_invalid`, `file_unreadable`, `file_unsupported`, `file_too_large` or `files_fixed`.",
             "type": "string"
           },
           "max": {
@@ -1391,7 +1391,7 @@
         "x-viewer": "anyone"
       },
       "patch": {
-        "description": "Its title and words, both optional. Its pictures are changed with `PATCH /photos/{id}/files`.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Its title and words, both optional, and what each of its pictures shows and where its subject is. The pictures themselves are final once posted: `files` names every one, in its order, or is refused with `files_fixed`.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "patchPhotosById",
         "parameters": [
           {
@@ -1407,6 +1407,20 @@
         ],
         "requestBody": {
           "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "files": {
+                    "description": "Its pictures, when what they show or their focal points change: every one it has, by its id, in its order, each with its alt_text and, where it moves, its focal_point. Left out, they stay as they are.",
+                    "items": {
+                      "$ref": "#/components/schemas/FileRef"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            },
             "application/x-www-form-urlencoded": {
               "schema": {
                 "properties": {
@@ -1478,6 +1492,16 @@
           },
           "404": {
             "description": "there is no such post"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilesRefusal"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
           }
         },
         "security": [
@@ -1840,90 +1864,6 @@
           "photo-service"
         ],
         "x-handler": "photo/cmd/api/handlers.(*photoHandler).EditDownload",
-        "x-viewer": "signed_in"
-      }
-    },
-    "/photos/{id}/files": {
-      "patch": {
-        "description": "The whole list as it is to be: their order, what each shows, and which there are. One left out is removed; one named by an upload is added.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "patchPhotosByIdFiles",
-        "parameters": [
-          {
-            "description": "The post's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "files": {
-                    "description": "Every image it is to have, in order. One left out is removed.",
-                    "items": {
-                      "$ref": "#/components/schemas/FileRef"
-                    },
-                    "type": "array"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediumNode"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer may not change it, or the images were refused; the answer says why"
-          },
-          "404": {
-            "description": "there is no such post, or the images were refused; the answer says why"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FilesRefusal"
-                }
-              }
-            },
-            "description": "Unprocessable Entity"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Change a post's images",
-        "tags": [
-          "photo-service"
-        ],
-        "x-handler": "photo/cmd/api/handlers.(*photoHandler).EditFiles",
         "x-viewer": "signed_in"
       }
     },

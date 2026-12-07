@@ -75,7 +75,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <p class="group">Posts</p>
 <ul>
 <li><a href="#text-service">Notes, articles and topics</a> <span class="count">49</span></li>
-<li><a href="#photo-service">Photo posts</a> <span class="count">17</span></li>
+<li><a href="#photo-service">Photo posts</a> <span class="count">16</span></li>
 <li><a href="#video-service">Video and audio posts</a> <span class="count">22</span></li>
 <li><a href="#audio">Audio posts</a> <span class="count">1</span></li>
 <li><a href="#anthology-service">Collections</a> <span class="count">19</span></li>
@@ -8420,17 +8420,24 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>photo/cmd/api/handlers.(*photoHandler).Read</code></p>
 </details>
-<details class="route" id="patchPhotosById" data-search="patch /photos/{id} change a photo post&#39;s words its title and words, both optional. its pictures are changed with `patch /photos/{id}/files`.
+<details class="route" id="patchPhotosById" data-search="patch /photos/{id} change a photo post&#39;s words its title and words, both optional, and what each of its pictures shows and where its subject is. the pictures themselves are final once posted: `files` names every one, in its order, or is refused with `files_fixed`.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/photos/{id}</code> <span class="summary">Change a photo post&#39;s words</span></summary>
-<div class="description"><p>Its title and words, both optional. Its pictures are changed with <code>PATCH /photos/{id}/files</code>.</p></div>
+<div class="description"><p>Its title and words, both optional, and what each of its pictures shows and where its subject is. The pictures themselves are final once posted: <code>files</code> names every one, in its order, or is refused with <code>files_fixed</code>.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>files</code></td><td>list of <a href="#schema-FileRef">FileRef</a></td><td>Its pictures, when what they show or their focal points change: every one it has, by its id, in its order, each with its alt_text and, where it moves, its focal_point. Left out, they stay as they are.</td></tr>
 </tbody>
 </table>
 <h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
@@ -8450,6 +8457,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
 <tr><td class="status s4">404</td><td>there is no such post</td></tr>
+<tr><td class="status s4">422</td><td>Unprocessable Entity<div class="body"><a href="#schema-FilesRefusal">FilesRefusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>photo/cmd/api/handlers.(*photoHandler).Edit</code></p>
@@ -8589,39 +8597,6 @@ who may call it: anyone, signed in or not.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>photo/cmd/api/handlers.(*photoHandler).EditDownload</code></p>
-</details>
-<details class="route" id="patchPhotosByIdFiles" data-search="patch /photos/{id}/files change a post&#39;s images the whole list as it is to be: their order, what each shows, and which there are. one left out is removed; one named by an upload is added.
-
-who may call it: somebody signed in, with a token that carries `media:write`.">
-<summary><span class="method patch">PATCH</span> <code class="path">/photos/{id}/files</code> <span class="summary">Change a post&#39;s images</span></summary>
-<div class="description"><p>The whole list as it is to be: their order, what each shows, and which there are. One left out is removed; one named by an upload is added.</p></div>
-<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
-<h4>Takes</h4>
-<table>
-<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
-<tbody>
-<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
-</tbody>
-</table>
-<h4>Takes, as <code>application/json</code></h4>
-<table>
-<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
-<tbody>
-<tr><td><code>files</code></td><td>list of <a href="#schema-FileRef">FileRef</a></td><td>Every image it is to have, in order. One left out is removed.</td></tr>
-</tbody>
-</table>
-<h4>Answers</h4>
-<table class="answers">
-<tbody>
-<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
-<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not change it, or the images were refused; the answer says why</td></tr>
-<tr><td class="status s4">404</td><td>there is no such post, or the images were refused; the answer says why</td></tr>
-<tr><td class="status s4">422</td><td>Unprocessable Entity<div class="body"><a href="#schema-FilesRefusal">FilesRefusal</a> <span class="media">application/json</span></div></td></tr>
-</tbody>
-</table>
-<p class="handler">Answered by <code>photo/cmd/api/handlers.(*photoHandler).EditFiles</code></p>
 </details>
 <details class="route" id="putPhotosByIdPin" data-search="put /photos/{id}/pin pin it to the profile it is on a profile has one pin: pinning another post moves it. for the profile and its administrators, and the server&#39;s administrators (permissions.md). answers with the post.
 
@@ -13417,7 +13392,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>error</code> <span class="required">always</span></td><td>string</td><td>Why: <code>files_required</code>, <code>too_many_files</code>, <code>file_not_found</code>, <code>file_repeated</code>, <code>upload_not_yours</code>, <code>alt_text_too_long</code>, <code>focal_point_invalid</code>, <code>file_unreadable</code>, <code>file_unsupported</code> or <code>file_too_large</code>.</td></tr>
+<tr><td><code>error</code> <span class="required">always</span></td><td>string</td><td>Why: <code>files_required</code>, <code>too_many_files</code>, <code>file_not_found</code>, <code>file_repeated</code>, <code>upload_not_yours</code>, <code>alt_text_too_long</code>, <code>focal_point_invalid</code>, <code>file_unreadable</code>, <code>file_unsupported</code>, <code>file_too_large</code> or <code>files_fixed</code>.</td></tr>
 <tr><td><code>max</code> <span class="required">always</span></td><td>integer</td><td>How many images a post may have.</td></tr>
 </tbody>
 </table>

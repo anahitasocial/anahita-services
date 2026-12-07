@@ -14,7 +14,7 @@ Its routes are in the API reference: [photo-service](api/index.html#photo-servic
 2. [Posting](#posting)
 3. [What is stored](#what-is-stored)
 4. [Reading](#reading)
-5. [Changing a post's images](#changing-a-posts-images)
+5. [Describing a post's images](#describing-a-posts-images)
 6. [Camera details](#camera-details)
 7. [Focal points](#focal-points)
 8. [Downloading](#downloading)
@@ -191,26 +191,29 @@ dimensions.
 image only, at its smallest size, and `files_held_back` says how many more
 there are. See [Privacy](privacy.md).
 
-## Changing a post's images
+## Describing a post's images
 
-`PATCH /photos/:id/files`, by whoever may edit the post. The request is the
-whole list as it is to be:
+A published post's images are final (the user, 2026-12-07): the same ones,
+in the same order, as other servers were sent them. To have others, the post
+is deleted and posted again, as many times as there are batches of twenty.
+What may change is what each shows, for people who cannot see it, and where
+its subject is: sent as `files` with the post's words, `PATCH /photos/:id`,
+by whoever may edit the post.
 
 ```json
-{ "files": [
-  { "id": "b41e….jpg", "alt_text": "Now first" },
-  { "upload_id": 44, "focal_point": [-0.5, 0.3] },
-  { "id": "9f2c….jpg" }
+{ "title": "", "content": "Ops at shift change", "files": [
+  { "id": "b41e….jpg", "alt_text": "Ops from the upper level" },
+  { "id": "9f2c….jpg", "focal_point": [-0.5, 0.3] }
 ] }
 ```
 
-An image the post has is named by its `id`; a new one by its `upload_id`. One
-left out is removed, and its stored copies are deleted. A description left out
-is cleared; a focal point left out is kept. The rules and refusals are the
-same as when posting.
-
-One list, and not separate requests to reorder, add and remove, so there is
-one rule to explain and no order of changes to get wrong.
+`files` names every image the post has, by its `id`, in its order, and no
+upload; anything else is refused with `files_fixed` (422). A description
+left out is cleared; a focal point left out is kept. Left out altogether,
+the images stay as they are. Saved, the post is edited, so that other servers
+on the fediverse are sent an `Update` with the new descriptions; Bluesky has
+no changing a post, and keeps what it was sent. The rule is
+`photos.DescribeFiles` (`anahita-libs/photos/plan.go`).
 
 ## Camera details
 
@@ -333,7 +336,7 @@ Mastodon's web app does.
 
 | Picture | Kept in | Set |
 | --- | --- | --- |
-| A photo of a post | `photo_files.focal_point` | `focal_point` on each of `uploads` as it is posted, or of `files` as they are changed ([Changing a post's images](#changing-a-posts-images)) |
+| A photo of a post | `photo_files.focal_point` | `focal_point` on each of `uploads` as it is posted, or of `files` as they are described ([Describing a post's images](#describing-a-posts-images)) |
 | A profile photo | `nodes.avatar_focal_point` | `focal_point`, `"x,y"`, in the form that uploads it (`POST /avatars/:node_id/`); moved later by `PATCH /avatars/:node_id/` with `{"focal_point": [x, y]}` |
 | A cover | `nodes.cover_focal_point` | The same, at `/covers/:node_id/` |
 
@@ -427,7 +430,7 @@ made small enough before it goes. Every length people write is listed in
 
 | What | Where |
 | --- | --- |
-| Posting, uploads and changing a post's images | `photo-service/cmd/api/handlers/photo.go` (`Add`), `photo_files.go` (`Upload`, `EditFiles`) |
+| Posting, uploads and describing a post's images | `photo-service/cmd/api/handlers/photo.go` (`Add`, `Edit`), `photo_files.go` (`Upload`) |
 | Checking the images of a post, and the refusals | `photo-service/cmd/api/handlers/photo_plan.go` (`planFiles`), tested in `photo_plan_test.go` |
 | Turning an image the right way up and writing it out again | `anahita-libs/images/images.go` (`Accept`, `CorrectOrientation`, `FitLongest`, `AsPhoto`, `SquareImage`) |
 | The sizes | `anahita-libs/data/entities/node_portrait.go` |
