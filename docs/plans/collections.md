@@ -27,9 +27,9 @@ tab:
 | Kind | Holds | Read as |
 | --- | --- | --- |
 | Collection | Any post: notes, articles, topics, photos, videos, sounds | Its cards in the masonry the other lists use; a slide show in the light box |
-| Album | Photo posts | Its pictures in a grid, stepped through in the light box |
-| Playlist | Video and audio posts | A player that plays each in turn, the list beside it |
-| Timeline | Any post, each with a date, a title and a description | Along a line of dates, vertically or horizontally |
+| Album | Photo posts | Its pictures in a masonry image list, stepped through in the light box |
+| Playlist | Video and audio posts | A player that plays each in turn, the list beside it, shuffled or looped |
+| Timeline | Any post, each with a date and a short label | Down a line of dates, oldest or newest first |
 
 Each is read, liked, replied to, reposted and shared like any other post.
 A post put in one is cited by it, as an article cites what it shows.
@@ -51,9 +51,11 @@ On 2026-11-29:
 
 6. **Timelines:** a post, one's own or another's, is added to a list, put
    in order, and given a date, a title and a description. The date is the
-   post's own, when it was made, unless one is set by hand.
+   post's own, when it was made, unless one is set by hand. (A date and a
+   short label since 2026-12-07, decision 28.)
 7. **Two views of a timeline,** vertical and horizontal, chosen by the
-   reader with two buttons above it.
+   reader with two buttons above it. (Vertical only since 2026-12-07,
+   decision 29.)
 8. **What is in one is cited by it:** each post in one lists it under Cited
    by, as for an article.
 9. **Added from any post** (a media node), from its ⋮ menu, and by
@@ -122,6 +124,41 @@ On 2026-12-07:
 25. **A timeline's label for each post is on its edge,** the short text
     beside the post, such as a date or a stage: written with the post's
     place, and shown and edited in its row in Arrange.
+
+On 2026-12-07, after the web app's collections:
+
+26. **Who can add,** a setting of each collection of any kind, as Who can
+    reply is: only its owner (the default), mutuals, people the owner
+    follows, the owner's followers, or invited people, who are told and
+    may add once they accept. Not anybody with an account here, which
+    would let a stranger's post stand under the owner's name. Whoever put
+    a post in may take it out; the owner may take out any; arranging stays
+    the owner's. A post put in by somebody else says so on its card
+    ("Added by Dax"). A group keeps its own setting. Not people on other
+    servers, for now.
+27. **A timeline is MUI's Timeline** (`@mui/lab`): on a desktop the date and
+    label opposite the post's card, across the line; on a mobile no
+    opposite side, the date and label above each card, beside the line. Not
+    alternating. **Newest first** is a setting of the timeline, its owner's,
+    oldest first by default.
+28. **Each post in a timeline carries a date and a short label,** on its
+    edge: the date as precise as it is known, and a label such as "Launch"
+    or "Stage 2". No description: the post is the description. Both are
+    edited in its row in Arrange.
+29. **No horizontal timeline,** for now: there is no example of one to
+    follow.
+30. **An album is MUI's masonry Image List:** pictures alone, no cards,
+    three columns, two on a mobile. A post of several photos shows its
+    first, marked with how many; a picture opens the light box, which steps
+    through the whole album.
+31. **A playlist holds video and audio posts,** no photos and no text: the
+    player and, beside it on a desktop or under it on a mobile, the list,
+    the one playing marked, the next played after it. Shuffle and loop
+    above the list, the listener's, kept in their browser. A sound plays
+    with its cover. Its light box, the player full screen with the list in
+    its side panel, comes after the page.
+32. **The order of work:** albums, playlists, timelines, then Who can add
+    for every kind.
 
 ## What exists today
 
@@ -200,7 +237,7 @@ understood; what is sent follows the specifications.
 
 1. **Each item is a citation:** the `edge.medium.citation.v1` from the
    collection to the post, carrying in its `meta` the item's place in the
-   order and, for a timeline, its date, title and description. One edge,
+   order and, for a timeline, its date and label (decision 28). One edge,
    so being in a collection is being cited, counted once for the person
    who made it, as an article's citations are.
 2. **What each holds:** a collection and a timeline, any media node; an
@@ -237,7 +274,7 @@ understood; what is sent follows the specifications.
 2. Each post in it is seen only by a viewer who could see that post anyway,
    as a post an article shows is: read for the viewer, never for the author.
    A public timeline holding a followers-only post shows that item to
-   followers and to nobody else, its date, title and description too.
+   followers and to nobody else, its date and label too.
    Posts by somebody blocked, either way, are left out.
 3. Anybody may put a post they can see in one, as anybody may cite it in an
    article: its author is not asked first. They are told, by a
@@ -323,13 +360,9 @@ When it is public and its profile federates:
    Pin and Unpin in a collection's ⋮ for whoever runs the profile, and
    the pinned ones dragged into order.
 7. **Reading:** a collection in the masonry the other lists use; an album
-   as its pictures; a playlist with its player; a timeline with two
-   buttons above it, vertical and horizontal, the choice kept in the
-   reader's browser, vertical at first.
-   1. **Vertical:** the dates down a line, each item beside its date, its
-      title, description and the post's card.
-   2. **Horizontal:** the dates along a line, the items side by side,
-      swiped on a mobile and scrolled sideways on a desktop.
+   as its pictures (decision 30); a playlist with its player (decision 31);
+   a timeline down its line of dates, each post's date and label opposite
+   its card, above it on a mobile (decisions 27 to 29).
 8. **Cited by:** a post in one lists it there, as it lists an article.
 9. **Its author is told:** "Naomi added your post to her timeline", and
    from the post's ⋮, or from the notification, can take it out.
@@ -386,9 +419,11 @@ about 5; 11 in all.
 | Four kinds in one service and tab, federation by the specifications, dates as precise as known, the layouts there are, Arrange, Add to collection on any post, pinned collections | ✅ | The user, 2026-12-06 |
 | anthology-service, and posts only; each kind a node type of its own | ✅ | The user, 2026-12-07 |
 | 1. Collections, end to end: anthology-service, items as citations, who sees what, pins, the author told, an `OrderedCollection` to the fediverse, the Collections tab, Add to collection, Arrange, reading in the masonry and the light box | ➡️ | First, at the user's word on 2026-12-07 |
-| 2. Timelines: their design talked through with the user first, then dates as precise as known, both views, and a post that links back | ⬜ | |
-| 3. Albums and playlists | ⬜ | |
-| 4. The docs and the changelogs of each, as each lands | ⬜ | |
+| 2. Albums: photo posts, the masonry image list, the light box | ⬜ | Decision 30 |
+| 3. Playlists: video and audio, the player and its list, shuffle and loop, then its light box | ⬜ | Decision 31 |
+| 4. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, a post that links back | ⬜ | Design talked through 2026-12-07, decisions 27 to 29; `@mui/lab` needs `@mui/material` 9.6 |
+| 5. Who can add, for every kind: the setting, invitations, Added by | ⬜ | Decision 26 |
+| 6. The docs and the changelogs of each, as each lands | ⬜ | |
 
 Notes, 2026-12-07:
 
