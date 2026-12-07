@@ -571,6 +571,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Mentions, finished](plans/mentions.md) | row 199 | planned 2026-12-06: Bluesky handles named, links to pages, mentions on Bluesky, admins and hosts told |
 | [Groups on the fediverse](plans/federated-groups.md) | row 73 | planned 2026-12-06: FEP-1b12 as written, both ways, checked against Pixelfed first; Bluesky when Communities have a lexicon |
 | [Events on other servers](plans/federated-events.md) | row 200 | planned 2026-12-06: an `Event` from its host, going and maybe both ways, calendar records on Bluesky |
+| [Focal points](plans/focal-points.md) | row 201 | planned 2026-12-06: where a picture's subject is, kept in view by every crop; `focalPoint` both ways on the fediverse |
 | [Websites: a site's feed as something to follow](plans/done/website.md) | 30 | done 2026-10-17: syndication-service and syndication-worker, a verified domain's feed posted as notes, replies as the website, an Organization on the fediverse, its own Bluesky account; websites became channels in row 147 ([Channels](channels.md)) |
 | [One clean schema](plans/done/migration-baseline.md) | 27 | done 2026-10-17: the migrations folded into `init.sql` and `legacy/upgrade.sql`, the PHP upgrade fixed, `make schema_test`, NULL only where it means something ([The database](architecture.md#the-database)) |
 | [The API reference, made from the code](plans/done/api-reference.md) | 38 | done 2026-10-15: every route described, `docs/api/index.html`, answers checked in the handler tests |
