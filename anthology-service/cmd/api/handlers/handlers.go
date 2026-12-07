@@ -3,6 +3,7 @@ package handlers
 import (
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
+	"anahita-libs/event"
 	an_mw "anahita-libs/middleware"
 	"anthology/cmd/api/permissions"
 	"anthology/config"
@@ -15,6 +16,8 @@ type Env struct {
 	Config *config.Config
 	Srv    *anthology.Services
 	Perms  *permissions.Permissions
+	// The bus, for telling a post's author it was put in a collection.
+	Publisher *event.Publisher
 }
 
 type Handlers struct {

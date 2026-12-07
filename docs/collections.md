@@ -62,6 +62,11 @@ hosts. They may put in any post they can see, of anybody, as anybody may
 cite a post in an article. Its author may always take their own post
 out.
 
+Its author is told (`collection_item_add`, in the reposts kind of
+[Notifications](notifications.md)), when they may see the collection and
+did not put it in themselves: the news leads to the collection, from
+where they can take it out. Taken out, by anybody, the news goes too.
+
 ## Who sees what
 
 1. **The collection,** whoever its `access` admits.
@@ -97,6 +102,7 @@ the code ([anthology-service](api/index.html)).
 | What | Where |
 | --- | --- |
 | The routes and handlers | `anthology-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go` |
+| The author told | `notification-service/cmd/api/handlers/event_edge_item.go` |
 | Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` |
 | Items in order | `BrowseNeighbours` with the `arranged` ordering (`graph-grpc-service/data/repositories/graph.go`) |
 | Citations counted | `graph-grpc-service/data/repositories/citations.go` |
@@ -107,12 +113,11 @@ Not yet, in the order of [the plan](plans/collections.md#status):
 
 1. Federation: an `OrderedCollection` with `Add` and `Remove`, and a link
    card to Bluesky. A collection stays on this server until then.
-2. The post's author told when it is put in one.
-3. Pinning several collections to the top of a profile's Collections tab
+2. Pinning several collections to the top of a profile's Collections tab
    (`edge.medium.collection-pin.v1`).
-4. "Which of mine hold this post", for the web app's picker.
-5. On a group, followers putting posts in, by the group's setting.
-6. A rate limit on putting posts in.
-7. The web app: the Collections tab, Add to collection, the full-screen
+3. "Which of mine hold this post", for the web app's picker.
+4. On a group, followers putting posts in, by the group's setting.
+5. A rate limit on putting posts in.
+6. The web app: the Collections tab, Add to collection, the full-screen
    editor.
-8. Albums, playlists and timelines.
+7. Albums, playlists and timelines.

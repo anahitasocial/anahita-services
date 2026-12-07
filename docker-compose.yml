@@ -346,6 +346,7 @@ services:
       # docs/configuration.md, Privacy of the installation.
       SITE_READ_ACCESS: ${SITE_READ_ACCESS:-}
       MIN_CONTENT_ACCESS: ${MIN_CONTENT_ACCESS:-}
+      AMQP_ADDR: ${AMQP_ADDR}
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}

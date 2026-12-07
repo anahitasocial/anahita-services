@@ -383,6 +383,8 @@ Notes, 2026-12-07:
    `BrowseNeighbours` with the new `arranged` ordering, so each is shown
    only to whoever could see it anyway. Tried on the development stack
    with three people ([Collections](../collections.md)).
-2. **Still to do in phase 1:** the author told, pinned collections,
+2. **The author told,** 2026-12-07: `collection_item_add`, from
+   anthology-service's `edge.item` events.
+3. **Still to do in phase 1:** pinned collections,
    "which of mine hold this post", a group's followers adding, a rate
    limit, federation, and the web app.

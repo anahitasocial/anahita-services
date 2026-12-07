@@ -20,7 +20,7 @@ func NewConfig() *Config {
 func (config *Config) Validate() error {
 	missingFields := config.Missing(settings.CookieKey, settings.FileService,
 		settings.GraphService, settings.OAuthIssuer,
-		settings.OAuthJWKS)
+		settings.OAuthJWKS, settings.Amqp)
 
 	if len(missingFields) > 0 {
 		return errors.New("missing fields: " + strings.Join(missingFields, ", "))

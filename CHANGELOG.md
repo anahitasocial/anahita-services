@@ -19,7 +19,7 @@ Releases before v1.0.17 are described on GitHub, under
   Up to 100 posts of any kind but replies, put in by whoever may change
   it from what they can see, and each shown only to somebody who could
   see it anyway; a post in one lists it under Cited by, and its author
-  can always take it out. Served by a new service, anthology-service, at
+  is told, and can always take it out. Served by a new service, anthology-service, at
   `/collections/` ([Collections](docs/collections.md)). The web app's
   part, and federation, come next.
 

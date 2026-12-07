@@ -172,6 +172,15 @@ func (h *eventHandler) HandleEvents(payload *event.EventPayload) error {
 		}
 	}
 
+	// A post put in a collection, and taken out (roadmap row 66).
+	if strings.HasPrefix(payload.Name, "edge.item.") {
+		if payload.Action() == event.ActionAdded {
+			err = h.itemAdded(payload)
+		} else if payload.Action() == event.ActionDeleted {
+			err = h.itemDeleted(payload)
+		}
+	}
+
 	// Voteup edge events
 	if strings.Contains(payload.Name, "edge.voteup.") {
 		if payload.Action() == event.ActionAdded {

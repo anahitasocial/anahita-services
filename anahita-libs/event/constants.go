@@ -122,4 +122,10 @@ const (
 
 	EventFormatEdgeLocationAdded   = "edge.location.%s.added.v1"
 	EventFormatEdgeLocationDeleted = "edge.location.%s.deleted.v1"
+
+	// A post put in a collection, and taken out (roadmap row 66), by
+	// anthology-service. The subject is whoever put it in, the object the
+	// collection, the target the post and the owner its author.
+	EventFormatEdgeItemAdded   = "edge.item.%s.added.v1"
+	EventFormatEdgeItemDeleted = "edge.item.%s.deleted.v1"
 )

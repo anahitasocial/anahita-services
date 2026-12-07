@@ -1,12 +1,14 @@
 package handlers
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 
 	libs "anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
+	"anahita-libs/event"
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/permissions"
 	"anahita-libs/requests"
@@ -193,6 +195,9 @@ func (h *collectionHandler) PutItem(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+
+	// Its author is told, unless it was they who put it in.
+	h.publishItem(event.EventFormatEdgeItemAdded, collection, post.ID, post.CreatedBy, viewer.ID, viewer)
 	return c.NoContent(http.StatusOK)
 }
 
@@ -219,9 +224,11 @@ func (h *collectionHandler) DeleteItem(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	going := []int64{}
+	putInBy := int64(0)
 	for _, edge := range held {
 		if edge.NodeBID == req.PostID {
 			going = append(going, edge.ID)
+			putInBy = edge.CreatedBy
 		}
 	}
 	if len(going) == 0 {
@@ -236,7 +243,37 @@ func (h *collectionHandler) DeleteItem(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+
+	// The news of it being put in goes, whoever takes it out: the
+	// subject is who put it in.
+	h.publishItem(event.EventFormatEdgeItemDeleted, collection, req.PostID, 0, putInBy, viewer)
 	return c.NoContent(http.StatusOK)
+}
+
+// publishItem tells the other services of a post put in a collection or
+// taken out: notification-service tells its author (collection_item_add)
+// and takes it back. by is whoever put it in.
+func (h *collectionHandler) publishItem(format string, collection *entities.AnahitaNode, postID, authorID, by int64, viewer *entities.Viewer) {
+	if h.Publisher == nil || by == 0 {
+		return
+	}
+	name := fmt.Sprintf(format, "anthology")
+	payload := &event.EventPayload{
+		Name:             name,
+		SourceService:    constants.AnthologyService,
+		OwnerID:          authorID,
+		SubjectID:        by,
+		ObjectID:         collection.ID,
+		ObjectType:       collection.Type,
+		TargetID:         postID,
+		ViewerID:         viewer.ID,
+		ViewerPersonType: viewer.PersonType,
+	}
+	go func() {
+		if err := h.Publisher.Publish(payload, name); err != nil {
+			log.Println("publishing", name, err)
+		}
+	}()
 }
 
 // EditOrder puts a collection's items in a new order, all of them at once.

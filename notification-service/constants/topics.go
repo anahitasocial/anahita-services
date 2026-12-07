@@ -30,6 +30,7 @@ var topicOf = map[string]string{
 	"voteup":                      TopicLikes,
 	"repost_add":                  TopicReposts,
 	"quote_add":                   TopicReposts,
+	"collection_item_add":         TopicReposts,
 	"reply_add":                   TopicReplies,
 	"actor_mention":               TopicMentions,
 	"actor_mention_reply":         TopicMentions,
