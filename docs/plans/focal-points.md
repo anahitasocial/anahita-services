@@ -1,9 +1,10 @@
-# Focal points (roadmap row 201)
+# Focal points (roadmap row 136)
 
-anahita-web roadmap row 201, asked about by the user on 2026-12-06 ("Would
-we benefit from setting focal points in our images and avatars?") and put
-on the list the same day, after groups, events and collections (rows 73,
-200, 66).
+anahita-web roadmap row 136, planned on 2026-11-07 from FediDB's
+comparison with Mastodon and Pixelfed, its plan to be written when it was
+reached; asked about again by the user on 2026-12-06 ("Would we benefit
+from setting focal points in our images and avatars?"), written then, and
+put second in the order settled that day.
 
 Whoever posts a picture marks where its subject is, and every place that
 cuts the picture to a shape of its own keeps that point in view.

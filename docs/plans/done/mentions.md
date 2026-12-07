@@ -3,7 +3,7 @@
 anahita-web roadmap row 199, asked for by the user on 2026-12-06 after a
 post naming `@rastin@mastodon.world` and `@anahita`: "let's not leave the
 mentions unfinished. Let's polish them further." What row 81 began (a post
-naming a profile is a mention, [permissions.md](../permissions.md#mentions))
+naming a profile is a mention, [permissions.md](../../permissions.md#mentions))
 and row 198 offered while writing, made whole on every network a post goes
 to.
 
@@ -15,7 +15,7 @@ to.
 | 2 | Links to the profiles a post names elsewhere, as other servers are sent them, lead to their pages | ✅ |
 | 3 | Mentions on Bluesky: a mention for whoever has a Bluesky account, a link for the rest | ✅ |
 | 4 | A channel, a group or an event named tells its admins or hosts | ✅ |
-| 5 | The docs, the changelogs and banu.io | ➡️ |
+| 5 | The docs, the changelogs and banu.io | ✅ |
 
 1. Built 2026-12-06, all four rows, and tried on the development stack:
    Worf's note naming a group, Dax and `@apiclientcheck.bsky.social` told
@@ -25,7 +25,9 @@ to.
    (test) in a post", linked the Bluesky handle whole, and offered the
    group after `@rocin`, at a desktop's and a mobile's size. Test note and
    group deleted. Not tried against Bluesky or a real fediverse server.
-2. Row 5: docs and changelogs done; the release, and banu.io, next.
+2. Row 5: released in services v1.12.2, and on banu.io; done 2026-12-06,
+   at the user's word. Looking a profile up there is slow, which a larger
+   server is to answer (banu.io's own plan), not this row.
 
 ## Contents
 
