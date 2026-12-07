@@ -1844,8 +1844,8 @@ its own. The card says to use one and where to make it.
    card.
 2. **What goes.** A like or a repost of a post that came from Bluesky; a
    reply under one, or under a reply that itself went there; and a note, a
-   photo or video post or an article of the person's own that everybody may
-   read, on their own profile. A topic does not go. Connecting an account is saying that such posts are
+   photo or video post, an article or a collection of the person's own
+   that everybody may read, on their own profile. A topic does not go. Connecting an account is saying that such posts are
    posted there, as being on the fediverse is. A post on somebody else's
    profile or a group's does not go.
 3. **Videos.** A video post goes with its video, a GIF made into a clip
@@ -1884,7 +1884,11 @@ its own. The card says to use one and where to make it.
 4. **Articles.** An article goes as its title, as the first line, then its
    words, cut to what a post holds, with a card that leads to the article
    here: its title, its opening under it, and its cover as its picture,
-   given to the account's server as a photo post's pictures are.
+   given to the account's server as a photo post's pictures are. A
+   collection goes the same way, its description for its words, its card
+   leading to its page here, where its posts are: Bluesky has no
+   collections of posts. Putting a post in or taking it out changes
+   nothing there.
 5. **Pictures and cards.** A photo post goes with up to four pictures and
    what each shows; one with more goes with the first four, and its words
    end with the address of the post here, where they all are. A note goes with the card of the link in it, picture

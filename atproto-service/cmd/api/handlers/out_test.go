@@ -1012,6 +1012,48 @@ func TestAnArticleGoesToBlueskyWithACardToIt(t *testing.T) {
 	}
 }
 
+// A collection goes to Bluesky as an article does, its title and
+// description with a card that leads to its page here, where its posts are;
+// Bluesky has no collections of posts. One its author's followers alone may
+// see stays here.
+func TestACollectionGoesToBlueskyWithACardToIt(t *testing.T) {
+	w, _ := writingWorld(t)
+	w.connect()
+
+	collection := &entities.AnahitaNode{
+		ID: 98, Type: constants.NodeMediumCollectionEntityType, Enabled: true, OwnerID: anaID, CreatedBy: anaID,
+		Access: constants.AnahitaAccessPublic, Name: "Walks by the river",
+		Body: "The best of a **year** of walks.", CoverFilename: "cover.jpg",
+	}
+	covers, _ := collection.GetCovers()
+	w.files.content[covers[entities.CoverSizeMedium].Url] = aPicture(t)
+	private := &entities.AnahitaNode{
+		ID: 99, Type: constants.NodeMediumCollectionEntityType, Enabled: true, OwnerID: anaID, CreatedBy: anaID,
+		Access: constants.AnahitaAccessFollowers, Name: "For followers",
+	}
+	w.nodes.kept = append(w.nodes.kept, collection, private)
+
+	w.heard("node.medium.anthology-service.collection.added.v1", event.EventPayload{ObjectType: private.Type, ObjectID: 99})
+	w.heard("node.medium.anthology-service.collection.added.v1", event.EventPayload{ObjectType: collection.Type, ObjectID: 98})
+	if failed := w.drain(); len(failed) != 0 {
+		t.Fatal(failed)
+	}
+	if len(w.sent.rows) != 1 || w.sent.rows[0].LocalID != 98 {
+		t.Fatalf("written: %+v", w.sent.rows)
+	}
+	out, _ := json.Marshal(w.writer.records["app.bsky.feed.post/"+w.sent.rows[0].RKey])
+	for _, want := range []string{
+		`"text":"Walks by the river\n\nThe best of a year of walks."`,
+		`"$type":"app.bsky.embed.external"`, `/collections/98"`, `"title":"Walks by the river"`,
+		`"description":"The best of a year of walks."`,
+		`"thumb":{"$type":"blob"`,
+	} {
+		if !strings.Contains(string(out), want) {
+			t.Errorf("the collection as written lacks %s:\n%s", want, out)
+		}
+	}
+}
+
 // THE RULE THIS GUARDS: a follow is written to Bluesky only when the
 // account does not follow already, and only what was written from here is
 // taken back from here.

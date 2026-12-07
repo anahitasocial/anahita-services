@@ -13,9 +13,10 @@ playlists and timelines follow as kinds of their own.
 2. [What is in it](#what-is-in-it)
 3. [Who sees what](#who-sees-what)
 4. [Pinned collections](#pinned-collections)
-5. [Routes](#routes)
-6. [Where the code is](#where-the-code-is)
-7. [What is not built](#what-is-not-built)
+5. [On other servers](#on-other-servers)
+6. [Routes](#routes)
+7. [Where the code is](#where-the-code-is)
+8. [What is not built](#what-is-not-built)
 
 ## What a collection is
 
@@ -99,6 +100,19 @@ may not is left out. Apart from the profile's one pinned post
 ([Pinned posts](permissions.md#pinned-posts)), which a collection can
 also be. Other servers are not told: no specification says how.
 
+## On other servers
+
+A public collection on its author's own profile goes where their posts
+go, as a post does ([Federation](federation.md)):
+
+- **To the fediverse** as an `OrderedCollection`, the addresses of the
+  posts in it that a visitor could see, with an `Add` or a `Remove` for
+  each post put in or taken out
+  ([Posts going out](federation.md#posts-going-out)).
+- **To Bluesky** as a post of its title and description, with a card that
+  leads to its page here, its cover the card's picture
+  ([Bluesky](federation.md#bluesky)).
+
 ## Routes
 
 All through the gateway's `/collections/`. Reads need no token; every
@@ -127,7 +141,7 @@ the code ([anthology-service](api/index.html)).
 | --- | --- |
 | The routes and handlers | `anthology-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/pins.go` |
 | The author told | `notification-service/cmd/api/handlers/event_edge_item.go` |
-| Other servers told | `activitypub-service/cmd/api/handlers/collections.go`, `ap/collection.go`; its tests, `collections_test.go` and `data/repositories/objects_integration_test.go` |
+| Other servers told | `activitypub-service/cmd/api/handlers/collections.go`, `ap/collection.go`; its tests, `collections_test.go` and `data/repositories/objects_integration_test.go`. Bluesky: `atproto-service/cmd/api/handlers/out.go` (`localPosted`) and `out_write.go`, tested in `out_test.go` |
 | The tests | `anthology-service/cmd/api/handlers/items_test.go` (putting in, a group's followers too, taking out, ordering, which hold a post, the rate limit) and `pins_test.go`; `graph-grpc-service/data/repositories/collection_items_integration_test.go` (the order, and who sees which, against MySQL: `ACCESS_TEST_DSN`, [Getting started](getting-started.md)) |
 | Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` |
 | Items in order | `BrowseNeighbours` with the `arranged` ordering (`graph-grpc-service/data/repositories/graph.go`) |
@@ -137,9 +151,7 @@ the code ([anthology-service](api/index.html)).
 
 Not yet, in the order of [the plan](plans/collections.md#status):
 
-1. Bluesky: a link card. A collection goes to the fediverse already, as
-   an `OrderedCollection` with `Add` and `Remove`
-   ([Posts going out](federation.md#posts-going-out)).
-2. The web app: the Collections tab, Add to collection, the full-screen
-   editor.
-3. Albums, playlists and timelines.
+- The web app: the Collections tab, Add to collection, the full-screen
+  editor.
+- Exporting them with a person's archive.
+- Albums, playlists and timelines.

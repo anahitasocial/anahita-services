@@ -203,9 +203,10 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video 
 		return nil, nil
 	}
 	words := note.Body
-	// A video post's title comes first, as its own line, and an article's:
-	// a post on Bluesky has no title of its own.
-	if videos.IsOurs(note.Type) || note.Type == constants.NodeMediumArticleEntityType {
+	// A video post's title comes first, as its own line, and an article's
+	// or a collection's: a post on Bluesky has no title of its own.
+	asArticle := note.Type == constants.NodeMediumArticleEntityType || note.Type == constants.NodeMediumCollectionEntityType
+	if videos.IsOurs(note.Type) || asArticle {
 		if title := strings.TrimSpace(note.Name); title != "" {
 			words = strings.TrimSpace(title + "\n\n" + words)
 		}
@@ -236,8 +237,9 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video 
 		}
 	}
 	// An article is read here, whatever its length: its card leads to it,
-	// with its title, its opening and its cover.
-	if note.Type == constants.NodeMediumArticleEntityType {
+	// with its title, its opening and its cover. So is a collection, whose
+	// posts are on its page here.
+	if asArticle {
 		post.WithCard(h.Site.Web(webPathOf(note)), cutTitle(note), articleOpening(note), h.coverPicture(note, upload))
 	}
 	// An audio post goes as a video, its picture still for the length of

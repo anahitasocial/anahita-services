@@ -405,5 +405,6 @@ Notes, 2026-12-07:
    out. Kept as a collection in `activitypub_objects`, which an
    integration test holds to ([Posts going
    out](../federation.md#posts-going-out)).
-8. **Still to do in phase 1:** Bluesky's link card, the export, and the
-   web app.
+8. **To Bluesky,** 2026-12-07: as an article goes, its title and
+   description with a card to its page here and its cover.
+9. **Still to do in phase 1:** the export, and the web app.

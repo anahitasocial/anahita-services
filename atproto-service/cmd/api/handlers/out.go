@@ -292,6 +292,9 @@ func (h *Handlers) localPosted(ctx context.Context, noteID int64) error {
 	// An audio post, as its title and opening with a card that leads to it:
 	// Bluesky has no sound (roadmap row 137).
 	isArticle = isArticle || (note.Type == videos.AudioNodeType && videos.AudioFromMeta(note.Meta) != nil)
+	// A collection, as an article goes: Bluesky has no collections of
+	// posts (roadmap row 66).
+	isArticle = isArticle || note.Type == constants.NodeMediumCollectionEntityType
 	if (note.Type != constants.NodeMediumNoteEntityType && !isPhoto && !isVideo && !isArticle) || note.IsRemote() || !note.Enabled || note.DeletedAt != nil || note.Hidden {
 		return nil
 	}
