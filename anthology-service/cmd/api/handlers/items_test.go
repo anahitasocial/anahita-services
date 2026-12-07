@@ -558,3 +558,42 @@ func TestAGroupsFollowersPutPostsInByItsSetting(t *testing.T) {
 		t.Errorf("Holden, its admin: %d; want 200", code)
 	}
 }
+
+// fakeGraph answers a list of a collection's posts with only its total.
+type fakeGraph struct {
+	services.GraphGRPCInterface
+	total uint64
+	asked *services.GrapBrowseNeighboursRequest
+}
+
+func (f *fakeGraph) BrowseNeighbours(req *services.GrapBrowseNeighboursRequest) ([]*entities.AnahitaNode, uint64, error) {
+	f.asked = req
+	return nil, f.total, nil
+}
+
+// THE RULE THIS GUARDS: a collection says how many of its posts the viewer
+// may see, counted as its list of posts counts them, so that the number
+// under its title is the number of posts under it (the user, 2026-12-07).
+func TestACollectionSaysHowManyOfItsPostsTheViewerMaySee(t *testing.T) {
+	h, _ := world(holdensNote, hiddenPost)
+	graph := &fakeGraph{total: 1}
+	h.Srv.GraphGRPC = graph
+
+	rec := ask(h.Read, amos, map[string]int64{"id": walks}, "", nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("read: %d %s", rec.Code, rec.Body.String())
+	}
+	got := struct {
+		ItemCount *uint64 `json:"item_count"`
+	}{}
+	_ = json.Unmarshal(rec.Body.Bytes(), &got)
+	if got.ItemCount == nil || *got.ItemCount != 1 {
+		t.Fatalf("item_count: %v, want 1", got.ItemCount)
+	}
+	if graph.asked == nil || !graph.asked.AccessCheck || graph.asked.Viewer == nil || graph.asked.Viewer.ID != amos {
+		t.Fatalf("counted without the viewer's access: %+v", graph.asked)
+	}
+	if graph.asked.NodeId != walks || graph.asked.Direction != libs.GraphQueryDirectionOutbound {
+		t.Fatalf("counted the wrong list: %+v", graph.asked)
+	}
+}

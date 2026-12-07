@@ -111,6 +111,8 @@ type MediumNodeItem struct {
 	// The images of a photo post, in order. The first is the one
 	// portrait_urls shows.
 	Files []*PhotoFile `json:"files,omitempty"`
+	// On a collection: how many posts in it the viewer may see.
+	ItemCount *uint64 `json:"item_count,omitempty"`
 }
 
 // MediumNode is a post or a reply, read on its own or answered with after a
@@ -184,6 +186,8 @@ type MediumNode struct {
 	Draft bool `json:"draft,omitempty"`
 	// How many people cite it, each once, never its author.
 	CitationCount int64 `json:"citation_count"`
+	// On a collection: how many posts in it the viewer may see.
+	ItemCount *uint64 `json:"item_count,omitempty"`
 	// On a reply: removed, and kept as an empty placeholder because other
 	// replies hang from it. It carries no text and no author.
 	Deleted bool `json:"deleted,omitempty"`
@@ -321,7 +325,8 @@ func (r *MediumNodeResponse) MapMediumNodeItem(node *entities.AnahitaNode) *Medi
 			}
 			return nil
 		}(),
-		Files: NewPhotoFiles(node.Files),
+		Files:     NewPhotoFiles(node.Files),
+		ItemCount: node.ItemCount,
 	}
 }
 
@@ -360,6 +365,7 @@ func (r *MediumNodeResponse) MapMediumNode(node *entities.AnahitaNode) *MediumNo
 		LibraryOnly:          node.LibraryOnly,
 		Draft:                node.Draft,
 		CitationCount:        node.CitationCount,
+		ItemCount:            node.ItemCount,
 		Deleted:              node.RootID > 0 && node.DeletedAt != nil,
 		Hidden:               node.Hidden,
 		Access:               node.Access,

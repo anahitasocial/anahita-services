@@ -132,7 +132,10 @@ type AnahitaNode struct {
 	// How many people cite it, each once, never itself (graph
 	// repositories/citations.go).
 	CitationCount int64
-	Enabled       bool
+	// On a collection: how many posts in it the viewer may see, the number
+	// its list of posts has (anthology-service). Not a column.
+	ItemCount *uint64
+	Enabled   bool
 	// Verified says the profile proved it holds a domain, VerifiedDomain
 	// (in punycode); set by the proof alone (roadmap row 63 of
 	// anahita-web), never by an edit.

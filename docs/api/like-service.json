@@ -748,6 +748,12 @@
             "description": "Whether the viewer asked to be told of its replies (Follow post, docs/notifications.md).",
             "type": "boolean"
           },
+          "item_count": {
+            "description": "On a collection: how many posts in it the viewer may see.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
           "language": {
             "description": "The language it is written in, as its author said (`en`, `fa`).",
             "type": "string"

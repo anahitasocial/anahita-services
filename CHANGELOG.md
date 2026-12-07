@@ -23,7 +23,8 @@ Releases before v1.0.17 are described on GitHub, under
   by, and its author is told, and can always take it out. Served by a
   new service, anthology-service, at `/collections/`
   ([Collections](docs/collections.md)), which also says which of a
-  profile's collections hold a post. A profile pins up to six of its
+  profile's collections hold a post, and how many posts in each the
+  viewer may see (`item_count`). A profile pins up to six of its
   collections to the top of its Collections tab, in its order. A public
   one goes to the fediverse as an `OrderedCollection`, with an `Add` or
   a `Remove` for each post put in or taken out

@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 
+	libs "anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
 	an_handlers "anahita-libs/handlers"
@@ -377,5 +378,28 @@ func (h *collectionHandler) onAfterFetched(c echo.Context, item *entities.Anahit
 	item.Authorized.Administration, _ = h.Perms.Media.CanAdministrate(mediumAccessCtx)
 
 	an_handlers.SetPostFlags(c, h.Srv.ActorsGRPC, item, viewer, mediumAccessCtx.OwnerViewerRel)
+	return h.countItems(item, viewer)
+}
+
+// countItems says how many posts in a collection the viewer may see: the
+// total its list of posts (Items) has, through the same gate, asked for one.
+// The web app shows it under the collection's title (the user, 2026-12-07).
+func (h *collectionHandler) countItems(item *entities.AnahitaNode, viewer *entities.Viewer) error {
+	if item.Type != constants.NodeMediumCollectionType || h.Srv.GraphGRPC == nil {
+		return nil
+	}
+	_, total, err := h.Srv.GraphGRPC.BrowseNeighbours(&services.GrapBrowseNeighboursRequest{
+		NodeId:      item.ID,
+		EdgeTypes:   []string{libs.EdgeMediumCitationType},
+		Direction:   libs.GraphQueryDirectionOutbound,
+		Ordering:    libs.OrderingArranged,
+		Limit:       1,
+		Viewer:      viewer,
+		AccessCheck: true,
+	})
+	if err != nil {
+		return err
+	}
+	item.ItemCount = &total
 	return nil
 }

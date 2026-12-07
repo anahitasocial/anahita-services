@@ -84,7 +84,9 @@ where they can take it out. Taken out, by anybody, the news goes too.
    else. Posts by somebody blocked, either way, are left out.
 3. **The total** of `GET /collections/:id/items` is of the posts the viewer
    can see: nothing stored would tell a stranger that hidden ones are
-   there.
+   there. A collection read on its own or in a list carries the same
+   number, `item_count`, counted the same way, for the web app to show
+   under its title.
 
 ## Pinned collections
 
@@ -126,7 +128,7 @@ the code ([anthology-service](api/index.html)).
 | --- | --- | --- |
 | `GET /collections/:owner_id/` | anybody | A profile's collections, without their posts |
 | `POST /collections/:owner_id/` `{title, content, access, language, reply_access, quote_policy}` | whoever may post there | Make one, empty |
-| `GET /collections/:id` | anybody it is shown to | One collection |
+| `GET /collections/:id` | anybody it is shown to | One collection, with `item_count`, how many of its posts the viewer may see |
 | `PATCH /collections/:id` `{title, content, language}` | whoever may change it | Its title and description |
 | `DELETE /collections/:id` | whoever may delete it | Delete it; its posts stay |
 | `GET /collections/:id/items` | anybody it is shown to | Its posts in order, as the viewer may see them |
