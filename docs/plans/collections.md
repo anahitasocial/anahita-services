@@ -164,7 +164,81 @@ On 2026-12-07, after the web app's collections:
     the end in the order chosen. Such a post is **quiet**: in its profile's
     Photos tab, its album and search, but in no feed, and nobody is told
     of it, here or on other servers; the album is what people see (the
-    user, 2026-12-07).
+    user, 2026-12-07). Since decision 34, put up from the composer.
+
+On 2026-12-07, before albums went out:
+
+34. **The composer is the one place posts are made,** a guided workflow
+    that makes sure nothing incomplete goes to other servers. A post with
+    many pictures stays the default: up to twenty photos are picked in the
+    short box, and in its second step a row puts them in an album instead,
+    **a new album** or **an album one has**.
+35. **A new album** takes a title, the words as its description, and a
+    cover, its first photo unless another is chosen. It is published and
+    goes out at once, complete. **Photos put into an album one has** go in
+    quietly, with no `Update`; then a line offers to quote the album, the
+    composer opening with it quoted, so that its owner can say in their
+    own words that there is more in it. An album needs no draft: it is
+    made in one sitting from photos at hand.
+36. **No uploader of an album's own:** its + in the header, the dialog and
+    dropping photos on its page go. Photos come in from the composer, or
+    one at a time with Add to album on a photo post, the photos list
+    included. Remove photos, many at once, stays, with Remove from album
+    one at a time.
+37. **A collection, and later a timeline, is a draft in the long
+    composer,** beside Article and Topic: what it holds is of any kind and
+    is found among posts there already, which takes time. It is kept on
+    the server, as an article's draft is (`draft`), seen by its author
+    alone, and listed in Drafts on any device. In the composer: its title,
+    its description and its posts as Arrange's rows, dragged into order,
+    with **Add posts** opening a picker of one's saved posts, one's own (a
+    group's, for a group's), and search, which takes a post's address too.
+    Add to collection on any post lists one's drafts as well, marked
+    Draft, so that posts are gathered where they are found. "New
+    collection" there, and the + in a profile's Collections tab, open the
+    composer. A draft is in nobody's Cited by, its posts' authors are not
+    told, and nothing of it goes out.
+38. **Publish is its last step:** who can see it, then a step of its own
+    for its **cover**, with "A cover helps it stand out where it's shared";
+    offered, not required, the first picture among its posts chosen
+    already where there is one. Then its citations are made and its posts'
+    authors told, as an article's are, and it goes out once, complete.
+    Collections there were before count as published.
+39. **Going out, once, led by its cover:** an album and a collection go to
+    the fediverse as a post, its cover shown large, its title, its
+    description, how many photos or posts, and the link to its page here;
+    to Bluesky as its title and description with a card of its cover,
+    which leads to its page. A collection goes as its `OrderedCollection`
+    too, typed `PostCollection` beside it, so that Pixelfed, with half a
+    million accounts, and other Anahita servers keep the collection itself
+    and follow it through its `Add` and `Remove`; the post is what
+    everybody else sees (the user, 2026-12-07). What is added later sends
+    no `Update`: Bluesky cannot edit a post, and Mastodon would mark it
+    edited and tell nobody; the link shows it as it is now.
+40. **Playlists and timelines wait:** what is built is released first, to
+    be thought about more.
+
+To settle, proposed on 2026-12-07: **receiving as well as sending** (the
+user asked that both work), as Pixelfed does on its `newui` branch:
+
+1. Collections from elsewhere are kept: a public `OrderedCollection` typed
+   `PostCollection`, from its owner's own server and a profile somebody
+   here follows; its posts fetched as posts from other servers are, in
+   batches; `Update`, `Delete`, `Add` and `Remove` followed; at most 200
+   posts and 100 collections a profile, fetched again after a day.
+2. They are shown on that profile here, read-only, in its Collections or
+   Albums tab, pinned ones first.
+3. Our profiles carry `postCollections` and `pinnedCollections`, as
+   Pixelfed's do, so that its collections can be found.
+4. An album goes as an `OrderedCollection` typed `PostCollection` too,
+   beside its post: to Pixelfed a collection of photos is an album.
+5. A term of Anahita's own says the kind (album, collection, later
+   timeline and playlist), so another Anahita server makes the same; from
+   Pixelfed, photos alone come as an album, with videos as a collection.
+6. Bluesky has no collections; a post about one comes as a post.
+
+The order proposed: albums from the composer, sending and receiving;
+then a release; then collections as drafts.
 
 ## What exists today
 
@@ -425,9 +499,10 @@ about 5; 11 in all.
 | Four kinds in one service and tab, federation by the specifications, dates as precise as known, the layouts there are, Arrange, Add to collection on any post, pinned collections | ✅ | The user, 2026-12-06 |
 | anthology-service, and posts only; each kind a node type of its own | ✅ | The user, 2026-12-07 |
 | 1. Collections, end to end: anthology-service, items as citations, who sees what, pins, the author told, an `OrderedCollection` to the fediverse, the Collections tab, Add to collection, Arrange, reading in the masonry and the light box | ➡️ | First, at the user's word on 2026-12-07 |
-| 2. Albums: photo posts, the masonry image list, the light box and its slide show | ➡️ | Decision 30; the services done 2026-12-07 (`album.v1` at `/albums/`, photo posts alone, pins of its own, staying here until it goes out as a post linking back); the web app the same day (the Albums tab, Add to album on a photo, the masonry image list, the light box over the whole album with Play and Pause). A slide show asked for by the user, 2026-12-07. Left: going out to other servers as a post linking back |
-| 3. Playlists: video and audio, the player and its list, shuffle and loop, then its light box | ⬜ | Decision 31 |
-| 4. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, a post that links back | ⬜ | Design talked through 2026-12-07, decisions 27 to 29; `@mui/lab` needs `@mui/material` 9.6 |
+| 2. Albums: photo posts, the masonry image list, the light box and its slide show | ➡️ | Decision 30; the services done 2026-12-07 (`album.v1` at `/albums/`, photo posts alone, pins of its own, staying here until it goes out as a post linking back); the web app the same day (the Albums tab, Add to album on a photo, the masonry image list, the light box over the whole album with Play and Pause). A slide show asked for by the user, 2026-12-07; side by side, masonry and grid, rows across, squares on a mobile, Remove photos many at once, the same day. Left (decisions 34–36, 39): new or added to from the short box, with the offer to quote it; its own uploader removed; going out once, complete, as a post led by its cover |
+| 2b. Collections as drafts in the long composer: their posts in order, Add posts and its picker, drafts in Add to collection; Publish with the cover step; going out as a post and as its `OrderedCollection` typed `PostCollection` | ⬜ | Decisions 37–39 |
+| 3. Playlists: video and audio, the player and its list, shuffle and loop, then its light box | ⬜ | Decision 31; waits, decision 40 |
+| 4. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, a post that links back | ⬜ | Design talked through 2026-12-07, decisions 27 to 29; `@mui/lab` needs `@mui/material` 9.6; waits, decision 40 |
 | 5. Who can add, for every kind: the setting, invitations, Added by | ⬜ | Decision 26 |
 | 6. The docs and the changelogs of each, as each lands | ⬜ | |
 
