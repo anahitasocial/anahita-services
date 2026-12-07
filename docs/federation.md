@@ -696,10 +696,11 @@ also allows no second move within seven days.
 What is sent to another server cannot be called back, so what is sent is
 narrow, and is asked of the post as it is at that moment:
 
-1. a **note, a photo post, a video post, an audio post or an article**,
-   written here, by somebody who is on the fediverse. A photo post is sent
-   as a note with its pictures, a video post as a note with its video, an
-   audio post as a note with its sound, and an article as an `Article`;
+1. a **note, a photo post, a video post, an audio post, an article or a
+   collection**, written here, by somebody who is on the fediverse. A
+   photo post is sent as a note with its pictures, a video post as a note
+   with its video, an audio post as a note with its sound, an article as
+   an `Article`, and a collection as an `OrderedCollection`;
 2. on **their own profile**: not in a group, not on somebody else's;
 3. **open to everybody**: not to members, not to followers;
 4. or **a reply**, by [the rule for replies](#replies);
@@ -817,6 +818,31 @@ WriteFreely, Ghost, Friendica and the like show the article itself.
 Replies, likes and reposts from elsewhere are taken on it, its changes and
 its deletion follow, as for a note. A post the article shows by its
 address on a line of its own stays a link.
+
+**A collection goes as an `OrderedCollection`** (roadmap row 66;
+[Collections](collections.md)) at `/ap/collections/<uuid>`, under the
+same rules, made, changed and deleted as a note is:
+
+| Of the `OrderedCollection` | From the collection |
+| --- | --- |
+| `name` | Its title |
+| `summary` | Its description, as HTML made from its Markdown |
+| `image` | Its cover, as an article's is |
+| `url` | Its page here |
+| `orderedItems`, `totalItems` | The addresses of the posts in it, in its order: only those a visitor could see, and only those other servers have, one sent from here or one from elsewhere |
+
+| Then | Other servers are sent |
+| --- | --- |
+| A post is put in | An `Add`, the post as its `object` and the collection as its `target`, then an `Update` of the collection as it now is |
+| A post is taken out | A `Remove`, likewise, then the `Update` |
+
+Both go to the followers of the collection's author, and, for a post from
+another server, to its author's server too, which learns where their post
+was kept. Their `Remove` of their own post from a collection here takes it
+out, as its author here can; nothing else from elsewhere changes a
+collection. A collection's order changed alone is not sent: other servers
+read it again when they fetch it. Mastodon has no place for an
+`OrderedCollection` that is not a profile's, and shows nothing.
 
 **Not sent:** topics (the user, 2026-10-17: they stay here); anything in a group;
 a quoted post itself, which a quote names ([Quotes](#quotes));
@@ -1165,7 +1191,9 @@ says, until it is known who sent it:
    Nobody is believed about what somebody else did.
 3. **Only then is it read,** and only what this installation understands is
    done: `Follow` and its `Undo`; `Accept` or `Reject` of a follow asked
-   for from here; `Create`, `Update` and `Delete` of a note; `Like` and
+   for from here; `Create`, `Update` and `Delete` of a note; `Remove` of
+   one's own post from a collection here ([Posts going
+   out](#posts-going-out)); `Like` and
    `Announce` (a repost) and their `Undo`; `Update` and `Delete` of the
    person themselves; `Move` of the person to another account
    ([Somebody who moved](#somebody-who-moved)); `Flag`, a report from that
@@ -2028,6 +2056,7 @@ app.
 | The inbox, and being followed | `cmd/api/handlers/inbox.go`, table `activitypub_follows` |
 | Following from here | `cmd/api/handlers/events.go`, listening for `edge.follow.*` on the bus (`AMQP_ADDR`) |
 | Posts going out | `cmd/api/handlers/notes.go`, `ap/note.go`, listening for `node.medium.*`, table `activitypub_objects` |
+| Collections | `cmd/api/handlers/collections.go`, `ap/collection.go`, listening for `edge.item.*` |
 | Posts coming in | `cmd/api/handlers/inbox.go`: `received`, `withdrawn` |
 | Somebody who moved | `cmd/api/handlers/moving.go`; `alsoKnownAs` read in `remote/actor.go` |
 | Moving one's own account | `cmd/api/handlers/moving_yourself.go`; the tokens of a moved account: `auth-service/data/services/jwt.go` (`withheldIfMoved`), `anahita-libs/constants/oauth_scopes.go` (`OAuthScopesWithheldWhenMoved`) |

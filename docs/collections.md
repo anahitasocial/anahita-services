@@ -127,6 +127,7 @@ the code ([anthology-service](api/index.html)).
 | --- | --- |
 | The routes and handlers | `anthology-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/pins.go` |
 | The author told | `notification-service/cmd/api/handlers/event_edge_item.go` |
+| Other servers told | `activitypub-service/cmd/api/handlers/collections.go`, `ap/collection.go`; its tests, `collections_test.go` and `data/repositories/objects_integration_test.go` |
 | The tests | `anthology-service/cmd/api/handlers/items_test.go` (putting in, a group's followers too, taking out, ordering, which hold a post, the rate limit) and `pins_test.go`; `graph-grpc-service/data/repositories/collection_items_integration_test.go` (the order, and who sees which, against MySQL: `ACCESS_TEST_DSN`, [Getting started](getting-started.md)) |
 | Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` |
 | Items in order | `BrowseNeighbours` with the `arranged` ordering (`graph-grpc-service/data/repositories/graph.go`) |
@@ -136,8 +137,9 @@ the code ([anthology-service](api/index.html)).
 
 Not yet, in the order of [the plan](plans/collections.md#status):
 
-1. Federation: an `OrderedCollection` with `Add` and `Remove`, and a link
-   card to Bluesky. A collection stays on this server until then.
+1. Bluesky: a link card. A collection goes to the fediverse already, as
+   an `OrderedCollection` with `Add` and `Remove`
+   ([Posts going out](federation.md#posts-going-out)).
 2. The web app: the Collections tab, Add to collection, the full-screen
    editor.
 3. Albums, playlists and timelines.

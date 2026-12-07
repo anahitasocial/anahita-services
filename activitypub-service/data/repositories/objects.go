@@ -18,7 +18,7 @@ type Object struct {
 	// For a repost: the address of what it reposted, so that undoing it
 	// can say what is undone.
 	Reposted string
-	// KindNote or KindRepost. Empty is a note.
+	// KindNote, KindRepost or KindCollection. Empty is a note.
 	Kind string
 }
 
@@ -26,6 +26,8 @@ type Object struct {
 const (
 	KindNote   = "note"
 	KindRepost = "repost"
+	// A collection of posts, an OrderedCollection (roadmap row 66).
+	KindCollection = "collection"
 )
 
 // ObjectsInterface is the posts that went out.
@@ -71,8 +73,8 @@ func (repo *Objects) Begin(object *Object) (bool, error) {
 }
 
 func kindOf(object *Object) string {
-	if object.Kind == KindRepost {
-		return KindRepost
+	if object.Kind == KindRepost || object.Kind == KindCollection {
+		return object.Kind
 	}
 	return KindNote
 }

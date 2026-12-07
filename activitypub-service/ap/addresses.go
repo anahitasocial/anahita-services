@@ -38,6 +38,11 @@ func (a Addresses) Activity(uuid string) string { return a.Site.API("/ap/activit
 func (a Addresses) Note(uuid string) string       { return a.Site.NoteID(uuid) }
 func (a Addresses) NoteCreate(uuid string) string { return a.Note(uuid) + "/activity" }
 
+// Collection is the address of a collection of posts between servers
+// (roadmap row 66), and CollectionCreate that of its making.
+func (a Addresses) Collection(uuid string) string       { return a.Site.API("/ap/collections/" + uuid) }
+func (a Addresses) CollectionCreate(uuid string) string { return a.Collection(uuid) + "/activity" }
+
 // QuoteRequest is the address of a note's asking to quote a post on
 // another server (roadmap row 156): one for each note, as it asks once.
 func (a Addresses) QuoteRequest(uuid string) string { return a.Note(uuid) + "/quote" }
@@ -140,6 +145,16 @@ func versioned(address, filename string) string {
 // any other address.
 func (a Addresses) NoteUUIDOf(address string) string {
 	rest, ok := strings.CutPrefix(address, a.Site.API("/ap/notes/"))
+	if !ok || rest == "" || strings.ContainsAny(rest, "/?#") {
+		return ""
+	}
+	return rest
+}
+
+// CollectionUUIDOf is the UUID in the address of one of our own
+// collections, or "" for any other address.
+func (a Addresses) CollectionUUIDOf(address string) string {
+	rest, ok := strings.CutPrefix(address, a.Site.API("/ap/collections/"))
 	if !ok || rest == "" || strings.ContainsAny(rest, "/?#") {
 		return ""
 	}

@@ -47,6 +47,8 @@ var EventTopics = []string{
 	"edge.location.*.*.v1",
 	// Somebody here tagged in a photo or a video, or taken off it.
 	"edge.tag.*.*.v1",
+	// A post put in a collection, or taken out (roadmap row 66).
+	"edge.item.*.*.v1",
 }
 
 // HandleEvent is told of something that happened here.
@@ -108,6 +110,13 @@ func (h *Handlers) HandleEvent(payload *event.EventPayload) error {
 	case strings.HasPrefix(payload.Name, "edge.tag.") && payload.Action() != event.ActionRequested &&
 		goesOutKind(payload.ObjectType):
 		err = h.relocated(ctx, payload.ObjectID)
+
+	// A post put in a collection, or taken out: an Add or a Remove, when
+	// other servers have both (roadmap row 66).
+	case strings.HasPrefix(payload.Name, "edge.item.") && payload.Action() == event.ActionAdded:
+		err = h.itemMoved(ctx, payload.ObjectID, payload.TargetID, true)
+	case strings.HasPrefix(payload.Name, "edge.item.") && payload.Action() == event.ActionDeleted:
+		err = h.itemMoved(ctx, payload.ObjectID, payload.TargetID, false)
 
 	// A post made, changed or deleted. Notes, photo posts, video posts and
 	// articles go out, a channel's among them; the rest of what decides is

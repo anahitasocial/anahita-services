@@ -162,6 +162,9 @@ func (h *Handlers) Inbox(c echo.Context) error {
 		err = h.received(ctx, from, &activity)
 	case "Delete":
 		err = h.withdrawn(from, &activity)
+	case "Remove":
+		// Their post, taken out of a collection here (roadmap row 66).
+		err = h.removedThere(ctx, from, &activity)
 	case "Move":
 		// Their account, moved to another (moving.go).
 		err = h.moved(ctx, from, &activity)

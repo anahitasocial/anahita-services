@@ -24,8 +24,11 @@ Releases before v1.0.17 are described on GitHub, under
   new service, anthology-service, at `/collections/`
   ([Collections](docs/collections.md)), which also says which of a
   profile's collections hold a post. A profile pins up to six of its
-  collections to the top of its Collections tab, in its order. The web
-  app's part, and federation, come next.
+  collections to the top of its Collections tab, in its order. A public
+  one goes to the fediverse as an `OrderedCollection`, with an `Add` or
+  a `Remove` for each post put in or taken out
+  ([Posts going out](docs/federation.md#posts-going-out)). The web app's
+  part, and Bluesky, come next.
 
 ### Upgrading
 

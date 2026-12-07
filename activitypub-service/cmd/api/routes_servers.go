@@ -145,6 +145,19 @@ func (r *Routes) serverRoutes(api *apidoc.Router) {
 			"page in the web app, the note's `url`").
 		Refuses(http.StatusNotFound, "there is no such post that went out")
 
+	ap_.GET("/collections/:uuid", r.handler.Collection, r.setViewer).
+		Summary("A collection of posts, as other servers see it").
+		Describe(server+"An `OrderedCollection` of the addresses of the posts in it, in order, of "+
+			"the ones other servers have and a visitor could see (roadmap row 66).").
+		Viewer(apidoc.Anyone).
+		Media(activity).
+		Takes(&handlers.NoteRef{}).
+		Unbound().
+		Sends(http.StatusOK, ap.PostCollection{}).
+		SendsNothing(http.StatusFound, "a browser, asking for text/html, is sent to the collection's "+
+			"page in the web app, its `url`").
+		Refuses(http.StatusNotFound, "there is no such collection that went out")
+
 	// A stamp: a quote of a post here approved (roadmap row 156, FEP-044f).
 	ap_.GET("/quotes/:uuid", r.handler.QuoteStamp, r.setViewer).
 		Summary("A quote's stamp").

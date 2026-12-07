@@ -690,6 +690,80 @@
         ],
         "type": "object"
       },
+      "activitypub.PostCollection": {
+        "description": "PostCollection is a collection as other servers are sent it.",
+        "properties": {
+          "@context": {},
+          "attributedTo": {
+            "type": "string"
+          },
+          "cc": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "image": {
+            "$ref": "#/components/schemas/activitypub.Image"
+          },
+          "name": {
+            "type": "string"
+          },
+          "orderedItems": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "published": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "to": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "totalItems": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "attributedTo",
+          "to",
+          "cc",
+          "totalItems",
+          "orderedItems"
+        ],
+        "type": "object"
+      },
       "activitypub.ProfileLink": {
         "description": "ProfileLink is one of a profile's links, as Mastodon sends them: a name, and the link as HTML.",
         "properties": {
@@ -2470,6 +2544,53 @@
           "activitypub-service"
         ],
         "x-handler": "activitypub/cmd/api/handlers.(*Handlers).InstanceActor",
+        "x-viewer": "anyone"
+      }
+    },
+    "/ap/collections/{uuid}": {
+      "get": {
+        "description": "For other servers, in ActivityStreams (https://www.w3.org/TR/activitystreams-vocabulary/). An `OrderedCollection` of the addresses of the posts in it, in order, of the ones other servers have and a visitor could see (roadmap row 66).\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getApCollectionsByUuid",
+        "parameters": [
+          {
+            "description": "The post's UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/activity+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/activitypub.PostCollection"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "302": {
+            "description": "a browser, asking for text/html, is sent to the collection's page in the web app, its `url`"
+          },
+          "404": {
+            "description": "there is no such collection that went out"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A collection of posts, as other servers see it",
+        "tags": [
+          "activitypub-service"
+        ],
+        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).Collection",
         "x-viewer": "anyone"
       }
     },

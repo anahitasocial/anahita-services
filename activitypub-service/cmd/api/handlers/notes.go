@@ -67,6 +67,8 @@ func (h *Handlers) goesOutAsPost(note *entities.AnahitaNode) (*entities.AnahitaN
 	isVideo = isVideo || (note.Type == videos.AudioNodeType && videos.AudioFromMeta(note.Meta) != nil)
 	// An article, as an Article. A topic stays here (the user, 2026-10-17).
 	isArticle := note.Type == constants.NodeMediumArticleEntityType
+	// A collection of posts, as an OrderedCollection (roadmap row 66).
+	isArticle = isArticle || isCollection(note)
 	if (note.Type != constants.NodeMediumNoteEntityType && !isPhoto && !isVideo && !isArticle) || !note.Enabled || note.DeletedAt != nil || note.Hidden {
 		return nil, nil
 	}
@@ -582,7 +584,8 @@ func (h *Handlers) Note(c echo.Context) error {
 	}
 
 	note, err := h.Nodes.ReadByUUID(uuid)
-	if err != nil || note == nil {
+	// A collection is served at its own address.
+	if err != nil || note == nil || isCollection(note) {
 		return c.NoContent(http.StatusNotFound)
 	}
 	author, answering := h.goesOut(note)
@@ -681,6 +684,11 @@ func (h *Handlers) tellOf(ctx context.Context, nodeID int64, retagged bool) erro
 		return h.removed(ctx, nodeID)
 	}
 
+	// A collection goes as one, with the posts in it.
+	if isCollection(note) {
+		return h.tellOfCollection(ctx, note, author, retagged)
+	}
+
 	// A photo post is heard of the moment it is made, a moment before its
 	// pictures are listed. It is not sent without them: it is looked at
 	// once more, and failing that is left for the sweep, which finds a post
@@ -753,6 +761,9 @@ func (h *Handlers) removed(ctx context.Context, nodeID int64) error {
 	author, err := h.Nodes.Read(object.ActorID)
 	if err != nil || author == nil || author.UUID == "" {
 		return err
+	}
+	if object.Kind == repositories.KindCollection {
+		return h.collectionRemoved(ctx, object, author)
 	}
 	return h.toReaders(ctx, author, object.ReplyInbox,
 		ap.NewDelete(h.addresses.Activity(newUUID()), h.addresses.Actor(author.UUID), h.addresses.Note(object.UUID)),
