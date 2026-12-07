@@ -86,9 +86,9 @@ On 2026-12-06:
 17. **The layouts there are now,** masonry and the lists the app has;
     further layouts (a grid, and others, for every list of posts) are
     built later, as interface work. The services first.
-18. **A full-screen editor,** made with collections, which need room for
-    their items, and taken up by the article composer at the end of the
-    year ([imports.md](imports.md), row 142). Two sizes of composer: the
+18. **A full-screen editor,** first planned with collections, which came
+    to need only Arrange (decision 24); taken up by the article composer at
+    the end of the year ([imports.md](imports.md), row 142). Two sizes of composer: the
     small one there is now, for a quick post, and full screen; a middle
     size would be one more choice to make.
 19. **Add to collection on any post,** as Pinterest saves a pin to a
@@ -106,6 +106,22 @@ On 2026-12-07:
     profiles are lists (row 189), and the others wait until somebody asks.
     An item is an edge to a node, so allowing another kind of node later
     rebuilds nothing.
+23. **Each kind is a node type of its own,** `album.v1`, `playlist.v1`
+    and `timeline.v1` beside `collection.v1`, each with its own page
+    (`/albums/12`) and layout, as every other kind of post has: what each
+    holds is checked by its type, and each federates its own way. The kind
+    is chosen when one is made and never changes. An album holds photos
+    only and a playlist videos only (the user, 2026-12-07). Each kind has
+    its own tab on a profile and its own item in a post's menu, "Add to
+    album" or "Add to timeline", as "Add to collection" is.
+24. **Every kind is arranged the same way,** with Arrange in its menu: a
+    dialog of its posts as short rows, dragged into order by a handle, and
+    kept on Save (`PATCH .../items {order}`). Rows, not the page's cards,
+    because a card can fill a mobile's screen; an album's and a playlist's
+    rows show a larger picture (the user, 2026-12-07).
+25. **A timeline's label for each post is on its edge,** the short text
+    beside the post, such as a date or a stage: written with the post's
+    place, and shown and edited in its row in Arrange.
 
 ## What exists today
 
@@ -241,7 +257,7 @@ which of these posts are in which of mine).
 
 | Endpoint | Who | What |
 | --- | --- | --- |
-| `POST /collections/:owner_id/` `{ kind, name, body, access }` | whoever may post there | Make one, `kind` a collection, an album, a playlist or a timeline |
+| `POST /collections/:owner_id/` `{ kind, name, body, access }` | whoever may post there | Make one, `kind` a collection, an album, a playlist or a timeline: its node type, never changed after (decision 23) |
 | `GET /collections/:owner_id/?kind=` | anybody | That profile's, as the viewer may see them, of every kind unless one is named |
 | `GET /collections/:id`, `PATCH`, `DELETE` | as for any medium | Read, edit, delete |
 | `GET /collections/:id/items` | whoever its access admits | The items in order, as the viewer may see them |
@@ -283,10 +299,10 @@ When it is public and its profile federates:
 
 ### Web
 
-1. **The full-screen editor,** on every size of screen, phone first, as the
-   composers since row 112: the title, description, audience and cover,
-   then the items. Made here, and the article composer's at the end of the
-   year.
+1. **Arrange,** in a collection's menu (decision 24): its posts as rows,
+   dragged into order, kept on Save. Its title, description, audience and
+   cover are changed as any post's are, with Edit; the full-screen editor
+   (decision 18) waits for the article composer at the end of the year.
 2. **Making one:** New collection, album, playlist or timeline, from the
    composer's choices and from a profile's Collections tab.
 3. **Adding from a post:** "Add to collection" in the ⋮ menu of any post
@@ -367,9 +383,9 @@ about 5; 11 in all.
 | --- | --- | --- |
 | Collections' shape | ✅ | The user, 2026-10-06 |
 | Timelines, citations, adding from any post, notifying the author, groups' setting, cards and the theatre, a timeline's cover | ✅ | The user, 2026-11-29 |
-| Four kinds in one service and tab, federation by the specifications, dates as precise as known, the layouts there are, the full-screen editor, Add to collection on any post, pinned collections | ✅ | The user, 2026-12-06 |
-| anthology-service, and posts only | ✅ | The user, 2026-12-07 |
-| 1. Collections, end to end: anthology-service, items as citations, who sees what, pins, the author told, an `OrderedCollection` to the fediverse, the Collections tab, Add to collection, the full-screen editor, reading in the masonry and the light box | ➡️ | First, at the user's word on 2026-12-07 |
+| Four kinds in one service and tab, federation by the specifications, dates as precise as known, the layouts there are, Arrange, Add to collection on any post, pinned collections | ✅ | The user, 2026-12-06 |
+| anthology-service, and posts only; each kind a node type of its own | ✅ | The user, 2026-12-07 |
+| 1. Collections, end to end: anthology-service, items as citations, who sees what, pins, the author told, an `OrderedCollection` to the fediverse, the Collections tab, Add to collection, Arrange, reading in the masonry and the light box | ➡️ | First, at the user's word on 2026-12-07 |
 | 2. Timelines: their design talked through with the user first, then dates as precise as known, both views, and a post that links back | ⬜ | |
 | 3. Albums and playlists | ⬜ | |
 | 4. The docs and the changelogs of each, as each lands | ⬜ | |
