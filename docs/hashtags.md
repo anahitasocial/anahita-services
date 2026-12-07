@@ -223,8 +223,8 @@ the next post with it makes it again, and the feed finds it.
    of hashtags the text ends with, or on a line of its own.
 3. **At ten hashtags**, both say "Only the first 10 hashtags count" instead
    of offering more.
-4. **At five locations**, a post's Locations card says a post can have up to 5
-   locations in place of its add button.
+4. **At five locations**, adding a sixth from a post's menu is refused
+   (`too_many_locations`), and the web app says a post can have up to 5.
 
 ## Where the code is
 
