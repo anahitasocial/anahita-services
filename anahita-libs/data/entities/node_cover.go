@@ -96,6 +96,7 @@ func (a *AnahitaNode) GetCovers() (map[string]AnahitaNodeImage, error) {
 				Width:  width,
 				Height: height,
 			},
+			FocalPoint: a.CoverFocalPoint,
 		}
 	}
 

@@ -83,6 +83,8 @@ func GetBaseSelectQuery() sq.SelectBuilder {
 		"node.filename AS filename",
 		"node.avatar_filename AS avatar_filename",
 		"node.cover_filename AS cover_filename",
+		"node.avatar_focal_point AS avatar_focal_point",
+		"node.cover_focal_point AS cover_focal_point",
 		"node.follower_count AS follower_count",
 		"node.leader_count AS leader_count",
 		"node.allow_follow_request AS allow_follow_request",
@@ -123,6 +125,7 @@ func GetBaseSelectQuery() sq.SelectBuilder {
 		"COALESCE(owner.name, '') AS owner_name",
 		"COALESCE(owner.alias, '') AS owner_alias",
 		"COALESCE(owner.avatar_filename, '') AS owner_avatar_filename",
+		"COALESCE(owner.avatar_focal_point, '') AS owner_avatar_focal_point",
 		"COALESCE(owner.meta, '') AS owner_meta",
 		"COALESCE(owner.subscriber_count, 0) AS owner_subscriber_count",
 	}...)
@@ -161,6 +164,7 @@ func GetBaseSelectQuery() sq.SelectBuilder {
 		"COALESCE(parent_owner.name, '') AS parent_owner_name",
 		"COALESCE(parent_owner.alias, '') AS parent_owner_alias",
 		"COALESCE(parent_owner.avatar_filename, '') AS parent_owner_avatar_filename",
+		"COALESCE(parent_owner.avatar_focal_point, '') AS parent_owner_avatar_focal_point",
 		"COALESCE(parent_owner.subscriber_count, 0) AS parent_owner_subscriber_count",
 	}...)
 
@@ -172,6 +176,7 @@ func GetBaseSelectQuery() sq.SelectBuilder {
 		"COALESCE(parent_author.name, '') AS parent_author_name",
 		"COALESCE(parent_author.alias, '') AS parent_author_alias",
 		"COALESCE(parent_author.avatar_filename, '') AS parent_author_avatar_filename",
+		"COALESCE(parent_author.avatar_focal_point, '') AS parent_author_avatar_focal_point",
 		"COALESCE(parent_author.meta, '') AS parent_author_meta",
 	}...)
 
@@ -183,6 +188,7 @@ func GetBaseSelectQuery() sq.SelectBuilder {
 		"COALESCE(author.name, '') AS author_name",
 		"COALESCE(author.alias, '') AS author_alias",
 		"COALESCE(author.avatar_filename, '') AS author_avatar_filename",
+		"COALESCE(author.avatar_focal_point, '') AS author_avatar_focal_point",
 		"COALESCE(author.meta, '') AS author_meta",
 		// Its mark, beside its name on what it wrote (roadmap row 63 of
 		// anahita-web).
@@ -198,6 +204,7 @@ func GetBaseSelectQuery() sq.SelectBuilder {
 		"COALESCE(editor.name, '') AS editor_name",
 		"COALESCE(editor.alias, '') AS editor_alias",
 		"COALESCE(editor.avatar_filename, '') AS editor_avatar_filename",
+		"COALESCE(editor.avatar_focal_point, '') AS editor_avatar_focal_point",
 		"COALESCE(editor.meta, '') AS editor_meta",
 	}...)
 
@@ -278,6 +285,8 @@ func FetchNode(db *sql.DB, query sq.SelectBuilder) (*entities.AnahitaNode, error
 		&item.Filename,
 		&item.AvatarFilename,
 		&item.CoverFilename,
+		&item.AvatarFocalPoint,
+		&item.CoverFocalPoint,
 		&item.FollowerCount,
 		&item.LeaderCount,
 		&item.AllowFollowRequest,
@@ -311,6 +320,7 @@ func FetchNode(db *sql.DB, query sq.SelectBuilder) (*entities.AnahitaNode, error
 		&item.Owner.Name,
 		&item.Owner.Alias,
 		&item.Owner.AvatarFilename,
+		&item.Owner.AvatarFocalPoint,
 		&item.Owner.Meta,
 		&item.Owner.SubscriberCount,
 		// Parent fields
@@ -338,6 +348,7 @@ func FetchNode(db *sql.DB, query sq.SelectBuilder) (*entities.AnahitaNode, error
 		&item.Parent.Owner.Name,
 		&item.Parent.Owner.Alias,
 		&item.Parent.Owner.AvatarFilename,
+		&item.Parent.Owner.AvatarFocalPoint,
 		&item.Parent.Owner.SubscriberCount,
 		// Parent Author fields
 		&item.Parent.Author.ID,
@@ -346,6 +357,7 @@ func FetchNode(db *sql.DB, query sq.SelectBuilder) (*entities.AnahitaNode, error
 		&item.Parent.Author.Name,
 		&item.Parent.Author.Alias,
 		&item.Parent.Author.AvatarFilename,
+		&item.Parent.Author.AvatarFocalPoint,
 		&item.Parent.Author.Meta,
 		// Author fields
 		&item.Author.ID,
@@ -354,6 +366,7 @@ func FetchNode(db *sql.DB, query sq.SelectBuilder) (*entities.AnahitaNode, error
 		&item.Author.Name,
 		&item.Author.Alias,
 		&item.Author.AvatarFilename,
+		&item.Author.AvatarFocalPoint,
 		&item.Author.Meta,
 		&item.Author.Verified,
 		&item.Author.VerifiedDomain,
@@ -364,6 +377,7 @@ func FetchNode(db *sql.DB, query sq.SelectBuilder) (*entities.AnahitaNode, error
 		&item.Editor.Name,
 		&item.Editor.Alias,
 		&item.Editor.AvatarFilename,
+		&item.Editor.AvatarFocalPoint,
 		&item.Editor.Meta,
 	)
 	if err != nil {
@@ -439,6 +453,8 @@ func FetchNodes(db *sql.DB, query sq.SelectBuilder) ([]*entities.AnahitaNode, er
 			&item.Filename,
 			&item.AvatarFilename,
 			&item.CoverFilename,
+			&item.AvatarFocalPoint,
+			&item.CoverFocalPoint,
 			&item.FollowerCount,
 			&item.LeaderCount,
 			&item.AllowFollowRequest,
@@ -472,6 +488,7 @@ func FetchNodes(db *sql.DB, query sq.SelectBuilder) ([]*entities.AnahitaNode, er
 			&item.Owner.Name,
 			&item.Owner.Alias,
 			&item.Owner.AvatarFilename,
+			&item.Owner.AvatarFocalPoint,
 			&item.Owner.Meta,
 			&item.Owner.SubscriberCount,
 			// Parent fields
@@ -499,6 +516,7 @@ func FetchNodes(db *sql.DB, query sq.SelectBuilder) ([]*entities.AnahitaNode, er
 			&item.Parent.Owner.Name,
 			&item.Parent.Owner.Alias,
 			&item.Parent.Owner.AvatarFilename,
+			&item.Parent.Owner.AvatarFocalPoint,
 			&item.Parent.Owner.SubscriberCount,
 			// Parent Author fields
 			&item.Parent.Author.ID,
@@ -507,6 +525,7 @@ func FetchNodes(db *sql.DB, query sq.SelectBuilder) ([]*entities.AnahitaNode, er
 			&item.Parent.Author.Name,
 			&item.Parent.Author.Alias,
 			&item.Parent.Author.AvatarFilename,
+			&item.Parent.Author.AvatarFocalPoint,
 			&item.Parent.Author.Meta,
 			// Author fields
 			&item.Author.ID,
@@ -515,6 +534,7 @@ func FetchNodes(db *sql.DB, query sq.SelectBuilder) ([]*entities.AnahitaNode, er
 			&item.Author.Name,
 			&item.Author.Alias,
 			&item.Author.AvatarFilename,
+			&item.Author.AvatarFocalPoint,
 			&item.Author.Meta,
 			&item.Author.Verified,
 			&item.Author.VerifiedDomain,
@@ -525,6 +545,7 @@ func FetchNodes(db *sql.DB, query sq.SelectBuilder) ([]*entities.AnahitaNode, er
 			&item.Editor.Name,
 			&item.Editor.Alias,
 			&item.Editor.AvatarFilename,
+			&item.Editor.AvatarFocalPoint,
 			&item.Editor.Meta,
 		)
 		if err != nil {

@@ -542,6 +542,13 @@
       "Image": {
         "description": "Image is one size of a picture.",
         "properties": {
+          "focal_point": {
+            "description": "Where its subject is, [x, y], each from -1 to 1, across and up, as Mastodon's focalPoint: whatever cuts the picture to a shape of its own keeps it in view (roadmap row 136 of anahita-web). Left out for the middle.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
           "size": {
             "$ref": "#/components/schemas/ImageSize",
             "description": "How big it is."

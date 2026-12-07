@@ -86,7 +86,7 @@ is gathered at the end, [for planning](#not-built).
 | Several attachments per post | yes | [Photo posts](photos.md) |
 | More than four attachments per post | yes | Up to 20, set by the operator |
 | Image descriptions (alt text) | yes | |
-| Image focal point | no | |
+| Image focal point | yes | On photos, covers and profile photos, set by tapping where the subject is, and sent and read as Mastodon does: [Focal points](photos.md#focal-points) |
 | Sensitive media | yes | Pictures blurred behind a post's warning, here, as sent to both networks, and as received from them and each reader's choice of Show, Warn or Hide for each kind ([Content warnings](content-warnings.md#what-each-reader-chooses)) |
 | Removes location data from photos | yes | Every image is written out again without its metadata, keeping only its colour profile |
 | Camera details (EXIF) | yes | Camera, lens and settings on a photo's page, shared and sent to other servers as Pixelfed sends them when its author chooses, never where it was taken: [Camera details](photos.md#camera-details) |

@@ -265,6 +265,9 @@ message PhotoFile {
     // Whether it may be shown and sent: its author shares it, or the post
     // came from another server.
     bool camera_shown = 9;
+    // Where its subject is: "x,y", each from -1 to 1 (anahita-libs/focal);
+    // "" for the middle.
+    string focal_point = 10;
 }
 
 // An image uploaded and not in a post yet.

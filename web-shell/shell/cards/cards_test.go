@@ -1,6 +1,7 @@
 package cards
 
 import (
+	"anahita-libs/focal"
 	"bytes"
 	"errors"
 	"image"
@@ -181,6 +182,37 @@ func TestDrawToLook(t *testing.T) {
 		_ = png.Encode(&b, Draw(c.p, c.face, c.cover, ground))
 		if err := os.WriteFile(filepath.Join(out, name+".png"), b.Bytes(), 0o644); err != nil {
 			t.Fatal(err)
+		}
+	}
+}
+
+// A picture is cut around where its subject is (roadmap row 136 of
+// anahita-web): a wide one, red on its left and blue on its right, cut to a
+// square, shows the side its point is on.
+func TestAPictureIsCutAroundItsFocalPoint(t *testing.T) {
+	wide := image.NewRGBA(image.Rect(0, 0, 300, 100))
+	for x := 0; x < 300; x++ {
+		for y := 0; y < 100; y++ {
+			c := color.RGBA{R: 255, A: 255}
+			if x >= 150 {
+				c = color.RGBA{B: 255, A: 255}
+			}
+			wide.Set(x, y, c)
+		}
+	}
+	for _, tc := range []struct {
+		at   focal.Point
+		want string
+	}{{focal.Point{X: -1}, "red"}, {focal.Point{X: 1}, "blue"}} {
+		square := image.NewRGBA(image.Rect(0, 0, 50, 50))
+		fill(square, square.Bounds(), wide, tc.at)
+		r, _, b, _ := square.At(25, 25).RGBA()
+		got := "red"
+		if b > r {
+			got = "blue"
+		}
+		if got != tc.want {
+			t.Errorf("at %+v: the middle is %s", tc.at, got)
 		}
 	}
 }

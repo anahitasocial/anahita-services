@@ -279,6 +279,9 @@ func actor(node *entities.AnahitaNode, kind string) *Subject {
 			Name:     node.Name,
 			PhotoKey: subject.ImageKey,
 			CoverKey: pathOf(node.Cover, entities.CoverSizeLarge),
+			// Each cut around where its subject is (roadmap row 136).
+			PhotoFocalPoint: node.AvatarFocalPoint,
+			CoverFocalPoint: node.CoverFocalPoint,
 		}
 		subject.CardFolder = fmt.Sprintf("%sweb-shell/cards/%s/%d", entities.AssetsPrefix, kind, node.ID)
 	}

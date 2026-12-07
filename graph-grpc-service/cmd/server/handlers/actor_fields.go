@@ -43,6 +43,9 @@ func applyEditableActorFields(node *entities.AnahitaNode, req *graphpb.Node) {
 	node.WebsiteURL = req.WebsiteUrl
 	node.AvatarFilename = req.AvatarFilename
 	node.CoverFilename = req.CoverFilename
+	// Where the subject of each is (roadmap row 136 of anahita-web).
+	node.AvatarFocalPoint = req.AvatarFocalPoint
+	node.CoverFocalPoint = req.CoverFocalPoint
 	node.AllowFollowRequest = req.AllowFollowRequest
 	applyEventTimes(node, req)
 	node.ShowRepostsOnProfile = req.ShowRepostsOnProfile

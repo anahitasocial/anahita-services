@@ -19,6 +19,7 @@ var ErrUnknownNodeFile = errors.New("unknown_node_file")
 const clearNodeAvatar = `
 UPDATE nodes
 SET avatar_filename = '',
+    avatar_focal_point = '',
     modified_by = ?,
     updated_at = UTC_TIMESTAMP()
 WHERE id = ?
@@ -27,6 +28,7 @@ WHERE id = ?
 const clearNodeCover = `
 UPDATE nodes
 SET cover_filename = '',
+    cover_focal_point = '',
     modified_by = ?,
     updated_at = UTC_TIMESTAMP()
 WHERE id = ?`

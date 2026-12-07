@@ -12,7 +12,7 @@ import (
 // to be saved belongs here.
 var editableMediumFields = []string{
 	"Enabled", "Access", "Name", "Alias", "Body",
-	"Filename", "CoverFilename", "Meta", "ModifiedBy", "CommentStatus",
+	"Filename", "CoverFilename", "CoverFocalPoint", "Meta", "ModifiedBy", "CommentStatus",
 	"CommentCount", "Language", "ReplyAccess", "QuotePolicy", "AllowDownload",
 	"Warning", "WarningText", "WarningByModerator",
 }
@@ -39,6 +39,7 @@ func fullMediumRequest() *graphpb.Node {
 		Filename:           "a.jpg",
 		Mimetype:           "image/jpeg",
 		CoverFilename:      "cover.jpg",
+		CoverFocalPoint:    "0.1,0.2",
 		Meta:               `{"a":1}`,
 		CreatedBy:          5,
 		ModifiedBy:         5,

@@ -523,6 +523,12 @@ ALTER TABLE nodes ADD COLUMN `quote_id` bigint(11) unsigned DEFAULT NULL AFTER `
 ALTER TABLE nodes ADD COLUMN `quote_detached_at` datetime DEFAULT NULL AFTER `quote_id`;
 ALTER TABLE nodes ADD INDEX `quote_id` (`quote_id`);
 
+-- nodes.avatar_focal_point and nodes.cover_focal_point, where each
+-- picture's subject is (20261206000001_focal_points). The middle for every
+-- picture from the PHP site.
+ALTER TABLE nodes ADD COLUMN `avatar_focal_point` varchar(16) NOT NULL DEFAULT '' AFTER `avatar_filename`;
+ALTER TABLE nodes ADD COLUMN `cover_focal_point` varchar(16) NOT NULL DEFAULT '' AFTER `cover_filename`;
+
 -- nodes.reply_access, who may reply to a post.
 ALTER TABLE nodes ADD COLUMN `reply_access` varchar(64) DEFAULT NULL AFTER `comment_status`;
 ALTER TABLE nodes ADD COLUMN `quote_policy` varchar(16) DEFAULT NULL AFTER `reply_access`;
@@ -882,6 +888,8 @@ CREATE TABLE IF NOT EXISTS photo_files (
     `height` int unsigned NOT NULL DEFAULT 0,
     -- What the image shows, for people who cannot see it.
     `alt_text` text NOT NULL DEFAULT (''),
+    -- Where its subject is, as nodes.avatar_focal_point; '' for the middle.
+    `focal_point` varchar(16) NOT NULL DEFAULT '',
     -- How it was taken, as JSON (anahita-libs/camera): read from every
     -- photo uploaded, or sent by the server a post came from; shown and
     -- sent only while its author shares them (nodes.camera_details). NULL

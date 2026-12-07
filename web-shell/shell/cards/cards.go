@@ -17,6 +17,7 @@
 package cards
 
 import (
+	"anahita-libs/focal"
 	"bytes"
 	"crypto/sha256"
 	_ "embed"
@@ -107,6 +108,10 @@ type Profile struct {
 	// The storage keys of its profile photo and its cover, "" for none.
 	PhotoKey string
 	CoverKey string
+	// Where the subject of each is, as kept (anahita-libs/focal): each is
+	// cut around it (roadmap row 136 of anahita-web).
+	PhotoFocalPoint string
+	CoverFocalPoint string
 }
 
 // Files is the storage cards are read from and kept in, file-grpc-service.
@@ -138,6 +143,7 @@ func (m *Maker) Key(folder string, p Profile) string {
 func (m *Maker) name(p Profile) string {
 	sum := sha256.Sum256([]byte(strings.Join([]string{
 		version, p.Handle, p.PhotoKey, p.CoverKey, m.ground(), Initials(p.Name, p.Handle),
+		p.PhotoFocalPoint, p.CoverFocalPoint,
 	}, "\x00")))
 	return hex.EncodeToString(sum[:8])
 }
@@ -265,14 +271,14 @@ func Draw(p Profile, photoPicture, cover image.Image, ground color.Color) *image
 	centre := image.Point{X: Width / 2, Y: centreY}
 
 	if hasBand {
-		fill(card, image.Rect(0, 0, Width, band), cover)
+		fill(card, image.Rect(0, 0, Width, band), cover, focal.Parse(p.CoverFocalPoint))
 	}
 
 	// The ring of the ground, then the photo or the initials in it.
 	disc(card, centre, photo/2+ring, image.NewUniform(ground))
 	face := image.NewRGBA(image.Rect(0, 0, photo, photo))
 	if photoPicture != nil {
-		fill(face, face.Bounds(), photoPicture)
+		fill(face, face.Bounds(), photoPicture, focal.Parse(p.PhotoFocalPoint))
 	} else {
 		draw.Draw(face, face.Bounds(), image.NewUniform(initialsGround), image.Point{}, draw.Src)
 		// Roboto's capitals are 0.71 of its size: their middle on the circle's.
@@ -287,15 +293,17 @@ func Draw(p Profile, photoPicture, cover image.Image, ground color.Color) *image
 	return card
 }
 
-// fill draws a picture over a rectangle, scaled to cover it and cropped
-// about its middle.
-func fill(dst draw.Image, r image.Rectangle, src image.Image) {
+// fill draws a picture over a rectangle, scaled to cover it and cut around
+// its focal point, as the web app's object-position places it: the point's
+// share of the way across the picture is that of the window's way across
+// what is left over.
+func fill(dst draw.Image, r image.Rectangle, src image.Image, at focal.Point) {
 	sb := src.Bounds()
 	scale := math.Max(float64(r.Dx())/float64(sb.Dx()), float64(r.Dy())/float64(sb.Dy()))
 	w := int(math.Round(float64(r.Dx()) / scale))
 	h := int(math.Round(float64(r.Dy()) / scale))
-	x := sb.Min.X + (sb.Dx()-w)/2
-	y := sb.Min.Y + (sb.Dy()-h)/2
+	x := sb.Min.X + int(math.Round(float64(sb.Dx()-w)*(1+at.X)/2))
+	y := sb.Min.Y + int(math.Round(float64(sb.Dy()-h)*(1-at.Y)/2))
 	xdraw.CatmullRom.Scale(dst, r, src, image.Rect(x, y, x+w, y+h), draw.Src, nil)
 }
 

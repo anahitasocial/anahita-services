@@ -30,3 +30,33 @@ func TestCameraDetailsGoWithTheirImages(t *testing.T) {
 		t.Errorf("the kept one's: %+v", plan.Files[1])
 	}
 }
+
+// Where each image's subject is (roadmap row 136 of anahita-web): set with
+// the image, kept through an edit that says nothing of it, set back to the
+// middle by [0, 0], and refused beyond the picture's edges.
+func TestFocalPointsGoWithTheirImages(t *testing.T) {
+	existing := []*entities.PhotoFile{
+		{Filename: "kept.jpg", FocalPoint: "0.5,0.5"},
+		{Filename: "reset.jpg", FocalPoint: "-0.2,0.1"},
+	}
+	uploads := []*entities.PhotoUpload{{ID: 9, OwnerID: 2, CreatedBy: 1, Filename: "new.jpg"}}
+
+	plan, refused := PlanFiles(existing, uploads, []FileRef{
+		{UploadID: 9, FocalPoint: []float64{-0.333, 0.75}},
+		{ID: "kept.jpg"},
+		{ID: "reset.jpg", FocalPoint: []float64{0, 0}},
+	}, 1, 2)
+	if refused != "" {
+		t.Fatal(refused)
+	}
+	for i, want := range []string{"-0.33,0.75", "0.5,0.5", ""} {
+		if got := plan.Files[i].FocalPoint; got != want {
+			t.Errorf("image %d: %q, want %q", i, got, want)
+		}
+	}
+
+	_, refused = PlanFiles(nil, uploads, []FileRef{{UploadID: 9, FocalPoint: []float64{1.5, 0}}}, 1, 2)
+	if refused != ErrFocalPoint {
+		t.Errorf("a point beyond the edge: %q", refused)
+	}
+}

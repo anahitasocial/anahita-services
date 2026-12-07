@@ -390,8 +390,8 @@ lined up. This is what each is, and what it is called where.
 
 | What it is | Who has one | Column | In the API | Served by |
 | --- | --- | --- | --- | --- |
-| **Avatar**: the picture that stands for an actor | People, groups | `nodes.avatar_filename` | `avatar_urls` | `identity-image-service`, at `/avatars/` |
-| **Cover**: the wide picture across the top | People, groups, and posts such as articles | `nodes.cover_filename` | `cover_urls` | `identity-image-service`, at `/covers/` |
+| **Avatar**: the picture that stands for an actor | People, groups | `nodes.avatar_filename`, its focal point in `avatar_focal_point` | `avatar_urls` | `identity-image-service`, at `/avatars/` |
+| **Cover**: the wide picture across the top | People, groups, and posts such as articles | `nodes.cover_filename`, its focal point in `cover_focal_point` | `cover_urls` | `identity-image-service`, at `/covers/` |
 | **A photo post's images**: the photo itself | Photo posts | `photo_files`, with the first copied to `nodes.filename` | `files`, and `portrait_urls` for the first | `photo-service`; see [Photo posts](photos.md) |
 
 1. **Avatars and covers are identity images:** what a profile or a post is

@@ -37,7 +37,7 @@ Each is described once, on the page named.
 
 | What | Said in |
 | --- | --- |
-| A name, a handle, a description and one link; a profile photo and a cover photo | [Its address](#its-address); the pictures are identity-image-service's ([Photos](photos.md)) |
+| A name, a handle, a description and one link; a profile photo and a cover photo, each cut around its focal point | [Its address](#its-address); the pictures are identity-image-service's ([Photos](photos.md), [Focal points](photos.md#focal-points)) |
 | Who may see it: an access level, and whether those it is not open to may ask to follow it | [Privacy](privacy.md#who-can-see-a-profile-or-a-group) |
 | What may be posted on it, and by whom | [Permissions](permissions.md#posting) |
 | Followers, follow requests, invitations and blocks | [Permissions](permissions.md#following), [Invitations](permissions.md#invitations) |

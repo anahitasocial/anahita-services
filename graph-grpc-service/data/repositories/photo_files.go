@@ -176,6 +176,7 @@ SELECT
   file.width,
   file.height,
   file.alt_text,
+  file.focal_point,
   COALESCE(file.camera, ''),
   post.uri IS NOT NULL OR COALESCE(author.camera_details, 0) = 1
 FROM photo_files AS file
@@ -212,6 +213,7 @@ ORDER BY file.node_id, file.position`
 			&file.Width,
 			&file.Height,
 			&file.AltText,
+			&file.FocalPoint,
 			&kept,
 			&file.CameraShown,
 		); err != nil {
@@ -237,9 +239,10 @@ INSERT INTO photo_files (
   width,
   height,
   alt_text,
+  focal_point,
   camera
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, NULLIF(?, ''))`
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?, ''))`
 
 // The post's own copy of its first image, which is what everything that
 // shows one image for a photo reads. updated_at is left alone here: the
@@ -294,6 +297,7 @@ func setPhotoFiles(ctx context.Context, tx *sql.Tx, nodeID int64, files []*entit
 			file.Width,
 			file.Height,
 			file.AltText,
+			file.FocalPoint,
 			file.Camera.JSON(),
 		); err != nil {
 			return err

@@ -62,6 +62,8 @@ func grpcToGraphNode(m *graphpb.Node) *entities.AnahitaNode {
 	n.CoverFilename = m.CoverFilename
 	n.Filename = m.Filename
 	n.AvatarFilename = m.AvatarFilename
+	n.AvatarFocalPoint = m.AvatarFocalPoint
+	n.CoverFocalPoint = m.CoverFocalPoint
 	n.RootID = m.RootId
 	n.ReplyAccess = m.ReplyAccess
 	n.QuotePolicy = m.QuotePolicy
@@ -301,6 +303,8 @@ func NodeToGrpc(node *entities.AnahitaNode) *graphpb.Node {
 		Body:                      node.Body,
 		Filename:                  node.Filename,
 		AvatarFilename:            node.AvatarFilename,
+		AvatarFocalPoint:          node.AvatarFocalPoint,
+		CoverFocalPoint:           node.CoverFocalPoint,
 		RootId:                    node.RootID,
 		ReplyAccess:               node.ReplyAccess,
 		QuotePolicy:               node.QuotePolicy,

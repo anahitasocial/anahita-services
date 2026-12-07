@@ -18,6 +18,9 @@ type AvatarUpload struct {
 	NodeID int64 `param:"node_id"`
 	// The picture: a JPEG, a PNG, a WebP, a HEIC or an AVIF, of at most 10 MB.
 	Avatar apidoc.File `form:"avatar" validate:"required"`
+	// Where its subject is, "x,y", each from -1 to 1, across and up; the
+	// middle when left out (roadmap row 136 of anahita-web).
+	FocalPoint string `form:"focal_point"`
 }
 
 // CoverUpload is a new cover.
@@ -26,6 +29,16 @@ type CoverUpload struct {
 	NodeID int64 `param:"node_id"`
 	// The picture: a JPEG, a PNG, a WebP, a HEIC or an AVIF, of at most 10 MB.
 	Cover apidoc.File `form:"cover" validate:"required"`
+	// Where its subject is, "x,y", each from -1 to 1, across and up; the
+	// middle when left out (roadmap row 136 of anahita-web).
+	FocalPoint string `form:"focal_point"`
+}
+
+// FocalPointMove moves where a picture is cut around.
+type FocalPointMove struct {
+	// The id of the profile or the post.
+	NodeID int64 `param:"node_id"`
+	FocalPointRequest
 }
 
 // PublicImageRequest names a public profile's picture at an address that

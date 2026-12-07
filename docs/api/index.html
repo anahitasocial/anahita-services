@@ -67,7 +67,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <ul>
 <li><a href="#auth-service">Accounts and signing in</a> <span class="count">105</span></li>
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
-<li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">6</span></li>
+<li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
 <li><a href="#recommendation-service">Recommendations</a> <span class="count">7</span></li>
 <li><a href="#import-export-service">Data exports and imports</a> <span class="count">10</span></li>
@@ -6101,13 +6101,14 @@ who may call it: somebody signed in.">
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>avatar</code> <span class="required">always</span></td><td>file</td><td>The picture: a JPEG, a PNG, a WebP, a HEIC or an AVIF, of at most 10 MB.</td></tr>
+<tr><td><code>focal_point</code></td><td>string</td><td>Where its subject is, &#34;x,y&#34;, each from -1 to 1, across and up; the middle when left out (roadmap row 136 of anahita-web).</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
 <tr><td class="status s2">201</td><td>Created<div class="body">map of <a href="#schema-Image">Image</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">400</td><td><code>file_required</code> when no file was sent, <code>file_unreadable</code> when it cannot be read as a picture<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>file_required</code> when no file was sent, <code>file_unreadable</code> when it cannot be read as a picture, <code>focal_point_invalid</code> when <code>focal_point</code> is not two numbers from -1 to 1<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>it cannot have one, or the viewer may not change it</td></tr>
 <tr><td class="status s4">404</td><td>there is no such profile or post, or the viewer may not see it</td></tr>
@@ -6116,6 +6117,39 @@ who may call it: somebody signed in.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>identityimage/cmd/api/handlers.(*imageHandler).SetAvatar</code></p>
+</details>
+<details class="route" id="patchAvatarsByNodeId" data-search="patch /avatars/{node_id}/ move where the avatar of a profile is cut around its focal point: where its subject is, so that every shape it is cut to keeps it in view. the picture stays as it is; nothing is uploaded again. answers with each size, as setting it does.
+
+who may call it: somebody signed in.">
+<summary><span class="method patch">PATCH</span> <code class="path">/avatars/{node_id}/</code> <span class="summary">Move where the avatar of a profile is cut around</span></summary>
+<div class="description"><p>Its focal point: where its subject is, so that every shape it is cut to keeps it in view. The picture stays as it is; nothing is uploaded again. Answers with each size, as setting it does.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>node_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The id of the profile or the post.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>focal_point</code> <span class="required">always</span></td><td>list of number</td><td>Where its subject is, [x, y], each from -1 to 1, across and up (anahita-libs/focal); [0, 0] for the middle.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">map of <a href="#schema-Image">Image</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>focal_point_invalid</code>: not two numbers from -1 to 1<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>it cannot have one, or the viewer may not change it</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile or post, or the viewer may not see it</td></tr>
+<tr><td class="status s4">409</td><td><code>image_required</code>: it has none<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>identityimage/cmd/api/handlers.(*imageHandler).FocusAvatar</code></p>
 </details>
 <details class="route" id="deleteAvatarsByNodeId" data-search="delete /avatars/{node_id}/ remove the avatar of a profile who may call it: somebody signed in.">
 <summary><span class="method delete">DELETE</span> <code class="path">/avatars/{node_id}/</code> <span class="summary">Remove the avatar of a profile</span></summary>
@@ -6180,13 +6214,14 @@ who may call it: somebody signed in.">
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>cover</code> <span class="required">always</span></td><td>file</td><td>The picture: a JPEG, a PNG, a WebP, a HEIC or an AVIF, of at most 10 MB.</td></tr>
+<tr><td><code>focal_point</code></td><td>string</td><td>Where its subject is, &#34;x,y&#34;, each from -1 to 1, across and up; the middle when left out (roadmap row 136 of anahita-web).</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
 <tr><td class="status s2">201</td><td>Created<div class="body">map of <a href="#schema-Image">Image</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">400</td><td><code>file_required</code> when no file was sent, <code>file_unreadable</code> when it cannot be read as a picture<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>file_required</code> when no file was sent, <code>file_unreadable</code> when it cannot be read as a picture, <code>focal_point_invalid</code> when <code>focal_point</code> is not two numbers from -1 to 1<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>it cannot have one, or the viewer may not change it</td></tr>
 <tr><td class="status s4">404</td><td>there is no such profile or post, or the viewer may not see it</td></tr>
@@ -6195,6 +6230,39 @@ who may call it: somebody signed in.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>identityimage/cmd/api/handlers.(*imageHandler).SetCover</code></p>
+</details>
+<details class="route" id="patchCoversByNodeId" data-search="patch /covers/{node_id}/ move where the cover of a profile or a post is cut around its focal point: where its subject is, so that every shape it is cut to keeps it in view. the picture stays as it is; nothing is uploaded again. answers with each size, as setting it does.
+
+who may call it: somebody signed in.">
+<summary><span class="method patch">PATCH</span> <code class="path">/covers/{node_id}/</code> <span class="summary">Move where the cover of a profile or a post is cut around</span></summary>
+<div class="description"><p>Its focal point: where its subject is, so that every shape it is cut to keeps it in view. The picture stays as it is; nothing is uploaded again. Answers with each size, as setting it does.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>node_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The id of the profile or the post.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>focal_point</code> <span class="required">always</span></td><td>list of number</td><td>Where its subject is, [x, y], each from -1 to 1, across and up (anahita-libs/focal); [0, 0] for the middle.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">map of <a href="#schema-Image">Image</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>focal_point_invalid</code>: not two numbers from -1 to 1<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>it cannot have one, or the viewer may not change it</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile or post, or the viewer may not see it</td></tr>
+<tr><td class="status s4">409</td><td><code>image_required</code>: it has none<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>identityimage/cmd/api/handlers.(*imageHandler).FocusCover</code></p>
 </details>
 <details class="route" id="deleteCoversByNodeId" data-search="delete /covers/{node_id}/ remove the cover of a profile or a post who may call it: somebody signed in.">
 <summary><span class="method delete">DELETE</span> <code class="path">/covers/{node_id}/</code> <span class="summary">Remove the cover of a profile or a post</span></summary>
@@ -7703,7 +7771,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">403</td><td>the viewer may not reply here, or a picture was uploaded by somebody else (<code>upload_not_yours</code>)</td></tr>
 <tr><td class="status s4">404</td><td>there is no such post the viewer may see, or no such upload (<code>file_not_found</code>)</td></tr>
 <tr><td class="status s4">410</td><td>it answers a reply that was removed</td></tr>
-<tr><td class="status s4">422</td><td><code>too_many_files</code>, <code>file_repeated</code> or <code>alt_text_too_long</code>, with <code>max</code><div class="body"><a href="#schema-FilesRefusal">FilesRefusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td><code>too_many_files</code>, <code>file_repeated</code>, <code>alt_text_too_long</code> or <code>focal_point_invalid</code>, with <code>max</code><div class="body"><a href="#schema-FilesRefusal">FilesRefusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*noteHandler).AddReplyThread</code></p>
@@ -7800,7 +7868,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not post here, or a picture was uploaded by somebody else or for another profile (<code>upload_not_yours</code>)</td></tr>
 <tr><td class="status s4">404</td><td>there is no such profile, or no such upload (<code>file_not_found</code>)</td></tr>
-<tr><td class="status s4">422</td><td><code>access_not_allowed</code>, with the audiences it may have; or, as a photo post&#39;s pictures are refused, <code>too_many_files</code>, <code>file_repeated</code> or <code>alt_text_too_long</code>, with <code>max</code><div class="body"><a href="#schema-AudienceRefusal">AudienceRefusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td><code>access_not_allowed</code>, with the audiences it may have; or, as a photo post&#39;s pictures are refused, <code>too_many_files</code>, <code>file_repeated</code>, <code>alt_text_too_long</code> or <code>focal_point_invalid</code>, with <code>max</code><div class="body"><a href="#schema-AudienceRefusal">AudienceRefusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*noteHandler).AddThread</code></p>
@@ -12765,13 +12833,14 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-FileRef" data-search="fileref alt_text id upload_id">
+<div class="route schema" id="schema-FileRef" data-search="fileref alt_text focal_point id upload_id">
 <h3>FileRef</h3>
 <p>FileRef names one image a post is to have: one it has already, by its id, or one that was uploaded for it, by the upload&#39;s id.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>alt_text</code> <span class="required">always</span></td><td>string</td><td>What it shows, for people who cannot see it.</td></tr>
+<tr><td><code>focal_point</code></td><td>list of number</td><td>Where its subject is, [x, y], each from -1 to 1, across and up (anahita-libs/focal): [0, 0] for the middle. Left out, an image the post has keeps the one it has, and an upload has the middle.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>string</td><td>An image the post has already, by its id.</td></tr>
 <tr><td><code>upload_id</code> <span class="required">always</span></td><td>integer</td><td>An image uploaded for it, by the upload&#39;s id.</td></tr>
 </tbody>
@@ -12783,17 +12852,18 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>error</code> <span class="required">always</span></td><td>string</td><td>Why: <code>files_required</code>, <code>too_many_files</code>, <code>file_not_found</code>, <code>file_repeated</code>, <code>upload_not_yours</code>, <code>alt_text_too_long</code>, <code>file_unreadable</code>, <code>file_unsupported</code> or <code>file_too_large</code>.</td></tr>
+<tr><td><code>error</code> <span class="required">always</span></td><td>string</td><td>Why: <code>files_required</code>, <code>too_many_files</code>, <code>file_not_found</code>, <code>file_repeated</code>, <code>upload_not_yours</code>, <code>alt_text_too_long</code>, <code>focal_point_invalid</code>, <code>file_unreadable</code>, <code>file_unsupported</code> or <code>file_too_large</code>.</td></tr>
 <tr><td><code>max</code> <span class="required">always</span></td><td>integer</td><td>How many images a post may have.</td></tr>
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-Image" data-search="image size url">
+<div class="route schema" id="schema-Image" data-search="image focal_point size url">
 <h3>Image</h3>
 <p>One size of a picture.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
+<tr><td><code>focal_point</code></td><td>list of number</td><td>Where its subject is, [x, y], each from -1 to 1, across and up, as Mastodon&#39;s focalPoint: whatever cuts the picture to a shape of its own keeps it in view (roadmap row 136 of anahita-web). Left out for the middle.</td></tr>
 <tr><td><code>size</code> <span class="required">always</span></td><td><a href="#schema-ImageSize">ImageSize</a></td><td>How big it is.</td></tr>
 <tr><td><code>url</code> <span class="required">always</span></td><td>string</td><td>Where it is read from.</td></tr>
 </tbody>
@@ -13854,13 +13924,14 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-activitypub.SentPicture" data-search="activitypub.sentpicture exifdata height icon mediatype name type url width">
+<div class="route schema" id="schema-activitypub.SentPicture" data-search="activitypub.sentpicture exifdata focalpoint height icon mediatype name type url width">
 <h3>activitypub.SentPicture</h3>
 <p>One picture of a post, as it is sent: where to fetch it, what it is, how big, and what its author said it shows.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>exifData</code></td><td>list of <a href="#schema-activitypub.PropertyValue">activitypub.PropertyValue</a></td><td>How a picture was taken, when its author shares it (roadmap row 192 of anahita-web; exif.go).</td></tr>
+<tr><td><code>focalPoint</code></td><td>list of number</td><td>Where its subject is, [x, y], as Mastodon sends it (roadmap row 136 of anahita-web); left out for the middle.</td></tr>
 <tr><td><code>height</code></td><td>integer</td><td></td></tr>
 <tr><td><code>icon</code></td><td><a href="#schema-activitypub.SentIcon">activitypub.SentIcon</a></td><td>A video&#39;s poster, which Mastodon shows before it plays.</td></tr>
 <tr><td><code>mediaType</code> <span class="required">always</span></td><td>string</td><td></td></tr>

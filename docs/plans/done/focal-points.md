@@ -13,10 +13,32 @@ cuts the picture to a shape of its own keeps that point in view.
 
 | # | What | Status |
 | --- | --- | --- |
-| 1 | The point kept on photos, covers and profile photos, and in the API | ⬜ |
-| 2 | Sent with photos to other servers, and read from theirs | ⬜ |
-| 3 | Setting it in the web app, and every crop keeping it | ⬜ |
-| 4 | The docs and the changelogs | ⬜ |
+| 1 | The point kept on photos, covers and profile photos, and in the API | ✅ |
+| 2 | Sent with photos to other servers, and read from theirs | ✅ |
+| 3 | Setting it in the web app, and every crop keeping it | ✅ |
+| 4 | The docs and the changelogs | ✅ |
+
+Notes, 2026-12-06:
+
+1. **Kept as text,** `"x,y"`, `''` for the middle, in one column a
+   picture (`photo_files.focal_point`, `nodes.avatar_focal_point`,
+   `nodes.cover_focal_point`), so that it travels through the graph as a
+   file's name does; `anahita-libs/focal` reads and writes it.
+2. **In the API in each size,** `focal_point` beside `url` and `size`
+   (`responses.Image`), for photos, covers and profile photos alike, so a
+   client finds it wherever it finds a picture.
+3. **A profile photo was not cropped at upload already,** but for its
+   `square` size, which the web app does not show: item 4 of
+   [Settled](#settled) needed no change. `square` stays the middle.
+4. **The profile's link card** (row 172) cuts its photo and its cover
+   around their points as well.
+5. **The tool is one dialog** (anahita-web's
+   `components/FocalPointDialog.jsx`): the whole picture with a ring at
+   the point, and under it each shape the picture is cut to. A photo's
+   point is saved with its post; a cover's and a profile photo's at once,
+   with `PATCH /covers/:node_id/` and `PATCH /avatars/:node_id/`.
+6. **Done 2026-12-06,** looked at in headless Chrome at both sizes with a
+   red square near the edge of a blue picture, for all three kinds.
 
 ## Contents
 
@@ -92,9 +114,9 @@ Proposed here, for the user to read.
 3. **The web app:** the tool in the three places; `object-position` in
    every crop listed above; looked at in headless Chrome at a desktop's
    and a mobile's size with a picture whose subject is near an edge.
-4. **The docs:** [photos.md](../photos.md), [profiles.md](../profiles.md),
-   [federation.md](../federation.md), the API reference, and the
-   changelogs of both repositories.
+4. **The docs:** [photos.md](../../photos.md),
+   [profiles.md](../../profiles.md), [federation.md](../../federation.md),
+   the API reference, and the changelogs of both repositories.
 
 About a session and a half: half for the services, the rest for the web
 app.

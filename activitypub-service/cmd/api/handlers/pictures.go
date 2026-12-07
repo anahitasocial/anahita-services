@@ -22,7 +22,12 @@ func (h *Handlers) picturesToKeep(note *ap.ReceivedNote) []federation.Picture {
 		if len(pictures) == federation.PostPicturesMax() {
 			break
 		}
-		pictures = append(pictures, federation.Picture{URL: each.URL, Alt: each.Name, Camera: ap.CameraOf(each.ExifData)})
+		pictures = append(pictures, federation.Picture{
+			URL:        each.URL,
+			Alt:        each.Name,
+			Camera:     ap.CameraOf(each.ExifData),
+			FocalPoint: ap.FocalPointOf(each.FocalPoint),
+		})
 	}
 	return pictures
 }

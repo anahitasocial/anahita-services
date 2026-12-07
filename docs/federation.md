@@ -783,6 +783,12 @@ list of `PropertyValue`s named after EXIF's tags, as Pixelfed sends them
 (FEP-ee3a), and the same read from other servers. Never where it was taken;
 Mastodon passes over it ([Camera details](photos.md#camera-details)).
 
+**A picture goes with where its subject is:** `focalPoint` on each picture,
+`[x, y]` from −1 to 1, as Mastodon sends it (`toot:focalPoint` in the
+note's context), left out for the middle; the same read from other
+servers, and moved again by their edits. Not for a profile's pictures,
+which no server sends one for ([Focal points](photos.md#focal-points)).
+
 **A photo or a video goes with who is in it** (roadmap row 103): each
 person here tagged in it, their tag approved, as a `Mention` in its `tag`,
 `@alias@domain` with their address here, beside whoever its words name.

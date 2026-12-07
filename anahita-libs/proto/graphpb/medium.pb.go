@@ -2159,7 +2159,10 @@ type PhotoFile struct {
 	Camera string `protobuf:"bytes,8,opt,name=camera,proto3" json:"camera,omitempty"`
 	// Whether it may be shown and sent: its author shares it, or the post
 	// came from another server.
-	CameraShown   bool `protobuf:"varint,9,opt,name=camera_shown,json=cameraShown,proto3" json:"camera_shown,omitempty"`
+	CameraShown bool `protobuf:"varint,9,opt,name=camera_shown,json=cameraShown,proto3" json:"camera_shown,omitempty"`
+	// Where its subject is: "x,y", each from -1 to 1 (anahita-libs/focal);
+	// "" for the middle.
+	FocalPoint    string `protobuf:"bytes,10,opt,name=focal_point,json=focalPoint,proto3" json:"focal_point,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2255,6 +2258,13 @@ func (x *PhotoFile) GetCameraShown() bool {
 		return x.CameraShown
 	}
 	return false
+}
+
+func (x *PhotoFile) GetFocalPoint() string {
+	if x != nil {
+		return x.FocalPoint
+	}
+	return ""
 }
 
 // An image uploaded and not in a post yet.
@@ -2865,7 +2875,7 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\x06pinned\x18\x02 \x01(\bR\x06pinned\x12\x1b\n" +
 	"\tviewer_id\x18\x03 \x01(\x03R\bviewerId\"*\n" +
 	"\x0ePinSetResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\"\xfc\x01\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"\x9d\x02\n" +
 	"\tPhotoFile\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\x03R\x06nodeId\x12\x1a\n" +
 	"\bposition\x18\x02 \x01(\x05R\bposition\x12\x1a\n" +
@@ -2875,7 +2885,10 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\x06height\x18\x06 \x01(\x05R\x06height\x12\x19\n" +
 	"\balt_text\x18\a \x01(\tR\aaltText\x12\x16\n" +
 	"\x06camera\x18\b \x01(\tR\x06camera\x12!\n" +
-	"\fcamera_shown\x18\t \x01(\bR\vcameraShown\"\xd5\x01\n" +
+	"\fcamera_shown\x18\t \x01(\bR\vcameraShown\x12\x1f\n" +
+	"\vfocal_point\x18\n" +
+	" \x01(\tR\n" +
+	"focalPoint\"\xd5\x01\n" +
 	"\vPhotoUpload\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
 	"\bowner_id\x18\x02 \x01(\x03R\aownerId\x12\x1d\n" +

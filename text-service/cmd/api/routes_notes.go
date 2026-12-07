@@ -103,7 +103,8 @@ func (r *Routes) notesRoutes(api *apidoc.Router, d postDocs) {
 			"there is no such profile, or no such upload (`file_not_found`)").
 		Sends(http.StatusUnprocessableEntity, responses.AudienceRefusal{}, "`access_not_allowed`, "+
 			"with the audiences it may have; or, as a photo post's pictures are refused, "+
-			"`too_many_files`, `file_repeated` or `alt_text_too_long`, with `max`")
+			"`too_many_files`, `file_repeated`, `alt_text_too_long` or `focal_point_invalid`, "+
+			"with `max`")
 
 	notes.POST("/:id/replies/thread", r.handler.Note.AddReplyThread, r.authorize).
 		Summary("Reply with a thread").
@@ -124,7 +125,7 @@ func (r *Routes) notesRoutes(api *apidoc.Router, d postDocs) {
 			"there is no such post the viewer may see, or no such upload (`file_not_found`)").
 		Refuses(http.StatusGone, "it answers a reply that was removed").
 		Sends(http.StatusUnprocessableEntity, photos.FilesRefusal{}, "`too_many_files`, "+
-			"`file_repeated` or `alt_text_too_long`, with `max`")
+			"`file_repeated`, `alt_text_too_long` or `focal_point_invalid`, with `max`")
 
 	notes.PATCH("/:id/hidden", r.handler.Note.HideReply, r.authorize).
 		Summary("Hide a reply, or show it again").

@@ -21,6 +21,9 @@ type PhotoFile struct {
 	Height int
 	// What the image shows, for people who cannot see it.
 	AltText string
+	// Where its subject is, as kept (anahita-libs/focal): "x,y", "" for the
+	// middle (roadmap row 136 of anahita-web).
+	FocalPoint string
 	// How it was taken (roadmap row 192), as kept: whether or not its
 	// author shares them, so that an edit of the post keeps them.
 	Camera *camera.CameraDetails

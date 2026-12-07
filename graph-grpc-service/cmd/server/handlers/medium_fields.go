@@ -31,6 +31,8 @@ func applyEditableMediumFields(node *entities.AnahitaNode, req *graphpb.Node) {
 	node.Body = req.Body
 	node.Filename = req.Filename
 	node.CoverFilename = req.CoverFilename
+	// Where its cover's subject is (roadmap row 136 of anahita-web).
+	node.CoverFocalPoint = req.CoverFocalPoint
 	node.Meta = json.RawMessage(req.Meta)
 	node.ModifiedBy = req.ModifiedBy
 	node.CommentStatus = req.CommentStatus

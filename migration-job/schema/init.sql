@@ -84,7 +84,12 @@ CREATE TABLE nodes (
   `filename` varchar(255) NOT NULL DEFAULT '',
   -- The picture that stands for an actor. Only actors have one.
   `avatar_filename` varchar(255) NOT NULL DEFAULT '',
+  -- Where each picture's subject is, "x,y", each from -1 to 1, as
+  -- Mastodon's focalPoint (anahita-libs/focal); '' for the middle (roadmap
+  -- row 136 of anahita-web).
+  `avatar_focal_point` varchar(16) NOT NULL DEFAULT '',
   `cover_filename` varchar(255) NOT NULL DEFAULT '',
+  `cover_focal_point` varchar(16) NOT NULL DEFAULT '',
   `follower_count` int unsigned NOT NULL DEFAULT 0,
   `leader_count` int unsigned NOT NULL DEFAULT 0,
   `allow_follow_request` tinyint unsigned NOT NULL DEFAULT 0,
@@ -685,6 +690,8 @@ CREATE TABLE IF NOT EXISTS photo_files (
     `height` int unsigned NOT NULL DEFAULT 0,
     -- What the image shows, for people who cannot see it.
     `alt_text` text NOT NULL DEFAULT (''),
+    -- Where its subject is, as nodes.avatar_focal_point; '' for the middle.
+    `focal_point` varchar(16) NOT NULL DEFAULT '',
     -- How it was taken, as JSON (anahita-libs/camera): read from every
     -- photo uploaded, or sent by the server a post came from; shown and
     -- sent only while its author shares them (nodes.camera_details). NULL

@@ -86,12 +86,13 @@ func (h *mediumHandler) SetPhotoFiles(ctx context.Context, req *graphpb.PhotoFil
 			return nil, status.Error(codes.InvalidArgument, "an image needs a filename")
 		}
 		files = append(files, &entities.PhotoFile{
-			Filename: file.Filename,
-			Mimetype: file.Mimetype,
-			Width:    int(file.Width),
-			Height:   int(file.Height),
-			AltText:  file.AltText,
-			Camera:   camera.FromJSON(file.Camera),
+			Filename:   file.Filename,
+			Mimetype:   file.Mimetype,
+			Width:      int(file.Width),
+			Height:     int(file.Height),
+			AltText:    file.AltText,
+			FocalPoint: file.FocalPoint,
+			Camera:     camera.FromJSON(file.Camera),
 		})
 	}
 
@@ -120,6 +121,7 @@ func photoFilesToGrpc(files []*entities.PhotoFile) []*graphpb.PhotoFile {
 			Width:       int32(file.Width),
 			Height:      int32(file.Height),
 			AltText:     file.AltText,
+			FocalPoint:  file.FocalPoint,
 			Camera:      file.Camera.JSON(),
 			CameraShown: file.CameraShown,
 		})

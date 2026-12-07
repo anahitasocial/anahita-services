@@ -91,3 +91,23 @@ func TestAnEditKeepsHowPicturesWereTaken(t *testing.T) {
 		t.Error("matched against pictures that are not the same number")
 	}
 }
+
+// Where a picture's subject is moves with an edit there too (roadmap row
+// 136 of anahita-web).
+func TestAnEditMovesWhereAPicturesSubjectIs(t *testing.T) {
+	post := entities.NewAnahitaNode()
+	post.ID, post.Type = 7, constants.NodeMediumPhotoEntityType
+
+	kept := &keptPhotos{files: []*entities.PhotoFile{{NodeID: 7, Filename: "a.jpg", FocalPoint: "0.5,0.5"}}}
+	keeper := &Keeper{PhotoFiles: kept}
+
+	keeper.CopyPostPictures(post, []Picture{{URL: "https://mastodon.example/a.jpg", FocalPoint: "-0.2,0.4"}})
+	if kept.sets != 1 || kept.files[0].FocalPoint != "-0.2,0.4" || kept.files[0].Filename != "a.jpg" {
+		t.Fatalf("after the edit: %d sets, %+v", kept.sets, kept.files[0])
+	}
+
+	keeper.CopyPostPictures(post, []Picture{{URL: "https://mastodon.example/a.jpg", FocalPoint: "-0.2,0.4"}})
+	if kept.sets != 1 {
+		t.Error("written again with nothing changed")
+	}
+}

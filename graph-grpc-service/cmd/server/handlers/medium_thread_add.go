@@ -87,12 +87,13 @@ func (h *mediumHandler) AddThread(ctx context.Context, req *graphpb.MediumThread
 				return nil, status.Error(codes.InvalidArgument, "an image needs a filename")
 			}
 			set = append(set, &entities.PhotoFile{
-				Filename: file.Filename,
-				Mimetype: file.Mimetype,
-				Width:    int(file.Width),
-				Height:   int(file.Height),
-				AltText:  file.AltText,
-				Camera:   camera.FromJSON(file.Camera),
+				Filename:   file.Filename,
+				Mimetype:   file.Mimetype,
+				Width:      int(file.Width),
+				Height:     int(file.Height),
+				AltText:    file.AltText,
+				FocalPoint: file.FocalPoint,
+				Camera:     camera.FromJSON(file.Camera),
 			})
 		}
 		files[position] = repositories.PartFiles{Files: set, UploadIDs: each.GetUploadIds()}

@@ -722,6 +722,13 @@
             "description": "What it shows, for people who cannot see it.",
             "type": "string"
           },
+          "focal_point": {
+            "description": "Where its subject is, [x, y], each from -1 to 1, across and up (anahita-libs/focal): [0, 0] for the middle. Left out, an image the post has keeps the one it has, and an upload has the middle.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
           "id": {
             "description": "An image the post has already, by its id.",
             "type": "string"
@@ -743,7 +750,7 @@
         "description": "FilesRefusal says why a post's images were refused, and how many a post may have.",
         "properties": {
           "error": {
-            "description": "Why: `files_required`, `too_many_files`, `file_not_found`, `file_repeated`, `upload_not_yours`, `alt_text_too_long`, `file_unreadable`, `file_unsupported` or `file_too_large`.",
+            "description": "Why: `files_required`, `too_many_files`, `file_not_found`, `file_repeated`, `upload_not_yours`, `alt_text_too_long`, `focal_point_invalid`, `file_unreadable`, `file_unsupported` or `file_too_large`.",
             "type": "string"
           },
           "max": {
@@ -761,6 +768,13 @@
       "Image": {
         "description": "Image is one size of a picture.",
         "properties": {
+          "focal_point": {
+            "description": "Where its subject is, [x, y], each from -1 to 1, across and up, as Mastodon's focalPoint: whatever cuts the picture to a shape of its own keeps it in view (roadmap row 136 of anahita-web). Left out for the middle.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
           "size": {
             "$ref": "#/components/schemas/ImageSize",
             "description": "How big it is."
@@ -3651,6 +3665,13 @@
             "description": "How a picture was taken, when its author shares it (roadmap row 192 of anahita-web; exif.go).",
             "items": {
               "$ref": "#/components/schemas/activitypub.PropertyValue"
+            },
+            "type": "array"
+          },
+          "focalPoint": {
+            "description": "Where its subject is, [x, y], as Mastodon sends it (roadmap row 136 of anahita-web); left out for the middle.",
+            "items": {
+              "type": "number"
             },
             "type": "array"
           },
@@ -14209,6 +14230,99 @@
         "x-handler": "identityimage/cmd/api/handlers.(*imageHandler).DeleteAvatar",
         "x-viewer": "signed_in"
       },
+      "patch": {
+        "description": "Its focal point: where its subject is, so that every shape it is cut to keeps it in view. The picture stays as it is; nothing is uploaded again. Answers with each size, as setting it does.\n\nWho may call it: somebody signed in.",
+        "operationId": "patchAvatarsByNodeId",
+        "parameters": [
+          {
+            "description": "The id of the profile or the post.",
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "focal_point": {
+                    "description": "Where its subject is, [x, y], each from -1 to 1, across and up (anahita-libs/focal); [0, 0] for the middle.",
+                    "items": {
+                      "type": "number"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "focal_point"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/Image"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`focal_point_invalid`: not two numbers from -1 to 1"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "it cannot have one, or the viewer may not change it"
+          },
+          "404": {
+            "description": "there is no such profile or post, or the viewer may not see it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`image_required`: it has none"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move where the avatar of a profile is cut around",
+        "tags": [
+          "identity-image-service"
+        ],
+        "x-handler": "identityimage/cmd/api/handlers.(*imageHandler).FocusAvatar",
+        "x-viewer": "signed_in"
+      },
       "post": {
         "description": "Replaces any there was, which is removed from storage. Answers with each size of the new one, at addresses good for a short while.\n\nWho may call it: somebody signed in.",
         "operationId": "postAvatarsByNodeId",
@@ -14232,6 +14346,10 @@
                   "avatar": {
                     "description": "The picture: a JPEG, a PNG, a WebP, a HEIC or an AVIF, of at most 10 MB.",
                     "format": "binary",
+                    "type": "string"
+                  },
+                  "focal_point": {
+                    "description": "Where its subject is, \"x,y\", each from -1 to 1, across and up; the middle when left out (roadmap row 136 of anahita-web).",
                     "type": "string"
                   }
                 },
@@ -14266,7 +14384,7 @@
                 }
               }
             },
-            "description": "`file_required` when no file was sent, `file_unreadable` when it cannot be read as a picture"
+            "description": "`file_required` when no file was sent, `file_unreadable` when it cannot be read as a picture, `focal_point_invalid` when `focal_point` is not two numbers from -1 to 1"
           },
           "401": {
             "description": "no token, or one that has expired"
@@ -17601,6 +17719,99 @@
         "x-handler": "identityimage/cmd/api/handlers.(*imageHandler).DeleteCover",
         "x-viewer": "signed_in"
       },
+      "patch": {
+        "description": "Its focal point: where its subject is, so that every shape it is cut to keeps it in view. The picture stays as it is; nothing is uploaded again. Answers with each size, as setting it does.\n\nWho may call it: somebody signed in.",
+        "operationId": "patchCoversByNodeId",
+        "parameters": [
+          {
+            "description": "The id of the profile or the post.",
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "focal_point": {
+                    "description": "Where its subject is, [x, y], each from -1 to 1, across and up (anahita-libs/focal); [0, 0] for the middle.",
+                    "items": {
+                      "type": "number"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "focal_point"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/Image"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`focal_point_invalid`: not two numbers from -1 to 1"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "it cannot have one, or the viewer may not change it"
+          },
+          "404": {
+            "description": "there is no such profile or post, or the viewer may not see it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`image_required`: it has none"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move where the cover of a profile or a post is cut around",
+        "tags": [
+          "identity-image-service"
+        ],
+        "x-handler": "identityimage/cmd/api/handlers.(*imageHandler).FocusCover",
+        "x-viewer": "signed_in"
+      },
       "post": {
         "description": "Replaces any there was, which is removed from storage. Answers with each size of the new one, at addresses good for a short while.\n\nWho may call it: somebody signed in.",
         "operationId": "postCoversByNodeId",
@@ -17624,6 +17835,10 @@
                   "cover": {
                     "description": "The picture: a JPEG, a PNG, a WebP, a HEIC or an AVIF, of at most 10 MB.",
                     "format": "binary",
+                    "type": "string"
+                  },
+                  "focal_point": {
+                    "description": "Where its subject is, \"x,y\", each from -1 to 1, across and up; the middle when left out (roadmap row 136 of anahita-web).",
                     "type": "string"
                   }
                 },
@@ -17658,7 +17873,7 @@
                 }
               }
             },
-            "description": "`file_required` when no file was sent, `file_unreadable` when it cannot be read as a picture"
+            "description": "`file_required` when no file was sent, `file_unreadable` when it cannot be read as a picture, `focal_point_invalid` when `focal_point` is not two numbers from -1 to 1"
           },
           "401": {
             "description": "no token, or one that has expired"
@@ -28663,7 +28878,7 @@
                 }
               }
             },
-            "description": "`too_many_files`, `file_repeated` or `alt_text_too_long`, with `max`"
+            "description": "`too_many_files`, `file_repeated`, `alt_text_too_long` or `focal_point_invalid`, with `max`"
           }
         },
         "security": [
@@ -28990,7 +29205,7 @@
                 }
               }
             },
-            "description": "`access_not_allowed`, with the audiences it may have; or, as a photo post's pictures are refused, `too_many_files`, `file_repeated` or `alt_text_too_long`, with `max`"
+            "description": "`access_not_allowed`, with the audiences it may have; or, as a photo post's pictures are refused, `too_many_files`, `file_repeated`, `alt_text_too_long` or `focal_point_invalid`, with `max`"
           }
         },
         "security": [

@@ -19,6 +19,13 @@ Releases before v1.0.17 are described on GitHub, under
   handle, on the charcoal of the app's dark mode. Drawn once and kept, and
   drawn again when the photo, the cover or the handle changes. A profile
   from another server keeps its profile photo.
+- Focal points: where a picture's subject is, kept on each photo of a
+  post, on a cover and on a profile photo, so that every shape the picture
+  is cut to keeps it in view. Set as a picture is posted or uploaded, and
+  moved later without uploading it again (`PATCH /avatars/:node_id/`,
+  `PATCH /covers/:node_id/`). Sent with each photo to other servers as
+  Mastodon's `focalPoint`, and read from theirs. A profile's link card is
+  cut around them too.
 
 ### Changed
 
@@ -28,6 +35,12 @@ Releases before v1.0.17 are described on GitHub, under
   its card; a post with no picture at all shows its author's profile photo,
   small, beside its words. The server's own picture is left for a post whose
   author has no photo either, and for one with a content warning.
+
+### Upgrading
+
+- Nothing to do: one migration, `focal_points`, adds three columns
+  (`nodes.avatar_focal_point`, `nodes.cover_focal_point`,
+  `photo_files.focal_point`) and runs with the release.
 
 ## v1.12.2 Birth, 2026-12-06
 

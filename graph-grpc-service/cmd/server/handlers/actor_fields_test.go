@@ -27,7 +27,7 @@ import (
 // here; one that must NOT be settable deliberately does not.
 var editableFields = []string{
 	"Enabled", "Access", "Name", "Body", "Alias", "WebsiteURL",
-	"AvatarFilename", "CoverFilename", "AllowFollowRequest",
+	"AvatarFilename", "CoverFilename", "AvatarFocalPoint", "CoverFocalPoint", "AllowFollowRequest",
 	"ShowRepostsOnProfile", "AllowDownload", "QuotePolicy", "FeaturesRaw", "ModifiedBy", "Language",
 }
 
@@ -49,6 +49,8 @@ func fullRequest() *graphpb.Node {
 		Verified:             true,
 		AvatarFilename:       "avatar.png",
 		CoverFilename:        "cover.png",
+		AvatarFocalPoint:     "0.5,0.5",
+		CoverFocalPoint:      "-0.5,0.25",
 		AllowFollowRequest:   true,
 		ShowRepostsOnProfile: true,
 		AllowDownload:        true,

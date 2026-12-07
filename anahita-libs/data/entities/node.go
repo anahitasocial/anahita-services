@@ -72,6 +72,9 @@ type AnahitaNodeImage struct {
 	Url string
 	// How big it is.
 	Size AnahitaNodeImageSize
+	// Where the picture's subject is, as kept (anahita-libs/focal): the
+	// same in every size of it.
+	FocalPoint string
 }
 
 // AnahitaNode is the entity for anahita node
@@ -179,8 +182,12 @@ type AnahitaNode struct {
 	// AvatarFilename.
 	Filename string
 	// The picture that stands for an actor. Only actors have one.
-	AvatarFilename     string
-	CoverFilename      string
+	AvatarFilename string
+	CoverFilename  string
+	// Where the subject of each is, as kept (anahita-libs/focal): "x,y",
+	// "" for the middle (roadmap row 136 of anahita-web).
+	AvatarFocalPoint   string
+	CoverFocalPoint    string
 	FollowerCount      int64
 	LeaderCount        int64
 	AllowFollowRequest bool

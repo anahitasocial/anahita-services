@@ -3,6 +3,7 @@ package responses
 import (
 	"anahita-libs/camera"
 	"anahita-libs/data/entities"
+	"anahita-libs/focal"
 )
 
 // PhotoFile is one image of a photo post.
@@ -44,7 +45,7 @@ func NewPhotoFiles(files []*entities.PhotoFile) []*PhotoFile {
 			AltText:  file.AltText,
 			Width:    file.Width,
 			Height:   file.Height,
-			Urls:     NewPortrait(file.Portrait),
+			Urls:     withFocalPoint(NewPortrait(file.Portrait), file.FocalPoint),
 			Camera:   shownCamera(file),
 		})
 	}
@@ -57,4 +58,15 @@ func shownCamera(file *entities.PhotoFile) *camera.CameraDetails {
 		return nil
 	}
 	return file.Camera
+}
+
+// withFocalPoint gives every size of a post's image the point its author
+// set, which is kept with the image and not with each size.
+func withFocalPoint(urls map[string]Image, kept string) map[string]Image {
+	pair := focal.Parse(kept).Pair()
+	for size, image := range urls {
+		image.FocalPoint = pair
+		urls[size] = image
+	}
+	return urls
 }

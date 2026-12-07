@@ -7,12 +7,12 @@ use (
 	./anahita-libs
 	./atproto-service
 	./auth-service
-	./import-export-service
 	./feed-service
 	./file-grpc-service
 	./graph-grpc-service
 	./hashtag-service
 	./identity-image-service
+	./import-export-service
 	./like-service
 	./link-preview-service
 	./location-service

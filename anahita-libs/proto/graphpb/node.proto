@@ -206,6 +206,12 @@ message Node {
     // Whether a person shares how their photos were taken (roadmap row 192
     // of anahita-web).
     bool camera_details = 107;
+
+    // Where the subject of its avatar and of its cover is: "x,y", each from
+    // -1 to 1 (anahita-libs/focal); "" for the middle (roadmap row 136 of
+    // anahita-web).
+    string avatar_focal_point = 109;
+    string cover_focal_point = 110;
 }
 
 message Nodes {

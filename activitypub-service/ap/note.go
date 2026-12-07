@@ -1,6 +1,7 @@
 package ap
 
 import (
+	"anahita-libs/focal"
 	"encoding/json"
 	"fmt"
 	"html"
@@ -69,6 +70,9 @@ type SentPicture struct {
 	// How a picture was taken, when its author shares it (roadmap row 192
 	// of anahita-web; exif.go).
 	ExifData []PropertyValue `json:"exifData,omitempty"`
+	// Where its subject is, [x, y], as Mastodon sends it (roadmap row 136
+	// of anahita-web); left out for the middle.
+	FocalPoint []float64 `json:"focalPoint,omitempty"`
 }
 
 // SentIcon is a still that stands for a video.
@@ -135,13 +139,14 @@ func (n *Note) WithAudio(a Addresses, post *entities.AnahitaNode, audio *videos.
 func (n *Note) WithPictures(a Addresses, post *entities.AnahitaNode, files []*entities.PhotoFile) *Note {
 	for position, file := range files {
 		n.Attachment = append(n.Attachment, SentPicture{
-			Type:      "Document",
-			MediaType: file.Mimetype,
-			URL:       a.Picture(post.UUID, position),
-			Name:      file.AltText,
-			Width:     file.Width,
-			Height:    file.Height,
-			ExifData:  sharedExifData(file),
+			Type:       "Document",
+			MediaType:  file.Mimetype,
+			URL:        a.Picture(post.UUID, position),
+			Name:       file.AltText,
+			Width:      file.Width,
+			Height:     file.Height,
+			ExifData:   sharedExifData(file),
+			FocalPoint: focal.Parse(file.FocalPoint).Pair(),
 		})
 	}
 	// More than Mastodon shows: every one is sent, for the servers that show
@@ -458,6 +463,22 @@ type Attachment struct {
 	Icon json.RawMessage `json:"icon,omitempty"`
 	// How a picture was taken, as its server sent it (exif.go).
 	ExifData json.RawMessage `json:"exifData,omitempty"`
+	// Where a picture's subject is, as Mastodon and Pixelfed send it.
+	FocalPoint json.RawMessage `json:"focalPoint,omitempty"`
+}
+
+// FocalPointOf is where a picture's subject is, as its server sent it:
+// [x, y], each from -1 to 1. Anything else is the middle.
+func FocalPointOf(sent json.RawMessage) string {
+	var pair []float64
+	if len(sent) == 0 || json.Unmarshal(sent, &pair) != nil {
+		return ""
+	}
+	point, ok := focal.FromPair(pair)
+	if !ok {
+		return ""
+	}
+	return point.String()
 }
 
 // IsAudio says whether it is a sound, and IsVideo a video.

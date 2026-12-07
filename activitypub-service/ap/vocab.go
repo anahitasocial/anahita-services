@@ -40,6 +40,9 @@ var noteContext = []any{
 		"exifData":      exifContext["exifData"],
 		"PropertyValue": exifContext["PropertyValue"],
 		"value":         exifContext["value"],
+		// Where a picture's subject is, as Mastodon declares it.
+		"toot":       "http://joinmastodon.org/ns#",
+		"focalPoint": map[string]string{"@container": "@list", "@id": "toot:focalPoint"},
 	},
 }
 

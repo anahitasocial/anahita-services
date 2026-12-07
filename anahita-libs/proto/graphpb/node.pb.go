@@ -187,8 +187,13 @@ type Node struct {
 	// Whether a person shares how their photos were taken (roadmap row 192
 	// of anahita-web).
 	CameraDetails bool `protobuf:"varint,107,opt,name=camera_details,json=cameraDetails,proto3" json:"camera_details,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Where the subject of its avatar and of its cover is: "x,y", each from
+	// -1 to 1 (anahita-libs/focal); "" for the middle (roadmap row 136 of
+	// anahita-web).
+	AvatarFocalPoint string `protobuf:"bytes,109,opt,name=avatar_focal_point,json=avatarFocalPoint,proto3" json:"avatar_focal_point,omitempty"`
+	CoverFocalPoint  string `protobuf:"bytes,110,opt,name=cover_focal_point,json=coverFocalPoint,proto3" json:"cover_focal_point,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Node) Reset() {
@@ -849,6 +854,20 @@ func (x *Node) GetCameraDetails() bool {
 		return x.CameraDetails
 	}
 	return false
+}
+
+func (x *Node) GetAvatarFocalPoint() string {
+	if x != nil {
+		return x.AvatarFocalPoint
+	}
+	return ""
+}
+
+func (x *Node) GetCoverFocalPoint() string {
+	if x != nil {
+		return x.CoverFocalPoint
+	}
+	return ""
 }
 
 type Nodes struct {
@@ -3276,7 +3295,7 @@ var File_proto_graphpb_node_proto protoreflect.FileDescriptor
 
 const file_proto_graphpb_node_proto_rawDesc = "" +
 	"\n" +
-	"\x18proto/graphpb/node.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xde\x1a\n" +
+	"\x18proto/graphpb/node.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb8\x1b\n" +
 	"\x04Node\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x18\n" +
@@ -3387,7 +3406,9 @@ const file_proto_graphpb_node_proto_rawDesc = "" +
 	"\fgraph_access\x18h \x01(\tR\vgraphAccess\x12%\n" +
 	"\x0esearch_engines\x18i \x01(\bR\rsearchEngines\x12\"\n" +
 	"\fdiscoverable\x18j \x01(\bR\fdiscoverable\x12%\n" +
-	"\x0ecamera_details\x18k \x01(\bR\rcameraDetailsJ\x04\b\t\x10\n" +
+	"\x0ecamera_details\x18k \x01(\bR\rcameraDetails\x12,\n" +
+	"\x12avatar_focal_point\x18m \x01(\tR\x10avatarFocalPoint\x12*\n" +
+	"\x11cover_focal_point\x18n \x01(\tR\x0fcoverFocalPointJ\x04\b\t\x10\n" +
 	"J\x04\b\x1e\x10\x1fJ\x04\b\f\x10\rJ\x04\b\x12\x10\x13J\x04\b\x17\x10\x18J\x04\b/\x103J\x04\b5\x106J\x04\b@\x10AJ\x04\bB\x10CJ\x04\bD\x10HJ\x04\bI\x10JR\aexcerpt\"*\n" +
 	"\x05Nodes\x12!\n" +
 	"\x05nodes\x18\x01 \x03(\v2\v.graph.NodeR\x05nodes\"\xd9\x03\n" +

@@ -69,12 +69,14 @@ func ProtoNodeToAnahitaNode(n *graphpb.Node) *entities.AnahitaNode {
 	node.CameraDetails = n.CameraDetails
 	node.Filename = n.Filename
 	node.AvatarFilename = n.AvatarFilename
+	node.AvatarFocalPoint = n.AvatarFocalPoint
 	node.RootID = n.RootId
 	node.ReplyAccess = n.ReplyAccess
 	node.QuotePolicy = n.QuotePolicy
 	node.QuoteID = n.QuoteId
 	node.QuoteDetached = n.QuoteDetached
 	node.CoverFilename = n.CoverFilename
+	node.CoverFocalPoint = n.CoverFocalPoint
 	node.Mimetype = n.Mimetype
 	node.Language = n.Language
 	node.Enabled = n.Enabled

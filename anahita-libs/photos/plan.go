@@ -8,6 +8,7 @@ import (
 
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
+	"anahita-libs/focal"
 )
 
 // FileRef names one image a post is to have: one it has already, by its id,
@@ -19,6 +20,10 @@ type FileRef struct {
 	UploadID int64 `json:"upload_id"`
 	// What it shows, for people who cannot see it.
 	AltText string `json:"alt_text"`
+	// Where its subject is, [x, y], each from -1 to 1, across and up
+	// (anahita-libs/focal): [0, 0] for the middle. Left out, an image the
+	// post has keeps the one it has, and an upload has the middle.
+	FocalPoint []float64 `json:"focal_point,omitempty"`
 }
 
 // Why a list of images was refused. Sent to the client as "error".
@@ -29,6 +34,7 @@ const (
 	ErrFileRepeated    = "file_repeated"
 	ErrUploadNotYours  = "upload_not_yours"
 	ErrAltTextTooLong  = "alt_text_too_long"
+	ErrFocalPoint      = "focal_point_invalid"
 	ErrFileUnreadable  = "file_unreadable"
 	ErrFileUnsupported = "file_unsupported"
 	ErrFileTooLarge    = "file_too_large"
@@ -90,6 +96,10 @@ func PlanFiles(
 		if utf8.RuneCountInString(ref.AltText) > constants.PhotoAltTextMaxLength {
 			return nil, ErrAltTextTooLong
 		}
+		point, ok := focal.FromPair(ref.FocalPoint)
+		if !ok {
+			return nil, ErrFocalPoint
+		}
 
 		var file *entities.PhotoFile
 
@@ -129,6 +139,9 @@ func PlanFiles(
 		kept[file.Filename] = true
 
 		file.AltText = ref.AltText
+		if ref.FocalPoint != nil {
+			file.FocalPoint = point.String()
+		}
 		file.Position = len(plan.Files)
 		plan.Files = append(plan.Files, file)
 	}
@@ -165,7 +178,8 @@ func RefusalStatus(code string) int {
 type FilesRefusal struct {
 	// Why: `files_required`, `too_many_files`, `file_not_found`,
 	// `file_repeated`, `upload_not_yours`, `alt_text_too_long`,
-	// `file_unreadable`, `file_unsupported` or `file_too_large`.
+	// `focal_point_invalid`, `file_unreadable`, `file_unsupported` or
+	// `file_too_large`.
 	Error string `json:"error"`
 	// How many images a post may have.
 	Max int `json:"max"`

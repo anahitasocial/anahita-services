@@ -874,6 +874,13 @@
             },
             "type": "array"
           },
+          "focalPoint": {
+            "description": "Where its subject is, [x, y], as Mastodon sends it (roadmap row 136 of anahita-web); left out for the middle.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
           "height": {
             "format": "int64",
             "type": "integer"

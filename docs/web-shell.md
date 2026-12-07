@@ -170,9 +170,11 @@ shared, by a card of its own (roadmap row 172 of anahita-web), wide
 
 1. 1200 × 630, a JPEG, on the theme's dark page, the charcoal the app is in
    dark mode (`#303030` unless the theme says otherwise).
-2. Its cover photo across the top, cropped about its middle. With no
-   cover, no band: the photo and the handle in the card's middle.
-3. Its profile photo in a circle over the band's lower edge; with none, its
+2. Its cover photo across the top, cut around its focal point
+   ([Focal points](photos.md#focal-points)). With no cover, no band: the
+   photo and the handle in the card's middle.
+3. Its profile photo in a circle over the band's lower edge, cut around
+   its focal point too; with none, its
    initials in a grey circle, as the web app draws them, or its handle's
    where its name is in a script the font does not have.
 4. Its handle, `@ana@example.org`, in white, smaller where it is long. The
@@ -189,8 +191,8 @@ app's own, `#303030`.
 **Drawn once, kept.** The card is drawn the first time its picture is
 asked for, and kept under
 `assets/v1/web-shell/cards/<kind>/<id>/<name>.jpg`, the name made of what
-is on it: the handle, the photo, the cover, the ground. A new one of
-any of them is a new name, so a new address, which link previews fetch
+is on it: the handle, the photo, the cover, their focal points, the
+ground. A new one of any of them is a new name, so a new address, which link previews fetch
 again. A file named `current` in the same folder names the card, so that
 the one before is deleted when a new one is drawn. Where a card cannot be
 drawn or kept, the profile photo is given instead.

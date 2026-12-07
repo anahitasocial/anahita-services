@@ -34,6 +34,10 @@ type Picture struct {
 	// anahita-web): never read from the file, only what that server
 	// chose to send.
 	Camera *camera.CameraDetails
+	// Where its subject is, as its server sent it and kept
+	// (anahita-libs/focal): "" for the middle (roadmap row 136 of
+	// anahita-web).
+	FocalPoint string
 }
 
 func (k *Keeper) refused(address string) bool {
@@ -343,7 +347,7 @@ func (k *Keeper) CopyPostPictures(post *entities.AnahitaNode, pictures []Picture
 	// and is taken as it now is.
 	if have, err := k.PhotoFiles.BrowsePhotoFiles([]int64{post.ID}); err != nil || len(have) > 0 {
 		if err == nil {
-			k.recameraed(post, have, pictures)
+			k.redetailed(post, have, pictures)
 		}
 		return
 	}
@@ -442,12 +446,13 @@ func (k *Keeper) copyPostPicture(ctx context.Context, post *entities.AnahitaNode
 	}
 
 	return &entities.PhotoFile{
-		Filename: filename,
-		Mimetype: mimeType,
-		Width:    width,
-		Height:   height,
-		AltText:  CutRunes(picture.Alt, constants.AltTextKeptMax),
-		Camera:   picture.Camera,
+		Filename:   filename,
+		Mimetype:   mimeType,
+		Width:      width,
+		Height:     height,
+		AltText:    CutRunes(picture.Alt, constants.AltTextKeptMax),
+		Camera:     picture.Camera,
+		FocalPoint: picture.FocalPoint,
 	}, stored
 }
 
@@ -467,10 +472,11 @@ func (k *Keeper) DeletePostPictures(was *entities.AnahitaNode, files []*entities
 	k.DeleteFiles(stored)
 }
 
-// recameraed keeps how a post's pictures were taken as an edit there now
-// sends it (roadmap row 192 of anahita-web). Only where its pictures and
-// those kept here are the same number, so that each is matched to its own.
-func (k *Keeper) recameraed(post *entities.AnahitaNode, have []*entities.PhotoFile, pictures []Picture) {
+// redetailed keeps how a post's pictures were taken (roadmap row 192 of
+// anahita-web) and where their subjects are (row 136) as an edit there now
+// sends them. Only where its pictures and those kept here are the same
+// number, so that each is matched to its own.
+func (k *Keeper) redetailed(post *entities.AnahitaNode, have []*entities.PhotoFile, pictures []Picture) {
 	if len(have) != len(pictures) {
 		return
 	}
@@ -480,11 +486,15 @@ func (k *Keeper) recameraed(post *entities.AnahitaNode, have []*entities.PhotoFi
 			file.Camera = pictures[i].Camera
 			changed = true
 		}
+		if file.FocalPoint != pictures[i].FocalPoint {
+			file.FocalPoint = pictures[i].FocalPoint
+			changed = true
+		}
 	}
 	if !changed {
 		return
 	}
 	if _, err := k.PhotoFiles.SetPhotoFiles(post.ID, have, nil); err != nil {
-		log.Printf("how the pictures of %s were taken was not kept: %v", post.URI, err)
+		log.Printf("the details of the pictures of %s were not kept: %v", post.URI, err)
 	}
 }

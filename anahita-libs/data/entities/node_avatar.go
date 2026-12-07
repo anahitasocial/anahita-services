@@ -98,6 +98,7 @@ func (a *AnahitaNode) GetAvatars() (map[string]AnahitaNodeImage, error) {
 				Width:  width,
 				Height: height,
 			},
+			FocalPoint: a.AvatarFocalPoint,
 		}
 	}
 

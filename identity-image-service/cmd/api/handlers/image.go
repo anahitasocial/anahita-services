@@ -3,6 +3,7 @@ package handlers
 import (
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
+	"anahita-libs/focal"
 	images "anahita-libs/images"
 	"anahita-libs/responses"
 	"errors"
@@ -11,6 +12,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/labstack/echo/v4"
@@ -39,6 +41,12 @@ func (h *imageHandler) SetCover(c echo.Context) error { return h.set(c, cover) }
 // DeleteCover takes a cover away.
 func (h *imageHandler) DeleteCover(c echo.Context) error { return h.remove(c, cover) }
 
+// FocusAvatar moves where an actor's avatar is cut around.
+func (h *imageHandler) FocusAvatar(c echo.Context) error { return h.focus(c, avatar) }
+
+// FocusCover moves where a cover is cut around.
+func (h *imageHandler) FocusCover(c echo.Context) error { return h.focus(c, cover) }
+
 // Why a file was refused. Sent as "error", in the words the photo service
 // uses for the same refusals, so a client handles them once.
 const (
@@ -46,6 +54,8 @@ const (
 	errFileUnsupported = "file_unsupported"
 	errFileTooLarge    = "file_too_large"
 	errFileUnreadable  = "file_unreadable"
+	errFocalPoint      = "focal_point_invalid"
+	errNoImage         = "image_required"
 )
 
 func refuse(c echo.Context, status int, code string) error {
@@ -97,6 +107,13 @@ func (h *imageHandler) set(c echo.Context, k kind) error {
 		return refuse(c, http.StatusBadRequest, errFileRequired)
 	}
 
+	// Where its subject is, "x,y" (roadmap row 136 of anahita-web). A new
+	// picture is cut around its middle unless the form says otherwise.
+	point, ok := formFocalPoint(c.FormValue("focal_point"))
+	if !ok {
+		return refuse(c, http.StatusBadRequest, errFocalPoint)
+	}
+
 	opened, err := header.Open()
 	if err != nil {
 		log.Println(err)
@@ -129,6 +146,7 @@ func (h *imageHandler) set(c echo.Context, k kind) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	k.setFilename(node, filename)
+	k.setFocalPoint(node, point.String())
 
 	sizes, err := k.sizes(node)
 	if err != nil {
@@ -252,6 +270,77 @@ func (h *imageHandler) remove(c echo.Context, k kind) error {
 	h.deleteStored(paths(sizes))
 
 	return c.NoContent(http.StatusOK)
+}
+
+// FocalPointRequest moves where a picture is cut around.
+type FocalPointRequest struct {
+	// Where its subject is, [x, y], each from -1 to 1, across and up
+	// (anahita-libs/focal); [0, 0] for the middle.
+	FocalPoint []float64 `json:"focal_point" validate:"required"`
+}
+
+// focus moves where a node's picture of this kind is cut around, the
+// picture itself staying as it is: nothing is uploaded again. Answers as
+// set does, with each size.
+func (h *imageHandler) focus(c echo.Context, k kind) error {
+	viewer := getViewer(c)
+
+	id, ok := nodeID(c)
+	if !ok {
+		return c.NoContent(http.StatusBadRequest)
+	}
+
+	var req FocalPointRequest
+	if err := c.Bind(&req); err != nil || req.FocalPoint == nil {
+		return refuse(c, http.StatusBadRequest, errFocalPoint)
+	}
+	point, ok := focal.FromPair(req.FocalPoint)
+	if !ok {
+		return refuse(c, http.StatusBadRequest, errFocalPoint)
+	}
+
+	node, status := h.editable(id, viewer, k)
+	if node == nil {
+		return c.NoContent(status)
+	}
+	if k.filename(node) == "" {
+		return refuse(c, http.StatusConflict, errNoImage)
+	}
+
+	k.setFocalPoint(node, point.String())
+	node.ModifiedBy = viewer.ID
+	node.UpdatedAt = time.Now()
+
+	var err error
+	if node.IsActor() {
+		_, err = h.Srv.ActorsGRPC.Edit(node, viewer)
+	} else {
+		_, err = h.Srv.MediaGRPC.Edit(node, viewer)
+	}
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+
+	return c.JSON(http.StatusOK, responses.NewAvatar(k.presigned(h.Srv.FilesGRPC, node)))
+}
+
+// formFocalPoint is the point an upload's form names, "x,y"; nothing is the
+// middle.
+func formFocalPoint(value string) (focal.Point, bool) {
+	if strings.TrimSpace(value) == "" {
+		return focal.Point{}, true
+	}
+	across, up, found := strings.Cut(value, ",")
+	if !found {
+		return focal.Point{}, false
+	}
+	x, errX := strconv.ParseFloat(strings.TrimSpace(across), 64)
+	y, errY := strconv.ParseFloat(strings.TrimSpace(up), 64)
+	if errX != nil || errY != nil {
+		return focal.Point{}, false
+	}
+	return focal.FromPair([]float64{x, y})
 }
 
 func paths(sizes map[string]entities.AnahitaNodeImage) []string {

@@ -21,6 +21,8 @@ type kind struct {
 	// The stored name the node has now, and how to give it another.
 	filename    func(node *entities.AnahitaNode) string
 	setFilename func(node *entities.AnahitaNode, filename string)
+	// Where its subject is, as kept (anahita-libs/focal), and how to move it.
+	setFocalPoint func(node *entities.AnahitaNode, kept string)
 	// Every stored size of the image the node names, by size.
 	sizes func(node *entities.AnahitaNode) (map[string]entities.AnahitaNodeImage, error)
 	// The same, as addresses a browser can load.
@@ -40,6 +42,9 @@ var avatar = kind{
 	},
 	setFilename: func(node *entities.AnahitaNode, filename string) {
 		node.AvatarFilename = filename
+	},
+	setFocalPoint: func(node *entities.AnahitaNode, kept string) {
+		node.AvatarFocalPoint = kept
 	},
 	sizes: func(node *entities.AnahitaNode) (map[string]entities.AnahitaNodeImage, error) {
 		return node.GetAvatars()
@@ -63,6 +68,9 @@ var cover = kind{
 	},
 	setFilename: func(node *entities.AnahitaNode, filename string) {
 		node.CoverFilename = filename
+	},
+	setFocalPoint: func(node *entities.AnahitaNode, kept string) {
+		node.CoverFocalPoint = kept
 	},
 	sizes: func(node *entities.AnahitaNode) (map[string]entities.AnahitaNodeImage, error) {
 		return node.GetCovers()

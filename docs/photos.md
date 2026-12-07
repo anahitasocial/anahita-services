@@ -16,11 +16,12 @@ Its routes are in the API reference: [photo-service](api/index.html#photo-servic
 4. [Reading](#reading)
 5. [Changing a post's images](#changing-a-posts-images)
 6. [Camera details](#camera-details)
-7. [Downloading](#downloading)
-8. [Removal](#removal)
-9. [Limits](#limits)
-10. [Where the code is](#where-the-code-is)
-11. [What is not built](#what-is-not-built)
+7. [Focal points](#focal-points)
+8. [Downloading](#downloading)
+9. [Removal](#removal)
+10. [Limits](#limits)
+11. [Where the code is](#where-the-code-is)
+12. [What is not built](#what-is-not-built)
 
 ## One post, several images
 
@@ -151,7 +152,7 @@ lets an image be stored before its post exists.
 Two tables, both owned by `graph-grpc-service`:
 
 - **`photo_files`**: the images of each post, in order, with their
-  descriptions, dimensions and camera details.
+  descriptions, dimensions, focal points and camera details.
 - **`photo_uploads`**: images uploaded and not in a post yet, with their
   camera details.
 
@@ -166,13 +167,15 @@ A photo post carries its images as `files`, in order:
 ```json
 "files": [
   { "id": "9f2c….jpg", "position": 0, "alt_text": "A heron standing in shallow water",
-    "width": 2048, "height": 1365, "urls": { "medium": { "url": "…" }, "…": {} },
+    "width": 2048, "height": 1365,
+    "urls": { "medium": { "url": "…", "focal_point": [0.4, 0.2] }, "…": {} },
     "camera": { "make": "Fujifilm", "model": "X-T5", "aperture": 2.8, "…": "…" } }
 ]
 ```
 
 `camera` is there only where its author shares it; see
-[Camera details](#camera-details).
+[Camera details](#camera-details). `focal_point`, in each size, is where
+the picture's subject is; see [Focal points](#focal-points).
 
 `portrait_urls` is still there and is the first image's sizes.
 
@@ -196,14 +199,15 @@ whole list as it is to be:
 ```json
 { "files": [
   { "id": "b41e….jpg", "alt_text": "Now first" },
-  { "upload_id": 44 },
+  { "upload_id": 44, "focal_point": [-0.5, 0.3] },
   { "id": "9f2c….jpg" }
 ] }
 ```
 
 An image the post has is named by its `id`; a new one by its `upload_id`. One
 left out is removed, and its stored copies are deleted. A description left out
-is cleared. The rules and refusals are the same as when posting.
+is cleared; a focal point left out is kept. The rules and refusals are the
+same as when posting.
 
 One list, and not separate requests to reorder, add and remove, so there is
 one rule to explain and no order of changes to get wrong.
@@ -303,7 +307,7 @@ writes `35 mm`, read the same. Vernissage writes `DateTime` in UTC and
 sends no `OffsetTime`, so its photos show the time in UTC, and reads ours,
 the camera's own clock, as UTC. An edit there, which comes as an Update,
 replaces what was kept when the post has the same number of pictures
-(`federation.Keeper.recameraed`). Turning the setting on or off sends
+(`federation.Keeper.redetailed`). Turning the setting on or off sends
 nothing by itself, and other servers keep what they were sent.
 
 **In the web app**, on a photo's own page alone: one line under the picture
@@ -311,6 +315,47 @@ in view, the camera and its settings ("Fujifilm X-T5 · 23 mm · ƒ/2.8 ·
 1/250 s · ISO 200"), which opens a small dialog naming each, and "Taken on"
 beside "Posted on" (`src/components/CameraDetails.jsx`). Nothing in the
 composer, and nothing on cards in a feed.
+
+## Focal points
+
+Where a picture's subject is (roadmap row 136 of anahita-web), so that
+whatever cuts the picture to a shape of its own keeps the subject in view:
+a photo in a feed's frame, a cover in its band, a profile photo in its
+circle. Set on each photo of a post, on a cover (a profile's or a post's)
+and on a profile photo; the middle until it is set.
+
+A point is two numbers, across and up, each from −1 to 1, the middle being
+`[0, 0]`: `[-1, 1]` is the top left corner. It is Mastodon's `focalPoint`,
+which Pixelfed reads and sends too, kept to two decimals
+(`anahita-libs/focal`). The web app places a picture with CSS
+`object-position` from it, `(x + 1) / 2` across and `(1 − y) / 2` down, as
+Mastodon's web app does.
+
+| Picture | Kept in | Set |
+| --- | --- | --- |
+| A photo of a post | `photo_files.focal_point` | `focal_point` on each of `uploads` as it is posted, or of `files` as they are changed ([Changing a post's images](#changing-a-posts-images)) |
+| A profile photo | `nodes.avatar_focal_point` | `focal_point`, `"x,y"`, in the form that uploads it (`POST /avatars/:node_id/`); moved later by `PATCH /avatars/:node_id/` with `{"focal_point": [x, y]}` |
+| A cover | `nodes.cover_focal_point` | The same, at `/covers/:node_id/` |
+
+Each is kept as text, `"x,y"`, `''` for the middle, and sent in every
+size of the picture as `focal_point: [x, y]`, left out for the middle. A
+point beyond the edges is refused as `focal_point_invalid`. Moving one
+changes nothing stored: the picture is as it was, and nothing is uploaded
+again. A new profile photo or cover has the point its form names, or the
+middle; removing one clears its point.
+
+Every size of a profile photo is the whole picture, only narrower, but
+`square`, which is its middle; the web app shows `small`, `medium` and
+`large` in their circle, cut around the point. A profile's link card cuts
+its photo and its cover around theirs ([A profile's link card](web-shell.md#a-profiles-link-card)).
+A photo's own `square` is still its middle; nothing in the web app shows
+it in a feed.
+
+**To and from other servers:** each photo goes with its `focalPoint`, and a
+picture from elsewhere keeps the one its server sent, moved again by an
+edit there ([Federation](federation.md)). A profile photo's and a cover's
+stay here: neither Mastodon nor Pixelfed sends or reads one for a profile.
+Bluesky has no field for one, and crops as it does.
 
 ## Downloading
 

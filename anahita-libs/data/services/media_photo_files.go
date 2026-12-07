@@ -108,12 +108,13 @@ func photoFilesToGrpc(files []*entities.PhotoFile) []*graphpb.PhotoFile {
 	var out []*graphpb.PhotoFile
 	for _, file := range files {
 		out = append(out, &graphpb.PhotoFile{
-			Filename: file.Filename,
-			Mimetype: file.Mimetype,
-			Width:    int32(file.Width),
-			Height:   int32(file.Height),
-			AltText:  file.AltText,
-			Camera:   file.Camera.JSON(),
+			Filename:   file.Filename,
+			Mimetype:   file.Mimetype,
+			Width:      int32(file.Width),
+			Height:     int32(file.Height),
+			AltText:    file.AltText,
+			FocalPoint: file.FocalPoint,
+			Camera:     file.Camera.JSON(),
 		})
 	}
 	return out
@@ -130,6 +131,7 @@ func grpcToPhotoFiles(files []*graphpb.PhotoFile) []*entities.PhotoFile {
 			Width:       int(file.Width),
 			Height:      int(file.Height),
 			AltText:     file.AltText,
+			FocalPoint:  file.FocalPoint,
 			Camera:      camera.FromJSON(file.Camera),
 			CameraShown: file.CameraShown,
 		})

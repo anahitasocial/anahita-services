@@ -84,7 +84,8 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 				Takes(upload).
 				Sends(http.StatusCreated, map[string]responses.Image{}).
 				Sends(http.StatusBadRequest, responses.Refusal{}, "`file_required` when no file "+
-					"was sent, `file_unreadable` when it cannot be read as a picture").
+					"was sent, `file_unreadable` when it cannot be read as a picture, "+
+					"`focal_point_invalid` when `focal_point` is not two numbers from -1 to 1").
 				Refuses(http.StatusForbidden,
 					"it cannot have one, or the viewer may not change it").
 				Refuses(http.StatusNotFound,
@@ -110,10 +111,33 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		}
 	}
 
+	// focus describes moving where a picture is cut around.
+	focus := func(what, on string) func(*apidoc.Route) {
+		return func(route *apidoc.Route) {
+			route.
+				Summary("Move where the "+what+" of "+on+" is cut around").
+				Describe("Its focal point: where its subject is, so that every shape it is cut "+
+					"to keeps it in view. The picture stays as it is; nothing is uploaded again. "+
+					"Answers with each size, as setting it does.").
+				Viewer(apidoc.SignedIn).
+				Takes(&handlers.FocalPointMove{}).
+				Sends(http.StatusOK, map[string]responses.Image{}).
+				Sends(http.StatusBadRequest, responses.Refusal{}, "`focal_point_invalid`: not two "+
+					"numbers from -1 to 1").
+				Refuses(http.StatusForbidden,
+					"it cannot have one, or the viewer may not change it").
+				Refuses(http.StatusNotFound,
+					"there is no such profile or post, or the viewer may not see it").
+				Sends(http.StatusConflict, responses.Refusal{}, "`image_required`: it has none")
+		}
+	}
+
 	avatars := api.Group("avatars", r.authorize)
 
 	avatars.POST("/:node_id/", r.handler.Image.SetAvatar).
 		With(set("avatar", "a profile", &handlers.AvatarUpload{}))
+
+	avatars.PATCH("/:node_id/", r.handler.Image.FocusAvatar).With(focus("avatar", "a profile"))
 
 	avatars.DELETE("/:node_id/", r.handler.Image.DeleteAvatar).With(remove("avatar", "a profile"))
 
@@ -121,6 +145,9 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	covers.POST("/:node_id/", r.handler.Image.SetCover).
 		With(set("cover", "a profile or a post", &handlers.CoverUpload{}))
+
+	covers.PATCH("/:node_id/", r.handler.Image.FocusCover).
+		With(focus("cover", "a profile or a post"))
 
 	covers.DELETE("/:node_id/", r.handler.Image.DeleteCover).
 		With(remove("cover", "a profile or a post"))

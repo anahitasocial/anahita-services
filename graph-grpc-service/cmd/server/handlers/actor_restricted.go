@@ -64,6 +64,7 @@ func restrictedActor(actor *entities.AnahitaNode) *entities.AnahitaNode {
 	limited.VerifiedDomain = actor.VerifiedDomain
 	limited.Enabled = actor.Enabled
 	limited.AvatarFilename = actor.AvatarFilename
+	limited.AvatarFocalPoint = actor.AvatarFocalPoint
 	limited.AllowFollowRequest = actor.AllowFollowRequest
 	limited.CreatedAt = actor.CreatedAt
 	limited.UpdatedAt = actor.UpdatedAt

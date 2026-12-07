@@ -216,6 +216,13 @@
             "description": "What it shows, for people who cannot see it.",
             "type": "string"
           },
+          "focal_point": {
+            "description": "Where its subject is, [x, y], each from -1 to 1, across and up (anahita-libs/focal): [0, 0] for the middle. Left out, an image the post has keeps the one it has, and an upload has the middle.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
           "id": {
             "description": "An image the post has already, by its id.",
             "type": "string"
@@ -236,6 +243,13 @@
       "Image": {
         "description": "Image is one size of a picture.",
         "properties": {
+          "focal_point": {
+            "description": "Where its subject is, [x, y], each from -1 to 1, across and up, as Mastodon's focalPoint: whatever cuts the picture to a shape of its own keeps it in view (roadmap row 136 of anahita-web). Left out for the middle.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
           "size": {
             "$ref": "#/components/schemas/ImageSize",
             "description": "How big it is."
