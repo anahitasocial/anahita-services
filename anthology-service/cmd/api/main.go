@@ -6,6 +6,7 @@ import (
 	"anahita-libs/constants"
 	"anahita-libs/event"
 	"anahita-libs/server"
+	"anahita-libs/sessions"
 	"anthology/cmd/api/handlers"
 	"anthology/cmd/api/permissions"
 	"anthology/config"
@@ -33,6 +34,7 @@ func main() {
 		// Connected when there is first something to say: the service
 		// starts whether the bus is up or not.
 		Publisher: event.NewLazyPublisher(config),
+		Limiter:   sessions.NewSession(config),
 	})
 
 	NewRoutes(h, authorize, setViewer).Init(e)

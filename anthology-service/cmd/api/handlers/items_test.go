@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	libs "anahita-libs/constants"
 	"anahita-libs/data/entities"
@@ -455,5 +456,40 @@ func TestItemsKeepTheirOrder(t *testing.T) {
 	got := inOrder([]int64{1, 2, 3}, read)
 	if len(got) != 2 || got[0].ID != 1 || got[1].ID != 3 {
 		t.Errorf("in order %v; want 1 then 3", got)
+	}
+}
+
+// Counts in memory, as Valkey would.
+type fakeCounter map[string]int64
+
+func (f fakeCounter) Incr(key string, ttl time.Duration) (int64, error) {
+	f[key]++
+	return f[key], nil
+}
+
+func (f fakeCounter) Del(keys ...string) error { return nil }
+
+// THE RULE THIS GUARDS: one person puts at most ItemsPerHour posts in
+// collections an hour, every attempt counted, a post put in again too;
+// past it, nothing more is put in. Each person is counted apart.
+func TestPuttingPostsInIsLimited(t *testing.T) {
+	h, edges := world()
+	h.Limiter = fakeCounter{}
+	put := func(as, in, post int64) int {
+		return ask(h.PutItem, as, map[string]int64{"id": in, "post_id": post}, "", nil).Code
+	}
+	for i := 0; i < constants.ItemsPerHour; i++ {
+		if code := put(naomi, walks, holdensNote); code != http.StatusOK {
+			t.Fatalf("attempt %d refused: %d", i+1, code)
+		}
+	}
+	if code := put(naomi, walks, amosNote); code != http.StatusTooManyRequests {
+		t.Errorf("attempt %d: %d; want 429", constants.ItemsPerHour+1, code)
+	}
+	if len(edges.added) != 1 {
+		t.Errorf("%d put in; want the one", len(edges.added))
+	}
+	if code := put(holden, rocinantes, amosNote); code == http.StatusTooManyRequests {
+		t.Errorf("Holden counted with Naomi")
 	}
 }

@@ -14,4 +14,11 @@ const (
 	MaxItems = 100
 	// The most a profile pins to the top of its Collections tab.
 	MaxPins = 6
+
+	// How many posts one person puts in collections in an hour, every
+	// attempt counted: each may tell an author. Two whole collections in
+	// one sitting.
+	ItemsPerHour = 200
+	// The rate limit's scope, in Valkey.
+	RateLimitScopeItems = "anthology_items"
 )

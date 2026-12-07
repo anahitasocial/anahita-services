@@ -392,5 +392,7 @@ Notes, 2026-12-07:
    /collections/:owner_id/pins`, the whole list at once, as the home
    page's feeds are kept; `/collections/:id/pin` stays the profile's one
    pinned post.
-5. **Still to do in phase 1:** a group's followers adding, a rate limit,
-   federation, and the web app.
+5. **A rate limit,** 2026-12-07: 200 posts put in an hour, for each
+   person, every attempt counted.
+6. **Still to do in phase 1:** a group's followers adding, federation,
+   and the web app.

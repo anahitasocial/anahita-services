@@ -151,6 +151,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		SendsNothing(http.StatusOK, "it is in the collection").
 		Refuses(http.StatusForbidden, "the viewer may not change the collection").
 		Refuses(http.StatusNotFound, "there is no such collection or post that the viewer may see").
+		Refuses(http.StatusTooManyRequests, "the viewer put in 200 posts in the last hour").
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{},
 			"`item_not_allowed`: a reply or a collection; `collection_full`: it holds 100 posts")
 

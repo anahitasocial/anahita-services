@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strconv"
+	"time"
 
 	libs "anahita-libs/constants"
 	"anahita-libs/data/entities"
@@ -11,6 +13,7 @@ import (
 	"anahita-libs/event"
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/permissions"
+	"anahita-libs/ratelimit"
 	"anahita-libs/requests"
 	"anahita-libs/responses"
 	"anthology/constants"
@@ -58,6 +61,9 @@ type OrderRequest struct {
 	// Every post it holds, each once, in the order they are to be in.
 	Order []int64 `json:"order" validate:"required,max=100,dive,gt=0"`
 }
+
+// itemLimit is how many posts one person puts in, an hour.
+var itemLimit = ratelimit.Limit{Max: constants.ItemsPerHour, Window: time.Hour}
 
 // HoldersRequest asks which of a profile's collections hold a post.
 type HoldersRequest struct {
@@ -160,6 +166,12 @@ func (h *collectionHandler) PutItem(c echo.Context) error {
 	)
 	if !an_handlers.Bound(c, req) {
 		return c.NoContent(http.StatusBadRequest)
+	}
+
+	// Counted before anything is read, so every attempt costs one.
+	if h.Limiter != nil && ratelimit.Exceeded(h.Limiter, constants.RateLimitScopeItems,
+		strconv.FormatInt(viewer.ID, 10), itemLimit) {
+		return c.NoContent(http.StatusTooManyRequests)
 	}
 
 	collection, status := h.editableCollection(req.ID, viewer)

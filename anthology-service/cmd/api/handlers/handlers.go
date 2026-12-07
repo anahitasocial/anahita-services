@@ -5,6 +5,7 @@ import (
 	"anahita-libs/data/services"
 	"anahita-libs/event"
 	an_mw "anahita-libs/middleware"
+	"anahita-libs/ratelimit"
 	"anthology/cmd/api/permissions"
 	"anthology/config"
 	anthology "anthology/data/services"
@@ -18,6 +19,8 @@ type Env struct {
 	Perms  *permissions.Permissions
 	// The bus, for telling a post's author it was put in a collection.
 	Publisher *event.Publisher
+	// Counts posts put in, against ItemsPerHour.
+	Limiter ratelimit.Counter
 }
 
 type Handlers struct {

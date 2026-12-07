@@ -9849,6 +9849,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">403</td><td>the viewer may not change the collection</td></tr>
 <tr><td class="status s4">404</td><td>there is no such collection or post that the viewer may see</td></tr>
 <tr><td class="status s4">422</td><td><code>item_not_allowed</code>: a reply or a collection; <code>collection_full</code>: it holds 100 posts<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the viewer put in 200 posts in the last hour</td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).PutItem</code></p>

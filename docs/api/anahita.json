@@ -18443,6 +18443,9 @@
               }
             },
             "description": "`item_not_allowed`: a reply or a collection; `collection_full`: it holds 100 posts"
+          },
+          "429": {
+            "description": "the viewer put in 200 posts in the last hour"
           }
         },
         "security": [
