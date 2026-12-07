@@ -216,8 +216,8 @@ anywhere: it works with no connection.
   index.html           everything here, as a page to read
   data/profile.json    the profile
   data/posts.ndjson    everything written, one post on each line: notes,
-                       articles, topics, photos, videos, replies, reposts
-                       and custom feeds
+                       articles, topics, photos, videos, collections with
+                       their posts, replies, reposts and custom feeds
   data/following.json  who is followed
   data/followers.json  who follows
   data/blocked.json    who is blocked
@@ -308,6 +308,7 @@ var pageTemplate = template.Must(template.New("index").Funcs(template.FuncMap{
   {{if .RepostOf}}<p>Reposted <a href="{{.RepostOf.URL}}">{{if .RepostOf.Name}}{{.RepostOf.Name}}{{else}}a post{{end}}</a></p>{{end}}
   {{if .Title}}<h3 dir="auto">{{.Title}}</h3>{{end}}
   {{if .Text}}<p dir="auto">{{.Text}}</p>{{end}}
+  {{if .Items}}{{template "refs" .Items}}{{end}}
   {{range .Media}}
     {{if isVideo .}}<video src="{{.}}" controls preload="none"></video>{{else if isAudio .}}<audio src="{{.}}" controls preload="none"></audio>{{else}}<img src="{{.}}" alt="" loading="lazy">{{end}}
   {{end}}

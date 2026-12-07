@@ -68,6 +68,22 @@ func (g *GraphSource) PhotoFiles(postIDs []int64) ([]*entities.PhotoFile, error)
 	return g.Media.BrowsePhotoFiles(postIDs)
 }
 
+// Items reads a collection's posts as its order has them, as the person
+// may see them; a collection holds at most 100.
+func (g *GraphSource) Items(personID, collectionID int64) ([]*entities.AnahitaNode, error) {
+	req := services.NewGraphRequest().BrowseNeighbours
+	req.NodeId = collectionID
+	req.EdgeTypes = []string{constants.EdgeMediumCitationType}
+	req.Direction = constants.GraphQueryDirectionOutbound
+	req.Limit = 100
+	req.Ordering = constants.OrderingArranged
+	req.Viewer = as(personID)
+	req.AccessCheck = true
+
+	nodes, _, err := g.Graph.BrowseNeighbours(req)
+	return nodes, err
+}
+
 // Which edge each kind of connection is, and which way it runs from the
 // person.
 var connections = map[string]struct {

@@ -113,6 +113,9 @@ go, as a post does ([Federation](federation.md)):
   leads to its page here, its cover the card's picture
   ([Bluesky](federation.md#bluesky)).
 
+A person's download of their data has each of their collections with
+its posts, in order ([Data export](data-export.md)).
+
 ## Routes
 
 All through the gateway's `/collections/`. Reads need no token; every
@@ -153,5 +156,4 @@ Not yet, in the order of [the plan](plans/collections.md#status):
 
 - The web app: the Collections tab, Add to collection, the full-screen
   editor.
-- Exporting them with a person's archive.
 - Albums, playlists and timelines.

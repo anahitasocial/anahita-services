@@ -28,8 +28,9 @@ Releases before v1.0.17 are described on GitHub, under
   one goes to the fediverse as an `OrderedCollection`, with an `Add` or
   a `Remove` for each post put in or taken out
   ([Posts going out](docs/federation.md#posts-going-out)), and to
-  Bluesky as a post with a card that leads to it. The web app's part
-  comes next.
+  Bluesky as a post with a card that leads to it. A person's data export
+  has each of their collections with its posts, in order. The web app's
+  part comes next.
 
 ### Upgrading
 

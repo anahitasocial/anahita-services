@@ -29,7 +29,12 @@ type fakeSource struct {
 	saved     []*entities.AnahitaNode
 	mutes     map[int64]Mute
 	servers   []string
+	items     map[int64][]*entities.AnahitaNode
 	pages     int
+}
+
+func (f *fakeSource) Items(id, collectionID int64) ([]*entities.AnahitaNode, error) {
+	return f.items[collectionID], nil
 }
 
 func (f *fakeSource) Mutes(id int64) (map[int64]Mute, error) { return f.mutes, nil }
@@ -396,6 +401,58 @@ func TestAnExportGivenUpStops(t *testing.T) {
 // mutes and saved can be found again from another server: each entry says
 // its handle and its ActivityPub id, a mute how it was made, and Mastodon's
 // own files carry the people on the fediverse and the saved posts.
+// A collection is kept with its posts, in its order, each with what finds
+// it again, and with the address it goes between servers by, which is not
+// a note's (roadmap row 66).
+func TestACollectionIsKeptWithItsPostsInOrder(t *testing.T) {
+	source, files := account()
+
+	collection := node(90, "collection", "anthology-service")
+	collection.Name = "Walks by the river"
+	collection.UUID = "c011ec7"
+	theirs := node(91, "note", "text-service")
+	theirs.UUID = "n07e"
+	elsewhere := node(92, "note", "activitypub-service")
+	elsewhere.URI = "https://mastodon.example/users/holden/statuses/1"
+	source.authored = append(source.authored, collection)
+	source.items = map[int64][]*entities.AnahitaNode{90: {elsewhere, theirs}}
+
+	entries, _ := build(t, source, files)
+
+	var kept *Post
+	for _, line := range strings.Split(strings.TrimSpace(entries["data/posts.ndjson"]), "\n") {
+		var post Post
+		if err := json.Unmarshal([]byte(line), &post); err != nil {
+			t.Fatal(err)
+		}
+		if post.ID == 90 {
+			kept = &post
+		}
+	}
+	if kept == nil || kept.Kind != "collection" {
+		t.Fatalf("the collection: %+v", kept)
+	}
+	if len(kept.Items) != 2 || kept.Items[0].ID != 92 || kept.Items[1].ID != 91 {
+		t.Fatalf("its posts: %+v", kept.Items)
+	}
+	if kept.Items[0].URI != elsewhere.URI || kept.Items[1].URI != "https://api.example.org/ap/notes/n07e" {
+		t.Errorf("what finds them again: %s, %s", kept.Items[0].URI, kept.Items[1].URI)
+	}
+	if !strings.Contains(entries["index.html"], "/notes/91") {
+		t.Errorf("the page does not list its posts")
+	}
+
+	source.saved = []*entities.AnahitaNode{collection}
+	entries, _ = build(t, source, files)
+	var saved []*Ref
+	if err := json.Unmarshal([]byte(entries["data/saved.json"]), &saved); err != nil {
+		t.Fatal(err)
+	}
+	if len(saved) != 1 || saved[0].URI != "https://api.example.org/ap/collections/c011ec7" {
+		t.Errorf("a collection saved: %+v", saved)
+	}
+}
+
 func TestTheListsCanBeFoundAgainElsewhere(t *testing.T) {
 	source, files := account()
 

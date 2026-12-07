@@ -40,7 +40,7 @@ func (a Addresses) NoteCreate(uuid string) string { return a.Note(uuid) + "/acti
 
 // Collection is the address of a collection of posts between servers
 // (roadmap row 66), and CollectionCreate that of its making.
-func (a Addresses) Collection(uuid string) string       { return a.Site.API("/ap/collections/" + uuid) }
+func (a Addresses) Collection(uuid string) string       { return a.Site.CollectionID(uuid) }
 func (a Addresses) CollectionCreate(uuid string) string { return a.Collection(uuid) + "/activity" }
 
 // QuoteRequest is the address of a note's asking to quote a post on

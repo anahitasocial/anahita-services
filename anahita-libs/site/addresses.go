@@ -116,6 +116,12 @@ func (a Addresses) NoteID(uuid string) string {
 	return a.API("/ap/notes/" + uuid)
 }
 
+// CollectionID is a collection's ActivityPub id: it goes between servers
+// as an OrderedCollection, not as a note (roadmap row 66).
+func (a Addresses) CollectionID(uuid string) string {
+	return a.API("/ap/collections/" + uuid)
+}
+
 // IsOurs says whether an address is one of this installation's, by its host.
 // For telling what was made here from what came from elsewhere.
 func (a Addresses) IsOurs(address string) bool {

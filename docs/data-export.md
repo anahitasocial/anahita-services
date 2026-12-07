@@ -59,7 +59,7 @@ Where the request came from, its address and browser, is kept on the row.
 | `index.html` | Everything here as a page to read. It has its own styles, no scripts, and fetches nothing: it works with no connection |
 | `README.txt` | What each file is, and how many posts and files there are |
 | `data/profile.json` | The profile, and `format`, the version of the files in `data/`: 2 since 2026-11-08, when entries began to say their `address` and `uri` |
-| `data/posts.ndjson` | Everything written, one post on each line: notes, articles, topics, photos, videos, replies, reposts and custom feeds, wherever each was posted, **including what only its author may see** |
+| `data/posts.ndjson` | Everything written, one post on each line: notes, articles, topics, photos, videos, collections, replies, reposts and custom feeds, wherever each was posted, **including what only its author may see**. A collection lists its posts in its order as `items`, entries as in the lists below, of the ones its author may see ([Collections](collections.md)) |
 | `data/following.json`, `followers.json`, `blocked.json`, `muted.json` | Who they follow, who follows them, who they blocked, who they muted while the mute lasts |
 | `data/blocked_servers.json` | The servers they blocked for themselves, by domain |
 | `data/liked.json`, `saved.json` | What they liked and saved, by name and address |
@@ -78,7 +78,7 @@ as text: the page is made with a template that escapes all of it.
 | --- | --- |
 | `id`, `kind`, `name`, `alias`, `url` | This installation's id, the kind (`person`, `group`, `note`…), the name, the username here (or the whole handle of somebody elsewhere), and its page here |
 | `address` | A person's handle: `ana@example.org` for somebody here, `alice@mastodon.social` or `alice.bsky.social` for somebody elsewhere |
-| `uri` | The ActivityPub id of a person or a post: the one their server gave, or, for what is here, `PUBLIC_API_URL/ap/users/<uuid>` and `/ap/notes/<uuid>`. None for a group or an event, which are not on the fediverse |
+| `uri` | The ActivityPub id of a person or a post: the one their server gave, or, for what is here, `PUBLIC_API_URL/ap/users/<uuid>`, `/ap/notes/<uuid>` and, for a collection, `/ap/collections/<uuid>`. None for a group or an event, which are not on the fediverse |
 | `hide_notifications`, `ends_at` | In `muted.json`: whether the mute hides their notifications, and when it ends, if it does |
 | `warning`, `warning_text` | In `posts.ndjson`: a post's content warning, its kind and an Other warning's words ([Content warnings](content-warnings.md)) |
 

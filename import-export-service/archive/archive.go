@@ -51,6 +51,9 @@ type Source interface {
 	Connected(personID int64, kind string, offset uint64) ([]*entities.AnahitaNode, error)
 	// Saved is a page of the posts they saved.
 	Saved(personID int64, offset uint64) ([]*entities.AnahitaNode, error)
+	// Items are the posts in a collection of theirs, in its order, of the
+	// ones they may see.
+	Items(personID, collectionID int64) ([]*entities.AnahitaNode, error)
 	// Mutes is how each of their mutes was made, by whom is muted.
 	Mutes(personID int64) (map[int64]Mute, error)
 	// BlockedServers is the servers they blocked for themselves (roadmap
@@ -144,6 +147,8 @@ type Post struct {
 	Likes       int64  `json:"likes"`
 	Replies     int64  `json:"replies"`
 	Reposts     int64  `json:"reposts"`
+	// A collection's posts, in its order (roadmap row 66).
+	Items []*Ref `json:"items,omitempty"`
 }
 
 // Ref names somebody or something else: enough to recognise it and find it,
@@ -234,6 +239,8 @@ func (b *Builder) addressOf(node *entities.AnahitaNode, ref *Ref) {
 		if node.UUID != "" {
 			ref.URI = b.Site.ActorID(node.UUID)
 		}
+	case node.Type == constants.NodeMediumCollectionEntityType && node.UUID != "":
+		ref.URI = b.Site.CollectionID(node.UUID)
 	case node.IsMedium() && node.UUID != "":
 		ref.URI = b.Site.NoteID(node.UUID)
 	}
@@ -307,6 +314,17 @@ func (b *Builder) Write(ctx context.Context, w io.Writer, personID int64) (*Summ
 			after = node.ID
 			post, media := b.postOf(node, files[node.ID])
 			pending = append(pending, media...)
+			if node.Type == constants.NodeMediumCollectionEntityType {
+				items, err := b.Source.Items(personID, node.ID)
+				if err != nil {
+					return nil, err
+				}
+				for _, item := range items {
+					if ref := b.refOf(item); ref != nil {
+						post.Items = append(post.Items, ref)
+					}
+				}
+			}
 			kept = append(kept, post)
 
 			line, err := json.Marshal(post)

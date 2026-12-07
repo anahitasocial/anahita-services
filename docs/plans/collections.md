@@ -407,4 +407,6 @@ Notes, 2026-12-07:
    out](../federation.md#posts-going-out)).
 8. **To Bluesky,** 2026-12-07: as an article goes, its title and
    description with a card to its page here and its cover.
-9. **Still to do in phase 1:** the export, and the web app.
+9. **In the export,** 2026-12-07: each collection with its posts in
+   order, `items` in `posts.ndjson`, and its own address between servers.
+10. **Still to do in phase 1:** the web app.
