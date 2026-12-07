@@ -81,7 +81,7 @@ type HoldersResponse struct {
 // Items lists the posts in a collection, in its order, as the viewer may
 // see each: a post they could not see anyway is left out, and the total
 // is of the ones they can.
-func (h *CollectionHandler) Items(c echo.Context) error {
+func (h *collectionHandler) Items(c echo.Context) error {
 	var (
 		req    = &ItemsRequest{Limit: libs.RequestLimitDefault}
 		viewer = getViewer(c)
@@ -159,7 +159,7 @@ func inOrder(ids []int64, read []*entities.AnahitaNode) []*entities.AnahitaNode 
 // PutItem puts a post at the end of a collection. Anybody who may change
 // the collection may put in any post they can see, as anybody may cite
 // one in an article; a post in it already stays where it is.
-func (h *CollectionHandler) PutItem(c echo.Context) error {
+func (h *collectionHandler) PutItem(c echo.Context) error {
 	var (
 		req    = &ItemRequest{}
 		viewer = getViewer(c)
@@ -189,10 +189,10 @@ func (h *CollectionHandler) PutItem(c echo.Context) error {
 		}
 		return c.NoContent(http.StatusNotFound)
 	}
-	if post.ID == collection.ID || !h.kind.MayHold(post.Type) || post.RootID > 0 {
+	if post.ID == collection.ID || post.Type == constants.NodeMediumCollectionType || post.RootID > 0 {
 		return c.JSON(http.StatusUnprocessableEntity, responses.Refusal{
 			Error:       ErrItemNotAllowed,
-			Description: "a collection holds posts, not replies and not other collections; an album, photos alone",
+			Description: "a collection holds posts, not replies and not other collections",
 		})
 	}
 
@@ -239,7 +239,7 @@ func (h *CollectionHandler) PutItem(c echo.Context) error {
 // DeleteItem takes a post out of a collection: for whoever may change the
 // collection, and for the post's author, who is not asked before their
 // post is put in one and may always take it out.
-func (h *CollectionHandler) DeleteItem(c echo.Context) error {
+func (h *collectionHandler) DeleteItem(c echo.Context) error {
 	var (
 		req    = &ItemRequest{}
 		viewer = getViewer(c)
@@ -288,7 +288,7 @@ func (h *CollectionHandler) DeleteItem(c echo.Context) error {
 // publishItem tells the other services of a post put in a collection or
 // taken out: notification-service tells its author (collection_item_add)
 // and takes it back. by is whoever put it in.
-func (h *CollectionHandler) publishItem(format string, collection *entities.AnahitaNode, postID, authorID, by int64, viewer *entities.Viewer) {
+func (h *collectionHandler) publishItem(format string, collection *entities.AnahitaNode, postID, authorID, by int64, viewer *entities.Viewer) {
 	if h.Publisher == nil || by == 0 {
 		return
 	}
@@ -312,7 +312,7 @@ func (h *CollectionHandler) publishItem(format string, collection *entities.Anah
 }
 
 // EditOrder puts a collection's items in a new order, all of them at once.
-func (h *CollectionHandler) EditOrder(c echo.Context) error {
+func (h *collectionHandler) EditOrder(c echo.Context) error {
 	var (
 		req    = &OrderRequest{}
 		viewer = getViewer(c)
@@ -365,7 +365,7 @@ func (h *CollectionHandler) EditOrder(c echo.Context) error {
 }
 
 // items are the edges to every post in a collection, whoever may see them.
-func (h *CollectionHandler) items(collectionID int64) ([]*entities.AnahitaEdge, error) {
+func (h *collectionHandler) items(collectionID int64) ([]*entities.AnahitaEdge, error) {
 	return h.Srv.GraphEdgeGRPC.BatchReadByFilters(&services.GraphEdgeBatchReadByFiltersRequest{
 		NodeAID: collectionID,
 		Types:   []string{libs.EdgeMediumCitationType},
@@ -373,7 +373,7 @@ func (h *CollectionHandler) items(collectionID int64) ([]*entities.AnahitaEdge, 
 }
 
 // mayChange says whether the viewer may change a collection.
-func (h *CollectionHandler) mayChange(collection *entities.AnahitaNode, viewer *entities.Viewer) bool {
+func (h *collectionHandler) mayChange(collection *entities.AnahitaNode, viewer *entities.Viewer) bool {
 	mediumAccessCtx, err := h.getMediumAccessContext(collection, viewer)
 	if err != nil {
 		log.Println(err)
@@ -389,7 +389,7 @@ func (h *CollectionHandler) mayChange(collection *entities.AnahitaNode, viewer *
 // They put posts in, and no more: taking out and ordering stay with whoever
 // may change it. Not on a person's profile, whose setting is for posting
 // there, nor an event's, whose collections are its hosts'.
-func (h *CollectionHandler) mayPutIn(collection *entities.AnahitaNode, viewer *entities.Viewer) bool {
+func (h *collectionHandler) mayPutIn(collection *entities.AnahitaNode, viewer *entities.Viewer) bool {
 	if h.mayChange(collection, viewer) {
 		return true
 	}
@@ -405,12 +405,12 @@ func (h *CollectionHandler) mayPutIn(collection *entities.AnahitaNode, viewer *e
 		log.Println(err)
 		return false
 	}
-	ok, _ := permissions.CanPostTo(viewer, group, relations[group.ID], constants.AnthologyService, h.kind.Name)
+	ok, _ := permissions.CanPostTo(viewer, group, relations[group.ID], constants.AnthologyService, "collection")
 	return ok
 }
 
 // wrote says whether the viewer wrote a post.
-func (h *CollectionHandler) wrote(postID int64, viewer *entities.Viewer) bool {
+func (h *collectionHandler) wrote(postID int64, viewer *entities.Viewer) bool {
 	if viewer == nil || viewer.ID <= 0 {
 		return false
 	}
@@ -421,7 +421,7 @@ func (h *CollectionHandler) wrote(postID int64, viewer *entities.Viewer) bool {
 // Holders names which of a profile's collections hold a post, of the ones
 // the viewer may see: what Add to collection ticks, beside the list of
 // them from Browse.
-func (h *CollectionHandler) Holders(c echo.Context) error {
+func (h *collectionHandler) Holders(c echo.Context) error {
 	var (
 		req    = &HoldersRequest{}
 		viewer = getViewer(c)
@@ -440,7 +440,7 @@ func (h *CollectionHandler) Holders(c echo.Context) error {
 	// leave some out.
 	edges, err := h.Srv.GraphEdgeGRPC.BatchReadByFilters(&services.GraphEdgeBatchReadByFiltersRequest{
 		NodeBID:   req.PostID,
-		NodeAType: h.kind.Type,
+		NodeAType: constants.NodeMediumCollectionType,
 		Types:     []string{libs.EdgeMediumCitationType},
 	})
 	if err != nil {
@@ -460,7 +460,7 @@ func (h *CollectionHandler) Holders(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	for _, node := range nodes {
-		if node != nil && node.OwnerID == owner && node.Type == h.kind.Type {
+		if node != nil && node.OwnerID == owner && node.Type == constants.NodeMediumCollectionType {
 			resp.Data = append(resp.Data, node.ID)
 		}
 	}

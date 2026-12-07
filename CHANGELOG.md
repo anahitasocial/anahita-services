@@ -31,25 +31,11 @@ Releases before v1.0.17 are described on GitHub, under
   ([Posts going out](docs/federation.md#posts-going-out)), and to
   Bluesky as a post with a card that leads to it. A person's data export
   has each of their collections with its posts, in order.
-- Albums: photo posts alone, gathered and put in order, a kind of
-  collection of its own (`node.medium.anthology-service.album.v1`) at
-  `/albums/`, with every route a collection has and pins of its own;
-  offered as `album`. Albums stay on this server until they go out as a
-  post that links back ([Albums](docs/collections.md#albums)).
-- Quiet photo posts, for photos put up into an album many at once:
-  `quiet: true` on `POST /photos/<owner id>/` makes a post that is in its
-  profile's Photos tab, its album and search, but in no feed, and that
-  nobody is told of, here or on other servers
-  ([Quiet posts](docs/architecture.md#quiet-posts)).
-- `photo_count` on an album read on its own: how many pictures its posts
-  the viewer may see hold between them, a post of four photos counting
-  four ([What is in it](docs/collections.md#what-is-in-it)).
 
 ### Upgrading
 
 - Nothing to do: anthology-service is in the Kubernetes base and in
-  Docker Compose, and the gateway sends `/collections/` and `/albums/`
-  to it. A server
+  Docker Compose, and the gateway sends `/collections/` to it. A server
   that does not want collections turns them off in its `instance.json`,
   `{ "service": "anthology-service", "enabled": false }`.
 

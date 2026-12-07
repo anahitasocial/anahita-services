@@ -73,9 +73,8 @@ func (h *Handlers) goesOutAsPost(note *entities.AnahitaNode) (*entities.AnahitaN
 		return nil, nil
 	}
 	// In its author's media library only: shown within an article here,
-	// and announced to nobody. Nor a photo put up into an album, which is
-	// told of to nobody (roadmap row 66).
-	if note.LibraryOnly || note.Quiet {
+	// and announced to nobody.
+	if note.LibraryOnly {
 		return nil, nil
 	}
 	// Somebody's own post, on their own profile; a channel's, made of its

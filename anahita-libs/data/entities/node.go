@@ -135,11 +135,7 @@ type AnahitaNode struct {
 	// On a collection: how many posts in it the viewer may see, the number
 	// its list of posts has (anthology-service). Not a column.
 	ItemCount *uint64
-	// On an album: how many pictures its posts the viewer may see hold
-	// between them, a post of four photos counting four (anthology-service).
-	// Not a column.
-	PhotoCount *uint64
-	Enabled    bool
+	Enabled   bool
 	// Verified says the profile proved it holds a domain, VerifiedDomain
 	// (in punycode); set by the proof alone (roadmap row 63 of
 	// anahita-web), never by an edit.
@@ -218,11 +214,7 @@ type AnahitaNode struct {
 	// An article or a topic still being written: seen by its author alone,
 	// listed nowhere but their drafts, announced to nobody. Only ever
 	// cleared, by publishing it.
-	Draft bool
-	// A photo post put up into an album (roadmap row 66): in its profile's
-	// Photos tab, its album and search, in no feed, and nobody is told of
-	// it, here or on other servers. Set when it is made.
-	Quiet    bool
+	Draft    bool
 	Mimetype string
 	Language string
 	Access   string

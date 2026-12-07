@@ -70,7 +70,6 @@ func (r *nodesRepo) insert(ctx context.Context, db execer, node *entities.Anahit
 		"warning_by_moderator",
 		"library_only",
 		"draft",
-		"quiet",
 		"quote_id",
 		"geo_latitude",
 		"geo_longitude",
@@ -127,7 +126,6 @@ func (r *nodesRepo) insert(ctx context.Context, db execer, node *entities.Anahit
 		node.WarningByModerator,
 		node.LibraryOnly,
 		node.Draft,
-		node.Quiet,
 		nullableID(node.QuoteID),
 		// No coordinates is no place, not a point in the sea off Africa.
 		nullablePlace(node.GeoLatitude, node.GeoLongitude),

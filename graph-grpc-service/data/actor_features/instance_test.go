@@ -121,7 +121,7 @@ func TestNoInstanceFileOffersEverything(t *testing.T) {
 	if !slices.Equal(profiles, []string{"person", "group", "event", "channel"}) {
 		t.Errorf("profiles: %v", profiles)
 	}
-	for _, kind := range []string{"note", "article", "topic", "photo", "video", "audio", "collection", "album"} {
+	for _, kind := range []string{"note", "article", "topic", "photo", "video", "audio", "collection"} {
 		if !slices.Contains(posts, kind) {
 			t.Errorf("%s is not offered: %v", kind, posts)
 		}

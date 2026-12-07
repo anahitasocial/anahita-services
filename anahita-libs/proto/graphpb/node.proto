@@ -159,11 +159,6 @@ message Node {
     // An article or a topic still being written: seen by its author alone,
     // listed nowhere, announced to nobody. Only ever cleared, by publishing.
     bool draft = 97;
-    // A photo post put up into an album (roadmap row 66): in its profile's
-    // Photos tab, its album and search, but in no feed, and nobody is told
-    // of it, here or on other servers: the album is what people see. Set
-    // when it is made.
-    bool quiet = 111;
     // How many people cite it, each once, never itself.
     int64 citation_count = 98;
 

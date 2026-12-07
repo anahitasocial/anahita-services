@@ -239,14 +239,14 @@ func citation(collection, ownerType string, from, to int64, ordering int32) *ent
 }
 
 // world is the handler, with Walks holding the given posts in that order.
-func world(holding ...int64) (*CollectionHandler, *fakeEdges) {
+func world(holding ...int64) (*collectionHandler, *fakeEdges) {
 	reply := node(aReply, note, holden, holden)
 	reply.RootID = holdensNote
 	edges := &fakeEdges{}
 	for i, id := range holding {
 		edges.held = append(edges.held, citation("", constants.NodeMediumCollectionType, walks, id, int32(i+1)))
 	}
-	return &CollectionHandler{kind: constants.Collection, Env: &Env{
+	return &collectionHandler{&Env{
 		Perms: &anthperms.Permissions{Media: fakePerms{}},
 		Srv: &anthology.Services{
 			MediaGRPC: &fakeMedia{nodes: map[int64]*entities.AnahitaNode{
@@ -595,54 +595,5 @@ func TestACollectionSaysHowManyOfItsPostsTheViewerMaySee(t *testing.T) {
 	}
 	if graph.asked.NodeId != walks || graph.asked.Direction != libs.GraphQueryDirectionOutbound {
 		t.Fatalf("counted the wrong list: %+v", graph.asked)
-	}
-}
-
-// THE RULE THIS GUARDS (decision 30): an album holds photo posts alone, and
-// no collection of any kind; a collection holds no album either. The same
-// handlers serve both, each with its own kind.
-func TestAnAlbumHoldsPhotosAlone(t *testing.T) {
-	const naomisAlbum, naomisPhoto = 204, 15
-	h, edges := world()
-	h.kind = constants.Album
-	nodes := h.Srv.MediaGRPC.(*fakeMedia).nodes
-	nodes[naomisAlbum] = node(naomisAlbum, constants.NodeMediumAlbumType, naomi, naomi)
-	nodes[naomisPhoto] = node(naomisPhoto, libs.NodeMediumPhotoEntityType, naomi, naomi)
-	put := func(post int64) *httptest.ResponseRecorder {
-		return ask(h.PutItem, naomi, map[string]int64{"id": naomisAlbum, "post_id": post}, "", nil)
-	}
-
-	if rec := put(naomisPhoto); rec.Code != http.StatusOK || len(edges.added) != 1 {
-		t.Fatalf("Naomi puts her photo in her album: %d, added %d", rec.Code, len(edges.added))
-	}
-	for name, post := range map[string]int64{"a note": holdensNote, "a collection": anotherCollection} {
-		if rec := put(post); rec.Code != http.StatusUnprocessableEntity || refusal(t, rec) != ErrItemNotAllowed {
-			t.Errorf("%s in an album: %d %q", name, rec.Code, refusal(t, rec))
-		}
-	}
-
-	// Walks, a collection, is no album: as if there were none.
-	if rec := ask(h.PutItem, naomi, map[string]int64{"id": walks, "post_id": naomisPhoto}, "", nil); rec.Code != http.StatusNotFound {
-		t.Errorf("a collection read as an album: %d; want 404", rec.Code)
-	}
-
-	// And a collection holds no album.
-	h.kind = constants.Collection
-	if rec := ask(h.PutItem, naomi, map[string]int64{"id": walks, "post_id": naomisAlbum}, "", nil); rec.Code != http.StatusUnprocessableEntity {
-		t.Errorf("an album in a collection: %d; want 422", rec.Code)
-	}
-}
-
-// An album's pictures: a post of several counts each, one of one or none
-// counts one, and one not read counts nothing.
-func TestPicturesIn(t *testing.T) {
-	several := &entities.AnahitaNode{Files: []*entities.PhotoFile{{}, {}, {}, {}}}
-	one := &entities.AnahitaNode{Files: []*entities.PhotoFile{{}}}
-	none := &entities.AnahitaNode{}
-	if got := picturesIn([]*entities.AnahitaNode{several, one, nil, none}); got != 6 {
-		t.Fatalf("pictures = %d, want 6", got)
-	}
-	if got := picturesIn(nil); got != 0 {
-		t.Fatalf("pictures of nothing = %d, want 0", got)
 	}
 }

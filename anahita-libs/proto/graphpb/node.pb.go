@@ -148,11 +148,6 @@ type Node struct {
 	// An article or a topic still being written: seen by its author alone,
 	// listed nowhere, announced to nobody. Only ever cleared, by publishing.
 	Draft bool `protobuf:"varint,97,opt,name=draft,proto3" json:"draft,omitempty"`
-	// A photo post put up into an album (roadmap row 66): in its profile's
-	// Photos tab, its album and search, but in no feed, and nobody is told
-	// of it, here or on other servers: the album is what people see. Set
-	// when it is made.
-	Quiet bool `protobuf:"varint,111,opt,name=quiet,proto3" json:"quiet,omitempty"`
 	// How many people cite it, each once, never itself.
 	CitationCount int64 `protobuf:"varint,98,opt,name=citation_count,json=citationCount,proto3" json:"citation_count,omitempty"`
 	// Quote posts. quote_policy is who may quote a post, or on a person
@@ -745,13 +740,6 @@ func (x *Node) GetLibraryOnly() bool {
 func (x *Node) GetDraft() bool {
 	if x != nil {
 		return x.Draft
-	}
-	return false
-}
-
-func (x *Node) GetQuiet() bool {
-	if x != nil {
-		return x.Quiet
 	}
 	return false
 }
@@ -3307,7 +3295,7 @@ var File_proto_graphpb_node_proto protoreflect.FileDescriptor
 
 const file_proto_graphpb_node_proto_rawDesc = "" +
 	"\n" +
-	"\x18proto/graphpb/node.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xce\x1b\n" +
+	"\x18proto/graphpb/node.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb8\x1b\n" +
 	"\x04Node\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x18\n" +
@@ -3399,8 +3387,7 @@ const file_proto_graphpb_node_proto_rawDesc = "" +
 	"\x03uri\x18^ \x01(\tR\x03uri\x12#\n" +
 	"\rorigin_domain\x18_ \x01(\tR\foriginDomain\x12!\n" +
 	"\flibrary_only\x18` \x01(\bR\vlibraryOnly\x12\x14\n" +
-	"\x05draft\x18a \x01(\bR\x05draft\x12\x14\n" +
-	"\x05quiet\x18o \x01(\bR\x05quiet\x12%\n" +
+	"\x05draft\x18a \x01(\bR\x05draft\x12%\n" +
 	"\x0ecitation_count\x18b \x01(\x03R\rcitationCount\x12!\n" +
 	"\fquote_policy\x18V \x01(\tR\vquotePolicy\x12\x19\n" +
 	"\bquote_id\x18W \x01(\x03R\aquoteId\x12%\n" +

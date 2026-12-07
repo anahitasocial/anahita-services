@@ -49,13 +49,6 @@ func (h *eventHandler) eventFormatNodeMediumAdded(payload *event.EventPayload) e
 		}
 	}
 
-	// A photo put up into an album (roadmap row 66) is told to nobody: the
-	// album is what its profile's subscribers are told of. Somebody named
-	// in it is still told, as a mention.
-	if object.Quiet {
-		return nil
-	}
-
 	target, err := h.Srv.ActorsGRPC.Read(payload.TargetID, viewer)
 	if err != nil {
 		return err

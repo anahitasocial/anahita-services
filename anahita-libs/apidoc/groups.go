@@ -37,10 +37,6 @@ var Groups = []Group{
 		// what is a sound's alone.
 		"audio",
 		"anthology-service",
-		// anthology-service's sections (anthology-service/cmd/api/
-		// routes.go): each kind of collection at its own path.
-		"collections",
-		"albums",
 		"like-service",
 		"link-preview-service",
 		"hashtag-service",

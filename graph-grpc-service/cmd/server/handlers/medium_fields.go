@@ -78,8 +78,6 @@ func newMediumFromRequest(req *graphpb.Node) *entities.AnahitaNode {
 	node.LibraryOnly = req.LibraryOnly
 	// Whether it is begun as a draft.
 	node.Draft = req.Draft
-	// Put up into an album, and so told of to nobody: said once too.
-	node.Quiet = req.Quiet
 	// When it was written, for a post a service brings from elsewhere; the
 	// repository uses now when it says nothing or the future.
 	if req.CreatedAt != nil {

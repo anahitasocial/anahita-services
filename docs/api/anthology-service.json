@@ -449,12 +449,6 @@
             "format": "int64",
             "type": "integer"
           },
-          "photo_count": {
-            "description": "On an album: how many pictures those posts hold between them.",
-            "format": "int64",
-            "minimum": 0,
-            "type": "integer"
-          },
           "pinned": {
             "description": "Whether it is pinned to the profile it is on, which it then leads.",
             "type": "boolean"
@@ -465,10 +459,6 @@
             },
             "description": "A photo post's first picture, in each size there is: `square`, `small`, `medium`, `large`, `original`.",
             "type": "object"
-          },
-          "quiet": {
-            "description": "That it was put up into an album, and is in no feed (roadmap row 66).",
-            "type": "boolean"
           },
           "quote": {
             "$ref": "#/components/schemas/QuoteEmbed",
@@ -693,22 +683,12 @@
             "format": "int64",
             "type": "integer"
           },
-          "photo_count": {
-            "description": "On an album: how many pictures those posts hold between them.",
-            "format": "int64",
-            "minimum": 0,
-            "type": "integer"
-          },
           "portrait_urls": {
             "additionalProperties": {
               "$ref": "#/components/schemas/Image"
             },
             "description": "A photo post's first picture, in each size there is: `square`, `small`, `medium`, `large`, `original`.",
             "type": "object"
-          },
-          "quiet": {
-            "description": "That it was put up into an album, and is in no feed (roadmap row 66).",
-            "type": "boolean"
           },
           "quote": {
             "$ref": "#/components/schemas/QuoteEmbed",
@@ -1246,1734 +1226,6 @@
   },
   "openapi": "3.1.0",
   "paths": {
-    "/albums/for/{post_id}": {
-      "get": {
-        "description": "The ids of the ones the viewer may see, of the viewer's own unless `owner_id` names another profile: what Add to album ticks.\n\nWho may call it: somebody signed in.",
-        "operationId": "getAlbumsForByPostId",
-        "parameters": [
-          {
-            "description": "The post's id.",
-            "in": "path",
-            "name": "post_id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Whose collections: the viewer's when not given.",
-            "in": "query",
-            "name": "owner_id",
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/anthology.HoldersResponse"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Which of a profile's albums hold a post",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Holders",
-        "x-viewer": "signed_in"
-      }
-    },
-    "/albums/{id}": {
-      "delete": {
-        "description": "The posts in it are left alone.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "deleteAlbumsById",
-        "parameters": [
-          {
-            "description": "The post's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "it is gone"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer may not delete it"
-          },
-          "404": {
-            "description": "there is no such album"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Delete an album",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Delete",
-        "x-viewer": "signed_in"
-      },
-      "get": {
-        "description": "Without its posts, which are read with `GET /albums/{id}/items`.\n\nWho may call it: anyone, signed in or not.",
-        "operationId": "getAlbumsById",
-        "parameters": [
-          {
-            "description": "The post's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediumNode"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "403": {
-            "description": "the viewer may not see it"
-          },
-          "404": {
-            "description": "there is no such album"
-          }
-        },
-        "security": [
-          {},
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "One album",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Read",
-        "x-viewer": "anyone"
-      },
-      "patch": {
-        "description": "Who may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "patchAlbumsById",
-        "parameters": [
-          {
-            "description": "The collection's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "content": {
-                    "description": "What it gathers, as Markdown.",
-                    "maxLength": 8000,
-                    "type": "string"
-                  },
-                  "language": {
-                    "description": "The language it is written in, as a BCP 47 tag.",
-                    "maxLength": 12,
-                    "type": "string"
-                  },
-                  "title": {
-                    "description": "Its title.",
-                    "maxLength": 100,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "title"
-                ],
-                "type": "object"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "properties": {
-                  "content": {
-                    "description": "What it gathers, as Markdown.",
-                    "maxLength": 8000,
-                    "type": "string"
-                  },
-                  "language": {
-                    "description": "The language it is written in, as a BCP 47 tag.",
-                    "maxLength": 12,
-                    "type": "string"
-                  },
-                  "title": {
-                    "description": "Its title.",
-                    "maxLength": 100,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "title"
-                ],
-                "type": "object"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "properties": {
-                  "content": {
-                    "description": "What it gathers, as Markdown.",
-                    "maxLength": 8000,
-                    "type": "string"
-                  },
-                  "language": {
-                    "description": "The language it is written in, as a BCP 47 tag.",
-                    "maxLength": 12,
-                    "type": "string"
-                  },
-                  "title": {
-                    "description": "Its title.",
-                    "maxLength": 100,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "title"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediumNode"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer may not change it"
-          },
-          "404": {
-            "description": "there is no such album"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Change an album's title and description",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Edit",
-        "x-viewer": "signed_in"
-      }
-    },
-    "/albums/{id}/access": {
-      "patch": {
-        "description": "Who may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "patchAlbumsByIdAccess",
-        "parameters": [
-          {
-            "description": "The post's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "properties": {
-                  "access": {
-                    "default": "public",
-                    "description": "Who may see it: `public`, `registered`, `followers`, `leaders`, `mutuals`, `admins` or `myself` (permissions.md). The widest an installation allows when left out.",
-                    "enum": [
-                      "public",
-                      "registered",
-                      "followers",
-                      "leaders",
-                      "mutuals",
-                      "admins",
-                      "myself"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "properties": {
-                  "access": {
-                    "default": "public",
-                    "description": "Who may see it: `public`, `registered`, `followers`, `leaders`, `mutuals`, `admins` or `myself` (permissions.md). The widest an installation allows when left out.",
-                    "enum": [
-                      "public",
-                      "registered",
-                      "followers",
-                      "leaders",
-                      "mutuals",
-                      "admins",
-                      "myself"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediumNode"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer may not change it, or it may not be shown to them"
-          },
-          "404": {
-            "description": "there is no such album"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Change who may see it",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditAccess",
-        "x-viewer": "signed_in"
-      }
-    },
-    "/albums/{id}/comment-status": {
-      "patch": {
-        "description": "Who may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "patchAlbumsByIdCommentStatus",
-        "parameters": [
-          {
-            "description": "The post's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "properties": {
-                  "status": {
-                    "description": "Whether it takes replies.",
-                    "type": "boolean"
-                  }
-                },
-                "type": "object"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "properties": {
-                  "status": {
-                    "description": "Whether it takes replies.",
-                    "type": "boolean"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediumNode"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer may not change it"
-          },
-          "404": {
-            "description": "there is no such album"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Open or close replies",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditCommentStatus",
-        "x-viewer": "signed_in"
-      }
-    },
-    "/albums/{id}/items": {
-      "get": {
-        "description": "In its order, each only to somebody who could see it anyway: a public album holding a followers-only post shows that post to followers alone. The total is of the ones the viewer can see.\n\nWho may call it: anyone, signed in or not.",
-        "operationId": "getAlbumsByIdItems",
-        "parameters": [
-          {
-            "description": "The collection's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "How many to pass over.",
-            "in": "query",
-            "name": "start",
-            "schema": {
-              "format": "int64",
-              "minimum": 0,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The most to send: up to 100.",
-            "in": "query",
-            "name": "limit",
-            "schema": {
-              "format": "int64",
-              "maximum": 100,
-              "minimum": 0,
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "description": "What is on this page.",
-                      "items": {
-                        "$ref": "#/components/schemas/MediumNodeItem"
-                      },
-                      "type": [
-                        "array",
-                        "null"
-                      ]
-                    },
-                    "pagination": {
-                      "$ref": "#/components/schemas/Pagination",
-                      "description": "Where this page is among everything there is."
-                    }
-                  },
-                  "required": [
-                    "data",
-                    "pagination"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "403": {
-            "description": "the viewer may not see it"
-          },
-          "404": {
-            "description": "there is no such album"
-          }
-        },
-        "security": [
-          {},
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "The posts in an album",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Items",
-        "x-viewer": "anyone"
-      },
-      "patch": {
-        "description": "Every post it holds, each once, in the order they are to be in.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "patchAlbumsByIdItems",
-        "parameters": [
-          {
-            "description": "The collection's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "order": {
-                    "description": "Every post it holds, each once, in the order they are to be in.",
-                    "items": {
-                      "exclusiveMinimum": 0,
-                      "format": "int64",
-                      "type": "integer"
-                    },
-                    "maxItems": 100,
-                    "type": "array"
-                  }
-                },
-                "required": [
-                  "order"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "they are in the new order"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer may not change it"
-          },
-          "404": {
-            "description": "there is no such album"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Refusal"
-                }
-              }
-            },
-            "description": "`order_mismatch`: it does not name each post the album holds, once"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Put an album's posts in a new order",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditOrder",
-        "x-viewer": "signed_in"
-      }
-    },
-    "/albums/{id}/items/{post_id}": {
-      "delete": {
-        "description": "For whoever may change the album, and for the post's author, who may always take their post out.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "deleteAlbumsByIdItemsByPostId",
-        "parameters": [
-          {
-            "description": "The collection's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The post's id.",
-            "in": "path",
-            "name": "post_id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "it is out"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer may not take it out"
-          },
-          "404": {
-            "description": "there is no such album, or the post is not in it"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Take a post out of an album",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).DeleteItem",
-        "x-viewer": "signed_in"
-      },
-      "put": {
-        "description": "At the end. Any post the viewer can see that it holds, but a reply or a collection of any kind: a collection holds every other kind of post, an album photo posts alone. One in it already stays where it is. For whoever may change the album, and on a group whoever the group lets post albums there.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "putAlbumsByIdItemsByPostId",
-        "parameters": [
-          {
-            "description": "The collection's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The post's id.",
-            "in": "path",
-            "name": "post_id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "it is in the album"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer may not put posts in the album"
-          },
-          "404": {
-            "description": "there is no such album or post that the viewer may see"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Refusal"
-                }
-              }
-            },
-            "description": "`item_not_allowed`: a reply, a collection of any kind, or a post it does not hold; `collection_full`: it holds 100 posts"
-          },
-          "429": {
-            "description": "the viewer put in 200 posts in the last hour"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Put a post in an album",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).PutItem",
-        "x-viewer": "signed_in"
-      }
-    },
-    "/albums/{id}/pin": {
-      "delete": {
-        "description": "A profile has one pinned post, which an album can be: pinning another moves it (permissions.md). Answers with the album.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "deleteAlbumsByIdPin",
-        "parameters": [
-          {
-            "description": "The post's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediumNode"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer may not pin it"
-          },
-          "404": {
-            "description": "there is no such album"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Take its pin off",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Unpin",
-        "x-viewer": "signed_in"
-      },
-      "put": {
-        "description": "A profile has one pinned post, which an album can be: pinning another moves it (permissions.md). Answers with the album.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "putAlbumsByIdPin",
-        "parameters": [
-          {
-            "description": "The post's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediumNode"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer may not pin it"
-          },
-          "404": {
-            "description": "there is no such album"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Pin it to the profile it is on",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Pin",
-        "x-viewer": "signed_in"
-      }
-    },
-    "/albums/{id}/quote-policy": {
-      "patch": {
-        "description": "Who may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "patchAlbumsByIdQuotePolicy",
-        "parameters": [
-          {
-            "description": "The post's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "quote_policy": {
-                    "description": "Who may quote it: `anyone`, `followers` or `nobody`.",
-                    "maxLength": 16,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "quote_policy"
-                ],
-                "type": "object"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "properties": {
-                  "quote_policy": {
-                    "description": "Who may quote it: `anyone`, `followers` or `nobody`.",
-                    "maxLength": 16,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "quote_policy"
-                ],
-                "type": "object"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "properties": {
-                  "quote_policy": {
-                    "description": "Who may quote it: `anyone`, `followers` or `nobody`.",
-                    "maxLength": 16,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "quote_policy"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediumNode"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Refusal"
-                }
-              }
-            },
-            "description": "`quote_policy_invalid`, or not well formed"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer may not change it"
-          },
-          "404": {
-            "description": "there is no such album"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Change who may quote it",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditQuotePolicy",
-        "x-viewer": "signed_in"
-      }
-    },
-    "/albums/{id}/reply-access": {
-      "patch": {
-        "description": "Who may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "patchAlbumsByIdReplyAccess",
-        "parameters": [
-          {
-            "description": "The post's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "reply_access": {
-                    "description": "Who may reply: `anyone`, `nobody`, or any of `followers`, `following` and `mentioned` joined by commas.",
-                    "maxLength": 64,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "reply_access"
-                ],
-                "type": "object"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "properties": {
-                  "reply_access": {
-                    "description": "Who may reply: `anyone`, `nobody`, or any of `followers`, `following` and `mentioned` joined by commas.",
-                    "maxLength": 64,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "reply_access"
-                ],
-                "type": "object"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "properties": {
-                  "reply_access": {
-                    "description": "Who may reply: `anyone`, `nobody`, or any of `followers`, `following` and `mentioned` joined by commas.",
-                    "maxLength": 64,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "reply_access"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediumNode"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Refusal"
-                }
-              }
-            },
-            "description": "`reply_access_invalid`, or not well formed"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer may not change it"
-          },
-          "404": {
-            "description": "there is no such album"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Change who may reply",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditReplyAccess",
-        "x-viewer": "signed_in"
-      }
-    },
-    "/albums/{id}/warning": {
-      "patch": {
-        "description": "As for any post: its kind, and for `other` its words. An empty `warning` takes it off.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "patchAlbumsByIdWarning",
-        "parameters": [
-          {
-            "description": "The post's id.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "warning": {
-                    "description": "Its kind: `adult`, `suggestive`, `graphic`, `nudity`, `other` or `ai` (Made with AI); empty takes it off.",
-                    "maxLength": 16,
-                    "type": "string"
-                  },
-                  "warning_text": {
-                    "description": "An `other` warning's words, up to 100 characters. Not read of the other kinds.",
-                    "maxLength": 400,
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "properties": {
-                  "warning": {
-                    "description": "Its kind: `adult`, `suggestive`, `graphic`, `nudity`, `other` or `ai` (Made with AI); empty takes it off.",
-                    "maxLength": 16,
-                    "type": "string"
-                  },
-                  "warning_text": {
-                    "description": "An `other` warning's words, up to 100 characters. Not read of the other kinds.",
-                    "maxLength": 400,
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "properties": {
-                  "warning": {
-                    "description": "Its kind: `adult`, `suggestive`, `graphic`, `nudity`, `other` or `ai` (Made with AI); empty takes it off.",
-                    "maxLength": 16,
-                    "type": "string"
-                  },
-                  "warning_text": {
-                    "description": "An `other` warning's words, up to 100 characters. Not read of the other kinds.",
-                    "maxLength": 400,
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediumNode"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Refusal"
-                }
-              }
-            },
-            "description": "`warning_invalid`, or not well formed"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Refusal"
-                }
-              }
-            },
-            "description": "`warning_not_allowed`: a moderator gave it; or, without a body: the viewer may not change it"
-          },
-          "404": {
-            "description": "there is no such album"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Give it a content warning, or take it off",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditWarning",
-        "x-viewer": "signed_in"
-      }
-    },
-    "/albums/{owner_id}/": {
-      "get": {
-        "description": "Those the viewer may see, without their posts.\n\nWho may call it: anyone, signed in or not.",
-        "operationId": "getAlbumsByOwnerId",
-        "parameters": [
-          {
-            "description": "How many to pass over.",
-            "in": "query",
-            "name": "start",
-            "schema": {
-              "format": "int64",
-              "minimum": 0,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The most to send.",
-            "in": "query",
-            "name": "limit",
-            "schema": {
-              "default": 20,
-              "format": "int64",
-              "minimum": 0,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "What they are ordered by.",
-            "in": "query",
-            "name": "ordering",
-            "schema": {
-              "default": "created_at",
-              "enum": [
-                "updated_at",
-                "created_at",
-                "enabled"
-              ],
-              "maxLength": 15,
-              "type": "string"
-            }
-          },
-          {
-            "description": "Which way the order runs.",
-            "in": "query",
-            "name": "dir",
-            "schema": {
-              "default": "desc",
-              "enum": [
-                "asc",
-                "desc"
-              ],
-              "maxLength": 4,
-              "type": "string"
-            }
-          },
-          {
-            "description": "Disabled posts as well, for whoever may see them.",
-            "in": "query",
-            "name": "disabled",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "The profile whose posts are listed.",
-            "in": "path",
-            "name": "owner_id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The viewer's own media library instead: all their photo or video posts on their own profile, with those they put up from inside the article editor, which no other list holds. The owner is then the viewer, whatever the path says.",
-            "in": "query",
-            "name": "library",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "The viewer's own drafts on this profile instead, articles or topics still being written, which no other list holds.",
-            "in": "query",
-            "name": "drafts",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "description": "What is on this page.",
-                      "items": {
-                        "$ref": "#/components/schemas/MediumNodeItem"
-                      },
-                      "type": [
-                        "array",
-                        "null"
-                      ]
-                    },
-                    "pagination": {
-                      "$ref": "#/components/schemas/Pagination",
-                      "description": "Where this page is among everything there is."
-                    }
-                  },
-                  "required": [
-                    "data",
-                    "pagination"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          }
-        },
-        "security": [
-          {},
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "A profile's albums",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Browse",
-        "x-viewer": "anyone"
-      },
-      "post": {
-        "description": "Empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time. Its cover is put up as any post's is (`POST /covers/{id}/`).\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "postAlbumsByOwnerId",
-        "parameters": [
-          {
-            "description": "The profile it is made on.",
-            "in": "path",
-            "name": "owner_id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "access": {
-                    "default": "public",
-                    "description": "Who may see it (permissions.md). The widest the installation allows when left out.",
-                    "enum": [
-                      "public",
-                      "registered",
-                      "followers",
-                      "leaders",
-                      "mutuals",
-                      "admins",
-                      "myself"
-                    ],
-                    "type": "string"
-                  },
-                  "content": {
-                    "description": "What it gathers, as Markdown, if it says.",
-                    "maxLength": 8000,
-                    "type": "string"
-                  },
-                  "language": {
-                    "description": "The language it is written in, as a BCP 47 tag: \"en\", \"fr-CA\".",
-                    "maxLength": 12,
-                    "type": "string"
-                  },
-                  "quote_policy": {
-                    "description": "Who may quote it: \"anyone\", \"followers\" or \"nobody\". Left out, the author's own setting applies.",
-                    "maxLength": 16,
-                    "type": "string"
-                  },
-                  "reply_access": {
-                    "description": "Who may reply: \"anyone\", \"nobody\", or any of \"followers\", \"following\" and \"mentioned\" joined by commas. Left out, anyone the profile lets.",
-                    "maxLength": 64,
-                    "type": "string"
-                  },
-                  "title": {
-                    "description": "Its title.",
-                    "maxLength": 100,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "title"
-                ],
-                "type": "object"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "properties": {
-                  "access": {
-                    "default": "public",
-                    "description": "Who may see it (permissions.md). The widest the installation allows when left out.",
-                    "enum": [
-                      "public",
-                      "registered",
-                      "followers",
-                      "leaders",
-                      "mutuals",
-                      "admins",
-                      "myself"
-                    ],
-                    "type": "string"
-                  },
-                  "content": {
-                    "description": "What it gathers, as Markdown, if it says.",
-                    "maxLength": 8000,
-                    "type": "string"
-                  },
-                  "language": {
-                    "description": "The language it is written in, as a BCP 47 tag: \"en\", \"fr-CA\".",
-                    "maxLength": 12,
-                    "type": "string"
-                  },
-                  "quote_policy": {
-                    "description": "Who may quote it: \"anyone\", \"followers\" or \"nobody\". Left out, the author's own setting applies.",
-                    "maxLength": 16,
-                    "type": "string"
-                  },
-                  "reply_access": {
-                    "description": "Who may reply: \"anyone\", \"nobody\", or any of \"followers\", \"following\" and \"mentioned\" joined by commas. Left out, anyone the profile lets.",
-                    "maxLength": 64,
-                    "type": "string"
-                  },
-                  "title": {
-                    "description": "Its title.",
-                    "maxLength": 100,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "title"
-                ],
-                "type": "object"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "properties": {
-                  "access": {
-                    "default": "public",
-                    "description": "Who may see it (permissions.md). The widest the installation allows when left out.",
-                    "enum": [
-                      "public",
-                      "registered",
-                      "followers",
-                      "leaders",
-                      "mutuals",
-                      "admins",
-                      "myself"
-                    ],
-                    "type": "string"
-                  },
-                  "content": {
-                    "description": "What it gathers, as Markdown, if it says.",
-                    "maxLength": 8000,
-                    "type": "string"
-                  },
-                  "language": {
-                    "description": "The language it is written in, as a BCP 47 tag: \"en\", \"fr-CA\".",
-                    "maxLength": 12,
-                    "type": "string"
-                  },
-                  "quote_policy": {
-                    "description": "Who may quote it: \"anyone\", \"followers\" or \"nobody\". Left out, the author's own setting applies.",
-                    "maxLength": 16,
-                    "type": "string"
-                  },
-                  "reply_access": {
-                    "description": "Who may reply: \"anyone\", \"nobody\", or any of \"followers\", \"following\" and \"mentioned\" joined by commas. Left out, anyone the profile lets.",
-                    "maxLength": 64,
-                    "type": "string"
-                  },
-                  "title": {
-                    "description": "Its title.",
-                    "maxLength": 100,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "title"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediumNode"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer may not make one here"
-          },
-          "404": {
-            "description": "there is no such profile"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Make an album",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Add",
-        "x-viewer": "signed_in"
-      }
-    },
-    "/albums/{owner_id}/pins": {
-      "get": {
-        "description": "In the order it chose, of the ones the viewer may see: the web app puts them first in the Albums tab. Apart from the profile's one pinned post.\n\nWho may call it: anyone, signed in or not.",
-        "operationId": "getAlbumsByOwnerIdPins",
-        "parameters": [
-          {
-            "description": "The profile's id.",
-            "in": "path",
-            "name": "owner_id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "description": "What there is.",
-                      "items": {
-                        "$ref": "#/components/schemas/MediumNodeItem"
-                      },
-                      "type": [
-                        "array",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          }
-        },
-        "security": [
-          {},
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "A profile's pinned albums",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Pins",
-        "x-viewer": "anyone"
-      },
-      "put": {
-        "description": "The whole list, which pins, unpins and orders them: up to six of the profile's own g. For whoever runs the profile. Answers with the list.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
-        "operationId": "putAlbumsByOwnerIdPins",
-        "parameters": [
-          {
-            "description": "The profile's id.",
-            "in": "path",
-            "name": "owner_id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "ids": {
-                    "description": "Its collections to pin, in their order: up to six. An empty list unpins them all.",
-                    "items": {
-                      "exclusiveMinimum": 0,
-                      "format": "int64",
-                      "type": "integer"
-                    },
-                    "type": "array"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "description": "What there is.",
-                      "items": {
-                        "$ref": "#/components/schemas/MediumNodeItem"
-                      },
-                      "type": [
-                        "array",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
-          },
-          "401": {
-            "description": "no token, or one that has expired"
-          },
-          "403": {
-            "description": "the viewer does not run the profile"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Refusal"
-                }
-              }
-            },
-            "description": "`too_many_pins`: more than six; `pin_not_allowed`: one is not an album of the profile's"
-          }
-        },
-        "security": [
-          {
-            "bearer": [
-              "media:write"
-            ]
-          }
-        ],
-        "summary": "Pin a profile's albums, in order",
-        "tags": [
-          "albums"
-        ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditPins",
-        "x-viewer": "signed_in"
-      }
-    },
     "/collections/for/{post_id}": {
       "get": {
         "description": "The ids of the ones the viewer may see, of the viewer's own unless `owner_id` names another profile: what Add to collection ticks.\n\nWho may call it: somebody signed in.",
@@ -3024,9 +1276,9 @@
         ],
         "summary": "Which of a profile's collections hold a post",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Holders",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Holders",
         "x-viewer": "signed_in"
       }
     },
@@ -3072,9 +1324,9 @@
         ],
         "summary": "Delete a collection",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Delete",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Delete",
         "x-viewer": "signed_in"
       },
       "get": {
@@ -3121,9 +1373,9 @@
         ],
         "summary": "One collection",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Read",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Read",
         "x-viewer": "anyone"
       },
       "patch": {
@@ -3254,9 +1506,9 @@
         ],
         "summary": "Change a collection's title and description",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Edit",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Edit",
         "x-viewer": "signed_in"
       }
     },
@@ -3356,9 +1608,9 @@
         ],
         "summary": "Change who may see it",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditAccess",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditAccess",
         "x-viewer": "signed_in"
       }
     },
@@ -3438,9 +1690,9 @@
         ],
         "summary": "Open or close replies",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditCommentStatus",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditCommentStatus",
         "x-viewer": "signed_in"
       }
     },
@@ -3530,9 +1782,9 @@
         ],
         "summary": "The posts in a collection",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Items",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Items",
         "x-viewer": "anyone"
       },
       "patch": {
@@ -3611,9 +1863,9 @@
         ],
         "summary": "Put a collection's posts in a new order",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditOrder",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditOrder",
         "x-viewer": "signed_in"
       }
     },
@@ -3669,13 +1921,13 @@
         ],
         "summary": "Take a post out of a collection",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).DeleteItem",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).DeleteItem",
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "At the end. Any post the viewer can see that it holds, but a reply or a collection of any kind: a collection holds every other kind of post, an album photo posts alone. One in it already stays where it is. For whoever may change the collection, and on a group whoever the group lets post collections there.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "At the end. Any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. For whoever may change the collection, and on a group whoever the group lets post collections there.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putCollectionsByIdItemsByPostId",
         "parameters": [
           {
@@ -3723,7 +1975,7 @@
                 }
               }
             },
-            "description": "`item_not_allowed`: a reply, a collection of any kind, or a post it does not hold; `collection_full`: it holds 100 posts"
+            "description": "`item_not_allowed`: a reply or a collection; `collection_full`: it holds 100 posts"
           },
           "429": {
             "description": "the viewer put in 200 posts in the last hour"
@@ -3738,9 +1990,9 @@
         ],
         "summary": "Put a post in a collection",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).PutItem",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).PutItem",
         "x-viewer": "signed_in"
       }
     },
@@ -3793,9 +2045,9 @@
         ],
         "summary": "Take its pin off",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Unpin",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Unpin",
         "x-viewer": "signed_in"
       },
       "put": {
@@ -3846,9 +2098,9 @@
         ],
         "summary": "Pin it to the profile it is on",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Pin",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Pin",
         "x-viewer": "signed_in"
       }
     },
@@ -3958,9 +2210,9 @@
         ],
         "summary": "Change who may quote it",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditQuotePolicy",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditQuotePolicy",
         "x-viewer": "signed_in"
       }
     },
@@ -4070,9 +2322,9 @@
         ],
         "summary": "Change who may reply",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditReplyAccess",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditReplyAccess",
         "x-viewer": "signed_in"
       }
     },
@@ -4195,9 +2447,9 @@
         ],
         "summary": "Give it a content warning, or take it off",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditWarning",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditWarning",
         "x-viewer": "signed_in"
       }
     },
@@ -4335,9 +2587,9 @@
         ],
         "summary": "A profile's collections",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Browse",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Browse",
         "x-viewer": "anyone"
       },
       "post": {
@@ -4540,9 +2792,9 @@
         ],
         "summary": "Make a collection",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Add",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Add",
         "x-viewer": "signed_in"
       }
     },
@@ -4600,13 +2852,13 @@
         ],
         "summary": "A profile's pinned collections",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).Pins",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Pins",
         "x-viewer": "anyone"
       },
       "put": {
-        "description": "The whole list, which pins, unpins and orders them: up to six of the profile's own g. For whoever runs the profile. Answers with the list.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "The whole list, which pins, unpins and orders them: up to six of the profile's own collections. For whoever runs the profile. Answers with the list.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putCollectionsByOwnerIdPins",
         "parameters": [
           {
@@ -4696,9 +2948,9 @@
         ],
         "summary": "Pin a profile's collections, in order",
         "tags": [
-          "collections"
+          "anthology-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*CollectionHandler).EditPins",
+        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditPins",
         "x-viewer": "signed_in"
       }
     }
@@ -4718,15 +2970,7 @@
   "tags": [
     {
       "description": "Collections",
-      "name": "collections",
-      "x-about": "Posts of any kind, gathered and put in order.",
-      "x-service": "anthology-service"
-    },
-    {
-      "description": "Albums",
-      "name": "albums",
-      "x-about": "Photo posts alone, gathered and put in order, read as their pictures. The same routes as a collection's, at `/albums`.",
-      "x-service": "anthology-service"
+      "name": "anthology-service"
     }
   ]
 }

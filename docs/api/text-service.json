@@ -523,12 +523,6 @@
             "format": "int64",
             "type": "integer"
           },
-          "photo_count": {
-            "description": "On an album: how many pictures those posts hold between them.",
-            "format": "int64",
-            "minimum": 0,
-            "type": "integer"
-          },
           "pinned": {
             "description": "Whether it is pinned to the profile it is on, which it then leads.",
             "type": "boolean"
@@ -539,10 +533,6 @@
             },
             "description": "A photo post's first picture, in each size there is: `square`, `small`, `medium`, `large`, `original`.",
             "type": "object"
-          },
-          "quiet": {
-            "description": "That it was put up into an album, and is in no feed (roadmap row 66).",
-            "type": "boolean"
           },
           "quote": {
             "$ref": "#/components/schemas/QuoteEmbed",
@@ -767,22 +757,12 @@
             "format": "int64",
             "type": "integer"
           },
-          "photo_count": {
-            "description": "On an album: how many pictures those posts hold between them.",
-            "format": "int64",
-            "minimum": 0,
-            "type": "integer"
-          },
           "portrait_urls": {
             "additionalProperties": {
               "$ref": "#/components/schemas/Image"
             },
             "description": "A photo post's first picture, in each size there is: `square`, `small`, `medium`, `large`, `original`.",
             "type": "object"
-          },
-          "quiet": {
-            "description": "That it was put up into an album, and is in no feed (roadmap row 66).",
-            "type": "boolean"
           },
           "quote": {
             "$ref": "#/components/schemas/QuoteEmbed",

@@ -22,10 +22,8 @@ import (
 // title is its name, its description its body, its cover an article's;
 // its items are citation edges from it to each post (items.go).
 
-type CollectionHandler struct {
+type collectionHandler struct {
 	*Env
-	// Which kind it serves: a collection or an album, each at its own path.
-	kind constants.Kind
 }
 
 // CollectionAddRequest is a new collection, empty: posts are put in it
@@ -69,7 +67,7 @@ type CollectionEditRequest struct {
 }
 
 // Browse lists a profile's collections, as the viewer may see them.
-func (h *CollectionHandler) Browse(c echo.Context) error {
+func (h *collectionHandler) Browse(c echo.Context) error {
 	var (
 		req    = requests.NewMediumRequest().Browse
 		gReq   = services.NewMediaGRPCRequest().Browse
@@ -89,7 +87,7 @@ func (h *CollectionHandler) Browse(c echo.Context) error {
 	resp.Pagination.Limit = req.Limit
 	resp.Pagination.Offset = req.Offset
 
-	gReq.Types = []string{h.kind.Type}
+	gReq.Types = []string{constants.NodeMediumCollectionType}
 	gReq.Offset = req.Offset
 	gReq.Limit = req.Limit
 	gReq.Ordering = req.Ordering
@@ -131,7 +129,7 @@ func (h *CollectionHandler) Browse(c echo.Context) error {
 
 // Read is one collection, without its items: they are read a page at a
 // time (Items).
-func (h *CollectionHandler) Read(c echo.Context) error {
+func (h *collectionHandler) Read(c echo.Context) error {
 	var (
 		req    = requests.NewMediumRequest().Read
 		viewer = getViewer(c)
@@ -148,7 +146,7 @@ func (h *CollectionHandler) Read(c echo.Context) error {
 }
 
 // Add makes a collection, empty.
-func (h *CollectionHandler) Add(c echo.Context) error {
+func (h *collectionHandler) Add(c echo.Context) error {
 	var (
 		req    = NewCollectionAddRequest()
 		viewer = getViewer(c)
@@ -156,8 +154,8 @@ func (h *CollectionHandler) Add(c echo.Context) error {
 
 	// Not where the instance does not offer them (instance.json, roadmap
 	// row 139).
-	if !an_handlers.PostOffered(h.Srv.GraphGRPC, h.kind.Name) {
-		return an_handlers.RefuseOff(c, h.kind.Name)
+	if !an_handlers.PostOffered(h.Srv.GraphGRPC, "collection") {
+		return an_handlers.RefuseOff(c, "collection")
 	}
 	if !an_handlers.Bound(c, req) {
 		return c.NoContent(http.StatusBadRequest)
@@ -170,7 +168,7 @@ func (h *CollectionHandler) Add(c echo.Context) error {
 	}
 
 	medium := entities.NewAnahitaNode()
-	medium.Type = h.kind.Type
+	medium.Type = constants.NodeMediumCollectionType
 	medium.Service = constants.AnthologyService
 	medium.OwnerID = owner.ID
 	medium.OwnerType = owner.Type
@@ -248,7 +246,7 @@ func (h *CollectionHandler) Add(c echo.Context) error {
 }
 
 // Edit changes a collection's title, description and language.
-func (h *CollectionHandler) Edit(c echo.Context) error {
+func (h *collectionHandler) Edit(c echo.Context) error {
 	var (
 		req    = &CollectionEditRequest{}
 		viewer = getViewer(c)
@@ -282,7 +280,7 @@ func (h *CollectionHandler) Edit(c echo.Context) error {
 
 // Delete deletes a collection. Its items go with it, the citation edges
 // from it; the posts in it are left alone.
-func (h *CollectionHandler) Delete(c echo.Context) error {
+func (h *collectionHandler) Delete(c echo.Context) error {
 	var (
 		req    = requests.NewMediumRequest().Delete
 		viewer = getViewer(c)
@@ -314,9 +312,9 @@ func (h *CollectionHandler) Delete(c echo.Context) error {
 
 // readCollection reads a collection the viewer may see: 0, or the status
 // to answer with.
-func (h *CollectionHandler) readCollection(id int64, viewer *entities.Viewer) (*entities.AnahitaNode, int) {
+func (h *collectionHandler) readCollection(id int64, viewer *entities.Viewer) (*entities.AnahitaNode, int) {
 	collection, err := h.Srv.MediaGRPC.Read(id, viewer)
-	if err != nil || collection == nil || collection.Type != h.kind.Type {
+	if err != nil || collection == nil || collection.Type != constants.NodeMediumCollectionType {
 		if err != nil {
 			log.Println(err)
 		}
@@ -342,7 +340,7 @@ func (h *CollectionHandler) readCollection(id int64, viewer *entities.Viewer) (*
 
 // editableCollection reads a collection the viewer may change: 0, or the
 // status to answer with.
-func (h *CollectionHandler) editableCollection(id int64, viewer *entities.Viewer) (*entities.AnahitaNode, int) {
+func (h *collectionHandler) editableCollection(id int64, viewer *entities.Viewer) (*entities.AnahitaNode, int) {
 	collection, status := h.readCollection(id, viewer)
 	if status != 0 {
 		return nil, status
@@ -360,7 +358,7 @@ func (h *CollectionHandler) editableCollection(id int64, viewer *entities.Viewer
 }
 
 // onAfterFetched says what the viewer may do with a collection.
-func (h *CollectionHandler) onAfterFetched(c echo.Context, item *entities.AnahitaNode) error {
+func (h *collectionHandler) onAfterFetched(c echo.Context, item *entities.AnahitaNode) error {
 	viewer := getViewer(c)
 	mediumAccessCtx, err := h.getMediumAccessContext(item, viewer)
 	if err != nil {
@@ -386,8 +384,8 @@ func (h *CollectionHandler) onAfterFetched(c echo.Context, item *entities.Anahit
 // countItems says how many posts in a collection the viewer may see: the
 // total its list of posts (Items) has, through the same gate, asked for one.
 // The web app shows it under the collection's title (the user, 2026-12-07).
-func (h *CollectionHandler) countItems(item *entities.AnahitaNode, viewer *entities.Viewer) error {
-	if item.Type != h.kind.Type || h.Srv.GraphGRPC == nil {
+func (h *collectionHandler) countItems(item *entities.AnahitaNode, viewer *entities.Viewer) error {
+	if item.Type != constants.NodeMediumCollectionType || h.Srv.GraphGRPC == nil {
 		return nil
 	}
 	_, total, err := h.Srv.GraphGRPC.BrowseNeighbours(&services.GrapBrowseNeighboursRequest{
@@ -403,54 +401,5 @@ func (h *CollectionHandler) countItems(item *entities.AnahitaNode, viewer *entit
 		return err
 	}
 	item.ItemCount = &total
-	if len(h.kind.Holds) == 1 && h.kind.Holds[0] == libs.NodeMediumPhotoEntityType {
-		return h.countPhotos(item, viewer)
-	}
 	return nil
-}
-
-// countPhotos says how many pictures an album's posts the viewer may see
-// hold between them, a post of four photos counting four: what the web app
-// shows under its title, one picture to a tile. An album holds at most
-// MaxItems posts, listed here once more.
-func (h *CollectionHandler) countPhotos(item *entities.AnahitaNode, viewer *entities.Viewer) error {
-	var photos uint64
-	item.PhotoCount = &photos
-	if item.ItemCount == nil || *item.ItemCount == 0 || h.Srv.MediaGRPC == nil {
-		return nil
-	}
-	found, _, err := h.Srv.GraphGRPC.BrowseNeighbours(&services.GrapBrowseNeighboursRequest{
-		NodeId:      item.ID,
-		EdgeTypes:   []string{libs.EdgeMediumCitationType},
-		Direction:   libs.GraphQueryDirectionOutbound,
-		Ordering:    libs.OrderingArranged,
-		Limit:       constants.MaxItems,
-		Viewer:      viewer,
-		AccessCheck: true,
-	})
-	if err != nil || len(found) == 0 {
-		return err
-	}
-	// Their pictures, in one call; a photo post whose pictures could not be
-	// read counts one.
-	services.AttachPhotoFiles(h.Srv.MediaGRPC, found)
-	photos = picturesIn(found)
-	return nil
-}
-
-// picturesIn is how many pictures the posts hold: each its photos, and one
-// with none, which the web app shows by its own picture, counting one.
-func picturesIn(posts []*entities.AnahitaNode) uint64 {
-	var count uint64
-	for _, post := range posts {
-		if post == nil {
-			continue
-		}
-		if len(post.Files) > 1 {
-			count += uint64(len(post.Files))
-		} else {
-			count++
-		}
-	}
-	return count
 }

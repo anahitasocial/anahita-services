@@ -298,9 +298,8 @@ func (h *Handlers) localPosted(ctx context.Context, noteID int64) error {
 	if (note.Type != constants.NodeMediumNoteEntityType && !isPhoto && !isVideo && !isArticle) || note.IsRemote() || !note.Enabled || note.DeletedAt != nil || note.Hidden {
 		return nil
 	}
-	// In its author's media library only, or a photo put up into an album
-	// (roadmap row 66): announced to nobody.
-	if note.LibraryOnly || note.Quiet {
+	// In its author's media library only: announced to nobody.
+	if note.LibraryOnly {
 		return nil
 	}
 	if note.CreatedBy <= 0 {

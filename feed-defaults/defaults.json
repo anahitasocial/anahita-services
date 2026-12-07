@@ -6,8 +6,7 @@
         "node.medium.video-service.video.v1",
         "node.medium.video-service.audio.v1",
         "node.medium.text-service.topic.v1",
-        "node.medium.anthology-service.collection.v1",
-        "node.medium.anthology-service.album.v1"
+        "node.medium.anthology-service.collection.v1"
     ],
     "actor_entity_types": [
         "node.actor.group-service.group.v1",

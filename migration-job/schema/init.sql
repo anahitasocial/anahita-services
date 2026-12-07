@@ -104,9 +104,6 @@ CREATE TABLE nodes (
   -- On an article or a topic, that it is still being written: seen by its
   -- author alone, listed nowhere, announced to nobody.
   `draft` tinyint(1) NOT NULL DEFAULT 0,
-  -- On a photo post put up into an album, that it is in no feed and told
-  -- of to nobody: its album is what people see (roadmap row 66).
-  `quiet` tinyint(1) NOT NULL DEFAULT 0,
   -- A post's content warning: its kind (adult, suggestive, graphic,
   -- nudity, other) or empty; the words of an Other warning; and whether a
   -- moderator gave it, which its author may then not take off.

@@ -30,10 +30,6 @@ func SetFeedAccessQuery(sb sq.SelectBuilder, viewer *entities.Viewer) sq.SelectB
 	// Nothing that is in a media library only, for anybody: a feed is a
 	// listing (listed.go).
 	sb = listedQuery(sb)
-	// Nor a photo put up into an album (roadmap row 66): its profile's
-	// Photos tab lists it, and its album, but a feed shows the album, not
-	// each of its photos.
-	sb = sb.Where(sq.Eq{"node.quiet": 0})
 
 	if viewer.IsAdmin() {
 		return sb

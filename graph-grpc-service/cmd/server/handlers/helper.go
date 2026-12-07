@@ -105,7 +105,6 @@ func ProtoNodeToAnahitaNode(n *graphpb.Node) *entities.AnahitaNode {
 	node.WarningByModerator = n.WarningByModerator
 	node.LibraryOnly = n.LibraryOnly
 	node.Draft = n.Draft
-	node.Quiet = n.Quiet
 
 	return node
 }
