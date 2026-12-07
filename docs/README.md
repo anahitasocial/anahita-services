@@ -555,7 +555,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Events](plans/done/events.md) | 12 | done 2026-10-10 |
 | [Feed generators (custom feeds)](plans/done/feed-generators.md) | 14 | done 2026-10-11 |
 | [Video: video-service and a transcoding worker](plans/done/video-service.md) | 16 | built 2026-10-11 |
-| [Creative Commons licences](plans/content-licences.md) | 19 | kept for later (2026-10-04); look again after items 16 and 17 |
+| [Licences on posts](plans/content-licences.md) | 19 | planned again 2026-12-06 with FEP-6757 and Flickr as references; not scheduled |
 | [Download your data](plans/done/data-export.md) | 21 | built 2026-10-11 |
 | [Post insights](plans/post-insights.md) | 22, set aside: a post's activity was built instead | not started |
 | [Profile tabs for replies and reposts](plans/done/profile-tabs-and-reposts.md) | 24 | done 2026-10-05 |
