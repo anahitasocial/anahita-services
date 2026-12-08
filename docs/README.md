@@ -533,7 +533,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
-| [A profile's link card](plans/profile-cards.md) | row 172 | planned 2026-11-23 |
+| [A profile's link card](plans/done/profile-cards.md) | row 172 | done 2026-12-06, released in v1.12.3: a profile shared as a link shows its cover, its photo and its handle |
 | [Mentions, finished](plans/done/mentions.md) | row 199 | done 2026-12-06: Bluesky handles named, links to pages, mentions on Bluesky, admins and hosts told |
 | [Verified domains](plans/done/verified-domains.md) | row 63 | done 2026-12-05: a domain proved by a TXT record for a person, a group or a channel, the mark beside the name, looked at daily and lapsed after a week, and a profile link on the fediverse |
 | [Refusing servers from a file](plans/done/domain-block-import.md) | row 108 | built 2026-12-05: Mastodon's CSV or one name a line, looked at before it is applied; the list downloaded as the same CSV |

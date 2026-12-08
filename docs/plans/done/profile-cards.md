@@ -68,11 +68,12 @@ show a profile's link, and the cards looked at at their real size.
 | 2 | Its ground the theme's dark page, written into `index.html` by anahita-web's build | ✅ |
 | 3 | Tests of the key, of a card drawn once, and of what is never given one | ✅ |
 | 4 | Looked at on the dev stack | ✅ |
-| 5 | On banu.io: how Mastodon, Bluesky, Signal and iMessage show a profile's link | ⬜ |
+| 5 | On banu.io: a profile's page names the card (`og:image`, `summary_large_image`), and it is served, 1200 × 630, from storage; how Mastodon, Bluesky, Signal and iMessage show it is left to the people who share links | ✅ |
 
 ## Notes
 
-1. Planned 2026-11-23; built 2026-12-06.
+1. Planned 2026-11-23; built 2026-12-06; released in v1.12.3; checked on
+   banu.io 2026-12-08, the card read as Mastodon's fetcher reads it.
 2. **Changed from the plan, with the user, 2026-12-06.** The ground is the
    charcoal of the app's dark mode, the theme's dark page (`#303030` unless
    the theme says otherwise), not white, with the handle in white. Where
