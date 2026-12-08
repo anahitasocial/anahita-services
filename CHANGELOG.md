@@ -158,7 +158,7 @@ Releases before v1.0.17 are described on GitHub, under
 
 - A Bluesky handle in a post, `@worf.bsky.social`, names that profile on
   Bluesky. It was read as `@worf`, whoever here has that handle, who was
-  told they were mentioned. "thanks @worf." still names `worf`.
+  told they were mentioned. `thanks @worf.` still names `worf`.
 - Somebody on another server named in a post is linked to their profile's
   page in what other servers are sent, as Mastodon links them, so its app
   opens them as a profile rather than in a new tab. The `Mention` tag
