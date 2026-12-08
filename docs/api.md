@@ -146,7 +146,7 @@ a no:
 | `pin` | a post | pin it to the profile it is on |
 | `hide` | a reply | hide it from its thread, or show it again |
 | `block_from_owner` | a post or a reply in a group or an event | block its writer from there, as the group |
-| `download` | a photo or video post | download what it holds |
+| `download` | a photo, video or sound post, in every list too | download what it holds |
 | `add_follower`, `invite` | a profile | add a follower, invite people to follow it |
 | `composers`, `audiences` | a profile; a post | what may be posted there, and who it may be shown to |
 

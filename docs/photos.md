@@ -397,8 +397,12 @@ say so). The setting's help says so too.
    who can and may not download is told so (`403`). A visitor on a server in
    `preview` mode downloads nothing. 60 a minute for each person.
 5. **What a client is told.** A post that holds a file says
-   `authorized.download` for the viewer, wherever it is sent; the post's
-   own page also says `allow_download`, and a profile says its default.
+   `authorized.download` for the viewer, wherever it is sent: its own page,
+   a profile's lists, the feeds, search, a hashtag's and a location's
+   lists, the saved posts and Cited by (`SetDownloadFlags`, anahita-libs,
+   for the lists that read no owners; since v1.13.2). The web app offers
+   Download in the post's menu wherever it shows it. The post's own page
+   also says `allow_download`, and a profile says its default.
 
 Nothing is counted and nobody is told who downloaded what.
 

@@ -129,3 +129,23 @@ func SetListPostFlags(c echo.Context, actors services.ActorsGRPCInterface, relat
 		return rels[post.OwnerID]
 	})
 }
+
+// SetDownloadFlags answers, for each post in a list that holds a file (a
+// photo, a video, a sound), whether the viewer may download it, onto
+// post.Authorized.Download, as SetPostFlags does. It needs nothing but the
+// posts, so a list of found or tagged things, or of saved ones, which reads
+// no owners, says it too, and the web app offers Download in each post's
+// menu wherever it is (the user, 2026-12-08). Profiles and posts holding no
+// file are left as they are.
+func SetDownloadFlags(posts []*entities.AnahitaNode, viewer *entities.Viewer) {
+	for _, post := range posts {
+		if post == nil || !permissions.HoldsAFile(post) {
+			continue
+		}
+		if post.Authorized == nil {
+			post.Authorized = &entities.AnahitaNodeAuthorized{}
+		}
+		download := permissions.CanDownload(viewer, post)
+		post.Authorized.Download = &download
+	}
+}

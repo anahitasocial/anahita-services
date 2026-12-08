@@ -64,6 +64,7 @@ func (h *mediumHandler) Saved(c echo.Context) error {
 		}
 	}
 
+	an_handlers.SetDownloadFlags(media, viewer)
 	batchPresignPaths(h.Env, media)
 
 	mediaResp := &responses.MediumNodeResponse{}

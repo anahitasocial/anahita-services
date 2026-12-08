@@ -70,6 +70,7 @@ func TaggedWith(c echo.Context, r TagReaders, edgeType string) error {
 		return c.JSON(http.StatusOK, resp)
 	}
 
+	SetDownloadFlags(nodes, viewer)
 	services.BatchPresignNodes(r.Files, nodes)
 	// A photo post with several images is drawn with all of them, as in a
 	// feed, and each is signed: the cover alone is not enough.

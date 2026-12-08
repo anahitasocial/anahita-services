@@ -70,6 +70,8 @@ func (h *searchHandler) Browse(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 
+	// Whether each photo, video or sound found may be downloaded.
+	an_handlers.SetDownloadFlags(nodes, viewer)
 	services.BatchPresignNodes(h.Env.Srv.FilesGRPC, nodes)
 	// A photo post with several images is drawn with all of them, as in
 	// a feed, and each is signed: the cover alone is not enough.

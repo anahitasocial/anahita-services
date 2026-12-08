@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"anahita-libs/constants"
+	an_handlers "anahita-libs/handlers"
 	"anahita-libs/permissions"
 	libs_requests "anahita-libs/requests"
 	"anahita-libs/responses"
@@ -74,6 +75,7 @@ func (h *mediumHandler) CitedBy(c echo.Context) error {
 		}
 	}
 
+	an_handlers.SetDownloadFlags(media, viewer)
 	batchPresignPaths(h.Env, media)
 
 	mediaResp := &responses.MediumNodeResponse{}

@@ -10,6 +10,17 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+- A photo, video or sound post says whether the viewer may download it
+  (`authorized.download`) in every list it is in: search, a hashtag's
+  and a location's lists, the saved posts and Cited by said nothing, as
+  a feed and a profile's lists did, so a client could offer Download
+  only on the post's own page
+  ([Photos](docs/photos.md#downloading)).
+
 ## v1.13.1 Birth, 2026-12-08
 
 ### Fixed
