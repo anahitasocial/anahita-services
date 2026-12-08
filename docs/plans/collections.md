@@ -545,8 +545,8 @@ timelines 2; Who can add 1.
 | 1. Collections, end to end: curation-service, items as citations, who sees what, pins, the author told, an `OrderedCollection` to the fediverse, the Collections tab, Add to collection, Remove, Arrange, reading beside its details or in the masonry, and the light box | ✅ | The services and the web app, 2026-12-07 |
 | 2. Albums as a kind of collection | ➖ | Built and taken out on 2026-12-07, before any release (decision 41) |
 | 3. A published post's pictures final, their descriptions and focal points in its Edit | ✅ | 2026-12-07 (decision 43) |
-| 4. A photo post's views: Stacked, Masonry, Grid, the carousel, a Slide show | ⬜ | Next (decision 41) |
-| 5. Collections as drafts in the long composer, Publish with its cover step, the announcement post | ⬜ | Decisions 37, 38 and 45 |
+| 4. A photo post's views: Stacked, Masonry, Grid, the carousel, a Slide show | ✅ | The web app, 2026-12-07 (decision 41) |
+| 5. Collections as drafts in the long composer, Publish with its cover step, the announcement post | ⬜ | Next (decisions 37, 38 and 45) |
 | 6. Receiving collections from other servers | ⬜ | Decision 48 |
 | 7. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, sent as decision 47 says | ⬜ | Decisions 27 to 29 and 47; `@mui/lab` needs `@mui/material` 9.6 |
 | 8. Who can add: the setting, invitations, Added by | ⬜ | Decision 26 |
