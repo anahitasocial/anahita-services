@@ -236,8 +236,9 @@ On 2026-12-07, in the evening, when the scope was narrowed:
 41. **An album is a post.** A photo post holds up to twenty photos: that
     is an album, a list of one kind, and is shown in more ways rather than
     made into a collection, which is a list of many kinds. On its own
-    page: Stacked, one under another; Masonry; Grid, squares of one size;
-    the carousel there is; and a Slide show, full screen. The album kind
+    page: Masonry; Grid, squares of one size; the carousel there is; and
+    a Slide show, full screen. Not Stacked, one under another: a photo
+    was too large to be seen whole on the screen (the user, 2026-12-07). The album kind
     that was built that day, its uploader and quiet photo posts were taken
     out before any release.
 42. **A music album is an audio post of many tracks,** as a photo post is
@@ -545,7 +546,7 @@ timelines 2; Who can add 1.
 | 1. Collections, end to end: curation-service, items as citations, who sees what, pins, the author told, an `OrderedCollection` to the fediverse, the Collections tab, Add to collection, Remove, Arrange, reading beside its details or in the masonry, and the light box | ✅ | The services and the web app, 2026-12-07 |
 | 2. Albums as a kind of collection | ➖ | Built and taken out on 2026-12-07, before any release (decision 41) |
 | 3. A published post's pictures final, their descriptions and focal points in its Edit | ✅ | 2026-12-07 (decision 43) |
-| 4. A photo post's views: Stacked, Masonry, Grid, the carousel, a Slide show | ✅ | The web app, 2026-12-07 (decision 41) |
+| 4. A photo post's views: Masonry, Grid, the carousel, a Slide show | ✅ | The web app, 2026-12-07 (decision 41); Stacked built and taken out the same day, its photos too large to be seen whole |
 | 5. Collections as drafts in the long composer, Publish with its cover step, the announcement post | ⬜ | Next (decisions 37, 38 and 45) |
 | 6. Receiving collections from other servers | ⬜ | Decision 48 |
 | 7. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, sent as decision 47 says | ⬜ | Decisions 27 to 29 and 47; `@mui/lab` needs `@mui/material` 9.6 |
