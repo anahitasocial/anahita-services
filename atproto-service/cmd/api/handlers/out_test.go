@@ -1033,8 +1033,8 @@ func TestACollectionGoesToBlueskyWithACardToIt(t *testing.T) {
 	}
 	w.nodes.kept = append(w.nodes.kept, collection, private)
 
-	w.heard("node.medium.anthology-service.collection.added.v1", event.EventPayload{ObjectType: private.Type, ObjectID: 99})
-	w.heard("node.medium.anthology-service.collection.added.v1", event.EventPayload{ObjectType: collection.Type, ObjectID: 98})
+	w.heard("node.medium.curation-service.collection.added.v1", event.EventPayload{ObjectType: private.Type, ObjectID: 99})
+	w.heard("node.medium.curation-service.collection.added.v1", event.EventPayload{ObjectType: collection.Type, ObjectID: 98})
 	if failed := w.drain(); len(failed) != 0 {
 		t.Fatal(failed)
 	}

@@ -63,7 +63,7 @@ Unfollow post does.
 | `note_add`, `article_add`, `photo_add`, `topic_add`, `video_add`, `audio_add`, `collection_add` | A profile posts | Its subscribers who may see the post |
 | `reply_add` | A reply is made | The author of the post at the top of the thread and of what it answers, whoever answered; the post's subscribers who follow whoever answered; each when they may see the thread and the reply |
 | `quote_add` | A note quotes a post | The quoted post's author, when they may see the note |
-| `collection_item_add` | A post is put in a collection, by anthology-service's `edge.item.anthology.added.v1`; taken back when it is taken out | The post's author, or a channel's admins, when they may see the collection; not whoever put it in |
+| `collection_item_add` | A post is put in a collection, by curation-service's `edge.item.curation.added.v1`; taken back when it is taken out | The post's author, or a channel's admins, when they may see the collection; not whoever put it in |
 | `repost_add` | A post is reposted | Its author, and its subscribers who follow whoever reposted |
 | `voteup` | A post is liked | Its author, and its subscribers who follow whoever liked |
 
@@ -147,7 +147,7 @@ of, for everybody who was told, whoever's hand removed it:
 | A like, taken back | Its `voteup` |
 | A name, taken out of a post in an edit | Its `actor_mention` or `profile_mention`, from everybody told (actor-service says so, `edge.mention.*.deleted.v1`) |
 | A tag, taken off by the person or the author | Its `actor_tag_request`, `actor_tag` and `actor_tag_accept` (`edge.tag.*.deleted.v1`) |
-| A post, taken out of a collection by anybody | Its `collection_item_add` (`edge.item.anthology.deleted.v1`); deleting the collection takes it as any post's does |
+| A post, taken out of a collection by anybody | Its `collection_item_add` (`edge.item.curation.deleted.v1`); deleting the collection takes it as any post's does |
 | A follow | Its `actor_follow`, and the subscription unless they administer the profile |
 | An administrator | Their `admin_add`, and the subscription unless they follow the profile |
 | A note from another server, taken back there | Everything about it |

@@ -407,7 +407,7 @@ func TestAnExportGivenUpStops(t *testing.T) {
 func TestACollectionIsKeptWithItsPostsInOrder(t *testing.T) {
 	source, files := account()
 
-	collection := node(90, "collection", "anthology-service")
+	collection := node(90, "collection", "curation-service")
 	collection.Name = "Walks by the river"
 	collection.UUID = "c011ec7"
 	theirs := node(91, "note", "text-service")

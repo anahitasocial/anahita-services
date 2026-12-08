@@ -7,10 +7,10 @@ import (
 	"anahita-libs/event"
 	"anahita-libs/server"
 	"anahita-libs/sessions"
-	"anthology/cmd/api/handlers"
-	"anthology/cmd/api/permissions"
-	"anthology/config"
-	"anthology/data/services"
+	"curation/cmd/api/handlers"
+	"curation/cmd/api/permissions"
+	"curation/config"
+	"curation/data/services"
 
 	_ "github.com/go-sql-driver/mysql"
 )

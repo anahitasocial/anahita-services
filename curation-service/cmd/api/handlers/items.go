@@ -16,7 +16,7 @@ import (
 	"anahita-libs/ratelimit"
 	"anahita-libs/requests"
 	"anahita-libs/responses"
-	"anthology/constants"
+	"curation/constants"
 
 	"github.com/labstack/echo/v4"
 )
@@ -292,10 +292,10 @@ func (h *collectionHandler) publishItem(format string, collection *entities.Anah
 	if h.Publisher == nil || by == 0 {
 		return
 	}
-	name := fmt.Sprintf(format, "anthology")
+	name := fmt.Sprintf(format, "curation")
 	payload := &event.EventPayload{
 		Name:             name,
-		SourceService:    constants.AnthologyService,
+		SourceService:    constants.CurationService,
 		OwnerID:          authorID,
 		SubjectID:        by,
 		ObjectID:         collection.ID,
@@ -405,7 +405,7 @@ func (h *collectionHandler) mayPutIn(collection *entities.AnahitaNode, viewer *e
 		log.Println(err)
 		return false
 	}
-	ok, _ := permissions.CanPostTo(viewer, group, relations[group.ID], constants.AnthologyService, "collection")
+	ok, _ := permissions.CanPostTo(viewer, group, relations[group.ID], constants.CurationService, "collection")
 	return ok
 }
 

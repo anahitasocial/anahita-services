@@ -21,7 +21,7 @@ Releases before v1.0.17 are described on GitHub, under
   from what they can see, at most 200 an hour, and each shown only to
   somebody who could see it anyway; a post in one lists it under Cited
   by, and its author is told, and can always take it out. Served by a
-  new service, anthology-service, at `/collections/`
+  new service, curation-service, at `/collections/`
   ([Collections](docs/collections.md)), which also says which of a
   profile's collections hold a post, and how many posts in each the
   viewer may see (`item_count`). A profile pins up to six of its
@@ -51,10 +51,10 @@ Releases before v1.0.17 are described on GitHub, under
 - A client that changed a post's images through
   `PATCH /photos/<id>/files` is answered 404; its descriptions and focal
   points go with `PATCH /photos/<id>` now.
-- Nothing to do: anthology-service is in the Kubernetes base and in
+- Nothing to do: curation-service is in the Kubernetes base and in
   Docker Compose, and the gateway sends `/collections/` to it. A server
   that does not want collections turns them off in its `instance.json`,
-  `{ "service": "anthology-service", "enabled": false }`.
+  `{ "service": "curation-service", "enabled": false }`.
 
 ## v1.12.3 Birth, 2026-12-06
 

@@ -11,7 +11,7 @@ import (
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/permissions"
 	"anahita-libs/responses"
-	"anthology/constants"
+	"curation/constants"
 
 	"github.com/labstack/echo/v4"
 )

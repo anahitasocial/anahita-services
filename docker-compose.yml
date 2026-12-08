@@ -323,11 +323,11 @@ services:
       anahita-network:
         ipv4_address: 172.20.1.13
 
-# anthology-service - collections of posts
-  anthology-service:
+# curation-service - collections of posts
+  curation-service:
     build:
       context: .
-      dockerfile: ./dockerfiles/anthology-service.dockerfile
+      dockerfile: ./dockerfiles/curation-service.dockerfile
     restart: always
     ports:
       - "8083:80"

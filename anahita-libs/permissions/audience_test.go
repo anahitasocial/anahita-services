@@ -221,7 +221,7 @@ func TestEveryHandlerThatSetsAnAudienceChecksIt(t *testing.T) {
 		"text-service/cmd/api/handlers/article.go",
 		"text-service/cmd/api/handlers/topic.go",
 		"photo-service/cmd/api/handlers/photo.go",
-		"anthology-service/cmd/api/handlers/collection.go",
+		"curation-service/cmd/api/handlers/collection.go",
 	} {
 		source := read(path)
 		add := strings.Index(source, ".CanAdd(mediumAccessCtx)")

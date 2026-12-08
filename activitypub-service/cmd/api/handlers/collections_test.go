@@ -100,13 +100,13 @@ func collectionWorld(t *testing.T) (*inboxWorld, *citationEdges, *repositories.R
 
 func collectionEvent(action string) *event.EventPayload {
 	return &event.EventPayload{
-		Name:     "node.medium.anthology-service.collection." + action + ".v1",
+		Name:     "node.medium.curation-service.collection." + action + ".v1",
 		ObjectID: collectionID, ObjectType: constants.NodeMediumCollectionEntityType,
 	}
 }
 
 func itemEvent(action string, postID int64) *event.EventPayload {
-	return &event.EventPayload{Name: "edge.item.anthology." + action + ".v1", ObjectID: collectionID, TargetID: postID}
+	return &event.EventPayload{Name: "edge.item.curation." + action + ".v1", ObjectID: collectionID, TargetID: postID}
 }
 
 func sentOfType(w *inboxWorld, kind string) []queued {

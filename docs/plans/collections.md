@@ -72,7 +72,7 @@ On 2026-11-29:
 On 2026-12-06:
 
 13. **Four kinds, one service:** collections, albums, playlists and
-    timelines are all collections, in anthology-service, and shown
+    timelines are all collections, in curation-service, and shown
     together under one **Collections** tab on a profile.
 14. **Collections of profiles are lists,** roadmap row 189, with Bluesky's
     starter packs and Mastodon's featured collections; collections hold
@@ -101,9 +101,10 @@ On 2026-12-06:
 
 On 2026-12-07:
 
-21. **anthology-service,** not collection-service, which reads as garbage
-    or data collection: an anthology is works chosen and gathered by
-    somebody, and covers all four kinds. People see **Collections**.
+21. **curation-service,** not collection-service, which reads as garbage
+    or data collection. First named anthology-service, then renamed on the
+    same day: an anthology is finished, and a collection is curated for as
+    long as it lives. People see **Collections**.
 22. **Posts only.** Profiles, locations and hashtags are not items:
     profiles are lists (row 189), and the others wait until somebody asks.
     An item is an edge to a node, so allowing another kind of node later
@@ -288,7 +289,7 @@ understood; what is sent follows the specifications.
 
 ### The four kinds
 
-1. Types `node.medium.anthology-service.collection.v1`, `album.v1`,
+1. Types `node.medium.curation-service.collection.v1`, `album.v1`,
    `playlist.v1` and `timeline.v1`. Media nodes: `name` is the title,
    `body` the description, and a cover at the shape of a link card, 1.91
    to 1, kept and served as an article's is (`/covers/:id/`).
@@ -365,7 +366,7 @@ understood; what is sent follows the specifications.
 
 ### The service
 
-A new `anthology-service`, laid out like text-service and photo-service:
+A new `curation-service`, laid out like text-service and photo-service:
 Echo, the shared media handlers, its own dockerfile, compose entry, nginx
 location, Kubernetes manifest, Makefile targets and `go.work` entry. It
 keeps no tables: a collection is a node and its items are edges, through
@@ -481,7 +482,7 @@ about 5; 11 in all.
    every one. Purging a profile removes its collections and their edges.
 9. A profile pins up to six, in the order it chose, first in its tab; a
    seventh is refused; somebody who does not run the profile cannot pin.
-8. With anthology-service not running, nothing about them shows in the web
+8. With curation-service not running, nothing about them shows in the web
    app.
 
 ## Depends on
@@ -497,8 +498,8 @@ about 5; 11 in all.
 | Collections' shape | ✅ | The user, 2026-10-06 |
 | Timelines, citations, adding from any post, notifying the author, groups' setting, cards and the theatre, a timeline's cover | ✅ | The user, 2026-11-29 |
 | Four kinds in one service and tab, federation by the specifications, dates as precise as known, the layouts there are, Arrange, Add to collection on any post, pinned collections | ✅ | The user, 2026-12-06 |
-| anthology-service, and posts only; each kind a node type of its own | ✅ | The user, 2026-12-07 |
-| 1. Collections, end to end: anthology-service, items as citations, who sees what, pins, the author told, an `OrderedCollection` to the fediverse, the Collections tab, Add to collection, Arrange, reading in the masonry and the light box | ➡️ | First, at the user's word on 2026-12-07 |
+| curation-service, and posts only; each kind a node type of its own | ✅ | The user, 2026-12-07 |
+| 1. Collections, end to end: curation-service, items as citations, who sees what, pins, the author told, an `OrderedCollection` to the fediverse, the Collections tab, Add to collection, Arrange, reading in the masonry and the light box | ➡️ | First, at the user's word on 2026-12-07 |
 | 2. Albums: photo posts, the masonry image list, the light box and its slide show | ➡️ | Decision 30; the services done 2026-12-07 (`album.v1` at `/albums/`, photo posts alone, pins of its own, staying here until it goes out as a post linking back); the web app the same day (the Albums tab, Add to album on a photo, the masonry image list, the light box over the whole album with Play and Pause). A slide show asked for by the user, 2026-12-07; side by side, masonry and grid, rows across, squares on a mobile, Remove photos many at once, the same day. Left (decisions 34–36, 39): new or added to from the short box, with the offer to quote it; its own uploader removed; going out once, complete, as a post led by its cover |
 | 2b. Collections as drafts in the long composer: their posts in order, Add posts and its picker, drafts in Add to collection; Publish with the cover step; going out as a post and as its `OrderedCollection` typed `PostCollection` | ⬜ | Decisions 37–39 |
 | 3. Playlists: video and audio, the player and its list, shuffle and loop, then its light box | ⬜ | Decision 31; waits, decision 40 |
@@ -508,7 +509,7 @@ about 5; 11 in all.
 
 Notes, 2026-12-07:
 
-1. **anthology-service is up,** with collections and their posts: made,
+1. **curation-service is up,** with collections and their posts: made,
    read, changed, deleted, listed on a profile and in feeds; posts put
    in, taken out by an editor or their author, and ordered; each item a
    citation, its place the edge's `ordering`, read through
@@ -516,7 +517,7 @@ Notes, 2026-12-07:
    only to whoever could see it anyway. Tried on the development stack
    with three people ([Collections](../collections.md)).
 2. **The author told,** 2026-12-07: `collection_item_add`, from
-   anthology-service's `edge.item` events.
+   curation-service's `edge.item` events.
 3. **Which of mine hold this post,** 2026-12-07:
    `GET /collections/for/:post_id`, for the picker. Unit tests of the
    handlers, and an integration test of the order and who sees which.

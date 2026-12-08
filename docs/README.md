@@ -568,7 +568,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Post insights](plans/post-insights.md) | 22, set aside: a post's activity was built instead | not started |
 | [Profile tabs for replies and reposts](plans/done/profile-tabs-and-reposts.md) | 24 | done 2026-10-05 |
 | [Quote posts](plans/done/quote-posts.md) | 25 | done 2026-10-05 |
-| [Collections](plans/collections.md) | 34, row 66 | shape decided 2026-10-06, timelines 2026-11-29, four kinds and federation 2026-12-06, anthology-service 2026-12-07; begun 2026-12-07 |
+| [Collections](plans/collections.md) | 34, row 66 | shape decided 2026-10-06, timelines 2026-11-29, four kinds and federation 2026-12-06, curation-service 2026-12-07; begun 2026-12-07 |
 | [Signing in with an organisation's own accounts](plans/organisation-sign-in.md) | row 159 | planned 2026-11-30: OpenID Connect, CAS and LDAP in the first quarter of 2027, SAML when an organisation asks |
 | [Lists of profiles](plans/lists.md) | row 189 | kept for later, 2026-11-30 |
 | [Sign-ups when many come at once](plans/done/signup-protection.md) | row 190 | done 2026-12-05: email domains and address rules, a daily cap, approval when nobody is about, the queue in bulk, recipes by invitation, a firewall in front, and the load test ([When many come at once](registration.md#when-many-come-at-once)) |

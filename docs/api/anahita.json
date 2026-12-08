@@ -4941,25 +4941,6 @@
         ],
         "type": "object"
       },
-      "anthology.HoldersResponse": {
-        "description": "HoldersResponse is the ids of the collections that hold it.",
-        "properties": {
-          "data": {
-            "items": {
-              "format": "int64",
-              "type": "integer"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
       "atproto.ImportPreview": {
         "description": "ImportPreview is what following here whoever the viewer follows on Bluesky would do, before it is done.",
         "properties": {
@@ -6637,6 +6618,25 @@
           "total",
           "activeMonth",
           "activeHalfyear"
+        ],
+        "type": "object"
+      },
+      "curation.HoldersResponse": {
+        "description": "HoldersResponse is the ids of the collections that hold it.",
+        "properties": {
+          "data": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data"
         ],
         "type": "object"
       },
@@ -17856,7 +17856,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/anthology.HoldersResponse"
+                  "$ref": "#/components/schemas/curation.HoldersResponse"
                 }
               }
             },
@@ -17876,9 +17876,9 @@
         ],
         "summary": "Which of a profile's collections hold a post",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Holders",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Holders",
         "x-viewer": "signed_in"
       }
     },
@@ -17924,9 +17924,9 @@
         ],
         "summary": "Delete a collection",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Delete",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Delete",
         "x-viewer": "signed_in"
       },
       "get": {
@@ -17973,9 +17973,9 @@
         ],
         "summary": "One collection",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Read",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Read",
         "x-viewer": "anyone"
       },
       "patch": {
@@ -18106,9 +18106,9 @@
         ],
         "summary": "Change a collection's title and description",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Edit",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Edit",
         "x-viewer": "signed_in"
       }
     },
@@ -18208,9 +18208,9 @@
         ],
         "summary": "Change who may see it",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditAccess",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditAccess",
         "x-viewer": "signed_in"
       }
     },
@@ -18290,9 +18290,9 @@
         ],
         "summary": "Open or close replies",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditCommentStatus",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditCommentStatus",
         "x-viewer": "signed_in"
       }
     },
@@ -18382,9 +18382,9 @@
         ],
         "summary": "The posts in a collection",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Items",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Items",
         "x-viewer": "anyone"
       },
       "patch": {
@@ -18463,9 +18463,9 @@
         ],
         "summary": "Put a collection's posts in a new order",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditOrder",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditOrder",
         "x-viewer": "signed_in"
       }
     },
@@ -18521,9 +18521,9 @@
         ],
         "summary": "Take a post out of a collection",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).DeleteItem",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).DeleteItem",
         "x-viewer": "signed_in"
       },
       "put": {
@@ -18590,9 +18590,9 @@
         ],
         "summary": "Put a post in a collection",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).PutItem",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).PutItem",
         "x-viewer": "signed_in"
       }
     },
@@ -18645,9 +18645,9 @@
         ],
         "summary": "Take its pin off",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Unpin",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Unpin",
         "x-viewer": "signed_in"
       },
       "put": {
@@ -18698,9 +18698,9 @@
         ],
         "summary": "Pin it to the profile it is on",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Pin",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Pin",
         "x-viewer": "signed_in"
       }
     },
@@ -18810,9 +18810,9 @@
         ],
         "summary": "Change who may quote it",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditQuotePolicy",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditQuotePolicy",
         "x-viewer": "signed_in"
       }
     },
@@ -18922,9 +18922,9 @@
         ],
         "summary": "Change who may reply",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditReplyAccess",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditReplyAccess",
         "x-viewer": "signed_in"
       }
     },
@@ -19047,9 +19047,9 @@
         ],
         "summary": "Give it a content warning, or take it off",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditWarning",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditWarning",
         "x-viewer": "signed_in"
       }
     },
@@ -19187,9 +19187,9 @@
         ],
         "summary": "A profile's collections",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Browse",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Browse",
         "x-viewer": "anyone"
       },
       "post": {
@@ -19392,9 +19392,9 @@
         ],
         "summary": "Make a collection",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Add",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Add",
         "x-viewer": "signed_in"
       }
     },
@@ -19452,9 +19452,9 @@
         ],
         "summary": "A profile's pinned collections",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).Pins",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Pins",
         "x-viewer": "anyone"
       },
       "put": {
@@ -19548,9 +19548,9 @@
         ],
         "summary": "Pin a profile's collections, in order",
         "tags": [
-          "anthology-service"
+          "curation-service"
         ],
-        "x-handler": "anthology/cmd/api/handlers.(*collectionHandler).EditPins",
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditPins",
         "x-viewer": "signed_in"
       }
     },
@@ -47765,7 +47765,7 @@
     },
     {
       "description": "Collections",
-      "name": "anthology-service"
+      "name": "curation-service"
     },
     {
       "description": "Likes",
@@ -47837,7 +47837,7 @@
         "photo-service",
         "video-service",
         "audio",
-        "anthology-service",
+        "curation-service",
         "like-service",
         "link-preview-service",
         "hashtag-service",

@@ -51,7 +51,7 @@ react. Event names are versioned constants in `anahita-libs/event`, shaped
 | `actor-service` | 8082 | — | The profiles of people, of groups and of events. One service for every kind of actor; see [below](#one-service-for-every-kind-of-actor) |
 | `text-service` | 8084 | — | Text media: articles, notes, topics |
 | `photo-service` | 8085 | — | Photos |
-| `anthology-service` | 8083 | — | Collections: posts gathered and put in order ([Collections](collections.md)) |
+| `curation-service` | 8083 | — | Collections: posts gathered and put in order ([Collections](collections.md)) |
 | `hashtag-service` | 8086 | — | Hashtags |
 | `location-service` | 8087 | — | Locations and geocoding |
 | `notification-service` | 8091 | 50057 | Notifications |
@@ -98,7 +98,7 @@ Kubernetes, where the Ingress sends everything to it
 | `/articles/`, `/notes/`, `/topics/`, `/bookmarks/` | `text-service` |
 | `/people/`, `/groups/`, `/events/` | `actor-service` |
 | `/photos/` | `photo-service` |
-| `/collections/` | `anthology-service` |
+| `/collections/` | `curation-service` |
 | `/videos/` | `video-service` |
 | `/.well-known/webfinger`, `/.well-known/host-meta`, `/inbox`, `/ap/`, `/activitypub/` | `activitypub-service` |
 | `/atproto/` | `atproto-service` |

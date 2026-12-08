@@ -162,7 +162,7 @@ what it reposts.
 | | `node.medium.text-service.article.v1` | An article: long, with a title; what a website posts for each item of its feed |
 | | `node.medium.text-service.topic.v1` | A topic: a conversation with a title, started on a profile, with replies under it |
 | | `node.medium.photo-service.photo.v1` | A photo post, of one or more photos ([Photo posts](photos.md)) |
-| | `node.medium.anthology-service.collection.v1` | A collection: posts gathered and put in order ([Collections](collections.md)) |
+| | `node.medium.curation-service.collection.v1` | A collection: posts gathered and put in order ([Collections](collections.md)) |
 | | `node.medium.video-service.video.v1` | A video post ([Videos](videos.md)) |
 | | `node.medium.video-service.audio.v1` | An audio post ([Audio posts](audio.md)) |
 | Tags | `node.tag.hashtag-service.hashtag.v1` | A hashtag ([Hashtags and locations](hashtags.md)) |

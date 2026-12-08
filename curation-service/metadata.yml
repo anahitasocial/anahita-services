@@ -1,5 +1,5 @@
-name: anthology-service
-description: Anthology Service for collections of posts in Anahita Services.
+name: curation-service
+description: Curation Service for collections of posts in Anahita Services.
 version: 1.0.0
 copyright: 2025 Rastin Mehr Design Studio Inc. (rmdStudio)
 license: AGPL-3.0-only

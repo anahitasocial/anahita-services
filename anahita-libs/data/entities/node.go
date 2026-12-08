@@ -133,7 +133,7 @@ type AnahitaNode struct {
 	// repositories/citations.go).
 	CitationCount int64
 	// On a collection: how many posts in it the viewer may see, the number
-	// its list of posts has (anthology-service). Not a column.
+	// its list of posts has (curation-service). Not a column.
 	ItemCount *uint64
 	Enabled   bool
 	// Verified says the profile proved it holds a domain, VerifiedDomain

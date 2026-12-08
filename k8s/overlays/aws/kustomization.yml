@@ -134,6 +134,6 @@ images:
   - name: anahita/text-service
     newName: ghcr.io/anahitasocial/text-service
     newTag: latest
-  - name: anahita/anthology-service
-    newName: ghcr.io/anahitasocial/anthology-service
+  - name: anahita/curation-service
+    newName: ghcr.io/anahitasocial/curation-service
     newTag: latest

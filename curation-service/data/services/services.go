@@ -2,7 +2,7 @@ package services
 
 import (
 	"anahita-libs/data/services"
-	"anthology/config"
+	"curation/config"
 )
 
 func NewServices(config *config.Config) *Services {

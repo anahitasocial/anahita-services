@@ -36,7 +36,7 @@ var Groups = []Group{
 		// video-service's own section (video-service/cmd/api/routes.go):
 		// what is a sound's alone.
 		"audio",
-		"anthology-service",
+		"curation-service",
 		"like-service",
 		"link-preview-service",
 		"hashtag-service",

@@ -8,7 +8,7 @@ const (
 	// A collection: posts of any kind, gathered and put in order
 	// (docs/collections.md).
 	NodeMediumCollectionType = libs.NodeMediumCollectionEntityType
-	AnthologyService         = libs.AnthologyService
+	CurationService          = libs.CurationService
 
 	// The most posts one collection holds.
 	MaxItems = 100
@@ -20,5 +20,5 @@ const (
 	// one sitting.
 	ItemsPerHour = 200
 	// The rate limit's scope, in Valkey.
-	RateLimitScopeItems = "anthology_items"
+	RateLimitScopeItems = "curation_items"
 )

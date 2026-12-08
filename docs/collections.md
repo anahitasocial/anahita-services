@@ -3,7 +3,7 @@
 Posts gathered and put in order by somebody: a reading list, the best of
 a year, the posts of a project. A collection is a post of its own, with a
 title, a description and a cover, and holds up to 100 posts of any kind.
-anthology-service serves it; the plan is
+curation-service serves it; the plan is
 [collections.md](plans/collections.md), roadmap row 66, where timelines
 follow as a kind of their own. A post of several photos is an album
 already, and is not a collection ([Photos](photos.md)).
@@ -21,7 +21,7 @@ already, and is not a collection ([Photos](photos.md)).
 
 ## What a collection is
 
-A media node of the type `node.medium.anthology-service.collection.v1`,
+A media node of the type `node.medium.curation-service.collection.v1`,
 on any kind of profile: a person, a group, an event or a channel. Its
 `name` is its title, up to 100 characters and required; its `body` what
 it gathers, as Markdown; its cover an article's, put up with
@@ -38,7 +38,7 @@ Who may make one on a profile is a feature permission, as for every kind
 of post (`graph-grpc-defaults/actor_features/`): a person's followers'
 level on a person, a group and an event, its admins on a channel. A
 server that does not want them says so in its `instance.json`:
-`{ "service": "anthology-service", "enabled": false }`
+`{ "service": "curation-service", "enabled": false }`
 ([What a server offers](instance-features.md)).
 
 ## What is in it
@@ -68,7 +68,7 @@ of who may post, kept in its features (`add_permissions`, the user,
 profile, whose setting is for posting there, nor an event's. They may put in any post they can see, of anybody, as anybody may
 cite a post in an article. Its author may always take their own post
 out. One person puts in at most 200 posts an hour, every attempt counted
-in Valkey (`ItemsPerHour`, `anthology-service/constants`): two whole
+in Valkey (`ItemsPerHour`, `curation-service/constants`): two whole
 collections in one sitting; past it, `429`.
 
 Its author is told (`collection_item_add`, in the reposts kind of
@@ -123,7 +123,7 @@ its posts, in order ([Data export](data-export.md)).
 
 All through the gateway's `/collections/`. Reads need no token; every
 change needs one with `media:write`. The API reference has each, from
-the code ([anthology-service](api/index.html)).
+the code ([curation-service](api/index.html)).
 
 | Route | Who | What |
 | --- | --- | --- |
@@ -145,10 +145,10 @@ the code ([anthology-service](api/index.html)).
 
 | What | Where |
 | --- | --- |
-| The routes and handlers | `anthology-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/pins.go` |
+| The routes and handlers | `curation-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/pins.go` |
 | The author told | `notification-service/cmd/api/handlers/event_edge_item.go` |
 | Other servers told | `activitypub-service/cmd/api/handlers/collections.go`, `ap/collection.go`; its tests, `collections_test.go` and `data/repositories/objects_integration_test.go`. Bluesky: `atproto-service/cmd/api/handlers/out.go` (`localPosted`) and `out_write.go`, tested in `out_test.go` |
-| The tests | `anthology-service/cmd/api/handlers/items_test.go` (putting in, a group's followers too, taking out, ordering, which hold a post, the rate limit) and `pins_test.go`; `graph-grpc-service/data/repositories/collection_items_integration_test.go` (the order, and who sees which, against MySQL: `ACCESS_TEST_DSN`, [Getting started](getting-started.md)) |
+| The tests | `curation-service/cmd/api/handlers/items_test.go` (putting in, a group's followers too, taking out, ordering, which hold a post, the rate limit) and `pins_test.go`; `graph-grpc-service/data/repositories/collection_items_integration_test.go` (the order, and who sees which, against MySQL: `ACCESS_TEST_DSN`, [Getting started](getting-started.md)) |
 | Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` |
 | Items in order | `BrowseNeighbours` with the `arranged` ordering (`graph-grpc-service/data/repositories/graph.go`) |
 | Citations counted | `graph-grpc-service/data/repositories/citations.go` |

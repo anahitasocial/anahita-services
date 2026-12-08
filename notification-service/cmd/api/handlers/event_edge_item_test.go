@@ -67,7 +67,7 @@ func TestAPostPutInACollectionTellsItsAuthor(t *testing.T) {
 	}
 	added := func(by, in int64) *event.EventPayload {
 		return &event.EventPayload{
-			Name: "edge.item.anthology.added.v1", SourceService: "anthology-service",
+			Name: "edge.item.curation.added.v1", SourceService: "curation-service",
 			OwnerID: naomi, SubjectID: by, ObjectID: in, TargetID: post,
 		}
 	}
@@ -103,7 +103,7 @@ func TestAPostPutInACollectionTellsItsAuthor(t *testing.T) {
 
 	h, kept = world()
 	if err := h.itemDeleted(&event.EventPayload{
-		Name: "edge.item.anthology.deleted.v1", SourceService: "anthology-service",
+		Name: "edge.item.curation.deleted.v1", SourceService: "curation-service",
 		SubjectID: holden, ObjectID: shelf, TargetID: post,
 	}); err != nil {
 		t.Fatal(err)

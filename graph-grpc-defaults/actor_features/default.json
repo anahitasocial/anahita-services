@@ -50,7 +50,7 @@
             "ordering": 5
         },
         {
-            "service": "anthology-service",
+            "service": "curation-service",
             "node_types": [],
             "composers": [],
             "optional": true,

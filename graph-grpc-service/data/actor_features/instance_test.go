@@ -46,7 +46,7 @@ const coffeehouse = `[
   { "service": "text-service",  "node_types": ["note"] },
   { "service": "photo-service", "node_types": ["photo"] },
   { "service": "video-service", "enabled": false },
-  { "service": "anthology-service", "enabled": false }
+  { "service": "curation-service", "enabled": false }
 ]`
 
 // What a person of the site has, its own saved choices given.
@@ -179,7 +179,7 @@ func TestAGalleryOffersPhotosAndRepliesAlone(t *testing.T) {
   { "service": "text-service",  "node_types": ["reply"] },
   { "service": "photo-service", "node_types": ["photo"] },
   { "service": "video-service", "enabled": false },
-  { "service": "anthology-service", "enabled": false }
+  { "service": "curation-service", "enabled": false }
 ]`)
 	person := personOf(t, dir, "")
 	text := featureOf(person, "text-service")

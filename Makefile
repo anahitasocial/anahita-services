@@ -64,9 +64,9 @@ TEXT_SRV=text-service
 PHOTO_BINARY=app-binary
 PHOTO_VERSION=latest
 PHOTO_SRV=photo-service
-ANTHOLOGY_BINARY=app-binary
-ANTHOLOGY_VERSION=latest
-ANTHOLOGY_SRV=anthology-service
+CURATION_BINARY=app-binary
+CURATION_VERSION=latest
+CURATION_SRV=curation-service
 
 HASHTAG_BINARY=app-binary
 HASHTAG_VERSION=latest
@@ -140,7 +140,7 @@ down:
 	@echo "Docker stopped!"
 
 ## build_dockerfiles: builds all dockerfile images
-build_dockerfiles: check_docker build_abuse_report build_recommendation build_link_preview build_syndication build_video build_export build_activitypub build_atproto build_auth build_graph build_sweeper build_actor build_like build_text build_photo build_anthology build_hashtag build_location build_search build_socialgraph build_notification build_file build_identity_image build_mail build_feed
+build_dockerfiles: check_docker build_abuse_report build_recommendation build_link_preview build_syndication build_video build_export build_activitypub build_atproto build_auth build_graph build_sweeper build_actor build_like build_text build_photo build_curation build_hashtag build_location build_search build_socialgraph build_notification build_file build_identity_image build_mail build_feed
 	@echo "Building dockerfiles..."
 	docker build -f ${DOCKERFILES}/${ABUSE_REPORT_SRV}.dockerfile -t ${REPOSITORY}/${ABUSE_REPORT_SRV}:${ABUSE_REPORT_VERSION} .
 	docker build -f ${DOCKERFILES}/${RECOMMENDATION_SRV}.dockerfile -t ${REPOSITORY}/${RECOMMENDATION_SRV}:${RECOMMENDATION_VERSION} .
@@ -160,7 +160,7 @@ build_dockerfiles: check_docker build_abuse_report build_recommendation build_li
 	docker build -f ${DOCKERFILES}/${LIKE_SRV}.dockerfile -t ${REPOSITORY}/${LIKE_SRV}:${LIKE_VERSION} .
 	docker build -f ${DOCKERFILES}/${TEXT_SRV}.dockerfile -t ${REPOSITORY}/${TEXT_SRV}:${TEXT_VERSION} .
 	docker build -f ${DOCKERFILES}/${PHOTO_SRV}.dockerfile -t ${REPOSITORY}/${PHOTO_SRV}:${PHOTO_VERSION} .
-	docker build -f ${DOCKERFILES}/${ANTHOLOGY_SRV}.dockerfile -t ${REPOSITORY}/${ANTHOLOGY_SRV}:${ANTHOLOGY_VERSION} .
+	docker build -f ${DOCKERFILES}/${CURATION_SRV}.dockerfile -t ${REPOSITORY}/${CURATION_SRV}:${CURATION_VERSION} .
 	docker build -f ${DOCKERFILES}/${HASHTAG_SRV}.dockerfile -t ${REPOSITORY}/${HASHTAG_SRV}:${HASHTAG_VERSION} .
 	docker build -f ${DOCKERFILES}/${LOCATION_SRV}.dockerfile -t ${REPOSITORY}/${LOCATION_SRV}:${LOCATION_VERSION} .
 	docker build -f ${DOCKERFILES}/${NGINX_SRV}.dockerfile -t ${REPOSITORY}/${NGINX_SRV}:${NGINX_VERSION} .
@@ -194,7 +194,7 @@ push_dockerfiles: check_docker build_dockerfiles
 	docker push ${REPOSITORY}/${LIKE_SRV}:${LIKE_VERSION}
 	docker push ${REPOSITORY}/${TEXT_SRV}:${TEXT_VERSION}
 	docker push ${REPOSITORY}/${PHOTO_SRV}:${PHOTO_VERSION}
-	docker push ${REPOSITORY}/${ANTHOLOGY_SRV}:${ANTHOLOGY_VERSION}
+	docker push ${REPOSITORY}/${CURATION_SRV}:${CURATION_VERSION}
 	docker push ${REPOSITORY}/${HASHTAG_SRV}:${HASHTAG_VERSION}
 	docker push ${REPOSITORY}/${LOCATION_SRV}:${LOCATION_VERSION}
 	docker push ${REPOSITORY}/${NGINX_SRV}:${NGINX_VERSION}
@@ -260,11 +260,11 @@ build_photo:
 	cd ${PHOTO_SRV} && env GOOS=$(GOOS) GOARCH=$(GOARCH) CGO_ENABLED=0 go build -o ${PHOTO_BINARY} ./cmd/api
 	@echo "Photos binary built!"
 
-## build_anthology: builds the anthology binary as a linux executable
-build_anthology:
-	@echo "Building anthology binary.."
-	cd ${ANTHOLOGY_SRV} && env GOOS=$(GOOS) GOARCH=$(GOARCH) CGO_ENABLED=0 go build -o ${ANTHOLOGY_BINARY} ./cmd/api
-	@echo "Anthology binary built!"
+## build_curation: builds the curation binary as a linux executable
+build_curation:
+	@echo "Building curation binary.."
+	cd ${CURATION_SRV} && env GOOS=$(GOOS) GOARCH=$(GOARCH) CGO_ENABLED=0 go build -o ${CURATION_BINARY} ./cmd/api
+	@echo "Curation binary built!"
 
 ## build_abuse_report: builds the abuse report binary as a linux executable
 build_abuse_report:
@@ -385,7 +385,7 @@ build_feed:
 
 ## up_build: stops docker-compose (if running), builds all projects and starts docker compose
 # up_build: build_auth build_broker build_listener build_logger build_mail
-up_build: build_abuse_report build_recommendation build_link_preview build_syndication build_video build_export build_activitypub build_atproto build_auth build_graph build_actor build_like build_text build_photo build_anthology build_hashtag build_location build_search build_socialgraph build_notification build_file build_identity_image build_mail build_feed
+up_build: build_abuse_report build_recommendation build_link_preview build_syndication build_video build_export build_activitypub build_atproto build_auth build_graph build_actor build_like build_text build_photo build_curation build_hashtag build_location build_search build_socialgraph build_notification build_file build_identity_image build_mail build_feed
 	@echo "Stopping docker images (if running...)"
 	docker-compose down
 	@echo "Building (when required) and starting docker images..."
@@ -449,14 +449,14 @@ photo: build_photo
 	docker-compose start ${PHOTO_SRV}
 	@echo "${PHOTO_SRV} built and started!"
 
-## anthology: stops anthology-service, removes docker image, builds service, and starts it
-anthology: build_anthology
-	@echo "Building ${ANTHOLOGY_SRV} docker image..."
-	- docker-compose stop ${ANTHOLOGY_SRV}
-	- docker-compose rm -f ${ANTHOLOGY_SRV}
-	docker-compose up --build -d ${ANTHOLOGY_SRV}
-	docker-compose start ${ANTHOLOGY_SRV}
-	@echo "${ANTHOLOGY_SRV} built and started!"
+## curation: stops curation-service, removes docker image, builds service, and starts it
+curation: build_curation
+	@echo "Building ${CURATION_SRV} docker image..."
+	- docker-compose stop ${CURATION_SRV}
+	- docker-compose rm -f ${CURATION_SRV}
+	docker-compose up --build -d ${CURATION_SRV}
+	docker-compose start ${CURATION_SRV}
+	@echo "${CURATION_SRV} built and started!"
 
 ## abuse_report: stops abuse-report-service, removes docker image, builds service, and starts it
 abuse_report: build_abuse_report
@@ -674,8 +674,8 @@ clean:
 	@cd ${TEXT_SRV} && go clean
 	@cd ${PHOTO_SRV} && rm -f ${PHOTO_BINARY}
 	@cd ${PHOTO_SRV} && go clean
-	@cd ${ANTHOLOGY_SRV} && rm -f ${ANTHOLOGY_BINARY}
-	@cd ${ANTHOLOGY_SRV} && go clean
+	@cd ${CURATION_SRV} && rm -f ${CURATION_BINARY}
+	@cd ${CURATION_SRV} && go clean
 	@cd ${ABUSE_REPORT_SRV} && rm -f ${ABUSE_REPORT_BINARY}
 	@cd ${ABUSE_REPORT_SRV} && go clean
 	@cd ${RECOMMENDATION_SRV} && rm -f ${RECOMMENDATION_BINARY}
@@ -743,7 +743,7 @@ K8S_LOCAL=k8s/overlays/local
 # Always the Minikube cluster, whatever kubectl currently points at, so these
 # targets can never touch a real one.
 KUBECTL=kubectl --context minikube
-K8S_IMAGES=${ABUSE_REPORT_SRV} ${RECOMMENDATION_SRV} ${LINK_PREVIEW_SRV} ${SYNDICATION_SRV} ${SYNDICATION_WORKER} ${VIDEO_SRV} ${VIDEO_WORKER} ${EXPORT_SRV} ${EXPORT_WORKER} ${ACTIVITYPUB_SRV} ${ATPROTO_SRV} ${AUTH_SRV} ${IDENTITY_IMAGE_SRV} ${FEED_SRV} ${FILE_SRV} ${GRAPH_SRV} ${ACTOR_SRV} ${HASHTAG_SRV} ${LIKE_SRV} ${LOCATION_SRV} ${MAIL_SRV} ${MIGRATION_JOB} ${NGINX_SRV} ${NOTIFICATION_SRV} ${PHOTO_SRV} ${ANTHOLOGY_SRV} ${SEARCH_SRV} ${SOCIALGRAPH_SRV} ${SWEEPER_JOB} ${TEXT_SRV}
+K8S_IMAGES=${ABUSE_REPORT_SRV} ${RECOMMENDATION_SRV} ${LINK_PREVIEW_SRV} ${SYNDICATION_SRV} ${SYNDICATION_WORKER} ${VIDEO_SRV} ${VIDEO_WORKER} ${EXPORT_SRV} ${EXPORT_WORKER} ${ACTIVITYPUB_SRV} ${ATPROTO_SRV} ${AUTH_SRV} ${IDENTITY_IMAGE_SRV} ${FEED_SRV} ${FILE_SRV} ${GRAPH_SRV} ${ACTOR_SRV} ${HASHTAG_SRV} ${LIKE_SRV} ${LOCATION_SRV} ${MAIL_SRV} ${MIGRATION_JOB} ${NGINX_SRV} ${NOTIFICATION_SRV} ${PHOTO_SRV} ${CURATION_SRV} ${SEARCH_SRV} ${SOCIALGRAPH_SRV} ${SWEEPER_JOB} ${TEXT_SRV}
 
 ## k8s-start: starts a local Minikube cluster with the ingress controller and cert-manager
 k8s-start:
@@ -858,7 +858,7 @@ api_docs:
 	@cd ${LOCATION_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
 	@cd ${ATPROTO_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
 	@cd ${PHOTO_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
-	@cd ${ANTHOLOGY_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
+	@cd ${CURATION_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
 	@cd ${VIDEO_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
 	@cd ${SOCIALGRAPH_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
 	@cd ${FEED_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
@@ -915,7 +915,7 @@ test: schema_test docs_check
 	@cd ${MAIL_SRV} && go test ./...
 	@cd ${NOTIFICATION_SRV} && go test ./...
 	@cd ${PHOTO_SRV} && go test ./...
-	@cd ${ANTHOLOGY_SRV} && go test ./...
+	@cd ${CURATION_SRV} && go test ./...
 	@cd ${VIDEO_SRV} && go test ./...
 	@cd ${EXPORT_SRV} && go test ./...
 	@cd ${ACTIVITYPUB_SRV} && go test ./...

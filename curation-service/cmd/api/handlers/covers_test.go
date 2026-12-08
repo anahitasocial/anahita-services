@@ -6,7 +6,7 @@ import (
 
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
-	anthology "anthology/data/services"
+	curation "curation/data/services"
 )
 
 // Storage that signs whatever it is asked to.
@@ -25,10 +25,10 @@ func (signingFiles) BatchPresign(paths []string) ([]string, error) {
 // THE RULE THIS GUARDS: a collection's cover, and an article's in it, are
 // given at addresses a browser can load, signed as every other picture is.
 func TestACollectionsCoverIsSigned(t *testing.T) {
-	collection := node(walks, "node.medium.anthology-service.collection.v1", naomi, naomi)
+	collection := node(walks, "node.medium.curation-service.collection.v1", naomi, naomi)
 	collection.CoverFilename = "walks.png"
 	bare := node(amosNote, note, amos, amos)
-	env := &Env{Srv: &anthology.Services{MediaGRPC: &fakeMedia{}, FilesGRPC: signingFiles{}}}
+	env := &Env{Srv: &curation.Services{MediaGRPC: &fakeMedia{}, FilesGRPC: signingFiles{}}}
 
 	batchPresignPaths(env, []*entities.AnahitaNode{collection, bare})
 

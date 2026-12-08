@@ -78,7 +78,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#photo-service">Photo posts</a> <span class="count">16</span></li>
 <li><a href="#video-service">Video and audio posts</a> <span class="count">22</span></li>
 <li><a href="#audio">Audio posts</a> <span class="count">1</span></li>
-<li><a href="#anthology-service">Collections</a> <span class="count">19</span></li>
+<li><a href="#curation-service">Collections</a> <span class="count">19</span></li>
 <li><a href="#like-service">Likes</a> <span class="count">3</span></li>
 <li><a href="#link-preview-service">Link previews</a> <span class="count">4</span></li>
 <li><a href="#hashtag-service">Hashtags</a> <span class="count">10</span></li>
@@ -9576,9 +9576,9 @@ who may call it: somebody signed in.">
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).UploadCover</code></p>
 </details>
 </section>
-<section id="anthology-service" class="service">
+<section id="curation-service" class="service">
 <p class="group">Posts</p>
-<h2>Collections <code>anthology-service</code></h2>
+<h2>Collections <code>curation-service</code></h2>
 <p>Posts gathered and put in order by somebody: each a post of its own, with a title, a description and a cover, holding up to 100 posts of any kind (<a href="../collections.md">collections.md</a>).</p>
 <details class="route" id="getCollectionsForByPostId" data-search="get /collections/for/{post_id} which of a profile&#39;s collections hold a post the ids of the ones the viewer may see, of the viewer&#39;s own unless `owner_id` names another profile: what add to collection ticks.
 
@@ -9597,12 +9597,12 @@ who may call it: somebody signed in.">
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
-<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-anthology.HoldersResponse">anthology.HoldersResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-curation.HoldersResponse">curation.HoldersResponse</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Holders</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Holders</code></p>
 </details>
 <details class="route" id="getCollectionsById" data-search="get /collections/{id} one collection without its posts, which are read with `get /collections/{id}/items`.
 
@@ -9626,7 +9626,7 @@ who may call it: anyone, signed in or not.">
 <tr><td class="status s4">404</td><td>there is no such collection</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Read</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Read</code></p>
 </details>
 <details class="route" id="patchCollectionsById" data-search="patch /collections/{id} change a collection&#39;s title and description who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/collections/{id}</code> <span class="summary">Change a collection&#39;s title and description</span></summary>
@@ -9657,7 +9657,7 @@ who may call it: anyone, signed in or not.">
 <tr><td class="status s4">404</td><td>there is no such collection</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Edit</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Edit</code></p>
 </details>
 <details class="route" id="deleteCollectionsById" data-search="delete /collections/{id} delete a collection the posts in it are left alone.
 
@@ -9682,7 +9682,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">404</td><td>there is no such collection</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Delete</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Delete</code></p>
 </details>
 <details class="route" id="patchCollectionsByIdAccess" data-search="patch /collections/{id}/access change who may see it who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/collections/{id}/access</code> <span class="summary">Change who may see it</span></summary>
@@ -9711,7 +9711,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">404</td><td>there is no such collection</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditAccess</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).EditAccess</code></p>
 </details>
 <details class="route" id="patchCollectionsByIdCommentStatus" data-search="patch /collections/{id}/comment-status open or close replies who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/collections/{id}/comment-status</code> <span class="summary">Open or close replies</span></summary>
@@ -9740,7 +9740,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">404</td><td>there is no such collection</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditCommentStatus</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).EditCommentStatus</code></p>
 </details>
 <details class="route" id="getCollectionsByIdItems" data-search="get /collections/{id}/items the posts in a collection in its order, each only to somebody who could see it anyway: a public collection holding a followers-only post shows that post to followers alone. the total is of the ones the viewer can see.
 
@@ -9766,7 +9766,7 @@ who may call it: anyone, signed in or not.">
 <tr><td class="status s4">404</td><td>there is no such collection</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Items</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Items</code></p>
 </details>
 <details class="route" id="patchCollectionsByIdItems" data-search="patch /collections/{id}/items put a collection&#39;s posts in a new order every post it holds, each once, in the order they are to be in.
 
@@ -9799,7 +9799,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">422</td><td><code>order_mismatch</code>: it does not name each post the collection holds, once<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditOrder</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).EditOrder</code></p>
 </details>
 <details class="route" id="putCollectionsByIdItemsByPostId" data-search="put /collections/{id}/items/{post_id} put a post in a collection at the end. any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. for whoever may change the collection, and on a group whoever the group lets post collections there.
 
@@ -9827,7 +9827,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">429</td><td>the viewer put in 200 posts in the last hour</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).PutItem</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).PutItem</code></p>
 </details>
 <details class="route" id="deleteCollectionsByIdItemsByPostId" data-search="delete /collections/{id}/items/{post_id} take a post out of a collection for whoever may change the collection, and for the post&#39;s author, who may always take their post out.
 
@@ -9853,7 +9853,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">404</td><td>there is no such collection, or the post is not in it</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).DeleteItem</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).DeleteItem</code></p>
 </details>
 <details class="route" id="putCollectionsByIdPin" data-search="put /collections/{id}/pin pin it to the profile it is on a profile has one pinned post, which a collection can be: pinning another moves it (permissions.md). answers with the collection.
 
@@ -9878,7 +9878,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">404</td><td>there is no such collection</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Pin</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Pin</code></p>
 </details>
 <details class="route" id="deleteCollectionsByIdPin" data-search="delete /collections/{id}/pin take its pin off a profile has one pinned post, which a collection can be: pinning another moves it (permissions.md). answers with the collection.
 
@@ -9903,7 +9903,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">404</td><td>there is no such collection</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Unpin</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Unpin</code></p>
 </details>
 <details class="route" id="patchCollectionsByIdQuotePolicy" data-search="patch /collections/{id}/quote-policy change who may quote it who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/collections/{id}/quote-policy</code> <span class="summary">Change who may quote it</span></summary>
@@ -9932,7 +9932,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">404</td><td>there is no such collection</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditQuotePolicy</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).EditQuotePolicy</code></p>
 </details>
 <details class="route" id="patchCollectionsByIdReplyAccess" data-search="patch /collections/{id}/reply-access change who may reply who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/collections/{id}/reply-access</code> <span class="summary">Change who may reply</span></summary>
@@ -9961,7 +9961,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">404</td><td>there is no such collection</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditReplyAccess</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).EditReplyAccess</code></p>
 </details>
 <details class="route" id="patchCollectionsByIdWarning" data-search="patch /collections/{id}/warning give it a content warning, or take it off as for any post: its kind, and for `other` its words. an empty `warning` takes it off.
 
@@ -9994,7 +9994,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">404</td><td>there is no such collection</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditWarning</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).EditWarning</code></p>
 </details>
 <details class="route" id="getCollectionsByOwnerId" data-search="get /collections/{owner_id}/ a profile&#39;s collections those the viewer may see, without their posts.
 
@@ -10023,7 +10023,7 @@ who may call it: anyone, signed in or not.">
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Browse</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Browse</code></p>
 </details>
 <details class="route" id="postCollectionsByOwnerId" data-search="post /collections/{owner_id}/ make a collection empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time. its cover is put up as any post&#39;s is (`post /covers/{id}/`).
 
@@ -10060,7 +10060,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">404</td><td>there is no such profile</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Add</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Add</code></p>
 </details>
 <details class="route" id="getCollectionsByOwnerIdPins" data-search="get /collections/{owner_id}/pins a profile&#39;s pinned collections in the order it chose, of the ones the viewer may see: the web app puts them first in the collections tab. apart from the profile&#39;s one pinned post.
 
@@ -10082,7 +10082,7 @@ who may call it: anyone, signed in or not.">
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).Pins</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Pins</code></p>
 </details>
 <details class="route" id="putCollectionsByOwnerIdPins" data-search="put /collections/{owner_id}/pins pin a profile&#39;s collections, in order the whole list, which pins, unpins and orders them: up to six of the profile&#39;s own collections. for whoever runs the profile. answers with the list.
 
@@ -10114,7 +10114,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">422</td><td><code>too_many_pins</code>: more than six; <code>pin_not_allowed</code>: one is not a collection of the profile&#39;s<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>anthology/cmd/api/handlers.(*collectionHandler).EditPins</code></p>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).EditPins</code></p>
 </details>
 </section>
 <section id="like-service" class="service">
@@ -14849,16 +14849,6 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-anthology.HoldersResponse" data-search="anthology.holdersresponse data">
-<h3>anthology.HoldersResponse</h3>
-<p>The ids of the collections that hold it.</p>
-<table>
-<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
-<tbody>
-<tr><td><code>data</code> <span class="required">always</span></td><td>list of integer or null</td><td></td></tr>
-</tbody>
-</table>
-</div>
 <div class="route schema" id="schema-atproto.ImportPreview" data-search="atproto.importpreview following most posts_of_each">
 <h3>atproto.ImportPreview</h3>
 <p>What following here whoever the viewer follows on Bluesky would do, before it is done.</p>
@@ -15506,6 +15496,16 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>activeHalfyear</code> <span class="required">always</span></td><td>integer</td><td>Those active in the last six months.</td></tr>
 <tr><td><code>activeMonth</code> <span class="required">always</span></td><td>integer</td><td>Those active in the last month.</td></tr>
 <tr><td><code>total</code> <span class="required">always</span></td><td>integer</td><td>All of them.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-curation.HoldersResponse" data-search="curation.holdersresponse data">
+<h3>curation.HoldersResponse</h3>
+<p>The ids of the collections that hold it.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>data</code> <span class="required">always</span></td><td>list of integer or null</td><td></td></tr>
 </tbody>
 </table>
 </div>

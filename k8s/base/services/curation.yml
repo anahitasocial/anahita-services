@@ -1,21 +1,21 @@
-# anthology-service: Collections, posts gathered and put in order.
+# curation-service: Collections, posts gathered and put in order.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: anthology-service
+  name: curation-service
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: anthology-service
+      app: curation-service
   template:
     metadata:
       labels:
-        app: anthology-service
+        app: curation-service
     spec:
       containers:
-        - name: anthology-service
-          image: anahita/anthology-service
+        - name: curation-service
+          image: anahita/curation-service
           ports:
             - name: http
               containerPort: 80
@@ -146,10 +146,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: anthology-service
+  name: curation-service
 spec:
   selector:
-    app: anthology-service
+    app: curation-service
   ports:
     - name: http
       port: 80

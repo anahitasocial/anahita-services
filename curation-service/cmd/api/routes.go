@@ -3,7 +3,7 @@ package main
 import (
 	"net/http"
 
-	"anthology/cmd/api/handlers"
+	"curation/cmd/api/handlers"
 
 	"anahita-libs/apidoc"
 	libs_constants "anahita-libs/constants"
@@ -32,9 +32,9 @@ func NewRoutes(
 }
 
 // Init registers the routes, each with its description, and answers with
-// the descriptions: docs/api/anthology-service.json is made of them.
+// the descriptions: docs/api/curation-service.json is made of them.
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
-	doc := apidoc.NewService("anthology-service", "Collections",
+	doc := apidoc.NewService("curation-service", "Collections",
 		"Posts gathered and put in order by somebody: each a post of its own, with a title, a "+
 			"description and a cover, holding up to 100 posts of any kind (collections.md).")
 	api := doc.On(e)

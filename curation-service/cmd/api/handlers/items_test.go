@@ -17,9 +17,9 @@ import (
 	"anahita-libs/permissions"
 	"anahita-libs/responses"
 	"anahita-libs/validators"
-	anthperms "anthology/cmd/api/permissions"
-	"anthology/constants"
-	anthology "anthology/data/services"
+	anthperms "curation/cmd/api/permissions"
+	"curation/constants"
+	curation "curation/data/services"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/labstack/echo/v4"
@@ -84,7 +84,7 @@ func (f fakeActors) Read(id int64, viewer *entities.Viewer) (*entities.AnahitaNo
 		kind = libs.NodeActorGroupEntityType
 	}
 	actor := node(id, kind, id, id)
-	actor.FeaturesRaw = []byte(`[{"service":"anthology-service","add_permissions":[{"entity":"collection","access":"` +
+	actor.FeaturesRaw = []byte(`[{"service":"curation-service","add_permissions":[{"entity":"collection","access":"` +
 		f.collectionsBy + `"}]}]`)
 	return actor, nil
 }
@@ -248,7 +248,7 @@ func world(holding ...int64) (*collectionHandler, *fakeEdges) {
 	}
 	return &collectionHandler{&Env{
 		Perms: &anthperms.Permissions{Media: fakePerms{}},
-		Srv: &anthology.Services{
+		Srv: &curation.Services{
 			MediaGRPC: &fakeMedia{nodes: map[int64]*entities.AnahitaNode{
 				walks:             node(walks, constants.NodeMediumCollectionType, naomi, naomi),
 				holdens:           node(holdens, constants.NodeMediumCollectionType, holden, holden),

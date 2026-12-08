@@ -10,7 +10,7 @@ const (
 	TextService = "text-service"
 	// The `service` of a collection's node: posts gathered and put in
 	// order by somebody (docs/plans/collections.md, roadmap row 66).
-	AnthologyService = "anthology-service"
+	CurationService = "curation-service"
 
 	// Node Types
 	NodeActorPrefixEntityType  = "node.actor."
@@ -30,7 +30,7 @@ const (
 	// A collection: posts of any kind, gathered and put in order. Each is
 	// an edge.medium.citation.v1 from it to the post, its place in the
 	// edge's ordering.
-	NodeMediumCollectionEntityType = "node.medium.anthology-service.collection.v1"
+	NodeMediumCollectionEntityType = "node.medium.curation-service.collection.v1"
 	// A channel: a site's feed, verified, as a profile to follow. Served by
 	// actor-service as a group is; connected, and its feed read, by
 	// Channel-service (docs/plans/done/channel.md).

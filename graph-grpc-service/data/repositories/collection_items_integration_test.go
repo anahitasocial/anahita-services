@@ -48,7 +48,7 @@ func TestACollectionShowsItsPostsInOrderAsEachMaySeeThem(t *testing.T) {
 		 (103,` + note + `,'','only me','n103','myself',1,1,` + personType + `,1,NOW(),NOW()),
 		 (104,` + note + `,'','by amos','n104','public',1,3,` + personType + `,3,NOW(),NOW()),
 		 (105,` + note + `,'','tied','n105','public',1,1,` + personType + `,1,NOW(),NOW()),
-		 (200,` + collectionType + `,'anthology-service','Walks','','c200','public',1,1,` + personType + `,1,NOW(),NOW())`,
+		 (200,` + collectionType + `,'curation-service','Walks','','c200','public',1,1,` + personType + `,1,NOW(),NOW())`,
 		// Put in out of the order of their ids; 105 ties with 101 and,
 		// put in after it, comes after it.
 		`INSERT INTO edges (type,node_a_id,node_a_type,node_b_id,node_b_type,ordering,created_at) VALUES

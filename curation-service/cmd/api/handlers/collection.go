@@ -11,7 +11,7 @@ import (
 	"anahita-libs/permissions"
 	"anahita-libs/requests"
 	"anahita-libs/responses"
-	"anthology/constants"
+	"curation/constants"
 
 	"github.com/gosimple/slug"
 	"github.com/labstack/echo/v4"
@@ -169,7 +169,7 @@ func (h *collectionHandler) Add(c echo.Context) error {
 
 	medium := entities.NewAnahitaNode()
 	medium.Type = constants.NodeMediumCollectionType
-	medium.Service = constants.AnthologyService
+	medium.Service = constants.CurationService
 	medium.OwnerID = owner.ID
 	medium.OwnerType = owner.Type
 	medium.Owner = owner

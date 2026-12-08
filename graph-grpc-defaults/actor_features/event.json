@@ -40,7 +40,7 @@
         "include_common_permissions": ["content_creator"]
     },
     {
-        "service": "anthology-service",
+        "service": "curation-service",
         "node_types": ["collection"],
         "composers": ["collection"],
         "enabled": true,

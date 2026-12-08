@@ -27,7 +27,7 @@ func TestEveryKindOfPostHasOnePageAndOneAnswer(t *testing.T) {
 		"/notes/12": "node.medium.text-service.note.v1", "/photos/12": "node.medium.photo-service.photo.v1",
 		"/videos/12": "node.medium.video-service.video.v1", "/audio/12": "node.medium.video-service.audio.v1",
 		"/articles/12": "node.medium.text-service.article.v1", "/topics/12": TopicType,
-		"/collections/12": "node.medium.anthology-service.collection.v1",
+		"/collections/12": "node.medium.curation-service.collection.v1",
 	} {
 		if Page(want, 12) != page {
 			t.Errorf("%s is read at %s, want %s", want, Page(want, 12), page)
@@ -42,7 +42,7 @@ func TestEveryKindOfPostHasOnePageAndOneAnswer(t *testing.T) {
 		t.Error("a topic goes out")
 	}
 	if len(FederatingTypes()) != len(Kinds)-1 || !Federates("node.medium.video-service.audio.v1") ||
-		!Federates("node.medium.anthology-service.collection.v1") {
+		!Federates("node.medium.curation-service.collection.v1") {
 		t.Errorf("going out: %v", FederatingTypes())
 	}
 }

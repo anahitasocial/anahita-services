@@ -6,16 +6,16 @@ import (
 	"anahita-libs/event"
 	an_mw "anahita-libs/middleware"
 	"anahita-libs/ratelimit"
-	"anthology/cmd/api/permissions"
-	"anthology/config"
-	anthology "anthology/data/services"
+	"curation/cmd/api/permissions"
+	"curation/config"
+	curation "curation/data/services"
 
 	"github.com/labstack/echo/v4"
 )
 
 type Env struct {
 	Config *config.Config
-	Srv    *anthology.Services
+	Srv    *curation.Services
 	Perms  *permissions.Permissions
 	// The bus, for telling a post's author it was put in a collection.
 	Publisher *event.Publisher
