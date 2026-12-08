@@ -13589,7 +13589,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-MediumNodeItem" data-search="mediumnodeitem access alias audio author authorized comment_count content cover_urls created_at deleted files hidden id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer item_count language library_only likes_count link_preview link_previews media_elsewhere media_removed mimetype origin_domain owner parent_id portrait_urls quote quote_count quote_id repost_count root_id title type uri video warning written_by">
+<div class="route schema" id="schema-MediumNodeItem" data-search="mediumnodeitem access alias audio author authorized comment_count content cover_urls created_at deleted draft files hidden id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer item_count language library_only likes_count link_preview link_previews media_elsewhere media_removed mimetype origin_domain owner parent_id portrait_urls quote quote_count quote_id repost_count root_id title type uri video warning written_by">
 <h3>MediumNodeItem</h3>
 <p>A post or a reply in a list.</p>
 <table>
@@ -13605,6 +13605,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>cover_urls</code></td><td>map of <a href="#schema-Image">Image</a></td><td>Media URLs</td></tr>
 <tr><td><code>created_at</code></td><td>time</td><td>When it was written.</td></tr>
 <tr><td><code>deleted</code></td><td>boolean</td><td>On a reply: removed, and kept as an empty placeholder because other replies hang from it. It carries no text and no author.</td></tr>
+<tr><td><code>draft</code></td><td>boolean</td><td>That it is a draft, seen by its author alone: in a list, their own drafts (<code>?drafts=1</code>).</td></tr>
 <tr><td><code>files</code></td><td>list of <a href="#schema-PhotoFile">PhotoFile</a></td><td>The images of a photo post, in order. The first is the one portrait_urls shows.</td></tr>
 <tr><td><code>hidden</code></td><td>boolean</td><td>On a reply: hidden from its thread. Sent only to somebody who may show it again.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>

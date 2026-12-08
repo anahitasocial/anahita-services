@@ -60,6 +60,9 @@ type MediumNodeItem struct {
 	// photos or videos, which alone lists it with the rest (roadmap row
 	// 178).
 	LibraryOnly bool `json:"library_only,omitempty"`
+	// That it is a draft, seen by its author alone: in a list, their own
+	// drafts (`?drafts=1`).
+	Draft bool `json:"draft,omitempty"`
 	// On a note that quotes a post: that post, or why it is not shown.
 	Quote *QuoteEmbed `json:"quote,omitempty"`
 	// The id of the post it quotes, whether or not it is shown.
@@ -288,6 +291,7 @@ func (r *MediumNodeResponse) MapMediumNodeItem(node *entities.AnahitaNode) *Medi
 		MediaElsewhere:       NewElsewhere(node),
 		Warning:              NewWarning(node),
 		LibraryOnly:          node.LibraryOnly,
+		Draft:                node.Draft,
 		Quote:                NewQuoteEmbed(node),
 		QuoteID:              node.QuoteID,
 		Deleted:              node.RootID > 0 && node.DeletedAt != nil,

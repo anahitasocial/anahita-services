@@ -599,7 +599,7 @@ timelines 2; Who can add 1.
 | 2. Albums as a kind of collection | ➖ | Built and taken out on 2026-12-07, before any release (decision 41) |
 | 3. A published post's pictures final, their descriptions and focal points in its Edit | ✅ | 2026-12-07 (decision 43) |
 | 4. A photo post's views: Masonry, Grid, the carousel, a Slide show | ✅ | The web app, 2026-12-07 (decision 41); Stacked built and taken out the same day, its photos too large to be seen whole |
-| 5. Drafts made from Add to collection with their audience, the Draft chip and Publish, the announcement post, authors told once, suggested collections, Remove in Cited by | 🚧 | Begun 2026-12-07 (decisions 49 to 52, 54); the services' drafts, Publish, authors told once and suggested collections done; the web app's part next |
+| 5. Drafts made from Add to collection with their audience, the Draft chip and Publish, the announcement post, authors told once, suggested collections, Remove in Cited by | 🚧 | Begun 2026-12-07 (decisions 49 to 52, 54); drafts, Publish, authors told once, suggested collections and Remove in Cited by done, in the services and the web app; the announcement post left |
 | 6. Receiving collections from other servers | ⬜ | Decision 48 |
 | 7. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, sent as decision 47 says | ⬜ | Decisions 27 to 29 and 47; `@mui/lab` needs `@mui/material` 9.6 |
 | 8. Who can add: the setting, invitations, Added by | ⬜ | Decision 26 |

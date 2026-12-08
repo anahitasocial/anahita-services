@@ -196,8 +196,6 @@ the code ([curation-service](api/index.html)).
 
 Not yet, in the order of [the plan](plans/collections.md#status):
 
-- The web app's part of drafts and suggestions: New collection with its
-  audience, the Draft chip and Publish, and Suggested in Add to
-  collection.
+- The announcement post, sent once when a collection is published.
 - Collections received from other servers.
 - Timelines.

@@ -1243,6 +1243,10 @@
             "description": "On a reply: removed, and kept as an empty placeholder because other replies hang from it. It carries no text and no author.",
             "type": "boolean"
           },
+          "draft": {
+            "description": "That it is a draft, seen by its author alone: in a list, their own drafts (`?drafts=1`).",
+            "type": "boolean"
+          },
           "files": {
             "description": "The images of a photo post, in order. The first is the one portrait_urls shows.",
             "items": {
