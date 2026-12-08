@@ -156,9 +156,11 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Fixed
 
-- A Bluesky handle in a post, `@worf.bsky.social`, names that profile on
-  Bluesky. It was read as `@worf`, whoever here has that handle, who was
-  told they were mentioned. `thanks @worf.` still names `worf`.
+- A Bluesky handle in a post, one ending in `.bsky.social` for example,
+  names that profile on Bluesky. It was read as the name before its first
+  dot, whoever here has that handle, who was told they were mentioned. A
+  name followed by a full stop, at the end of a sentence, is still read
+  as the name alone.
 - Somebody on another server named in a post is linked to their profile's
   page in what other servers are sent, as Mastodon links them, so its app
   opens them as a profile rather than in a new tab. The `Mention` tag
@@ -337,7 +339,7 @@ Releases before v1.0.17 are described on GitHub, under
    volume, so the broker starts again, empty. That loses nothing kept: the
    queues are the services' own, made as each starts and gone when it
    stops. Remove the old broker and its volume, change `AMQP_ADDR` in
-   `secrets.env` to `amqps://…@rabbitmq:5671`, and apply:
+   `secrets.env` to `amqps://user:password@rabbitmq:5671`, and apply:
 
    ~~~sh
    kubectl --kubeconfig ~/.kube/<your-site>.yaml -n anahita delete statefulset/rabbitmq pvc/data-rabbitmq-0
@@ -453,7 +455,8 @@ Releases before v1.0.17 are described on GitHub, under
    were three minutes and 50 MB; a video it does not take, over the
    account's daily limit or not ready in five minutes, goes as a card, as
    before ([Federation](docs/federation.md#answering-on-bluesky)).
-3. **RSS feeds:** a profile's newest 20 public posts at `/@ana.rss`, and a
+3. **RSS feeds:** a profile's newest 20 public posts at its address with
+   `.rss`, and a
    hashtag's, a location's and a shared custom feed's at their address and
    `.rss`, served by web-shell and named in each page's head, for reading
    in any feed reader; nothing counted ([Web shell](docs/web-shell.md#rss-feeds)).
