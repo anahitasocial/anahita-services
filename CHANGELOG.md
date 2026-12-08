@@ -10,6 +10,18 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+- A post found by search, or listed under a hashtag or a location, says
+  whether the viewer liked it, reposted it and saved it, as a feed's
+  posts do: `is_liked_by_viewer`, `is_reposted_by_viewer` and
+  `is_saved_by_viewer` on `GET /search/` and
+  `GET /{hashtags,locations}/:id/inbounds`. They were always false, so
+  a post liked already showed as not
+  ([Search](docs/search.md#what-is-found-at-all)).
+
 ## v1.13.0 Birth, 2026-12-08
 
 ### Added

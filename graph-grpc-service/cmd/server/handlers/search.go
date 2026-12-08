@@ -48,6 +48,7 @@ func (h *searchHandler) Browse(ctx context.Context, req *graphpb.SearchBrowseReq
 	if err != nil {
 		return nil, err
 	}
+	markViewerState(h.env, viewer.ID, nodes)
 
 	return &graphpb.SearchBrowseResponse{
 		Nodes: services.NodesToGrpc(nodes),

@@ -191,7 +191,11 @@ of any of its pictures, the last as well as the first, or is a photo or a
 video with somebody of that name or handle in it, and is one the searcher
 may see; see [Permissions](permissions.md). A photo post found is answered
 with all its pictures, as a feed has it, and so are a hashtag's, a
-location's and the liked posts.
+location's and the liked posts. Each post found says, to the searcher
+alone, whether they liked it, reposted it and saved it
+(`is_liked_by_viewer`, `is_reposted_by_viewer`, `is_saved_by_viewer`), as a
+feed's posts do, so that its Like and Repost show as they are
+(`markViewerState`, graph-grpc-service; since v1.13.1).
 
 **Where it looks** (`scope` on `GET /search/`), each a tab in the web app:
 

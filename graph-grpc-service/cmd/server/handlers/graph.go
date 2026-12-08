@@ -58,6 +58,7 @@ func (h *graphHandler) BrowseConnectionNodes(ctx context.Context, req *graphpb.B
 	if err != nil {
 		return &graphpb.BrowseConnectionNodesResponse{}, err
 	}
+	markViewerState(h.env, viewer.ID, result)
 
 	return &graphpb.BrowseConnectionNodesResponse{
 		Nodes: services.NodesToGrpc(result),
