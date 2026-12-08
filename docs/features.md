@@ -4,7 +4,10 @@ What Anahita does, set out by the 128 questions FediDB compares fediverse
 software by (https://fedidb.com/software/features), answered from the code on
 2026-11-03 and kept up to date as the roadmap's rows are done. It is what an
 operator choosing software reads, and what FediDB's answers for Anahita are
-taken from. The same answers are on Anahita's page there.
+taken from. The same answers are on Anahita's page there, but for one:
+FediDB is told only what is built, so **planned** is No there until it is
+released, and then Yes with its version (the user, 2026-12-08: plans change,
+and features ship faster than a listing is reviewed).
 
 **Yes** is built; **partly** is done in Anahita's own way, said beside it;
 **planned** has a plan; **no** is not built and not planned. What is not built
@@ -39,7 +42,7 @@ is gathered at the end, [for planning](#not-built).
 | Passkeys and security keys | yes | [Signing in](signing-in.md) |
 | Sign in with an organisation's accounts | planned | OpenID Connect, CAS and LDAP in the first quarter of 2027; SAML built when an organisation asks for it, and reached through Keycloak until then: [Signing in with an organisation's own accounts](plans/organisation-sign-in.md) (row 159) |
 | Profile metadata fields | no | One website link, and pronouns |
-| Verified profile links | yes | A domain proved by a DNS record, the mark beside the name, and a link Mastodon ticks ([Profiles](profiles.md#its-domain)) |
+| Verified profile links | yes | A domain proved by a DNS record, the mark beside the name, and a link the fediverse marks as verified ([Profiles](profiles.md#its-domain)) |
 | Profile header image | yes | A cover photo |
 | Bot accounts | no | |
 | Several identities under one login | partly | A channel's admins post and reply as it ([Channels](channels.md)) |
@@ -52,7 +55,7 @@ is gathered at the end, [for planning](#not-built).
 | Content warnings | yes | An author's or the administrators', on any post, shown behind the warning, sent with it to both networks and read from them; each reader chooses Show, Warn or Hide for each kind; Made with AI as a sixth kind ([Content warnings](content-warnings.md)) |
 | Formatted text in posts | yes | |
 | Write in Markdown | yes | Posts are kept as Markdown |
-| Posts over 500 characters | yes | Articles and topics up to 8,000 characters; notes up to 500, as Mastodon and Threads, a link counted as 23 (roadmap row 144) |
+| Posts over 500 characters | yes | Articles and topics up to 8,000 characters; notes up to 500, as on most of the fediverse, a link counted as 23 (roadmap row 144) |
 | Admin-configurable post length | no | |
 | Polls | no | |
 | Scheduled posts | no | |
@@ -64,7 +67,7 @@ is gathered at the end, [for planning](#not-built).
 | Post language | yes | [The language of a post](post-language.md) |
 | Pin posts to a profile | yes | |
 | Local-only posts | yes | Anything not public stays on the server |
-| Automatically delete old posts | no | |
+| Automatically delete old posts | planned | Each person's own choice, off until they turn it on: [Deleting old posts](plans/old-posts.md) (row 132) |
 | Long-form articles | yes | Articles, and topics |
 | Hashtags | yes | [Hashtags and locations](hashtags.md) |
 | Link previews | yes | [Link previews](link-previews.md) |
@@ -86,11 +89,11 @@ is gathered at the end, [for planning](#not-built).
 | Several attachments per post | yes | [Photo posts](photos.md) |
 | More than four attachments per post | yes | Up to 20, set by the operator |
 | Image descriptions (alt text) | yes | |
-| Image focal point | yes | On photos, covers and profile photos, set by tapping where the subject is, and sent and read as Mastodon does: [Focal points](photos.md#focal-points) |
+| Image focal point | yes | On photos, covers and profile photos, set by tapping where the subject is, and sent to and read from the fediverse: [Focal points](photos.md#focal-points) |
 | Sensitive media | yes | Pictures blurred behind a post's warning, here, as sent to both networks, and as received from them and each reader's choice of Show, Warn or Hide for each kind ([Content warnings](content-warnings.md#what-each-reader-chooses)) |
 | Removes location data from photos | yes | Every image is written out again without its metadata, keeping only its colour profile |
 | Camera details (EXIF) | yes | Camera, lens and settings on a photo's page, shared and sent to other servers as Pixelfed sends them when its author chooses, never where it was taken: [Camera details](photos.md#camera-details) |
-| Albums or collections | planned | [Collections and timelines](plans/collections.md) |
+| Albums or collections | yes | A photo post of up to twenty photos is an album; a collection gathers posts of any kind, in the order its curator chooses, a draft until published, and goes to the fediverse as an `OrderedCollection` and to Bluesky as a post ([Collections](collections.md)). Timelines are planned ([Collections and timelines](plans/collections.md)) |
 | Photo filters | no | |
 
 ## Video and audio
@@ -121,7 +124,7 @@ is gathered at the end, [for planning](#not-built).
 | Follow hashtags | yes | And locations |
 | Lists | planned | Kept for later: [Lists of profiles](plans/lists.md), shared across Anahita servers and Bluesky (row 189). Custom feeds hold up to 100 chosen profiles until then ([Custom feeds](feeds.md)) |
 | Bookmarks | yes | Saved posts |
-| Join fediverse groups | planned | Roadmap row 73 |
+| Join fediverse groups | planned | [Groups on the fediverse](plans/federated-groups.md) (row 73) |
 | Host groups or communities | yes | [Groups](groups.md) |
 | Interact from another server | yes | Both ways: `/authorize_interaction` for people here, and + Follow and answering from one's own server for visitors ([Federation](federation.md#from-a-page-on-another-server)) |
 | Events | yes | [Events](events.md) |
@@ -179,7 +182,7 @@ is gathered at the end, [for planning](#not-built).
 | RFC 9421 HTTP signatures | yes | Read with RSA, ECDSA, Ed25519 and ML-DSA-44 keys; sent after a draft signature is refused ([Federation](federation.md#signing-keys-and-signed-requests)) |
 | Post-quantum keys (FEP-521a) | yes | Each profile publishes an ML-DSA-44 Multikey; others' are read |
 | Object integrity proofs | no | |
-| Group federation (FEP-1b12) | planned | Roadmap row 73: both ways, each post its author's own, sent out only with their consent |
+| Group federation (FEP-1b12) | planned | [Groups on the fediverse](plans/federated-groups.md) (row 73): both ways, each post its author's own, sent out only with their consent |
 | Fetches missing replies | no | |
 | Diaspora protocol | no | |
 | Nomadic identity | no | |
@@ -221,25 +224,28 @@ Every **no** and **planned** above, gathered for planning.
 
 1. Direct messages: [Direct messages](plans/direct-messages.md)
 2. Translating posts: [Translation](plans/translation.md)
-3. Albums or collections: [Collections and timelines](plans/collections.md)
-4. Joining fediverse groups: roadmap row 73, its plan to be written
+3. Timelines, a kind of collection: [Collections and timelines](plans/collections.md)
+4. Joining fediverse groups: [Groups on the fediverse](plans/federated-groups.md)
 5. An official mobile app, Anahita Mobile
+6. Deleting old posts automatically: [Deleting old posts](plans/old-posts.md)
+7. Lists of profiles: [Lists](plans/lists.md)
+8. Podcast feeds: [Podcasts](plans/podcasts.md)
+9. Signing in with an organisation's accounts:
+   [Signing in with an organisation's accounts](plans/organisation-sign-in.md)
 
 **Decided against, or put off, with why:**
 
 1. Mastodon's client API: Anahita's apps show all of Anahita, which
    Mastodon's do not have a place for (2026-10-12).
-2. Lists: custom feeds are lists already (2026-11-22).
-3. Unlisted posts: Anahita has no public timeline to leave a post out of;
+2. Unlisted posts: Anahita has no public timeline to leave a post out of;
    a server's timeline is a feed somebody makes (2026-11-22).
 
 **Not built, and open to plan:**
 
 1. **Accounts:** profile fields; bot accounts.
 2. **Posting:** polls; scheduled posts; a post length the operator sets;
-   custom emoji; deleting old posts automatically, each person's own choice
-   (planned: [old-posts.md](plans/old-posts.md), row 132).
-3. **Media:** a focal point; photo filters.
+   custom emoji.
+3. **Media:** photo filters.
 4. **Video:** adaptive streaming (HLS); captions, and automatic ones; live
    streaming; chapters; playlists; peer-to-peer delivery.
 5. **Interactions:** emoji reactions; downvotes.
