@@ -282,3 +282,39 @@ func TestACollectionDeletedIsADelete(t *testing.T) {
 		t.Errorf("deleted %v", deleted[0].payload["object"])
 	}
 }
+
+// THE RULE THIS GUARDS (decisions 50 and 51, the user, 2026-12-07): a draft
+// collection is sent nowhere, not when a post is put in it and not by the
+// sweep; published, it goes out as it is then, with what it holds.
+func TestADraftCollectionGoesNowhereUntilPublished(t *testing.T) {
+	w, _, _ := collectionWorld(t)
+	// The node the store keeps, not a copy of it.
+	var collection *entitiesNode
+	for _, n := range w.nodes.people {
+		if n.ID == collectionID {
+			collection = n
+		}
+	}
+	if collection == nil {
+		t.Fatal("no collection")
+	}
+	collection.Draft = true
+
+	if err := w.h.HandleEvent(itemEvent("added", noteID)); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.h.HandleEvent(collectionEvent("edited")); err != nil {
+		t.Fatal(err)
+	}
+	if len(w.queue.sent) != 0 || w.objects.kept[collectionID] != nil {
+		t.Fatalf("a draft was sent: %+v", w.queue.sent)
+	}
+
+	collection.Draft = false
+	if err := w.h.HandleEvent(collectionEvent("added")); err != nil {
+		t.Fatal(err)
+	}
+	if len(sentOfType(w, "Create")) == 0 {
+		t.Errorf("published, it was not sent: %+v", w.queue.sent)
+	}
+}

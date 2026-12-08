@@ -53,7 +53,8 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	collections.GET("/:owner_id/", r.handler.Collection.Browse, r.setViewer).
 		Summary("A profile's collections").
-		Describe("Those the viewer may see, without their posts.").
+		Describe("Those the viewer may see, without their posts. A draft is in none of them: "+
+			"`drafts=1` lists the viewer's own drafts here instead.").
 		Viewer(apidoc.Anyone).
 		Takes(media.Browse).
 		Sends(http.StatusOK, responses.List[*responses.MediumNodeItem]{})
@@ -71,13 +72,29 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Summary("Make a collection").
 		Describe("Empty, with a title and, if it says, what it gathers: posts are put in it "+
 			"afterwards, one at a time. Its cover is put up as any post's is "+
-			"(`POST /covers/{id}/`).").
+			"(`POST /covers/{id}/`). With `draft`, it is seen by whoever made it alone, and "+
+			"nobody is told of it and nothing of it is sent to other servers until it is "+
+			"published (`POST /collections/{id}/publish`).").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
 		Takes(handlers.NewCollectionAddRequest()).
 		Sends(http.StatusCreated, responses.MediumNode{}).
 		Refuses(http.StatusForbidden, "the viewer may not make one here").
 		Refuses(http.StatusNotFound, "there is no such profile")
+
+	collections.POST("/:id/publish", r.handler.Collection.Publish, r.authorize).
+		Summary("Publish a draft collection").
+		Describe("From now, seen by whoever its audience says, and dated now. Its profile's "+
+			"followers' servers are sent it when it is public, and the authors of the posts in "+
+			"it are told of it once. Whoever made it alone may. `access` sets its audience; "+
+			"left out, the one it was made with.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&requests.MediumPublishRequest{}).
+		Sends(http.StatusOK, responses.MediumNode{}).
+		Refuses(http.StatusForbidden, "the viewer may not publish it").
+		Refuses(http.StatusNotFound, "no such draft of theirs").
+		Refuses(http.StatusConflict, "it is published already")
 
 	collections.PATCH("/:id", r.handler.Collection.Edit, r.authorize).
 		Summary("Change a collection's title and description").
@@ -136,6 +153,17 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Summary("Which of a profile's collections hold a post").
 		Describe("The ids of the ones the viewer may see, of the viewer's own unless "+
 			"`owner_id` names another profile: what Add to collection ticks.").
+		Viewer(apidoc.SignedIn).
+		Takes(&handlers.HoldersRequest{}).
+		Sends(http.StatusOK, handlers.HoldersResponse{})
+
+	collections.GET("/suggested/:post_id", r.handler.Collection.Suggested, r.authorize).
+		Summary("Which of a profile's collections suit a post").
+		Describe("The ids of at most three, the best first: those holding posts with its "+
+			"hashtags, then those holding its author's posts, the viewer's latest first among "+
+			"equals; none holding it already. Of the ones the viewer may see, of the viewer's "+
+			"own unless `owner_id` names another profile: what Add to collection marks "+
+			"Suggested. Worked out from the profile's collections and the post alone.").
 		Viewer(apidoc.SignedIn).
 		Takes(&handlers.HoldersRequest{}).
 		Sends(http.StatusOK, handlers.HoldersResponse{})

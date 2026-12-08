@@ -117,3 +117,85 @@ func TestAPostPutInACollectionTellsItsAuthor(t *testing.T) {
 		t.Errorf("deleted %+v, want Holden's news of post 50 in collection 70, for everybody", gone)
 	}
 }
+
+// The citations from collections to the posts in them.
+type itemEdges struct {
+	an_services.GraphEdgeGRPCInterface
+	edges []*an_entities.AnahitaEdge
+}
+
+func (e *itemEdges) BatchReadByFilters(req *an_services.GraphEdgeBatchReadByFiltersRequest) ([]*an_entities.AnahitaEdge, error) {
+	out := []*an_entities.AnahitaEdge{}
+	for _, edge := range e.edges {
+		if edge.NodeAID == req.NodeAID {
+			out = append(out, edge)
+		}
+	}
+	return out, nil
+}
+
+// THE RULE THIS GUARDS (decision 50, the user, 2026-12-07): a post put in a
+// draft tells nobody, its author not able to open it; published, each
+// author of the posts in it is told then, of whoever put each in, and not
+// of their own.
+func TestADraftsAuthorsAreToldWhenItIsPublished(t *testing.T) {
+	const (
+		naomi, holden, amos = 1, 2, 3
+		hers, his, amoss    = 50, 51, 52
+		draft               = 70
+	)
+	person := constants.NodeActorPersonEntityType
+	note := constants.NodeMediumNoteEntityType
+	graph := &itemGraph{
+		nodes: map[int64]*an_entities.AnahitaNode{
+			naomi:  {ID: naomi, Type: person},
+			holden: {ID: holden, Type: person},
+			amos:   {ID: amos, Type: person},
+			hers:   {ID: hers, Type: note, CreatedBy: naomi},
+			his:    {ID: his, Type: note, CreatedBy: holden},
+			amoss:  {ID: amoss, Type: note, CreatedBy: amos},
+			draft:  {ID: draft, Type: constants.NodeMediumCollectionEntityType, CreatedBy: holden},
+		},
+		// A draft: nobody but Holden sees it.
+		hidden: map[int64]map[int64]bool{naomi: {draft: true}, amos: {draft: true}},
+	}
+	edges := &itemEdges{}
+	for _, post := range []int64{hers, his, amoss} {
+		edges.edges = append(edges.edges, &an_entities.AnahitaEdge{
+			Type: constants.EdgeMediumCitationType, NodeAID: draft, NodeBID: post, CreatedBy: holden,
+		})
+	}
+	kept := &mentionNotifications{}
+	h := &eventHandler{Env: &Env{
+		Srv: &services.Services{
+			GraphNodeGRPC:   graph,
+			GraphEdgeGRPC:   edges,
+			SocialgraphGRPC: &whoseRelations{},
+		},
+		Repos: &repositories.Repositories{Notifications: kept},
+	}}
+
+	if err := h.itemAdded(&event.EventPayload{
+		Name: "edge.item.curation.added.v1", SubjectID: holden, ObjectID: draft, TargetID: hers,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if len(kept.made) != 0 {
+		t.Fatalf("told of a draft: %+v", kept.made)
+	}
+
+	graph.hidden = nil
+	if err := h.collectionPublished(&event.EventPayload{SourceService: "curation-service"}, draft); err != nil {
+		t.Fatal(err)
+	}
+	told := map[int64]int64{}
+	for _, n := range kept.made {
+		if n.Type != NotificationTypeCollectionItemAdd || n.Subject.ID != holden || n.Object.ID != draft {
+			t.Errorf("told %+v", n)
+		}
+		told[n.RecipientID] = n.Target.ID
+	}
+	if len(kept.made) != 2 || told[naomi] != hers || told[amos] != amoss {
+		t.Errorf("told %v; want Naomi of hers and Amos of his, not Holden of his own", told)
+	}
+}

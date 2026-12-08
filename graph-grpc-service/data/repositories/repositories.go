@@ -30,11 +30,13 @@ func NewRepositories(db *sql.DB) *Repositories {
 		Reposts:            NewRepostsRepo(db),
 		Search:             NewSearchRepo(db),
 		HashtagSuggestions: NewHashtagSuggestionsRepo(db),
-		SocialgraphRel:     NewSocialgraphRelRepo(db),
-		ServerBlocks:       NewServerBlocksRepo(db),
-		SocialGraphCounts:  NewSocialGraphCountsRepo(db),
-		SubscriptionsRel:   NewSubscriptionsRelRepo(db),
-		Tags:               NewTagsRepo(db),
+		// Collections that suit a post (roadmap row 66).
+		CollectionSuggestions: NewCollectionSuggestionsRepo(db),
+		SocialgraphRel:        NewSocialgraphRelRepo(db),
+		ServerBlocks:          NewServerBlocksRepo(db),
+		SocialGraphCounts:     NewSocialGraphCountsRepo(db),
+		SubscriptionsRel:      NewSubscriptionsRelRepo(db),
+		Tags:                  NewTagsRepo(db),
 	}
 }
 
@@ -63,7 +65,9 @@ type Repositories struct {
 	Reposts            RepostsRepoInterface
 	Search             SearchRepoInterface
 	HashtagSuggestions HashtagSuggestionsRepoInterface
-	SocialgraphRel     SocialgraphRelInterface
+	// Which of a profile's collections suit a post (roadmap row 66).
+	CollectionSuggestions CollectionSuggestionsRepoInterface
+	SocialgraphRel        SocialgraphRelInterface
 	// The servers each person blocked for themselves (roadmap row 152).
 	ServerBlocks      ServerBlocksInterface
 	SocialGraphCounts SocialGraphCountsInterface

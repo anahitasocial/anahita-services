@@ -31,6 +31,18 @@ Releases before v1.0.17 are described on GitHub, under
   ([Posts going out](docs/federation.md#posts-going-out)), and to
   Bluesky as a post with a card that leads to it. A person's data export
   has each of their collections with its posts, in order.
+- Draft collections: made with `draft`, a collection is seen by whoever
+  made it alone and listed in their drafts (`?drafts=1`); posts go in and
+  out, and nobody is told and nothing is sent until
+  `POST /collections/<id>/publish`. Then the authors of the posts in it
+  are told, one line for each collection ("Worf added 3 of your posts to
+  …"), and a public one goes to other servers
+  ([Drafts](docs/collections.md#drafts)).
+- Suggested collections: `GET /collections/suggested/<post_id>` names
+  at most three of a profile's collections that suit a post, those
+  holding posts with its hashtags first, then those holding its author's
+  posts, worked out from the collections and the post alone. On the
+  graph's gRPC service, `SuggestCollections`.
 
 ### Changed
 
@@ -39,6 +51,13 @@ Releases before v1.0.17 are described on GitHub, under
   its `id` and in its order, to change what each shows and where its
   subject is; anything else is refused with `files_fixed`
   ([Describing a post's images](docs/photos.md#describing-a-posts-images)).
+
+### Fixed
+
+- A public draft article or topic of somebody on the fediverse could be
+  sent to their followers' servers by the sweep that sends what was
+  missed, within two days of being begun, before it was published. Drafts
+  go nowhere until they are.
 
 ### Removed
 

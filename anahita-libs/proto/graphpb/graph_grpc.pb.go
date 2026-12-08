@@ -27,6 +27,7 @@ const (
 	GraphService_ReadShortestPath_FullMethodName      = "/graph.GraphService/ReadShortestPath"
 	GraphService_Trending_FullMethodName              = "/graph.GraphService/Trending"
 	GraphService_ReadInstance_FullMethodName          = "/graph.GraphService/ReadInstance"
+	GraphService_SuggestCollections_FullMethodName    = "/graph.GraphService/SuggestCollections"
 )
 
 // GraphServiceClient is the client API for GraphService service.
@@ -41,6 +42,7 @@ type GraphServiceClient interface {
 	ReadShortestPath(ctx context.Context, in *ReadShortestPathRequest, opts ...grpc.CallOption) (*ReadShortestPathResponse, error)
 	Trending(ctx context.Context, in *TrendingRequest, opts ...grpc.CallOption) (*TrendingResponse, error)
 	ReadInstance(ctx context.Context, in *ReadInstanceRequest, opts ...grpc.CallOption) (*ReadInstanceResponse, error)
+	SuggestCollections(ctx context.Context, in *SuggestCollectionsRequest, opts ...grpc.CallOption) (*SuggestCollectionsResponse, error)
 }
 
 type graphServiceClient struct {
@@ -131,6 +133,16 @@ func (c *graphServiceClient) ReadInstance(ctx context.Context, in *ReadInstanceR
 	return out, nil
 }
 
+func (c *graphServiceClient) SuggestCollections(ctx context.Context, in *SuggestCollectionsRequest, opts ...grpc.CallOption) (*SuggestCollectionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SuggestCollectionsResponse)
+	err := c.cc.Invoke(ctx, GraphService_SuggestCollections_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // GraphServiceServer is the server API for GraphService service.
 // All implementations must embed UnimplementedGraphServiceServer
 // for forward compatibility.
@@ -143,6 +155,7 @@ type GraphServiceServer interface {
 	ReadShortestPath(context.Context, *ReadShortestPathRequest) (*ReadShortestPathResponse, error)
 	Trending(context.Context, *TrendingRequest) (*TrendingResponse, error)
 	ReadInstance(context.Context, *ReadInstanceRequest) (*ReadInstanceResponse, error)
+	SuggestCollections(context.Context, *SuggestCollectionsRequest) (*SuggestCollectionsResponse, error)
 	mustEmbedUnimplementedGraphServiceServer()
 }
 
@@ -176,6 +189,9 @@ func (UnimplementedGraphServiceServer) Trending(context.Context, *TrendingReques
 }
 func (UnimplementedGraphServiceServer) ReadInstance(context.Context, *ReadInstanceRequest) (*ReadInstanceResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReadInstance not implemented")
+}
+func (UnimplementedGraphServiceServer) SuggestCollections(context.Context, *SuggestCollectionsRequest) (*SuggestCollectionsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SuggestCollections not implemented")
 }
 func (UnimplementedGraphServiceServer) mustEmbedUnimplementedGraphServiceServer() {}
 func (UnimplementedGraphServiceServer) testEmbeddedByValue()                      {}
@@ -342,6 +358,24 @@ func _GraphService_ReadInstance_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _GraphService_SuggestCollections_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SuggestCollectionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GraphServiceServer).SuggestCollections(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GraphService_SuggestCollections_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GraphServiceServer).SuggestCollections(ctx, req.(*SuggestCollectionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // GraphService_ServiceDesc is the grpc.ServiceDesc for GraphService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -380,6 +414,10 @@ var GraphService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReadInstance",
 			Handler:    _GraphService_ReadInstance_Handler,
+		},
+		{
+			MethodName: "SuggestCollections",
+			Handler:    _GraphService_SuggestCollections_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

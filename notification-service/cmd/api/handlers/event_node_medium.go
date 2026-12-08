@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	an_constants "anahita-libs/constants"
 	an_entities "anahita-libs/data/entities"
 	"anahita-libs/event"
 	"fmt"
@@ -38,6 +39,14 @@ func (h *eventHandler) eventFormatNodeMediumAdded(payload *event.EventPayload) e
 			return nil
 		}
 		return h.replyAdded(payload, subject, object)
+	}
+
+	// A collection published: the authors of the posts in it are told now
+	// (event_edge_item.go), as well as its profile's subscribers, below.
+	if object.Type == an_constants.NodeMediumCollectionEntityType {
+		if err := h.collectionPublished(payload, object.ID); err != nil {
+			log.Printf("telling the authors of the posts in %d failed: %v", object.ID, err)
+		}
 	}
 
 	// A note that quotes a post is news to that post's author, as well as

@@ -11,13 +11,14 @@ already, and is not a collection ([Photos](photos.md)).
 ## Contents
 
 1. [What a collection is](#what-a-collection-is)
-2. [What is in it](#what-is-in-it)
-3. [Who sees what](#who-sees-what)
-4. [Pinned collections](#pinned-collections)
-5. [On other servers](#on-other-servers)
-6. [Routes](#routes)
-7. [Where the code is](#where-the-code-is)
-8. [What is not built](#what-is-not-built)
+2. [Drafts](#drafts)
+3. [What is in it](#what-is-in-it)
+4. [Who sees what](#who-sees-what)
+5. [Pinned collections](#pinned-collections)
+6. [On other servers](#on-other-servers)
+7. [Routes](#routes)
+8. [Where the code is](#where-the-code-is)
+9. [What is not built](#what-is-not-built)
 
 ## What a collection is
 
@@ -40,6 +41,29 @@ level on a person, a group and an event, its admins on a channel. A
 server that does not want them says so in its `instance.json`:
 `{ "service": "curation-service", "enabled": false }`
 ([What a server offers](instance-features.md)).
+
+## Drafts
+
+A collection is curated where posts are found, not in the composer, which
+is for making posts: Add to collection on any post makes one, with its
+title and its audience, as a **draft** (`draft`), holding that post
+(the user, 2026-12-07).
+
+1. **Seen by whoever made it alone,** as an article's draft is, and in no
+   list but their drafts (`GET /collections/:owner_id/?drafts=1`).
+2. **Posts go in and out of it** as in any collection; each is a citation
+   from the moment it is put in, with who put it in.
+3. **Nobody is told and nothing is sent** while it is a draft: the
+   authors of its posts could not open it, and other servers are sent
+   nothing of it.
+4. **Published** (`POST /collections/:id/publish`, by whoever made it,
+   once), it is dated now and seen by whoever its audience says. Then its
+   profile's subscribers are told of it (`collection_add`), the authors of
+   the posts in it are told, one line for each collection
+   ([Notifications](notifications.md#several-as-one)), and, when it is
+   public, its profile's followers' servers are sent it.
+
+Collections made before drafts count as published.
 
 ## What is in it
 
@@ -71,10 +95,21 @@ out. One person puts in at most 200 posts an hour, every attempt counted
 in Valkey (`ItemsPerHour`, `curation-service/constants`): two whole
 collections in one sitting; past it, `429`.
 
+**Suggested collections.** Add to collection marks those of a profile's
+collections that suit the post (`GET /collections/suggested/:post_id`):
+the ones holding posts with its hashtags first, then the ones holding its
+author's posts, the viewer's most recently added to first among equals;
+at most three, none holding it already, each one the viewer may see.
+They are worked out from the profile's collections and the post alone,
+when asked, and nothing is kept (the user, 2026-12-07).
+
 Its author is told (`collection_item_add`, in the reposts kind of
 [Notifications](notifications.md)), when they may see the collection and
 did not put it in themselves: the news leads to the collection, from
-where they can take it out. Taken out, by anybody, the news goes too.
+where they can take it out. Of a draft, they are told when it is
+published, of each of their posts in it then; several of theirs in one
+collection are one line of their list. Taken out, by anybody, the news
+goes too.
 
 ## Who sees what
 
@@ -128,7 +163,9 @@ the code ([curation-service](api/index.html)).
 | Route | Who | What |
 | --- | --- | --- |
 | `GET /collections/:owner_id/` | anybody | A profile's collections, without their posts |
-| `POST /collections/:owner_id/` `{title, content, access, language, reply_access, quote_policy}` | whoever may post there | Make one, empty |
+| `GET /collections/:owner_id/?drafts=1` | signed in | The viewer's own draft collections there |
+| `POST /collections/:owner_id/` `{title, content, access, language, reply_access, quote_policy, draft}` | whoever may post there | Make one, empty; with `draft`, a draft |
+| `POST /collections/:id/publish` `{access}` | whoever made it | Publish a draft; `409` when it is published already |
 | `GET /collections/:id` | anybody it is shown to | One collection, with `item_count`, how many of its posts the viewer may see |
 | `PATCH /collections/:id` `{title, content, language}` | whoever may change it | Its title and description |
 | `DELETE /collections/:id` | whoever may delete it | Delete it; its posts stay |
@@ -136,6 +173,7 @@ the code ([curation-service](api/index.html)).
 | `GET /collections/:owner_id/pins` | anybody | A profile's pinned collections, in its order, as the viewer may see them |
 | `PUT /collections/:owner_id/pins` `{ids}` | whoever runs the profile | Pin these of its collections, in this order; an empty list unpins them all; `too_many_pins`, `pin_not_allowed` |
 | `GET /collections/for/:post_id?owner_id=` | signed in | Which of a profile's collections hold the post, of the ones the viewer may see; the viewer's own unless `owner_id` names another: what Add to collection ticks |
+| `GET /collections/suggested/:post_id?owner_id=` | signed in | At most three of a profile's collections that suit the post, the best first, none holding it already: what Add to collection marks Suggested ([What is in it](#what-is-in-it)) |
 | `PUT /collections/:id/items/:post_id` | whoever may change it, and on a group whoever may post collections there | Put a post at the end; `item_not_allowed`, `collection_full`; `429` past 200 an hour |
 | `DELETE /collections/:id/items/:post_id` | whoever may change it, and the post's author | Take a post out |
 | `PATCH /collections/:id/items` `{order}` | whoever may change it | A new order; `order_mismatch` |
@@ -145,8 +183,9 @@ the code ([curation-service](api/index.html)).
 
 | What | Where |
 | --- | --- |
-| The routes and handlers | `curation-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/pins.go` |
-| The author told | `notification-service/cmd/api/handlers/event_edge_item.go` |
+| The routes and handlers | `curation-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/pins.go`, `handlers/publish.go` |
+| Suggested collections | `curation-service/cmd/api/handlers/suggestions.go`; the query, `graph-grpc-service/data/repositories/collection_suggestions.go`, asked through `SuggestCollections` on the graph's gRPC service |
+| The author told | `notification-service/cmd/api/handlers/event_edge_item.go` (`itemAdded`, and `collectionPublished` when a draft is published), grouped in `group.go` |
 | Other servers told | `activitypub-service/cmd/api/handlers/collections.go`, `ap/collection.go`; its tests, `collections_test.go` and `data/repositories/objects_integration_test.go`. Bluesky: `atproto-service/cmd/api/handlers/out.go` (`localPosted`) and `out_write.go`, tested in `out_test.go` |
 | The tests | `curation-service/cmd/api/handlers/items_test.go` (putting in, a group's followers too, taking out, ordering, which hold a post, the rate limit) and `pins_test.go`; `graph-grpc-service/data/repositories/collection_items_integration_test.go` (the order, and who sees which, against MySQL: `ACCESS_TEST_DSN`, [Getting started](getting-started.md)) |
 | Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` |
@@ -157,8 +196,8 @@ the code ([curation-service](api/index.html)).
 
 Not yet, in the order of [the plan](plans/collections.md#status):
 
-- Drafts: a new collection seen by its owner alone until Publish, with
-  its audience chosen as it is made, and suggested collections in Add to
+- The web app's part of drafts and suggestions: New collection with its
+  audience, the Draft chip and Publish, and Suggested in Add to
   collection.
 - Collections received from other servers.
 - Timelines.

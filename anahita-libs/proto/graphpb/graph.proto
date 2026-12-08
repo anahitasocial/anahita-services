@@ -167,6 +167,23 @@ message ReadInstanceResponse {
     repeated string posts = 2;
 }
 
+// Which of a profile's collections suit a post, for Add to collection
+// (docs/plans/collections.md, decision 52): those holding posts with its
+// hashtags first, then those holding its author's posts, the viewer's most
+// recently added to first among equals. Read from the profile's own
+// collections and the post alone, nothing anybody did. Its drafts are the
+// viewer's own; one holding the post already is left out.
+message SuggestCollectionsRequest {
+    int64 owner_id = 1;
+    int64 post_id = 2;
+    Viewer viewer = 3;
+    uint32 limit = 4;
+}
+
+message SuggestCollectionsResponse {
+    repeated int64 ids = 1;
+}
+
 service GraphService {
     rpc BrowseNeighbours(BrowseNeighboursRequest) returns (BrowseNeighboursResponse);
     rpc BrowseConnectionNodes(BrowseConnectionNodesRequest) returns (BrowseConnectionNodesResponse);
@@ -176,4 +193,5 @@ service GraphService {
     rpc ReadShortestPath(ReadShortestPathRequest) returns (ReadShortestPathResponse);
     rpc Trending(TrendingRequest) returns (TrendingResponse);
     rpc ReadInstance(ReadInstanceRequest) returns (ReadInstanceResponse);
+    rpc SuggestCollections(SuggestCollectionsRequest) returns (SuggestCollectionsResponse);
 }

@@ -17882,6 +17882,62 @@
         "x-viewer": "signed_in"
       }
     },
+    "/collections/suggested/{post_id}": {
+      "get": {
+        "description": "The ids of at most three, the best first: those holding posts with its hashtags, then those holding its author's posts, the viewer's latest first among equals; none holding it already. Of the ones the viewer may see, of the viewer's own unless `owner_id` names another profile: what Add to collection marks Suggested. Worked out from the profile's collections and the post alone.\n\nWho may call it: somebody signed in.",
+        "operationId": "getCollectionsSuggestedByPostId",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Whose collections: the viewer's when not given.",
+            "in": "query",
+            "name": "owner_id",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/curation.HoldersResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Which of a profile's collections suit a post",
+        "tags": [
+          "curation-service"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Suggested",
+        "x-viewer": "signed_in"
+      }
+    },
     "/collections/{id}": {
       "delete": {
         "description": "The posts in it are left alone.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
@@ -18704,6 +18760,129 @@
         "x-viewer": "signed_in"
       }
     },
+    "/collections/{id}/publish": {
+      "post": {
+        "description": "From now, seen by whoever its audience says, and dated now. Its profile's followers' servers are sent it when it is public, and the authors of the posts in it are told of it once. Whoever made it alone may. `access` sets its audience; left out, the one it was made with.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "postCollectionsByIdPublish",
+        "parameters": [
+          {
+            "description": "The draft's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "access": {
+                    "description": "Who may see it once it is published. Left out, the audience it was saved with.",
+                    "enum": [
+                      "public",
+                      "registered",
+                      "followers",
+                      "leaders",
+                      "mutuals",
+                      "admins",
+                      "myself"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "access": {
+                    "description": "Who may see it once it is published. Left out, the audience it was saved with.",
+                    "enum": [
+                      "public",
+                      "registered",
+                      "followers",
+                      "leaders",
+                      "mutuals",
+                      "admins",
+                      "myself"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "access": {
+                    "description": "Who may see it once it is published. Left out, the audience it was saved with.",
+                    "enum": [
+                      "public",
+                      "registered",
+                      "followers",
+                      "leaders",
+                      "mutuals",
+                      "admins",
+                      "myself"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not publish it"
+          },
+          "404": {
+            "description": "no such draft of theirs"
+          },
+          "409": {
+            "description": "it is published already"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Publish a draft collection",
+        "tags": [
+          "curation-service"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Publish",
+        "x-viewer": "signed_in"
+      }
+    },
     "/collections/{id}/quote-policy": {
       "patch": {
         "description": "Who may call it: somebody signed in, with a token that carries `media:write`.",
@@ -19055,7 +19234,7 @@
     },
     "/collections/{owner_id}/": {
       "get": {
-        "description": "Those the viewer may see, without their posts.\n\nWho may call it: anyone, signed in or not.",
+        "description": "Those the viewer may see, without their posts. A draft is in none of them: `drafts=1` lists the viewer's own drafts here instead.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getCollectionsByOwnerId",
         "parameters": [
           {
@@ -19193,7 +19372,7 @@
         "x-viewer": "anyone"
       },
       "post": {
-        "description": "Empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time. Its cover is put up as any post's is (`POST /covers/{id}/`).\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time. Its cover is put up as any post's is (`POST /covers/{id}/`). With `draft`, it is seen by whoever made it alone, and nobody is told of it and nothing of it is sent to other servers until it is published (`POST /collections/{id}/publish`).\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "postCollectionsByOwnerId",
         "parameters": [
           {
@@ -19230,6 +19409,10 @@
                     "description": "What it gathers, as Markdown, if it says.",
                     "maxLength": 8000,
                     "type": "string"
+                  },
+                  "draft": {
+                    "description": "Begun as a draft: seen by whoever made it alone, listed in their drafts (`drafts=1`), told of to nobody and sent nowhere until it is published. Its audience is the one it will have then.",
+                    "type": "boolean"
                   },
                   "language": {
                     "description": "The language it is written in, as a BCP 47 tag: \"en\", \"fr-CA\".",
@@ -19280,6 +19463,10 @@
                     "maxLength": 8000,
                     "type": "string"
                   },
+                  "draft": {
+                    "description": "Begun as a draft: seen by whoever made it alone, listed in their drafts (`drafts=1`), told of to nobody and sent nowhere until it is published. Its audience is the one it will have then.",
+                    "type": "boolean"
+                  },
                   "language": {
                     "description": "The language it is written in, as a BCP 47 tag: \"en\", \"fr-CA\".",
                     "maxLength": 12,
@@ -19328,6 +19515,10 @@
                     "description": "What it gathers, as Markdown, if it says.",
                     "maxLength": 8000,
                     "type": "string"
+                  },
+                  "draft": {
+                    "description": "Begun as a draft: seen by whoever made it alone, listed in their drafts (`drafts=1`), told of to nobody and sent nowhere until it is published. Its audience is the one it will have then.",
+                    "type": "boolean"
                   },
                   "language": {
                     "description": "The language it is written in, as a BCP 47 tag: \"en\", \"fr-CA\".",

@@ -1325,6 +1325,124 @@ func (x *ReadInstanceResponse) GetPosts() []string {
 	return nil
 }
 
+// Which of a profile's collections suit a post, for Add to collection
+// (docs/plans/collections.md, decision 52): those holding posts with its
+// hashtags first, then those holding its author's posts, the viewer's most
+// recently added to first among equals. Read from the profile's own
+// collections and the post alone, nothing anybody did. Its drafts are the
+// viewer's own; one holding the post already is left out.
+type SuggestCollectionsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OwnerId       int64                  `protobuf:"varint,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	PostId        int64                  `protobuf:"varint,2,opt,name=post_id,json=postId,proto3" json:"post_id,omitempty"`
+	Viewer        *Viewer                `protobuf:"bytes,3,opt,name=viewer,proto3" json:"viewer,omitempty"`
+	Limit         uint32                 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SuggestCollectionsRequest) Reset() {
+	*x = SuggestCollectionsRequest{}
+	mi := &file_proto_graphpb_graph_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SuggestCollectionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SuggestCollectionsRequest) ProtoMessage() {}
+
+func (x *SuggestCollectionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_graphpb_graph_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SuggestCollectionsRequest.ProtoReflect.Descriptor instead.
+func (*SuggestCollectionsRequest) Descriptor() ([]byte, []int) {
+	return file_proto_graphpb_graph_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *SuggestCollectionsRequest) GetOwnerId() int64 {
+	if x != nil {
+		return x.OwnerId
+	}
+	return 0
+}
+
+func (x *SuggestCollectionsRequest) GetPostId() int64 {
+	if x != nil {
+		return x.PostId
+	}
+	return 0
+}
+
+func (x *SuggestCollectionsRequest) GetViewer() *Viewer {
+	if x != nil {
+		return x.Viewer
+	}
+	return nil
+}
+
+func (x *SuggestCollectionsRequest) GetLimit() uint32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type SuggestCollectionsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []int64                `protobuf:"varint,1,rep,packed,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SuggestCollectionsResponse) Reset() {
+	*x = SuggestCollectionsResponse{}
+	mi := &file_proto_graphpb_graph_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SuggestCollectionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SuggestCollectionsResponse) ProtoMessage() {}
+
+func (x *SuggestCollectionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_graphpb_graph_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SuggestCollectionsResponse.ProtoReflect.Descriptor instead.
+func (*SuggestCollectionsResponse) Descriptor() ([]byte, []int) {
+	return file_proto_graphpb_graph_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *SuggestCollectionsResponse) GetIds() []int64 {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
 var File_proto_graphpb_graph_proto protoreflect.FileDescriptor
 
 const file_proto_graphpb_graph_proto_rawDesc = "" +
@@ -1452,7 +1570,14 @@ const file_proto_graphpb_graph_proto_rawDesc = "" +
 	"\x13ReadInstanceRequest\"H\n" +
 	"\x14ReadInstanceResponse\x12\x1a\n" +
 	"\bprofiles\x18\x01 \x03(\tR\bprofiles\x12\x14\n" +
-	"\x05posts\x18\x02 \x03(\tR\x05posts2\x9b\x05\n" +
+	"\x05posts\x18\x02 \x03(\tR\x05posts\"\x8c\x01\n" +
+	"\x19SuggestCollectionsRequest\x12\x19\n" +
+	"\bowner_id\x18\x01 \x01(\x03R\aownerId\x12\x17\n" +
+	"\apost_id\x18\x02 \x01(\x03R\x06postId\x12%\n" +
+	"\x06viewer\x18\x03 \x01(\v2\r.graph.ViewerR\x06viewer\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limit\".\n" +
+	"\x1aSuggestCollectionsResponse\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\x03R\x03ids2\xf6\x05\n" +
 	"\fGraphService\x12S\n" +
 	"\x10BrowseNeighbours\x12\x1e.graph.BrowseNeighboursRequest\x1a\x1f.graph.BrowseNeighboursResponse\x12b\n" +
 	"\x15BrowseConnectionNodes\x12#.graph.BrowseConnectionNodesRequest\x1a$.graph.BrowseConnectionNodesResponse\x12b\n" +
@@ -1461,7 +1586,8 @@ const file_proto_graphpb_graph_proto_rawDesc = "" +
 	"\bTraverse\x12\x16.graph.TraverseRequest\x1a\x17.graph.TraverseResponse\x12S\n" +
 	"\x10ReadShortestPath\x12\x1e.graph.ReadShortestPathRequest\x1a\x1f.graph.ReadShortestPathResponse\x12;\n" +
 	"\bTrending\x12\x16.graph.TrendingRequest\x1a\x17.graph.TrendingResponse\x12G\n" +
-	"\fReadInstance\x12\x1a.graph.ReadInstanceRequest\x1a\x1b.graph.ReadInstanceResponseB\n" +
+	"\fReadInstance\x12\x1a.graph.ReadInstanceRequest\x1a\x1b.graph.ReadInstanceResponse\x12Y\n" +
+	"\x12SuggestCollections\x12 .graph.SuggestCollectionsRequest\x1a!.graph.SuggestCollectionsResponseB\n" +
 	"Z\b/graphpbb\x06proto3"
 
 var (
@@ -1476,7 +1602,7 @@ func file_proto_graphpb_graph_proto_rawDescGZIP() []byte {
 	return file_proto_graphpb_graph_proto_rawDescData
 }
 
-var file_proto_graphpb_graph_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_proto_graphpb_graph_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_proto_graphpb_graph_proto_goTypes = []any{
 	(*BrowseNeighboursRequest)(nil),       // 0: graph.BrowseNeighboursRequest
 	(*BrowseNeighboursResponse)(nil),      // 1: graph.BrowseNeighboursResponse
@@ -1494,54 +1620,59 @@ var file_proto_graphpb_graph_proto_goTypes = []any{
 	(*TrendingResponse)(nil),              // 13: graph.TrendingResponse
 	(*ReadInstanceRequest)(nil),           // 14: graph.ReadInstanceRequest
 	(*ReadInstanceResponse)(nil),          // 15: graph.ReadInstanceResponse
-	nil,                                   // 16: graph.TrendingResponse.ProfilesEntry
-	(*Viewer)(nil),                        // 17: graph.Viewer
-	(*Node)(nil),                          // 18: graph.Node
-	(*Edge)(nil),                          // 19: graph.Edge
-	(*timestamppb.Timestamp)(nil),         // 20: google.protobuf.Timestamp
+	(*SuggestCollectionsRequest)(nil),     // 16: graph.SuggestCollectionsRequest
+	(*SuggestCollectionsResponse)(nil),    // 17: graph.SuggestCollectionsResponse
+	nil,                                   // 18: graph.TrendingResponse.ProfilesEntry
+	(*Viewer)(nil),                        // 19: graph.Viewer
+	(*Node)(nil),                          // 20: graph.Node
+	(*Edge)(nil),                          // 21: graph.Edge
+	(*timestamppb.Timestamp)(nil),         // 22: google.protobuf.Timestamp
 }
 var file_proto_graphpb_graph_proto_depIdxs = []int32{
-	17, // 0: graph.BrowseNeighboursRequest.viewer:type_name -> graph.Viewer
-	18, // 1: graph.BrowseNeighboursResponse.nodes:type_name -> graph.Node
-	17, // 2: graph.BrowseConnectionNodesRequest.viewer:type_name -> graph.Viewer
-	18, // 3: graph.BrowseConnectionNodesResponse.nodes:type_name -> graph.Node
-	17, // 4: graph.BrowseOrderedByDegreeRequest.viewer:type_name -> graph.Viewer
-	18, // 5: graph.BrowseOrderedByDegreeResponse.nodes:type_name -> graph.Node
-	17, // 6: graph.ReadNeighbourhoodRequest.viewer:type_name -> graph.Viewer
-	18, // 7: graph.ReadNeighbourhoodResponse.center:type_name -> graph.Node
-	18, // 8: graph.ReadNeighbourhoodResponse.neighbours:type_name -> graph.Node
-	19, // 9: graph.ReadNeighbourhoodResponse.edges:type_name -> graph.Edge
-	20, // 10: graph.ReadNeighbourhoodResponse.created_at:type_name -> google.protobuf.Timestamp
-	18, // 11: graph.TraverseResponse.nodes:type_name -> graph.Node
-	19, // 12: graph.TraverseResponse.edges:type_name -> graph.Edge
-	20, // 13: graph.TraverseResponse.created_at:type_name -> google.protobuf.Timestamp
-	18, // 14: graph.ReadShortestPathResponse.nodes:type_name -> graph.Node
-	19, // 15: graph.ReadShortestPathResponse.edges:type_name -> graph.Edge
-	20, // 16: graph.ReadShortestPathResponse.created_at:type_name -> google.protobuf.Timestamp
-	17, // 17: graph.TrendingRequest.viewer:type_name -> graph.Viewer
-	18, // 18: graph.TrendingResponse.nodes:type_name -> graph.Node
-	16, // 19: graph.TrendingResponse.profiles:type_name -> graph.TrendingResponse.ProfilesEntry
-	0,  // 20: graph.GraphService.BrowseNeighbours:input_type -> graph.BrowseNeighboursRequest
-	2,  // 21: graph.GraphService.BrowseConnectionNodes:input_type -> graph.BrowseConnectionNodesRequest
-	4,  // 22: graph.GraphService.BrowseOrderedByDegree:input_type -> graph.BrowseOrderedByDegreeRequest
-	6,  // 23: graph.GraphService.ReadNeighbourhood:input_type -> graph.ReadNeighbourhoodRequest
-	8,  // 24: graph.GraphService.Traverse:input_type -> graph.TraverseRequest
-	10, // 25: graph.GraphService.ReadShortestPath:input_type -> graph.ReadShortestPathRequest
-	12, // 26: graph.GraphService.Trending:input_type -> graph.TrendingRequest
-	14, // 27: graph.GraphService.ReadInstance:input_type -> graph.ReadInstanceRequest
-	1,  // 28: graph.GraphService.BrowseNeighbours:output_type -> graph.BrowseNeighboursResponse
-	3,  // 29: graph.GraphService.BrowseConnectionNodes:output_type -> graph.BrowseConnectionNodesResponse
-	5,  // 30: graph.GraphService.BrowseOrderedByDegree:output_type -> graph.BrowseOrderedByDegreeResponse
-	7,  // 31: graph.GraphService.ReadNeighbourhood:output_type -> graph.ReadNeighbourhoodResponse
-	9,  // 32: graph.GraphService.Traverse:output_type -> graph.TraverseResponse
-	11, // 33: graph.GraphService.ReadShortestPath:output_type -> graph.ReadShortestPathResponse
-	13, // 34: graph.GraphService.Trending:output_type -> graph.TrendingResponse
-	15, // 35: graph.GraphService.ReadInstance:output_type -> graph.ReadInstanceResponse
-	28, // [28:36] is the sub-list for method output_type
-	20, // [20:28] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	19, // 0: graph.BrowseNeighboursRequest.viewer:type_name -> graph.Viewer
+	20, // 1: graph.BrowseNeighboursResponse.nodes:type_name -> graph.Node
+	19, // 2: graph.BrowseConnectionNodesRequest.viewer:type_name -> graph.Viewer
+	20, // 3: graph.BrowseConnectionNodesResponse.nodes:type_name -> graph.Node
+	19, // 4: graph.BrowseOrderedByDegreeRequest.viewer:type_name -> graph.Viewer
+	20, // 5: graph.BrowseOrderedByDegreeResponse.nodes:type_name -> graph.Node
+	19, // 6: graph.ReadNeighbourhoodRequest.viewer:type_name -> graph.Viewer
+	20, // 7: graph.ReadNeighbourhoodResponse.center:type_name -> graph.Node
+	20, // 8: graph.ReadNeighbourhoodResponse.neighbours:type_name -> graph.Node
+	21, // 9: graph.ReadNeighbourhoodResponse.edges:type_name -> graph.Edge
+	22, // 10: graph.ReadNeighbourhoodResponse.created_at:type_name -> google.protobuf.Timestamp
+	20, // 11: graph.TraverseResponse.nodes:type_name -> graph.Node
+	21, // 12: graph.TraverseResponse.edges:type_name -> graph.Edge
+	22, // 13: graph.TraverseResponse.created_at:type_name -> google.protobuf.Timestamp
+	20, // 14: graph.ReadShortestPathResponse.nodes:type_name -> graph.Node
+	21, // 15: graph.ReadShortestPathResponse.edges:type_name -> graph.Edge
+	22, // 16: graph.ReadShortestPathResponse.created_at:type_name -> google.protobuf.Timestamp
+	19, // 17: graph.TrendingRequest.viewer:type_name -> graph.Viewer
+	20, // 18: graph.TrendingResponse.nodes:type_name -> graph.Node
+	18, // 19: graph.TrendingResponse.profiles:type_name -> graph.TrendingResponse.ProfilesEntry
+	19, // 20: graph.SuggestCollectionsRequest.viewer:type_name -> graph.Viewer
+	0,  // 21: graph.GraphService.BrowseNeighbours:input_type -> graph.BrowseNeighboursRequest
+	2,  // 22: graph.GraphService.BrowseConnectionNodes:input_type -> graph.BrowseConnectionNodesRequest
+	4,  // 23: graph.GraphService.BrowseOrderedByDegree:input_type -> graph.BrowseOrderedByDegreeRequest
+	6,  // 24: graph.GraphService.ReadNeighbourhood:input_type -> graph.ReadNeighbourhoodRequest
+	8,  // 25: graph.GraphService.Traverse:input_type -> graph.TraverseRequest
+	10, // 26: graph.GraphService.ReadShortestPath:input_type -> graph.ReadShortestPathRequest
+	12, // 27: graph.GraphService.Trending:input_type -> graph.TrendingRequest
+	14, // 28: graph.GraphService.ReadInstance:input_type -> graph.ReadInstanceRequest
+	16, // 29: graph.GraphService.SuggestCollections:input_type -> graph.SuggestCollectionsRequest
+	1,  // 30: graph.GraphService.BrowseNeighbours:output_type -> graph.BrowseNeighboursResponse
+	3,  // 31: graph.GraphService.BrowseConnectionNodes:output_type -> graph.BrowseConnectionNodesResponse
+	5,  // 32: graph.GraphService.BrowseOrderedByDegree:output_type -> graph.BrowseOrderedByDegreeResponse
+	7,  // 33: graph.GraphService.ReadNeighbourhood:output_type -> graph.ReadNeighbourhoodResponse
+	9,  // 34: graph.GraphService.Traverse:output_type -> graph.TraverseResponse
+	11, // 35: graph.GraphService.ReadShortestPath:output_type -> graph.ReadShortestPathResponse
+	13, // 36: graph.GraphService.Trending:output_type -> graph.TrendingResponse
+	15, // 37: graph.GraphService.ReadInstance:output_type -> graph.ReadInstanceResponse
+	17, // 38: graph.GraphService.SuggestCollections:output_type -> graph.SuggestCollectionsResponse
+	30, // [30:39] is the sub-list for method output_type
+	21, // [21:30] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_proto_graphpb_graph_proto_init() }
@@ -1558,7 +1689,7 @@ func file_proto_graphpb_graph_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_graphpb_graph_proto_rawDesc), len(file_proto_graphpb_graph_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   17,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -295,8 +295,8 @@ Later on 2026-12-07, when curating was taken out of the composer:
     (everyone, followers, mutuals, only me and the rest), and makes a
     draft holding the post, without leaving the dialog. The + in a
     profile's Collections tab makes one the same way, empty.
-50. **A draft** is seen by its owner alone (a group's admins too, for a
-    group's) and sent nowhere. Its page shows a **Draft** chip beside its
+50. **A draft** is seen by whoever made it alone, as an article's draft
+    is, a group's too, and sent nowhere. Its page shows a **Draft** chip beside its
     title and **Publish** as the main action at the foot of its card; its
     cover is put in the band at its top, as any collection's is, before
     or after. Its citations and who added each post (Added by) are made
@@ -304,7 +304,13 @@ Later on 2026-12-07, when curating was taken out of the composer:
     already shows only what its viewer may see, so a draft's are seen by
     its owner alone. A post's author is told when the draft is published,
     of the posts in it then, and not before: told earlier, they would be
-    sent to a page they cannot open (the user, 2026-12-07).
+    sent to a page they cannot open (the user, 2026-12-07). Told once for
+    the collection, however many of theirs it holds ("Worf added 3 of your
+    posts to Mornings aboard"); after, posts of theirs put in the same
+    collection within a day are folded into that one, as likes on a post
+    are. Cited by alone is not enough: it is read a post at a time, and
+    knowing is what lets an author take their post out (the user,
+    2026-12-07). It stays in the Reposts kind, to be turned off there.
 51. **Publish** sends a collection to other servers once, as a `Create`
     of its `OrderedCollection`, with its announcement post (decision 45);
     from then, a post put in or taken out is an `Add` or a `Remove`, any
@@ -322,6 +328,12 @@ Later on 2026-12-07, when curating was taken out of the composer:
     many more than a collection's 200, and not citations. Add to collection
     is on posts in Saved as on any other, so what was saved can be
     curated later.
+54. **An author takes their post out from Cited by too:** each
+    collection's row there has a ⋮, for the post's author alone, with
+    **Remove from collection**, asked first as on the collection's page,
+    so that it is done without opening the collection. Taking one's post
+    out of anybody's collection is built already, here and by a `Remove`
+    from the author's own server (the user, 2026-12-07).
 
 ## What exists today
 
@@ -587,7 +599,7 @@ timelines 2; Who can add 1.
 | 2. Albums as a kind of collection | ➖ | Built and taken out on 2026-12-07, before any release (decision 41) |
 | 3. A published post's pictures final, their descriptions and focal points in its Edit | ✅ | 2026-12-07 (decision 43) |
 | 4. A photo post's views: Masonry, Grid, the carousel, a Slide show | ✅ | The web app, 2026-12-07 (decision 41); Stacked built and taken out the same day, its photos too large to be seen whole |
-| 5. Drafts made from Add to collection with their audience, the Draft chip and Publish, the announcement post, suggested collections | ⬜ | Next (decisions 49 to 52) |
+| 5. Drafts made from Add to collection with their audience, the Draft chip and Publish, the announcement post, authors told once, suggested collections, Remove in Cited by | 🚧 | Begun 2026-12-07 (decisions 49 to 52, 54); the services' drafts, Publish, authors told once and suggested collections done; the web app's part next |
 | 6. Receiving collections from other servers | ⬜ | Decision 48 |
 | 7. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, sent as decision 47 says | ⬜ | Decisions 27 to 29 and 47; `@mui/lab` needs `@mui/material` 9.6 |
 | 8. Who can add: the setting, invitations, Added by | ⬜ | Decision 26 |

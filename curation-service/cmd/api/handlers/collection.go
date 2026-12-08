@@ -27,7 +27,10 @@ type collectionHandler struct {
 }
 
 // CollectionAddRequest is a new collection, empty: posts are put in it
-// afterwards, one at a time.
+// afterwards, one at a time. Made where posts are found, with Add to
+// collection, as a draft: seen by whoever made it alone, and sent nowhere,
+// until it is published (POST /collections/{id}/publish; the user,
+// 2026-12-07).
 type CollectionAddRequest struct {
 	// The profile it is made on.
 	OwnerID int64 `param:"owner_id" validate:"required,numeric"`
@@ -46,6 +49,10 @@ type CollectionAddRequest struct {
 	// Who may quote it: "anyone", "followers" or "nobody". Left out, the
 	// author's own setting applies.
 	QuotePolicy string `json:"quote_policy" form:"quote_policy" validate:"omitempty,max=16"`
+	// Begun as a draft: seen by whoever made it alone, listed in their
+	// drafts (`drafts=1`), told of to nobody and sent nowhere until it is
+	// published. Its audience is the one it will have then.
+	Draft bool `json:"draft" form:"draft"`
 }
 
 // NewCollectionAddRequest is a collection as the handler starts it: open
@@ -94,6 +101,8 @@ func (h *collectionHandler) Browse(c echo.Context) error {
 	gReq.Direction = req.Direction
 	gReq.Disabled = req.Disabled
 	gReq.OwnerID = req.OwnerID
+	// The viewer's own drafts here instead, when asked.
+	gReq.Drafts = req.Drafts
 	if err := c.Validate(gReq); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusBadRequest)
@@ -180,6 +189,7 @@ func (h *collectionHandler) Add(c echo.Context) error {
 	medium.Body = req.Content
 	medium.Enabled = true
 	medium.CommentStatus = true
+	medium.Draft = req.Draft
 
 	// The language the author says it is written in. Not saying is not an
 	// error; a tag that is not one is.

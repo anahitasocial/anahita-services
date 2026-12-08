@@ -12,7 +12,7 @@ const groupNamed = 3
 
 // groupKey is what makes notifications one when the list is read (roadmap
 // row 97, part 3): likes of one post, reposts of one post, follows of one
-// profile. The other kinds are each their own.
+// profile, posts put in one collection. The other kinds are each their own.
 func groupKey(item *entities.Notification) string {
 	switch item.Type {
 	case NotificationTypeVoteup:
@@ -21,6 +21,10 @@ func groupKey(item *entities.Notification) string {
 		return fmt.Sprintf("repost_add:%d", item.Object.ID)
 	case NotificationTypeActorFollow:
 		return fmt.Sprintf("actor_follow:%d", item.Target.ID)
+	// Posts of one's own put in one collection: "Worf added 3 of your posts
+	// to Mornings aboard" (decision 50, the user, 2026-12-07).
+	case NotificationTypeCollectionItemAdd:
+		return fmt.Sprintf("collection_item_add:%d", item.Object.ID)
 	}
 	return ""
 }

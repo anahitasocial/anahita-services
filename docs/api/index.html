@@ -78,7 +78,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#photo-service">Photo posts</a> <span class="count">16</span></li>
 <li><a href="#video-service">Video and audio posts</a> <span class="count">22</span></li>
 <li><a href="#audio">Audio posts</a> <span class="count">1</span></li>
-<li><a href="#curation-service">Collections</a> <span class="count">19</span></li>
+<li><a href="#curation-service">Collections</a> <span class="count">21</span></li>
 <li><a href="#like-service">Likes</a> <span class="count">3</span></li>
 <li><a href="#link-preview-service">Link previews</a> <span class="count">4</span></li>
 <li><a href="#hashtag-service">Hashtags</a> <span class="count">10</span></li>
@@ -9604,6 +9604,30 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Holders</code></p>
 </details>
+<details class="route" id="getCollectionsSuggestedByPostId" data-search="get /collections/suggested/{post_id} which of a profile&#39;s collections suit a post the ids of at most three, the best first: those holding posts with its hashtags, then those holding its author&#39;s posts, the viewer&#39;s latest first among equals; none holding it already. of the ones the viewer may see, of the viewer&#39;s own unless `owner_id` names another profile: what add to collection marks suggested. worked out from the profile&#39;s collections and the post alone.
+
+who may call it: somebody signed in.">
+<summary><span class="method get">GET</span> <code class="path">/collections/suggested/{post_id}</code> <span class="summary">Which of a profile&#39;s collections suit a post</span></summary>
+<div class="description"><p>The ids of at most three, the best first: those holding posts with its hashtags, then those holding its author&#39;s posts, the viewer&#39;s latest first among equals; none holding it already. Of the ones the viewer may see, of the viewer&#39;s own unless <code>owner_id</code> names another profile: what Add to collection marks Suggested. Worked out from the profile&#39;s collections and the post alone.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>post_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+<tr><td><code>owner_id</code></td><td>query</td><td>integer</td><td>Whose collections: the viewer&#39;s when not given.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-curation.HoldersResponse">curation.HoldersResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Suggested</code></p>
+</details>
 <details class="route" id="getCollectionsById" data-search="get /collections/{id} one collection without its posts, which are read with `get /collections/{id}/items`.
 
 who may call it: anyone, signed in or not.">
@@ -9905,6 +9929,39 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Unpin</code></p>
 </details>
+<details class="route" id="postCollectionsByIdPublish" data-search="post /collections/{id}/publish publish a draft collection from now, seen by whoever its audience says, and dated now. its profile&#39;s followers&#39; servers are sent it when it is public, and the authors of the posts in it are told of it once. whoever made it alone may. `access` sets its audience; left out, the one it was made with.
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method post">POST</span> <code class="path">/collections/{id}/publish</code> <span class="summary">Publish a draft collection</span></summary>
+<div class="description"><p>From now, seen by whoever its audience says, and dated now. Its profile&#39;s followers&#39; servers are sent it when it is public, and the authors of the posts in it are told of it once. Whoever made it alone may. <code>access</code> sets its audience; left out, the one it was made with.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The draft&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>access</code></td><td>string</td><td>Who may see it once it is published. Left out, the audience it was saved with. One of <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code>, <code>myself</code>.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not publish it</td></tr>
+<tr><td class="status s4">404</td><td>no such draft of theirs</td></tr>
+<tr><td class="status s4">409</td><td>it is published already</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Publish</code></p>
+</details>
 <details class="route" id="patchCollectionsByIdQuotePolicy" data-search="patch /collections/{id}/quote-policy change who may quote it who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/collections/{id}/quote-policy</code> <span class="summary">Change who may quote it</span></summary>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
@@ -9996,11 +10053,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).EditWarning</code></p>
 </details>
-<details class="route" id="getCollectionsByOwnerId" data-search="get /collections/{owner_id}/ a profile&#39;s collections those the viewer may see, without their posts.
+<details class="route" id="getCollectionsByOwnerId" data-search="get /collections/{owner_id}/ a profile&#39;s collections those the viewer may see, without their posts. a draft is in none of them: `drafts=1` lists the viewer&#39;s own drafts here instead.
 
 who may call it: anyone, signed in or not.">
 <summary><span class="method get">GET</span> <code class="path">/collections/{owner_id}/</code> <span class="summary">A profile&#39;s collections</span></summary>
-<div class="description"><p>Those the viewer may see, without their posts.</p></div>
+<div class="description"><p>Those the viewer may see, without their posts. A draft is in none of them: <code>drafts=1</code> lists the viewer&#39;s own drafts here instead.</p></div>
 <p class="who"><strong>Who:</strong> anyone, signed in or not</p>
 <h4>Takes</h4>
 <table>
@@ -10025,11 +10082,11 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*collectionHandler).Browse</code></p>
 </details>
-<details class="route" id="postCollectionsByOwnerId" data-search="post /collections/{owner_id}/ make a collection empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time. its cover is put up as any post&#39;s is (`post /covers/{id}/`).
+<details class="route" id="postCollectionsByOwnerId" data-search="post /collections/{owner_id}/ make a collection empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time. its cover is put up as any post&#39;s is (`post /covers/{id}/`). with `draft`, it is seen by whoever made it alone, and nobody is told of it and nothing of it is sent to other servers until it is published (`post /collections/{id}/publish`).
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method post">POST</span> <code class="path">/collections/{owner_id}/</code> <span class="summary">Make a collection</span></summary>
-<div class="description"><p>Empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time. Its cover is put up as any post&#39;s is (<code>POST /covers/{id}/</code>).</p></div>
+<div class="description"><p>Empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time. Its cover is put up as any post&#39;s is (<code>POST /covers/{id}/</code>). With <code>draft</code>, it is seen by whoever made it alone, and nobody is told of it and nothing of it is sent to other servers until it is published (<code>POST /collections/{id}/publish</code>).</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -10044,6 +10101,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tbody>
 <tr><td><code>access</code></td><td>string</td><td>Who may see it (<a href="../permissions.md">permissions.md</a>). The widest the installation allows when left out. One of <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code>, <code>myself</code>. <code>public</code> unless given.</td></tr>
 <tr><td><code>content</code></td><td>string</td><td>What it gathers, as Markdown, if it says. At most 8000 characters.</td></tr>
+<tr><td><code>draft</code></td><td>boolean</td><td>Begun as a draft: seen by whoever made it alone, listed in their drafts (<code>drafts=1</code>), told of to nobody and sent nowhere until it is published. Its audience is the one it will have then.</td></tr>
 <tr><td><code>language</code></td><td>string</td><td>The language it is written in, as a BCP 47 tag: &#34;en&#34;, &#34;fr-CA&#34;. At most 12 characters.</td></tr>
 <tr><td><code>quote_policy</code></td><td>string</td><td>Who may quote it: &#34;anyone&#34;, &#34;followers&#34; or &#34;nobody&#34;. Left out, the author&#39;s own setting applies. At most 16 characters.</td></tr>
 <tr><td><code>reply_access</code></td><td>string</td><td>Who may reply: &#34;anyone&#34;, &#34;nobody&#34;, or any of &#34;followers&#34;, &#34;following&#34; and &#34;mentioned&#34; joined by commas. Left out, anyone the profile lets. At most 64 characters.</td></tr>

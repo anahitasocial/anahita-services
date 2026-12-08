@@ -1,6 +1,10 @@
 package handlers
 
 import (
+	"log"
+
+	an_constants "anahita-libs/constants"
+	libs_services "anahita-libs/data/services"
 	"anahita-libs/event"
 	"notification/data/entities"
 )
@@ -65,4 +69,40 @@ func (h *eventHandler) itemDeleted(payload *event.EventPayload) error {
 	n.Object.ID = payload.ObjectID
 	n.Target.ID = payload.TargetID
 	return h.Repos.Notifications.Delete(n)
+}
+
+// collectionPublished tells the authors of the posts in a collection that
+// has just been published, or made in the open, that their posts are in it:
+// while it was a draft they were told nothing, as they could not have
+// opened it (decision 50, the user, 2026-12-07). Each post as if it had been
+// put in now, by whoever put it in; the list shows a collection's as one
+// line for each who reads it (group.go). One that fails is logged, and the
+// rest are still told.
+func (h *eventHandler) collectionPublished(payload *event.EventPayload, collectionID int64) error {
+	if h.Srv.GraphEdgeGRPC == nil {
+		return nil
+	}
+	req := libs_services.NewGraphEdgeRequest().BatchReadByFilters
+	req.NodeAID = collectionID
+	req.Types = []string{an_constants.EdgeMediumCitationType}
+	edges, err := h.Srv.GraphEdgeGRPC.BatchReadByFilters(req)
+	if err != nil {
+		return err
+	}
+	for _, edge := range edges {
+		if edge.CreatedBy <= 0 || edge.NodeBID <= 0 {
+			continue
+		}
+		item := &event.EventPayload{
+			Name:          payload.Name,
+			SourceService: payload.SourceService,
+			SubjectID:     edge.CreatedBy,
+			ObjectID:      collectionID,
+			TargetID:      edge.NodeBID,
+		}
+		if err := h.itemAdded(item); err != nil {
+			log.Printf("telling the author of %d that it is in collection %d failed: %v", edge.NodeBID, collectionID, err)
+		}
+	}
+	return nil
 }

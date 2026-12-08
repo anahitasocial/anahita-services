@@ -177,8 +177,9 @@ none. `medium_warned` and `domain_lapsed` are in no kind of thing: they cannot b
 
 ## Several as one
 
-Likes of one post, reposts of one post, and follows of one profile are one
-line of the list: "Worf and 2 others liked your post"
+Likes of one post, reposts of one post, follows of one profile, and one's
+posts put in one collection are one line of the list: "Worf and 2 others
+liked your post", "Worf added 3 of your posts to Mornings aboard"
 (`notification-service/cmd/api/handlers/group.go`). They are grouped on each
 page of the list, at the place of the newest; each row stays as it was
 stored. The line carries every row's id (`ids`), whoever else did the same,

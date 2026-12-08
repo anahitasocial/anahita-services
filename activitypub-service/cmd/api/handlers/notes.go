@@ -77,6 +77,11 @@ func (h *Handlers) goesOutAsPost(note *entities.AnahitaNode) (*entities.AnahitaN
 	if note.LibraryOnly {
 		return nil, nil
 	}
+	// A draft, an article or a collection still being made: seen by its
+	// author alone, and sent when it is published, as made then.
+	if note.Draft {
+		return nil, nil
+	}
 	// Somebody's own post, on their own profile; a channel's, made of its
 	// feed, is the channel's on both counts.
 	if note.CreatedBy <= 0 || note.OwnerID != note.CreatedBy {

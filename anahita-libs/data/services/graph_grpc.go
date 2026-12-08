@@ -40,6 +40,9 @@ type GraphGRPCInterface interface {
 	TrendingItems(req *GraphTrendingRequest) ([]*TrendingItem, error)
 	// ReadInstance is what the instance offers (roadmap row 139).
 	ReadInstance() (*Offered, error)
+	// SuggestCollections is which of a profile's collections suit a post,
+	// the best first (roadmap row 66).
+	SuggestCollections(ownerID, postID int64, viewer *entities.Viewer, limit uint32) ([]int64, error)
 }
 
 // NewGraphGRPC creates a new graph service
@@ -386,4 +389,22 @@ func (srv *GraphGRPC) ReadInstance() (*Offered, error) {
 		return nil, err
 	}
 	return &Offered{Profiles: r.GetProfiles(), Posts: r.GetPosts()}, nil
+}
+
+// SuggestCollections implements GraphGRPCInterface. With no graph to ask,
+// none.
+func (srv *GraphGRPC) SuggestCollections(ownerID, postID int64, viewer *entities.Viewer, limit uint32) ([]int64, error) {
+	client, err := srv.getClient()
+	if err != nil || client == nil {
+		return []int64{}, err
+	}
+	req := &graphpb.SuggestCollectionsRequest{OwnerId: ownerID, PostId: postID, Limit: limit}
+	if viewer != nil {
+		req.Viewer = &graphpb.Viewer{Id: viewer.ID, PersonType: viewer.PersonType, Authenticated: viewer.Authenticated}
+	}
+	r, err := client.SuggestCollections(context.Background(), req)
+	if err != nil {
+		return nil, err
+	}
+	return r.GetIds(), nil
 }
