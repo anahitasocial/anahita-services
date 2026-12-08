@@ -3,8 +3,10 @@
 *Roadmap item 34, row 66, raised by the user on 2026-10-06; timelines added
 on 2026-11-29; albums, playlists, dates as precise as they are known, and
 federation by the specifications on 2026-12-06; the service's name and
-what an item may be on 2026-12-07. **Begun 2026-12-07.** The user settled
-its shape on all four days; nothing is left open.*
+what an item may be on 2026-12-07. **Begun 2026-12-07.** Narrowed the same
+evening to two kinds, collections and timelines: a post of many photos is
+an album already, and a collection lives on after it is published
+(decisions 41 to 48).*
 
 ## Contents
 
@@ -20,19 +22,24 @@ its shape on all four days; nothing is left open.*
 
 ## What it is
 
-Four kinds of post that hold other posts, made the same way, each with a
-title, a description and a cover, and all under a profile's Collections
+Two kinds of post that hold other posts, made the same way, each with a
+title, a description and a cover, and both under a profile's Collections
 tab:
 
 | Kind | Holds | Read as |
 | --- | --- | --- |
-| Collection | Any post: notes, articles, topics, photos, videos, sounds | Its cards in the masonry the other lists use; a slide show in the light box |
-| Album | Photo posts | Its pictures in a masonry image list, stepped through in the light box |
-| Playlist | Video and audio posts | A player that plays each in turn, the list beside it, shuffled or looped |
+| Collection | Any post: notes, articles, topics, photos, videos, sounds | Its cards in the masonry the other lists use; the light box steps through it |
 | Timeline | Any post, each with a date and a short label | Down a line of dates, oldest or newest first |
 
 Each is read, liked, replied to, reposted and shared like any other post.
-A post put in one is cited by it, as an article cites what it shows.
+A post put in one is cited by it, as an article cites what it shows. Both
+are curated for as long as they live: posts are put in, taken out and
+moved after they are published (decision 44).
+
+A list of one kind is a post, not a collection (decision 41): a photo post
+of up to twenty photos is an album, shown in more ways than one, and an
+audio post of many tracks will be a music album. Videos are gathered in a
+collection.
 
 ## Decided by the user
 
@@ -73,7 +80,8 @@ On 2026-12-06:
 
 13. **Four kinds, one service:** collections, albums, playlists and
     timelines are all collections, in curation-service, and shown
-    together under one **Collections** tab on a profile.
+    together under one **Collections** tab on a profile. (Two kinds since
+    decision 41: collections and timelines.)
 14. **Collections of profiles are lists,** roadmap row 189, with Bluesky's
     starter packs and Mastodon's featured collections; collections hold
     posts.
@@ -81,7 +89,7 @@ On 2026-12-06:
     where it needs to. A collection is federated as the specifications
     have it, an `OrderedCollection`; an album, a playlist and a timeline,
     which are Anahita's own, go as a post that links back to their page
-    here.
+    here. (A timeline is an `OrderedCollection` too since decision 47.)
 16. **A timeline's date is as precise as it is known,** picked with a date
     picker: a year, a month, a day, or a day and a time. The Moon landing
     has its minute; the Titanic's sinking, its day.
@@ -116,7 +124,8 @@ On 2026-12-07:
     is chosen when one is made and never changes. An album holds photos
     only and a playlist videos only (the user, 2026-12-07). Each kind has
     its own tab on a profile and its own item in a post's menu, "Add to
-    album" or "Add to timeline", as "Add to collection" is.
+    album" or "Add to timeline", as "Add to collection" is. (Collections
+    and timelines alone since decision 41.)
 24. **Every kind is arranged the same way,** with Arrange in its menu: a
     dialog of its posts as short rows, dragged into order by a handle, and
     kept on Save (`PATCH .../items {order}`). Rows, not the page's cards,
@@ -148,19 +157,19 @@ On 2026-12-07, after the web app's collections:
     edited in its row in Arrange.
 29. **No horizontal timeline,** for now: there is no example of one to
     follow.
-30. **An album is MUI's masonry Image List:** pictures alone, no cards,
+30. *(Superseded by decision 41.)* **An album is MUI's masonry Image List:** pictures alone, no cards,
     three columns, two on a mobile. A post of several photos shows its
     first, marked with how many; a picture opens the light box, which steps
     through the whole album.
-31. **A playlist holds video and audio posts,** no photos and no text: the
+31. *(Superseded by decision 42.)* **A playlist holds video and audio posts,** no photos and no text: the
     player and, beside it on a desktop or under it on a mobile, the list,
     the one playing marked, the next played after it. Shuffle and loop
     above the list, the listener's, kept in their browser. A sound plays
     with its cover. Its light box, the player full screen with the list in
     its side panel, comes after the page.
-32. **The order of work:** albums, playlists, timelines, then Who can add
-    for every kind.
-33. **Photos are put up into an album many at once,** each a photo post of
+32. *(Superseded by decision 48's order.)* **The order of work:** albums,
+    playlists, timelines, then Who can add for every kind.
+33. *(Superseded by decision 41.)* **Photos are put up into an album many at once,** each a photo post of
     its own on the album's profile, with the album's audience, put in at
     the end in the order chosen. Such a post is **quiet**: in its profile's
     Photos tab, its album and search, but in no feed, and nobody is told
@@ -169,19 +178,20 @@ On 2026-12-07, after the web app's collections:
 
 On 2026-12-07, before albums went out:
 
-34. **The composer is the one place posts are made,** a guided workflow
+34. *(Its albums superseded by decision 41; the principle stands.)* **The
+    composer is the one place posts are made,** a guided workflow
     that makes sure nothing incomplete goes to other servers. A post with
     many pictures stays the default: up to twenty photos are picked in the
     short box, and in its second step a row puts them in an album instead,
     **a new album** or **an album one has**.
-35. **A new album** takes a title, the words as its description, and a
+35. *(Superseded by decision 41.)* **A new album** takes a title, the words as its description, and a
     cover, its first photo unless another is chosen. It is published and
     goes out at once, complete. **Photos put into an album one has** go in
     quietly, with no `Update`; then a line offers to quote the album, the
     composer opening with it quoted, so that its owner can say in their
     own words that there is more in it. An album needs no draft: it is
     made in one sitting from photos at hand.
-36. **No uploader of an album's own:** its + in the header, the dialog and
+36. *(Superseded by decision 41.)* **No uploader of an album's own:** its + in the header, the dialog and
     dropping photos on its page go. Photos come in from the composer, or
     one at a time with Add to album on a photo post, the photos list
     included. Remove photos, many at once, stays, with Remove from album
@@ -205,7 +215,8 @@ On 2026-12-07, before albums went out:
     already where there is one. Then its citations are made and its posts'
     authors told, as an article's are, and it goes out once, complete.
     Collections there were before count as published.
-39. **Going out, once, led by its cover:** an album and a collection go to
+39. *(Its sending nothing later superseded by decision 45.)* **Going out,
+    once, led by its cover:** an album and a collection go to
     the fediverse as a post, its cover shown large, its title, its
     description, how many photos or posts, and the link to its page here;
     to Bluesky as its title and description with a card of its cover,
@@ -216,30 +227,60 @@ On 2026-12-07, before albums went out:
     everybody else sees (the user, 2026-12-07). What is added later sends
     no `Update`: Bluesky cannot edit a post, and Mastodon would mark it
     edited and tell nobody; the link shows it as it is now.
-40. **Playlists and timelines wait:** what is built is released first, to
+40. *(Playlists superseded by decision 42.)* **Playlists and timelines
+    wait:** what is built is released first, to
     be thought about more.
 
-To settle, proposed on 2026-12-07: **receiving as well as sending** (the
-user asked that both work), as Pixelfed does on its `newui` branch:
+On 2026-12-07, in the evening, when the scope was narrowed:
 
-1. Collections from elsewhere are kept: a public `OrderedCollection` typed
-   `PostCollection`, from its owner's own server and a profile somebody
-   here follows; its posts fetched as posts from other servers are, in
-   batches; `Update`, `Delete`, `Add` and `Remove` followed; at most 200
-   posts and 100 collections a profile, fetched again after a day.
-2. They are shown on that profile here, read-only, in its Collections or
-   Albums tab, pinned ones first.
-3. Our profiles carry `postCollections` and `pinnedCollections`, as
-   Pixelfed's do, so that its collections can be found.
-4. An album goes as an `OrderedCollection` typed `PostCollection` too,
-   beside its post: to Pixelfed a collection of photos is an album.
-5. A term of Anahita's own says the kind (album, collection, later
-   timeline and playlist), so another Anahita server makes the same; from
-   Pixelfed, photos alone come as an album, with videos as a collection.
-6. Bluesky has no collections; a post about one comes as a post.
-
-The order proposed: albums from the composer, sending and receiving;
-then a release; then collections as drafts.
+41. **An album is a post.** A photo post holds up to twenty photos: that
+    is an album, a list of one kind, and is shown in more ways rather than
+    made into a collection, which is a list of many kinds. On its own
+    page: Stacked, one under another; Masonry; Grid, squares of one size;
+    the carousel there is; and a Slide show, full screen. The album kind
+    that was built that day, its uploader and quiet photo posts were taken
+    out before any release.
+42. **A music album is an audio post of many tracks,** as a photo post is
+    of many photos: a row of its own, later. No video album: twenty videos
+    at once weigh too much on a server, and videos are gathered in a
+    collection.
+43. **A published post's pictures are final:** the same ones, in the same
+    order, as other servers were sent them. Its title, its words, what
+    each picture shows and where its subject is stay editable, and go to
+    the fediverse as an `Update`; Bluesky has no changing a post. For
+    other pictures, the post is deleted and posted again.
+44. **A collection lives on after it is published:** posts are put in,
+    taken out and moved, and its title, description and cover changed, as
+    a reading list, a newsroom's page on a story or a library's new
+    arrivals are kept up. Publishing is when it is complete enough to be
+    announced.
+45. **By ActivityPub's specifications,** so that Anahita servers keep each
+    other's collections exactly: a `Create` of the `OrderedCollection`
+    when it is published, an `Update` of the whole of it for every change
+    (a complete replacement, §7.3), and an `Add` or a `Remove` for each
+    post put in or taken out. Its order is its curator's, as Mastodon's
+    `featured` is, though §5 says reverse chronological. Paged with
+    `CollectionPage` only if it ever holds more than fits in one answer.
+    The post with its cover goes out once, when it is published, for
+    followers' timelines and for Bluesky; what changes after sends no
+    post. Servers that do not read collections are not catered for (the
+    user, 2026-12-07).
+46. **curation-service** holds the two kinds; decision 21 says why the
+    name.
+47. **A timeline is an `OrderedCollection` as well,** each item an object
+    of its own in `orderedItems`: the post as its `object`, its label as
+    `name`, its date as `startTime`, and how precise the date is as a term
+    of Anahita's own. Another Anahita server reads all of it; others find
+    the posts through `object`. Designed when timelines are built.
+48. **Receiving as well as sending:** a collection from another server is
+    kept from its own server alone, for a profile somebody here follows:
+    its `Create`, `Update`, `Delete`, `Add` and `Remove`, its posts fetched
+    as other servers' posts are, at most 200 posts and 100 collections a
+    profile, and fetched again after a day; shown read-only in that
+    profile's Collections tab. From Pixelfed, its `PostCollection` is a
+    collection. **The order:** a photo post's views; then a release; then
+    collections as drafts with Publish and its cover; then receiving;
+    timelines and Who can add after.
 
 ## What exists today
 
@@ -287,10 +328,10 @@ understood; what is sent follows the specifications.
 
 ## Design
 
-### The four kinds
+### The two kinds
 
-1. Types `node.medium.curation-service.collection.v1`, `album.v1`,
-   `playlist.v1` and `timeline.v1`. Media nodes: `name` is the title,
+1. Types `node.medium.curation-service.collection.v1` and, later,
+   `timeline.v1`. Media nodes: `name` is the title,
    `body` the description, and a cover at the shape of a link card, 1.91
    to 1, kept and served as an article's is (`/covers/:id/`).
 2. `owner_id` is the profile it is on, of any kind: a person, a group, an
@@ -321,9 +362,8 @@ understood; what is sent follows the specifications.
    order and, for a timeline, its date and label (decision 28). One edge,
    so being in a collection is being cited, counted once for the person
    who made it, as an article's citations are.
-2. **What each holds:** a collection and a timeline, any media node; an
-   album, photo posts; a playlist, video and audio posts. Not a reply, and
-   not another collection. A post is in one collection once, and in as
+2. **What each holds:** any media node. Not a reply, and not another
+   collection. A post is in one collection once, and in as
    many as people put it in.
 3. **In a timeline,** an item's date is kept with how precise it is:
 
@@ -375,7 +415,7 @@ which of these posts are in which of mine).
 
 | Endpoint | Who | What |
 | --- | --- | --- |
-| `POST /collections/:owner_id/` `{ kind, name, body, access }` | whoever may post there | Make one, `kind` a collection, an album, a playlist or a timeline: its node type, never changed after (decision 23) |
+| `POST /collections/:owner_id/` `{ kind, name, body, access }` | whoever may post there | Make one, `kind` a collection or, later, a timeline: its node type, never changed after (decision 23) |
 | `GET /collections/:owner_id/?kind=` | anybody | That profile's, as the viewer may see them, of every kind unless one is named |
 | `GET /collections/:id`, `PATCH`, `DELETE` | as for any medium | Read, edit, delete |
 | `GET /collections/:id/items` | whoever its access admits | The items in order, as the viewer may see them |
@@ -391,29 +431,30 @@ An installation that does not want them does not deploy it.
 
 ### The fediverse and Bluesky
 
-When it is public and its profile federates:
+When it is public and its profile federates (decisions 39, 44, 45, 47):
 
-1. **A collection** is an `OrderedCollection` at `/ap/collections/<uuid>`:
-   `name` its title, `summary` its description, `image` its cover,
-   `attributedTo` its profile, `url` its page here, and `orderedItems` the
-   addresses of the posts in it, in order, that a visitor could see and
-   that other servers have (a post that went out, or came from elsewhere).
-   It is sent by its profile to its followers' servers as a `Create`; its
-   changes as an `Update`, its deletion as a `Delete`. Putting a post in
-   or taking it out is an `Add` or a `Remove` with the collection as
-   `target`, sent to the post's author's server too. An author elsewhere
-   who sends a `Remove` of their post from it takes it out, as an author
-   here can.
-2. **An album, a playlist and a timeline** go as a post that links back:
-   a `Note` with the cover as its picture, the title as its first line,
-   the description, and the address of its page here. Mastodon and
-   Pixelfed show it as a post with a picture. Changes as an `Update`,
-   deletion as a `Delete`; replies, likes and reposts are taken on it, as
-   on any note.
-3. **To Bluesky,** every kind as a post with a link card (its cover, title
-   and description), from the connected account of whoever made it.
-4. **From other servers,** collections are not read yet: following
-   Pixelfed's, after this.
+1. **A collection** is an `OrderedCollection`, typed `PostCollection` too
+   for Pixelfed, at `/ap/collections/<uuid>`: `name` its title, `summary`
+   its description, `image` its cover, `attributedTo` its profile, `url`
+   its page here, and `orderedItems` the addresses of the posts in it, in
+   order, that a visitor could see and that other servers have (a post
+   that went out, or came from elsewhere). It is sent by its profile to
+   its followers' servers as a `Create` when it is published; every
+   change as an `Update` of the whole of it, its deletion as a `Delete`.
+   Putting a post in or taking it out is an `Add` or a `Remove` with the
+   collection as `target`, sent to the post's author's server too. An
+   author elsewhere who sends a `Remove` of their post from it takes it
+   out, as an author here can.
+2. **Its announcement,** once, when it is published: a post with its cover
+   large, its title, its description, how many posts it holds and the
+   address of its page here.
+3. **A timeline** the same, each item an object carrying its post, label
+   and date (decision 47).
+4. **To Bluesky,** the announcement alone, as a post with a link card (its
+   cover, title and description), from the connected account of whoever
+   made it.
+5. **From other servers,** collections are received as decision 48 says,
+   not yet built.
 
 ### Web
 
@@ -421,8 +462,10 @@ When it is public and its profile federates:
    dragged into order, kept on Save. Its title, description, audience and
    cover are changed as any post's are, with Edit; the full-screen editor
    (decision 18) waits for the article composer at the end of the year.
-2. **Making one:** New collection, album, playlist or timeline, from the
-   composer's choices and from a profile's Collections tab.
+2. **Making one:** a draft in the long composer, beside Article and Topic,
+   published with a step for its cover (decisions 37 and 38); "New
+   collection" in Add to collection and the + in a profile's Collections
+   tab open it.
 3. **Adding from a post:** "Add to collection" in the ⋮ menu of any post
    the viewer can see opens a picker of those they may edit that can hold
    that post, the ones used last first, a tick beside each that holds it,
@@ -440,9 +483,8 @@ When it is public and its profile federates:
 6. **The Collections tab:** the pinned ones first, marked, then the rest;
    Pin and Unpin in a collection's ⋮ for whoever runs the profile, and
    the pinned ones dragged into order.
-7. **Reading:** a collection in the masonry the other lists use; an album
-   as its pictures (decision 30); a playlist with its player (decision 31);
-   a timeline down its line of dates, each post's date and label opposite
+7. **Reading:** a collection in the masonry the other lists use, or beside
+   its details; a timeline down its line of dates, each post's date and label opposite
    its card, above it on a mobile (decisions 27 to 29).
 8. **Cited by:** a post in one lists it there, as it lists an article.
 9. **Its author is told:** "Naomi added your post to her timeline", and
@@ -452,10 +494,11 @@ When it is public and its profile federates:
 
 ## Estimate
 
-Roughly: the service, four types, graph RPCs, citations and
-tests about 4 sessions; dates and federation about 2; the full-screen
-editor, the picker with search, arranging, and reading the four kinds
-about 5; 11 in all.
+Roughly, as first planned: the service, its types, graph RPCs, citations
+and tests about 4 sessions; dates and federation about 2; the editor, the
+picker with search, arranging and reading about 5. What is left, from
+2026-12-07: a photo post's views 1; drafts and Publish 2; receiving 2;
+timelines 2; Who can add 1.
 
 ## How it would be checked
 
@@ -468,7 +511,7 @@ about 5; 11 in all.
    date set by hand, of any precision, moves it, and is shown as precise
    as it was given.
 4. A new order is kept, and is refused when it names a post that is not in
-   it. A note is refused in an album and a playlist.
+   it; another Anahita server is sent the collection as it is now.
 5. A follower of a group cannot add to the group's unless its setting
    lets followers; a channel's admins can make and arrange them; a post's
    author is notified when it is put in, and taking it out takes its
@@ -476,8 +519,8 @@ about 5; 11 in all.
 6. It is liked, replied to, reposted, quoted, pinned, reported and saved
    like a note. A collection reaches the fediverse as an
    `OrderedCollection` with its `Add` and `Remove`, and an author's
-   `Remove` from elsewhere takes their post out; an album, a playlist and
-   a timeline reach Mastodon as a note with a picture and a link.
+   `Remove` from elsewhere takes their post out; its announcement reaches
+   Mastodon as a post with a picture and a link, once.
 7. Deleting one leaves its posts alone. Deleting a post takes it out of
    every one. Purging a profile removes its collections and their edges.
 9. A profile pins up to six, in the order it chose, first in its tab; a
@@ -489,7 +532,7 @@ about 5; 11 in all.
 
 1. Citations (done) and Search (done).
 2. Events and channels (done), for collections on them.
-3. Videos and audio (done), as items and for playlists.
+3. Videos and audio (done), as items.
 
 ## Status
 
@@ -497,15 +540,18 @@ about 5; 11 in all.
 | --- | --- | --- |
 | Collections' shape | ✅ | The user, 2026-10-06 |
 | Timelines, citations, adding from any post, notifying the author, groups' setting, cards and the theatre, a timeline's cover | ✅ | The user, 2026-11-29 |
-| Four kinds in one service and tab, federation by the specifications, dates as precise as known, the layouts there are, Arrange, Add to collection on any post, pinned collections | ✅ | The user, 2026-12-06 |
-| curation-service, and posts only; each kind a node type of its own | ✅ | The user, 2026-12-07 |
-| 1. Collections, end to end: curation-service, items as citations, who sees what, pins, the author told, an `OrderedCollection` to the fediverse, the Collections tab, Add to collection, Arrange, reading in the masonry and the light box | ➡️ | First, at the user's word on 2026-12-07 |
-| 2. Albums: photo posts, the masonry image list, the light box and its slide show | ➡️ | Decision 30; the services done 2026-12-07 (`album.v1` at `/albums/`, photo posts alone, pins of its own, staying here until it goes out as a post linking back); the web app the same day (the Albums tab, Add to album on a photo, the masonry image list, the light box over the whole album with Play and Pause). A slide show asked for by the user, 2026-12-07; side by side, masonry and grid, rows across, squares on a mobile, Remove photos many at once, the same day. Left (decisions 34–36, 39): new or added to from the short box, with the offer to quote it; its own uploader removed; going out once, complete, as a post led by its cover |
-| 2b. Collections as drafts in the long composer: their posts in order, Add posts and its picker, drafts in Add to collection; Publish with the cover step; going out as a post and as its `OrderedCollection` typed `PostCollection` | ⬜ | Decisions 37–39 |
-| 3. Playlists: video and audio, the player and its list, shuffle and loop, then its light box | ⬜ | Decision 31; waits, decision 40 |
-| 4. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, a post that links back | ⬜ | Design talked through 2026-12-07, decisions 27 to 29; `@mui/lab` needs `@mui/material` 9.6; waits, decision 40 |
-| 5. Who can add, for every kind: the setting, invitations, Added by | ⬜ | Decision 26 |
-| 6. The docs and the changelogs of each, as each lands | ⬜ | |
+| Federation by the specifications, dates as precise as known, Arrange, Add to collection on any post, pinned collections | ✅ | The user, 2026-12-06 |
+| Two kinds, curation-service; albums are posts; living collections; receiving | ✅ | The user, 2026-12-07, decisions 41 to 48 |
+| 1. Collections, end to end: curation-service, items as citations, who sees what, pins, the author told, an `OrderedCollection` to the fediverse, the Collections tab, Add to collection, Remove, Arrange, reading beside its details or in the masonry, and the light box | ✅ | The services and the web app, 2026-12-07 |
+| 2. Albums as a kind of collection | ➖ | Built and taken out on 2026-12-07, before any release (decision 41) |
+| 3. A published post's pictures final, their descriptions and focal points in its Edit | ✅ | 2026-12-07 (decision 43) |
+| 4. A photo post's views: Stacked, Masonry, Grid, the carousel, a Slide show | ⬜ | Next (decision 41) |
+| 5. Collections as drafts in the long composer, Publish with its cover step, the announcement post | ⬜ | Decisions 37, 38 and 45 |
+| 6. Receiving collections from other servers | ⬜ | Decision 48 |
+| 7. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, sent as decision 47 says | ⬜ | Decisions 27 to 29 and 47; `@mui/lab` needs `@mui/material` 9.6 |
+| 8. Who can add: the setting, invitations, Added by | ⬜ | Decision 26 |
+| 9. Music albums, audio posts of many tracks | ➡️ | A row of its own (decision 42) |
+| 10. The docs and the changelogs of each, as each lands | ⬜ | |
 
 Notes, 2026-12-07:
 
@@ -542,4 +588,8 @@ Notes, 2026-12-07:
    description with a card to its page here and its cover.
 9. **In the export,** 2026-12-07: each collection with its posts in
    order, `items` in `posts.ndjson`, and its own address between servers.
-10. **Still to do in phase 1:** the web app.
+10. **The web app,** 2026-12-07: the Collections tab, Add to collection
+    and Remove, Arrange, pins, and a collection's page beside its details
+    or alone in the masonry.
+11. **Albums taken out,** 2026-12-07, and the service renamed from
+    anthology-service: neither was released.
