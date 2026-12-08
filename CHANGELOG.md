@@ -10,6 +10,19 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+- A reply to a collection goes to the fediverse. It stayed here, since
+  only a reply to a note, a photo, a video, a sound or an article went
+  out; now it answers the collection's announcement, the post every
+  server was sent of it, so that Mastodon shows it under that post. A
+  reply from the fediverse to that post, or to the collection itself, is
+  kept under the collection; it was dropped
+  ([Replies](docs/federation.md#replies)). Replies to a collection on
+  Bluesky went there already.
+
 ## v1.13.2 Birth, 2026-12-08
 
 ### Fixed

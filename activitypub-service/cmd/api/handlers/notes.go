@@ -145,7 +145,7 @@ func (h *Handlers) answers(reply *entities.AnahitaNode) *answer {
 			return nil
 		}
 	}
-	if !parent.Enabled || parent.DeletedAt != nil || !isPost(parent) {
+	if !parent.Enabled || parent.DeletedAt != nil || !(isPost(parent) || isCollection(parent)) {
 		return nil
 	}
 
@@ -153,6 +153,12 @@ func (h *Handlers) answers(reply *entities.AnahitaNode) *answer {
 		sent, err := h.Objects.Read(parent.ID)
 		if err != nil || sent == nil {
 			return nil
+		}
+		// A collection is answered at its announcement, the post every
+		// server was sent of it, so that a server that shows no
+		// collection shows the reply under that post (decision 55).
+		if isCollection(parent) {
+			return &answer{ID: h.addresses.CollectionAnnouncement(sent.UUID)}
 		}
 		return &answer{ID: h.addresses.Note(sent.UUID)}
 	}

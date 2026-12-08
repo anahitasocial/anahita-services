@@ -87,7 +87,9 @@ func (h *Handlers) receivedReply(ctx context.Context, from *remote.Actor, note *
 
 // answeredHere finds what a reply answers, when it is something that is
 // here and that other servers have: a note of this installation's that
-// went out, or a note kept from another server. Nil for anything else.
+// went out, a collection that went out, answered at its own address or at
+// its announcement's, or a note kept from another server. Nil for
+// anything else.
 func (h *Handlers) answeredHere(address string) *entities.AnahitaNode {
 	if address == "" || len(address) > 512 {
 		return nil
@@ -99,10 +101,19 @@ func (h *Handlers) answeredHere(address string) *entities.AnahitaNode {
 	)
 	if h.Site.IsOurs(address) {
 		uuid := h.addresses.NoteUUIDOf(address)
+		collection := false
+		if uuid == "" {
+			uuid, collection = h.addresses.CollectionAnsweredUUIDOf(address), true
+		}
 		if !uuidShape.MatchString(uuid) {
 			return nil
 		}
 		if found, err = h.Nodes.ReadByUUID(uuid); err != nil || found == nil || found.ID == 0 || found.IsRemote() {
+			return nil
+		}
+		// A collection's address answers the collection alone, and a
+		// note's a post alone.
+		if collection != isCollection(found) {
 			return nil
 		}
 		// One that other servers were told of. Anything else here is not
@@ -114,7 +125,7 @@ func (h *Handlers) answeredHere(address string) *entities.AnahitaNode {
 		return nil
 	}
 
-	if !isPost(found) || !found.Enabled || found.DeletedAt != nil {
+	if !(isPost(found) || isCollection(found)) || !found.Enabled || found.DeletedAt != nil {
 		return nil
 	}
 	return found

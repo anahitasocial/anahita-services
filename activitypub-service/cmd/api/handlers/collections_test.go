@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -397,5 +398,87 @@ func TestADraftCollectionGoesNowhereUntilPublished(t *testing.T) {
 	}
 	if len(sentOfType(w, "Create")) == 0 {
 		t.Errorf("published, it was not sent: %+v", w.queue.sent)
+	}
+}
+
+// THE RULE THIS GUARDS (the user, 2026-12-08, after the first collection
+// on banu.io): a reply to a collection goes out, answering its
+// announcement, the post every server was sent of it, so that a server
+// that shows no collection shows the reply under that post; and a reply
+// from elsewhere to the announcement, or to the collection itself, is kept
+// under the collection.
+func TestARepliedCollectionIsAnsweredAtItsAnnouncement(t *testing.T) {
+	w, _, _ := collectionWorld(t)
+	var collection *entities.AnahitaNode
+	for _, n := range w.nodes.people {
+		if n.ID == collectionID {
+			collection = n
+		}
+	}
+	collection.CommentStatus = true
+
+	reply := anasReply(collectionID, collectionID)
+	reply.ID = 701
+	w.nodes.people = append(w.nodes.people, reply)
+
+	// Before the collection went out, the reply stays here too.
+	_ = w.h.HandleEvent(made(reply.ID))
+	if len(w.queue.sent) != 0 {
+		t.Fatalf("a reply under a collection that stayed here was sent: %+v", w.queue.sent)
+	}
+
+	if err := w.h.HandleEvent(collectionEvent("added")); err != nil {
+		t.Fatal(err)
+	}
+	w.queue.sent = nil
+	_ = w.h.HandleEvent(made(reply.ID))
+	created := createdOf(w, "Note")
+	if len(created) != 2 {
+		t.Fatalf("queued %+v, want the reply for each server", w.queue.sent)
+	}
+	object, _ := created[0].payload["object"].(map[string]any)
+	if object["id"] != replyURL || object["inReplyTo"] != collectionURL+"/announcement" {
+		t.Errorf("sent as %v, answering %v", object["id"], object["inReplyTo"])
+	}
+	asked := w.get(w.h.Note, "/", "uuid", replyUUID)
+	if asked.Code != http.StatusOK || !strings.Contains(asked.Body.String(), `"inReplyTo":"`+collectionURL+`/announcement"`) {
+		t.Errorf("served %d %s", asked.Code, asked.Body.String())
+	}
+
+	// Alice answers the announcement, as Mastodon shows it: kept under the
+	// collection.
+	if rec := w.fromAlice(answerTo(collectionURL + "/announcement")); rec.Code != http.StatusAccepted {
+		t.Fatalf("%d", rec.Code)
+	}
+	kept := w.keptAt(alicesAnswer)
+	if kept == nil || kept.ParentID != collectionID || kept.RootID != collectionID {
+		t.Fatalf("kept as %+v", kept)
+	}
+}
+
+func TestAReplyToACollectionFromElsewhere(t *testing.T) {
+	cases := map[string]struct {
+		answers string
+		kept    bool
+	}{
+		"the collection itself":               {collectionURL, true},
+		"its announcement":                    {collectionURL + "/announcement", true},
+		"the collection, at a note's address": {"https://api.example.org/ap/notes/" + collectionUUID, false},
+		"a note, at a collection's address":   {"https://api.example.org/ap/collections/" + noteUUID, false},
+		"something else under the collection": {collectionURL + "/announcement/activity", false},
+	}
+	for name, c := range cases {
+		w, _, _ := collectionWorld(t)
+		for _, n := range w.nodes.people {
+			if n.ID == collectionID {
+				n.CommentStatus = true
+			}
+		}
+		_ = w.h.HandleEvent(collectionEvent("added"))
+		_ = w.h.HandleEvent(made(noteID))
+		w.fromAlice(answerTo(c.answers))
+		if kept := w.keptAt(alicesAnswer) != nil; kept != c.kept {
+			t.Errorf("%s: kept %v, want %v", name, kept, c.kept)
+		}
 	}
 }

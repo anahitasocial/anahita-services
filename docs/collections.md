@@ -153,6 +153,13 @@ go, as a post does ([Federation](federation.md)):
   leads to its page here, its cover the card's picture
   ([Bluesky](federation.md#bluesky)).
 
+Its replies go with it. On the fediverse a reply here answers the post
+that told timelines of the collection, so Mastodon shows it under that
+post, and a reply from there to that post is kept under the collection,
+by the collection's rule for who may reply
+([Replies](federation.md#replies)). On Bluesky they answer the
+collection's post there.
+
 A person's download of their data has each of their collections with
 its posts, in order ([Data export](data-export.md)).
 

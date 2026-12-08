@@ -171,6 +171,17 @@ func (a Addresses) CollectionUUIDOf(address string) string {
 	return rest
 }
 
+// CollectionAnsweredUUIDOf is the UUID of one of our own collections when
+// an address is the collection's or its announcement's: what a reply from
+// another server answers when it answers a collection (decision 55). ""
+// for any other address.
+func (a Addresses) CollectionAnsweredUUIDOf(address string) string {
+	if uuid := a.CollectionUUIDOf(strings.TrimSuffix(address, "/announcement")); uuid != "" {
+		return uuid
+	}
+	return ""
+}
+
 // UUIDOf is the UUID in one of our own actors' addresses, or "" for any
 // other address.
 func (a Addresses) UUIDOf(address string) string {

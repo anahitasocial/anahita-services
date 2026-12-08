@@ -856,6 +856,13 @@ Nothing after changes it; deleting the collection, or closing it to the
 public, sends a `Delete` of both (roadmap row 66, decision 55). Between
 Anahita servers the collection itself goes whole and stays current.
 
+**Replies to a collection** answer its announcement, the post every
+server has of it: a reply written here goes out with `inReplyTo` set to
+`/ap/collections/<uuid>/announcement`, so that Mastodon shows it under
+that post. A reply from elsewhere to the announcement, or to the
+collection's own address, is kept under the collection, by the
+collection's rule for who may reply ([Replies](#replies)).
+
 **Not sent:** topics (the user, 2026-10-17: they stay here); anything in a group;
 a quoted post itself, which a quote names ([Quotes](#quotes));
 the card for a link. Somebody who starts following is sent what is posted
@@ -1064,7 +1071,9 @@ cross, and how.
 A reply written here is sent when its author is on the fediverse, it is
 not hidden or removed, the root of its thread is open to everybody, and
 **what it answers is something other servers can see**: a note that came
-from another server, or a note here that itself went out. So a thread of
+from another server, a note here that itself went out, or a collection
+here that went out, answered at its announcement
+([Collections](#posts-going-out)). So a thread of
 somebody's own notes goes out whole, each after the one before, and a reply
 under a note that stayed here stays here.
 
@@ -1099,7 +1108,8 @@ so that a change or a deletion goes there too, after the reply is gone.
 ### Coming in
 
 A note from another server that answers something is kept when what it
-answers is known here (a note here that went out, or a note kept from
+answers is known here (a note here that went out, a collection here that
+went out, by its own address or its announcement's, or a note kept from
 elsewhere), it is its sender's own and addressed to everybody, the thread's
 root is open to everybody, and:
 
