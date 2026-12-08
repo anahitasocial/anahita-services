@@ -200,3 +200,6 @@ Not yet, in the order of [the plan](plans/collections.md#status):
 
 - Collections received from other servers.
 - Timelines.
+- Who else may add to a collection that is not a group's (mutuals,
+  people followed, followers, or people invited), and "Added by" on a
+  post somebody else put in (decision 26 of the plan).

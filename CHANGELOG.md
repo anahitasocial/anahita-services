@@ -75,9 +75,14 @@ Releases before v1.0.17 are described on GitHub, under
 - A client that changed a post's images through
   `PATCH /photos/<id>/files` is answered 404; its descriptions and focal
   points go with `PATCH /photos/<id>` now.
-- Nothing to do: curation-service is in the Kubernetes base and in
-  Docker Compose, and the gateway sends `/collections/` to it. A server
-  that does not want collections turns them off in its `instance.json`,
+- curation-service is a new image. It is in the Kubernetes base, the
+  overlays and Docker Compose, and the gateway sends `/collections/` to
+  it; it uses the configuration and secrets the other services use. A
+  server whose own overlay names each image and its version, as the
+  recipes do, adds it there:
+  `anahita/curation-service` as `ghcr.io/anahitasocial/curation-service`
+  at this version. A server that does not want collections turns them
+  off in its `instance.json`,
   `{ "service": "curation-service", "enabled": false }`.
 
 ## v1.12.3 Birth, 2026-12-06

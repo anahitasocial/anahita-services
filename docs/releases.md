@@ -101,15 +101,20 @@ For whoever maintains anahita-services:
    image for amd64 and arm64 as `ghcr.io/anahitasocial/<image>:v1.2.0`, and
    as `latest`. It builds only the images that changed since the Birth
    release before: [What is rebuilt](#what-is-rebuilt).
-4. On GitHub, Releases › Draft a new release, from the tag, named
+4. A new image, one the release before did not have, is private on
+   GitHub's registry when it is first published, and no server can pull
+   it: on GitHub, the organisation's Packages › the image › Package
+   settings › Change visibility › Public, once, after the workflow ends.
+   Every release after keeps it public.
+5. On GitHub, Releases › Draft a new release, from the tag, named
    "v1.2.4 Birth": the changelog's section for the version. A client's
    release says which services it works with in its own notes.
-5. In anahita-recipes, once the images are built: the manifests' `ref=`
+6. In anahita-recipes, once the images are built: the manifests' `ref=`
    and every image in each recipe's `k8s/kustomization.yml` at the new version,
    renamed images by their new names, and `kubectl kustomize` to see it
    builds. Pinned, not `latest`: a server changes version only when its
    operator does, and reads the Upgrading notes at a new minor.
-6. The night after, anahita.io's nightly build adds the day's releases,
+7. The night after, anahita.io's nightly build adds the day's releases,
    of this repository and of anahita-web, to
    [www.anahita.io/releases](https://www.anahita.io/releases/) and to its
    feed, which the Anahita channel on banu.io posts. It reads them from
@@ -136,7 +141,7 @@ What `make release` does, one step at a time, for v1.2.4:
    refuses one whose `softwareVersion` says another. A tag is never moved
    once pushed.
 
-Then steps 2 to 5 above.
+Then steps 2 to 6 above.
 
 Upgrading a server to it: [Upgrading](deploying.md#upgrading).
 
