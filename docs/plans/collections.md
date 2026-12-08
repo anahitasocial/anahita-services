@@ -6,7 +6,7 @@ federation by the specifications on 2026-12-06; the service's name and
 what an item may be on 2026-12-07. **Begun 2026-12-07.** Narrowed the same
 evening to two kinds, collections and timelines: a post of many photos is
 an album already, and a collection lives on after it is published
-(decisions 41 to 48).*
+(decisions 41 to 48), and curated outside the composer (49 to 53).*
 
 ## Contents
 
@@ -196,7 +196,7 @@ On 2026-12-07, before albums went out:
     one at a time with Add to album on a photo post, the photos list
     included. Remove photos, many at once, stays, with Remove from album
     one at a time.
-37. **A collection, and later a timeline, is a draft in the long
+37. *(Superseded by decision 49.)* **A collection, and later a timeline, is a draft in the long
     composer,** beside Article and Topic: what it holds is of any kind and
     is found among posts there already, which takes time. It is kept on
     the server, as an article's draft is (`draft`), seen by its author
@@ -209,7 +209,7 @@ On 2026-12-07, before albums went out:
     collection" there, and the + in a profile's Collections tab, open the
     composer. A draft is in nobody's Cited by, its posts' authors are not
     told, and nothing of it goes out.
-38. **Publish is its last step:** who can see it, then a step of its own
+38. *(Superseded by decisions 50 and 51.)* **Publish is its last step:** who can see it, then a step of its own
     for its **cover**, with "A cover helps it stand out where it's shared";
     offered, not required, the first picture among its posts chosen
     already where there is one. Then its citations are made and its posts'
@@ -281,7 +281,47 @@ On 2026-12-07, in the evening, when the scope was narrowed:
     profile's Collections tab. From Pixelfed, its `PostCollection` is a
     collection. **The order:** a photo post's views; then a release; then
     collections as drafts with Publish and its cover; then receiving;
-    timelines and Who can add after.
+    timelines and Who can add after. (Drafts made outside the composer
+    since decision 49.)
+
+Later on 2026-12-07, when curating was taken out of the composer:
+
+49. **Curating is not making.** The composer is for making posts;
+    collections and timelines are formed outside it, where posts are
+    found (AGENTS.md, principle 7). A post's **Add to collection** lists
+    one's collections, drafts marked **Draft**, published ones as they
+    are; ticking one puts the post in it. **New collection** there takes
+    a title and **who can see it**, with the audience control posts have
+    (everyone, followers, mutuals, only me and the rest), and makes a
+    draft holding the post, without leaving the dialog. The + in a
+    profile's Collections tab makes one the same way, empty.
+50. **A draft** is seen by its owner alone (a group's admins too, for a
+    group's) and sent nowhere. Its page shows a **Draft** chip beside its
+    title and **Publish** as the main action at the foot of its card; its
+    cover is put in the band at its top, as any collection's is, before
+    or after. Its citations and who added each post (Added by) are made
+    as posts are put in, draft or not (the user, 2026-12-07): Cited by
+    already shows only what its viewer may see, so a draft's are seen by
+    its owner alone. A post's author is told when the draft is published,
+    of the posts in it then, and not before: told earlier, they would be
+    sent to a page they cannot open (the user, 2026-12-07).
+51. **Publish** sends a collection to other servers once, as a `Create`
+    of its `OrderedCollection`, with its announcement post (decision 45);
+    from then, a post put in or taken out is an `Add` or a `Remove`, any
+    other change an `Update`. Only a public collection goes out, as only
+    public posts do: one for followers, mutuals or its owner alone stays
+    on this server. Publishing at a time chosen ahead comes later, in a
+    row of its own (the user, 2026-12-07).
+52. **Suggested collections,** in this row: Add to collection lists first
+    those likely to fit the post, from curation-service, which reads the
+    owner's own collections and the post alone, nothing anybody did: those
+    holding posts with its hashtags, then those holding its author's
+    posts, then those added to most recently. The first few are marked
+    **Suggested**.
+53. **Saved stays apart** for now (the user, 2026-12-07): bookmarks, private,
+    many more than a collection's 200, and not citations. Add to collection
+    is on posts in Saved as on any other, so what was saved can be
+    curated later.
 
 ## What exists today
 
@@ -463,10 +503,9 @@ When it is public and its profile federates (decisions 39, 44, 45, 47):
    dragged into order, kept on Save. Its title, description, audience and
    cover are changed as any post's are, with Edit; the full-screen editor
    (decision 18) waits for the article composer at the end of the year.
-2. **Making one:** a draft in the long composer, beside Article and Topic,
-   published with a step for its cover (decisions 37 and 38); "New
-   collection" in Add to collection and the + in a profile's Collections
-   tab open it.
+2. **Making one:** a draft, from New collection in Add to collection or
+   the + in a profile's Collections tab, with a title and its audience;
+   Publish on its page (decisions 49 to 51).
 3. **Adding from a post:** "Add to collection" in the ⋮ menu of any post
    the viewer can see opens a picker of those they may edit that can hold
    that post, the ones used last first, a tick beside each that holds it,
@@ -543,11 +582,12 @@ timelines 2; Who can add 1.
 | Timelines, citations, adding from any post, notifying the author, groups' setting, cards and the theatre, a timeline's cover | ✅ | The user, 2026-11-29 |
 | Federation by the specifications, dates as precise as known, Arrange, Add to collection on any post, pinned collections | ✅ | The user, 2026-12-06 |
 | Two kinds, curation-service; albums are posts; living collections; receiving | ✅ | The user, 2026-12-07, decisions 41 to 48 |
+| Curating outside the composer, drafts with their audience, Publish, suggestions, Saved apart | ✅ | The user, 2026-12-07, decisions 49 to 53; authors told on Publish |
 | 1. Collections, end to end: curation-service, items as citations, who sees what, pins, the author told, an `OrderedCollection` to the fediverse, the Collections tab, Add to collection, Remove, Arrange, reading beside its details or in the masonry, and the light box | ✅ | The services and the web app, 2026-12-07 |
 | 2. Albums as a kind of collection | ➖ | Built and taken out on 2026-12-07, before any release (decision 41) |
 | 3. A published post's pictures final, their descriptions and focal points in its Edit | ✅ | 2026-12-07 (decision 43) |
 | 4. A photo post's views: Masonry, Grid, the carousel, a Slide show | ✅ | The web app, 2026-12-07 (decision 41); Stacked built and taken out the same day, its photos too large to be seen whole |
-| 5. Collections as drafts in the long composer, Publish with its cover step, the announcement post | ⬜ | Next (decisions 37, 38 and 45) |
+| 5. Drafts made from Add to collection with their audience, the Draft chip and Publish, the announcement post, suggested collections | ⬜ | Next (decisions 49 to 52) |
 | 6. Receiving collections from other servers | ⬜ | Decision 48 |
 | 7. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, sent as decision 47 says | ⬜ | Decisions 27 to 29 and 47; `@mui/lab` needs `@mui/material` 9.6 |
 | 8. Who can add: the setting, invitations, Added by | ⬜ | Decision 26 |

@@ -132,10 +132,10 @@ check what is found against the code and the logs before acting on it.
 10. The composer is a guided, step-by-step workflow for making content,
    which makes sure nothing incomplete goes to other servers: not a CMS
    where things are made bare and filled in later. Every kind of post is
-   made there. What takes time to gather, as a collection, is a draft
-   there, kept on the server and seen by its author alone, until Publish
-   walks through what it needs, its cover included. Either way it goes out
-   once, complete (the user, 2026-12-07).
+   made there, and goes out once, complete. Curating is not making:
+   collections and timelines are formed outside it, where posts are found,
+   with Add to collection. A new one is a draft, seen by its owner alone
+   and sent nowhere, until Publish (the user, 2026-12-07).
 
 ## Wording, in anything people read
 

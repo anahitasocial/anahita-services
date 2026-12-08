@@ -157,7 +157,8 @@ the code ([curation-service](api/index.html)).
 
 Not yet, in the order of [the plan](plans/collections.md#status):
 
-- Collections made as drafts in the composer, and Publish with a cover
-  step.
+- Drafts: a new collection seen by its owner alone until Publish, with
+  its audience chosen as it is made, and suggested collections in Add to
+  collection.
 - Collections received from other servers.
 - Timelines.
