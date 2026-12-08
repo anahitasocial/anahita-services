@@ -264,6 +264,29 @@ recently saved first. A post they have saved carries `is_saved_by_viewer`.
   opened up again. It can always be taken out of the list.
 - **No folders.** One list.
 
+### Finishing a list of posts
+
+Every graph-grpc handler that sends posts to somebody finishes them in one
+step, `decoratePosts` (`graph-grpc-service/cmd/server/handlers/
+decorate_posts.go`), so that no list is finished differently from another:
+
+1. **What the viewer did with each,** always: whether they liked it,
+   reposted it and saved it, said to them alone, and nothing to somebody
+   signed out.
+2. **Each post's tags,** only when the request asks for them (`include=tags`
+   on the route; `include_tags` in graph-grpc): its hashtags, locations and
+   the profiles its text names. Read once for the whole list, never once a
+   post; see [Hashtags and locations](hashtags.md#a-posts-tags-in-a-list).
+
+A repost is finished through the post it reposts, which is what is shown;
+profiles and tags in the same list are left as they are. A failure leaves
+that part off and is logged; it does not fail the list. What is a list's
+own stays with it: whether the viewer subscribed, and a feed's threads.
+
+A test (`decorate_posts_test.go`) reads the handlers and names every one
+that sends nodes without this step and is not listed, with why, as no list
+of posts: a new list cannot leave it out.
+
 ### A post's activity
 
 Who liked a post, reposted it, quoted it and replied to it is four lists

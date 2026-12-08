@@ -597,3 +597,56 @@ func TestACollectionSaysHowManyOfItsPostsTheViewerMaySee(t *testing.T) {
 		t.Fatalf("counted the wrong list: %+v", graph.asked)
 	}
 }
+
+// A collection's posts, as fakeMedia has them, with which reading was asked
+// for.
+type taggedMedia struct {
+	*fakeMedia
+	withTags int
+}
+
+func (f *taggedMedia) BatchReadWithTags(ids []int64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+	f.withTags++
+	read, err := f.fakeMedia.BatchRead(ids, viewer)
+	for _, node := range read {
+		node.Tags = &entities.PostTags{Hashtags: []entities.PostTag{{ID: 7, Name: "rocinante"}}}
+	}
+	return read, err
+}
+
+type listingGraph struct {
+	services.GraphGRPCInterface
+	found []*entities.AnahitaNode
+}
+
+func (f *listingGraph) BrowseNeighbours(req *services.GrapBrowseNeighboursRequest) ([]*entities.AnahitaNode, uint64, error) {
+	return f.found, uint64(len(f.found)), nil
+}
+
+// THE RULE THIS GUARDS (roadmap row 204 of anahita-web): a collection's
+// posts carry their tags when include=tags asks for them, and only then:
+// without it, the list costs what it always did, and says nothing of tags.
+func TestACollectionsPostsCarryTheirTagsWhenAskedFor(t *testing.T) {
+	h, _ := world(holdensNote)
+	media := &taggedMedia{fakeMedia: h.Srv.MediaGRPC.(*fakeMedia)}
+	h.Srv.MediaGRPC = media
+	h.Srv.GraphGRPC = &listingGraph{found: []*entities.AnahitaNode{{ID: holdensNote}}}
+
+	rec := ask(h.Items, amos, map[string]int64{"id": walks}, "", nil)
+	if rec.Code != http.StatusOK || media.withTags != 0 || strings.Contains(rec.Body.String(), `"hashtags"`) {
+		t.Fatalf("without include: %d, read with tags %d times, %s", rec.Code, media.withTags, rec.Body.String())
+	}
+
+	rec = ask(h.Items, amos, map[string]int64{"id": walks}, "include=tags", nil)
+	if rec.Code != http.StatusOK || media.withTags != 1 {
+		t.Fatalf("with include=tags: %d, read with tags %d times", rec.Code, media.withTags)
+	}
+	if body := rec.Body.String(); !strings.Contains(body, `"hashtags":[{"id":7,"name":"rocinante"}]`) ||
+		!strings.Contains(body, `"locations":[]`) || !strings.Contains(body, `"mentions":[]`) {
+		t.Errorf("tags in %s", body)
+	}
+
+	if rec := ask(h.Items, amos, map[string]int64{"id": walks}, "include=everything", nil); rec.Code != http.StatusBadRequest {
+		t.Errorf("include=everything: %d; want 400", rec.Code)
+	}
+}

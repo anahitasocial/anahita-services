@@ -20,11 +20,7 @@ import (
 //
 // It is said to the viewer about themselves and to nobody else: the lookup
 // is by the viewer's own id. A failure leaves the marks off and is logged;
-// it does not fail the read.
-func (h *mediumHandler) markSaved(viewerID int64, nodes []*entities.AnahitaNode) {
-	markSaved(h.env, viewerID, nodes)
-}
-
+// it does not fail the read. Part of decoratePosts.
 func markSaved(env *Env, viewerID int64, nodes []*entities.AnahitaNode) {
 	if viewerID <= 0 || len(nodes) == 0 {
 		return
@@ -106,22 +102,10 @@ func (h *mediumHandler) BrowseSaved(ctx context.Context, req *graphpb.SavedBrows
 		return nil, err
 	}
 
-	ids := extractNodeIDs(nodes)
-	if len(ids) > 0 {
-		isLikedMap, err := h.env.Repos.LikesRel.IsLikedMany(viewer.ID, ids)
-		if err != nil {
-			return nil, err
-		}
-		isRepostedMap, err := h.env.Repos.Reposts.IsRepostedMany(viewer.ID, ids)
-		if err != nil {
-			return nil, err
-		}
-		for _, node := range nodes {
-			node.IsLikedByViewer = isLikedMap[node.ID].IsLiked
-			node.IsRepostedByViewer = isRepostedMap[node.ID]
-			// Everything in this list is saved: that is what the list is.
-			node.IsSavedByViewer = true
-		}
+	decoratePosts(h.env, viewer.ID, nodes, includes{})
+	// Everything in this list is saved: that is what the list is.
+	for _, node := range nodes {
+		node.IsSavedByViewer = true
 	}
 
 	return &graphpb.SavedBrowseResponse{
@@ -182,21 +166,7 @@ func (h *mediumHandler) BrowseCitedBy(ctx context.Context, req *graphpb.CitedByB
 	nodes := newestFirst(citing, quoting, req.GetOffset(), req.GetLimit())
 	total := citations + quotes
 
-	ids := extractNodeIDs(nodes)
-	if len(ids) > 0 && viewer.ID > 0 {
-		isLikedMap, err := h.env.Repos.LikesRel.IsLikedMany(viewer.ID, ids)
-		if err != nil {
-			return nil, err
-		}
-		isRepostedMap, err := h.env.Repos.Reposts.IsRepostedMany(viewer.ID, ids)
-		if err != nil {
-			return nil, err
-		}
-		for _, node := range nodes {
-			node.IsLikedByViewer = isLikedMap[node.ID].IsLiked
-			node.IsRepostedByViewer = isRepostedMap[node.ID]
-		}
-	}
+	decoratePosts(h.env, viewer.ID, nodes, includes{})
 
 	return &graphpb.CitedByBrowseResponse{
 		Nodes: services.NodesToGrpc(nodes),

@@ -235,6 +235,10 @@ type AnahitaNode struct {
 	Features       []*AnahitaNodeFeature
 	FeaturesRaw    json.RawMessage
 
+	// A post's hashtags, locations and mentions as tags, read only when
+	// asked for (include=tags); nil when not read.
+	Tags *PostTags
+
 	// Parsed Fields
 	Mentions []string
 	Hashtags []string

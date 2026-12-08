@@ -83,29 +83,13 @@ func (h *mediumHandler) Thread(ctx context.Context, req *graphpb.MediumThreadReq
 		return nil, err
 	}
 
-	ids := extractNodeIDs(replies)
-	if len(ids) > 0 {
-		isLikedMap, err := h.env.Repos.LikesRel.IsLikedMany(viewer.ID, ids)
-		if err != nil {
-			return nil, err
-		}
-		isRepostedMap, err := h.env.Repos.Reposts.IsRepostedMany(viewer.ID, ids)
-		if err != nil {
-			return nil, err
-		}
-		for _, reply := range replies {
-			reply.IsLikedByViewer = isLikedMap[reply.ID].IsLiked
-			reply.IsRepostedByViewer = isRepostedMap[reply.ID]
-		}
-	}
-
 	hidden, err := h.env.Repos.Replies.HiddenIDs(req.RootId)
 	if err != nil {
 		log.Println(err)
 		return nil, err
 	}
 
-	h.markSaved(viewer.ID, replies)
+	decoratePosts(h.env, viewer.ID, replies, includes{})
 
 	return &graphpb.MediumThreadResponse{
 		Replies:   services.NodesToGrpc(replies),
@@ -228,7 +212,7 @@ func (h *mediumHandler) BrowseQuotes(ctx context.Context, req *graphpb.QuotesBro
 		return nil, err
 	}
 
-	h.markSaved(viewer.ID, quotes)
+	decoratePosts(h.env, viewer.ID, quotes, includes{})
 
 	return &graphpb.QuotesBrowseResponse{Quotes: services.NodesToGrpc(quotes)}, nil
 }

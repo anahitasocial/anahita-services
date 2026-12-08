@@ -657,6 +657,13 @@
             },
             "type": "array"
           },
+          "hashtags": {
+            "description": "Its hashtags, in the order it was tagged. Only when asked for (`include=tags`), and then an empty list for a post with none.",
+            "items": {
+              "$ref": "#/components/schemas/PostHashtag"
+            },
+            "type": "array"
+          },
           "hidden": {
             "description": "On a reply: hidden from its thread. Sent only to somebody who may show it again.",
             "type": "boolean"
@@ -712,6 +719,13 @@
             },
             "type": "array"
           },
+          "locations": {
+            "description": "Its locations, in the order it was tagged. As hashtags.",
+            "items": {
+              "$ref": "#/components/schemas/PostLocation"
+            },
+            "type": "array"
+          },
           "media_elsewhere": {
             "$ref": "#/components/schemas/Elsewhere",
             "description": "On a post from another network: the video or sound it carries, kept there until somebody here plays it (roadmap rows 120 and 137)."
@@ -719,6 +733,13 @@
           "media_removed": {
             "$ref": "#/components/schemas/MediaRemoved",
             "description": "On a photo post from another server whose pictures are no longer stored here."
+          },
+          "mentions": {
+            "description": "The profiles its text names, here or on other servers, in the order named; a name that is nobody known here is left out. As hashtags.",
+            "items": {
+              "$ref": "#/components/schemas/PostMention"
+            },
+            "type": "array"
           },
           "mimetype": {
             "description": "The kind of file it holds, where it holds one.",
@@ -1107,6 +1128,82 @@
           "id",
           "position",
           "alt_text"
+        ],
+        "type": "object"
+      },
+      "PostHashtag": {
+        "description": "PostHashtag is a hashtag a post carries.",
+        "properties": {
+          "id": {
+            "description": "The hashtag's id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Its name, without the #.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "PostLocation": {
+        "description": "PostLocation is a location a post is tagged with.",
+        "properties": {
+          "alias": {
+            "description": "Its alias, in its address.",
+            "type": "string"
+          },
+          "id": {
+            "description": "The location's id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "latitude": {
+            "description": "Where it is.",
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "name": {
+            "description": "Its name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "alias",
+          "latitude",
+          "longitude"
+        ],
+        "type": "object"
+      },
+      "PostMention": {
+        "description": "PostMention is a profile a post names.",
+        "properties": {
+          "handle": {
+            "description": "Its handle, without the @: a name here, name@server elsewhere in the fediverse, or a Bluesky handle.",
+            "type": "string"
+          },
+          "id": {
+            "description": "The profile's id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Its name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "handle"
         ],
         "type": "object"
       },

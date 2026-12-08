@@ -116,6 +116,48 @@ type MediumNodeItem struct {
 	Files []*PhotoFile `json:"files,omitempty"`
 	// On a collection: how many posts in it the viewer may see.
 	ItemCount *uint64 `json:"item_count,omitempty"`
+
+	// Its hashtags, in the order it was tagged. Only when asked for
+	// (`include=tags`), and then an empty list for a post with none.
+	Hashtags *[]PostHashtag `json:"hashtags,omitempty"`
+	// Its locations, in the order it was tagged. As hashtags.
+	Locations *[]PostLocation `json:"locations,omitempty"`
+	// The profiles its text names, here or on other servers, in the
+	// order named; a name that is nobody known here is left out. As
+	// hashtags.
+	Mentions *[]PostMention `json:"mentions,omitempty"`
+}
+
+// PostHashtag is a hashtag a post carries.
+type PostHashtag struct {
+	// The hashtag's id.
+	ID int64 `json:"id"`
+	// Its name, without the #.
+	Name string `json:"name"`
+}
+
+// PostLocation is a location a post is tagged with.
+type PostLocation struct {
+	// The location's id.
+	ID int64 `json:"id"`
+	// Its name.
+	Name string `json:"name"`
+	// Its alias, in its address.
+	Alias string `json:"alias"`
+	// Where it is.
+	Latitude  float64 `json:"latitude"`
+	Longitude float64 `json:"longitude"`
+}
+
+// PostMention is a profile a post names.
+type PostMention struct {
+	// The profile's id.
+	ID int64 `json:"id"`
+	// Its name.
+	Name string `json:"name"`
+	// Its handle, without the @: a name here, name@server elsewhere in
+	// the fediverse, or a Bluesky handle.
+	Handle string `json:"handle"`
 }
 
 // MediumNode is a post or a reply, read on its own or answered with after a
@@ -331,7 +373,51 @@ func (r *MediumNodeResponse) MapMediumNodeItem(node *entities.AnahitaNode) *Medi
 		}(),
 		Files:     NewPhotoFiles(node.Files),
 		ItemCount: node.ItemCount,
+		Hashtags:  postHashtags(node.Tags),
+		Locations: postLocations(node.Tags),
+		Mentions:  postMentions(node.Tags),
 	}
+}
+
+// postHashtags, postLocations and postMentions are nil when the tags were
+// not read, and an empty list when the post has none.
+func postHashtags(tags *entities.PostTags) *[]PostHashtag {
+	if tags == nil {
+		return nil
+	}
+	out := make([]PostHashtag, 0, len(tags.Hashtags))
+	for _, tag := range tags.Hashtags {
+		out = append(out, PostHashtag{ID: tag.ID, Name: tag.Name})
+	}
+	return &out
+}
+
+func postLocations(tags *entities.PostTags) *[]PostLocation {
+	if tags == nil {
+		return nil
+	}
+	out := make([]PostLocation, 0, len(tags.Locations))
+	for _, tag := range tags.Locations {
+		out = append(out, PostLocation{
+			ID:        tag.ID,
+			Name:      tag.Name,
+			Alias:     tag.Alias,
+			Latitude:  tag.Latitude,
+			Longitude: tag.Longitude,
+		})
+	}
+	return &out
+}
+
+func postMentions(tags *entities.PostTags) *[]PostMention {
+	if tags == nil {
+		return nil
+	}
+	out := make([]PostMention, 0, len(tags.Mentions))
+	for _, tag := range tags.Mentions {
+		out = append(out, PostMention{ID: tag.ID, Name: tag.Name, Handle: tag.Alias})
+	}
+	return &out
 }
 
 func (r *MediumNodeResponse) MapMediumNode(node *entities.AnahitaNode) *MediumNode {

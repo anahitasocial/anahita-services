@@ -59,8 +59,9 @@ On 2026-12-08:
    (`MaxLocationsOfAPost`).
 2. **Mentions are words in the post,** read by
    `entities.ParseMentions` (anahita-libs `data/entities/node_mention.go`):
-   `@name`, `@name@server` and Bluesky handles. Nothing in the graph ties
-   a post to who it names.
+   `@name`, `@name@server` and Bluesky handles. Only some are in the
+   graph: actor-service ties a post made here to the profiles here it
+   names (`edge.tag.mention.v1`), and no others.
 3. **A post becomes JSON in two shared places:** `NodeToGrpc` (anahita-libs
    `data/services/graph_node_helper.go`) and the medium mapper (anahita-libs
    `responses/medium.go`).
@@ -189,8 +190,8 @@ Row 66 (collections); row 82 (locations on posts), done.
 | Item | | Notes |
 | --- | --- | --- |
 | Tags when asked for, narrowing in a widget of its own, three parts, several tags, its own map | ✅ | The user, 2026-12-08 |
-| 1. `decoratePosts` in graph-grpc, every list moved to it, the test naming them | ⬜ | |
-| 2. `include=tags`: hashtags, locations and mentions read once a list, on the node and in the JSON | ⬜ | |
-| 3. A collection's posts ask for their tags | ⬜ | |
+| 1. `decoratePosts` in graph-grpc, every list moved to it, the test naming them | ✅ | 2026-12-08: thirteen handlers; `decorate_posts_test.go` names them, and why each other one sending nodes is no list of posts |
+| 2. `include=tags`: hashtags, locations and mentions read once a list, on the node and in the JSON | ✅ | 2026-12-08: `PostTags` on the node (field 111), `include_tags` on `MediumBatchReadRequest`; tested against MySQL; on dev, one query for a collection's nine posts' hashtags and locations |
+| 3. A collection's posts ask for their tags | ✅ | 2026-12-08: `GET /collections/:id/items?include=tags` |
 | 4. The Narrow widget: its three parts, the map, choosing several, the line, View | ⬜ | |
-| 5. The docs and the changelogs | ⬜ | |
+| 5. The docs and the changelogs | ➡️ | The services' with items 1 to 3; the web app's with item 4 |

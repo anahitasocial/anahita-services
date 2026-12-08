@@ -71,6 +71,8 @@ message MediumBatchReadRequest {
     string ordering = 2;
     string direction = 3;
     Viewer viewer = 4;
+    // Read each post's hashtags, locations and mentions too (row 204).
+    bool include_tags = 5;
 }
 
 message MediumBatchReadResponse {

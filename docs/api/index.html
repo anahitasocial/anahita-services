@@ -98,7 +98,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">198</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">201</span></li>
 </ul>
 </nav>
 <main>
@@ -9779,6 +9779,7 @@ who may call it: anyone, signed in or not.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The collection&#39;s id.</td></tr>
 <tr><td><code>start</code></td><td>query</td><td>integer</td><td>How many to pass over. At least 0.</td></tr>
 <tr><td><code>limit</code></td><td>query</td><td>integer</td><td>The most to send: up to 100. At least 0. At most 100.</td></tr>
+<tr><td><code>include</code></td><td>query</td><td>string</td><td>What each post carries beyond what it always does: <code>tags</code>, its hashtags, locations and mentions, to narrow the collection by. One of <code>tags</code>.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -13612,7 +13613,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-MediumNodeItem" data-search="mediumnodeitem access alias audio author authorized comment_count content cover_urls created_at deleted draft files hidden id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer item_count language library_only likes_count link_preview link_previews media_elsewhere media_removed mimetype origin_domain owner parent_id portrait_urls quote quote_count quote_id repost_count root_id title type uri video warning written_by">
+<div class="route schema" id="schema-MediumNodeItem" data-search="mediumnodeitem access alias audio author authorized comment_count content cover_urls created_at deleted draft files hashtags hidden id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer item_count language library_only likes_count link_preview link_previews locations media_elsewhere media_removed mentions mimetype origin_domain owner parent_id portrait_urls quote quote_count quote_id repost_count root_id title type uri video warning written_by">
 <h3>MediumNodeItem</h3>
 <p>A post or a reply in a list.</p>
 <table>
@@ -13630,6 +13631,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>deleted</code></td><td>boolean</td><td>On a reply: removed, and kept as an empty placeholder because other replies hang from it. It carries no text and no author.</td></tr>
 <tr><td><code>draft</code></td><td>boolean</td><td>That it is a draft, seen by its author alone: in a list, their own drafts (<code>?drafts=1</code>).</td></tr>
 <tr><td><code>files</code></td><td>list of <a href="#schema-PhotoFile">PhotoFile</a></td><td>The images of a photo post, in order. The first is the one portrait_urls shows.</td></tr>
+<tr><td><code>hashtags</code></td><td>list of <a href="#schema-PostHashtag">PostHashtag</a></td><td>Its hashtags, in the order it was tagged. Only when asked for (<code>include=tags</code>), and then an empty list for a post with none.</td></tr>
 <tr><td><code>hidden</code></td><td>boolean</td><td>On a reply: hidden from its thread. Sent only to somebody who may show it again.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
 <tr><td><code>is_liked_by_viewer</code> <span class="required">always</span></td><td>boolean</td><td>Whether the viewer likes it.</td></tr>
@@ -13642,8 +13644,10 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>likes_count</code> <span class="required">always</span></td><td>integer</td><td>How many like it.</td></tr>
 <tr><td><code>link_preview</code></td><td><a href="#schema-LinkPreview">LinkPreview</a></td><td>On a note that carries one: the preview of a link in it.</td></tr>
 <tr><td><code>link_previews</code></td><td>list of <a href="#schema-LinkPreview">LinkPreview</a></td><td>The cards of the pages it shows within its text, an article&#39;s or a topic&#39;s: an address on a line of its own each.</td></tr>
+<tr><td><code>locations</code></td><td>list of <a href="#schema-PostLocation">PostLocation</a></td><td>Its locations, in the order it was tagged. As hashtags.</td></tr>
 <tr><td><code>media_elsewhere</code></td><td><a href="#schema-Elsewhere">Elsewhere</a></td><td>On a post from another network: the video or sound it carries, kept there until somebody here plays it (roadmap rows 120 and 137).</td></tr>
 <tr><td><code>media_removed</code></td><td><a href="#schema-MediaRemoved">MediaRemoved</a></td><td>On a photo post from another server whose pictures are no longer stored here.</td></tr>
+<tr><td><code>mentions</code></td><td>list of <a href="#schema-PostMention">PostMention</a></td><td>The profiles its text names, here or on other servers, in the order named; a name that is nobody known here is left out. As hashtags.</td></tr>
 <tr><td><code>mimetype</code></td><td>string</td><td>The kind of file it holds, where it holds one.</td></tr>
 <tr><td><code>origin_domain</code></td><td>string</td><td>The server it came from, when it came from another.</td></tr>
 <tr><td><code>owner</code></td><td><a href="#schema-Owner">Owner</a></td><td>The profile it is on.</td></tr>
@@ -13905,6 +13909,43 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>restored</code> <span class="required">always</span></td><td>integer</td><td>How many were copied.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-PostHashtag" data-search="posthashtag id name">
+<h3>PostHashtag</h3>
+<p>A hashtag a post carries.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>The hashtag&#39;s id.</td></tr>
+<tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td>Its name, without the #.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-PostLocation" data-search="postlocation alias id latitude longitude name">
+<h3>PostLocation</h3>
+<p>A location a post is tagged with.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>alias</code> <span class="required">always</span></td><td>string</td><td>Its alias, in its address.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>The location&#39;s id.</td></tr>
+<tr><td><code>latitude</code> <span class="required">always</span></td><td>number</td><td>Where it is.</td></tr>
+<tr><td><code>longitude</code> <span class="required">always</span></td><td>number</td><td></td></tr>
+<tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td>Its name.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-PostMention" data-search="postmention handle id name">
+<h3>PostMention</h3>
+<p>A profile a post names.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>handle</code> <span class="required">always</span></td><td>string</td><td>Its handle, without the @: a name here, name@server elsewhere in the fediverse, or a Bluesky handle.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>The profile&#39;s id.</td></tr>
+<tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td>Its name.</td></tr>
 </tbody>
 </table>
 </div>

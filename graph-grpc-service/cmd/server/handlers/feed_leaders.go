@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
 	"anahita-libs/proto/graphpb"
@@ -31,44 +30,7 @@ func (h *feedLeadersHandler) Browse(ctx context.Context, req *graphpb.FeedLeader
 		return nil, err
 	}
 
-	objectIDs := make([]int64, 0)
-	for _, item := range results {
-		if item.Type == constants.NodeBaseRepostType {
-			objectIDs = append(objectIDs, item.Parent.ID)
-		} else {
-			objectIDs = append(objectIDs, item.ID)
-		}
-	}
-
-	isLikedByViewerMap, err := h.env.Repos.LikesRel.IsLikedMany(viewer.ID, objectIDs)
-	if err != nil {
-		return nil, err
-	}
-
-	repostedMap, err := h.env.Repos.Reposts.IsRepostedMany(viewer.ID, objectIDs)
-	if err != nil {
-		return nil, err
-	}
-
-	// log.Println("repostStatuses:", repostStatuses)
-	isRepostedByViewerStatuses := make(map[int64]bool, len(objectIDs))
-	for _, id := range objectIDs {
-		_, ok := repostedMap[id]
-		isRepostedByViewerStatuses[id] = ok
-	}
-
-	// iterate through the stories and get the comments
-	for _, node := range results {
-		if node.Type == constants.NodeBaseRepostType {
-			node.Parent.IsLikedByViewer = isLikedByViewerMap[node.Parent.ID].IsLiked
-			node.Parent.IsRepostedByViewer = isRepostedByViewerStatuses[node.Parent.ID]
-		} else {
-			node.IsLikedByViewer = isLikedByViewerMap[node.ID].IsLiked
-			node.IsRepostedByViewer = isRepostedByViewerStatuses[node.ID]
-		}
-	}
-
-	markSaved(h.env, viewer.ID, results)
+	decoratePosts(h.env, viewer.ID, results, includes{})
 	markThreads(h.env, results)
 
 	return &graphpb.FeedLeadersBrowseResponse{

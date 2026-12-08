@@ -59,26 +59,7 @@ func (h *feedCustomHandler) Browse(ctx context.Context, req *graphpb.FeedCustomB
 		return nil, err
 	}
 
-	ids := make([]int64, 0, len(results))
-	for _, node := range results {
-		ids = append(ids, node.ID)
-	}
-
-	liked, err := h.env.Repos.LikesRel.IsLikedMany(viewer.ID, ids)
-	if err != nil {
-		return nil, err
-	}
-	reposted, err := h.env.Repos.Reposts.IsRepostedMany(viewer.ID, ids)
-	if err != nil {
-		return nil, err
-	}
-
-	for _, node := range results {
-		node.IsLikedByViewer = liked[node.ID].IsLiked
-		_, node.IsRepostedByViewer = reposted[node.ID]
-	}
-
-	markSaved(h.env, viewer.ID, results)
+	decoratePosts(h.env, viewer.ID, results, includes{})
 	markThreads(h.env, results)
 
 	return &graphpb.FeedCustomBrowseResponse{

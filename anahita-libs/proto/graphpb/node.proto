@@ -212,6 +212,28 @@ message Node {
     // anahita-web).
     string avatar_focal_point = 109;
     string cover_focal_point = 110;
+
+    // A post's hashtags, locations and mentions, read only when asked for
+    // (include=tags; roadmap row 204 of anahita-web). Absent when not read,
+    // so that "not read" is told apart from "none".
+    PostTags tags = 111;
+}
+
+// The tags of one post: what it is tagged with, and who it mentions.
+message PostTags {
+    repeated PostTag hashtags = 1;
+    repeated PostTag locations = 2;
+    repeated PostTag mentions = 3;
+}
+
+// One tag of a post. Latitude and longitude are a location's alone; alias
+// is a location's alias or a mentioned profile's handle.
+message PostTag {
+    int64 id = 1;
+    string name = 2;
+    string alias = 3;
+    double latitude = 4;
+    double longitude = 5;
 }
 
 message Nodes {

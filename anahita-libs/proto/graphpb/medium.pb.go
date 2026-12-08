@@ -490,11 +490,13 @@ func (x *MediumReadResponse) GetMedium() *Node {
 }
 
 type MediumBatchReadRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Ids           []int64                `protobuf:"varint,1,rep,packed,name=ids,proto3" json:"ids,omitempty"`
-	Ordering      string                 `protobuf:"bytes,2,opt,name=ordering,proto3" json:"ordering,omitempty"`
-	Direction     string                 `protobuf:"bytes,3,opt,name=direction,proto3" json:"direction,omitempty"`
-	Viewer        *Viewer                `protobuf:"bytes,4,opt,name=viewer,proto3" json:"viewer,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Ids       []int64                `protobuf:"varint,1,rep,packed,name=ids,proto3" json:"ids,omitempty"`
+	Ordering  string                 `protobuf:"bytes,2,opt,name=ordering,proto3" json:"ordering,omitempty"`
+	Direction string                 `protobuf:"bytes,3,opt,name=direction,proto3" json:"direction,omitempty"`
+	Viewer    *Viewer                `protobuf:"bytes,4,opt,name=viewer,proto3" json:"viewer,omitempty"`
+	// Read each post's hashtags, locations and mentions too (row 204).
+	IncludeTags   bool `protobuf:"varint,5,opt,name=include_tags,json=includeTags,proto3" json:"include_tags,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -555,6 +557,13 @@ func (x *MediumBatchReadRequest) GetViewer() *Viewer {
 		return x.Viewer
 	}
 	return nil
+}
+
+func (x *MediumBatchReadRequest) GetIncludeTags() bool {
+	if x != nil {
+		return x.IncludeTags
+	}
+	return false
 }
 
 type MediumBatchReadResponse struct {
@@ -2777,12 +2786,13 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12%\n" +
 	"\x06viewer\x18\x02 \x01(\v2\r.graph.ViewerR\x06viewer\"9\n" +
 	"\x12MediumReadResponse\x12#\n" +
-	"\x06medium\x18\x01 \x01(\v2\v.graph.NodeR\x06medium\"\x8b\x01\n" +
+	"\x06medium\x18\x01 \x01(\v2\v.graph.NodeR\x06medium\"\xae\x01\n" +
 	"\x16MediumBatchReadRequest\x12\x10\n" +
 	"\x03ids\x18\x01 \x03(\x03R\x03ids\x12\x1a\n" +
 	"\bordering\x18\x02 \x01(\tR\bordering\x12\x1c\n" +
 	"\tdirection\x18\x03 \x01(\tR\tdirection\x12%\n" +
-	"\x06viewer\x18\x04 \x01(\v2\r.graph.ViewerR\x06viewer\"<\n" +
+	"\x06viewer\x18\x04 \x01(\v2\r.graph.ViewerR\x06viewer\x12!\n" +
+	"\finclude_tags\x18\x05 \x01(\bR\vincludeTags\"<\n" +
 	"\x17MediumBatchReadResponse\x12!\n" +
 	"\x05media\x18\x01 \x03(\v2\v.graph.NodeR\x05media\"_\n" +
 	"\x11MediumEditRequest\x12#\n" +

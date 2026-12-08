@@ -10,6 +10,26 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- A collection's posts carry their tags when asked for:
+  `GET /collections/:id/items?include=tags` gives each its hashtags,
+  locations (with where they are) and the profiles it names, here or on
+  other servers, all read in one go for the page, so that a collection can
+  be narrowed by them. Without `include`, the list is as it was
+  ([Collections](docs/collections.md#narrowing-by-tags)).
+
+### Changed
+
+- Every list of posts is finished in one step, which says whether the
+  viewer liked, reposted and saved each
+  ([Architecture](docs/architecture.md#finishing-a-list-of-posts)). A
+  post's quotes now say whether the viewer liked and reposted each, as
+  other lists do; and a list no longer fails when one of these marks
+  cannot be read: the marks are left off.
+
 ## v1.13.3 Birth, 2026-12-08
 
 ### Fixed

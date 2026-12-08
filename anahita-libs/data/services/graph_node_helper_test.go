@@ -179,6 +179,11 @@ func TestEveryFieldCrossesBothWays(t *testing.T) {
 				v.Set(reflect.ValueOf(when))
 			case reflect.TypeOf(sent):
 				v.Set(reflect.ValueOf(&graphpb.Node{Id: 9, Uuid: "u-9", Type: "t"}))
+			case reflect.TypeOf(&graphpb.PostTags{}):
+				tag := func(id int64) []*graphpb.PostTag {
+					return []*graphpb.PostTag{{Id: id, Name: "n", Alias: "a", Latitude: 1.5, Longitude: -2.5}}
+				}
+				v.Set(reflect.ValueOf(&graphpb.PostTags{Hashtags: tag(1), Locations: tag(2), Mentions: tag(3)}))
 			default:
 				t.Fatalf("%s: a kind of field this test does not fill (%s)", field.Name, field.Type)
 			}
@@ -198,6 +203,12 @@ func TestEveryFieldCrossesBothWays(t *testing.T) {
 			gotNode, _ := got.(*graphpb.Node)
 			if gotNode == nil || gotNode.Id != wantNode.Id || gotNode.Uuid != wantNode.Uuid {
 				t.Errorf("%s did not cross both ways: %v", field.Name, got)
+			}
+			continue
+		}
+		if wantTags, ok := want.(*graphpb.PostTags); ok {
+			if !proto.Equal(wantTags, got.(*graphpb.PostTags)) {
+				t.Errorf("%s did not cross both ways: sent %v, got %v", field.Name, want, got)
 			}
 			continue
 		}

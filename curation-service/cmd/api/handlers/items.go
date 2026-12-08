@@ -44,6 +44,9 @@ type ItemsRequest struct {
 	Offset uint64 `query:"start"`
 	// The most to send: up to 100.
 	Limit uint64 `query:"limit" validate:"omitempty,max=100"`
+	// What each post carries beyond what it always does: `tags`, its
+	// hashtags, locations and mentions, to narrow the collection by.
+	Include string `query:"include" validate:"omitempty,oneof=tags"`
 }
 
 // ItemRequest names a post in a collection.
@@ -125,7 +128,11 @@ func (h *collectionHandler) Items(c echo.Context) error {
 	for _, node := range found {
 		ids = append(ids, node.ID)
 	}
-	read, err := h.Srv.MediaGRPC.BatchRead(ids, viewer)
+	batchRead := h.Srv.MediaGRPC.BatchRead
+	if req.Include == "tags" {
+		batchRead = h.Srv.MediaGRPC.BatchReadWithTags
+	}
+	read, err := batchRead(ids, viewer)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)

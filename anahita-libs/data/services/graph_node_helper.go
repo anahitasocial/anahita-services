@@ -258,6 +258,8 @@ func grpcToGraphNode(m *graphpb.Node) *entities.AnahitaNode {
 		n.ThreadNext = grpcToGraphNode(m.ThreadNext)
 	}
 
+	n.Tags = postTagsFromGrpc(m.Tags)
+
 	return n
 }
 
@@ -406,6 +408,8 @@ func NodeToGrpc(node *entities.AnahitaNode) *graphpb.Node {
 	if node.ThreadNext != nil {
 		grpcNode.ThreadNext = NodeToGrpc(node.ThreadNext)
 	}
+
+	grpcNode.Tags = PostTagsToGrpc(node.Tags)
 
 	return grpcNode
 }

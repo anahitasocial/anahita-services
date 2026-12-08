@@ -7,15 +7,21 @@ import (
 	"time"
 
 	"anahita-libs/constants"
+	"anahita-libs/data/entities"
 	"anahita-libs/feeds"
 )
 
-// TagsRepoInterface removes the hashtags and locations no post carries any
-// more (docs/plans/tag-sweep.md). Nothing else removes them: a tag is made
-// the first time a post carries it, and outlives the last post that did, in
+// TagsRepoInterface reads the tags of posts (tags_of_posts.go), and
+// removes the hashtags and locations no post carries any more
+// (docs/plans/tag-sweep.md). Nothing else removes them: a tag is made the
+// first time a post carries it, and outlives the last post that did, in
 // suggestions, search and counts, with nothing behind it.
 type TagsRepoInterface interface {
 	SweepUnused(madeBefore time.Time) (TagSweep, error)
+	// OfPosts reads the hashtags and locations of many posts at once.
+	OfPosts(postIDs []int64) (map[int64]*entities.PostTags, error)
+	// ProfilesByHandle reads the profiles named by these handles.
+	ProfilesByHandle(handles []string) (map[string]entities.PostTag, error)
 }
 
 // TagSweep is how many of each kind a sweep removed.

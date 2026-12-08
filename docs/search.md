@@ -195,7 +195,8 @@ location's and the liked posts. Each post found says, to the searcher
 alone, whether they liked it, reposted it and saved it
 (`is_liked_by_viewer`, `is_reposted_by_viewer`, `is_saved_by_viewer`), as a
 feed's posts do, so that its Like and Repost show as they are
-(`markViewerState`, graph-grpc-service; since v1.13.1).
+(`decoratePosts`, graph-grpc-service, as for every list of posts:
+[Architecture](architecture.md#finishing-a-list-of-posts); since v1.13.1).
 
 **Where it looks** (`scope` on `GET /search/`), each a tab in the web app:
 

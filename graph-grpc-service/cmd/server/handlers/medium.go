@@ -94,24 +94,11 @@ func (h *mediumHandler) Browse(ctx context.Context, req *graphpb.MediumBrowseReq
 	if err != nil {
 		return nil, err
 	}
-
-	isLikedMap, err := h.env.Repos.LikesRel.IsLikedMany(viewer.ID, targetIds)
-	if err != nil {
-		return nil, err
-	}
-
-	isRepostedMap, err := h.env.Repos.Reposts.IsRepostedMany(viewer.ID, targetIds)
-	if err != nil {
-		return nil, err
-	}
-
 	for _, node := range nodes {
 		node.IsSubscribedByViewer = subscriptionMap[node.ID].IsSubscribed
-		node.IsLikedByViewer = isLikedMap[node.ID].IsLiked
-		node.IsRepostedByViewer = isRepostedMap[node.ID]
 	}
 
-	h.markSaved(viewer.ID, nodes)
+	decoratePosts(h.env, viewer.ID, nodes, includes{})
 
 	return &graphpb.MediumBrowseResponse{
 		Media: services.NodesToGrpc(nodes),
@@ -132,22 +119,7 @@ func (h *mediumHandler) Read(ctx context.Context, req *graphpb.MediumReadRequest
 		return nil, err
 	}
 
-	node.IsLikedByViewer, err = h.env.Repos.LikesRel.IsLikedOne(req.Viewer.Id, node.ID)
-	if err != nil {
-		return nil, err
-	}
-
-	isRepostedMap, err := h.env.Repos.Reposts.IsRepostedMany(req.Viewer.Id, []int64{node.ID})
-	if err != nil {
-		return nil, err
-	}
-	node.IsRepostedByViewer = isRepostedMap[node.ID]
-
-	// log.Println("Medium subscription status:", medium.IsSubscribedByViewer)
-	// log.Println("Medium like status:", node.IsLikedByViewer)
-	// log.Println("Medium repost status:", node.IsRepostedByViewer)
-
-	h.markSaved(req.Viewer.Id, []*entities.AnahitaNode{node})
+	decoratePosts(h.env, req.Viewer.Id, []*entities.AnahitaNode{node}, includes{})
 
 	return &graphpb.MediumReadResponse{
 		Medium: services.NodeToGrpc(node),
@@ -178,24 +150,11 @@ func (h *mediumHandler) BatchRead(ctx context.Context, req *graphpb.MediumBatchR
 	if err != nil {
 		return nil, err
 	}
-
-	isRepostedMap, err := h.env.Repos.Reposts.IsRepostedMany(req.Viewer.Id, targetIds)
-	if err != nil {
-		return nil, err
-	}
-
-	isLikedMap, err := h.env.Repos.LikesRel.IsLikedMany(viewer.ID, targetIds)
-	if err != nil {
-		return nil, err
-	}
-
 	for _, node := range nodes {
 		node.IsSubscribedByViewer = subscriptionMap[node.ID].IsSubscribed
-		node.IsRepostedByViewer = isRepostedMap[node.ID]
-		node.IsLikedByViewer = isLikedMap[node.ID].IsLiked
 	}
 
-	h.markSaved(viewer.ID, nodes)
+	decoratePosts(h.env, viewer.ID, nodes, includes{Tags: req.GetIncludeTags()})
 
 	return &graphpb.MediumBatchReadResponse{
 		Media: services.NodesToGrpc(nodes),
@@ -256,16 +215,7 @@ func (h *mediumHandler) Edit(ctx context.Context, req *graphpb.MediumEditRequest
 		return nil, err
 	}
 
-	node.IsLikedByViewer, err = h.env.Repos.LikesRel.IsLikedOne(viewer.ID, node.ID)
-	if err != nil {
-		return nil, err
-	}
-
-	isRepostedMap, err := h.env.Repos.Reposts.IsRepostedMany(viewer.ID, []int64{node.ID})
-	if err != nil {
-		return nil, err
-	}
-	node.IsRepostedByViewer = isRepostedMap[node.ID]
+	decoratePosts(h.env, viewer.ID, []*entities.AnahitaNode{node}, includes{})
 
 	// publish event. Not for a post in its author's media library only:
 	// what listens is what announces a post, to other servers, to the

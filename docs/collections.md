@@ -14,11 +14,12 @@ already, and is not a collection ([Photos](photos.md)).
 2. [Drafts](#drafts)
 3. [What is in it](#what-is-in-it)
 4. [Who sees what](#who-sees-what)
-5. [Pinned collections](#pinned-collections)
-6. [On other servers](#on-other-servers)
-7. [Routes](#routes)
-8. [Where the code is](#where-the-code-is)
-9. [What is not built](#what-is-not-built)
+5. [Narrowing by tags](#narrowing-by-tags)
+6. [Pinned collections](#pinned-collections)
+7. [On other servers](#on-other-servers)
+8. [Routes](#routes)
+9. [Where the code is](#where-the-code-is)
+10. [What is not built](#what-is-not-built)
 
 ## What a collection is
 
@@ -124,6 +125,16 @@ goes too.
    number, `item_count`, counted the same way, for the web app to show
    under its title.
 
+## Narrowing by tags
+
+`GET /collections/:id/items?include=tags` gives each post its hashtags,
+locations and the profiles it names (`hashtags`, `locations`, `mentions`;
+[Hashtags and locations](hashtags.md#a-posts-tags-in-a-list)), all read
+in one go for the page. Without `include`, the posts come as they always
+have. With them, a page holding a collection's posts can **narrow** it:
+keep only the posts that carry the tags chosen, without asking the server
+again, as against **filtering**, which asks again with parameters.
+
 ## Pinned collections
 
 A profile pins up to six of its own collections to the top of its
@@ -178,7 +189,7 @@ the code ([curation-service](api/index.html)).
 | `GET /collections/:id` | anybody it is shown to | One collection, with `item_count`, how many of its posts the viewer may see |
 | `PATCH /collections/:id` `{title, content, language}` | whoever may change it | Its title and description |
 | `DELETE /collections/:id` | whoever may delete it | Delete it; its posts stay |
-| `GET /collections/:id/items` | anybody it is shown to | Its posts in order, as the viewer may see them |
+| `GET /collections/:id/items` | anybody it is shown to | Its posts in order, as the viewer may see them; `include=tags` for each one's hashtags, locations and mentions |
 | `GET /collections/:owner_id/pins` | anybody | A profile's pinned collections, in its order, as the viewer may see them |
 | `PUT /collections/:owner_id/pins` `{ids}` | whoever runs the profile | Pin these of its collections, in this order; an empty list unpins them all; `too_many_pins`, `pin_not_allowed` |
 | `GET /collections/for/:post_id?owner_id=` | signed in | Which of a profile's collections hold the post, of the ones the viewer may see; the viewer's own unless `owner_id` names another: what Add to collection ticks |
@@ -196,7 +207,7 @@ the code ([curation-service](api/index.html)).
 | Suggested collections | `curation-service/cmd/api/handlers/suggestions.go`; the query, `graph-grpc-service/data/repositories/collection_suggestions.go`, asked through `SuggestCollections` on the graph's gRPC service |
 | The author told | `notification-service/cmd/api/handlers/event_edge_item.go` (`itemAdded`, and `collectionPublished` when a draft is published), grouped in `group.go` |
 | Other servers told | `activitypub-service/cmd/api/handlers/collections.go`, `ap/collection.go`; its tests, `collections_test.go` and `data/repositories/objects_integration_test.go`. Bluesky: `atproto-service/cmd/api/handlers/out.go` (`localPosted`) and `out_write.go`, tested in `out_test.go` |
-| The tests | `curation-service/cmd/api/handlers/items_test.go` (putting in, a group's followers too, taking out, ordering, which hold a post, the rate limit), `pins_test.go`, `covers_test.go`, `publish_test.go` and `suggestions_test.go`; against MySQL (`ACCESS_TEST_DSN`, [Getting started](getting-started.md)), in `graph-grpc-service/data/repositories/`, `collection_items_integration_test.go` (the order, and who sees which), `collection_drafts_integration_test.go` (a draft listed to its maker alone) and `collection_suggestions_integration_test.go` (what is suggested, in what order, a draft to its maker alone); `activitypub-service/ap/collection_announcement_test.go` (the announcement post) and `cmd/api/handlers/collections_test.go` (a draft sent nowhere, the announcement sent once and deleted with the collection) |
+| The tests | `curation-service/cmd/api/handlers/items_test.go` (putting in, a group's followers too, taking out, ordering, which hold a post, the rate limit, tags when asked for), `pins_test.go`, `covers_test.go`, `publish_test.go` and `suggestions_test.go`; against MySQL (`ACCESS_TEST_DSN`, [Getting started](getting-started.md)), in `graph-grpc-service/data/repositories/`, `collection_items_integration_test.go` (the order, and who sees which), `collection_drafts_integration_test.go` (a draft listed to its maker alone) and `collection_suggestions_integration_test.go` (what is suggested, in what order, a draft to its maker alone); `activitypub-service/ap/collection_announcement_test.go` (the announcement post) and `cmd/api/handlers/collections_test.go` (a draft sent nowhere, the announcement sent once and deleted with the collection) |
 | Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` |
 | Items in order | `BrowseNeighbours` with the `arranged` ordering (`graph-grpc-service/data/repositories/graph.go`) |
 | Citations counted | `graph-grpc-service/data/repositories/citations.go` |
@@ -205,8 +216,10 @@ the code ([curation-service](api/index.html)).
 
 Not yet, in the order of [the plan](plans/collections.md#status):
 
-- Collections received from other servers.
-- Timelines.
-- Who else may add to a collection that is not a group's (mutuals,
-  people followed, followers, or people invited), and "Added by" on a
-  post somebody else put in (decision 26 of the plan).
+1. Collections received from other servers.
+2. Timelines.
+3. Who else may add to a collection that is not a group's (mutuals,
+   people followed, followers, or people invited), and "Added by" on a
+   post somebody else put in (decision 26 of the plan).
+4. The web app's Narrow widget, on a collection's page: next, in
+   [its own plan](plans/collection-narrowing.md) (roadmap row 204).

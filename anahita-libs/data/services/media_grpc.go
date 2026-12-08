@@ -23,6 +23,9 @@ type MediaGRPCInterface interface {
 	// BatchRead reads several, in the order asked for; one that is not
 	// there is left out.
 	BatchRead(ids []int64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
+	// BatchReadWithTags is BatchRead with each post's hashtags, locations
+	// and mentions too.
+	BatchReadWithTags(ids []int64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
 
 	// Edit updates a media
 	Edit(medium *entities.AnahitaNode, viewer *entities.Viewer) (*entities.AnahitaNode, error)
@@ -215,6 +218,16 @@ func (srv *MediaGRPC) Read(id int64, viewer *entities.Viewer) (*entities.Anahita
 // the viewer liked, reposted, saved and subscribed to each. In the order
 // asked for; one that is not there is left out.
 func (srv *MediaGRPC) BatchRead(ids []int64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+	return srv.batchRead(ids, viewer, false)
+}
+
+// BatchReadWithTags is BatchRead with each post's hashtags, locations and
+// mentions read too (include=tags; roadmap row 204 of anahita-web).
+func (srv *MediaGRPC) BatchReadWithTags(ids []int64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+	return srv.batchRead(ids, viewer, true)
+}
+
+func (srv *MediaGRPC) batchRead(ids []int64, viewer *entities.Viewer, includeTags bool) ([]*entities.AnahitaNode, error) {
 	if len(ids) == 0 {
 		return []*entities.AnahitaNode{}, nil
 	}
@@ -227,7 +240,8 @@ func (srv *MediaGRPC) BatchRead(ids []int64, viewer *entities.Viewer) ([]*entiti
 	}
 
 	resp, err := client.BatchRead(context.Background(), &graphpb.MediumBatchReadRequest{
-		Ids: ids,
+		Ids:         ids,
+		IncludeTags: includeTags,
 		Viewer: &graphpb.Viewer{
 			Id:         viewer.ID,
 			PersonType: viewer.PersonType,

@@ -13,9 +13,10 @@ hashtags offered to somebody while they write.
 6. [Trending](#trending)
 7. [Suggestions while writing](#suggestions-while-writing)
 8. [A hashtag's and a location's posts](#a-hashtags-and-a-locations-posts)
-9. [When one is no longer used](#when-one-is-no-longer-used)
-10. [What the web app does](#what-the-web-app-does)
-11. [Where the code is](#where-the-code-is)
+9. [A post's tags in a list](#a-posts-tags-in-a-list)
+10. [When one is no longer used](#when-one-is-no-longer-used)
+11. [What the web app does](#what-the-web-app-does)
+12. [Where the code is](#where-the-code-is)
 
 ## How a post gets its hashtags
 
@@ -196,6 +197,30 @@ Each has an RSS feed of its public posts, newest first:
 `/hashtags/garden.rss` and `/locations/12.rss` on the web app's host
 ([Web shell](web-shell.md#rss-feeds)).
 
+## A post's tags in a list
+
+A list of posts can carry each post's tags, when it asks for them with
+`include=tags`: a collection's posts do (`GET /collections/:id/items`), for
+the web app to narrow a collection by them
+([Collections](collections.md#narrowing-by-tags)). No other list does
+yet, and without it a list costs what it always did. Each post then has
+three lists, each empty when it has none:
+
+| Field | Each item | Read from |
+| --- | --- | --- |
+| `hashtags` | `id`, `name` (without the #) | The post's `edge.tag.hashtag.v1` edges, in the order it was tagged |
+| `locations` | `id`, `name`, `alias`, `latitude`, `longitude` | Its `edge.tag.location.v1` edges, the same |
+| `mentions` | `id`, `name`, `handle` | The names in its text (`entities.ParseMentions`): `@name` here, `@name@server` elsewhere in the fediverse, a Bluesky handle; each looked up by its handle in `nodes.unique_alias`, in the order named. A name nobody here knows is left out |
+
+Hashtags and locations are one query for the whole list, a disabled or
+deleted one left out; mentions are one more, only when a post names
+somebody. Mentions are read from the text rather than from
+`edge.tag.mention.v1`, which actor-service makes only for profiles here
+named by posts made here. A repost's tags are those of the post it
+reposts. Only posts the list already lets the viewer see are read, and
+what is read is public or named in the post's own words
+([Architecture](architecture.md#finishing-a-list-of-posts)).
+
 ## When one is no longer used
 
 A hashtag or a location is a node of its own, made the first time a post
@@ -243,5 +268,9 @@ the next post with it makes it again, and the feed finds it.
 5. `location-service/cmd/api/handlers/inbound.go`: the cap on locations.
 6. `graph-grpc-service/data/repositories/tags_sweep.go` and
    `graph-grpc-service/sweeper/tags.go`: removing the unused ones.
+7. `graph-grpc-service/data/repositories/tags_of_posts.go` and
+   `graph-grpc-service/cmd/server/handlers/decorate_posts.go`: a list's
+   tags (`include=tags`), tested against MySQL in
+   `decorate_posts_integration_test.go`.
 7. `anahita-libs/federation/content.go` and `atproto-service/bsky/outgoing.go`:
    the cap in what is sent to other servers.
