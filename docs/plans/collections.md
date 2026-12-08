@@ -264,8 +264,8 @@ On 2026-12-07, in the evening, when the scope was narrowed:
     `CollectionPage` only if it ever holds more than fits in one answer.
     The post with its cover goes out once, when it is published, for
     followers' timelines and for Bluesky; what changes after sends no
-    post. Servers that do not read collections are not catered for (the
-    user, 2026-12-07).
+    post. Servers that do not read collections get that post and no more
+    (decision 55).
 46. **curation-service** holds the two kinds; decision 21 says why the
     name.
 47. **A timeline is an `OrderedCollection` as well,** each item an object
@@ -334,6 +334,22 @@ Later on 2026-12-07, when curating was taken out of the composer:
     so that it is done without opening the collection. Taking one's post
     out of anybody's collection is built already, here and by a `Remove`
     from the author's own server (the user, 2026-12-07).
+55. **Anahita gives Anahita everything; others get a post** (the user,
+    2026-12-07). Between Anahita servers a collection, and a timeline when
+    it is built, goes whole and stays current: its `Create`, an `Update`
+    for every change, an `Add` or a `Remove` for each post, its `Delete`.
+    Anahita provides more than the others do. Servers that show no
+    `OrderedCollection` in their timelines (Mastodon and most others)
+    get the **announcement**, a `Note` sent once, the first time the
+    collection is both published and public: its title, its description,
+    its cover as a picture, its hashtags and the address of its page
+    here. It is at `/ap/collections/<uuid>/announcement`, and carries the
+    collection's own address as an object link (FEP-e232), so that an
+    Anahita server that keeps the collection, once receiving is built
+    (decision 48), knows the two are one and shows the collection alone;
+    until then it keeps the announcement as any server does. Deleting
+    the collection, or closing it to the public, deletes the announcement
+    too; nothing else about it changes after.
 
 ## What exists today
 
@@ -599,7 +615,7 @@ timelines 2; Who can add 1.
 | 2. Albums as a kind of collection | ➖ | Built and taken out on 2026-12-07, before any release (decision 41) |
 | 3. A published post's pictures final, their descriptions and focal points in its Edit | ✅ | 2026-12-07 (decision 43) |
 | 4. A photo post's views: Masonry, Grid, the carousel, a Slide show | ✅ | The web app, 2026-12-07 (decision 41); Stacked built and taken out the same day, its photos too large to be seen whole |
-| 5. Drafts made from Add to collection with their audience, the Draft chip and Publish, the announcement post, authors told once, suggested collections, Remove in Cited by | 🚧 | Begun 2026-12-07 (decisions 49 to 52, 54); drafts, Publish, authors told once, suggested collections and Remove in Cited by done, in the services and the web app; the announcement post left |
+| 5. Drafts made from Add to collection with their audience, the Draft chip and Publish, the announcement post, authors told once, suggested collections, Remove in Cited by | ✅ | Done 2026-12-08; begun 2026-12-07 (decisions 49 to 52, 54, 55); drafts, Publish, authors told once, suggested collections and Remove in Cited by in the services and the web app; the announcement post in activitypub-service |
 | 6. Receiving collections from other servers | ⬜ | Decision 48 |
 | 7. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, sent as decision 47 says | ⬜ | Decisions 27 to 29 and 47; `@mui/lab` needs `@mui/material` 9.6 |
 | 8. Who can add: the setting, invitations, Added by | ⬜ | Decision 26 |

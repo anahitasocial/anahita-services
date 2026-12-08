@@ -3868,6 +3868,10 @@
           "longitude": {
             "type": "number"
           },
+          "mediaType": {
+            "description": "An object link's (FEP-e232): what the address is, an ActivityPub object.",
+            "type": "string"
+          },
           "name": {
             "type": "string"
           },
@@ -11634,6 +11638,53 @@
           "activitypub-service"
         ],
         "x-handler": "activitypub/cmd/api/handlers.(*Handlers).Collection",
+        "x-viewer": "anyone"
+      }
+    },
+    "/ap/collections/{uuid}/announcement": {
+      "get": {
+        "description": "For other servers, in ActivityStreams (https://www.w3.org/TR/activitystreams-vocabulary/). A `Note` of a collection's title, description, cover and page, sent once when it was first published and public, for servers that show no `OrderedCollection`; its `tag` names the collection as an object link (FEP-e232; roadmap row 66, decision 55).\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getApCollectionsByUuidAnnouncement",
+        "parameters": [
+          {
+            "description": "The post's UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/activity+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/activitypub.Note"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "302": {
+            "description": "a browser, asking for text/html, is sent to the collection's page in the web app"
+          },
+          "404": {
+            "description": "there is no such collection that went out"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The post that told timelines of a collection",
+        "tags": [
+          "activitypub-service"
+        ],
+        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).CollectionAnnouncement",
         "x-viewer": "anyone"
       }
     },

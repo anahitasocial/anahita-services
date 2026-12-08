@@ -43,6 +43,16 @@ func (a Addresses) NoteCreate(uuid string) string { return a.Note(uuid) + "/acti
 func (a Addresses) Collection(uuid string) string       { return a.Site.CollectionID(uuid) }
 func (a Addresses) CollectionCreate(uuid string) string { return a.Collection(uuid) + "/activity" }
 
+// CollectionAnnouncement is the address of the post that tells timelines
+// of a collection (decision 55), and CollectionAnnouncementCreate that of
+// its being posted.
+func (a Addresses) CollectionAnnouncement(uuid string) string {
+	return a.Collection(uuid) + "/announcement"
+}
+func (a Addresses) CollectionAnnouncementCreate(uuid string) string {
+	return a.CollectionAnnouncement(uuid) + "/activity"
+}
+
 // QuoteRequest is the address of a note's asking to quote a post on
 // another server (roadmap row 156): one for each note, as it asks once.
 func (a Addresses) QuoteRequest(uuid string) string { return a.Note(uuid) + "/quote" }

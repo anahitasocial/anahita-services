@@ -179,6 +179,9 @@ type Tag struct {
 	Type string `json:"type"`
 	Href string `json:"href"`
 	Name string `json:"name"`
+	// An object link's (FEP-e232): what the address is, an ActivityPub
+	// object.
+	MediaType string `json:"mediaType,omitempty"`
 	// A Place's point.
 	Latitude  *float64 `json:"latitude,omitempty"`
 	Longitude *float64 `json:"longitude,omitempty"`

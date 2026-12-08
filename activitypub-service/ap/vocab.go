@@ -22,6 +22,10 @@ const (
 // noteContext is what the words in a post mean: ActivityStreams, and
 // sensitive, which is not in its context though every server reads it
 // (roadmap row 122), declared as Mastodon declares it.
+// NoteContext is what a post's JSON-LD names, for one made outside this
+// package.
+func NoteContext() any { return noteContext }
+
 var noteContext = []any{
 	contextActivityStreams,
 	map[string]any{

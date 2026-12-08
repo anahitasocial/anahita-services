@@ -109,6 +109,17 @@ func itemEvent(action string, postID int64) *event.EventPayload {
 	return &event.EventPayload{Name: "edge.item.curation." + action + ".v1", ObjectID: collectionID, TargetID: postID}
 }
 
+// createdOf are the Creates sent of one type of object.
+func createdOf(w *inboxWorld, objectType string) []queued {
+	out := []queued{}
+	for _, each := range sentOfType(w, "Create") {
+		if object, _ := each.payload["object"].(map[string]any); object["type"] == objectType {
+			out = append(out, each)
+		}
+	}
+	return out
+}
+
 func sentOfType(w *inboxWorld, kind string) []queued {
 	out := []queued{}
 	for _, each := range w.queue.sent {
@@ -129,7 +140,7 @@ func TestACollectionGoesOutAsAnOrderedCollection(t *testing.T) {
 	if err := w.h.HandleEvent(collectionEvent("added")); err != nil {
 		t.Fatal(err)
 	}
-	created := sentOfType(w, "Create")
+	created := createdOf(w, "OrderedCollection")
 	if len(created) != 2 {
 		t.Fatalf("queued %+v, want a Create for each server", w.queue.sent)
 	}
@@ -280,6 +291,76 @@ func TestACollectionDeletedIsADelete(t *testing.T) {
 	}
 	if gone, _ := deleted[0].payload["object"].(map[string]any); gone["id"] != collectionURL {
 		t.Errorf("deleted %v", deleted[0].payload["object"])
+	}
+	// Its announcement with it (decision 55).
+	announced := false
+	for _, each := range deleted {
+		if gone, _ := each.payload["object"].(map[string]any); gone["id"] == collectionURL+"/announcement" {
+			announced = true
+		}
+	}
+	if !announced {
+		t.Errorf("its announcement was not deleted: %+v", deleted)
+	}
+}
+
+// THE RULE THIS GUARDS (decision 55, the user, 2026-12-07): the servers
+// that show no OrderedCollection are told of a collection by a post, once,
+// when it first goes out: its title, its description, its page and its
+// cover, with the collection's own address as an object link (FEP-e232),
+// by which an Anahita server knows the two are one. A change to the
+// collection sends no second post.
+func TestACollectionIsAnnouncedOnceByAPost(t *testing.T) {
+	w, _, _ := collectionWorld(t)
+	for _, n := range w.nodes.people {
+		if n.ID == collectionID {
+			n.CoverFilename = "cover.jpg"
+		}
+	}
+	if err := w.h.HandleEvent(collectionEvent("added")); err != nil {
+		t.Fatal(err)
+	}
+	announced := createdOf(w, "Note")
+	if len(announced) != 2 {
+		t.Fatalf("queued %+v, want an announcement for each server", w.queue.sent)
+	}
+	if announced[0].payload["id"] != collectionURL+"/announcement/activity" {
+		t.Errorf("sent %v", announced[0].payload)
+	}
+	note, _ := announced[0].payload["object"].(map[string]any)
+	page := "https://example.org/collections/600"
+	want := `<p><strong>Beans</strong></p><p>What grew, <strong>in order</strong>.</p><p><a href="` + page + `">` + page + `</a></p>`
+	if note["id"] != collectionURL+"/announcement" || note["attributedTo"] != anaActor || note["content"] != want || note["url"] != page {
+		t.Errorf("the announcement: %v", note)
+	}
+	tags, _ := note["tag"].([]any)
+	link, _ := tags[len(tags)-1].(map[string]any)
+	if len(tags) != 1 || link["type"] != "Link" || link["href"] != collectionURL || link["name"] != "Beans" ||
+		link["mediaType"] != `application/ld+json; profile="https://www.w3.org/ns/activitystreams"` {
+		t.Errorf("tags %v", note["tag"])
+	}
+	pictures, _ := note["attachment"].([]any)
+	if len(pictures) != 1 {
+		t.Errorf("its cover: %v", note["attachment"])
+	}
+
+	// Changed, the collection is sent again; the announcement is not.
+	w.queue.sent = nil
+	if err := w.h.HandleEvent(itemEvent("added", noteID)); err != nil {
+		t.Fatal(err)
+	}
+	if len(createdOf(w, "Note")) != 0 {
+		t.Errorf("announced again: %+v", w.queue.sent)
+	}
+
+	rec := w.get(w.h.CollectionAnnouncement, "/ap/collections/"+collectionUUID+"/announcement", "uuid", collectionUUID)
+	var served map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &served)
+	if rec.Code != http.StatusOK || served["id"] != collectionURL+"/announcement" || served["type"] != "Note" || served["@context"] == nil {
+		t.Errorf("served %d %v", rec.Code, served)
+	}
+	if rec := w.get(w.h.CollectionAnnouncement, "/ap/collections/"+noteUUID+"/announcement", "uuid", noteUUID); rec.Code != http.StatusNotFound {
+		t.Errorf("a note's announcement served: %d", rec.Code)
 	}
 }
 

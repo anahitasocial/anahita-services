@@ -145,7 +145,9 @@ go, as a post does ([Federation](federation.md)):
 
 - **To the fediverse** as an `OrderedCollection`, the addresses of the
   posts in it that a visitor could see, with an `Add` or a `Remove` for
-  each post put in or taken out
+  each post put in or taken out, and, once, a post that tells timelines
+  of it, for the servers that show no `OrderedCollection`: its title,
+  description, cover and page here
   ([Posts going out](federation.md#posts-going-out)).
 - **To Bluesky** as a post of its title and description, with a card that
   leads to its page here, its cover the card's picture
@@ -196,6 +198,5 @@ the code ([curation-service](api/index.html)).
 
 Not yet, in the order of [the plan](plans/collections.md#status):
 
-- The announcement post, sent once when a collection is published.
 - Collections received from other servers.
 - Timelines.

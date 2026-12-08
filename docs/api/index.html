@@ -88,7 +88,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Fediverse and Bluesky</p>
 <ul>
-<li><a href="#activitypub-service">The fediverse</a> <span class="count">35</span></li>
+<li><a href="#activitypub-service">The fediverse</a> <span class="count">36</span></li>
 <li><a href="#atproto-service">Bluesky</a> <span class="count">7</span></li>
 <li><a href="#syndication-service">Channels</a> <span class="count">19</span></li>
 </ul>
@@ -11968,6 +11968,29 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).Collection</code></p>
 </details>
+<details class="route" id="getApCollectionsByUuidAnnouncement" data-search="get /ap/collections/{uuid}/announcement the post that told timelines of a collection for other servers, in activitystreams (https://www.w3.org/tr/activitystreams-vocabulary/). a `note` of a collection&#39;s title, description, cover and page, sent once when it was first published and public, for servers that show no `orderedcollection`; its `tag` names the collection as an object link (fep-e232; roadmap row 66, decision 55).
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/ap/collections/{uuid}/announcement</code> <span class="summary">The post that told timelines of a collection</span></summary>
+<div class="description"><p>For other servers, in ActivityStreams (https://www.w3.org/TR/activitystreams-vocabulary/). A <code>Note</code> of a collection&#39;s title, description, cover and page, sent once when it was first published and public, for servers that show no <code>OrderedCollection</code>; its <code>tag</code> names the collection as an object link (FEP-e232; roadmap row 66, decision 55).</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>uuid</code> <span class="required">required</span></td><td>path</td><td>string</td><td>The post&#39;s UUID.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-activitypub.Note">activitypub.Note</a> <span class="media">application/activity+json</span></div></td></tr>
+<tr><td class="status s3">302</td><td>a browser, asking for text/html, is sent to the collection&#39;s page in the web app</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection that went out</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).CollectionAnnouncement</code></p>
+</details>
 <details class="route" id="getApNotesByUuid" data-search="get /ap/notes/{uuid} a post, as other servers see it for other servers, in activitystreams (https://www.w3.org/tr/activitystreams-vocabulary/). a `note`, of somebody on the fediverse, open to everybody.
 
 who may call it: anyone, signed in or not.">
@@ -14592,7 +14615,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-activitypub.Tag" data-search="activitypub.tag href latitude longitude name type">
+<div class="route schema" id="schema-activitypub.Tag" data-search="activitypub.tag href latitude longitude mediatype name type">
 <h3>activitypub.Tag</h3>
 <p>Tag names somebody or a hashtag that a post mentions, beside its text, or a location it was tagged with, a <code>Place</code> with its point.</p>
 <table>
@@ -14601,6 +14624,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>href</code> <span class="required">always</span></td><td>string</td><td></td></tr>
 <tr><td><code>latitude</code></td><td>number</td><td>A Place&#39;s point.</td></tr>
 <tr><td><code>longitude</code></td><td>number</td><td></td></tr>
+<tr><td><code>mediaType</code></td><td>string</td><td>An object link&#39;s (FEP-e232): what the address is, an ActivityPub object.</td></tr>
 <tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td></td></tr>
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td></td></tr>
 </tbody>

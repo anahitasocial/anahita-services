@@ -841,8 +841,20 @@ another server, to its author's server too, which learns where their post
 was kept. Their `Remove` of their own post from a collection here takes it
 out, as its author here can; nothing else from elsewhere changes a
 collection. A collection's order changed alone is not sent: other servers
-read it again when they fetch it. Mastodon has no place for an
-`OrderedCollection` that is not a profile's, and shows nothing.
+read it again when they fetch it.
+
+**Its announcement.** Mastodon and most others have no place for an
+`OrderedCollection` that is not a profile's, and show nothing. So with the
+collection's `Create` goes, once, a `Note` that tells timelines of it, at
+`/ap/collections/<uuid>/announcement`: its title in bold, its
+description, a link to its page here, its hashtags, and its cover as a
+picture. Its `tag` names the collection's own address as an object link
+(FEP-e232: a `Link` whose `mediaType` is
+`application/ld+json; profile="https://www.w3.org/ns/activitystreams"`),
+so that an Anahita server keeping the collection knows the two are one.
+Nothing after changes it; deleting the collection, or closing it to the
+public, sends a `Delete` of both (roadmap row 66, decision 55). Between
+Anahita servers the collection itself goes whole and stays current.
 
 **Not sent:** topics (the user, 2026-10-17: they stay here); anything in a group;
 a quoted post itself, which a quote names ([Quotes](#quotes));

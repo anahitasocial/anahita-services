@@ -38,6 +38,11 @@ Releases before v1.0.17 are described on GitHub, under
   are told, one line for each collection ("Worf added 3 of your posts to
   …"), and a public one goes to other servers
   ([Drafts](docs/collections.md#drafts)).
+- A collection's announcement: with a public collection's `Create`
+  goes, once, a post of its title, description, cover and page, for the
+  servers that show no `OrderedCollection`, Mastodon among them, with
+  the collection named in it as an object link (FEP-e232); it is deleted
+  with the collection. At `/ap/collections/<uuid>/announcement`.
 - Suggested collections: `GET /collections/suggested/<post_id>` names
   at most three of a profile's collections that suit a post, those
   holding posts with its hashtags first, then those holding its author's

@@ -1,6 +1,8 @@
 package ap
 
 import (
+	"fmt"
+	"html"
 	"strings"
 	"time"
 
@@ -69,6 +71,58 @@ func (c *PostCollection) WithContext() *PostCollection {
 	alone := *c
 	alone.Context = contextActivityStreams
 	return &alone
+}
+
+// ObjectLinkType is what an object link's address is (FEP-e232): an
+// ActivityPub object, to be fetched as one.
+const ObjectLinkType = `application/ld+json; profile="https://www.w3.org/ns/activitystreams"`
+
+// NewCollectionAnnouncement is the post that tells timelines of a
+// collection, for the servers that show no OrderedCollection (decision
+// 55): its title, its description, the address of its page here, its
+// hashtags and its cover as a picture; and the collection's own address
+// as an object link, by which an Anahita server that keeps the
+// collection knows the two are one.
+func NewCollectionAnnouncement(a Addresses, collection, author *entities.AnahitaNode, links federation.Links) *Note {
+	page := a.PostPage(collection)
+	title := strings.TrimSpace(collection.Name)
+	rendered := federation.ToHTML(collection.Body, links)
+
+	content := ""
+	if title != "" {
+		content = fmt.Sprintf("<p><strong>%s</strong></p>", html.EscapeString(title))
+	}
+	content += rendered.HTML
+	content += fmt.Sprintf(`<p><a href="%[1]s">%[1]s</a></p>`, html.EscapeString(page))
+
+	sent := &Note{
+		ID:           a.CollectionAnnouncement(collection.UUID),
+		Type:         "Note",
+		AttributedTo: a.Actor(author.UUID),
+		Content:      content,
+		URL:          page,
+		To:           []string{Public},
+		Cc:           []string{a.Followers(author.UUID)},
+	}
+	if !collection.CreatedAt.IsZero() && collection.CreatedAt.Unix() > 0 {
+		sent.Published = collection.CreatedAt.UTC().Format(time.RFC3339)
+	}
+	if language := strings.TrimSpace(collection.Language); language != "" && language != "und" {
+		sent.ContentMap = map[string]string{language: content}
+	}
+	for _, hashtag := range rendered.Hashtags {
+		sent.Tag = append(sent.Tag, Tag{Type: "Hashtag", Href: hashtag.Href, Name: hashtag.Name})
+	}
+	sent.Tag = append(sent.Tag, Tag{Type: "Link", MediaType: ObjectLinkType, Href: a.Collection(collection.UUID), Name: title})
+	if collection.CoverFilename != "" {
+		sent.Attachment = []SentPicture{{
+			Type:      "Image",
+			MediaType: mediaType(collection.CoverFilename),
+			URL:       a.Cover(collection.UUID, collection.CoverFilename),
+			Name:      title,
+		}}
+	}
+	return sent
 }
 
 // NewCreateCollection says a collection was made.

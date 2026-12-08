@@ -158,6 +158,20 @@ func (r *Routes) serverRoutes(api *apidoc.Router) {
 			"page in the web app, its `url`").
 		Refuses(http.StatusNotFound, "there is no such collection that went out")
 
+	ap_.GET("/collections/:uuid/announcement", r.handler.CollectionAnnouncement, r.setViewer).
+		Summary("The post that told timelines of a collection").
+		Describe(server+"A `Note` of a collection's title, description, cover and page, sent once "+
+			"when it was first published and public, for servers that show no `OrderedCollection`; "+
+			"its `tag` names the collection as an object link (FEP-e232; roadmap row 66, decision 55).").
+		Viewer(apidoc.Anyone).
+		Media(activity).
+		Takes(&handlers.NoteRef{}).
+		Unbound().
+		Sends(http.StatusOK, ap.Note{}).
+		SendsNothing(http.StatusFound, "a browser, asking for text/html, is sent to the collection's "+
+			"page in the web app").
+		Refuses(http.StatusNotFound, "there is no such collection that went out")
+
 	// A stamp: a quote of a post here approved (roadmap row 156, FEP-044f).
 	ap_.GET("/quotes/:uuid", r.handler.QuoteStamp, r.setViewer).
 		Summary("A quote's stamp").

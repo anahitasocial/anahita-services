@@ -103,6 +103,16 @@ func (h *Handlers) tellOfCollection(ctx context.Context, collection, author *ent
 		if err := h.toFollowers(ctx, author, ap.NewCreateCollection(h.addresses, sent, collection.UUID), "create:"+collection.UUID); err != nil {
 			return err
 		}
+		// And, once, the post that tells timelines of it (decision 55).
+		announcement := ap.NewCollectionAnnouncement(h.addresses, collection, author, h.linksFor(collection.Body))
+		created := &ap.Posted{
+			Context: ap.NoteContext(), ID: h.addresses.CollectionAnnouncementCreate(collection.UUID), Type: "Create",
+			Actor: announcement.AttributedTo, Published: announcement.Published,
+			To: announcement.To, Cc: announcement.Cc, Object: announcement,
+		}
+		if err := h.toFollowers(ctx, author, created, "create:announcement:"+collection.UUID); err != nil {
+			return err
+		}
 		return h.Objects.Told(collection.ID, collection.UpdatedAt)
 	}
 
@@ -128,9 +138,15 @@ func (h *Handlers) tellOfCollection(ctx context.Context, collection, author *ent
 // collectionRemoved tells the servers that have a collection that it is
 // gone.
 func (h *Handlers) collectionRemoved(ctx context.Context, object *repositories.Object, author *entities.AnahitaNode) error {
-	return h.toFollowers(ctx, author,
+	if err := h.toFollowers(ctx, author,
 		ap.NewDelete(h.addresses.Activity(newUUID()), h.addresses.Actor(author.UUID), h.addresses.Collection(object.UUID)),
-		"delete:"+object.UUID)
+		"delete:"+object.UUID); err != nil {
+		return err
+	}
+	// Its announcement goes with it (decision 55).
+	return h.toFollowers(ctx, author,
+		ap.NewDelete(h.addresses.Activity(newUUID()), h.addresses.Actor(author.UUID), h.addresses.CollectionAnnouncement(object.UUID)),
+		"delete:announcement:"+object.UUID)
 }
 
 // Collection serves a collection made here to a server that asks for it.
@@ -151,6 +167,29 @@ func (h *Handlers) Collection(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 	sent := ap.NewPostCollection(h.addresses, collection, author, h.collectionItems(collection), h.linksFor(collection.Body))
+	c.Response().Header().Set("Cache-Control", "public, max-age=180")
+	return pageOrActivity(c, sent.URL, sent.WithContext())
+}
+
+// CollectionAnnouncement serves the post that told timelines of a
+// collection (decision 55), as long as the collection goes out.
+func (h *Handlers) CollectionAnnouncement(c echo.Context) error {
+	uuid := c.Param("uuid")
+	if !uuidShape.MatchString(uuid) {
+		return c.NoContent(http.StatusNotFound)
+	}
+	if ok, _ := h.siteFederates(); !ok {
+		return c.NoContent(http.StatusNotFound)
+	}
+	collection, err := h.Nodes.ReadByUUID(uuid)
+	if err != nil || !isCollection(collection) {
+		return c.NoContent(http.StatusNotFound)
+	}
+	author, _ := h.goesOut(collection)
+	if author == nil {
+		return c.NoContent(http.StatusNotFound)
+	}
+	sent := ap.NewCollectionAnnouncement(h.addresses, collection, author, h.linksFor(collection.Body))
 	c.Response().Header().Set("Cache-Control", "public, max-age=180")
 	return pageOrActivity(c, sent.URL, sent.WithContext())
 }
