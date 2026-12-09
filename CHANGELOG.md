@@ -56,6 +56,15 @@ Releases before v1.0.17 are described on GitHub, under
   `approve`. An approved post carries `added_by`, and whoever asked may
   take it out.
 
+### Upgrading
+
+- Nothing to do: no migration, and no setting changes. The gateway image
+  sends `/timelines/` to curation-service; deploy every service together,
+  as `make apply` does.
+- A client that adds a post to somebody else's collection is answered
+  `202`, not `200`, where the profile approves what its followers ask
+  for, and the post is not in it until it is approved.
+
 ## v1.13.4 Birth, 2026-12-08
 
 ### Added
