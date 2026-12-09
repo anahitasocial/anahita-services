@@ -51,7 +51,8 @@ once: what was posted, matching a feed's terms, between two moments.
 3. **At most 100 posts,** a timeline's limit; past it, nothing is made,
    and the terms are to be narrowed. The dialog counts them first, as the
    terms change.
-4. **A draft,** each post at the minute it was posted, with no caption.
+4. **A draft,** each post at the minute it was posted, with no caption,
+   newest first, what happened last on top (the user, 2026-12-09).
    Its authors are told on Publish, as for any draft.
 5. **Never wider than a reader's view:** a published timeline shows each
    post only to whoever could see it anyway, as every timeline does.

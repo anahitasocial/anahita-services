@@ -229,7 +229,8 @@ plan](plans/generated-timelines.md)). It is sent to `POST
    (`too_many_posts`). `POST /timelines/generate/preview` `{generate}`
    counts them first, up to 100, with `too_many` past that.
 5. **Each at the minute it was posted,** with no caption, put in by its
-   maker. It is a draft, whatever `draft` says, and its posts' authors are
+   maker. The web app makes it newest first (`newest_first`), what
+   happened last on top, as in a feed. It is a draft, whatever `draft` says, and its posts' authors are
    told when it is published, as for any draft ([Drafts](#drafts)).
 6. **Sixty an hour,** made or counted, for each person: each reads a feed
    through (`429`).
