@@ -133,7 +133,10 @@ locations and the profiles it names (`hashtags`, `locations`, `mentions`;
 in one go for the page. Without `include`, the posts come as they always
 have. With them, a page holding a collection's posts can **narrow** it:
 keep only the posts that carry the tags chosen, without asking the server
-again, as against **filtering**, which asks again with parameters.
+again, as against **filtering**, which asks again with parameters. The
+web app's collection page does, in its Narrow dialog: several tags chosen
+together, a post staying only if it has them all (roadmap row 204,
+[the plan](plans/done/collection-narrowing.md)).
 
 ## Pinned collections
 
@@ -216,10 +219,8 @@ the code ([curation-service](api/index.html)).
 
 Not yet, in the order of [the plan](plans/collections.md#status):
 
-1. Collections received from other servers.
-2. Timelines.
-3. Who else may add to a collection that is not a group's (mutuals,
-   people followed, followers, or people invited), and "Added by" on a
-   post somebody else put in (decision 26 of the plan).
-4. The web app's Narrow widget, on a collection's page: next, in
-   [its own plan](plans/collection-narrowing.md) (roadmap row 204).
+- Collections received from other servers.
+- Timelines.
+- Who else may add to a collection that is not a group's (mutuals,
+  people followed, followers, or people invited), and "Added by" on a
+  post somebody else put in (decision 26 of the plan).

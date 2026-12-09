@@ -193,5 +193,5 @@ Row 66 (collections); row 82 (locations on posts), done.
 | 1. `decoratePosts` in graph-grpc, every list moved to it, the test naming them | ✅ | 2026-12-08: thirteen handlers; `decorate_posts_test.go` names them, and why each other one sending nodes is no list of posts |
 | 2. `include=tags`: hashtags, locations and mentions read once a list, on the node and in the JSON | ✅ | 2026-12-08: `PostTags` on the node (field 111), `include_tags` on `MediumBatchReadRequest`; tested against MySQL; on dev, one query for a collection's nine posts' hashtags and locations |
 | 3. A collection's posts ask for their tags | ✅ | 2026-12-08: `GET /collections/:id/items?include=tags` |
-| 4. The Narrow widget: its three parts, the map, choosing several, the line, View | ⬜ | |
-| 5. The docs and the changelogs | ➡️ | The services' with items 1 to 3; the web app's with item 4 |
+| 4. The Narrow widget: its three parts, the map, choosing several, the line, View | ✅ | 2026-12-08: anahita-web `collections/Narrow.jsx` and `narrowing.js`; a dialog opened by Narrow on the collection's card, in both views, so the posts keep the page, the tags chosen above them (the user, 2026-12-08); View in a chip's menu, by a long press on a touch screen or the context menu elsewhere |
+| 5. The docs and the changelogs | ✅ | 2026-12-08 |
