@@ -38,14 +38,14 @@ func TestEveryKindOfPostHasOnePageAndOneAnswer(t *testing.T) {
 		t.Error("a type that is no kind of post is not read as a note")
 	}
 
-	// Topics stay here, and timelines until they go out as decision 47
-	// says; the rest go out, collections among them.
+	// Topics stay here; the rest go out, collections and timelines among
+	// them.
 	if Federates(TopicType) || slices.Contains(FederatingTypes(), TopicType) {
 		t.Error("a topic goes out")
 	}
-	if len(FederatingTypes()) != len(Kinds)-2 || !Federates("node.medium.video-service.audio.v1") ||
+	if len(FederatingTypes()) != len(Kinds)-1 || !Federates("node.medium.video-service.audio.v1") ||
 		!Federates("node.medium.curation-service.collection.v1") ||
-		Federates("node.medium.curation-service.timeline.v1") {
+		!Federates("node.medium.curation-service.timeline.v1") {
 		t.Errorf("going out: %v", FederatingTypes())
 	}
 }

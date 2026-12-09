@@ -14,6 +14,8 @@ import (
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
 	"anahita-libs/permissions"
+	"anahita-libs/posts"
+	"anahita-libs/timelines"
 
 	"github.com/labstack/echo/v4"
 )
@@ -26,23 +28,25 @@ import (
 // Add or a Remove with the collection as its target, sent to the post's
 // author's server too, whose Remove of their own post takes it out here.
 
+// isCollection says whether a post holds others: a collection or a
+// timeline, which goes as a collection does, each item with its date.
 func isCollection(node *entities.AnahitaNode) bool {
-	return node != nil && node.Type == constants.NodeMediumCollectionEntityType
+	return node != nil && posts.IsCollection(node.Type)
 }
 
 // collectionItems are the addresses between servers of the posts in a
 // collection, in its order, that a visitor could see and that other
-// servers have.
-func (h *Handlers) collectionItems(collection *entities.AnahitaNode) []string {
+// servers have; in a timeline, each with its date and label.
+func (h *Handlers) collectionItems(collection *entities.AnahitaNode) []any {
 	if h.Edges == nil {
-		return []string{}
+		return []any{}
 	}
 	edges, err := h.Edges.BatchReadByFilters(&services.GraphEdgeBatchReadByFiltersRequest{
 		NodeAID: collection.ID,
 		Types:   []string{constants.EdgeMediumCitationType},
 	})
 	if err != nil || len(edges) == 0 {
-		return []string{}
+		return []any{}
 	}
 	sort.SliceStable(edges, func(i, j int) bool {
 		if edges[i].Ordering != edges[j].Ordering {
@@ -56,14 +60,22 @@ func (h *Handlers) collectionItems(collection *entities.AnahitaNode) []string {
 	}
 	readable, err := permissions.CanReadEach(h.Nodes, ids, entities.NewViewer())
 	if err != nil {
-		return []string{}
+		return []any{}
 	}
-	items := []string{}
-	for _, id := range ids {
+	dated := collection.Type == constants.NodeMediumTimelineEntityType
+	items := []any{}
+	for _, edge := range edges {
+		id := edge.NodeBID
 		if !readable[id] {
 			continue
 		}
-		if address, _ := h.postAddress(id); address != "" {
+		address, _ := h.postAddress(id)
+		if address == "" {
+			continue
+		}
+		if dated {
+			items = append(items, ap.NewTimelineItem(address, timelines.Read(edge.Meta)))
+		} else {
 			items = append(items, address)
 		}
 	}

@@ -20,7 +20,10 @@ Releases before v1.0.17 are described on GitHub, under
   a day, or a day and a time), and a short label, and they are read in
   the order of their dates, oldest first unless the timeline is set to
   newest first. Everything a collection has, a timeline has: drafts,
-  Publish, pins of its own, suggestions. They stay on this server for now
+  Publish, pins of its own, suggestions. A public one goes to the
+  fediverse as a collection does, an `OrderedCollection` whose items each
+  carry the post, its label and its date (`startTime`, with
+  `datePrecision`), and to Bluesky as a post with a card
   ([Timelines](docs/collections.md#timelines)).
 
 ## v1.13.4 Birth, 2026-12-08

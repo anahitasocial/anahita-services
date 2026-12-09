@@ -13,6 +13,7 @@ import (
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
 	"anahita-libs/event"
+	"anahita-libs/timelines"
 )
 
 const (
@@ -480,5 +481,52 @@ func TestAReplyToACollectionFromElsewhere(t *testing.T) {
 		if kept := w.keptAt(alicesAnswer) != nil; kept != c.kept {
 			t.Errorf("%s: kept %v, want %v", name, kept, c.kept)
 		}
+	}
+}
+
+// THE RULE THIS GUARDS (decision 47): a timeline goes out as a collection
+// does, an OrderedCollection, each of its items an object of its own: the
+// post its object, its label the name, its date the startTime from the
+// first moment of what it names, with datePrecision, Anahita's own word,
+// declared in the context. A server that knows none of it finds the posts
+// through object.
+func TestATimelineGoesOutWithEachItemsDate(t *testing.T) {
+	w, citations, _ := collectionWorld(t)
+	for _, node := range w.nodes.people {
+		if node.ID == collectionID {
+			node.Type = constants.NodeMediumTimelineEntityType
+		}
+	}
+	citations.edges[0].Meta = timelines.Meta(&timelines.Item{Date: "1912", Precision: timelines.Year, Label: "Sinking"})
+	citations.edges[1].Meta = timelines.Meta(&timelines.Item{Date: "1969-07-20T16:17-04:00", Precision: timelines.Minute})
+
+	event := collectionEvent("added")
+	event.Name = "node.medium.curation-service.timeline.added.v1"
+	event.ObjectType = constants.NodeMediumTimelineEntityType
+	if err := w.h.HandleEvent(event); err != nil {
+		t.Fatal(err)
+	}
+	created := createdOf(w, "OrderedCollection")
+	if len(created) != 2 {
+		t.Fatalf("queued %+v, want a Create for each server", w.queue.sent)
+	}
+	object, _ := created[0].payload["object"].(map[string]any)
+	items, _ := json.Marshal(object["orderedItems"])
+	want := `[{"type":"Object","object":"` + alicesNote + `","name":"Sinking","startTime":"1912-01-01T00:00:00Z","datePrecision":"year"},` +
+		`{"type":"Object","object":"` + noteURL + `","startTime":"1969-07-20T16:17:00-04:00","datePrecision":"minute"}]`
+	var got, wanted any
+	_ = json.Unmarshal(items, &got)
+	_ = json.Unmarshal([]byte(want), &wanted)
+	if gotJSON, _ := json.Marshal(got); string(gotJSON) != func() string { w, _ := json.Marshal(wanted); return string(w) }() {
+		t.Errorf("items %s\nwant  %s", items, want)
+	}
+	context, _ := json.Marshal(created[0].payload["@context"])
+	if !strings.Contains(string(context), `"datePrecision":"anahita:datePrecision"`) {
+		t.Errorf("context %s", context)
+	}
+
+	rec := w.get(w.h.Collection, "/ap/collections/"+collectionUUID, "uuid", collectionUUID)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"datePrecision":"year"`) {
+		t.Errorf("served %d %s", rec.Code, rec.Body.String())
 	}
 }

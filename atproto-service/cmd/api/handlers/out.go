@@ -14,6 +14,7 @@ import (
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/federation"
+	"anahita-libs/posts"
 	"anahita-libs/videos"
 )
 
@@ -294,7 +295,7 @@ func (h *Handlers) localPosted(ctx context.Context, noteID int64) error {
 	isArticle = isArticle || (note.Type == videos.AudioNodeType && videos.AudioFromMeta(note.Meta) != nil)
 	// A collection, as an article goes: Bluesky has no collections of
 	// posts (roadmap row 66).
-	isArticle = isArticle || note.Type == constants.NodeMediumCollectionEntityType
+	isArticle = isArticle || posts.IsCollection(note.Type)
 	if (note.Type != constants.NodeMediumNoteEntityType && !isPhoto && !isVideo && !isArticle) || note.IsRemote() || !note.Enabled || note.DeletedAt != nil || note.Hidden {
 		return nil
 	}

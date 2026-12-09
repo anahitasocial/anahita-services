@@ -696,11 +696,12 @@ also allows no second move within seven days.
 What is sent to another server cannot be called back, so what is sent is
 narrow, and is asked of the post as it is at that moment:
 
-1. a **note, a photo post, a video post, an audio post, an article or a
-   collection**, written here, by somebody who is on the fediverse. A
-   photo post is sent as a note with its pictures, a video post as a note
-   with its video, an audio post as a note with its sound, an article as
-   an `Article`, and a collection as an `OrderedCollection`;
+1. a **note, a photo post, a video post, an audio post, an article, a
+   collection or a timeline**, written here, by somebody who is on the
+   fediverse. A photo post is sent as a note with its pictures, a video
+   post as a note with its video, an audio post as a note with its sound,
+   an article as an `Article`, and a collection or a timeline as an
+   `OrderedCollection`;
 2. on **their own profile**: not in a group, not on somebody else's;
 3. **open to everybody**: not to members, not to followers;
 4. or **a reply**, by [the rule for replies](#replies);
@@ -862,6 +863,20 @@ server has of it: a reply written here goes out with `inReplyTo` set to
 that post. A reply from elsewhere to the announcement, or to the
 collection's own address, is kept under the collection, by the
 collection's rule for who may reply ([Replies](#replies)).
+
+**A timeline goes as a collection does**, at the same address, with its
+announcement, its `Add` and `Remove` (decision 47; [Timelines](collections.md#timelines)).
+Only its `orderedItems` differ: each is an object of its own, in the
+order of their dates, which another Anahita server reads whole and any
+other finds the post in through `object`:
+
+| Of each item | From the post's place in the timeline |
+| --- | --- |
+| `type` | `Object` |
+| `object` | The post's address, as a collection lists it |
+| `name` | Its label, when it has one |
+| `startTime` | Its date, from the first moment of the year, month or day it names; a day and a time with the zone it was given in |
+| `datePrecision` | How precise the date is: `year`, `month`, `day` or `minute`, Anahita's own word, declared in the context as `https://www.anahita.io/ns#datePrecision` |
 
 **Not sent:** topics (the user, 2026-10-17: they stay here); anything in a group;
 a quoted post itself, which a quote names ([Quotes](#quotes));

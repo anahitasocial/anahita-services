@@ -199,7 +199,8 @@ also be. Other servers are not told: no specification says how.
 ## On other servers
 
 A public collection on its author's own profile goes where their posts
-go, as a post does ([Federation](federation.md)):
+go, as a post does, and a timeline the same, each of its items with its
+date and label ([Federation](federation.md#posts-going-out)):
 
 - **To the fediverse** as an `OrderedCollection`, the addresses of the
   posts in it that a visitor could see, with an `Add` or a `Remove` for
@@ -255,7 +256,7 @@ reference has each, from the code ([curation-service](api/index.html)).
 | The routes and handlers | `curation-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/pins.go`, `handlers/publish.go` |
 | Suggested collections | `curation-service/cmd/api/handlers/suggestions.go`; the query, `graph-grpc-service/data/repositories/collection_suggestions.go`, asked through `SuggestCollections` on the graph's gRPC service |
 | The author told | `notification-service/cmd/api/handlers/event_edge_item.go` (`itemAdded`, and `collectionPublished` when a draft is published), grouped in `group.go` |
-| Other servers told | `activitypub-service/cmd/api/handlers/collections.go`, `ap/collection.go`; its tests, `collections_test.go` and `data/repositories/objects_integration_test.go`. Bluesky: `atproto-service/cmd/api/handlers/out.go` (`localPosted`) and `out_write.go`, tested in `out_test.go` |
+| Other servers told | `activitypub-service/cmd/api/handlers/collections.go`, `ap/collection.go` (a timeline's items, `NewTimelineItem`); its tests, `collections_test.go` and `data/repositories/objects_integration_test.go`. Bluesky: `atproto-service/cmd/api/handlers/out.go` (`localPosted`) and `out_write.go`, tested in `out_test.go` |
 | The tests | `curation-service/cmd/api/handlers/items_test.go` (putting in, a group's followers too, taking out, ordering, which hold a post, the rate limit, tags when asked for), `pins_test.go`, `covers_test.go`, `publish_test.go` and `suggestions_test.go`; against MySQL (`ACCESS_TEST_DSN`, [Getting started](getting-started.md)), in `graph-grpc-service/data/repositories/`, `collection_items_integration_test.go` (the order, and who sees which), `collection_drafts_integration_test.go` (a draft listed to its maker alone) and `collection_suggestions_integration_test.go` (what is suggested, in what order, a draft to its maker alone); `activitypub-service/ap/collection_announcement_test.go` (the announcement post) and `cmd/api/handlers/collections_test.go` (a draft sent nowhere, the announcement sent once and deleted with the collection) |
 | Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` (`IsCollection`, either kind); in curation-service, `constants.Kind` |
 | A timeline's dates and order | `anahita-libs/timelines`; newest first is `BrowseNeighbours`'s `arranged` ordering with `desc` |
@@ -266,9 +267,7 @@ reference has each, from the code ([curation-service](api/index.html)).
 
 Not yet, in the order of [the plan](plans/collections.md#status):
 
-- Collections received from other servers.
-- Timelines going to other servers, as an `OrderedCollection` whose items
-  carry their dates and labels (decision 47); they stay here for now.
+- Collections received from other servers, of either kind.
 - Who else may add to a collection that is not a group's (mutuals,
   people followed, followers, or people invited), and "Added by" on a
   post somebody else put in (decision 26 of the plan).

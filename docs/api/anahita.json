@@ -3661,9 +3661,8 @@
             "type": "string"
           },
           "orderedItems": {
-            "items": {
-              "type": "string"
-            },
+            "description": "The posts' addresses; in a timeline, an item for each (TimelineItem).",
+            "items": {},
             "type": [
               "array",
               "null"

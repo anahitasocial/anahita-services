@@ -8,6 +8,7 @@ import (
 
 	"anahita-libs/data/entities"
 	"anahita-libs/federation"
+	"anahita-libs/timelines"
 )
 
 // A collection of posts (roadmap row 66), as the specifications have one:
@@ -31,14 +32,16 @@ type PostCollection struct {
 	To           []string `json:"to"`
 	Cc           []string `json:"cc"`
 	TotalItems   int      `json:"totalItems"`
-	OrderedItems []string `json:"orderedItems"`
+	// The posts' addresses; in a timeline, an item for each (TimelineItem).
+	OrderedItems []any `json:"orderedItems"`
 }
 
 // NewPostCollection is a collection made here, open to everybody, its
-// author's followers named as who it is for, holding these addresses.
-func NewPostCollection(a Addresses, collection, author *entities.AnahitaNode, items []string, links federation.Links) *PostCollection {
+// author's followers named as who it is for, holding these addresses, or
+// in a timeline these items.
+func NewPostCollection(a Addresses, collection, author *entities.AnahitaNode, items []any, links federation.Links) *PostCollection {
 	if items == nil {
-		items = []string{}
+		items = []any{}
 	}
 	sent := &PostCollection{
 		ID:           a.Collection(collection.UUID),
@@ -66,11 +69,68 @@ func NewPostCollection(a Addresses, collection, author *entities.AnahitaNode, it
 	return sent
 }
 
-// WithContext is the collection served on its own.
+// WithContext is the collection served on its own: a timeline's with the
+// words its items use.
 func (c *PostCollection) WithContext() *PostCollection {
 	alone := *c
-	alone.Context = contextActivityStreams
+	alone.Context = c.context()
 	return &alone
+}
+
+// context is what the words of a collection mean: ActivityStreams, and for
+// a timeline's items Anahita's own word for how precise a date is.
+func (c *PostCollection) context() any {
+	for _, item := range c.OrderedItems {
+		if _, ok := item.(*TimelineItem); ok {
+			return timelineContext
+		}
+	}
+	return contextActivityStreams
+}
+
+// timelineContext declares datePrecision, Anahita's own (decision 47).
+var timelineContext = []any{
+	contextActivityStreams,
+	map[string]any{
+		"anahita":       "https://www.anahita.io/ns#",
+		"datePrecision": "anahita:datePrecision",
+	},
+}
+
+// TimelineItem is a post in a timeline as other servers are sent it
+// (decision 47): an object of its own, the post its object, the label its
+// name and the date its startTime, from the first moment of the year,
+// month or day it names, with how precise it is. Another Anahita server
+// reads all of it; others find the post through object.
+type TimelineItem struct {
+	Type          string `json:"type"`
+	Object        string `json:"object"`
+	Name          string `json:"name,omitempty"`
+	StartTime     string `json:"startTime,omitempty"`
+	DatePrecision string `json:"datePrecision,omitempty"`
+}
+
+// NewTimelineItem is a post's address in a timeline with its date and
+// label there; with no date it can read, the post alone.
+func NewTimelineItem(post string, dated *entities.Dated) *TimelineItem {
+	item := &TimelineItem{Type: "Object", Object: post}
+	if dated == nil {
+		return item
+	}
+	item.Name = strings.TrimSpace(dated.Label)
+	start, err := timelines.Start(dated)
+	if err != nil {
+		return item
+	}
+	item.StartTime = start.Format(time.RFC3339)
+	// A minute keeps the zone it was given in.
+	if dated.Precision == timelines.Minute {
+		if moment, err := time.Parse("2006-01-02T15:04Z07:00", dated.Date); err == nil {
+			item.StartTime = moment.Format(time.RFC3339)
+		}
+	}
+	item.DatePrecision = dated.Precision
+	return item
 }
 
 // ObjectLinkType is what an object link's address is (FEP-e232): an
@@ -128,7 +188,7 @@ func NewCollectionAnnouncement(a Addresses, collection, author *entities.Anahita
 // NewCreateCollection says a collection was made.
 func NewCreateCollection(a Addresses, collection *PostCollection, uuid string) *Posted {
 	return &Posted{
-		Context: contextActivityStreams, ID: a.CollectionCreate(uuid), Type: "Create",
+		Context: collection.context(), ID: a.CollectionCreate(uuid), Type: "Create",
 		Actor: collection.AttributedTo, Published: collection.Published, To: collection.To, Cc: collection.Cc, Object: collection,
 	}
 }
@@ -137,7 +197,7 @@ func NewCreateCollection(a Addresses, collection *PostCollection, uuid string) *
 // description, its cover, or what is in it.
 func NewUpdateCollection(id string, collection *PostCollection, when string) *Posted {
 	return &Posted{
-		Context: contextActivityStreams, ID: id, Type: "Update",
+		Context: collection.context(), ID: id, Type: "Update",
 		Actor: collection.AttributedTo, Published: when, To: collection.To, Cc: collection.Cc, Object: collection,
 	}
 }

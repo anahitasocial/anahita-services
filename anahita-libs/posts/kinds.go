@@ -40,8 +40,9 @@ var Kinds = []Kind{
 	// To the fediverse as an OrderedCollection, to Bluesky as a post with
 	// a link card (docs/collections.md).
 	{Type: constants.NodeMediumCollectionEntityType, Name: "collection", Path: "collections", Federates: true},
-	// A collection whose posts are in the order of their dates.
-	{Type: constants.NodeMediumTimelineEntityType, Name: "timeline", Path: "timelines", Federates: false},
+	// A collection whose posts are in the order of their dates, sent as a
+	// collection is, each item with its date and label (decision 47).
+	{Type: constants.NodeMediumTimelineEntityType, Name: "timeline", Path: "timelines", Federates: true},
 }
 
 // IsCollection says whether a post's type is one that holds other posts,
