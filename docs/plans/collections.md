@@ -29,7 +29,7 @@ tab:
 | Kind | Holds | Read as |
 | --- | --- | --- |
 | Collection | Any post: notes, articles, topics, photos, videos, sounds | Its cards in the masonry the other lists use; the light box steps through it |
-| Timeline | Any post, each with a date and a short label | Down a line of dates, oldest or newest first |
+| Timeline | Any post, each with a date and a caption (decision 58) | Down a line of dates, oldest or newest first |
 
 Each is read, liked, replied to, reposted and shared like any other post.
 A post put in one is cited by it, as an article cites what it shows. Both
@@ -362,6 +362,26 @@ On 2026-12-08, when timelines were begun:
     post goes in with its own date, to the minute, and no label; its date
     and label are edited in its row in Arrange (decision 28).
 
+Later on 2026-12-08, after the first timeline of a history was tried:
+
+58. **A caption, as a gallery's wall card, in place of the label**
+    (decisions 25 and 28 superseded in this). A timeline of history is
+    made of posts whose own time says nothing of the event, and each
+    needs words of the curator's beside it. Each post's place in a
+    timeline keeps, beside its date, an optional **caption**: a few
+    words or a short paragraph, at most 500 letters, its lines kept, in
+    the edge's `meta` with the date, where what belongs to the link and
+    not to either node goes. Not a reply, which belongs to the post's
+    conversation, notifies its author, may be deleted by them, follows
+    the post's audience rather than the timeline's draft, and goes to
+    other servers as a reply; not a new kind of node, which would be a
+    post made outside the composer (principle 7). The caption is the
+    timeline's, different in each timeline a post is in, and the post
+    never changes. On the timeline's page it is shown in place of the
+    post's own title, added, changed and removed from the card's ⋮;
+    to other servers it is each item's `summary`. Labels, never
+    released, became captions.
+
 ## What exists today
 
 1. **Citations:** `edge.medium.citation.v1`, written by text-service from an
@@ -628,7 +648,7 @@ timelines 2; Who can add 1.
 | 4. A photo post's views: Masonry, Grid, the carousel, a Slide show | ✅ | The web app, 2026-12-07 (decision 41); Stacked built and taken out the same day, its photos too large to be seen whole |
 | 5. Drafts made from Add to collection with their audience, the Draft chip and Publish, the announcement post, authors told once, suggested collections, Remove in Cited by | ✅ | Done 2026-12-08; begun 2026-12-07 (decisions 49 to 52, 54, 55); drafts, Publish, authors told once, suggested collections and Remove in Cited by in the services and the web app; the announcement post in activitypub-service |
 | 6. Receiving collections from other servers | ⬜ | Decision 48 |
-| 7. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, sent as decision 47 says | ✅ | Done 2026-12-08 (decisions 27 to 29, 47, 56, 57): `timeline.v1` at `/timelines/` with dates, labels, their order and newest first ([Timelines](../collections.md#timelines)), sent to other servers as decision 47 says ([Posts going out](../federation.md#posts-going-out)); in the web app, a Timelines tab, Add to timeline, dates and labels in Arrange, the page on MUI's Timeline (`@mui/lab`), Newest first in Edit |
+| 7. Timelines: dates as precise as known and captions, MUI's Timeline, newest first, sent as decision 47 says | ✅ | Done 2026-12-08 (decisions 27 to 29, 47, 56 to 58): `timeline.v1` at `/timelines/` with dates, captions, their order and newest first ([Timelines](../collections.md#timelines)), sent to other servers as decision 47 says ([Posts going out](../federation.md#posts-going-out)); in the web app, a Timelines tab, Add to timeline, dates in Arrange, captions from a card's ⋮, the page on MUI's Timeline (`@mui/lab`), small cards alternating on either side, Oldest first or Newest first on the page |
 | 8. Who can add: the setting, invitations, Added by | ⬜ | Decision 26 |
 | 9. Music albums, audio posts of many tracks | ➡️ | A row of its own (decision 42) |
 | 10. The docs and the changelogs of each, as each lands | ⬜ | |

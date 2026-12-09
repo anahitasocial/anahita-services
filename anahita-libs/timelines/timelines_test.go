@@ -2,6 +2,7 @@ package timelines
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -25,7 +26,8 @@ func TestADateIsReadAsPreciseAsItIsGiven(t *testing.T) {
 		{Item{Date: "1969-07-20", Precision: Minute}, false},
 		{Item{Date: "1912-04-15", Precision: Year}, false},
 		{Item{Date: "1912", Precision: "century"}, false},
-		{Item{Date: "1912", Precision: Year, Label: "Far too long a label for one post in a timeline"}, false},
+		{Item{Date: "1912", Precision: Year, Caption: strings.Repeat("é", MaxCaption)}, true},
+		{Item{Date: "1912", Precision: Year, Caption: strings.Repeat("é", MaxCaption+1)}, false},
 	} {
 		if got := Valid(&each.item); got != each.valid {
 			t.Errorf("%+v: valid %v, want %v", each.item, got, each.valid)
@@ -49,7 +51,7 @@ func TestAMinuteKeepsItsZoneAndIsComparedInUTC(t *testing.T) {
 func TestAPostGoesInWithItsOwnDateToTheMinute(t *testing.T) {
 	created := time.Date(2026, 12, 8, 21, 5, 42, 0, time.FixedZone("PST", -8*3600))
 	item := Of(created)
-	if item.Date != "2026-12-09T05:05Z" || item.Precision != Minute || item.Label != "" {
+	if item.Date != "2026-12-09T05:05Z" || item.Precision != Minute || item.Caption != "" {
 		t.Errorf("got %+v", item)
 	}
 	if !Valid(item) {
@@ -112,7 +114,7 @@ func TestNewestFirstIsKeptBesideWhatElseTheMetaHolds(t *testing.T) {
 }
 
 func TestAnItemIsKeptInItsEdgesMeta(t *testing.T) {
-	item := &Item{Date: "1912-04-15", Precision: Day, Label: "Sinking"}
+	item := &Item{Date: "1912-04-15", Precision: Day, Caption: "Sinking"}
 	read := Read(Meta(item))
 	if read == nil || *read != *item {
 		t.Errorf("got %+v", read)

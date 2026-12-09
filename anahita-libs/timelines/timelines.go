@@ -1,9 +1,9 @@
 // Package timelines is what a timeline's items carry and how they are put
 // in order (docs/collections.md, Timelines; docs/plans/collections.md,
-// decisions 16, 27 and 28).
+// decisions 16, 27, 28 and 58).
 //
-// A timeline is a collection whose posts each carry a date and a short
-// label, on the citation edge from the timeline to the post: the date as
+// A timeline is a collection whose posts each carry a date and, if its
+// curator writes one, a caption, as a gallery's wall card, on the citation edge from the timeline to the post: the date as
 // precise as it is known, a year, a month, a day, or a day and a time. Its
 // items are in the order of their dates, the earliest first; of two on the
 // same day or year, the one with less precision first, then as moved by
@@ -32,8 +32,9 @@ const (
 	Minute = "minute"
 )
 
-// MaxLabel is the most letters a label has: "Launch", "Stage 2".
-const MaxLabel = 40
+// MaxCaption is the most letters a caption has: a short paragraph, as a
+// gallery's wall card (decision 58).
+const MaxCaption = 500
 
 var rank = map[string]int{Year: 0, Month: 1, Day: 2, Minute: 3}
 
@@ -46,13 +47,13 @@ var (
 // Item is a post's place in a timeline, kept in its edge's meta.
 type Item = entities.Dated
 
-// Valid says whether an item's date is one of its precision, and its label
+// Valid says whether an item's date is one of its precision, and its caption
 // short enough.
 func Valid(item *Item) bool {
 	if item == nil {
 		return false
 	}
-	if utf8.RuneCountInString(item.Label) > MaxLabel {
+	if utf8.RuneCountInString(item.Caption) > MaxCaption {
 		return false
 	}
 	_, err := Start(item)
@@ -111,7 +112,7 @@ func Start(item *Item) (time.Time, error) {
 }
 
 // Of is the item a post takes when it is put in a timeline: its own date,
-// to the minute, and no label.
+// to the minute, and no caption.
 func Of(created time.Time) *Item {
 	return &Item{Date: created.UTC().Format("2006-01-02T15:04Z07:00"), Precision: Minute}
 }

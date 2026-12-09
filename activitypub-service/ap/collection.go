@@ -98,26 +98,26 @@ var timelineContext = []any{
 }
 
 // TimelineItem is a post in a timeline as other servers are sent it
-// (decision 47): an object of its own, the post its object, the label its
-// name and the date its startTime, from the first moment of the year,
-// month or day it names, with how precise it is. Another Anahita server
+// (decisions 47 and 58): an object of its own, the post its object, the
+// caption its summary and the date its startTime, from the first moment of
+// the year, month or day it names, with how precise it is. Another Anahita server
 // reads all of it; others find the post through object.
 type TimelineItem struct {
 	Type          string `json:"type"`
 	Object        string `json:"object"`
-	Name          string `json:"name,omitempty"`
+	Summary       string `json:"summary,omitempty"`
 	StartTime     string `json:"startTime,omitempty"`
 	DatePrecision string `json:"datePrecision,omitempty"`
 }
 
 // NewTimelineItem is a post's address in a timeline with its date and
-// label there; with no date it can read, the post alone.
+// caption there; with no date it can read, the post alone.
 func NewTimelineItem(post string, dated *entities.Dated) *TimelineItem {
 	item := &TimelineItem{Type: "Object", Object: post}
 	if dated == nil {
 		return item
 	}
-	item.Name = strings.TrimSpace(dated.Label)
+	item.Summary = strings.TrimSpace(dated.Caption)
 	start, err := timelines.Start(dated)
 	if err != nil {
 		return item

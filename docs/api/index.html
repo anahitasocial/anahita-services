@@ -10182,7 +10182,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <section id="timelines" class="service">
 <p class="group">Posts</p>
 <h2>Timelines <code>curation-service</code></h2>
-<p>Posts of any kind, each with a date as precise as it is known (a year, a month, a day, or a day and a time) and a short label, read in the order of their dates, oldest first unless the timeline says <code>newest_first</code>. The same routes as a collection&#39;s, at <code>/timelines</code>; putting a post in takes its date and label, and changes them for one in it already.</p>
+<p>Posts of any kind, each with a date as precise as it is known (a year, a month, a day, or a day and a time) and a caption, read in the order of their dates, oldest first unless the timeline says <code>newest_first</code>. The same routes as a collection&#39;s, at <code>/timelines</code>; putting a post in takes its date and caption, and changes them for one in it already.</p>
 <details class="route" id="getTimelinesForByPostId" data-search="get /timelines/for/{post_id} which of a profile&#39;s timelines hold a post the ids of the ones the viewer may see, of the viewer&#39;s own unless `owner_id` names another profile: what add to timeline ticks.
 
 who may call it: somebody signed in.">
@@ -10430,11 +10430,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).EditOrder</code></p>
 </details>
-<details class="route" id="putTimelinesByIdItemsByPostId" data-search="put /timelines/{id}/items/{post_id} put a post in a timeline at its date: the one sent, as precise as `precision` says, or else the post&#39;s own, to the minute; with its label, if one is sent. any post the viewer can see, of any kind, but a reply, a collection or a timeline. for whoever may change the timeline, and on a group whoever the group lets post timelines there. sent again for a post in it, by whoever may change the timeline, its date or its label change, and it moves to its new date.
+<details class="route" id="putTimelinesByIdItemsByPostId" data-search="put /timelines/{id}/items/{post_id} put a post in a timeline at its date: the one sent, as precise as `precision` says, or else the post&#39;s own, to the minute; with its caption, if one is sent. any post the viewer can see, of any kind, but a reply, a collection or a timeline. for whoever may change the timeline, and on a group whoever the group lets post timelines there. sent again for a post in it, by whoever may change the timeline, its date or its caption change, and it moves to its new date.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method put">PUT</span> <code class="path">/timelines/{id}/items/{post_id}</code> <span class="summary">Put a post in a timeline</span></summary>
-<div class="description"><p>At its date: the one sent, as precise as <code>precision</code> says, or else the post&#39;s own, to the minute; with its label, if one is sent. Any post the viewer can see, of any kind, but a reply, a collection or a timeline. For whoever may change the timeline, and on a group whoever the group lets post timelines there. Sent again for a post in it, by whoever may change the timeline, its date or its label change, and it moves to its new date.</p></div>
+<div class="description"><p>At its date: the one sent, as precise as <code>precision</code> says, or else the post&#39;s own, to the minute; with its caption, if one is sent. Any post the viewer can see, of any kind, but a reply, a collection or a timeline. For whoever may change the timeline, and on a group whoever the group lets post timelines there. Sent again for a post in it, by whoever may change the timeline, its date or its caption change, and it moves to its new date.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -10448,8 +10448,8 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
+<tr><td><code>caption</code></td><td>string</td><td>In a timeline, its caption: a few words or a short paragraph, at most 500 letters, its lines kept; empty for none. Left out, as it was. At most 4000 characters.</td></tr>
 <tr><td><code>date</code></td><td>string</td><td>In a timeline, its date, as precise as <code>precision</code> says: <code>1912</code>, <code>1912-04</code>, <code>1912-04-15</code>, or <code>1969-07-20T20:17Z</code> with its zone. Left out, the post&#39;s own date, to the minute, when it is put in; as it was, when it is in already. At most 32 characters.</td></tr>
-<tr><td><code>label</code></td><td>string</td><td>In a timeline, a short label: &#34;Launch&#34;, &#34;Stage 2&#34;; empty for none. Left out, as it was. At most 160 characters.</td></tr>
 <tr><td><code>precision</code></td><td>string</td><td>How precise the date is: <code>year</code>, <code>month</code>, <code>day</code> or <code>minute</code>. One of <code>year</code>, <code>month</code>, <code>day</code>, <code>minute</code>.</td></tr>
 </tbody>
 </table>
@@ -10461,7 +10461,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not put posts in the timeline</td></tr>
 <tr><td class="status s4">404</td><td>there is no such timeline or post that the viewer may see</td></tr>
-<tr><td class="status s4">422</td><td><code>item_not_allowed</code>: a reply or a timeline; <code>timeline_full</code>: it holds 100 posts; <code>date_invalid</code>: a date not of its precision, or a label longer than 40 letters<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td><code>item_not_allowed</code>: a reply or a timeline; <code>timeline_full</code>: it holds 100 posts; <code>date_invalid</code>: a date not of its precision, or a caption longer than 500 letters<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td>the viewer put in 200 posts in the last hour</td></tr>
 </tbody>
 </table>
@@ -13978,14 +13978,14 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-Dated" data-search="dated date label precision">
+<div class="route schema" id="schema-Dated" data-search="dated caption date precision">
 <h3>Dated</h3>
-<p>A post&#39;s place in a timeline: its date, as precise as it is known, and a short label (anahita-libs/timelines).</p>
+<p>A post&#39;s place in a timeline: its date, as precise as it is known, and a caption, as a gallery&#39;s wall card has (anahita-libs/timelines; docs/plans/collections.md, decision 58).</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
+<tr><td><code>caption</code></td><td>string</td><td>Its caption, in the timeline: a few words or a short paragraph, its lines kept. Empty when it has none: the post is shown as it is.</td></tr>
 <tr><td><code>date</code> <span class="required">always</span></td><td>string</td><td>The date: <code>1912</code>, <code>1912-04</code>, <code>1912-04-15</code>, or a day and a time with its zone, <code>1969-07-20T20:17Z</code>.</td></tr>
-<tr><td><code>label</code></td><td>string</td><td>A short label: &#34;Launch&#34;, &#34;Stage 2&#34;. Empty when it has none.</td></tr>
 <tr><td><code>precision</code> <span class="required">always</span></td><td>string</td><td>How precise the date is: <code>year</code>, <code>month</code>, <code>day</code> or <code>minute</code>.</td></tr>
 </tbody>
 </table>

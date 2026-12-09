@@ -484,9 +484,9 @@ func TestAReplyToACollectionFromElsewhere(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (decision 47): a timeline goes out as a collection
-// does, an OrderedCollection, each of its items an object of its own: the
-// post its object, its label the name, its date the startTime from the
+// THE RULE THIS GUARDS (decisions 47 and 58): a timeline goes out as a
+// collection does, an OrderedCollection, each of its items an object of
+// its own: the post its object, its caption the summary, its date the startTime from the
 // first moment of what it names, with datePrecision, Anahita's own word,
 // declared in the context. A server that knows none of it finds the posts
 // through object.
@@ -497,7 +497,7 @@ func TestATimelineGoesOutWithEachItemsDate(t *testing.T) {
 			node.Type = constants.NodeMediumTimelineEntityType
 		}
 	}
-	citations.edges[0].Meta = timelines.Meta(&timelines.Item{Date: "1912", Precision: timelines.Year, Label: "Sinking"})
+	citations.edges[0].Meta = timelines.Meta(&timelines.Item{Date: "1912", Precision: timelines.Year, Caption: "The Titanic leaves Southampton.\nFour days later, the ice."})
 	citations.edges[1].Meta = timelines.Meta(&timelines.Item{Date: "1969-07-20T16:17-04:00", Precision: timelines.Minute})
 
 	event := collectionEvent("added")
@@ -512,7 +512,7 @@ func TestATimelineGoesOutWithEachItemsDate(t *testing.T) {
 	}
 	object, _ := created[0].payload["object"].(map[string]any)
 	items, _ := json.Marshal(object["orderedItems"])
-	want := `[{"type":"Object","object":"` + alicesNote + `","name":"Sinking","startTime":"1912-01-01T00:00:00Z","datePrecision":"year"},` +
+	want := `[{"type":"Object","object":"` + alicesNote + `","summary":"The Titanic leaves Southampton.\nFour days later, the ice.","startTime":"1912-01-01T00:00:00Z","datePrecision":"year"},` +
 		`{"type":"Object","object":"` + noteURL + `","startTime":"1969-07-20T16:17:00-04:00","datePrecision":"minute"}]`
 	var got, wanted any
 	_ = json.Unmarshal(items, &got)

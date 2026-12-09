@@ -8,7 +8,7 @@ const (
 	// A collection: posts of any kind, gathered and put in order
 	// (docs/collections.md).
 	NodeMediumCollectionType = libs.NodeMediumCollectionEntityType
-	// A timeline: posts of any kind, each with a date and a short label,
+	// A timeline: posts of any kind, each with a date and a caption,
 	// in the order of their dates (anahita-libs/timelines).
 	NodeMediumTimelineType = libs.NodeMediumTimelineEntityType
 	CurationService        = libs.CurationService
@@ -36,13 +36,13 @@ type Kind struct {
 	// who may post one, name it by ("collection", "timeline").
 	Name string
 	// Whether its posts are in the order of their dates, each with a date
-	// and a label, rather than in the order somebody put them in.
+	// and a caption, rather than in the order somebody put them in.
 	Dated bool
 }
 
 // Collection holds posts of any kind, in the order its editors choose.
 var Collection = Kind{Type: NodeMediumCollectionType, Name: "collection"}
 
-// Timeline holds posts of any kind, each with a date and a label, in the
+// Timeline holds posts of any kind, each with a date and a caption, in the
 // order of their dates.
 var Timeline = Kind{Type: NodeMediumTimelineType, Name: "timeline", Dated: true}

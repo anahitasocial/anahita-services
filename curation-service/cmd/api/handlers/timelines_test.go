@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -59,21 +60,21 @@ func TestAPostGoesIntoATimelineAtItsDate(t *testing.T) {
 		t.Fatalf("Holden's note: %d, added %d", code, len(edges.added))
 	}
 	if got := timelines.Read(edges.added[0].Meta); got == nil || got.Date != "2026-03-02T09:30Z" ||
-		got.Precision != timelines.Minute || got.Label != "" {
+		got.Precision != timelines.Minute || got.Caption != "" {
 		t.Errorf("Holden's note went in as %+v; want its own date, to the minute", got)
 	}
 	if got := orderOf(edges.held); got[amosNote] != 1 || got[holdensNote] != 2 {
 		t.Errorf("order %v; Amos's note, then Holden's", got)
 	}
 
-	// The Titanic's year, put before them both, with its label.
-	label := "Sinking"
+	// The Titanic's year, put before them both, with its caption.
+	caption := "Sinking"
 	edges.held = []*entities.AnahitaEdge{dated(amosNote, "2026-01-01T12:00Z", timelines.Minute, 1)}
 	edges.added = nil
-	if code := put(holdensNote, map[string]any{"date": "1912", "precision": "year", "label": label}); code != http.StatusOK {
+	if code := put(holdensNote, map[string]any{"date": "1912", "precision": "year", "caption": caption}); code != http.StatusOK {
 		t.Fatalf("with a date: %d", code)
 	}
-	if got := timelines.Read(edges.added[0].Meta); got == nil || got.Date != "1912" || got.Label != label {
+	if got := timelines.Read(edges.added[0].Meta); got == nil || got.Date != "1912" || got.Caption != caption {
 		t.Errorf("went in as %+v", got)
 	}
 	if got := orderOf(edges.held); got[holdensNote] != 1 || got[amosNote] != 2 {
@@ -86,7 +87,7 @@ func TestADateNotOfItsPrecisionIsRefused(t *testing.T) {
 	for _, body := range []map[string]any{
 		{"date": "1912-04-15", "precision": "year"},
 		{"date": "1912-02-30", "precision": "day"},
-		{"date": "1912", "precision": "year", "label": "A label far too long for a post in a timeline"},
+		{"date": "1912", "precision": "year", "caption": strings.Repeat("Ceres ", 100)},
 	} {
 		rec := ask(h.PutItem, naomi, map[string]int64{"id": naomisLine, "post_id": holdensNote}, "", body)
 		if rec.Code != http.StatusUnprocessableEntity || refusal(t, rec) != ErrDateInvalid {
@@ -98,7 +99,7 @@ func TestADateNotOfItsPrecisionIsRefused(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS: a post in a timeline has its date and label
+// THE RULE THIS GUARDS: a post in a timeline has its date and caption
 // changed by whoever may change the timeline, and moves to its new date;
 // nobody else changes them.
 func TestAPostsDateInATimelineIsChangedByItsEditors(t *testing.T) {
@@ -108,7 +109,7 @@ func TestAPostsDateInATimelineIsChangedByItsEditors(t *testing.T) {
 	)
 	params := map[string]int64{"id": naomisLine, "post_id": holdensNote}
 
-	if rec := ask(h.PutItem, holden, params, "", map[string]any{"label": "Mine"}); rec.Code != http.StatusForbidden {
+	if rec := ask(h.PutItem, holden, params, "", map[string]any{"caption": "Mine"}); rec.Code != http.StatusForbidden {
 		t.Errorf("Holden, who may not change it: %d", rec.Code)
 	}
 	if rec := ask(h.PutItem, naomi, params, "", map[string]any{"date": "1969-07", "precision": "month"}); rec.Code != http.StatusOK {
@@ -121,15 +122,15 @@ func TestAPostsDateInATimelineIsChangedByItsEditors(t *testing.T) {
 		t.Errorf("order %v; July 1969 first", got)
 	}
 
-	// The label alone: the date stays.
-	if rec := ask(h.PutItem, naomi, params, "", map[string]any{"label": "Landing"}); rec.Code != http.StatusOK {
-		t.Fatalf("a label: %d", rec.Code)
+	// The caption alone, its lines kept and its ends trimmed: the date stays.
+	if rec := ask(h.PutItem, naomi, params, "", map[string]any{"caption": "  Landing\nTranquility Base  "}); rec.Code != http.StatusOK {
+		t.Fatalf("a caption: %d", rec.Code)
 	}
 	for _, edge := range edges.held {
 		if edge.NodeBID != holdensNote {
 			continue
 		}
-		if got := timelines.Read(edge.Meta); got == nil || got.Date != "1969-07" || got.Label != "Landing" {
+		if got := timelines.Read(edge.Meta); got == nil || got.Date != "1969-07" || got.Caption != "Landing\nTranquility Base" {
 			t.Errorf("now %+v", got)
 		}
 	}
@@ -190,7 +191,7 @@ func (f *datedGraph) BrowseNeighbours(req *services.GrapBrowseNeighboursRequest)
 	return []*entities.AnahitaNode{{ID: amosNote}, {ID: holdensNote}}, 2, nil
 }
 
-// THE RULE THIS GUARDS: a timeline's posts each carry their date and label
+// THE RULE THIS GUARDS: a timeline's posts each carry their date and caption
 // there, and are read newest first when its owner chose that (decision 27).
 func TestATimelinesPostsCarryTheirDatesNewestFirstWhenChosen(t *testing.T) {
 	h, _ := timelineWorld(

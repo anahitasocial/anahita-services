@@ -36,7 +36,7 @@ func isCollection(node *entities.AnahitaNode) bool {
 
 // collectionItems are the addresses between servers of the posts in a
 // collection, in its order, that a visitor could see and that other
-// servers have; in a timeline, each with its date and label.
+// servers have; in a timeline, each with its date and caption.
 func (h *Handlers) collectionItems(collection *entities.AnahitaNode) []any {
 	if h.Edges == nil {
 		return []any{}

@@ -17,12 +17,13 @@ Releases before v1.0.17 are described on GitHub, under
 - Timelines, a kind of collection of their own
   (`node.medium.curation-service.timeline.v1`, at `/timelines/`): each
   post in one carries a date, as precise as it is known (a year, a month,
-  a day, or a day and a time), and a short label, and they are read in
+  a day, or a day and a time), and a caption of the curator's, as a
+  gallery's wall card, up to 500 letters, and they are read in
   the order of their dates, oldest first unless the timeline is set to
   newest first. Everything a collection has, a timeline has: drafts,
   Publish, pins of its own, suggestions. A public one goes to the
   fediverse as a collection does, an `OrderedCollection` whose items each
-  carry the post, its label and its date (`startTime`, with
+  carry the post, its caption (`summary`) and its date (`startTime`, with
   `datePrecision`), and to Bluesky as a post with a card
   ([Timelines](docs/collections.md#timelines)).
 

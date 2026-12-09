@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	libs "anahita-libs/constants"
@@ -61,7 +62,7 @@ type ItemRequest struct {
 }
 
 // PutItemRequest puts a post in a collection, and in a timeline gives it
-// its date and label, or changes them.
+// its date and caption, or changes them.
 type PutItemRequest struct {
 	// The collection's id.
 	ID int64 `param:"id" validate:"required,numeric"`
@@ -74,12 +75,13 @@ type PutItemRequest struct {
 	Date string `json:"date" form:"date" validate:"omitempty,max=32"`
 	// How precise the date is: `year`, `month`, `day` or `minute`.
 	Precision string `json:"precision" form:"precision" validate:"omitempty,oneof=year month day minute"`
-	// In a timeline, a short label: "Launch", "Stage 2"; empty for none.
+	// In a timeline, its caption: a few words or a short paragraph, at most
+	// 500 letters, its lines kept; empty for none.
 	// Left out, as it was.
-	Label *string `json:"label" form:"label" validate:"omitempty,max=160"`
+	Caption *string `json:"caption" form:"caption" validate:"omitempty,max=4000"`
 }
 
-// ErrDateInvalid is a date that is not one of its precision, or a label
+// ErrDateInvalid is a date that is not one of its precision, or a caption
 // too long.
 const ErrDateInvalid = "date_invalid"
 
@@ -201,7 +203,7 @@ func inOrder(ids []int64, read []*entities.AnahitaNode) []*entities.AnahitaNode 
 	return items
 }
 
-// attachDates gives each post read from a timeline its date and label
+// attachDates gives each post read from a timeline its date and caption
 // there, from the edges to them.
 func (h *CollectionHandler) attachDates(timelineID int64, items []*entities.AnahitaNode) error {
 	held, err := h.items(timelineID)
@@ -221,7 +223,7 @@ func (h *CollectionHandler) attachDates(timelineID int64, items []*entities.Anah
 // PutItem puts a post at the end of a collection, or in a timeline at its
 // date. Anybody who may change the collection may put in any post they can
 // see, as anybody may cite one in an article; a post in it already stays
-// where it is, but in a timeline its date and label change when they are
+// where it is, but in a timeline its date and caption change when they are
 // sent, by whoever may change the timeline.
 func (h *CollectionHandler) PutItem(c echo.Context) error {
 	var (
@@ -265,13 +267,13 @@ func (h *CollectionHandler) PutItem(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	// In a timeline, the date and label it is given, or the post's own.
+	// In a timeline, the date and caption it is given, or the post's own.
 	var dated *timelines.Item
 	if h.kind.Dated {
 		if dated, status = h.datedFrom(req, post); status != 0 {
 			return c.JSON(status, responses.Refusal{
 				Error:       ErrDateInvalid,
-				Description: "a date is one of its precision, and a label at most 40 letters",
+				Description: "a date is one of its precision, and a caption at most 500 letters",
 			})
 		}
 	}
@@ -279,7 +281,7 @@ func (h *CollectionHandler) PutItem(c echo.Context) error {
 	last := int32(0)
 	for _, edge := range held {
 		if edge.NodeBID == post.ID {
-			if dated != nil && (req.Date != "" || req.Label != nil) {
+			if dated != nil && (req.Date != "" || req.Caption != nil) {
 				return h.redate(c, collection, held, edge, req, viewer)
 			}
 			return c.NoContent(http.StatusOK)
@@ -559,16 +561,16 @@ func (h *CollectionHandler) Holders(c echo.Context) error {
 	return c.JSON(http.StatusOK, resp)
 }
 
-// datedFrom is a timeline's item as a request gives it: its date and label
-// as sent, or else the post's own date, to the minute, and no label. 0, or
+// datedFrom is a timeline's item as a request gives it: its date and caption
+// as sent, or else the post's own date, to the minute, and no caption. 0, or
 // the status to refuse it with.
 func (h *CollectionHandler) datedFrom(req *PutItemRequest, post *entities.AnahitaNode) (*timelines.Item, int) {
 	dated := timelines.Of(post.CreatedAt)
 	if req.Date != "" {
 		dated = &timelines.Item{Date: req.Date, Precision: req.Precision}
 	}
-	if req.Label != nil {
-		dated.Label = *req.Label
+	if req.Caption != nil {
+		dated.Caption = strings.TrimSpace(*req.Caption)
 	}
 	if !timelines.Valid(dated) {
 		return nil, http.StatusUnprocessableEntity
@@ -576,9 +578,9 @@ func (h *CollectionHandler) datedFrom(req *PutItemRequest, post *entities.Anahit
 	return dated, 0
 }
 
-// redate changes the date or the label of a post in a timeline, and puts
+// redate changes the date or the caption of a post in a timeline, and puts
 // it at its new date. For whoever may change the timeline; a date or a
-// label left out stays as it was.
+// caption left out stays as it was.
 func (h *CollectionHandler) redate(c echo.Context, timeline *entities.AnahitaNode, held []*entities.AnahitaEdge,
 	edge *entities.AnahitaEdge, req *PutItemRequest, viewer *entities.Viewer) error {
 	if !h.mayChange(timeline, viewer) {
@@ -591,13 +593,13 @@ func (h *CollectionHandler) redate(c echo.Context, timeline *entities.AnahitaNod
 	if req.Date != "" {
 		dated.Date, dated.Precision = req.Date, req.Precision
 	}
-	if req.Label != nil {
-		dated.Label = *req.Label
+	if req.Caption != nil {
+		dated.Caption = strings.TrimSpace(*req.Caption)
 	}
 	if !timelines.Valid(dated) {
 		return c.JSON(http.StatusUnprocessableEntity, responses.Refusal{
 			Error:       ErrDateInvalid,
-			Description: "a date is one of its precision, and a label at most 40 letters",
+			Description: "a date is one of its precision, and a caption at most 500 letters",
 		})
 	}
 	edge.Meta = timelines.Meta(dated)

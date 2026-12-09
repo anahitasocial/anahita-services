@@ -865,7 +865,7 @@ collection's own address, is kept under the collection, by the
 collection's rule for who may reply ([Replies](#replies)).
 
 **A timeline goes as a collection does**, at the same address, with its
-announcement, its `Add` and `Remove` (decision 47; [Timelines](collections.md#timelines)).
+announcement, its `Add` and `Remove` (decisions 47 and 58; [Timelines](collections.md#timelines)).
 Only its `orderedItems` differ: each is an object of its own, in the
 order of their dates, which another Anahita server reads whole and any
 other finds the post in through `object`:
@@ -874,7 +874,7 @@ other finds the post in through `object`:
 | --- | --- |
 | `type` | `Object` |
 | `object` | The post's address, as a collection lists it |
-| `name` | Its label, when it has one |
+| `summary` | Its caption, when it has one, its lines kept |
 | `startTime` | Its date, from the first moment of the year, month or day it names; a day and a time with the zone it was given in |
 | `datePrecision` | How precise the date is: `year`, `month`, `day` or `minute`, Anahita's own word, declared in the context as `https://www.anahita.io/ns#datePrecision` |
 

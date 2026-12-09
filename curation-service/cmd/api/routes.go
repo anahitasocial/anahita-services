@@ -53,9 +53,9 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		"Posts of any kind, gathered and put in the order their editors choose.").
 		Section("timelines", "Timelines",
 			"Posts of any kind, each with a date as precise as it is known (a year, a month, a day, "+
-				"or a day and a time) and a short label, read in the order of their dates, oldest "+
+				"or a day and a time) and a caption, read in the order of their dates, oldest "+
 				"first unless the timeline says `newest_first`. The same routes as a collection's, "+
-				"at `/timelines`; putting a post in takes its date and label, and changes them for "+
+				"at `/timelines`; putting a post in takes its date and caption, and changes them for "+
 				"one in it already.")
 	r.kindRoutes(r.handler.Collection, constants.Collection, write, media, nil)(api.Group("collections").In("collections"))
 	r.kindRoutes(r.handler.Timeline, constants.Timeline, write, media, strings.NewReplacer(
@@ -202,17 +202,17 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 			Sends(http.StatusOK, handlers.HoldersResponse{})
 
 		// A timeline's post goes in at its date, which it carries with its
-		// label: sent, or the post's own.
+		// caption: sent, or the post's own.
 		put := g.PUT("/:id/items/:post_id", h.PutItem, r.authorize).
 			Summary(say("Put a post in a collection"))
 		if kind.Dated {
 			put.
 				Describe("At its date: the one sent, as precise as `precision` says, or else the " +
-					"post's own, to the minute; with its label, if one is sent. Any post the viewer " +
+					"post's own, to the minute; with its caption, if one is sent. Any post the viewer " +
 					"can see, of any kind, but a reply, a collection or a timeline. For whoever may " +
 					"change the timeline, and on a group whoever the group lets post timelines there. " +
 					"Sent again for a post in it, by whoever may change the timeline, its date or its " +
-					"label change, and it moves to its new date.").
+					"caption change, and it moves to its new date.").
 				Takes(&handlers.PutItemRequest{})
 		} else {
 			put.
@@ -341,7 +341,7 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 func refusedItem(dated bool) string {
 	refused := "`item_not_allowed`: a reply or a collection; `collection_full`: it holds 100 posts"
 	if dated {
-		refused += "; `date_invalid`: a date not of its precision, or a label longer than 40 letters"
+		refused += "; `date_invalid`: a date not of its precision, or a caption longer than 500 letters"
 	}
 	return refused
 }

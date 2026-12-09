@@ -130,14 +130,14 @@
         "type": "object"
       },
       "Dated": {
-        "description": "Dated is a post's place in a timeline: its date, as precise as it is known, and a short label (anahita-libs/timelines).",
+        "description": "Dated is a post's place in a timeline: its date, as precise as it is known, and a caption, as a gallery's wall card has (anahita-libs/timelines; docs/plans/collections.md, decision 58).",
         "properties": {
-          "date": {
-            "description": "The date: `1912`, `1912-04`, `1912-04-15`, or a day and a time with its zone, `1969-07-20T20:17Z`.",
+          "caption": {
+            "description": "Its caption, in the timeline: a few words or a short paragraph, its lines kept. Empty when it has none: the post is shown as it is.",
             "type": "string"
           },
-          "label": {
-            "description": "A short label: \"Launch\", \"Stage 2\". Empty when it has none.",
+          "date": {
+            "description": "The date: `1912`, `1912-04`, `1912-04-15`, or a day and a time with its zone, `1969-07-20T20:17Z`.",
             "type": "string"
           },
           "precision": {
@@ -4099,7 +4099,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "At its date: the one sent, as precise as `precision` says, or else the post's own, to the minute; with its label, if one is sent. Any post the viewer can see, of any kind, but a reply, a collection or a timeline. For whoever may change the timeline, and on a group whoever the group lets post timelines there. Sent again for a post in it, by whoever may change the timeline, its date or its label change, and it moves to its new date.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "At its date: the one sent, as precise as `precision` says, or else the post's own, to the minute; with its caption, if one is sent. Any post the viewer can see, of any kind, but a reply, a collection or a timeline. For whoever may change the timeline, and on a group whoever the group lets post timelines there. Sent again for a post in it, by whoever may change the timeline, its date or its caption change, and it moves to its new date.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putTimelinesByIdItemsByPostId",
         "parameters": [
           {
@@ -4128,14 +4128,14 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "caption": {
+                    "description": "In a timeline, its caption: a few words or a short paragraph, at most 500 letters, its lines kept; empty for none. Left out, as it was.",
+                    "maxLength": 4000,
+                    "type": "string"
+                  },
                   "date": {
                     "description": "In a timeline, its date, as precise as `precision` says: `1912`, `1912-04`, `1912-04-15`, or `1969-07-20T20:17Z` with its zone. Left out, the post's own date, to the minute, when it is put in; as it was, when it is in already.",
                     "maxLength": 32,
-                    "type": "string"
-                  },
-                  "label": {
-                    "description": "In a timeline, a short label: \"Launch\", \"Stage 2\"; empty for none. Left out, as it was.",
-                    "maxLength": 160,
                     "type": "string"
                   },
                   "precision": {
@@ -4155,14 +4155,14 @@
             "application/x-www-form-urlencoded": {
               "schema": {
                 "properties": {
+                  "caption": {
+                    "description": "In a timeline, its caption: a few words or a short paragraph, at most 500 letters, its lines kept; empty for none. Left out, as it was.",
+                    "maxLength": 4000,
+                    "type": "string"
+                  },
                   "date": {
                     "description": "In a timeline, its date, as precise as `precision` says: `1912`, `1912-04`, `1912-04-15`, or `1969-07-20T20:17Z` with its zone. Left out, the post's own date, to the minute, when it is put in; as it was, when it is in already.",
                     "maxLength": 32,
-                    "type": "string"
-                  },
-                  "label": {
-                    "description": "In a timeline, a short label: \"Launch\", \"Stage 2\"; empty for none. Left out, as it was.",
-                    "maxLength": 160,
                     "type": "string"
                   },
                   "precision": {
@@ -4182,14 +4182,14 @@
             "multipart/form-data": {
               "schema": {
                 "properties": {
+                  "caption": {
+                    "description": "In a timeline, its caption: a few words or a short paragraph, at most 500 letters, its lines kept; empty for none. Left out, as it was.",
+                    "maxLength": 4000,
+                    "type": "string"
+                  },
                   "date": {
                     "description": "In a timeline, its date, as precise as `precision` says: `1912`, `1912-04`, `1912-04-15`, or `1969-07-20T20:17Z` with its zone. Left out, the post's own date, to the minute, when it is put in; as it was, when it is in already.",
                     "maxLength": 32,
-                    "type": "string"
-                  },
-                  "label": {
-                    "description": "In a timeline, a short label: \"Launch\", \"Stage 2\"; empty for none. Left out, as it was.",
-                    "maxLength": 160,
                     "type": "string"
                   },
                   "precision": {
@@ -4233,7 +4233,7 @@
                 }
               }
             },
-            "description": "`item_not_allowed`: a reply or a timeline; `timeline_full`: it holds 100 posts; `date_invalid`: a date not of its precision, or a label longer than 40 letters"
+            "description": "`item_not_allowed`: a reply or a timeline; `timeline_full`: it holds 100 posts; `date_invalid`: a date not of its precision, or a caption longer than 500 letters"
           },
           "429": {
             "description": "the viewer put in 200 posts in the last hour"
@@ -5382,7 +5382,7 @@
     {
       "description": "Timelines",
       "name": "timelines",
-      "x-about": "Posts of any kind, each with a date as precise as it is known (a year, a month, a day, or a day and a time) and a short label, read in the order of their dates, oldest first unless the timeline says `newest_first`. The same routes as a collection's, at `/timelines`; putting a post in takes its date and label, and changes them for one in it already.",
+      "x-about": "Posts of any kind, each with a date as precise as it is known (a year, a month, a day, or a day and a time) and a caption, read in the order of their dates, oldest first unless the timeline says `newest_first`. The same routes as a collection's, at `/timelines`; putting a post in takes its date and caption, and changes them for one in it already.",
       "x-service": "curation-service"
     }
   ]
