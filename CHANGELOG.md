@@ -14,13 +14,13 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Added
 
-- Collections and timelines received from other servers: from another
-  Anahita server, and Pixelfed's collections, of somebody followed from
-  here, kept as they are there and current as they change, their posts in
-  their order, read again from their own server each time. A timeline keeps
-  each post's date and caption. Read-only here; at most 100 posts each and
-  100 collections a profile. Pixelfed's are read when somebody there is
-  first followed, and at most once a day when their profile is opened.
+- Collections and timelines received from other servers, of somebody
+  followed from here, kept as they are there and current as they change,
+  their posts in their order, read again from their own server each time.
+  A timeline keeps each post's date and caption. Read-only here; at most
+  100 posts each and 100 collections a profile. Those a server does not
+  send are read when somebody there is first followed, and at most once a
+  day when their profile is opened.
 
 - Auto-generated timelines: a timeline made with `generate`, a custom
   feed's definition and a start and an end, gathers as it is made the
