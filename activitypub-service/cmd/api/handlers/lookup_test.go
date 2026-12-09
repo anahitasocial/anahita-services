@@ -35,6 +35,8 @@ type fakeFetcher struct {
 	name  string
 	// Other things at her server's addresses: the list of what she posted.
 	pages map[string]string
+	// Where she lists her collections, as Pixelfed does.
+	postCollections string
 }
 
 func (f *fakeFetcher) nameOrAlice() string {
@@ -77,6 +79,7 @@ func (f *fakeFetcher) Object(_ context.Context, address string, into any) (strin
 		"icon":                      map[string]any{"url": "https://mastodon.example/a.png"},
 		"image":                     map[string]any{"url": "https://mastodon.example/header.png"},
 		"manuallyApprovesFollowers": true,
+		"postCollections":           f.postCollections,
 		"assertionMethod": []any{map[string]any{
 			"id": aliceID + "#ml-dsa-44-key", "type": "Multikey", "controller": aliceID,
 			"publicKeyMultibase": mustMultikey(remoteMLDSA.Public()),

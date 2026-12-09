@@ -7,7 +7,7 @@ import (
 )
 
 // Which of a profile's collections suit a post, for Add to collection
-// (docs/plans/collections.md, decision 52; the user, 2026-12-07). Read from
+// (docs/plans/done/collections.md, decision 52; the user, 2026-12-07). Read from
 // the profile's own collections and the post alone: nothing anybody did is
 // looked at, and nothing is kept.
 type CollectionSuggestionsRepoInterface interface {

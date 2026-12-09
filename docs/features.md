@@ -224,7 +224,7 @@ Every **no** and **planned** above, gathered for planning.
 
 1. Direct messages: [Direct messages](plans/direct-messages.md)
 2. Translating posts: [Translation](plans/translation.md)
-3. Timelines, a kind of collection: [Collections and timelines](plans/collections.md)
+3. Timelines, a kind of collection: [Collections and timelines](plans/done/collections.md)
 4. Joining fediverse groups: [Groups on the fediverse](plans/federated-groups.md)
 5. An official mobile app, Anahita Mobile
 6. Deleting old posts automatically: [Deleting old posts](plans/old-posts.md)

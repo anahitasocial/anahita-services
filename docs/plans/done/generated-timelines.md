@@ -1,7 +1,7 @@
 # Auto-generated timelines (roadmap row 203)
 
-*Raised by the user on 2026-12-08 as a way to make a timeline, and begun on
-2026-12-09. Phase 1 is built; phase 2 waits until phase 1 has been tried.
+*Raised by the user on 2026-12-08 as a way to make a timeline, and built on
+2026-12-09. Recording, phase 2, is a row of its own, 206, for later.
 See anahita-web's
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md).*
 
@@ -57,7 +57,7 @@ once: what was posted, matching a feed's terms, between two moments.
 5. **Never wider than a reader's view:** a published timeline shows each
    post only to whoever could see it anyway, as every timeline does.
 
-The reference is [Auto-generated timelines](../collections.md#auto-generated-timelines).
+The reference is [Auto-generated timelines](../../collections.md#auto-generated-timelines).
 
 ## Still open
 
@@ -80,4 +80,4 @@ The reference is [Auto-generated timelines](../collections.md#auto-generated-tim
 | Phase | | Notes |
 | --- | --- | --- |
 | 1. Gathering, Add timeline, drafts in the list | ✅ | 2026-12-09: `generate` on `POST /timelines/:owner_id/`, `POST /timelines/generate/preview`; in the web app, Add timeline and Add collection, Auto-generate, the feed form's fields shared, drafts first in the list with their chip |
-| 2. Recording, as a scheduled job | ⬜ | Decision 8 |
+| 2. Recording, as a scheduled job | ➡️ | A row of its own, 206 (the user, 2026-12-09); decision 8 |

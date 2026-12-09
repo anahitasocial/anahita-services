@@ -6,7 +6,7 @@ title, a description and a cover, and holds up to 100 posts of any kind.
 curation-service serves it, and **timelines**, a kind of collection of
 their own, whose posts each carry a date and a caption and are read in the
 order of their dates ([Timelines](#timelines)); the plan is
-[collections.md](plans/collections.md), roadmap row 66. A post of several
+[collections.md](plans/done/collections.md), roadmap row 66. A post of several
 photos is an album already, and is not a collection ([Photos](photos.md)).
 
 ## Contents
@@ -148,7 +148,7 @@ A timeline is a collection whose posts each carry a **date**, as precise
 as it is known, and, if its curator writes one, a **caption**, as a
 gallery's wall card beside a work, and are read in the order of their
 dates: the steps of a project, the history of a place (decisions 16, 27,
-28 and 58 of [the plan](plans/collections.md)). A media node of its own
+28 and 58 of [the plan](plans/done/collections.md)). A media node of its own
 type, `node.medium.curation-service.timeline.v1`, served by the same
 handlers as a collection's at `/timelines/`, with everything a collection
 has: drafts, Publish, pins of its own, suggestions, who may put posts in.
@@ -194,7 +194,7 @@ handlers' in `curation-service/cmd/api/handlers/timelines_test.go`.
 A timeline can gather its posts as it is made: what a custom feed's terms
 find between a start and an end, a conference's or a story's as it
 unfolded (anahita-web roadmap row 203, [the
-plan](plans/generated-timelines.md)). It is sent to `POST
+plan](plans/done/generated-timelines.md)). It is sent to `POST
 /timelines/:owner_id/` with the rest, as JSON:
 
 ```json
@@ -288,6 +288,15 @@ by the collection's rule for who may reply
 ([Replies](federation.md#replies)). On Bluesky they answer the
 collection's post there.
 
+**From other servers** (decision 48): the collections and timelines of
+somebody followed from here, on another Anahita server or on Pixelfed,
+are kept as they are there, their posts in their order, and kept current
+as they change there ([Posts coming
+in](federation.md#posts-coming-in)). They are read-only here: listed in
+their author's Collections and Timelines tabs, which a profile from
+another server shows only when some are kept, and nobody here may put a
+post in one, or ask to.
+
 A person's download of their data has each of their collections with
 its posts, in order ([Data export](data-export.md)).
 
@@ -330,6 +339,7 @@ reference has each, from the code ([curation-service](api/index.html)).
 | The routes and handlers | `curation-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/requests.go` (posts waiting for approval), `handlers/pins.go`, `handlers/publish.go`, `handlers/generate.go` (auto-generated timelines, tested in `generate_test.go`) |
 | Suggested collections | `curation-service/cmd/api/handlers/suggestions.go`; the query, `graph-grpc-service/data/repositories/collection_suggestions.go`, asked through `SuggestCollections` on the graph's gRPC service |
 | The author told | `notification-service/cmd/api/handlers/event_edge_item.go` (`itemAdded`, and `collectionPublished` when a draft is published), grouped in `group.go`; a post waiting, `event_edge_item_request.go` |
+| Kept from other servers | `activitypub-service/cmd/api/handlers/collections_in.go`, `ap/collection_in.go` (what is read of one), tested in `collections_in_test.go`; the graph keeps them (`graph-grpc-service/data/repositories/nodes_remote.go`) |
 | Other servers told | `activitypub-service/cmd/api/handlers/collections.go`, `ap/collection.go` (a timeline's items, `NewTimelineItem`); its tests, `collections_test.go` and `data/repositories/objects_integration_test.go`. Bluesky: `atproto-service/cmd/api/handlers/out.go` (`localPosted`) and `out_write.go`, tested in `out_test.go` |
 | The tests | `curation-service/cmd/api/handlers/items_test.go` (putting in, a follower's post waiting for approval, taking out, who put a post in, ordering, which hold a post, the rate limit, tags when asked for), `pins_test.go`, `covers_test.go`, `publish_test.go` and `suggestions_test.go`; against MySQL (`ACCESS_TEST_DSN`, [Getting started](getting-started.md)), in `graph-grpc-service/data/repositories/`, `collection_items_integration_test.go` (the order, and who sees which), `collection_drafts_integration_test.go` (a draft listed to its maker alone) and `collection_suggestions_integration_test.go` (what is suggested, in what order, a draft to its maker alone); `activitypub-service/ap/collection_announcement_test.go` (the announcement post) and `cmd/api/handlers/collections_test.go` (a draft sent nowhere, the announcement sent once and deleted with the collection) |
 | Who may add | `anahita-libs/permissions/collection_items.go` (`ItemDecision`), `anahita-libs/constants/collection_items.go` |
@@ -340,6 +350,6 @@ reference has each, from the code ([curation-service](api/index.html)).
 
 ## What is not built
 
-Not yet, in the order of [the plan](plans/collections.md#status):
-
-- Collections received from other servers, of either kind.
+- Music albums, an audio post of many tracks, are roadmap row 205.
+- Recording a timeline as it happens, from a custom feed on a schedule, is
+  roadmap row 206.

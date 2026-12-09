@@ -59,9 +59,12 @@ func (h *Handlers) RefreshPerson(c echo.Context) error {
 
 	ctx, cancel := context.WithTimeout(c.Request().Context(), 3*fetch.Timeout)
 	defer cancel()
-	if err := h.refreshed(ctx, &remote.Actor{ID: kept.URI}); err != nil {
+	fetched, err := h.refreshedActor(ctx, &remote.Actor{ID: kept.URI})
+	if err != nil {
 		log.Println("activitypub refresh:", kept.URI, ":", err)
 		return c.JSON(http.StatusOK, Refreshed{})
 	}
+	// The collections they list on their profile, once a day at most.
+	h.pullCollectionsDaily(kept, fetched)
 	return c.JSON(http.StatusOK, Refreshed{Refreshed: true})
 }

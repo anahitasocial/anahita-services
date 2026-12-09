@@ -56,7 +56,7 @@ const (
 var (
 	ErrRemoteURI      = errors.New("what comes from another server needs the address it has there: https or at, and not one of ours")
 	ErrRemoteDomain   = errors.New("what comes from another server needs the name of that server")
-	ErrRemoteType     = errors.New("only a person of another server, or a note, is kept from one")
+	ErrRemoteType     = errors.New("only a person of another server, or a post or a collection of posts, is kept from one")
 	ErrRemoteAlias    = errors.New("a person of another server is called by their name and their server's")
 	ErrRemoteOwner    = errors.New("a note from another server is kept on the profile of a person of another server")
 	ErrRemoteMismatch = errors.New("what is known by that address is something else")
@@ -70,10 +70,13 @@ var remoteActorTypes = []string{
 }
 
 // remotePostTypes is the kinds of post kept from another server: a note,
-// and a photo post, which is what a note with pictures is here.
+// a photo post, which is what a note with pictures is here, and a
+// collection or a timeline of posts (roadmap row 66, decision 48).
 var remotePostTypes = []string{
 	constants.NodeMediumNoteEntityType,
 	constants.NodeMediumPhotoEntityType,
+	constants.NodeMediumCollectionEntityType,
+	constants.NodeMediumTimelineEntityType,
 }
 
 // IsRemotePostType says whether a type is one a post from another server
@@ -225,7 +228,7 @@ SELECT id, COALESCE(root_id, 0), COALESCE(parent_id, 0)
 FROM nodes
 WHERE uri = ?
   AND owner_id = ?
-  AND type IN (?, ?)`
+  AND type IN (?, ?, ?, ?)`
 
 	deleteRemoteNoteEdges = `
 DELETE FROM edges
@@ -288,7 +291,8 @@ func (r *nodesRepo) DeleteRemote(uri string, ownerID int64) (bool, error) {
 
 	var id, rootID, parentID int64
 	err := r.db.QueryRowContext(ctx, readRemoteNote, uri, ownerID,
-		constants.NodeMediumNoteEntityType, constants.NodeMediumPhotoEntityType).Scan(&id, &rootID, &parentID)
+		constants.NodeMediumNoteEntityType, constants.NodeMediumPhotoEntityType,
+		constants.NodeMediumCollectionEntityType, constants.NodeMediumTimelineEntityType).Scan(&id, &rootID, &parentID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}

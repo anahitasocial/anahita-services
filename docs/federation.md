@@ -1066,6 +1066,35 @@ their server keeps (`backfill.go`), each held to the same rule as a note
 that is sent. Only ever from their own server, and in no more than
 twenty-five requests whatever it answers.
 
+**Their collections and timelines** (roadmap row 66;
+[Collections](collections.md#on-other-servers)) are kept by the rule a
+note is: of somebody followed from here, open to everybody, at an address
+on their own server, and said to be theirs (`attributedTo`). What arrives
+is never taken at its word: the collection is read again from its own
+server, after the server that sent it is answered
+(`collections_in.go`).
+
+1. **From another Anahita server,** its `Create` and `Update` of an
+   `OrderedCollection`, and its `Add` and `Remove` of a post, have the
+   collection read again as it now is. A timeline's items carry their
+   dates (`startTime`, `datePrecision`) and captions (`summary`), and it
+   is kept as a timeline. The post that tells timelines of a collection
+   is not kept as a post of its own; a reply to it is kept under the
+   collection.
+2. **From Pixelfed,** a `PostCollection`, read a page at a time. Its
+   `Create` and `Update` are taken as Anahita's are, and the collections
+   its profile lists (`postCollections`) are read when somebody there is
+   first followed and, at most once a day, when their profile is opened
+   here.
+3. **Its posts** are kept ones, or read from their own servers as a
+   repost's are, in its order, at most 100, as a collection here holds.
+   A post that cannot be had is left out and found the next time. At
+   most 100 collections are kept of one profile, ten pages of one are
+   read, and one collection sent costs its server at most 60 requests.
+4. **Read-only here:** a collection from elsewhere is changed only by its
+   author's server, and nobody here may ask to put a post in it. Deleted
+   there, it is deleted here, as a note is.
+
 **Not kept:** polls, and video and sound that come with a post, which it
 leads to with a line at its end.
 
@@ -1228,8 +1257,10 @@ says, until it is known who sent it:
    Nobody is believed about what somebody else did.
 3. **Only then is it read,** and only what this installation understands is
    done: `Follow` and its `Undo`; `Accept` or `Reject` of a follow asked
-   for from here; `Create`, `Update` and `Delete` of a note; `Remove` of
-   one's own post from a collection here ([Posts going
+   for from here; `Create`, `Update` and `Delete` of a note, a collection
+   or a timeline ([Posts coming in](#posts-coming-in)); `Add` and `Remove`
+   of a post in a collection of theirs kept here, and `Remove` of one's
+   own post from a collection here ([Posts going
    out](#posts-going-out)); `Like` and
    `Announce` (a repost) and their `Undo`; `Update` and `Delete` of the
    person themselves; `Move` of the person to another account

@@ -46,9 +46,10 @@ type RequestsRequest struct {
 
 // mayAsk says whether the viewer may ask to put posts in a collection they
 // may not change: a published one, on a profile whose setting lets its
-// followers ask, and they follow it (permissions.ItemDecision).
+// followers ask, and they follow it (permissions.ItemDecision). Not one
+// kept from another server, whose owner is not here to answer.
 func (h *CollectionHandler) mayAsk(collection *entities.AnahitaNode, viewer *entities.Viewer) bool {
-	if collection.Draft || !viewer.HasScope(libs.OAuthScopeMediaWrite) {
+	if collection.Draft || collection.IsRemote() || !viewer.HasScope(libs.OAuthScopeMediaWrite) {
 		return false
 	}
 	owner, err := h.Srv.ActorsGRPC.Read(collection.OwnerID, viewer)

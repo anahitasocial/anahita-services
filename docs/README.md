@@ -568,7 +568,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Post insights](plans/post-insights.md) | 22, set aside: a post's activity was built instead | not started |
 | [Profile tabs for replies and reposts](plans/done/profile-tabs-and-reposts.md) | 24 | done 2026-10-05 |
 | [Quote posts](plans/done/quote-posts.md) | 25 | done 2026-10-05 |
-| [Collections](plans/collections.md) | 34, row 66 | shape decided 2026-10-06, timelines 2026-11-29, four kinds and federation 2026-12-06, curation-service 2026-12-07; begun 2026-12-07 |
+| [Collections](plans/done/collections.md) | 34, row 66 | shape decided 2026-10-06, timelines 2026-11-29, four kinds and federation 2026-12-06, curation-service 2026-12-07; done 2026-12-09, received from other servers too; music albums are row 205 |
 | [Signing in with an organisation's own accounts](plans/organisation-sign-in.md) | row 159 | planned 2026-11-30: OpenID Connect, CAS and LDAP in the first quarter of 2027, SAML when an organisation asks |
 | [Lists of profiles](plans/lists.md) | row 189 | kept for later, 2026-11-30 |
 | [Sign-ups when many come at once](plans/done/signup-protection.md) | row 190 | done 2026-12-05: email domains and address rules, a daily cap, approval when nobody is about, the queue in bulk, recipes by invitation, a firewall in front, and the load test ([When many come at once](registration.md#when-many-come-at-once)) |
@@ -578,7 +578,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [HTTP Message Signatures](plans/done/http-message-signatures.md) | row 196 | done 2026-12-06, released in v1.12.1: RFC 9421 read with RSA, ECDSA, Ed25519 and ML-DSA-44 keys and sent after a 400 or 401; each profile publishes an ML-DSA-44 Multikey |
 | [Groups on the fediverse](plans/federated-groups.md) | row 73 | planned 2026-12-06: FEP-1b12 as written, both ways, checked against Pixelfed first; Bluesky when Communities have a lexicon |
 | [Events on other servers](plans/federated-events.md) | row 200 | planned 2026-12-06: an `Event` from its host, going and maybe both ways, calendar records on Bluesky |
-| [Auto-generated timelines](plans/generated-timelines.md) | row 203 | phase 1 built 2026-12-09: a timeline gathered from a custom feed's terms between a start and an end; recording as a scheduled job to come |
+| [Auto-generated timelines](plans/done/generated-timelines.md) | row 203 | done 2026-12-09: a timeline gathered from a custom feed's terms between a start and an end; recording is row 206 |
 | [Narrowing a collection by its posts' tags](plans/done/collection-narrowing.md) | row 204 | done 2026-12-08: a post's hashtags, locations and mentions when a list asks for them (`include=tags`); the Narrow card on a collection's page, its own map, several tags chosen together |
 | [Focal points](plans/done/focal-points.md) | row 136 | done 2026-12-06: where a picture's subject is, kept in view by every crop; `focalPoint` both ways on the fediverse ([Focal points](photos.md#focal-points)) |
 | [Websites: a site's feed as something to follow](plans/done/website.md) | 30 | done 2026-10-17: syndication-service and syndication-worker, a verified domain's feed posted as notes, replies as the website, an Organization on the fediverse, its own Bluesky account; websites became channels in row 147 ([Channels](channels.md)) |

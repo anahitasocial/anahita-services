@@ -122,7 +122,15 @@ func (h *Handlers) answeredHere(address string) *entities.AnahitaNode {
 			return nil
 		}
 	} else if found, err = h.Nodes.ReadByURI(address); err != nil || found == nil || found.ID == 0 || !found.IsRemote() {
-		return nil
+		// The announcement of a collection kept from another Anahita
+		// server, which is answered as the collection (decision 55).
+		trimmed := strings.TrimSuffix(address, "/announcement")
+		if trimmed == address {
+			return nil
+		}
+		if found, err = h.Nodes.ReadByURI(trimmed); err != nil || found == nil || found.ID == 0 || !found.IsRemote() || !isCollection(found) {
+			return nil
+		}
 	}
 
 	if !(isPost(found) || isCollection(found)) || !found.Enabled || found.DeletedAt != nil {

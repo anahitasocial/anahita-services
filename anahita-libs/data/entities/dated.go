@@ -2,7 +2,7 @@ package entities
 
 // Dated is a post's place in a timeline: its date, as precise as it is
 // known, and a caption, as a gallery's wall card has (anahita-libs/timelines;
-// docs/plans/collections.md, decision 58).
+// docs/plans/done/collections.md, decision 58).
 type Dated struct {
 	// The date: `1912`, `1912-04`, `1912-04-15`, or a day and a time with
 	// its zone, `1969-07-20T20:17Z`.

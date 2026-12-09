@@ -305,6 +305,10 @@ func (h *Handlers) fetchNoteFor(ctx context.Context, address string, forAQuote b
 	if !note.IsPublic() || note.IsReply() || !sameHost(note.Author(), note.ID) || h.accountRefused(note.Author()) {
 		return nil, nil
 	}
+	// A collection's announcement is not a post of its own (decision 55).
+	if note.AnnouncedCollection() != "" {
+		return nil, nil
+	}
 	note.ForAQuote = forAQuote
 
 	writer, err := remote.Fetch(ctx, h.Fetcher, note.Author(), h.Site.IsOurs)

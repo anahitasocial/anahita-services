@@ -1,5 +1,5 @@
 // Package timelines is what a timeline's items carry and how they are put
-// in order (docs/collections.md, Timelines; docs/plans/collections.md,
+// in order (docs/collections.md, Timelines; docs/plans/done/collections.md,
 // decisions 16, 27, 28 and 58).
 //
 // A timeline is a collection whose posts each carry a date and, if its

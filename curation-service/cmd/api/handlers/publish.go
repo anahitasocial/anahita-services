@@ -14,7 +14,7 @@ import (
 )
 
 // Publish makes a draft collection one: from now, seen by whoever its
-// audience says (decisions 50 and 51, docs/plans/collections.md). The graph
+// audience says (decisions 50 and 51, docs/plans/done/collections.md). The graph
 // dates it now and tells of it as made: its followers' servers are sent it
 // when it is public, and the authors of the posts in it are told then, not
 // while it was a draft. Whoever made it alone may.

@@ -155,15 +155,26 @@ func (h *Handlers) Inbox(c echo.Context) error {
 		// Themselves: their name, their words about themselves, their key.
 		if activity.ObjectID() == from.ID {
 			err = h.refreshed(ctx, from)
+		} else if isCollectionObject(&activity) {
+			// A collection of theirs, or a timeline (collections_in.go).
+			err = h.receivedCollection(from, activity.ObjectID())
 		} else {
 			err = h.received(ctx, from, &activity)
 		}
 	case "Create":
-		err = h.received(ctx, from, &activity)
+		if isCollectionObject(&activity) {
+			err = h.receivedCollection(from, activity.ObjectID())
+		} else {
+			err = h.received(ctx, from, &activity)
+		}
+	case "Add":
+		// A post put in a collection of theirs kept here.
+		err = h.collectionChangedThere(from, &activity)
 	case "Delete":
 		err = h.withdrawn(from, &activity)
 	case "Remove":
-		// Their post, taken out of a collection here (roadmap row 66).
+		// Their post, taken out of a collection here (roadmap row 66), or
+		// one taken out of a collection of theirs kept here.
 		err = h.removedThere(ctx, from, &activity)
 	case "Move":
 		// Their account, moved to another (moving.go).
@@ -418,6 +429,11 @@ func (h *Handlers) keepNote(author *repositories.RemoteActor, note *ap.ReceivedN
 	if !note.IsPublic() || note.IsReply() {
 		return nil
 	}
+	// The post that tells timelines of a collection (decision 55): the
+	// collection itself is kept, as it is sent, not the post.
+	if note.AnnouncedCollection() != "" {
+		return nil
+	}
 
 	followed, err := h.Follows.IsFollowedFromHere(author.NodeID)
 	if err != nil || !followed {
@@ -662,17 +678,24 @@ func (h *Handlers) forget(kept *repositories.RemoteActor) error {
 // sent is not taken at its word: they are read again from their own server,
 // and believed as far as anybody is.
 func (h *Handlers) refreshed(ctx context.Context, from *remote.Actor) error {
+	_, err := h.refreshedActor(ctx, from)
+	return err
+}
+
+// refreshedActor is refreshed, saying what their server said of them; nil
+// when nobody is kept for them here.
+func (h *Handlers) refreshedActor(ctx context.Context, from *remote.Actor) (*remote.Actor, error) {
 	kept, err := h.Actors.ReadByURI(from.ID)
 	if err != nil || kept == nil {
 		// Nobody kept here: nothing to bring up to date.
-		return err
+		return nil, err
 	}
 	fetched, err := remote.Fetch(ctx, h.Fetcher, from.ID, h.Site.IsOurs)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	_, err = h.keep(fetched)
-	return err
+	return fetched, err
 }
 
 func hostOf(address string) string {

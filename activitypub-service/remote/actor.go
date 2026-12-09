@@ -41,6 +41,9 @@ type Actor struct {
 	SharedInbox string
 	// Outbox is where what they have posted is listed, or "".
 	Outbox string
+	// PostCollections is where their collections of posts are listed, as
+	// Pixelfed lists them (`postCollections`), or "" (roadmap row 66).
+	PostCollections string
 	// KeyID and PublicKeyPEM are the key they sign with.
 	KeyID        string
 	PublicKeyPEM string
@@ -89,11 +92,13 @@ type wire struct {
 	Name              string          `json:"name"`
 	Summary           string          `json:"summary"`
 	// What is listed beside their name and their words: custom emoji.
-	Tag       json.RawMessage `json:"tag"`
-	URL       json.RawMessage `json:"url"`
-	Inbox     string          `json:"inbox"`
-	Outbox    string          `json:"outbox"`
-	Endpoints struct {
+	Tag    json.RawMessage `json:"tag"`
+	URL    json.RawMessage `json:"url"`
+	Inbox  string          `json:"inbox"`
+	Outbox string          `json:"outbox"`
+	// Their collections of posts, listed (Pixelfed's).
+	PostCollections string `json:"postCollections"`
+	Endpoints       struct {
 		SharedInbox string `json:"sharedInbox"`
 	} `json:"endpoints"`
 	PublicKey struct {
@@ -190,6 +195,9 @@ func read(w *wire, from string, isOurs func(string) bool) (*Actor, error) {
 	// Only on their own server: it is fetched, signed, in their name's wake.
 	if outbox, err := httpsURL(w.Outbox); err == nil && strings.EqualFold(outbox.Host, id.Host) {
 		actor.Outbox = outbox.String()
+	}
+	if listed, err := httpsURL(w.PostCollections); err == nil && strings.EqualFold(listed.Host, id.Host) {
+		actor.PostCollections = listed.String()
 	}
 	if page, err := httpsURL(firstString(w.URL)); err == nil {
 		actor.Page = page.String()

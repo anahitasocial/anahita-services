@@ -60,7 +60,12 @@ func (h *Handlers) backfill(kept *repositories.RemoteActor) {
 
 	actor, err := remote.Fetch(ctx, h.Fetcher, kept.URI, h.Site.IsOurs)
 	fetches++
-	if err != nil || actor.Outbox == "" {
+	if err != nil {
+		return
+	}
+	// The collections they list on their profile, Pixelfed's.
+	h.pullCollections(kept, actor)
+	if actor.Outbox == "" {
 		return
 	}
 
@@ -108,6 +113,15 @@ func (h *Handlers) backfill(kept *repositories.RemoteActor) {
 				continue
 			}
 			note = &fetched
+		}
+
+		// A collection's announcement: the collection, read from its own
+		// server (collections_in.go).
+		if address := note.AnnouncedCollection(); address != "" {
+			if err := h.keepCollection(ctx, kept, address, &fetchBudget{left: receivedCollectionFetches}); err != nil {
+				log.Printf("backfill of %s: %s: %v", kept.URI, address, err)
+			}
+			continue
 		}
 
 		before := note.ID

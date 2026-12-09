@@ -6,7 +6,8 @@ federation by the specifications on 2026-12-06; the service's name and
 what an item may be on 2026-12-07. **Begun 2026-12-07.** Narrowed the same
 evening to two kinds, collections and timelines: a post of many photos is
 an album already, and a collection lives on after it is published
-(decisions 41 to 48), and curated outside the composer (49 to 53).*
+(decisions 41 to 48), and curated outside the composer (49 to 53). **Done 2026-12-09;** music
+albums are row 205.*
 
 ## Contents
 
@@ -98,7 +99,7 @@ On 2026-12-06:
     built later, as interface work. The services first.
 18. **A full-screen editor,** first planned with collections, which came
     to need only Arrange (decision 24); taken up by the article composer at
-    the end of the year ([imports.md](imports.md), row 142). Two sizes of composer: the
+    the end of the year ([imports.md](../imports.md), row 142). Two sizes of composer: the
     small one there is now, for a quick post, and full screen; a middle
     size would be one more choice to make.
 19. **Add to collection on any post,** as Pinterest saves a pin to a
@@ -407,15 +408,24 @@ On 2026-12-08, evening, after the timeline was tried in the light box:
     Working on one together is done on a group or an event, by its
     admins.
 
+On 2026-12-09:
+
+61. **A music album as a photo album is** (decision 42 made precise): an
+    audio post of up to 20 tracks, uploaded at once as a photo post's
+    photos are, shown as a list of its tracks with one player that plays
+    them in order or shuffled, as music players do. Row 205.
+62. **Receiving now, as part of this row:** collections and timelines
+    from other servers are received (decision 48), not left for later.
+
 ## What exists today
 
 1. **Citations:** `edge.medium.citation.v1`, written by text-service from an
    article or a topic to each post here it shows, counted once for each
    person who cites (`nodes.citation_count`), listed by
    `GET /notes/:id/cited_by` and in a post's Cited by tab
-   ([Embeds and citations](../architecture.md#embeds-and-citations)).
+   ([Embeds and citations](../../architecture.md#embeds-and-citations)).
 2. **Search:** `GET /search/` finds posts of any kind, as the viewer may see
-   them ([Search](../search.md)).
+   them ([Search](../../search.md)).
 3. **Saved posts:** `edge.base.bookmark.v1`, `GET /bookmarks/`, the Saved
    page; not changed by this.
 4. **For media:** the access gate (`GraphNodeGRPC.FilterVisible`), the
@@ -424,7 +434,7 @@ On 2026-12-08, evening, after the timeline was tried in the light box:
    `graph-grpc-defaults/actor_features/`, and on the web the light box in
    `containers/media/Stepper`.
 5. **Articles to the fediverse:** an `Article`, its title, a summary and its
-   content as HTML ([Federation](../federation.md)); to Bluesky as a card.
+   content as HTML ([Federation](../../federation.md)); to Bluesky as a card.
 6. **Composers:** the short and the long one are full screen on a mobile
    and a dialog on a desktop (`fullScreen={mobile}` in the web app's
    `containers/media/Composer/Short.jsx` and `Long.jsx`).
@@ -477,7 +487,7 @@ understood; what is sent follows the specifications.
    (`edge.feed.pin.v1`); at most six, a constant. It is set by whoever
    runs the profile (`permissions.RunsProfile`), changes the order and
    nothing else, and is apart from the profile's one pinned post
-   ([Pinned posts](../permissions.md#pinned-posts)), which a collection
+   ([Pinned posts](../../permissions.md#pinned-posts)), which a collection
    can also be. Other servers are not told: no specification says how.
 
 ### What is in it
@@ -672,11 +682,11 @@ timelines 2; Who can add 1.
 | 3. A published post's pictures final, their descriptions and focal points in its Edit | ✅ | 2026-12-07 (decision 43) |
 | 4. A photo post's views: Masonry, Grid, the carousel, a Slide show | ✅ | The web app, 2026-12-07 (decision 41); Stacked built and taken out the same day, its photos too large to be seen whole |
 | 5. Drafts made from Add to collection with their audience, the Draft chip and Publish, the announcement post, authors told once, suggested collections, Remove in Cited by | ✅ | Done 2026-12-08; begun 2026-12-07 (decisions 49 to 52, 54, 55); drafts, Publish, authors told once, suggested collections and Remove in Cited by in the services and the web app; the announcement post in activitypub-service |
-| 6. Receiving collections from other servers | ⬜ | Decision 48 |
-| 7. Timelines: dates as precise as known and captions, MUI's Timeline, newest first, sent as decision 47 says | ✅ | Done 2026-12-08 (decisions 27 to 29, 47, 56 to 58): `timeline.v1` at `/timelines/` with dates, captions, their order and newest first ([Timelines](../collections.md#timelines)), sent to other servers as decision 47 says ([Posts going out](../federation.md#posts-going-out)); in the web app, a Timelines tab, Add to timeline, a card's ⋮ with Edit (its date and caption together), Reset and Remove, the cards gliding to their new places, no Arrange, the page on MUI's Timeline (`@mui/lab`), small cards alternating on either side, Oldest first or Newest first on the page |
+| 6. Receiving collections from other servers | ✅ | Done 2026-12-09 (decisions 48, 62): from another Anahita server and from Pixelfed, kept from their own servers, read-only, in the profile's tabs when some are kept ([Posts coming in](../../federation.md#posts-coming-in)); at most 100 posts each, as a collection here holds, not 200 |
+| 7. Timelines: dates as precise as known and captions, MUI's Timeline, newest first, sent as decision 47 says | ✅ | Done 2026-12-08 (decisions 27 to 29, 47, 56 to 58): `timeline.v1` at `/timelines/` with dates, captions, their order and newest first ([Timelines](../../collections.md#timelines)), sent to other servers as decision 47 says ([Posts going out](../../federation.md#posts-going-out)); in the web app, a Timelines tab, Add to timeline, a card's ⋮ with Edit (its date and caption together), Reset and Remove, the cards gliding to their new places, no Arrange, the page on MUI's Timeline (`@mui/lab`), small cards alternating on either side, Oldest first or Newest first on the page |
 | 8. Who can add: the profile's setting, Added by | ✅ | Decisions 26, 60 |
-| 9. Music albums, audio posts of many tracks | ➡️ | A row of its own (decision 42) |
-| 10. The docs and the changelogs of each, as each lands | ⬜ | |
+| 9. Music albums, audio posts of many tracks | ➡️ | Row 205 (decision 42, made precise by 61) |
+| 10. The docs and the changelogs of each, as each lands | ✅ | 2026-12-09 |
 
 Notes, 2026-12-07:
 
@@ -686,7 +696,7 @@ Notes, 2026-12-07:
    citation, its place the edge's `ordering`, read through
    `BrowseNeighbours` with the new `arranged` ordering, so each is shown
    only to whoever could see it anyway. Tried on the development stack
-   with three people ([Collections](../collections.md)).
+   with three people ([Collections](../../collections.md)).
 2. **The author told,** 2026-12-07: `collection_item_add`, from
    curation-service's `edge.item` events.
 3. **Which of mine hold this post,** 2026-12-07:
@@ -708,7 +718,7 @@ Notes, 2026-12-07:
    author's server too; their `Remove` from elsewhere takes their post
    out. Kept as a collection in `activitypub_objects`, which an
    integration test holds to ([Posts going
-   out](../federation.md#posts-going-out)).
+   out](../../federation.md#posts-going-out)).
 8. **To Bluesky,** 2026-12-07: as an article goes, its title and
    description with a card to its page here and its cover.
 9. **In the export,** 2026-12-07: each collection with its posts in

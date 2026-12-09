@@ -9,7 +9,7 @@ const (
 	// The `service` of a note's, an article's and a topic's node.
 	TextService = "text-service"
 	// The `service` of a collection's node: posts gathered and put in
-	// order by somebody (docs/plans/collections.md, roadmap row 66).
+	// order by somebody (docs/plans/done/collections.md, roadmap row 66).
 	CurationService = "curation-service"
 
 	// Node Types

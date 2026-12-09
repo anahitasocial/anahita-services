@@ -1326,7 +1326,7 @@ func (x *ReadInstanceResponse) GetPosts() []string {
 }
 
 // Which of a profile's collections suit a post, for Add to collection
-// (docs/plans/collections.md, decision 52): those holding posts with its
+// (docs/plans/done/collections.md, decision 52): those holding posts with its
 // hashtags first, then those holding its author's posts, the viewer's most
 // recently added to first among equals. Read from the profile's own
 // collections and the post alone, nothing anybody did. Its drafts are the

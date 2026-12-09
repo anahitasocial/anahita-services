@@ -130,7 +130,7 @@
         "type": "object"
       },
       "Dated": {
-        "description": "Dated is a post's place in a timeline: its date, as precise as it is known, and a caption, as a gallery's wall card has (anahita-libs/timelines; docs/plans/collections.md, decision 58).",
+        "description": "Dated is a post's place in a timeline: its date, as precise as it is known, and a caption, as a gallery's wall card has (anahita-libs/timelines; docs/plans/done/collections.md, decision 58).",
         "properties": {
           "caption": {
             "description": "Its caption, in the timeline: a few words or a short paragraph, its lines kept. Empty when it has none: the post is shown as it is.",

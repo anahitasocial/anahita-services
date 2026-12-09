@@ -12,7 +12,7 @@ import (
 )
 
 // The post that tells other servers of a collection (decision 55 of
-// docs/plans/collections.md): what a server that shows no OrderedCollection
+// docs/plans/done/collections.md): what a server that shows no OrderedCollection
 // shows. Its title in bold, escaped, so that a title is never markup; the
 // description as any post's text; the page here, as a link; the hashtags as
 // tags; the collection's own address as an object link (FEP-e232), by

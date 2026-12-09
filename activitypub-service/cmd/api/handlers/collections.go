@@ -275,6 +275,10 @@ func (h *Handlers) itemMoved(ctx context.Context, collectionID, postID int64, ad
 func (h *Handlers) removedThere(ctx context.Context, from *remote.Actor, activity *ap.Activity) error {
 	uuid := h.addresses.CollectionUUIDOf(activity.TargetID())
 	post := activity.ObjectID()
+	// Not one of ours: maybe one of theirs, kept here (collections_in.go).
+	if uuid == "" && !h.Site.IsOurs(activity.TargetID()) {
+		return h.collectionChangedThere(from, activity)
+	}
 	if uuid == "" || post == "" || h.Edges == nil {
 		return nil
 	}
