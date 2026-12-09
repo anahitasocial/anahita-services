@@ -14,6 +14,14 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Added
 
+- Auto-generated timelines: a timeline made with `generate`, a custom
+  feed's definition and a start and an end, gathers as it is made the
+  posts those terms find between the two, as its maker may see them, each
+  at the minute it was posted, into a draft (`POST /timelines/:owner_id/`).
+  The terms are a feed's, read by the feeds' own code under the same rules,
+  so the two never differ. At most 100 posts, counted first with `POST
+  /timelines/generate/preview`; 60 an hour for each person.
+
 - Timelines, a kind of collection of their own
   (`node.medium.curation-service.timeline.v1`, at `/timelines/`): each
   post in one carries a date, as precise as it is known (a year, a month,

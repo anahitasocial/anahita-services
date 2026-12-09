@@ -24,6 +24,12 @@ const (
 	ItemsPerHour = 200
 	// The rate limit's scope, in Valkey.
 	RateLimitScopeItems = "curation_items"
+
+	// How often one person generates a timeline,
+	// counted or made, in an hour: each is a feed read through.
+	GatheringsPerHour = 60
+	// Its scope, in Valkey.
+	RateLimitScopeGather = "curation_gather"
 )
 
 // Kind is a kind of collection, each a node type of its own (docs/plans/

@@ -16,12 +16,13 @@ photos is an album already, and is not a collection ([Photos](photos.md)).
 3. [What is in it](#what-is-in-it)
 4. [Who sees what](#who-sees-what)
 5. [Timelines](#timelines)
-6. [Narrowing by tags](#narrowing-by-tags)
-7. [Pinned collections](#pinned-collections)
-8. [On other servers](#on-other-servers)
-9. [Routes](#routes)
-10. [Where the code is](#where-the-code-is)
-11. [What is not built](#what-is-not-built)
+6. [Auto-generated timelines](#auto-generated-timelines)
+7. [Narrowing by tags](#narrowing-by-tags)
+8. [Pinned collections](#pinned-collections)
+9. [On other servers](#on-other-servers)
+10. [Routes](#routes)
+11. [Where the code is](#where-the-code-is)
+12. [What is not built](#what-is-not-built)
 
 ## What a collection is
 
@@ -188,6 +189,54 @@ Neither kind holds the other, nor one of its own.
 The code is `anahita-libs/timelines`, its tests beside it, and the
 handlers' in `curation-service/cmd/api/handlers/timelines_test.go`.
 
+## Auto-generated timelines
+
+A timeline can gather its posts as it is made: what a custom feed's terms
+find between a start and an end, a conference's or a story's as it
+unfolded (anahita-web roadmap row 203, [the
+plan](plans/generated-timelines.md)). It is sent to `POST
+/timelines/:owner_id/` with the rest, as JSON:
+
+```json
+{
+  "title": "Ceres Station 2026",
+  "access": "public",
+  "draft": true,
+  "generate": {
+    "definition": { "filters": { "hashtags_any": ["ceres"], "media_types": ["photo"] }, "match": "any" },
+    "start": "2026-07-10T09:00:00-07:00",
+    "end": "2026-07-14T18:00:00-07:00"
+  }
+}
+```
+
+1. **The terms are a custom feed's definition,** read and checked by the
+   feeds' own code (`feeds.Parse`), under the same rules and limits, and
+   refused for the same reasons, `too_broad` among them ([Custom
+   feeds](feeds.md#the-definition)): one set of terms for both, so that a
+   change to a feed's is a change to a timeline's. An area around wherever
+   the reader is has no place in one: `near_live`. Replies are never
+   gathered, nor collections.
+2. **Between the start and the end,** as RFC 3339, the start first and
+   already past: `times_invalid`. An end still to come gathers what was
+   posted up to now.
+3. **As its maker may see them,** read as a feed is, by the graph
+   (`FeedCustomService.Browse`), a page of 40 at a time from the end back
+   to the start. Its readers then see each post only where they could see
+   it anyway ([Who sees what](#who-sees-what)).
+4. **At most a timeline's 100 posts:** past that nothing is made, and the
+   terms or the times are to be narrowed, not the posts cut
+   (`too_many_posts`). `POST /timelines/generate/preview` `{generate}`
+   counts them first, up to 100, with `too_many` past that.
+5. **Each at the minute it was posted,** with no caption, put in by its
+   maker. It is a draft, whatever `draft` says, and its posts' authors are
+   told when it is published, as for any draft ([Drafts](#drafts)).
+6. **Sixty an hour,** made or counted, for each person: each reads a feed
+   through (`429`).
+
+A collection is made empty: only timelines are generated. The code is
+`curation-service/cmd/api/handlers/generate.go`, its tests beside it.
+
 ## Narrowing by tags
 
 `GET /collections/:id/items?include=tags` gives each post its hashtags,
@@ -254,6 +303,8 @@ reference has each, from the code ([curation-service](api/index.html)).
 | `GET /collections/:owner_id/` | anybody | A profile's collections, without their posts |
 | `GET /collections/:owner_id/?drafts=1` | signed in | The viewer's own draft collections there |
 | `POST /collections/:owner_id/` `{title, content, access, language, reply_access, quote_policy, draft}` | the profile and its admins | Make one, empty; with `draft`, a draft |
+| `POST /timelines/:owner_id/` `{..., generate}` | the profile and its admins | Make a timeline, a draft, with the posts a custom feed's terms find between a start and an end ([Auto-generated timelines](#auto-generated-timelines)); `too_many_posts`, `times_invalid`, `near_live`, a feed's own reasons; `429` past 60 an hour |
+| `POST /timelines/generate/preview` `{generate}` | signed in | How many posts it would gather, up to 100, and `too_many` past that |
 | `POST /collections/:id/publish` `{access}` | whoever made it | Publish a draft; `409` when it is published already |
 | `GET /collections/:id` | anybody it is shown to | One collection, with `item_count`, how many of its posts the viewer may see |
 | `PATCH /collections/:id` `{title, content, language}` | whoever may change it | Its title and description |
@@ -275,7 +326,7 @@ reference has each, from the code ([curation-service](api/index.html)).
 
 | What | Where |
 | --- | --- |
-| The routes and handlers | `curation-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/requests.go` (posts waiting for approval), `handlers/pins.go`, `handlers/publish.go` |
+| The routes and handlers | `curation-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/requests.go` (posts waiting for approval), `handlers/pins.go`, `handlers/publish.go`, `handlers/generate.go` (auto-generated timelines, tested in `generate_test.go`) |
 | Suggested collections | `curation-service/cmd/api/handlers/suggestions.go`; the query, `graph-grpc-service/data/repositories/collection_suggestions.go`, asked through `SuggestCollections` on the graph's gRPC service |
 | The author told | `notification-service/cmd/api/handlers/event_edge_item.go` (`itemAdded`, and `collectionPublished` when a draft is published), grouped in `group.go`; a post waiting, `event_edge_item_request.go` |
 | Other servers told | `activitypub-service/cmd/api/handlers/collections.go`, `ap/collection.go` (a timeline's items, `NewTimelineItem`); its tests, `collections_test.go` and `data/repositories/objects_integration_test.go`. Bluesky: `atproto-service/cmd/api/handlers/out.go` (`localPosted`) and `out_write.go`, tested in `out_test.go` |

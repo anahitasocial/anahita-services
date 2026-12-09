@@ -101,7 +101,7 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 			Refuses(http.StatusForbidden, "the viewer may not see it").
 			Refuses(http.StatusNotFound, "there is no such collection")
 
-		g.POST("/:owner_id/", h.Add, r.authorize).
+		add := g.POST("/:owner_id/", h.Add, r.authorize).
 			Summary(say("Make a collection")).
 			Describe(say("Empty, with a title and, if it says, what it gathers: posts are put in it "+
 				"afterwards, one at a time. Its cover is put up as any post's is "+
@@ -114,6 +114,30 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 			Sends(http.StatusCreated, responses.MediumNode{}).
 			Refuses(http.StatusForbidden, "the viewer may not make one here").
 			Refuses(http.StatusNotFound, "there is no such profile")
+		if kind.Dated {
+			add.
+				Describe("Empty, with a title and, if it says, what it gathers: posts are put in it "+
+					"afterwards, one at a time; or, with `generate`, it gathers as it is made the posts "+
+					"a custom feed's definition finds between a start and an end, as the viewer may see "+
+					"them, each at the minute it was posted, and is a draft. The definition is a feed's, "+
+					"under the same rules and limits (feeds.md). Its cover is put up as any post's is "+
+					"(`POST /covers/{id}/`). With `draft`, it is seen by whoever made it alone, and "+
+					"nobody is told of it and nothing of it is sent to other servers until it is "+
+					"published (`POST /timelines/{id}/publish`).").
+				Refuses(http.StatusTooManyRequests, "the viewer gathered 60 times in the last hour").
+				Sends(http.StatusUnprocessableEntity, responses.Refusal{}, refusedGenerate)
+
+			g.POST("/generate/preview", h.PreviewGenerate, r.authorize).
+				Summary("How many posts a timeline would gather").
+				Describe("What `generate` would gather into a new timeline, counted up to 100, as the "+
+					"viewer may see them: past 100, `too_many`, for the terms or the times to be "+
+					"narrowed. Counted against the same limit as a timeline made with them.").
+				Viewer(apidoc.SignedIn).
+				Takes(&handlers.GeneratePreviewRequest{}).
+				Sends(http.StatusOK, handlers.GeneratePreviewResponse{}).
+				Refuses(http.StatusTooManyRequests, "the viewer gathered 60 times in the last hour").
+				Sends(http.StatusUnprocessableEntity, responses.Refusal{}, refusedGenerate)
+		}
 
 		g.POST("/:id/publish", h.Publish, r.authorize).
 			Summary(say("Publish a draft collection")).
@@ -371,6 +395,11 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 			With(pin("Take its pin off"))
 	}
 }
+
+// refusedGenerate says why a timeline is not generated.
+const refusedGenerate = "`times_invalid`: not RFC 3339, the end first, or a start still to come; " +
+	"`too_many_posts`: more than 100 posts; `near_live`: an area around wherever the reader is; " +
+	"or any of a custom feed's reasons (feeds.md), as `too_broad`"
 
 // refusedItem says why a post is refused: in a timeline, its date too.
 func refusedItem(dated bool) string {

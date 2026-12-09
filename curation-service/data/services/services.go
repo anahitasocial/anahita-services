@@ -8,6 +8,7 @@ import (
 func NewServices(config *config.Config) *Services {
 	return &Services{
 		ActorsGRPC:      services.NewActorsGRPC(config),
+		FeedCustomGRPC:  services.NewFeedCustomGRPC(config),
 		FilesGRPC:       services.NewFilesGRPC(config),
 		GraphNodeGRPC:   services.NewGraphNodeGRPC(config),
 		GraphEdgeGRPC:   services.NewGraphEdgeGRPC(config),
@@ -19,7 +20,9 @@ func NewServices(config *config.Config) *Services {
 
 type Services struct {
 	ActorsGRPC services.ActorsGRPCInterface
-	FilesGRPC  services.FilesGRPCInterface
+	// Generated timelines: a custom feed's terms read between two times.
+	FeedCustomGRPC services.FeedCustomGRPCInterface
+	FilesGRPC      services.FilesGRPCInterface
 	// Asked whether a viewer may see a post.
 	GraphNodeGRPC services.GraphNodeGRPCInterface
 	// A collection's items: a citation edge from it to each post.

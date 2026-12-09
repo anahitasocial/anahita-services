@@ -3,6 +3,7 @@ package handlers
 import (
 	"log"
 	"net/http"
+	"time"
 
 	libs "anahita-libs/constants"
 	"anahita-libs/data/entities"
@@ -61,6 +62,9 @@ type CollectionAddRequest struct {
 	// A timeline's: read newest first. Oldest first when left out. A
 	// collection has no such setting.
 	NewestFirst bool `json:"newest_first" form:"newest_first"`
+	// A timeline's: the posts it gathers as it is made, generated
+	// (generate.go). Made with it, it is a draft.
+	Generate *GenerateRequest `json:"generate"`
 }
 
 // NewCollectionAddRequest is a collection as the handler starts it: open
@@ -187,6 +191,34 @@ func (h *CollectionHandler) Add(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 
+	// A generated timeline's posts are gathered first, so that terms that cannot be
+	// make nothing. A timeline's alone.
+	var found *gathered
+	if req.Generate != nil {
+		if !h.kind.Dated {
+			return c.NoContent(http.StatusBadRequest)
+		}
+		if err := c.Validate(req.Generate); err != nil {
+			return c.NoContent(http.StatusBadRequest)
+		}
+		if h.gatheringExceeded(viewer) {
+			return c.NoContent(http.StatusTooManyRequests)
+		}
+		if found = h.gather(req.Generate, viewer, time.Now()); found.status != 0 {
+			if found.refusal != nil {
+				return c.JSON(found.status, found.refusal)
+			}
+			return c.NoContent(found.status)
+		}
+		if found.tooMany {
+			return c.JSON(http.StatusUnprocessableEntity, responses.Refusal{
+				Error:       ErrTooManyPosts,
+				Description: "more than a timeline holds: the terms or the times are to be narrowed",
+			})
+		}
+		req.Draft = true
+	}
+
 	medium := entities.NewAnahitaNode()
 	medium.Type = h.kind.Type
 	medium.Service = constants.CurationService
@@ -254,6 +286,13 @@ func (h *CollectionHandler) Add(c echo.Context) error {
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
+	}
+
+	if found != nil {
+		if err := h.putGathered(medium, found.posts, viewer); err != nil {
+			log.Println(err)
+			return c.NoContent(http.StatusInternalServerError)
+		}
 	}
 
 	medium, err = h.Srv.MediaGRPC.Read(medium.ID, viewer)

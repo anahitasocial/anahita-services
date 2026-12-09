@@ -79,7 +79,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#video-service">Video and audio posts</a> <span class="count">22</span></li>
 <li><a href="#audio">Audio posts</a> <span class="count">1</span></li>
 <li><a href="#collections">Collections</a> <span class="count">24</span></li>
-<li><a href="#timelines">Timelines</a> <span class="count">24</span></li>
+<li><a href="#timelines">Timelines</a> <span class="count">25</span></li>
 <li><a href="#like-service">Likes</a> <span class="count">3</span></li>
 <li><a href="#link-preview-service">Link previews</a> <span class="count">4</span></li>
 <li><a href="#hashtag-service">Hashtags</a> <span class="count">10</span></li>
@@ -99,7 +99,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">203</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">205</span></li>
 </ul>
 </nav>
 <main>
@@ -10176,7 +10176,22 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td><code>owner_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile it is made on.</td></tr>
 </tbody>
 </table>
-<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>access</code></td><td>string</td><td>Who may see it (<a href="../permissions.md">permissions.md</a>). The widest the installation allows when left out. One of <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code>, <code>myself</code>. <code>public</code> unless given.</td></tr>
+<tr><td><code>content</code></td><td>string</td><td>What it gathers, as Markdown, if it says. At most 8000 characters.</td></tr>
+<tr><td><code>draft</code></td><td>boolean</td><td>Begun as a draft: seen by whoever made it alone, listed in their drafts (<code>drafts=1</code>), told of to nobody and sent nowhere until it is published. Its audience is the one it will have then.</td></tr>
+<tr><td><code>generate</code></td><td><a href="#schema-curation.GenerateRequest">curation.GenerateRequest</a></td><td>A timeline&#39;s: the posts it gathers as it is made, generated (generate.go). Made with it, it is a draft.</td></tr>
+<tr><td><code>language</code></td><td>string</td><td>The language it is written in, as a BCP 47 tag: &#34;en&#34;, &#34;fr-CA&#34;. At most 12 characters.</td></tr>
+<tr><td><code>newest_first</code></td><td>boolean</td><td>A timeline&#39;s: read newest first. Oldest first when left out. A collection has no such setting.</td></tr>
+<tr><td><code>quote_policy</code></td><td>string</td><td>Who may quote it: &#34;anyone&#34;, &#34;followers&#34; or &#34;nobody&#34;. Left out, the author&#39;s own setting applies. At most 16 characters.</td></tr>
+<tr><td><code>reply_access</code></td><td>string</td><td>Who may reply: &#34;anyone&#34;, &#34;nobody&#34;, or any of &#34;followers&#34;, &#34;following&#34; and &#34;mentioned&#34; joined by commas. Left out, anyone the profile lets. At most 64 characters.</td></tr>
+<tr><td><code>title</code> <span class="required">always</span></td><td>string</td><td>Its title. At most 100 characters.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
@@ -10284,6 +10299,31 @@ who may call it: somebody signed in.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).Holders</code></p>
+</details>
+<details class="route" id="postTimelinesGeneratePreview" data-search="post /timelines/generate/preview how many posts a timeline would gather what `generate` would gather into a new timeline, counted up to 100, as the viewer may see them: past 100, `too_many`, for the terms or the times to be narrowed. counted against the same limit as a timeline made with them.
+
+who may call it: somebody signed in.">
+<summary><span class="method post">POST</span> <code class="path">/timelines/generate/preview</code> <span class="summary">How many posts a timeline would gather</span></summary>
+<div class="description"><p>What <code>generate</code> would gather into a new timeline, counted up to 100, as the viewer may see them: past 100, <code>too_many</code>, for the terms or the times to be narrowed. Counted against the same limit as a timeline made with them.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>generate</code></td><td><a href="#schema-curation.GenerateRequest">curation.GenerateRequest</a></td><td></td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-curation.GeneratePreviewResponse">curation.GeneratePreviewResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">422</td><td><code>times_invalid</code>: not RFC 3339, the end first, or a start still to come; <code>too_many_posts</code>: more than 100 posts; <code>near_live</code>: an area around wherever the reader is; or any of a custom feed&#39;s reasons (<a href="../feeds.md">feeds.md</a>), as <code>too_broad</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the viewer gathered 60 times in the last hour</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).PreviewGenerate</code></p>
 </details>
 <details class="route" id="getTimelinesSuggestedByPostId" data-search="get /timelines/suggested/{post_id} which of a profile&#39;s timelines suit a post the ids of at most three, the best first: those holding posts with its hashtags, then those holding its author&#39;s posts, the viewer&#39;s latest first among equals; none holding it already. of the ones the viewer may see, of the viewer&#39;s own unless `owner_id` names another profile: what add to timeline marks suggested. worked out from the profile&#39;s timelines and the post alone.
 
@@ -10852,11 +10892,11 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).Browse</code></p>
 </details>
-<details class="route" id="postTimelinesByOwnerId" data-search="post /timelines/{owner_id}/ make a timeline empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time. its cover is put up as any post&#39;s is (`post /covers/{id}/`). with `draft`, it is seen by whoever made it alone, and nobody is told of it and nothing of it is sent to other servers until it is published (`post /timelines/{id}/publish`).
+<details class="route" id="postTimelinesByOwnerId" data-search="post /timelines/{owner_id}/ make a timeline empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time; or, with `generate`, it gathers as it is made the posts a custom feed&#39;s definition finds between a start and an end, as the viewer may see them, each at the minute it was posted, and is a draft. the definition is a feed&#39;s, under the same rules and limits (feeds.md). its cover is put up as any post&#39;s is (`post /covers/{id}/`). with `draft`, it is seen by whoever made it alone, and nobody is told of it and nothing of it is sent to other servers until it is published (`post /timelines/{id}/publish`).
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method post">POST</span> <code class="path">/timelines/{owner_id}/</code> <span class="summary">Make a timeline</span></summary>
-<div class="description"><p>Empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time. Its cover is put up as any post&#39;s is (<code>POST /covers/{id}/</code>). With <code>draft</code>, it is seen by whoever made it alone, and nobody is told of it and nothing of it is sent to other servers until it is published (<code>POST /timelines/{id}/publish</code>).</p></div>
+<div class="description"><p>Empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time; or, with <code>generate</code>, it gathers as it is made the posts a custom feed&#39;s definition finds between a start and an end, as the viewer may see them, each at the minute it was posted, and is a draft. The definition is a feed&#39;s, under the same rules and limits (<a href="../feeds.md">feeds.md</a>). Its cover is put up as any post&#39;s is (<code>POST /covers/{id}/</code>). With <code>draft</code>, it is seen by whoever made it alone, and nobody is told of it and nothing of it is sent to other servers until it is published (<code>POST /timelines/{id}/publish</code>).</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -10865,7 +10905,22 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td><code>owner_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile it is made on.</td></tr>
 </tbody>
 </table>
-<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>access</code></td><td>string</td><td>Who may see it (<a href="../permissions.md">permissions.md</a>). The widest the installation allows when left out. One of <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code>, <code>myself</code>. <code>public</code> unless given.</td></tr>
+<tr><td><code>content</code></td><td>string</td><td>What it gathers, as Markdown, if it says. At most 8000 characters.</td></tr>
+<tr><td><code>draft</code></td><td>boolean</td><td>Begun as a draft: seen by whoever made it alone, listed in their drafts (<code>drafts=1</code>), told of to nobody and sent nowhere until it is published. Its audience is the one it will have then.</td></tr>
+<tr><td><code>generate</code></td><td><a href="#schema-curation.GenerateRequest">curation.GenerateRequest</a></td><td>A timeline&#39;s: the posts it gathers as it is made, generated (generate.go). Made with it, it is a draft.</td></tr>
+<tr><td><code>language</code></td><td>string</td><td>The language it is written in, as a BCP 47 tag: &#34;en&#34;, &#34;fr-CA&#34;. At most 12 characters.</td></tr>
+<tr><td><code>newest_first</code></td><td>boolean</td><td>A timeline&#39;s: read newest first. Oldest first when left out. A collection has no such setting.</td></tr>
+<tr><td><code>quote_policy</code></td><td>string</td><td>Who may quote it: &#34;anyone&#34;, &#34;followers&#34; or &#34;nobody&#34;. Left out, the author&#39;s own setting applies. At most 16 characters.</td></tr>
+<tr><td><code>reply_access</code></td><td>string</td><td>Who may reply: &#34;anyone&#34;, &#34;nobody&#34;, or any of &#34;followers&#34;, &#34;following&#34; and &#34;mentioned&#34; joined by commas. Left out, anyone the profile lets. At most 64 characters.</td></tr>
+<tr><td><code>title</code> <span class="required">always</span></td><td>string</td><td>Its title. At most 100 characters.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
@@ -10887,6 +10942,8 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not make one here</td></tr>
 <tr><td class="status s4">404</td><td>there is no such profile</td></tr>
+<tr><td class="status s4">422</td><td><code>times_invalid</code>: not RFC 3339, the end first, or a start still to come; <code>too_many_posts</code>: more than 100 posts; <code>near_live</code>: an area around wherever the reader is; or any of a custom feed&#39;s reasons (<a href="../feeds.md">feeds.md</a>), as <code>too_broad</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the viewer gathered 60 times in the last hour</td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).Add</code></p>
@@ -16409,6 +16466,29 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>activeHalfyear</code> <span class="required">always</span></td><td>integer</td><td>Those active in the last six months.</td></tr>
 <tr><td><code>activeMonth</code> <span class="required">always</span></td><td>integer</td><td>Those active in the last month.</td></tr>
 <tr><td><code>total</code> <span class="required">always</span></td><td>integer</td><td>All of them.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-curation.GeneratePreviewResponse" data-search="curation.generatepreviewresponse count too_many">
+<h3>curation.GeneratePreviewResponse</h3>
+<p>How many posts a timeline would gather.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>count</code> <span class="required">always</span></td><td>integer</td><td>How many, up to 100.</td></tr>
+<tr><td><code>too_many</code> <span class="required">always</span></td><td>boolean</td><td>More than a timeline holds: the terms or the times are to be narrowed, not the posts cut.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-curation.GenerateRequest" data-search="curation.generaterequest definition end start">
+<h3>curation.GenerateRequest</h3>
+<p>What a timeline gathers as it is made.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>definition</code> <span class="required">always</span></td><td>anything</td><td>What its posts are, as a custom feed&#39;s definition (<a href="../feeds.md">feeds.md</a>): its sources, filters and exclusions, under the same rules and limits.</td></tr>
+<tr><td><code>end</code> <span class="required">always</span></td><td>string</td><td>Until when, as RFC 3339; later than the start. One still to come gathers what was posted up to now.</td></tr>
+<tr><td><code>start</code> <span class="required">always</span></td><td>string</td><td>From when, as RFC 3339: &#34;2026-07-10T09:00:00-07:00&#34;.</td></tr>
 </tbody>
 </table>
 </div>
