@@ -351,6 +351,17 @@ Later on 2026-12-07, when curating was taken out of the composer:
     the collection, or closing it to the public, deletes the announcement
     too; nothing else about it changes after.
 
+On 2026-12-08, when timelines were begun:
+
+56. **A Timelines tab of its own** on a profile, beside Collections,
+    shown when it has any, as decision 23 has it; Design's "one
+    Collections tab" is for collections alone. Its + makes one, a draft,
+    as the Collections tab's does, and its pins are its own.
+57. **Add to timeline,** an item of its own in a post's ⋮, beside Add to
+    collection, opening the same dialog for timelines (decision 23). The
+    post goes in with its own date, to the minute, and no label; its date
+    and label are edited in its row in Arrange (decision 28).
+
 ## What exists today
 
 1. **Citations:** `edge.medium.citation.v1`, written by text-service from an
@@ -410,8 +421,8 @@ understood; what is sent follows the specifications.
    mentions in the description, reports, Interactions, saving, language,
    delete and purge.
 4. In feeds and on profiles as a post: its cover, title and description,
-   and its first few items. One **Collections** tab on a profile, shown
-   when it has any, each card saying which kind it is.
+   and its first few items. A **Collections** tab on a profile, and a
+   **Timelines** tab, each shown when it has any (decision 56).
 5. Who may make one on a group, an event or a channel is a feature
    permission, as for other media, in `actor_features`.
 6. **Pinned collections** come first in the Collections tab, in the order
