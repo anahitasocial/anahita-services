@@ -21,6 +21,7 @@ func NewNodeAuthorized(node *entities.AnahitaNode) *NodeAuthorized {
 		BlockFromOwner: node.Authorized.BlockFromOwner,
 		Download:       node.Authorized.Download,
 		Composers:      node.Authorized.Composers,
+		Asks:           node.Authorized.Asks,
 		Audiences:      node.Authorized.Audiences,
 	}
 }
@@ -60,6 +61,10 @@ type NodeAuthorized struct {
 	Download *bool `json:"download,omitempty"`
 	// On a profile: the kinds of post the viewer may make on it.
 	Composers []string `json:"composers,omitempty"`
+	// On a profile: the kinds of collection (`collection`, `timeline`)
+	// whose collections there the viewer may ask to add posts to, each
+	// waiting for approval. Left out when none.
+	Asks []string `json:"asks,omitempty"`
 	// On a person or group: who a new post there may be shown to. On a
 	// post: who it may be changed to be shown to, for somebody who may edit
 	// it. Widest first; left out otherwise.

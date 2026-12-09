@@ -45,8 +45,8 @@
         "composers": ["collection", "timeline"],
         "enabled": true,
         "add_permissions": [
-            { "entity": "collection", "access": "followers" },
-            { "entity": "timeline", "access": "followers" }
+            { "entity": "collection", "access": "admins" },
+            { "entity": "timeline", "access": "admins" }
         ],
         "include_common_permissions": ["content_creator"]
     }

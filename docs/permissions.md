@@ -24,7 +24,8 @@ What each route answers when the viewer may not is in the [API reference](api/in
    4. [Who looks after a thread](#who-looks-after-a-thread)
    5. [Editing, deleting and hiding a reply](#editing-deleting-and-hiding-a-reply)
    6. [Posting and replying as a channel](#posting-and-replying-as-a-channel)
-   7. [Liking a reply](#liking-a-reply)
+   7. [Collections and timelines](#collections-and-timelines)
+   8. [Liking a reply](#liking-a-reply)
 8. [Likes](#likes)
 9. [Following](#following)
 10. [Invitations](#invitations)
@@ -384,6 +385,20 @@ kept as `written_by`, sent to the channel's admins and the server's
 administrators alone. Anywhere else a reply is its writer's. Who may make a
 channel and connect its feed is `CHANNELS_FROM`, administrators unless set.
 See [Channels](channels.md).
+
+### Collections and timelines
+
+A profile's collections and timelines are made, filled and changed by the
+profile itself and its admins (an event's hosts) alone, and by the
+server's administrators, whatever its saved features say (`CanPostTo`).
+Nothing goes in them without its consent: its `collection` and `timeline`
+settings say whether anybody else may ask, `admins` ("Only me" on a
+person, the default) or `approve` ("Followers, approved first"). Then a
+follower's post waits until the profile or an admin approves it, and goes
+in as theirs; they may take it out, and its date and caption are the
+profile's (`permissions.ItemDecision`; `followers`, saved before
+approval existed, is read as `approve`; the user, 2026-12-08). See
+[Collections](collections.md#what-is-in-it).
 
 ### Liking a reply
 
@@ -1065,6 +1080,7 @@ checks enforce.
 | `comment` | `registered`, `followers` | `registered`, `followers` |
 | `like` | `registered`, `followers`, `leaders`, `mutuals`, `admins` | `registered`, `followers`, `admins` |
 | `follower` | `admins` (not enforced) | `followers`, `admins` |
+| `collection`, `timeline` | `admins` (the default, "Only me"), `approve` | `admins` (the default), `approve` |
 
 ## Where the code is
 

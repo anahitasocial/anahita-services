@@ -210,7 +210,8 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 				Describe("At its date: the one sent, as precise as `precision` says, or else the " +
 					"post's own, to the minute; with its caption, if one is sent. Any post the viewer " +
 					"can see, of any kind, but a reply, a collection or a timeline. For whoever may " +
-					"change the timeline, and on a group whoever the group lets post timelines there. " +
+					"change the timeline; a follower of the profile it is on, where its setting is " +
+					"`approve`, asks, and the post waits for approval with its date and caption (202). " +
 					"Sent again for a post in it, by whoever may change the timeline, its date or its " +
 					"caption change, and it moves to its new date.").
 				Takes(&handlers.PutItemRequest{})
@@ -218,13 +219,15 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 			put.
 				Describe("At the end. Any post the viewer can see, of any kind, but a reply or a " +
 					"collection; one in it already stays where it is. For whoever may change the " +
-					"collection, and on a group whoever the group lets post collections there.").
+					"collection; a follower of the profile it is on, where its setting is `approve`, " +
+					"asks, and the post waits for approval (202).").
 				Takes(&handlers.ItemRequest{})
 		}
 		put.
 			Viewer(apidoc.SignedIn).
 			Scope(write).
 			SendsNothing(http.StatusOK, say("it is in the collection")).
+			Sends(http.StatusAccepted, handlers.WaitingResponse{}, "it waits for approval").
 			Refuses(http.StatusForbidden, say("the viewer may not put posts in the collection")).
 			Refuses(http.StatusNotFound, say("there is no such collection or post that the viewer may see")).
 			Refuses(http.StatusTooManyRequests, "the viewer put in 200 posts in the last hour").
@@ -232,14 +235,46 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 
 		g.DELETE("/:id/items/:post_id", h.DeleteItem, r.authorize).
 			Summary(say("Take a post out of a collection")).
-			Describe(say("For whoever may change the collection, and for the post's author, who may "+
-				"always take their post out.")).
+			Describe(say("For whoever may change the collection, for whoever put the post in, and "+
+				"for the post's author, who may always take their post out.")).
 			Viewer(apidoc.SignedIn).
 			Scope(write).
 			Takes(&handlers.ItemRequest{}).
 			SendsNothing(http.StatusOK, "it is out").
 			Refuses(http.StatusForbidden, "the viewer may not take it out").
 			Refuses(http.StatusNotFound, "there is no such collection, or the post is not in it")
+
+		// Posts waiting for approval (decision 60).
+		g.GET("/:id/requests", h.Requests, r.authorize).
+			Summary(say("The posts waiting to go in a collection")).
+			Describe(say("Every one, the newest asked first, to whoever may change the collection; "+
+				"their own, to anybody else. Each carries who asked (`added_by`) and, in a "+
+				"timeline, the date and caption asked for. At most 100.")).
+			Viewer(apidoc.SignedIn).
+			Takes(&handlers.RequestsRequest{}).
+			Sends(http.StatusOK, responses.List[*responses.MediumNodeItem]{}).
+			Refuses(http.StatusNotFound, "there is no such collection that the viewer may see")
+
+		g.POST("/:id/requests/:post_id/approve", h.ApproveRequest, r.authorize).
+			Summary(say("Approve a post waiting to go in a collection")).
+			Describe(say("By whoever may change the collection. It goes in as if whoever asked put "+
+				"it in, at the end, or in a timeline at the date asked for, and its author is told.")).
+			Viewer(apidoc.SignedIn).
+			Scope(write).
+			Takes(&handlers.ItemRequest{}).
+			SendsNothing(http.StatusOK, "it is in the collection").
+			Refuses(http.StatusForbidden, "the viewer may not change the collection").
+			Refuses(http.StatusNotFound, "nothing waits for that post").
+			Sends(http.StatusUnprocessableEntity, responses.Refusal{}, "`collection_full`: it holds 100 posts")
+
+		g.DELETE("/:id/requests/:post_id", h.DeleteRequest, r.authorize).
+			Summary(say("Decline or withdraw a post waiting to go in a collection")).
+			Describe(say("Declined by whoever may change the collection, or withdrawn by whoever asked.")).
+			Viewer(apidoc.SignedIn).
+			Scope(write).
+			Takes(&handlers.ItemRequest{}).
+			SendsNothing(http.StatusNoContent, "it waits no more").
+			Refuses(http.StatusNotFound, "nothing waits for that post that the viewer may take away")
 
 		g.PATCH("/:id/items", h.EditOrder, r.authorize).
 			Summary(say("Put a collection's posts in a new order")).
@@ -339,7 +374,8 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 
 // refusedItem says why a post is refused: in a timeline, its date too.
 func refusedItem(dated bool) string {
-	refused := "`item_not_allowed`: a reply or a collection; `collection_full`: it holds 100 posts"
+	refused := "`item_not_allowed`: a reply or a collection; `collection_full`: it holds 100 posts; " +
+		"`requests_full`: 100 wait for approval already"
 	if dated {
 		refused += "; `date_invalid`: a date not of its precision, or a caption longer than 500 letters"
 	}

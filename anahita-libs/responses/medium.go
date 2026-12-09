@@ -122,6 +122,9 @@ type MediumNodeItem struct {
 	NewestFirst bool `json:"newest_first,omitempty"`
 	// On a post in a timeline's list of posts: its date and label there.
 	Dated *entities.Dated `json:"dated,omitempty"`
+	// On a post in a collection's list of posts: who put it in, when that
+	// was neither the profile it is on nor whoever made the collection.
+	AddedBy *Author `json:"added_by,omitempty"`
 
 	// Its hashtags, in the order it was tagged. Only when asked for
 	// (`include=tags`), and then an empty list for a post with none.
@@ -244,6 +247,9 @@ type MediumNode struct {
 	NewestFirst bool `json:"newest_first,omitempty"`
 	// On a post in a timeline's list of posts: its date and label there.
 	Dated *entities.Dated `json:"dated,omitempty"`
+	// On a post in a collection's list of posts: who put it in, when that
+	// was neither the profile it is on nor whoever made the collection.
+	AddedBy *Author `json:"added_by,omitempty"`
 	// On a reply: removed, and kept as an empty placeholder because other
 	// replies hang from it. It carries no text and no author.
 	Deleted bool `json:"deleted,omitempty"`
@@ -387,6 +393,7 @@ func (r *MediumNodeResponse) MapMediumNodeItem(node *entities.AnahitaNode) *Medi
 		NewestFirst: node.Type == constants.NodeMediumTimelineEntityType &&
 			timelines.NewestFirst(node.Meta),
 		Dated:     node.Dated,
+		AddedBy:   addedByOf(node),
 		Hashtags:  postHashtags(node.Tags),
 		Locations: postLocations(node.Tags),
 		Mentions:  postMentions(node.Tags),
@@ -473,6 +480,7 @@ func (r *MediumNodeResponse) MapMediumNode(node *entities.AnahitaNode) *MediumNo
 		NewestFirst: node.Type == constants.NodeMediumTimelineEntityType &&
 			timelines.NewestFirst(node.Meta),
 		Dated:                node.Dated,
+		AddedBy:              addedByOf(node),
 		Deleted:              node.RootID > 0 && node.DeletedAt != nil,
 		Hidden:               node.Hidden,
 		Access:               node.Access,
@@ -578,6 +586,13 @@ func ownedByChannel(node *entities.AnahitaNode) bool {
 
 // writtenByOf is the admin who wrote a channel's post, where it was read for
 // the viewer (handlers.SetWrittenBy).
+func addedByOf(node *entities.AnahitaNode) *Author {
+	if node.AddedBy == nil || node.AddedBy.ID == 0 {
+		return nil
+	}
+	return NewAuthor(node.AddedBy)
+}
+
 func writtenByOf(node *entities.AnahitaNode) *Author {
 	if node.WrittenBy == nil || node.WrittenBy.ID == 0 {
 		return nil

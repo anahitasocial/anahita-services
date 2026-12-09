@@ -71,7 +71,7 @@ func (f *fakeMedia) BrowsePhotoFiles(ids []int64) ([]*entities.PhotoFile, error)
 }
 
 // Every profile a public person, but Rocinante, a group; each lets whoever
-// its setting says post collections there.
+// its setting says post collections and timelines there.
 type fakeActors struct {
 	services.ActorsGRPCInterface
 	// Who may post collections on a profile: followers, admins.
@@ -84,9 +84,19 @@ func (f fakeActors) Read(id int64, viewer *entities.Viewer) (*entities.AnahitaNo
 		kind = libs.NodeActorGroupEntityType
 	}
 	actor := node(id, kind, id, id)
-	actor.FeaturesRaw = []byte(`[{"service":"curation-service","add_permissions":[{"entity":"collection","access":"` +
-		f.collectionsBy + `"}]}]`)
+	actor.FeaturesRaw = []byte(`[{"service":"curation-service","add_permissions":[` +
+		`{"entity":"collection","access":"` + f.collectionsBy + `"},` +
+		`{"entity":"timeline","access":"` + f.collectionsBy + `"}]}]`)
 	return actor, nil
+}
+
+func (f fakeActors) BatchRead(req *services.ActorGRPCBatchReadRequest, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+	out := []*entities.AnahitaNode{}
+	for _, id := range req.IDs {
+		actor, _ := f.Read(id, viewer)
+		out = append(out, actor)
+	}
+	return out, nil
 }
 
 // Every address signed as it is.
@@ -263,7 +273,7 @@ func world(holding ...int64) (*CollectionHandler, *fakeEdges) {
 			GraphNodeGRPC: &fakeGraphNode{hidden: map[int64]bool{hiddenPost: true, unseen: true}},
 			GraphEdgeGRPC: edges,
 			FilesGRPC:     fakeFiles{},
-			ActorsGRPC:    fakeActors{collectionsBy: libs.AnahitaAccessFollowers},
+			ActorsGRPC:    fakeActors{collectionsBy: libs.ItemAccessApprove},
 			SocialgraphGRPC: fakeSocialgraph{
 				admins: map[int64][]int64{rocinante: {holden}},
 				// Amos follows Rocinante and Naomi.
@@ -520,42 +530,143 @@ func TestPuttingPostsInIsLimited(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-07): on a group, whoever the
-// group lets post collections there puts posts in its collections, its
-// followers when its setting says so, and does no more: taking out and
-// ordering stay with whoever may change it. Not on a person's profile,
-// nor without the scope to write.
-func TestAGroupsFollowersPutPostsInByItsSetting(t *testing.T) {
-	h, edges := world(amosNote)
-	put := func(as, in, post int64) int {
-		return ask(h.PutItem, as, map[string]int64{"id": in, "post_id": post}, "", nil).Code
+// THE RULE THIS GUARDS (decision 60, the user, 2026-12-08): nothing goes in
+// a profile's collections without its consent. Its followers, where its
+// setting lets them, ask, and the post waits, in no list of its posts, until
+// whoever may change it approves it, when it goes in as put in by whoever
+// asked; or declines it, or whoever asked withdraws it. By default, and to
+// anybody who does not follow it, nothing at all; nor in a draft.
+func TestAFollowersPostWaitsForApproval(t *testing.T) {
+	h, edges := world()
+	params := func(in, post int64) map[string]int64 { return map[string]int64{"id": in, "post_id": post} }
+	put := func(as, in, post int64) int { return ask(h.PutItem, as, params(in, post), "", nil).Code }
+
+	if code := put(amos, walks, holdensNote); code != http.StatusAccepted {
+		t.Fatalf("Amos, who follows Naomi, asks: %d; want 202", code)
+	}
+	if len(edges.added) != 1 || edges.added[0].Type != libs.EdgeMediumItemRequestType || edges.added[0].CreatedBy != amos {
+		t.Fatalf("asked as %+v; want one request, by Amos", edges.added)
+	}
+	if code := put(amos, walks, holdensNote); code != http.StatusAccepted || len(edges.added) != 1 {
+		t.Errorf("asked again: %d, %d edges; want 202 and still one", code, len(edges.added))
+	}
+	if code := put(holden, walks, amosNote); code != http.StatusForbidden {
+		t.Errorf("Holden, who does not follow her: %d; want 403", code)
 	}
 
-	if code := put(amos, rocinantes, holdensNote); code != http.StatusOK || len(edges.added) != 1 {
-		t.Fatalf("Amos, who follows Rocinante: %d, added %d", code, len(edges.added))
+	// Amos sees his own waiting; Holden nothing; Naomi all.
+	waiting := func(as int64) int {
+		rec := ask(h.Requests, as, map[string]int64{"id": walks}, "", nil)
+		got := struct {
+			Data []struct {
+				AddedBy *struct {
+					ID int64 `json:"id"`
+				} `json:"added_by"`
+			} `json:"data"`
+		}{}
+		_ = json.Unmarshal(rec.Body.Bytes(), &got)
+		if len(got.Data) > 0 && (got.Data[0].AddedBy == nil || got.Data[0].AddedBy.ID != amos) {
+			t.Errorf("waiting, to %d, not said to be Amos's", as)
+		}
+		return len(got.Data)
 	}
-	if code := put(naomi, rocinantes, amosNote); code != http.StatusForbidden {
-		t.Errorf("Naomi, who does not follow it: %d; want 403", code)
-	}
-	if code := ask(h.EditOrder, amos, map[string]int64{"id": rocinantes}, "", map[string][]int64{"order": {holdensNote}}).Code; code != http.StatusForbidden {
-		t.Errorf("Amos orders it: %d; want 403", code)
-	}
-	if code := ask(h.DeleteItem, amos, map[string]int64{"id": rocinantes, "post_id": holdensNote}, "", nil).Code; code != http.StatusForbidden {
-		t.Errorf("Amos takes out Holden's note: %d; want 403", code)
-	}
-	// A person's setting is for posting on their profile, not in their
-	// collections.
-	if code := put(amos, walks, holdensNote); code != http.StatusForbidden {
-		t.Errorf("Amos, who follows Naomi, into her collection: %d; want 403", code)
+	if n, m, o := waiting(naomi), waiting(amos), waiting(holden); n != 1 || m != 1 || o != 0 {
+		t.Errorf("waiting: Naomi %d, Amos %d, Holden %d; want 1, 1, 0", n, m, o)
 	}
 
-	// Admins alone, by the group's setting.
+	// Only Naomi approves; it goes in as Amos's.
+	approve := func(as int64) int { return ask(h.ApproveRequest, as, params(walks, holdensNote), "", nil).Code }
+	if code := approve(amos); code != http.StatusForbidden {
+		t.Errorf("Amos approves his own: %d; want 403", code)
+	}
+	if code := approve(naomi); code != http.StatusOK {
+		t.Fatalf("Naomi approves: %d", code)
+	}
+	last := edges.added[len(edges.added)-1]
+	if last.Type != libs.EdgeMediumCitationType || last.CreatedBy != amos || last.NodeBID != holdensNote {
+		t.Errorf("approved as %+v; want Holden's note, put in by Amos", last)
+	}
+	if len(edges.deleted) != 1 {
+		t.Errorf("the request stayed: %v", edges.deleted)
+	}
+
+	// Declined, by Naomi, or withdrawn, by Amos; not by Holden.
+	edges.held = append(edges.held, &entities.AnahitaEdge{ID: 77, Type: libs.EdgeMediumItemRequestType,
+		NodeAID: walks, NodeBID: amosNote, CreatedBy: amos})
+	takeAway := func(as int64) int { return ask(h.DeleteRequest, as, params(walks, amosNote), "", nil).Code }
+	if code := takeAway(holden); code != http.StatusNotFound {
+		t.Errorf("Holden takes it away: %d; want 404", code)
+	}
+	if code := takeAway(amos); code != http.StatusNoContent {
+		t.Errorf("Amos withdraws it: %d; want 204", code)
+	}
+
+	// Nothing in a draft, and nothing by default.
+	nodes := h.Srv.MediaGRPC.(*fakeMedia).nodes
+	nodes[walks].Draft = true
+	if code := put(amos, walks, amosNote); code != http.StatusForbidden {
+		t.Errorf("Amos, into Naomi's draft: %d; want 403", code)
+	}
+	nodes[walks].Draft = false
 	h.Srv.ActorsGRPC = fakeActors{collectionsBy: libs.AnahitaAccessAdmins}
+	if code := put(amos, walks, amosNote); code != http.StatusForbidden {
+		t.Errorf("Amos, where Naomi alone adds: %d; want 403", code)
+	}
 	if code := put(amos, rocinantes, amosNote); code != http.StatusForbidden {
-		t.Errorf("Amos, where admins alone post: %d; want 403", code)
+		t.Errorf("Amos, where Rocinante's admins alone add: %d; want 403", code)
 	}
 	if code := put(holden, rocinantes, amosNote); code != http.StatusOK {
 		t.Errorf("Holden, its admin: %d; want 200", code)
+	}
+}
+
+// THE RULE THIS GUARDS (decision 60): whoever put a post in takes it out;
+// nobody takes out what somebody else put in, but whoever may change the
+// collection and the post's author.
+func TestWhoeverPutAPostInTakesItOut(t *testing.T) {
+	h, edges := world(amosNote, holdensNote)
+	edges.held[1].CreatedBy = amos
+	out := func(as, post int64) int {
+		return ask(h.DeleteItem, as, map[string]int64{"id": walks, "post_id": post}, "", nil).Code
+	}
+	if code := out(holden, amosNote); code != http.StatusForbidden {
+		t.Errorf("Holden takes out Amos's note, which Naomi put in: %d; want 403", code)
+	}
+	if code := out(amos, holdensNote); code != http.StatusOK {
+		t.Errorf("Amos takes out what he put in: %d; want 200", code)
+	}
+}
+
+// THE RULE THIS GUARDS (the user, 2026-12-08): a post somebody else put
+// in says who, so the profile's own picks are told from theirs; what the
+// profile or the collection's maker put in says nothing.
+func TestAPostPutInBySomebodyElseSaysWho(t *testing.T) {
+	h, edges := world(amosNote, holdensNote)
+	edges.held[1].CreatedBy = amos
+	graph := &datedGraph{}
+	h.Srv.GraphGRPC = graph
+
+	rec := ask(h.Items, naomi, map[string]int64{"id": walks}, "", nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("items: %d %s", rec.Code, rec.Body.String())
+	}
+	got := struct {
+		Data []struct {
+			ID      int64 `json:"id"`
+			AddedBy *struct {
+				ID int64 `json:"id"`
+			} `json:"added_by"`
+		} `json:"data"`
+	}{}
+	_ = json.Unmarshal(rec.Body.Bytes(), &got)
+	by := map[int64]int64{}
+	for _, item := range got.Data {
+		if item.AddedBy != nil {
+			by[item.ID] = item.AddedBy.ID
+		}
+	}
+	if len(got.Data) != 2 || by[holdensNote] != amos || by[amosNote] != 0 {
+		t.Errorf("added by %v of %d; want Holden's note by Amos alone", by, len(got.Data))
 	}
 }
 

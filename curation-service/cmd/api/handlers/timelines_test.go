@@ -241,3 +241,20 @@ func TestATimelinesPostsCarryTheirDatesNewestFirstWhenChosen(t *testing.T) {
 		t.Errorf("a timeline read newest first says so: %s", rec.Body.String())
 	}
 }
+
+// THE RULE THIS GUARDS (decision 60, the user, 2026-12-08): once a post is
+// in a timeline, its date and caption are its owner's and admins' to
+// change; not even whoever asked for it to go in changes them.
+func TestOnlyTheTimelinesEditorsRedateAPost(t *testing.T) {
+	mine := dated(holdensNote, "2026-03-02T09:30Z", timelines.Minute, 2)
+	mine.CreatedBy = amos
+	h, _ := timelineWorld(dated(amosNote, "2026-01-01T12:00Z", timelines.Minute, 1), mine)
+	code := ask(h.PutItem, amos, map[string]int64{"id": naomisLine, "post_id": holdensNote}, "",
+		map[string]any{"date": "1969", "precision": "year", "caption": "Tranquility Base"}).Code
+	if code != http.StatusForbidden {
+		t.Errorf("Amos, who put it in: %d; want 403", code)
+	}
+	if got := timelines.Read(mine.Meta); got == nil || got.Date != "2026-03-02T09:30Z" {
+		t.Errorf("now %+v", got)
+	}
+}

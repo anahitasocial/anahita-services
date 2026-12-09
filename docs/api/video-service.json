@@ -373,6 +373,10 @@
             "description": "Who may see it: `public`, `registered`, `followers`, `leaders`, `mutuals`, `admins` or `myself` (permissions.md).",
             "type": "string"
           },
+          "added_by": {
+            "$ref": "#/components/schemas/Author",
+            "description": "On a post in a collection's list of posts: who put it in, when that was neither the profile it is on nor whoever made the collection."
+          },
           "alias": {
             "description": "Its short name, where it has one.",
             "type": "string"
@@ -640,6 +644,10 @@
             "description": "Who may see it: `public`, `registered`, `followers`, `leaders`, `mutuals`, `admins` or `myself` (permissions.md).",
             "type": "string"
           },
+          "added_by": {
+            "$ref": "#/components/schemas/Author",
+            "description": "On a post in a collection's list of posts: who put it in, when that was neither the profile it is on nor whoever made the collection."
+          },
           "alias": {
             "description": "Its short name, where it has one.",
             "type": "string"
@@ -879,6 +887,13 @@
           "administration": {
             "description": "Whether the viewer may look after it: on a profile, its settings.",
             "type": "boolean"
+          },
+          "asks": {
+            "description": "On a profile: the kinds of collection (`collection`, `timeline`) whose collections there the viewer may ask to add posts to, each waiting for approval. Left out when none.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "audiences": {
             "description": "On a person or group: who a new post there may be shown to. On a post: who it may be changed to be shown to, for somebody who may edit it. Widest first; left out otherwise.",

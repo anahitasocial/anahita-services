@@ -64,6 +64,7 @@ Unfollow post does.
 | `reply_add` | A reply is made | The author of the post at the top of the thread and of what it answers, whoever answered; the post's subscribers who follow whoever answered; each when they may see the thread and the reply |
 | `quote_add` | A note quotes a post | The quoted post's author, when they may see the note |
 | `collection_item_add` | A post is put in a collection or a timeline, by curation-service's `edge.item.curation.added.v1`; taken back when it is taken out | The post's author, or a channel's admins, when they may see the collection; not whoever put it in |
+| `collection_item_request` | A follower asks to put a post in a collection or a timeline, and it waits for approval, by curation-service's `edge.item-request.curation.added.v1` | The person the collection is on, or the admins of its group, event or channel ([Collections](collections.md)) |
 | `repost_add` | A post is reposted | Its author, and its subscribers who follow whoever reposted |
 | `voteup` | A post is liked | Its author, and its subscribers who follow whoever liked |
 
@@ -148,6 +149,7 @@ of, for everybody who was told, whoever's hand removed it:
 | A name, taken out of a post in an edit | Its `actor_mention` or `profile_mention`, from everybody told (actor-service says so, `edge.mention.*.deleted.v1`) |
 | A tag, taken off by the person or the author | Its `actor_tag_request`, `actor_tag` and `actor_tag_accept` (`edge.tag.*.deleted.v1`) |
 | A post, taken out of a collection by anybody | Its `collection_item_add` (`edge.item.curation.deleted.v1`); deleting the collection takes it as any post's does |
+| A post waiting to go in a collection, approved, declined or withdrawn | Its `collection_item_request`, from everybody it went to (`edge.item-request.curation.deleted.v1`) |
 | A follow | Its `actor_follow`, and the subscription unless they administer the profile |
 | An administrator | Their `admin_add`, and the subscription unless they follow the profile |
 | A note from another server, taken back there | Everything about it |
@@ -167,7 +169,7 @@ none. `medium_warned` and `domain_lapsed` are in no kind of thing: they cannot b
 | Kind of thing (`topic`) | Notifications |
 | --- | --- |
 | `likes` | `voteup` |
-| `reposts` | `repost_add`, `quote_add`, `collection_item_add` |
+| `reposts` | `repost_add`, `quote_add`, `collection_item_add`, `collection_item_request` |
 | `replies` | `reply_add` |
 | `mentions` | `actor_mention`, `actor_mention_reply`, `profile_mention`, `profile_mention_reply`, `actor_tag_request`, `actor_tag`, `actor_tag_accept` |
 | `follows` | `actor_follow`, `actor_follow_request`, `actor_follow_request_accept`, `actor_moved`, `actor_moved_asked` |
@@ -197,6 +199,7 @@ stored: `notification-service/cmd/api/handlers/actions.go`):
 | --- | --- | --- |
 | `answer_request` | `actor_follow_request` | The request is still waiting: accept or decline it |
 | `answer_tag` | `actor_tag_request` | The tag is still waiting: accept (`PUT /people/:id/tags/:post_id`) or decline (`DELETE`) |
+| `answer_item` | `collection_item_request` | The post is still waiting: approve (`POST /collections/:id/requests/:post_id/approve`, or `/timelines/`) or decline (`DELETE /collections/:id/requests/:post_id`) |
 | `follow` | `actor_follow` | The reader does not follow whoever followed |
 | `notify_off` | `note_add`, `article_add`, `photo_add`, `topic_add`, `video_add`, `audio_add`, `collection_add`, `timeline_add` | The reader is still told of the profile's new posts: Turn off ends the subscription to it, with Undo |
 | `reply` | `reply_add`, `actor_mention`, `actor_mention_reply`, `profile_mention`, `profile_mention_reply`, `quote_add` | Always: the web app leads to the post, to be read and answered there |

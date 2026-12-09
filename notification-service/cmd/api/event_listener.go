@@ -35,6 +35,8 @@ func startEventListerner(h *handlers.Handlers, config *config.Config) error {
 		"edge.admin.*.*.v1",
 		// A post put in a collection, and taken out.
 		"edge.item.*.*.v1",
+		// A post waiting to go in a collection, for its owner's approval.
+		"edge.item-request.*.*.v1",
 		// A block: the two are told nothing more of each other.
 		"edge.block.*.added.v1",
 		// A note kept from another server: a reply among them is news to

@@ -128,4 +128,12 @@ const (
 	// collection, the target the post and the owner its author.
 	EventFormatEdgeItemAdded   = "edge.item.%s.added.v1"
 	EventFormatEdgeItemDeleted = "edge.item.%s.deleted.v1"
+
+	// A post somebody asked to put in a collection that is not theirs,
+	// waiting for approval (roadmap row 66, decision 60), and the request
+	// gone, approved, declined or withdrawn. The subject is whoever asked,
+	// the object the collection, the target the post and the owner the
+	// profile the collection is on.
+	EventFormatEdgeItemRequestAdded   = "edge.item-request.%s.added.v1"
+	EventFormatEdgeItemRequestDeleted = "edge.item-request.%s.deleted.v1"
 )

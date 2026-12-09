@@ -65,6 +65,17 @@ func CanPostTo(viewer *entities.Viewer, owner *entities.AnahitaNode, rel *entiti
 		return false, fmt.Errorf("viewer %d does not write as channel %d", viewer.ID, owner.GetID())
 	}
 
+	// A profile's collections and timelines are made by it and its admins
+	// alone, whatever its saved features say; its followers at most ask to
+	// add posts to them, approved first (ItemDecision, the user,
+	// 2026-12-08).
+	if service == constants.CurationService {
+		if rel.HasAdmin {
+			return true, nil
+		}
+		return false, fmt.Errorf("viewer %d is not an admin of %d, for its %s", viewer.ID, owner.GetID(), entity)
+	}
+
 	// An entity the owner has no permission for answers "" and admits only
 	// the owner's administrators.
 	if AddAccessAllows(owner.AddPermissionAccess(service, entity), rel, viewer) {

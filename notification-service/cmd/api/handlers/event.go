@@ -181,6 +181,15 @@ func (h *eventHandler) HandleEvents(payload *event.EventPayload) error {
 		}
 	}
 
+	// A post waiting to go in a collection, and no longer waiting.
+	if strings.HasPrefix(payload.Name, "edge.item-request.") {
+		if payload.Action() == event.ActionAdded {
+			err = h.itemRequested(payload)
+		} else if payload.Action() == event.ActionDeleted {
+			err = h.itemRequestDeleted(payload)
+		}
+	}
+
 	// Voteup edge events
 	if strings.Contains(payload.Name, "edge.voteup.") {
 		if payload.Action() == event.ActionAdded {

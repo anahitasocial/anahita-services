@@ -51,6 +51,10 @@ type AnahitaNodeAuthorized struct {
 	// Actors only: the composers the viewer may use on this profile. nil when
 	// not worked out; empty when none.
 	Composers []string
+	// Actors only: the kinds of collection whose collections on this
+	// profile the viewer may ask to add posts to, each approved first
+	// (permissions.Asks). nil when not worked out.
+	Asks []string
 	// On an actor: the audiences a new post by the viewer may be given on
 	// this profile. On a post: the audiences the viewer may change it to,
 	// set only when they may edit it. Widest first; nil when not worked out.
@@ -138,8 +142,8 @@ type AnahitaNode struct {
 	// On a post read as a timeline's item: its date and label there, from
 	// the edge to it (curation-service, anahita-libs/timelines). Not a
 	// column.
-	Dated *Dated
-	Enabled   bool
+	Dated   *Dated
+	Enabled bool
 	// Verified says the profile proved it holds a domain, VerifiedDomain
 	// (in punycode); set by the proof alone (roadmap row 63 of
 	// anahita-web), never by an edit.
@@ -258,7 +262,11 @@ type AnahitaNode struct {
 	// for its admins and the site's administrators alone
 	// (handlers.SetWrittenBy). Nil for everybody else.
 	WrittenBy *AnahitaNode
-	Parent    *AnahitaNode
+	// On a post in a collection's list of posts: who put it in, when that
+	// was neither the profile it is on nor whoever made the collection
+	// (curation-service). Not a column.
+	AddedBy *AnahitaNode
+	Parent  *AnahitaNode
 	// For a reply read on its own: the post at the top of its thread, so
 	// the page can say what it is a reply to and lead there. Not stored,
 	// and set only by a handler that has checked the viewer may see it.

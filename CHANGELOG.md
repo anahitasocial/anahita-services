@@ -27,6 +27,19 @@ Releases before v1.0.17 are described on GitHub, under
   `datePrecision`), and to Bluesky as a post with a card
   ([Timelines](docs/collections.md#timelines)).
 
+### Changed
+
+- Nothing goes in a profile's collections and timelines without its
+  consent. They are made and filled by the profile and its admins alone;
+  its `collection` and `timeline` settings are now `admins`, the default,
+  or `approve`, where a follower's post waits for approval
+  (`edge.medium.item-request.v1`, `202`) and the profile or an admin is
+  told (`collection_item_request`) and approves or declines it (`GET
+  /collections/:id/requests`, `POST .../requests/:post_id/approve`,
+  `DELETE .../requests/:post_id`). `followers`, saved before, is read as
+  `approve`. An approved post carries `added_by`, and whoever asked may
+  take it out.
+
 ## v1.13.4 Birth, 2026-12-08
 
 ### Added

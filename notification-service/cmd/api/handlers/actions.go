@@ -24,6 +24,9 @@ const (
 	// Accept or decline being tagged in a post, while the tag waits
 	// (roadmap row 103).
 	ActionAnswerTag = "answer_tag"
+	// Approve or decline a post waiting to go in a collection, while it
+	// waits (roadmap row 66, decision 60).
+	ActionAnswerItem = "answer_item"
 	// Stop being told of a profile's new posts, still following it
 	// (roadmap row 146): the subscription to it ends.
 	ActionNotifyOff = "notify_off"
@@ -111,6 +114,10 @@ func (h *notificationHandler) setActions(items []*entities.Notification, viewer 
 			if h.tagWaiting(item.Target.ID, item.Object.ID) {
 				item.Actions = []string{ActionAnswerTag}
 			}
+		case item.Type == NotificationTypeCollectionItemRequest:
+			if h.itemWaiting(item.Object.ID, item.Target.ID) {
+				item.Actions = []string{ActionAnswerItem}
+			}
 		case item.Type == NotificationTypeActorFollowRequest:
 			// Still waiting: the asker has asked the profile (the viewer, or
 			// a group or an event they administer) and has no answer yet.
@@ -146,4 +153,21 @@ func (h *notificationHandler) tagWaiting(personID, postID int64) bool {
 		}
 	}
 	return false
+}
+
+// itemWaiting is whether a post still waits to go in a collection.
+func (h *notificationHandler) itemWaiting(collectionID, postID int64) bool {
+	if h.Srv.GraphEdgeGRPC == nil {
+		return false
+	}
+	req := libs_services.NewGraphEdgeRequest().BatchReadByFilters
+	req.Types = []string{an_constants.EdgeMediumItemRequestType}
+	req.NodeAID = collectionID
+	req.NodeBID = postID
+	edges, err := h.Srv.GraphEdgeGRPC.BatchReadByFilters(req)
+	if err != nil {
+		log.Println("notifications: asking whether a post waits:", err)
+		return false
+	}
+	return len(edges) > 0
 }

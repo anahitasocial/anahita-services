@@ -87,12 +87,26 @@ collection to the post, the one edge an article's embedded posts are
    alone; deleting a post takes it out of every collection.
 
 Whoever may change the collection puts posts in, takes them out and orders
-them: its author, or on a group, an event or a channel its admins or
-hosts. On a group, whoever the group lets post collections there puts
-posts in too, its followers where its setting says so, the same setting
-of who may post, kept in its features (`add_permissions`, the user,
-2026-12-07); they put posts in and do no more. Not on a person's
-profile, whose setting is for posting there, nor an event's. They may put in any post they can see, of anybody, as anybody may
+them: the profile it is on, or its admins or hosts, and nobody else; nothing
+goes in a profile's collections without its consent (the user,
+2026-12-08). Its `collection` and `timeline` settings (`add_permissions`)
+say whether its followers may ask: `admins`, the default, or `approve`;
+the profile names the kinds a viewer may ask for in `authorized.asks`.
+Then a follower's `PUT` answers `202`, and the post waits for approval,
+in a timeline with the date and caption asked for: an
+`edge.medium.item-request.v1` from the collection to the post, by
+whoever asked, in no list of its posts, counted as no citation and told
+to nobody but whoever may change the collection
+(`collection_item_request`, [Notifications](notifications.md)). They see
+it in `GET /collections/:id/requests`, every one, and approve it (`POST
+.../requests/:post_id/approve`), when it goes in as put in by whoever
+asked, or decline it (`DELETE .../requests/:post_id`); whoever asked sees
+their own there, and in `waiting` beside what Add to collection ticks,
+and may withdraw it. At most 100 wait for one collection
+(`requests_full`), and not in a draft. Whoever put a post in may take it
+out; its date and caption are the profile's. A post put in by somebody
+other than the profile or whoever made the collection carries `added_by`
+in the list of posts, and its card says who. They may put in any post they can see, of anybody, as anybody may
 cite a post in an article. Its author may always take their own post
 out. One person puts in at most 200 posts an hour, every attempt counted
 in Valkey (`ItemsPerHour`, `curation-service/constants`): two whole
@@ -239,7 +253,7 @@ reference has each, from the code ([curation-service](api/index.html)).
 | --- | --- | --- |
 | `GET /collections/:owner_id/` | anybody | A profile's collections, without their posts |
 | `GET /collections/:owner_id/?drafts=1` | signed in | The viewer's own draft collections there |
-| `POST /collections/:owner_id/` `{title, content, access, language, reply_access, quote_policy, draft}` | whoever may post there | Make one, empty; with `draft`, a draft |
+| `POST /collections/:owner_id/` `{title, content, access, language, reply_access, quote_policy, draft}` | the profile and its admins | Make one, empty; with `draft`, a draft |
 | `POST /collections/:id/publish` `{access}` | whoever made it | Publish a draft; `409` when it is published already |
 | `GET /collections/:id` | anybody it is shown to | One collection, with `item_count`, how many of its posts the viewer may see |
 | `PATCH /collections/:id` `{title, content, language}` | whoever may change it | Its title and description |
@@ -247,10 +261,13 @@ reference has each, from the code ([curation-service](api/index.html)).
 | `GET /collections/:id/items` | anybody it is shown to | Its posts in order, as the viewer may see them; `include=tags` for each one's hashtags, locations and mentions |
 | `GET /collections/:owner_id/pins` | anybody | A profile's pinned collections, in its order, as the viewer may see them |
 | `PUT /collections/:owner_id/pins` `{ids}` | whoever runs the profile | Pin these of its collections, in this order; an empty list unpins them all; `too_many_pins`, `pin_not_allowed` |
-| `GET /collections/for/:post_id?owner_id=` | signed in | Which of a profile's collections hold the post, of the ones the viewer may see; the viewer's own unless `owner_id` names another: what Add to collection ticks |
+| `GET /collections/for/:post_id?owner_id=` | signed in | Which of a profile's collections hold the post (`data`), and where the viewer asked for it and it waits (`waiting`), of the ones the viewer may see; the viewer's own unless `owner_id` names another: what Add to collection ticks |
 | `GET /collections/suggested/:post_id?owner_id=` | signed in | At most three of a profile's collections that suit the post, the best first, none holding it already: what Add to collection marks Suggested ([What is in it](#what-is-in-it)) |
-| `PUT /collections/:id/items/:post_id` | whoever may change it, and on a group whoever may post collections there | Put a post at the end; `item_not_allowed`, `collection_full`; `429` past 200 an hour |
-| `DELETE /collections/:id/items/:post_id` | whoever may change it, and the post's author | Take a post out |
+| `PUT /collections/:id/items/:post_id` | whoever may change it; a follower, where the profile lets them ask | Put a post at the end; for a follower, `202`, it waits for approval; `item_not_allowed`, `collection_full`, `requests_full`; `429` past 200 an hour |
+| `DELETE /collections/:id/items/:post_id` | whoever may change it, whoever put the post in, and the post's author | Take a post out |
+| `GET /collections/:id/requests` | signed in | The posts waiting for approval, the newest first, each with `added_by`: every one to whoever may change it, their own to anybody else |
+| `POST /collections/:id/requests/:post_id/approve` | whoever may change it | Put a waiting post in, as put in by whoever asked |
+| `DELETE /collections/:id/requests/:post_id` | whoever may change it, or whoever asked | Decline, or withdraw, a waiting post |
 | `PATCH /collections/:id/items` `{order}` | whoever may change it | A new order; `order_mismatch` |
 | `PATCH /collections/:id/{access,comment-status,reply-access,quote-policy,warning}`, `PUT` and `DELETE /collections/:id/pin` | as for any post | Its settings and its pin |
 
@@ -258,11 +275,12 @@ reference has each, from the code ([curation-service](api/index.html)).
 
 | What | Where |
 | --- | --- |
-| The routes and handlers | `curation-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/pins.go`, `handlers/publish.go` |
+| The routes and handlers | `curation-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/requests.go` (posts waiting for approval), `handlers/pins.go`, `handlers/publish.go` |
 | Suggested collections | `curation-service/cmd/api/handlers/suggestions.go`; the query, `graph-grpc-service/data/repositories/collection_suggestions.go`, asked through `SuggestCollections` on the graph's gRPC service |
-| The author told | `notification-service/cmd/api/handlers/event_edge_item.go` (`itemAdded`, and `collectionPublished` when a draft is published), grouped in `group.go` |
+| The author told | `notification-service/cmd/api/handlers/event_edge_item.go` (`itemAdded`, and `collectionPublished` when a draft is published), grouped in `group.go`; a post waiting, `event_edge_item_request.go` |
 | Other servers told | `activitypub-service/cmd/api/handlers/collections.go`, `ap/collection.go` (a timeline's items, `NewTimelineItem`); its tests, `collections_test.go` and `data/repositories/objects_integration_test.go`. Bluesky: `atproto-service/cmd/api/handlers/out.go` (`localPosted`) and `out_write.go`, tested in `out_test.go` |
-| The tests | `curation-service/cmd/api/handlers/items_test.go` (putting in, a group's followers too, taking out, ordering, which hold a post, the rate limit, tags when asked for), `pins_test.go`, `covers_test.go`, `publish_test.go` and `suggestions_test.go`; against MySQL (`ACCESS_TEST_DSN`, [Getting started](getting-started.md)), in `graph-grpc-service/data/repositories/`, `collection_items_integration_test.go` (the order, and who sees which), `collection_drafts_integration_test.go` (a draft listed to its maker alone) and `collection_suggestions_integration_test.go` (what is suggested, in what order, a draft to its maker alone); `activitypub-service/ap/collection_announcement_test.go` (the announcement post) and `cmd/api/handlers/collections_test.go` (a draft sent nowhere, the announcement sent once and deleted with the collection) |
+| The tests | `curation-service/cmd/api/handlers/items_test.go` (putting in, a follower's post waiting for approval, taking out, who put a post in, ordering, which hold a post, the rate limit, tags when asked for), `pins_test.go`, `covers_test.go`, `publish_test.go` and `suggestions_test.go`; against MySQL (`ACCESS_TEST_DSN`, [Getting started](getting-started.md)), in `graph-grpc-service/data/repositories/`, `collection_items_integration_test.go` (the order, and who sees which), `collection_drafts_integration_test.go` (a draft listed to its maker alone) and `collection_suggestions_integration_test.go` (what is suggested, in what order, a draft to its maker alone); `activitypub-service/ap/collection_announcement_test.go` (the announcement post) and `cmd/api/handlers/collections_test.go` (a draft sent nowhere, the announcement sent once and deleted with the collection) |
+| Who may add | `anahita-libs/permissions/collection_items.go` (`ItemDecision`), `anahita-libs/constants/collection_items.go` |
 | Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` (`IsCollection`, either kind); in curation-service, `constants.Kind` |
 | A timeline's dates and order | `anahita-libs/timelines`; newest first is `BrowseNeighbours`'s `arranged` ordering with `desc` |
 | Items in order | `BrowseNeighbours` with the `arranged` ordering (`graph-grpc-service/data/repositories/graph.go`) |
@@ -273,6 +291,3 @@ reference has each, from the code ([curation-service](api/index.html)).
 Not yet, in the order of [the plan](plans/collections.md#status):
 
 - Collections received from other servers, of either kind.
-- Who else may add to a collection that is not a group's (mutuals,
-  people followed, followers, or people invited), and "Added by" on a
-  post somebody else put in (decision 26 of the plan).

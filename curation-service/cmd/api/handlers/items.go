@@ -104,9 +104,11 @@ type HoldersRequest struct {
 	OwnerID int64 `query:"owner_id" validate:"omitempty,numeric"`
 }
 
-// HoldersResponse is the ids of the collections that hold it.
+// HoldersResponse is the ids of the collections that hold it, and of
+// those where it waits for approval, asked for by the viewer.
 type HoldersResponse struct {
-	Data []int64 `json:"data"`
+	Data    []int64 `json:"data"`
+	Waiting []int64 `json:"waiting"`
 }
 
 // Items lists the posts in a collection, in its order, as the viewer may
@@ -172,12 +174,15 @@ func (h *CollectionHandler) Items(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	items := inOrder(ids, read)
-	if h.kind.Dated {
-		if err := h.attachDates(collection.ID, items); err != nil {
-			log.Println(err)
-			return c.NoContent(http.StatusInternalServerError)
-		}
+	held, err := h.items(collection.ID)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
 	}
+	if h.kind.Dated {
+		attachDates(held, items)
+	}
+	h.attachAddedBy(collection, held, items, viewer)
 
 	batchPresignPaths(h.Env, items)
 	an_handlers.SetListPostFlags(c, h.Srv.ActorsGRPC, h.Srv.SocialgraphGRPC, items, viewer)
@@ -205,11 +210,7 @@ func inOrder(ids []int64, read []*entities.AnahitaNode) []*entities.AnahitaNode 
 
 // attachDates gives each post read from a timeline its date and caption
 // there, from the edges to them.
-func (h *CollectionHandler) attachDates(timelineID int64, items []*entities.AnahitaNode) error {
-	held, err := h.items(timelineID)
-	if err != nil {
-		return err
-	}
+func attachDates(held []*entities.AnahitaEdge, items []*entities.AnahitaNode) {
 	dated := map[int64]*entities.Dated{}
 	for _, edge := range held {
 		dated[edge.NodeBID] = timelines.Read(edge.Meta)
@@ -217,14 +218,44 @@ func (h *CollectionHandler) attachDates(timelineID int64, items []*entities.Anah
 	for _, item := range items {
 		item.Dated = dated[item.ID]
 	}
-	return nil
+}
+
+// attachAddedBy names who put each post in, where that was neither the
+// profile the collection is on nor whoever made it: somebody its setting
+// approved after they asked (requests.go), or another of its admins. A name that cannot be
+// read is left out, and the post shown as any other.
+func (h *CollectionHandler) attachAddedBy(collection *entities.AnahitaNode, held []*entities.AnahitaEdge,
+	items []*entities.AnahitaNode, viewer *entities.Viewer) {
+	by := map[int64]int64{}
+	ids := []int64{}
+	seen := map[int64]bool{}
+	for _, edge := range held {
+		if edge.CreatedBy <= 0 || edge.CreatedBy == collection.OwnerID || edge.CreatedBy == collection.CreatedBy {
+			continue
+		}
+		by[edge.NodeBID] = edge.CreatedBy
+		if !seen[edge.CreatedBy] {
+			seen[edge.CreatedBy] = true
+			ids = append(ids, edge.CreatedBy)
+		}
+	}
+	if len(ids) == 0 {
+		return
+	}
+	people := h.people(ids, viewer)
+	for _, item := range items {
+		if person, ok := people[by[item.ID]]; ok {
+			item.AddedBy = person
+		}
+	}
 }
 
 // PutItem puts a post at the end of a collection, or in a timeline at its
 // date. Anybody who may change the collection may put in any post they can
 // see, as anybody may cite one in an article; a post in it already stays
 // where it is, but in a timeline its date and caption change when they are
-// sent, by whoever may change the timeline.
+// sent, by whoever may change the timeline. Anybody else whom the
+// profile's setting lets ask has the post wait for approval (ask).
 func (h *CollectionHandler) PutItem(c echo.Context) error {
 	var (
 		req    = &PutItemRequest{}
@@ -244,7 +275,8 @@ func (h *CollectionHandler) PutItem(c echo.Context) error {
 	if status != 0 {
 		return c.NoContent(status)
 	}
-	if !h.mayPutIn(collection, viewer) {
+	changes := h.mayChange(collection, viewer)
+	if !changes && !h.mayAsk(collection, viewer) {
 		return c.NoContent(http.StatusForbidden)
 	}
 
@@ -276,6 +308,11 @@ func (h *CollectionHandler) PutItem(c echo.Context) error {
 				Description: "a date is one of its precision, and a caption at most 500 letters",
 			})
 		}
+	}
+
+	// Anybody else waits for approval.
+	if !changes {
+		return h.ask(c, collection, held, post, dated, dated != nil && (req.Date != "" || req.Caption != nil), viewer)
 	}
 
 	last := int32(0)
@@ -326,8 +363,8 @@ func (h *CollectionHandler) PutItem(c echo.Context) error {
 }
 
 // DeleteItem takes a post out of a collection: for whoever may change the
-// collection, and for the post's author, who is not asked before their
-// post is put in one and may always take it out.
+// collection, for whoever put it in, and for the post's author, who is not
+// asked before their post is put in one and may always take it out.
 func (h *CollectionHandler) DeleteItem(c echo.Context) error {
 	var (
 		req    = &ItemRequest{}
@@ -359,7 +396,7 @@ func (h *CollectionHandler) DeleteItem(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 
-	if !h.mayChange(collection, viewer) && !h.wrote(req.PostID, viewer) {
+	if !h.mayChange(collection, viewer) && putInBy != viewer.ID && !h.wrote(req.PostID, viewer) {
 		return c.NoContent(http.StatusForbidden)
 	}
 
@@ -477,32 +514,6 @@ func (h *CollectionHandler) mayChange(collection *entities.AnahitaNode, viewer *
 	return ok
 }
 
-// mayPutIn says whether the viewer may put posts in a collection: whoever
-// may change it, and on a group whoever the group lets post collections
-// there, its followers when its setting says so (the user, 2026-12-07).
-// They put posts in, and no more: taking out and ordering stay with whoever
-// may change it. Not on a person's profile, whose setting is for posting
-// there, nor an event's, whose collections are its hosts'.
-func (h *CollectionHandler) mayPutIn(collection *entities.AnahitaNode, viewer *entities.Viewer) bool {
-	if h.mayChange(collection, viewer) {
-		return true
-	}
-	if collection.OwnerType != libs.NodeActorGroupEntityType || !viewer.HasScope(libs.OAuthScopeMediaWrite) {
-		return false
-	}
-	group, err := h.Srv.ActorsGRPC.Read(collection.OwnerID, viewer)
-	if err != nil || group == nil || group.Type != libs.NodeActorGroupEntityType {
-		return false
-	}
-	relations, err := h.Srv.SocialgraphGRPC.Browse([]int64{group.ID}, viewer.ID)
-	if err != nil {
-		log.Println(err)
-		return false
-	}
-	ok, _ := permissions.CanPostTo(viewer, group, relations[group.ID], constants.CurationService, h.kind.Name)
-	return ok
-}
-
 // wrote says whether the viewer wrote a post.
 func (h *CollectionHandler) wrote(postID int64, viewer *entities.Viewer) bool {
 	if viewer == nil || viewer.ID <= 0 {
@@ -527,7 +538,7 @@ func (h *CollectionHandler) Holders(c echo.Context) error {
 	if owner == 0 {
 		owner = viewer.ID
 	}
-	resp := &HoldersResponse{Data: []int64{}}
+	resp := &HoldersResponse{Data: []int64{}, Waiting: []int64{}}
 
 	// Every collection citing it, then those of the owner the viewer may
 	// see. A post is in few collections; a limit on reading them would
@@ -541,9 +552,26 @@ func (h *CollectionHandler) Holders(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	// And those where the viewer asked for it to go in, and it waits.
+	asked, err := h.Srv.GraphEdgeGRPC.BatchReadByFilters(&services.GraphEdgeBatchReadByFiltersRequest{
+		NodeBID:   req.PostID,
+		NodeAType: h.kind.Type,
+		Types:     []string{libs.EdgeMediumItemRequestType},
+	})
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
 	ids := []int64{}
+	held := map[int64]bool{}
 	for _, edge := range edges {
 		ids = append(ids, edge.NodeAID)
+		held[edge.NodeAID] = true
+	}
+	for _, edge := range asked {
+		if edge.CreatedBy == viewer.ID {
+			ids = append(ids, edge.NodeAID)
+		}
 	}
 	if len(ids) == 0 {
 		return c.JSON(http.StatusOK, resp)
@@ -554,8 +582,13 @@ func (h *CollectionHandler) Holders(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	for _, node := range nodes {
-		if node != nil && node.OwnerID == owner && node.Type == h.kind.Type {
+		if node == nil || node.OwnerID != owner || node.Type != h.kind.Type {
+			continue
+		}
+		if held[node.ID] {
 			resp.Data = append(resp.Data, node.ID)
+		} else {
+			resp.Waiting = append(resp.Waiting, node.ID)
 		}
 	}
 	return c.JSON(http.StatusOK, resp)

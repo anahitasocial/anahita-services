@@ -78,8 +78,8 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#photo-service">Photo posts</a> <span class="count">16</span></li>
 <li><a href="#video-service">Video and audio posts</a> <span class="count">22</span></li>
 <li><a href="#audio">Audio posts</a> <span class="count">1</span></li>
-<li><a href="#collections">Collections</a> <span class="count">21</span></li>
-<li><a href="#timelines">Timelines</a> <span class="count">21</span></li>
+<li><a href="#collections">Collections</a> <span class="count">24</span></li>
+<li><a href="#timelines">Timelines</a> <span class="count">24</span></li>
 <li><a href="#like-service">Likes</a> <span class="count">3</span></li>
 <li><a href="#link-preview-service">Link previews</a> <span class="count">4</span></li>
 <li><a href="#hashtag-service">Hashtags</a> <span class="count">10</span></li>
@@ -99,7 +99,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">202</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">203</span></li>
 </ul>
 </nav>
 <main>
@@ -9828,11 +9828,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).EditOrder</code></p>
 </details>
-<details class="route" id="putCollectionsByIdItemsByPostId" data-search="put /collections/{id}/items/{post_id} put a post in a collection at the end. any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. for whoever may change the collection, and on a group whoever the group lets post collections there.
+<details class="route" id="putCollectionsByIdItemsByPostId" data-search="put /collections/{id}/items/{post_id} put a post in a collection at the end. any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. for whoever may change the collection; a follower of the profile it is on, where its setting is `approve`, asks, and the post waits for approval (202).
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method put">PUT</span> <code class="path">/collections/{id}/items/{post_id}</code> <span class="summary">Put a post in a collection</span></summary>
-<div class="description"><p>At the end. Any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. For whoever may change the collection, and on a group whoever the group lets post collections there.</p></div>
+<div class="description"><p>At the end. Any post the viewer can see, of any kind, but a reply or a collection; one in it already stays where it is. For whoever may change the collection; a follower of the profile it is on, where its setting is <code>approve</code>, asks, and the post waits for approval (202).</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -9846,21 +9846,22 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <table class="answers">
 <tbody>
 <tr><td class="status s2">200</td><td>it is in the collection</td></tr>
+<tr><td class="status s2">202</td><td>it waits for approval<div class="body"><a href="#schema-curation.WaitingResponse">curation.WaitingResponse</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not put posts in the collection</td></tr>
 <tr><td class="status s4">404</td><td>there is no such collection or post that the viewer may see</td></tr>
-<tr><td class="status s4">422</td><td><code>item_not_allowed</code>: a reply or a collection; <code>collection_full</code>: it holds 100 posts<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td><code>item_not_allowed</code>: a reply or a collection; <code>collection_full</code>: it holds 100 posts; <code>requests_full</code>: 100 wait for approval already<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td>the viewer put in 200 posts in the last hour</td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).PutItem</code></p>
 </details>
-<details class="route" id="deleteCollectionsByIdItemsByPostId" data-search="delete /collections/{id}/items/{post_id} take a post out of a collection for whoever may change the collection, and for the post&#39;s author, who may always take their post out.
+<details class="route" id="deleteCollectionsByIdItemsByPostId" data-search="delete /collections/{id}/items/{post_id} take a post out of a collection for whoever may change the collection, for whoever put the post in, and for the post&#39;s author, who may always take their post out.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method delete">DELETE</span> <code class="path">/collections/{id}/items/{post_id}</code> <span class="summary">Take a post out of a collection</span></summary>
-<div class="description"><p>For whoever may change the collection, and for the post&#39;s author, who may always take their post out.</p></div>
+<div class="description"><p>For whoever may change the collection, for whoever put the post in, and for the post&#39;s author, who may always take their post out.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -10022,6 +10023,83 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).EditReplyAccess</code></p>
+</details>
+<details class="route" id="getCollectionsByIdRequests" data-search="get /collections/{id}/requests the posts waiting to go in a collection every one, the newest asked first, to whoever may change the collection; their own, to anybody else. each carries who asked (`added_by`) and, in a timeline, the date and caption asked for. at most 100.
+
+who may call it: somebody signed in.">
+<summary><span class="method get">GET</span> <code class="path">/collections/{id}/requests</code> <span class="summary">The posts waiting to go in a collection</span></summary>
+<div class="description"><p>Every one, the newest asked first, to whoever may change the collection; their own, to anybody else. Each carries who asked (<code>added_by</code>) and, in a timeline, the date and caption asked for. At most 100.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The collection&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-MediumNodeItem">MediumNodeItem</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection that the viewer may see</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).Requests</code></p>
+</details>
+<details class="route" id="deleteCollectionsByIdRequestsByPostId" data-search="delete /collections/{id}/requests/{post_id} decline or withdraw a post waiting to go in a collection declined by whoever may change the collection, or withdrawn by whoever asked.
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method delete">DELETE</span> <code class="path">/collections/{id}/requests/{post_id}</code> <span class="summary">Decline or withdraw a post waiting to go in a collection</span></summary>
+<div class="description"><p>Declined by whoever may change the collection, or withdrawn by whoever asked.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The collection&#39;s id.</td></tr>
+<tr><td><code>post_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>it waits no more</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>nothing waits for that post that the viewer may take away</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).DeleteRequest</code></p>
+</details>
+<details class="route" id="postCollectionsByIdRequestsByPostIdApprove" data-search="post /collections/{id}/requests/{post_id}/approve approve a post waiting to go in a collection by whoever may change the collection. it goes in as if whoever asked put it in, at the end, or in a timeline at the date asked for, and its author is told.
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method post">POST</span> <code class="path">/collections/{id}/requests/{post_id}/approve</code> <span class="summary">Approve a post waiting to go in a collection</span></summary>
+<div class="description"><p>By whoever may change the collection. It goes in as if whoever asked put it in, at the end, or in a timeline at the date asked for, and its author is told.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The collection&#39;s id.</td></tr>
+<tr><td><code>post_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>it is in the collection</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change the collection</td></tr>
+<tr><td class="status s4">404</td><td>nothing waits for that post</td></tr>
+<tr><td class="status s4">422</td><td><code>collection_full</code>: it holds 100 posts<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).ApproveRequest</code></p>
 </details>
 <details class="route" id="patchCollectionsByIdWarning" data-search="patch /collections/{id}/warning give it a content warning, or take it off as for any post: its kind, and for `other` its words. an empty `warning` takes it off.
 
@@ -10430,11 +10508,11 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).EditOrder</code></p>
 </details>
-<details class="route" id="putTimelinesByIdItemsByPostId" data-search="put /timelines/{id}/items/{post_id} put a post in a timeline at its date: the one sent, as precise as `precision` says, or else the post&#39;s own, to the minute; with its caption, if one is sent. any post the viewer can see, of any kind, but a reply, a collection or a timeline. for whoever may change the timeline, and on a group whoever the group lets post timelines there. sent again for a post in it, by whoever may change the timeline, its date or its caption change, and it moves to its new date.
+<details class="route" id="putTimelinesByIdItemsByPostId" data-search="put /timelines/{id}/items/{post_id} put a post in a timeline at its date: the one sent, as precise as `precision` says, or else the post&#39;s own, to the minute; with its caption, if one is sent. any post the viewer can see, of any kind, but a reply, a collection or a timeline. for whoever may change the timeline; a follower of the profile it is on, where its setting is `approve`, asks, and the post waits for approval with its date and caption (202). sent again for a post in it, by whoever may change the timeline, its date or its caption change, and it moves to its new date.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method put">PUT</span> <code class="path">/timelines/{id}/items/{post_id}</code> <span class="summary">Put a post in a timeline</span></summary>
-<div class="description"><p>At its date: the one sent, as precise as <code>precision</code> says, or else the post&#39;s own, to the minute; with its caption, if one is sent. Any post the viewer can see, of any kind, but a reply, a collection or a timeline. For whoever may change the timeline, and on a group whoever the group lets post timelines there. Sent again for a post in it, by whoever may change the timeline, its date or its caption change, and it moves to its new date.</p></div>
+<div class="description"><p>At its date: the one sent, as precise as <code>precision</code> says, or else the post&#39;s own, to the minute; with its caption, if one is sent. Any post the viewer can see, of any kind, but a reply, a collection or a timeline. For whoever may change the timeline; a follower of the profile it is on, where its setting is <code>approve</code>, asks, and the post waits for approval with its date and caption (202). Sent again for a post in it, by whoever may change the timeline, its date or its caption change, and it moves to its new date.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -10457,21 +10535,22 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <table class="answers">
 <tbody>
 <tr><td class="status s2">200</td><td>it is in the timeline</td></tr>
+<tr><td class="status s2">202</td><td>it waits for approval<div class="body"><a href="#schema-curation.WaitingResponse">curation.WaitingResponse</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not put posts in the timeline</td></tr>
 <tr><td class="status s4">404</td><td>there is no such timeline or post that the viewer may see</td></tr>
-<tr><td class="status s4">422</td><td><code>item_not_allowed</code>: a reply or a timeline; <code>timeline_full</code>: it holds 100 posts; <code>date_invalid</code>: a date not of its precision, or a caption longer than 500 letters<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td><code>item_not_allowed</code>: a reply or a timeline; <code>timeline_full</code>: it holds 100 posts; <code>requests_full</code>: 100 wait for approval already; <code>date_invalid</code>: a date not of its precision, or a caption longer than 500 letters<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td>the viewer put in 200 posts in the last hour</td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).PutItem</code></p>
 </details>
-<details class="route" id="deleteTimelinesByIdItemsByPostId" data-search="delete /timelines/{id}/items/{post_id} take a post out of a timeline for whoever may change the timeline, and for the post&#39;s author, who may always take their post out.
+<details class="route" id="deleteTimelinesByIdItemsByPostId" data-search="delete /timelines/{id}/items/{post_id} take a post out of a timeline for whoever may change the timeline, for whoever put the post in, and for the post&#39;s author, who may always take their post out.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method delete">DELETE</span> <code class="path">/timelines/{id}/items/{post_id}</code> <span class="summary">Take a post out of a timeline</span></summary>
-<div class="description"><p>For whoever may change the timeline, and for the post&#39;s author, who may always take their post out.</p></div>
+<div class="description"><p>For whoever may change the timeline, for whoever put the post in, and for the post&#39;s author, who may always take their post out.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -10633,6 +10712,83 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).EditReplyAccess</code></p>
+</details>
+<details class="route" id="getTimelinesByIdRequests" data-search="get /timelines/{id}/requests the posts waiting to go in a timeline every one, the newest asked first, to whoever may change the timeline; their own, to anybody else. each carries who asked (`added_by`) and, in a timeline, the date and caption asked for. at most 100.
+
+who may call it: somebody signed in.">
+<summary><span class="method get">GET</span> <code class="path">/timelines/{id}/requests</code> <span class="summary">The posts waiting to go in a timeline</span></summary>
+<div class="description"><p>Every one, the newest asked first, to whoever may change the timeline; their own, to anybody else. Each carries who asked (<code>added_by</code>) and, in a timeline, the date and caption asked for. At most 100.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The collection&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-MediumNodeItem">MediumNodeItem</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">404</td><td>there is no such collection that the viewer may see</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).Requests</code></p>
+</details>
+<details class="route" id="deleteTimelinesByIdRequestsByPostId" data-search="delete /timelines/{id}/requests/{post_id} decline or withdraw a post waiting to go in a timeline declined by whoever may change the timeline, or withdrawn by whoever asked.
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method delete">DELETE</span> <code class="path">/timelines/{id}/requests/{post_id}</code> <span class="summary">Decline or withdraw a post waiting to go in a timeline</span></summary>
+<div class="description"><p>Declined by whoever may change the timeline, or withdrawn by whoever asked.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The collection&#39;s id.</td></tr>
+<tr><td><code>post_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>it waits no more</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>nothing waits for that post that the viewer may take away</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).DeleteRequest</code></p>
+</details>
+<details class="route" id="postTimelinesByIdRequestsByPostIdApprove" data-search="post /timelines/{id}/requests/{post_id}/approve approve a post waiting to go in a timeline by whoever may change the timeline. it goes in as if whoever asked put it in, at the end, or in a timeline at the date asked for, and its author is told.
+
+who may call it: somebody signed in, with a token that carries `media:write`.">
+<summary><span class="method post">POST</span> <code class="path">/timelines/{id}/requests/{post_id}/approve</code> <span class="summary">Approve a post waiting to go in a timeline</span></summary>
+<div class="description"><p>By whoever may change the timeline. It goes in as if whoever asked put it in, at the end, or in a timeline at the date asked for, and its author is told.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The collection&#39;s id.</td></tr>
+<tr><td><code>post_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>it is in the collection</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change the collection</td></tr>
+<tr><td class="status s4">404</td><td>nothing waits for that post</td></tr>
+<tr><td class="status s4">422</td><td><code>collection_full</code>: it holds 100 posts<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).ApproveRequest</code></p>
 </details>
 <details class="route" id="patchTimelinesByIdWarning" data-search="patch /timelines/{id}/warning give it a content warning, or take it off as for any post: its kind, and for `other` its words. an empty `warning` takes it off.
 
@@ -14177,13 +14333,14 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-MediumNode" data-search="mediumnode access alias allow_download audio author authorized citation_count comment_count comment_status content cover_urls created_at dated deleted draft editor enabled files hidden id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer item_count language library_only likes_count link_preview link_previews media_elsewhere media_removed mimetype newest_first origin_domain owner parent_id pinned portrait_urls quote quote_count quote_id quote_policy reply_access repost_count root root_id title type updated_at uri video view_count warning written_by">
+<div class="route schema" id="schema-MediumNode" data-search="mediumnode access added_by alias allow_download audio author authorized citation_count comment_count comment_status content cover_urls created_at dated deleted draft editor enabled files hidden id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer item_count language library_only likes_count link_preview link_previews media_elsewhere media_removed mimetype newest_first origin_domain owner parent_id pinned portrait_urls quote quote_count quote_id quote_policy reply_access repost_count root root_id title type updated_at uri video view_count warning written_by">
 <h3>MediumNode</h3>
 <p>A post or a reply, read on its own or answered with after a change.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>access</code></td><td>string</td><td>Who may see it: <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code> or <code>myself</code> (<a href="../permissions.md">permissions.md</a>).</td></tr>
+<tr><td><code>added_by</code></td><td><a href="#schema-Author">Author</a></td><td>On a post in a collection&#39;s list of posts: who put it in, when that was neither the profile it is on nor whoever made the collection.</td></tr>
 <tr><td><code>alias</code></td><td>string</td><td>Its short name, where it has one.</td></tr>
 <tr><td><code>allow_download</code></td><td>boolean</td><td>Whether whoever can see it may download what it holds. Sent on a post that holds a file, for whoever may change it.</td></tr>
 <tr><td><code>audio</code></td><td><a href="#schema-Audio">Audio</a></td><td>What an audio post plays (roadmap row 137).</td></tr>
@@ -14241,13 +14398,14 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-MediumNodeItem" data-search="mediumnodeitem access alias audio author authorized comment_count content cover_urls created_at dated deleted draft files hashtags hidden id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer item_count language library_only likes_count link_preview link_previews locations media_elsewhere media_removed mentions mimetype newest_first origin_domain owner parent_id portrait_urls quote quote_count quote_id repost_count root_id title type uri video warning written_by">
+<div class="route schema" id="schema-MediumNodeItem" data-search="mediumnodeitem access added_by alias audio author authorized comment_count content cover_urls created_at dated deleted draft files hashtags hidden id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer item_count language library_only likes_count link_preview link_previews locations media_elsewhere media_removed mentions mimetype newest_first origin_domain owner parent_id portrait_urls quote quote_count quote_id repost_count root_id title type uri video warning written_by">
 <h3>MediumNodeItem</h3>
 <p>A post or a reply in a list.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>access</code></td><td>string</td><td>Who may see it: <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code> or <code>myself</code> (<a href="../permissions.md">permissions.md</a>).</td></tr>
+<tr><td><code>added_by</code></td><td><a href="#schema-Author">Author</a></td><td>On a post in a collection&#39;s list of posts: who put it in, when that was neither the profile it is on nor whoever made the collection.</td></tr>
 <tr><td><code>alias</code></td><td>string</td><td>Its short name, where it has one.</td></tr>
 <tr><td><code>audio</code></td><td><a href="#schema-Audio">Audio</a></td><td>What an audio post plays (roadmap row 137).</td></tr>
 <tr><td><code>author</code></td><td><a href="#schema-Author">Author</a></td><td>Related Entities</td></tr>
@@ -14319,7 +14477,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-NodeAuthorized" data-search="nodeauthorized add_follower administration audiences block_from_owner comment composers delete download edit hide invite like pin quote">
+<div class="route schema" id="schema-NodeAuthorized" data-search="nodeauthorized add_follower administration asks audiences block_from_owner comment composers delete download edit hide invite like pin quote">
 <h3>NodeAuthorized</h3>
 <p>What the viewer may do with what it is sent with, as the server&#39;s own rules answer. edit, delete and administration are always there. The rest are left out when not worked out for this answer, so that a client can tell &#34;no&#34; from &#34;not answered here&#34; (see entities.AnahitaNodeAuthorized); composers is left out when empty too, since every person and group answer works it out.</p>
 <table>
@@ -14327,6 +14485,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>add_follower</code></td><td>boolean</td><td>On a profile: whether the viewer may add a follower to it.</td></tr>
 <tr><td><code>administration</code> <span class="required">always</span></td><td>boolean</td><td>Whether the viewer may look after it: on a profile, its settings.</td></tr>
+<tr><td><code>asks</code></td><td>list of string</td><td>On a profile: the kinds of collection (<code>collection</code>, <code>timeline</code>) whose collections there the viewer may ask to add posts to, each waiting for approval. Left out when none.</td></tr>
 <tr><td><code>audiences</code></td><td>list of string</td><td>On a person or group: who a new post there may be shown to. On a post: who it may be changed to be shown to, for somebody who may edit it. Widest first; left out otherwise.</td></tr>
 <tr><td><code>block_from_owner</code></td><td>boolean</td><td>On a post or a reply in a group or an event: whether the viewer may block its writer from there, as the group.</td></tr>
 <tr><td><code>comment</code></td><td>boolean</td><td>Whether the viewer may reply to it.</td></tr>
@@ -16253,13 +16412,24 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-curation.HoldersResponse" data-search="curation.holdersresponse data">
+<div class="route schema" id="schema-curation.HoldersResponse" data-search="curation.holdersresponse data waiting">
 <h3>curation.HoldersResponse</h3>
-<p>The ids of the collections that hold it.</p>
+<p>The ids of the collections that hold it, and of those where it waits for approval, asked for by the viewer.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>data</code> <span class="required">always</span></td><td>list of integer or null</td><td></td></tr>
+<tr><td><code>waiting</code> <span class="required">always</span></td><td>list of integer or null</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-curation.WaitingResponse" data-search="curation.waitingresponse waiting">
+<h3>curation.WaitingResponse</h3>
+<p>WaitingResponse says a post waits for approval.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>waiting</code> <span class="required">always</span></td><td>boolean</td><td></td></tr>
 </tbody>
 </table>
 </div>

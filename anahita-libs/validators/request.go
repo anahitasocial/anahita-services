@@ -1,6 +1,7 @@
 package validators
 
 import (
+	"anahita-libs/constants"
 	"anahita-libs/posts"
 	"anahita-libs/requests"
 	"net/http"
@@ -106,6 +107,11 @@ func validateActorAddPermissionAccess(fl validator.FieldLevel) bool {
 	case "like":
 		return access == "registered" || access == "followers" || access == "admins"
 
+	case "collection", "timeline":
+		// Its admins alone, or its followers too, each post approved first
+		// (permissions.ItemDecision).
+		return access == constants.ItemAccessOwner || access == constants.ItemAccessApprove
+
 	default:
 		// Posts, and who can add followers. A group follows nobody, so
 		// leaders and mutuals have nothing to match.
@@ -143,6 +149,11 @@ func validatePersonAddPermissionAccess(fl validator.FieldLevel) bool {
 		// anybody signed in, each approved first, or nobody. See
 		// permissions.TagDecision.
 		return access == "registered" || access == "approve" || access == "admins"
+
+	case "collection", "timeline":
+		// Only the person, or their followers too, each post approved
+		// first (permissions.ItemDecision).
+		return access == constants.ItemAccessOwner || access == constants.ItemAccessApprove
 
 	case "follower":
 		// Not enforced for people — anybody may follow a person — so the

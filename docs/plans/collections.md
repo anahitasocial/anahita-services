@@ -137,7 +137,7 @@ On 2026-12-07:
 
 On 2026-12-07, after the web app's collections:
 
-26. **Who can add,** a setting of each collection of any kind, as Who can
+26. *(Made smaller by decision 60.)* **Who can add,** a setting of each collection of any kind, as Who can
     reply is: only its owner (the default), mutuals, people the owner
     follows, the owner's followers, or invited people, who are told and
     may add once they accept. Not anybody with an account here, which
@@ -155,7 +155,7 @@ On 2026-12-07, after the web app's collections:
     edge: the date as precise as it is known, and a label such as "Launch"
     or "Stage 2". No description: the post is the description. Both are
     edited in its row in Arrange.
-29. **No horizontal timeline,** for now: there is no example of one to
+29. *(Superseded by decision 59.)* **No horizontal timeline,** for now: there is no example of one to
     follow.
 30. *(Superseded by decision 41.)* **An album is MUI's masonry Image List:** pictures alone, no cards,
     three columns, two on a mobile. A post of several photos shows its
@@ -381,6 +381,31 @@ Later on 2026-12-08, after the first timeline of a history was tried:
     post's own title, added, changed and removed from the card's ⋮;
     to other servers it is each item's `summary`. Labels, never
     released, became captions.
+
+On 2026-12-08, evening, after the timeline was tried in the light box:
+
+59. **A timeline's light box is a carousel** (decision 29 superseded):
+    the card on show large, its neighbours faded at the sides, and under
+    it a line of dates with a thumbnail for each post. It is a row the
+    browser scrolls and brings to rest on one card for one swipe, as a
+    profile's photos are, not gestures of our own, which a trackpad's
+    glide defeated. Its cards are read there, not pressed; the post is on
+    its own page. A card's ⋮ (Edit, Reset, Remove) replaced Arrange in a
+    timeline, and its posts glide to their places after a change.
+60. **Who can add, as built** (decision 26 made smaller): consent in
+    the act of adding, as a wiki has it (the user, 2026-12-08). A
+    profile's collections and timelines are made and filled by the
+    profile and its admins (an event's hosts) alone. Its Permissions tab
+    says whether its followers may ask: "Only me" (admins on a group or
+    an event), the default, or "Followers, approved first". A follower's
+    post then waits, seen by them and whoever may change the collection,
+    who is told and approves or declines it, from the notification or a
+    Waiting list on the collection's page; approved, it goes in as put in
+    by whoever asked, and says "Added by" and their name. Its date and
+    caption are then the profile's; whoever asked may take it out. No
+    invitations, and nobody adds at once to somebody else's collection.
+    Working on one together is done on a group or an event, by its
+    admins.
 
 ## What exists today
 
@@ -649,7 +674,7 @@ timelines 2; Who can add 1.
 | 5. Drafts made from Add to collection with their audience, the Draft chip and Publish, the announcement post, authors told once, suggested collections, Remove in Cited by | ✅ | Done 2026-12-08; begun 2026-12-07 (decisions 49 to 52, 54, 55); drafts, Publish, authors told once, suggested collections and Remove in Cited by in the services and the web app; the announcement post in activitypub-service |
 | 6. Receiving collections from other servers | ⬜ | Decision 48 |
 | 7. Timelines: dates as precise as known and captions, MUI's Timeline, newest first, sent as decision 47 says | ✅ | Done 2026-12-08 (decisions 27 to 29, 47, 56 to 58): `timeline.v1` at `/timelines/` with dates, captions, their order and newest first ([Timelines](../collections.md#timelines)), sent to other servers as decision 47 says ([Posts going out](../federation.md#posts-going-out)); in the web app, a Timelines tab, Add to timeline, a card's ⋮ with Edit (its date and caption together), Reset and Remove, the cards gliding to their new places, no Arrange, the page on MUI's Timeline (`@mui/lab`), small cards alternating on either side, Oldest first or Newest first on the page |
-| 8. Who can add: the setting, invitations, Added by | ⬜ | Decision 26 |
+| 8. Who can add: the profile's setting, Added by | ✅ | Decisions 26, 60 |
 | 9. Music albums, audio posts of many tracks | ➡️ | A row of its own (decision 42) |
 | 10. The docs and the changelogs of each, as each lands | ⬜ | |
 
