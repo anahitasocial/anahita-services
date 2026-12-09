@@ -628,7 +628,7 @@ timelines 2; Who can add 1.
 | 4. A photo post's views: Masonry, Grid, the carousel, a Slide show | ✅ | The web app, 2026-12-07 (decision 41); Stacked built and taken out the same day, its photos too large to be seen whole |
 | 5. Drafts made from Add to collection with their audience, the Draft chip and Publish, the announcement post, authors told once, suggested collections, Remove in Cited by | ✅ | Done 2026-12-08; begun 2026-12-07 (decisions 49 to 52, 54, 55); drafts, Publish, authors told once, suggested collections and Remove in Cited by in the services and the web app; the announcement post in activitypub-service |
 | 6. Receiving collections from other servers | ⬜ | Decision 48 |
-| 7. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, sent as decision 47 says | ⬜ | Decisions 27 to 29 and 47; `@mui/lab` needs `@mui/material` 9.6 |
+| 7. Timelines: dates as precise as known and labels, MUI's Timeline, newest first, sent as decision 47 says | 🚧 | Begun 2026-12-08 (decisions 27 to 29, 47, 56, 57): the services' part done, `timeline.v1` at `/timelines/` with dates, labels, their order and newest first ([Timelines](../collections.md#timelines)); next, sending them (decision 47), then the web app, on `@mui/lab` with `@mui/material` 9.6 |
 | 8. Who can add: the setting, invitations, Added by | ⬜ | Decision 26 |
 | 9. Music albums, audio posts of many tracks | ➡️ | A row of its own (decision 42) |
 | 10. The docs and the changelogs of each, as each lands | ⬜ | |

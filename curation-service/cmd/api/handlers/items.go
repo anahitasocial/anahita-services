@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"sort"
 	"strconv"
 	"time"
 
@@ -13,9 +14,11 @@ import (
 	"anahita-libs/event"
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/permissions"
+	"anahita-libs/posts"
 	"anahita-libs/ratelimit"
 	"anahita-libs/requests"
 	"anahita-libs/responses"
+	"anahita-libs/timelines"
 	"curation/constants"
 
 	"github.com/labstack/echo/v4"
@@ -57,6 +60,29 @@ type ItemRequest struct {
 	PostID int64 `param:"post_id" validate:"required,numeric"`
 }
 
+// PutItemRequest puts a post in a collection, and in a timeline gives it
+// its date and label, or changes them.
+type PutItemRequest struct {
+	// The collection's id.
+	ID int64 `param:"id" validate:"required,numeric"`
+	// The post's id.
+	PostID int64 `param:"post_id" validate:"required,numeric"`
+	// In a timeline, its date, as precise as `precision` says: `1912`,
+	// `1912-04`, `1912-04-15`, or `1969-07-20T20:17Z` with its zone. Left
+	// out, the post's own date, to the minute, when it is put in; as it
+	// was, when it is in already.
+	Date string `json:"date" form:"date" validate:"omitempty,max=32"`
+	// How precise the date is: `year`, `month`, `day` or `minute`.
+	Precision string `json:"precision" form:"precision" validate:"omitempty,oneof=year month day minute"`
+	// In a timeline, a short label: "Launch", "Stage 2"; empty for none.
+	// Left out, as it was.
+	Label *string `json:"label" form:"label" validate:"omitempty,max=160"`
+}
+
+// ErrDateInvalid is a date that is not one of its precision, or a label
+// too long.
+const ErrDateInvalid = "date_invalid"
+
 // OrderRequest is a collection's items in a new order.
 type OrderRequest struct {
 	// The collection's id.
@@ -84,7 +110,7 @@ type HoldersResponse struct {
 // Items lists the posts in a collection, in its order, as the viewer may
 // see each: a post they could not see anyway is left out, and the total
 // is of the ones they can.
-func (h *collectionHandler) Items(c echo.Context) error {
+func (h *CollectionHandler) Items(c echo.Context) error {
 	var (
 		req    = &ItemsRequest{Limit: libs.RequestLimitDefault}
 		viewer = getViewer(c)
@@ -104,11 +130,17 @@ func (h *collectionHandler) Items(c echo.Context) error {
 	resp.Pagination.Offset = req.Offset
 
 	// Which, in order, through the gate every list of posts goes through.
+	// A timeline its owner reads newest first, the last first.
+	direction := libs.DirAsc
+	if h.kind.Dated && timelines.NewestFirst(collection.Meta) {
+		direction = libs.DirDesc
+	}
 	found, total, err := h.Srv.GraphGRPC.BrowseNeighbours(&services.GrapBrowseNeighboursRequest{
 		NodeId:      collection.ID,
 		EdgeTypes:   []string{libs.EdgeMediumCitationType},
 		Direction:   libs.GraphQueryDirectionOutbound,
 		Ordering:    libs.OrderingArranged,
+		OrderingDir: direction,
 		Offset:      req.Offset,
 		Limit:       req.Limit,
 		Viewer:      viewer,
@@ -138,6 +170,12 @@ func (h *collectionHandler) Items(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	items := inOrder(ids, read)
+	if h.kind.Dated {
+		if err := h.attachDates(collection.ID, items); err != nil {
+			log.Println(err)
+			return c.NoContent(http.StatusInternalServerError)
+		}
+	}
 
 	batchPresignPaths(h.Env, items)
 	an_handlers.SetListPostFlags(c, h.Srv.ActorsGRPC, h.Srv.SocialgraphGRPC, items, viewer)
@@ -163,12 +201,31 @@ func inOrder(ids []int64, read []*entities.AnahitaNode) []*entities.AnahitaNode 
 	return items
 }
 
-// PutItem puts a post at the end of a collection. Anybody who may change
-// the collection may put in any post they can see, as anybody may cite
-// one in an article; a post in it already stays where it is.
-func (h *collectionHandler) PutItem(c echo.Context) error {
+// attachDates gives each post read from a timeline its date and label
+// there, from the edges to them.
+func (h *CollectionHandler) attachDates(timelineID int64, items []*entities.AnahitaNode) error {
+	held, err := h.items(timelineID)
+	if err != nil {
+		return err
+	}
+	dated := map[int64]*entities.Dated{}
+	for _, edge := range held {
+		dated[edge.NodeBID] = timelines.Read(edge.Meta)
+	}
+	for _, item := range items {
+		item.Dated = dated[item.ID]
+	}
+	return nil
+}
+
+// PutItem puts a post at the end of a collection, or in a timeline at its
+// date. Anybody who may change the collection may put in any post they can
+// see, as anybody may cite one in an article; a post in it already stays
+// where it is, but in a timeline its date and label change when they are
+// sent, by whoever may change the timeline.
+func (h *CollectionHandler) PutItem(c echo.Context) error {
 	var (
-		req    = &ItemRequest{}
+		req    = &PutItemRequest{}
 		viewer = getViewer(c)
 	)
 	if !an_handlers.Bound(c, req) {
@@ -196,7 +253,7 @@ func (h *collectionHandler) PutItem(c echo.Context) error {
 		}
 		return c.NoContent(http.StatusNotFound)
 	}
-	if post.ID == collection.ID || post.Type == constants.NodeMediumCollectionType || post.RootID > 0 {
+	if post.ID == collection.ID || posts.IsCollection(post.Type) || post.RootID > 0 {
 		return c.JSON(http.StatusUnprocessableEntity, responses.Refusal{
 			Error:       ErrItemNotAllowed,
 			Description: "a collection holds posts, not replies and not other collections",
@@ -208,9 +265,23 @@ func (h *collectionHandler) PutItem(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	// In a timeline, the date and label it is given, or the post's own.
+	var dated *timelines.Item
+	if h.kind.Dated {
+		if dated, status = h.datedFrom(req, post); status != 0 {
+			return c.JSON(status, responses.Refusal{
+				Error:       ErrDateInvalid,
+				Description: "a date is one of its precision, and a label at most 40 letters",
+			})
+		}
+	}
+
 	last := int32(0)
 	for _, edge := range held {
 		if edge.NodeBID == post.ID {
+			if dated != nil && (req.Date != "" || req.Label != nil) {
+				return h.redate(c, collection, held, edge, req, viewer)
+			}
 			return c.NoContent(http.StatusOK)
 		}
 		if edge.Ordering > last {
@@ -224,18 +295,27 @@ func (h *collectionHandler) PutItem(c echo.Context) error {
 		})
 	}
 
-	if _, err := h.Srv.GraphEdgeGRPC.BatchAdd([]*entities.AnahitaEdge{{
+	added, err := h.Srv.GraphEdgeGRPC.BatchAdd([]*entities.AnahitaEdge{{
 		Type:       libs.EdgeMediumCitationType,
 		NodeAID:    collection.ID,
 		NodeAType:  collection.Type,
 		NodeBID:    post.ID,
 		NodeBType:  post.Type,
+		Meta:       timelines.Meta(dated),
 		CreatedBy:  viewer.ID,
 		ModifiedBy: viewer.ID,
 		Ordering:   last + 1,
-	}}); err != nil {
+	}})
+	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
+	}
+	// In a timeline, at its date: every item numbered again.
+	if dated != nil {
+		if err := h.arrange(append(held, added...), viewer); err != nil {
+			log.Println(err)
+			return c.NoContent(http.StatusInternalServerError)
+		}
 	}
 
 	// Its author is told, unless it was they who put it in.
@@ -246,7 +326,7 @@ func (h *collectionHandler) PutItem(c echo.Context) error {
 // DeleteItem takes a post out of a collection: for whoever may change the
 // collection, and for the post's author, who is not asked before their
 // post is put in one and may always take it out.
-func (h *collectionHandler) DeleteItem(c echo.Context) error {
+func (h *CollectionHandler) DeleteItem(c echo.Context) error {
 	var (
 		req    = &ItemRequest{}
 		viewer = getViewer(c)
@@ -295,7 +375,7 @@ func (h *collectionHandler) DeleteItem(c echo.Context) error {
 // publishItem tells the other services of a post put in a collection or
 // taken out: notification-service tells its author (collection_item_add)
 // and takes it back. by is whoever put it in.
-func (h *collectionHandler) publishItem(format string, collection *entities.AnahitaNode, postID, authorID, by int64, viewer *entities.Viewer) {
+func (h *CollectionHandler) publishItem(format string, collection *entities.AnahitaNode, postID, authorID, by int64, viewer *entities.Viewer) {
 	if h.Publisher == nil || by == 0 {
 		return
 	}
@@ -319,7 +399,7 @@ func (h *collectionHandler) publishItem(format string, collection *entities.Anah
 }
 
 // EditOrder puts a collection's items in a new order, all of them at once.
-func (h *collectionHandler) EditOrder(c echo.Context) error {
+func (h *CollectionHandler) EditOrder(c echo.Context) error {
 	var (
 		req    = &OrderRequest{}
 		viewer = getViewer(c)
@@ -364,6 +444,11 @@ func (h *collectionHandler) EditOrder(c echo.Context) error {
 		edge.ModifiedBy = viewer.ID
 		edges = append(edges, edge)
 	}
+	// In a timeline the dates come first: the order sent only settles
+	// those the dates do not tell apart.
+	if h.kind.Dated {
+		timelines.Arrange(edges)
+	}
 	if _, err := h.Srv.GraphEdgeGRPC.BatchEdit(edges); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
@@ -372,7 +457,7 @@ func (h *collectionHandler) EditOrder(c echo.Context) error {
 }
 
 // items are the edges to every post in a collection, whoever may see them.
-func (h *collectionHandler) items(collectionID int64) ([]*entities.AnahitaEdge, error) {
+func (h *CollectionHandler) items(collectionID int64) ([]*entities.AnahitaEdge, error) {
 	return h.Srv.GraphEdgeGRPC.BatchReadByFilters(&services.GraphEdgeBatchReadByFiltersRequest{
 		NodeAID: collectionID,
 		Types:   []string{libs.EdgeMediumCitationType},
@@ -380,7 +465,7 @@ func (h *collectionHandler) items(collectionID int64) ([]*entities.AnahitaEdge, 
 }
 
 // mayChange says whether the viewer may change a collection.
-func (h *collectionHandler) mayChange(collection *entities.AnahitaNode, viewer *entities.Viewer) bool {
+func (h *CollectionHandler) mayChange(collection *entities.AnahitaNode, viewer *entities.Viewer) bool {
 	mediumAccessCtx, err := h.getMediumAccessContext(collection, viewer)
 	if err != nil {
 		log.Println(err)
@@ -396,7 +481,7 @@ func (h *collectionHandler) mayChange(collection *entities.AnahitaNode, viewer *
 // They put posts in, and no more: taking out and ordering stay with whoever
 // may change it. Not on a person's profile, whose setting is for posting
 // there, nor an event's, whose collections are its hosts'.
-func (h *collectionHandler) mayPutIn(collection *entities.AnahitaNode, viewer *entities.Viewer) bool {
+func (h *CollectionHandler) mayPutIn(collection *entities.AnahitaNode, viewer *entities.Viewer) bool {
 	if h.mayChange(collection, viewer) {
 		return true
 	}
@@ -412,12 +497,12 @@ func (h *collectionHandler) mayPutIn(collection *entities.AnahitaNode, viewer *e
 		log.Println(err)
 		return false
 	}
-	ok, _ := permissions.CanPostTo(viewer, group, relations[group.ID], constants.CurationService, "collection")
+	ok, _ := permissions.CanPostTo(viewer, group, relations[group.ID], constants.CurationService, h.kind.Name)
 	return ok
 }
 
 // wrote says whether the viewer wrote a post.
-func (h *collectionHandler) wrote(postID int64, viewer *entities.Viewer) bool {
+func (h *CollectionHandler) wrote(postID int64, viewer *entities.Viewer) bool {
 	if viewer == nil || viewer.ID <= 0 {
 		return false
 	}
@@ -428,7 +513,7 @@ func (h *collectionHandler) wrote(postID int64, viewer *entities.Viewer) bool {
 // Holders names which of a profile's collections hold a post, of the ones
 // the viewer may see: what Add to collection ticks, beside the list of
 // them from Browse.
-func (h *collectionHandler) Holders(c echo.Context) error {
+func (h *CollectionHandler) Holders(c echo.Context) error {
 	var (
 		req    = &HoldersRequest{}
 		viewer = getViewer(c)
@@ -447,7 +532,7 @@ func (h *collectionHandler) Holders(c echo.Context) error {
 	// leave some out.
 	edges, err := h.Srv.GraphEdgeGRPC.BatchReadByFilters(&services.GraphEdgeBatchReadByFiltersRequest{
 		NodeBID:   req.PostID,
-		NodeAType: constants.NodeMediumCollectionType,
+		NodeAType: h.kind.Type,
 		Types:     []string{libs.EdgeMediumCitationType},
 	})
 	if err != nil {
@@ -467,9 +552,72 @@ func (h *collectionHandler) Holders(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	for _, node := range nodes {
-		if node != nil && node.OwnerID == owner && node.Type == constants.NodeMediumCollectionType {
+		if node != nil && node.OwnerID == owner && node.Type == h.kind.Type {
 			resp.Data = append(resp.Data, node.ID)
 		}
 	}
 	return c.JSON(http.StatusOK, resp)
+}
+
+// datedFrom is a timeline's item as a request gives it: its date and label
+// as sent, or else the post's own date, to the minute, and no label. 0, or
+// the status to refuse it with.
+func (h *CollectionHandler) datedFrom(req *PutItemRequest, post *entities.AnahitaNode) (*timelines.Item, int) {
+	dated := timelines.Of(post.CreatedAt)
+	if req.Date != "" {
+		dated = &timelines.Item{Date: req.Date, Precision: req.Precision}
+	}
+	if req.Label != nil {
+		dated.Label = *req.Label
+	}
+	if !timelines.Valid(dated) {
+		return nil, http.StatusUnprocessableEntity
+	}
+	return dated, 0
+}
+
+// redate changes the date or the label of a post in a timeline, and puts
+// it at its new date. For whoever may change the timeline; a date or a
+// label left out stays as it was.
+func (h *CollectionHandler) redate(c echo.Context, timeline *entities.AnahitaNode, held []*entities.AnahitaEdge,
+	edge *entities.AnahitaEdge, req *PutItemRequest, viewer *entities.Viewer) error {
+	if !h.mayChange(timeline, viewer) {
+		return c.NoContent(http.StatusForbidden)
+	}
+	dated := timelines.Read(edge.Meta)
+	if dated == nil {
+		dated = timelines.Of(edge.CreatedAt)
+	}
+	if req.Date != "" {
+		dated.Date, dated.Precision = req.Date, req.Precision
+	}
+	if req.Label != nil {
+		dated.Label = *req.Label
+	}
+	if !timelines.Valid(dated) {
+		return c.JSON(http.StatusUnprocessableEntity, responses.Refusal{
+			Error:       ErrDateInvalid,
+			Description: "a date is one of its precision, and a label at most 40 letters",
+		})
+	}
+	edge.Meta = timelines.Meta(dated)
+	edge.ModifiedBy = viewer.ID
+	if err := h.arrange(held, viewer); err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	return c.NoContent(http.StatusOK)
+}
+
+// arrange keeps a timeline's items in the order of their dates, those the
+// dates do not tell apart in the order they were in, and saves each.
+func (h *CollectionHandler) arrange(held []*entities.AnahitaEdge, viewer *entities.Viewer) error {
+	edges := append([]*entities.AnahitaEdge{}, held...)
+	sort.SliceStable(edges, func(i, j int) bool { return edges[i].Ordering < edges[j].Ordering })
+	timelines.Arrange(edges)
+	for _, edge := range edges {
+		edge.ModifiedBy = viewer.ID
+	}
+	_, err := h.Srv.GraphEdgeGRPC.BatchEdit(edges)
+	return err
 }

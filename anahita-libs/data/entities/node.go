@@ -135,6 +135,10 @@ type AnahitaNode struct {
 	// On a collection: how many posts in it the viewer may see, the number
 	// its list of posts has (curation-service). Not a column.
 	ItemCount *uint64
+	// On a post read as a timeline's item: its date and label there, from
+	// the edge to it (curation-service, anahita-libs/timelines). Not a
+	// column.
+	Dated *Dated
 	Enabled   bool
 	// Verified says the profile proved it holds a domain, VerifiedDomain
 	// (in punycode); set by the proof alone (roadmap row 63 of

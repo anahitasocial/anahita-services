@@ -18,7 +18,7 @@ import (
 // dates it now and tells of it as made: its followers' servers are sent it
 // when it is public, and the authors of the posts in it are told then, not
 // while it was a draft. Whoever made it alone may.
-func (h *collectionHandler) Publish(c echo.Context) error {
+func (h *CollectionHandler) Publish(c echo.Context) error {
 	viewer := getViewer(c)
 	req := &requests.MediumPublishRequest{}
 	if !an_handlers.Bound(c, req) {

@@ -40,11 +40,12 @@
     },
     {
         "service": "curation-service",
-        "node_types": ["collection"],
-        "composers": ["collection"],
+        "node_types": ["collection", "timeline"],
+        "composers": ["collection", "timeline"],
         "enabled": true,
         "add_permissions": [
-            { "entity": "collection", "access": "followers" }
+            { "entity": "collection", "access": "followers" },
+            { "entity": "timeline", "access": "followers" }
         ],
         "include_common_permissions": ["content_creator"]
     }

@@ -31,6 +31,11 @@ const (
 	// an edge.medium.citation.v1 from it to the post, its place in the
 	// edge's ordering.
 	NodeMediumCollectionEntityType = "node.medium.curation-service.collection.v1"
+	// A timeline: posts of any kind, each with a date as precise as it is
+	// known and a short label, read in the order of their dates. A
+	// collection's kind of its own (docs/collections.md), its items held
+	// as a collection's are, their dates and labels in the edge's meta.
+	NodeMediumTimelineEntityType = "node.medium.curation-service.timeline.v1"
 	// A channel: a site's feed, verified, as a profile to follow. Served by
 	// actor-service as a group is; connected, and its feed read, by
 	// Channel-service (docs/plans/done/channel.md).

@@ -16,7 +16,7 @@ type suggestingGraph struct {
 	owner int64
 }
 
-func (g *suggestingGraph) SuggestCollections(ownerID, postID int64, viewer *entities.Viewer, limit uint32) ([]int64, error) {
+func (g *suggestingGraph) SuggestCollections(ownerID, postID int64, nodeType string, viewer *entities.Viewer, limit uint32) ([]int64, error) {
 	g.owner = ownerID
 	return g.ids, nil
 }

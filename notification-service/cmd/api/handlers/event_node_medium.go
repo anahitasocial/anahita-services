@@ -1,9 +1,9 @@
 package handlers
 
 import (
-	an_constants "anahita-libs/constants"
 	an_entities "anahita-libs/data/entities"
 	"anahita-libs/event"
+	"anahita-libs/posts"
 	"fmt"
 	"log"
 	"notification/data/entities"
@@ -43,7 +43,7 @@ func (h *eventHandler) eventFormatNodeMediumAdded(payload *event.EventPayload) e
 
 	// A collection published: the authors of the posts in it are told now
 	// (event_edge_item.go), as well as its profile's subscribers, below.
-	if object.Type == an_constants.NodeMediumCollectionEntityType {
+	if posts.IsCollection(object.Type) {
 		if err := h.collectionPublished(payload, object.ID); err != nil {
 			log.Printf("telling the authors of the posts in %d failed: %v", object.ID, err)
 		}

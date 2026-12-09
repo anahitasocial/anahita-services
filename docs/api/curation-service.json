@@ -129,6 +129,28 @@
         },
         "type": "object"
       },
+      "Dated": {
+        "description": "Dated is a post's place in a timeline: its date, as precise as it is known, and a short label (anahita-libs/timelines).",
+        "properties": {
+          "date": {
+            "description": "The date: `1912`, `1912-04`, `1912-04-15`, or a day and a time with its zone, `1969-07-20T20:17Z`.",
+            "type": "string"
+          },
+          "label": {
+            "description": "A short label: \"Launch\", \"Stage 2\". Empty when it has none.",
+            "type": "string"
+          },
+          "precision": {
+            "description": "How precise the date is: `year`, `month`, `day` or `minute`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "precision"
+        ],
+        "type": "object"
+      },
       "Editor": {
         "description": "Editor is who changed something last.",
         "properties": {
@@ -346,6 +368,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "dated": {
+            "$ref": "#/components/schemas/Dated",
+            "description": "On a post in a timeline's list of posts: its date and label there."
+          },
           "deleted": {
             "description": "On a reply: removed, and kept as an empty placeholder because other replies hang from it. It carries no text and no author.",
             "type": "boolean"
@@ -435,6 +461,10 @@
           "mimetype": {
             "description": "The kind of file it holds, where it holds one.",
             "type": "string"
+          },
+          "newest_first": {
+            "description": "On a timeline: read newest first, its owner's choice; oldest first when left out.",
+            "type": "boolean"
           },
           "origin_domain": {
             "description": "The server it came from, when it came from another.",
@@ -592,6 +622,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "dated": {
+            "$ref": "#/components/schemas/Dated",
+            "description": "On a post in a timeline's list of posts: its date and label there."
+          },
           "deleted": {
             "description": "On a reply: removed, and kept as an empty placeholder because other replies hang from it. It carries no text and no author.",
             "type": "boolean"
@@ -694,6 +728,10 @@
           "mimetype": {
             "description": "The kind of file it holds, where it holds one.",
             "type": "string"
+          },
+          "newest_first": {
+            "description": "On a timeline: read newest first, its owner's choice; oldest first when left out.",
+            "type": "boolean"
           },
           "origin_domain": {
             "description": "The server it came from, when it came from another.",
@@ -1377,9 +1415,9 @@
         ],
         "summary": "Which of a profile's collections hold a post",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Holders",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Holders",
         "x-viewer": "signed_in"
       }
     },
@@ -1433,9 +1471,9 @@
         ],
         "summary": "Which of a profile's collections suit a post",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Suggested",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Suggested",
         "x-viewer": "signed_in"
       }
     },
@@ -1481,9 +1519,9 @@
         ],
         "summary": "Delete a collection",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Delete",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Delete",
         "x-viewer": "signed_in"
       },
       "get": {
@@ -1530,9 +1568,9 @@
         ],
         "summary": "One collection",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Read",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Read",
         "x-viewer": "anyone"
       },
       "patch": {
@@ -1565,6 +1603,10 @@
                     "maxLength": 12,
                     "type": "string"
                   },
+                  "newest_first": {
+                    "description": "A timeline's: read newest first, or oldest first. Left out, as it was. A collection has no such setting.",
+                    "type": "boolean"
+                  },
                   "title": {
                     "description": "Its title.",
                     "maxLength": 100,
@@ -1590,6 +1632,10 @@
                     "maxLength": 12,
                     "type": "string"
                   },
+                  "newest_first": {
+                    "description": "A timeline's: read newest first, or oldest first. Left out, as it was. A collection has no such setting.",
+                    "type": "boolean"
+                  },
                   "title": {
                     "description": "Its title.",
                     "maxLength": 100,
@@ -1614,6 +1660,10 @@
                     "description": "The language it is written in, as a BCP 47 tag.",
                     "maxLength": 12,
                     "type": "string"
+                  },
+                  "newest_first": {
+                    "description": "A timeline's: read newest first, or oldest first. Left out, as it was. A collection has no such setting.",
+                    "type": "boolean"
                   },
                   "title": {
                     "description": "Its title.",
@@ -1663,9 +1713,9 @@
         ],
         "summary": "Change a collection's title and description",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Edit",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Edit",
         "x-viewer": "signed_in"
       }
     },
@@ -1765,9 +1815,9 @@
         ],
         "summary": "Change who may see it",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditAccess",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditAccess",
         "x-viewer": "signed_in"
       }
     },
@@ -1847,9 +1897,9 @@
         ],
         "summary": "Open or close replies",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditCommentStatus",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditCommentStatus",
         "x-viewer": "signed_in"
       }
     },
@@ -1950,9 +2000,9 @@
         ],
         "summary": "The posts in a collection",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Items",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Items",
         "x-viewer": "anyone"
       },
       "patch": {
@@ -2031,9 +2081,9 @@
         ],
         "summary": "Put a collection's posts in a new order",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditOrder",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditOrder",
         "x-viewer": "signed_in"
       }
     },
@@ -2089,9 +2139,9 @@
         ],
         "summary": "Take a post out of a collection",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).DeleteItem",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).DeleteItem",
         "x-viewer": "signed_in"
       },
       "put": {
@@ -2158,9 +2208,9 @@
         ],
         "summary": "Put a post in a collection",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).PutItem",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).PutItem",
         "x-viewer": "signed_in"
       }
     },
@@ -2213,9 +2263,9 @@
         ],
         "summary": "Take its pin off",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Unpin",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Unpin",
         "x-viewer": "signed_in"
       },
       "put": {
@@ -2266,9 +2316,9 @@
         ],
         "summary": "Pin it to the profile it is on",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Pin",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Pin",
         "x-viewer": "signed_in"
       }
     },
@@ -2389,9 +2439,9 @@
         ],
         "summary": "Publish a draft collection",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Publish",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Publish",
         "x-viewer": "signed_in"
       }
     },
@@ -2501,9 +2551,9 @@
         ],
         "summary": "Change who may quote it",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditQuotePolicy",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditQuotePolicy",
         "x-viewer": "signed_in"
       }
     },
@@ -2613,9 +2663,9 @@
         ],
         "summary": "Change who may reply",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditReplyAccess",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditReplyAccess",
         "x-viewer": "signed_in"
       }
     },
@@ -2738,9 +2788,9 @@
         ],
         "summary": "Give it a content warning, or take it off",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditWarning",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditWarning",
         "x-viewer": "signed_in"
       }
     },
@@ -2878,9 +2928,9 @@
         ],
         "summary": "A profile's collections",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Browse",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Browse",
         "x-viewer": "anyone"
       },
       "post": {
@@ -2930,6 +2980,10 @@
                     "description": "The language it is written in, as a BCP 47 tag: \"en\", \"fr-CA\".",
                     "maxLength": 12,
                     "type": "string"
+                  },
+                  "newest_first": {
+                    "description": "A timeline's: read newest first. Oldest first when left out. A collection has no such setting.",
+                    "type": "boolean"
                   },
                   "quote_policy": {
                     "description": "Who may quote it: \"anyone\", \"followers\" or \"nobody\". Left out, the author's own setting applies.",
@@ -2984,6 +3038,10 @@
                     "maxLength": 12,
                     "type": "string"
                   },
+                  "newest_first": {
+                    "description": "A timeline's: read newest first. Oldest first when left out. A collection has no such setting.",
+                    "type": "boolean"
+                  },
                   "quote_policy": {
                     "description": "Who may quote it: \"anyone\", \"followers\" or \"nobody\". Left out, the author's own setting applies.",
                     "maxLength": 16,
@@ -3036,6 +3094,10 @@
                     "description": "The language it is written in, as a BCP 47 tag: \"en\", \"fr-CA\".",
                     "maxLength": 12,
                     "type": "string"
+                  },
+                  "newest_first": {
+                    "description": "A timeline's: read newest first. Oldest first when left out. A collection has no such setting.",
+                    "type": "boolean"
                   },
                   "quote_policy": {
                     "description": "Who may quote it: \"anyone\", \"followers\" or \"nobody\". Left out, the author's own setting applies.",
@@ -3095,9 +3157,9 @@
         ],
         "summary": "Make a collection",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Add",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Add",
         "x-viewer": "signed_in"
       }
     },
@@ -3155,13 +3217,13 @@
         ],
         "summary": "A profile's pinned collections",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).Pins",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Pins",
         "x-viewer": "anyone"
       },
       "put": {
-        "description": "The whole list, which pins, unpins and orders them: up to six of the profile's own collections. For whoever runs the profile. Answers with the list.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "The whole list, which pins, unpins and orders them: up to six of the profile's own g. For whoever runs the profile. Answers with the list.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "putCollectionsByOwnerIdPins",
         "parameters": [
           {
@@ -3251,9 +3313,2049 @@
         ],
         "summary": "Pin a profile's collections, in order",
         "tags": [
-          "curation-service"
+          "collections"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*collectionHandler).EditPins",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditPins",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/for/{post_id}": {
+      "get": {
+        "description": "The ids of the ones the viewer may see, of the viewer's own unless `owner_id` names another profile: what Add to timeline ticks.\n\nWho may call it: somebody signed in.",
+        "operationId": "getTimelinesForByPostId",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Whose collections: the viewer's when not given.",
+            "in": "query",
+            "name": "owner_id",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/curation.HoldersResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Which of a profile's timelines hold a post",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Holders",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/suggested/{post_id}": {
+      "get": {
+        "description": "The ids of at most three, the best first: those holding posts with its hashtags, then those holding its author's posts, the viewer's latest first among equals; none holding it already. Of the ones the viewer may see, of the viewer's own unless `owner_id` names another profile: what Add to timeline marks Suggested. Worked out from the profile's timelines and the post alone.\n\nWho may call it: somebody signed in.",
+        "operationId": "getTimelinesSuggestedByPostId",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Whose collections: the viewer's when not given.",
+            "in": "query",
+            "name": "owner_id",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/curation.HoldersResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Which of a profile's timelines suit a post",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Suggested",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/{id}": {
+      "delete": {
+        "description": "The posts in it are left alone.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "deleteTimelinesById",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "it is gone"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not delete it"
+          },
+          "404": {
+            "description": "there is no such collection"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Delete a timeline",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Delete",
+        "x-viewer": "signed_in"
+      },
+      "get": {
+        "description": "Without its posts, which are read with `GET /timelines/{id}/items`.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getTimelinesById",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "403": {
+            "description": "the viewer may not see it"
+          },
+          "404": {
+            "description": "there is no such collection"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One timeline",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Read",
+        "x-viewer": "anyone"
+      },
+      "patch": {
+        "description": "Who may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "patchTimelinesById",
+        "parameters": [
+          {
+            "description": "The collection's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "content": {
+                    "description": "What it gathers, as Markdown.",
+                    "maxLength": 8000,
+                    "type": "string"
+                  },
+                  "language": {
+                    "description": "The language it is written in, as a BCP 47 tag.",
+                    "maxLength": 12,
+                    "type": "string"
+                  },
+                  "newest_first": {
+                    "description": "A timeline's: read newest first, or oldest first. Left out, as it was. A collection has no such setting.",
+                    "type": "boolean"
+                  },
+                  "title": {
+                    "description": "Its title.",
+                    "maxLength": 100,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "content": {
+                    "description": "What it gathers, as Markdown.",
+                    "maxLength": 8000,
+                    "type": "string"
+                  },
+                  "language": {
+                    "description": "The language it is written in, as a BCP 47 tag.",
+                    "maxLength": 12,
+                    "type": "string"
+                  },
+                  "newest_first": {
+                    "description": "A timeline's: read newest first, or oldest first. Left out, as it was. A collection has no such setting.",
+                    "type": "boolean"
+                  },
+                  "title": {
+                    "description": "Its title.",
+                    "maxLength": 100,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "content": {
+                    "description": "What it gathers, as Markdown.",
+                    "maxLength": 8000,
+                    "type": "string"
+                  },
+                  "language": {
+                    "description": "The language it is written in, as a BCP 47 tag.",
+                    "maxLength": 12,
+                    "type": "string"
+                  },
+                  "newest_first": {
+                    "description": "A timeline's: read newest first, or oldest first. Left out, as it was. A collection has no such setting.",
+                    "type": "boolean"
+                  },
+                  "title": {
+                    "description": "Its title.",
+                    "maxLength": 100,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not change it"
+          },
+          "404": {
+            "description": "there is no such collection"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Change a timeline's title and description",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Edit",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/{id}/access": {
+      "patch": {
+        "description": "Who may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "patchTimelinesByIdAccess",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "access": {
+                    "default": "public",
+                    "description": "Who may see it: `public`, `registered`, `followers`, `leaders`, `mutuals`, `admins` or `myself` (permissions.md). The widest an installation allows when left out.",
+                    "enum": [
+                      "public",
+                      "registered",
+                      "followers",
+                      "leaders",
+                      "mutuals",
+                      "admins",
+                      "myself"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "access": {
+                    "default": "public",
+                    "description": "Who may see it: `public`, `registered`, `followers`, `leaders`, `mutuals`, `admins` or `myself` (permissions.md). The widest an installation allows when left out.",
+                    "enum": [
+                      "public",
+                      "registered",
+                      "followers",
+                      "leaders",
+                      "mutuals",
+                      "admins",
+                      "myself"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not change it, or it may not be shown to them"
+          },
+          "404": {
+            "description": "there is no such collection"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Change who may see it",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditAccess",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/{id}/comment-status": {
+      "patch": {
+        "description": "Who may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "patchTimelinesByIdCommentStatus",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "status": {
+                    "description": "Whether it takes replies.",
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "status": {
+                    "description": "Whether it takes replies.",
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not change it"
+          },
+          "404": {
+            "description": "there is no such collection"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Open or close replies",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditCommentStatus",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/{id}/items": {
+      "get": {
+        "description": "In its order, each only to somebody who could see it anyway: a public timeline holding a followers-only post shows that post to followers alone. The total is of the ones the viewer can see.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getTimelinesByIdItems",
+        "parameters": [
+          {
+            "description": "The collection's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to pass over.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The most to send: up to 100.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "What each post carries beyond what it always does: `tags`, its hashtags, locations and mentions, to narrow the collection by.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "enum": [
+                "tags"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/MediumNodeItem"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "403": {
+            "description": "the viewer may not see it"
+          },
+          "404": {
+            "description": "there is no such collection"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The posts in a timeline",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Items",
+        "x-viewer": "anyone"
+      },
+      "patch": {
+        "description": "Every post it holds, each once, in the order they are to be in.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "patchTimelinesByIdItems",
+        "parameters": [
+          {
+            "description": "The collection's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "order": {
+                    "description": "Every post it holds, each once, in the order they are to be in.",
+                    "items": {
+                      "exclusiveMinimum": 0,
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "order"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "they are in the new order"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not change it"
+          },
+          "404": {
+            "description": "there is no such collection"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`order_mismatch`: it does not name each post the collection holds, once"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Put a timeline's posts in a new order",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditOrder",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/{id}/items/{post_id}": {
+      "delete": {
+        "description": "For whoever may change the timeline, and for the post's author, who may always take their post out.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "deleteTimelinesByIdItemsByPostId",
+        "parameters": [
+          {
+            "description": "The collection's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "it is out"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not take it out"
+          },
+          "404": {
+            "description": "there is no such collection, or the post is not in it"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Take a post out of a timeline",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).DeleteItem",
+        "x-viewer": "signed_in"
+      },
+      "put": {
+        "description": "At its date: the one sent, as precise as `precision` says, or else the post's own, to the minute; with its label, if one is sent. Any post the viewer can see, of any kind, but a reply, a collection or a timeline. For whoever may change the timeline, and on a group whoever the group lets post timelines there. Sent again for a post in it, by whoever may change the timeline, its date or its label change, and it moves to its new date.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "putTimelinesByIdItemsByPostId",
+        "parameters": [
+          {
+            "description": "The collection's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "date": {
+                    "description": "In a timeline, its date, as precise as `precision` says: `1912`, `1912-04`, `1912-04-15`, or `1969-07-20T20:17Z` with its zone. Left out, the post's own date, to the minute, when it is put in; as it was, when it is in already.",
+                    "maxLength": 32,
+                    "type": "string"
+                  },
+                  "label": {
+                    "description": "In a timeline, a short label: \"Launch\", \"Stage 2\"; empty for none. Left out, as it was.",
+                    "maxLength": 160,
+                    "type": "string"
+                  },
+                  "precision": {
+                    "description": "How precise the date is: `year`, `month`, `day` or `minute`.",
+                    "enum": [
+                      "year",
+                      "month",
+                      "day",
+                      "minute"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "date": {
+                    "description": "In a timeline, its date, as precise as `precision` says: `1912`, `1912-04`, `1912-04-15`, or `1969-07-20T20:17Z` with its zone. Left out, the post's own date, to the minute, when it is put in; as it was, when it is in already.",
+                    "maxLength": 32,
+                    "type": "string"
+                  },
+                  "label": {
+                    "description": "In a timeline, a short label: \"Launch\", \"Stage 2\"; empty for none. Left out, as it was.",
+                    "maxLength": 160,
+                    "type": "string"
+                  },
+                  "precision": {
+                    "description": "How precise the date is: `year`, `month`, `day` or `minute`.",
+                    "enum": [
+                      "year",
+                      "month",
+                      "day",
+                      "minute"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "date": {
+                    "description": "In a timeline, its date, as precise as `precision` says: `1912`, `1912-04`, `1912-04-15`, or `1969-07-20T20:17Z` with its zone. Left out, the post's own date, to the minute, when it is put in; as it was, when it is in already.",
+                    "maxLength": 32,
+                    "type": "string"
+                  },
+                  "label": {
+                    "description": "In a timeline, a short label: \"Launch\", \"Stage 2\"; empty for none. Left out, as it was.",
+                    "maxLength": 160,
+                    "type": "string"
+                  },
+                  "precision": {
+                    "description": "How precise the date is: `year`, `month`, `day` or `minute`.",
+                    "enum": [
+                      "year",
+                      "month",
+                      "day",
+                      "minute"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "it is in the timeline"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not put posts in the timeline"
+          },
+          "404": {
+            "description": "there is no such timeline or post that the viewer may see"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`item_not_allowed`: a reply or a timeline; `timeline_full`: it holds 100 posts; `date_invalid`: a date not of its precision, or a label longer than 40 letters"
+          },
+          "429": {
+            "description": "the viewer put in 200 posts in the last hour"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Put a post in a timeline",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).PutItem",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/{id}/pin": {
+      "delete": {
+        "description": "A profile has one pinned post, which a timeline can be: pinning another moves it (permissions.md). Answers with the timeline.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "deleteTimelinesByIdPin",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not pin it"
+          },
+          "404": {
+            "description": "there is no such collection"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Take its pin off",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Unpin",
+        "x-viewer": "signed_in"
+      },
+      "put": {
+        "description": "A profile has one pinned post, which a timeline can be: pinning another moves it (permissions.md). Answers with the timeline.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "putTimelinesByIdPin",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not pin it"
+          },
+          "404": {
+            "description": "there is no such collection"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Pin it to the profile it is on",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Pin",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/{id}/publish": {
+      "post": {
+        "description": "From now, seen by whoever its audience says, and dated now. Its profile's followers' servers are sent it when it is public, and the authors of the posts in it are told of it once. Whoever made it alone may. `access` sets its audience; left out, the one it was made with.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "postTimelinesByIdPublish",
+        "parameters": [
+          {
+            "description": "The draft's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "access": {
+                    "description": "Who may see it once it is published. Left out, the audience it was saved with.",
+                    "enum": [
+                      "public",
+                      "registered",
+                      "followers",
+                      "leaders",
+                      "mutuals",
+                      "admins",
+                      "myself"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "access": {
+                    "description": "Who may see it once it is published. Left out, the audience it was saved with.",
+                    "enum": [
+                      "public",
+                      "registered",
+                      "followers",
+                      "leaders",
+                      "mutuals",
+                      "admins",
+                      "myself"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "access": {
+                    "description": "Who may see it once it is published. Left out, the audience it was saved with.",
+                    "enum": [
+                      "public",
+                      "registered",
+                      "followers",
+                      "leaders",
+                      "mutuals",
+                      "admins",
+                      "myself"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not publish it"
+          },
+          "404": {
+            "description": "no such draft of theirs"
+          },
+          "409": {
+            "description": "it is published already"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Publish a draft timeline",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Publish",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/{id}/quote-policy": {
+      "patch": {
+        "description": "Who may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "patchTimelinesByIdQuotePolicy",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "quote_policy": {
+                    "description": "Who may quote it: `anyone`, `followers` or `nobody`.",
+                    "maxLength": 16,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "quote_policy"
+                ],
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "quote_policy": {
+                    "description": "Who may quote it: `anyone`, `followers` or `nobody`.",
+                    "maxLength": 16,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "quote_policy"
+                ],
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "quote_policy": {
+                    "description": "Who may quote it: `anyone`, `followers` or `nobody`.",
+                    "maxLength": 16,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "quote_policy"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`quote_policy_invalid`, or not well formed"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not change it"
+          },
+          "404": {
+            "description": "there is no such collection"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Change who may quote it",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditQuotePolicy",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/{id}/reply-access": {
+      "patch": {
+        "description": "Who may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "patchTimelinesByIdReplyAccess",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reply_access": {
+                    "description": "Who may reply: `anyone`, `nobody`, or any of `followers`, `following` and `mentioned` joined by commas.",
+                    "maxLength": 64,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reply_access"
+                ],
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "reply_access": {
+                    "description": "Who may reply: `anyone`, `nobody`, or any of `followers`, `following` and `mentioned` joined by commas.",
+                    "maxLength": 64,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reply_access"
+                ],
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "reply_access": {
+                    "description": "Who may reply: `anyone`, `nobody`, or any of `followers`, `following` and `mentioned` joined by commas.",
+                    "maxLength": 64,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reply_access"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`reply_access_invalid`, or not well formed"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not change it"
+          },
+          "404": {
+            "description": "there is no such collection"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Change who may reply",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditReplyAccess",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/{id}/warning": {
+      "patch": {
+        "description": "As for any post: its kind, and for `other` its words. An empty `warning` takes it off.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "patchTimelinesByIdWarning",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "warning": {
+                    "description": "Its kind: `adult`, `suggestive`, `graphic`, `nudity`, `other` or `ai` (Made with AI); empty takes it off.",
+                    "maxLength": 16,
+                    "type": "string"
+                  },
+                  "warning_text": {
+                    "description": "An `other` warning's words, up to 100 characters. Not read of the other kinds.",
+                    "maxLength": 400,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "warning": {
+                    "description": "Its kind: `adult`, `suggestive`, `graphic`, `nudity`, `other` or `ai` (Made with AI); empty takes it off.",
+                    "maxLength": 16,
+                    "type": "string"
+                  },
+                  "warning_text": {
+                    "description": "An `other` warning's words, up to 100 characters. Not read of the other kinds.",
+                    "maxLength": 400,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "warning": {
+                    "description": "Its kind: `adult`, `suggestive`, `graphic`, `nudity`, `other` or `ai` (Made with AI); empty takes it off.",
+                    "maxLength": 16,
+                    "type": "string"
+                  },
+                  "warning_text": {
+                    "description": "An `other` warning's words, up to 100 characters. Not read of the other kinds.",
+                    "maxLength": 400,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`warning_invalid`, or not well formed"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`warning_not_allowed`: a moderator gave it; or, without a body: the viewer may not change it"
+          },
+          "404": {
+            "description": "there is no such collection"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Give it a content warning, or take it off",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditWarning",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/{owner_id}/": {
+      "get": {
+        "description": "Those the viewer may see, without their posts. A draft is in none of them: `drafts=1` lists the viewer's own drafts here instead.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getTimelinesByOwnerId",
+        "parameters": [
+          {
+            "description": "How many to pass over.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The most to send.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 20,
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "What they are ordered by.",
+            "in": "query",
+            "name": "ordering",
+            "schema": {
+              "default": "created_at",
+              "enum": [
+                "updated_at",
+                "created_at",
+                "enabled"
+              ],
+              "maxLength": 15,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Which way the order runs.",
+            "in": "query",
+            "name": "dir",
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "maxLength": 4,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Disabled posts as well, for whoever may see them.",
+            "in": "query",
+            "name": "disabled",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "The profile whose posts are listed.",
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The viewer's own media library instead: all their photo or video posts on their own profile, with those they put up from inside the article editor, which no other list holds. The owner is then the viewer, whatever the path says.",
+            "in": "query",
+            "name": "library",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "The viewer's own drafts on this profile instead, articles or topics still being written, which no other list holds.",
+            "in": "query",
+            "name": "drafts",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/MediumNodeItem"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A profile's timelines",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Browse",
+        "x-viewer": "anyone"
+      },
+      "post": {
+        "description": "Empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time. Its cover is put up as any post's is (`POST /covers/{id}/`). With `draft`, it is seen by whoever made it alone, and nobody is told of it and nothing of it is sent to other servers until it is published (`POST /timelines/{id}/publish`).\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "postTimelinesByOwnerId",
+        "parameters": [
+          {
+            "description": "The profile it is made on.",
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "access": {
+                    "default": "public",
+                    "description": "Who may see it (permissions.md). The widest the installation allows when left out.",
+                    "enum": [
+                      "public",
+                      "registered",
+                      "followers",
+                      "leaders",
+                      "mutuals",
+                      "admins",
+                      "myself"
+                    ],
+                    "type": "string"
+                  },
+                  "content": {
+                    "description": "What it gathers, as Markdown, if it says.",
+                    "maxLength": 8000,
+                    "type": "string"
+                  },
+                  "draft": {
+                    "description": "Begun as a draft: seen by whoever made it alone, listed in their drafts (`drafts=1`), told of to nobody and sent nowhere until it is published. Its audience is the one it will have then.",
+                    "type": "boolean"
+                  },
+                  "language": {
+                    "description": "The language it is written in, as a BCP 47 tag: \"en\", \"fr-CA\".",
+                    "maxLength": 12,
+                    "type": "string"
+                  },
+                  "newest_first": {
+                    "description": "A timeline's: read newest first. Oldest first when left out. A collection has no such setting.",
+                    "type": "boolean"
+                  },
+                  "quote_policy": {
+                    "description": "Who may quote it: \"anyone\", \"followers\" or \"nobody\". Left out, the author's own setting applies.",
+                    "maxLength": 16,
+                    "type": "string"
+                  },
+                  "reply_access": {
+                    "description": "Who may reply: \"anyone\", \"nobody\", or any of \"followers\", \"following\" and \"mentioned\" joined by commas. Left out, anyone the profile lets.",
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "Its title.",
+                    "maxLength": 100,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "access": {
+                    "default": "public",
+                    "description": "Who may see it (permissions.md). The widest the installation allows when left out.",
+                    "enum": [
+                      "public",
+                      "registered",
+                      "followers",
+                      "leaders",
+                      "mutuals",
+                      "admins",
+                      "myself"
+                    ],
+                    "type": "string"
+                  },
+                  "content": {
+                    "description": "What it gathers, as Markdown, if it says.",
+                    "maxLength": 8000,
+                    "type": "string"
+                  },
+                  "draft": {
+                    "description": "Begun as a draft: seen by whoever made it alone, listed in their drafts (`drafts=1`), told of to nobody and sent nowhere until it is published. Its audience is the one it will have then.",
+                    "type": "boolean"
+                  },
+                  "language": {
+                    "description": "The language it is written in, as a BCP 47 tag: \"en\", \"fr-CA\".",
+                    "maxLength": 12,
+                    "type": "string"
+                  },
+                  "newest_first": {
+                    "description": "A timeline's: read newest first. Oldest first when left out. A collection has no such setting.",
+                    "type": "boolean"
+                  },
+                  "quote_policy": {
+                    "description": "Who may quote it: \"anyone\", \"followers\" or \"nobody\". Left out, the author's own setting applies.",
+                    "maxLength": 16,
+                    "type": "string"
+                  },
+                  "reply_access": {
+                    "description": "Who may reply: \"anyone\", \"nobody\", or any of \"followers\", \"following\" and \"mentioned\" joined by commas. Left out, anyone the profile lets.",
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "Its title.",
+                    "maxLength": 100,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "access": {
+                    "default": "public",
+                    "description": "Who may see it (permissions.md). The widest the installation allows when left out.",
+                    "enum": [
+                      "public",
+                      "registered",
+                      "followers",
+                      "leaders",
+                      "mutuals",
+                      "admins",
+                      "myself"
+                    ],
+                    "type": "string"
+                  },
+                  "content": {
+                    "description": "What it gathers, as Markdown, if it says.",
+                    "maxLength": 8000,
+                    "type": "string"
+                  },
+                  "draft": {
+                    "description": "Begun as a draft: seen by whoever made it alone, listed in their drafts (`drafts=1`), told of to nobody and sent nowhere until it is published. Its audience is the one it will have then.",
+                    "type": "boolean"
+                  },
+                  "language": {
+                    "description": "The language it is written in, as a BCP 47 tag: \"en\", \"fr-CA\".",
+                    "maxLength": 12,
+                    "type": "string"
+                  },
+                  "newest_first": {
+                    "description": "A timeline's: read newest first. Oldest first when left out. A collection has no such setting.",
+                    "type": "boolean"
+                  },
+                  "quote_policy": {
+                    "description": "Who may quote it: \"anyone\", \"followers\" or \"nobody\". Left out, the author's own setting applies.",
+                    "maxLength": 16,
+                    "type": "string"
+                  },
+                  "reply_access": {
+                    "description": "Who may reply: \"anyone\", \"nobody\", or any of \"followers\", \"following\" and \"mentioned\" joined by commas. Left out, anyone the profile lets.",
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "Its title.",
+                    "maxLength": 100,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumNode"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not make one here"
+          },
+          "404": {
+            "description": "there is no such profile"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Make a timeline",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Add",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/timelines/{owner_id}/pins": {
+      "get": {
+        "description": "In the order it chose, of the ones the viewer may see: the web app puts them first in the Timelines tab. Apart from the profile's one pinned post.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getTimelinesByOwnerIdPins",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What there is.",
+                      "items": {
+                        "$ref": "#/components/schemas/MediumNodeItem"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A profile's pinned timelines",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).Pins",
+        "x-viewer": "anyone"
+      },
+      "put": {
+        "description": "The whole list, which pins, unpins and orders them: up to six of the profile's own g. For whoever runs the profile. Answers with the list.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "putTimelinesByOwnerIdPins",
+        "parameters": [
+          {
+            "description": "The profile's id.",
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ids": {
+                    "description": "Its collections to pin, in their order: up to six. An empty list unpins them all.",
+                    "items": {
+                      "exclusiveMinimum": 0,
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What there is.",
+                      "items": {
+                        "$ref": "#/components/schemas/MediumNodeItem"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer does not run the profile"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`too_many_pins`: more than six; `pin_not_allowed`: one is not a collection of the profile's"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Pin a profile's timelines, in order",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).EditPins",
         "x-viewer": "signed_in"
       }
     }
@@ -3273,7 +5375,15 @@
   "tags": [
     {
       "description": "Collections",
-      "name": "curation-service"
+      "name": "collections",
+      "x-about": "Posts of any kind, gathered and put in the order their editors choose.",
+      "x-service": "curation-service"
+    },
+    {
+      "description": "Timelines",
+      "name": "timelines",
+      "x-about": "Posts of any kind, each with a date as precise as it is known (a year, a month, a day, or a day and a time) and a short label, read in the order of their dates, oldest first unless the timeline says `newest_first`. The same routes as a collection's, at `/timelines`; putting a post in takes its date and label, and changes them for one in it already.",
+      "x-service": "curation-service"
     }
   ]
 }

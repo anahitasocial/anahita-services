@@ -17,7 +17,7 @@ const suggestedCollections = 3
 // 2026-12-07): those holding posts with its hashtags, then those holding
 // its author's posts. Of the ones the viewer may see; the viewer's own
 // unless `owner_id` names another profile. None holds the post already.
-func (h *collectionHandler) Suggested(c echo.Context) error {
+func (h *CollectionHandler) Suggested(c echo.Context) error {
 	var (
 		req    = &HoldersRequest{}
 		viewer = getViewer(c)
@@ -31,7 +31,7 @@ func (h *collectionHandler) Suggested(c echo.Context) error {
 	}
 	resp := &HoldersResponse{Data: []int64{}}
 
-	ids, err := h.Srv.GraphGRPC.SuggestCollections(owner, req.PostID, viewer, suggestedCollections)
+	ids, err := h.Srv.GraphGRPC.SuggestCollections(owner, req.PostID, h.kind.Type, viewer, suggestedCollections)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)

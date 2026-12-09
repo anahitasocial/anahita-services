@@ -40,6 +40,16 @@ var Kinds = []Kind{
 	// To the fediverse as an OrderedCollection, to Bluesky as a post with
 	// a link card (docs/collections.md).
 	{Type: constants.NodeMediumCollectionEntityType, Name: "collection", Path: "collections", Federates: true},
+	// A collection whose posts are in the order of their dates.
+	{Type: constants.NodeMediumTimelineEntityType, Name: "timeline", Path: "timelines", Federates: false},
+}
+
+// IsCollection says whether a post's type is one that holds other posts,
+// a collection of any kind: a collection or a timeline (docs/
+// collections.md).
+func IsCollection(nodeType string) bool {
+	return nodeType == constants.NodeMediumCollectionEntityType ||
+		nodeType == constants.NodeMediumTimelineEntityType
 }
 
 // KindOf is the kind of a post's type.

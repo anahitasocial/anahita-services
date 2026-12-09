@@ -15,7 +15,7 @@ func (h *graphHandler) SuggestCollections(ctx context.Context, req *graphpb.Sugg
 	if req.GetViewer() != nil {
 		viewerID = req.GetViewer().GetId()
 	}
-	ids, err := h.env.Repos.CollectionSuggestions.Suggest(req.GetOwnerId(), req.GetPostId(), viewerID, req.GetLimit())
+	ids, err := h.env.Repos.CollectionSuggestions.Suggest(req.GetOwnerId(), req.GetPostId(), viewerID, req.GetType(), req.GetLimit())
 	if err != nil {
 		return nil, err
 	}

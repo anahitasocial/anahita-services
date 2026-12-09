@@ -35,6 +35,7 @@ import (
 
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
+	postkinds "anahita-libs/posts"
 	"anahita-libs/site"
 	"anahita-libs/videos"
 )
@@ -239,7 +240,7 @@ func (b *Builder) addressOf(node *entities.AnahitaNode, ref *Ref) {
 		if node.UUID != "" {
 			ref.URI = b.Site.ActorID(node.UUID)
 		}
-	case node.Type == constants.NodeMediumCollectionEntityType && node.UUID != "":
+	case postkinds.IsCollection(node.Type) && node.UUID != "":
 		ref.URI = b.Site.CollectionID(node.UUID)
 	case node.IsMedium() && node.UUID != "":
 		ref.URI = b.Site.NoteID(node.UUID)
@@ -314,7 +315,7 @@ func (b *Builder) Write(ctx context.Context, w io.Writer, personID int64) (*Summ
 			after = node.ID
 			post, media := b.postOf(node, files[node.ID])
 			pending = append(pending, media...)
-			if node.Type == constants.NodeMediumCollectionEntityType {
+			if postkinds.IsCollection(node.Type) {
 				items, err := b.Source.Items(personID, node.ID)
 				if err != nil {
 					return nil, err

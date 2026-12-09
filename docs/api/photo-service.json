@@ -129,6 +129,28 @@
         },
         "type": "object"
       },
+      "Dated": {
+        "description": "Dated is a post's place in a timeline: its date, as precise as it is known, and a short label (anahita-libs/timelines).",
+        "properties": {
+          "date": {
+            "description": "The date: `1912`, `1912-04`, `1912-04-15`, or a day and a time with its zone, `1969-07-20T20:17Z`.",
+            "type": "string"
+          },
+          "label": {
+            "description": "A short label: \"Launch\", \"Stage 2\". Empty when it has none.",
+            "type": "string"
+          },
+          "precision": {
+            "description": "How precise the date is: `year`, `month`, `day` or `minute`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "precision"
+        ],
+        "type": "object"
+      },
       "Editor": {
         "description": "Editor is who changed something last.",
         "properties": {
@@ -396,6 +418,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "dated": {
+            "$ref": "#/components/schemas/Dated",
+            "description": "On a post in a timeline's list of posts: its date and label there."
+          },
           "deleted": {
             "description": "On a reply: removed, and kept as an empty placeholder because other replies hang from it. It carries no text and no author.",
             "type": "boolean"
@@ -485,6 +511,10 @@
           "mimetype": {
             "description": "The kind of file it holds, where it holds one.",
             "type": "string"
+          },
+          "newest_first": {
+            "description": "On a timeline: read newest first, its owner's choice; oldest first when left out.",
+            "type": "boolean"
           },
           "origin_domain": {
             "description": "The server it came from, when it came from another.",
@@ -642,6 +672,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "dated": {
+            "$ref": "#/components/schemas/Dated",
+            "description": "On a post in a timeline's list of posts: its date and label there."
+          },
           "deleted": {
             "description": "On a reply: removed, and kept as an empty placeholder because other replies hang from it. It carries no text and no author.",
             "type": "boolean"
@@ -744,6 +778,10 @@
           "mimetype": {
             "description": "The kind of file it holds, where it holds one.",
             "type": "string"
+          },
+          "newest_first": {
+            "description": "On a timeline: read newest first, its owner's choice; oldest first when left out.",
+            "type": "boolean"
           },
           "origin_domain": {
             "description": "The server it came from, when it came from another.",

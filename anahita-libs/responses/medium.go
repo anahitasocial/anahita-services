@@ -3,6 +3,7 @@ package responses
 import (
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
+	"anahita-libs/timelines"
 	"anahita-libs/videos"
 	"time"
 )
@@ -116,6 +117,11 @@ type MediumNodeItem struct {
 	Files []*PhotoFile `json:"files,omitempty"`
 	// On a collection: how many posts in it the viewer may see.
 	ItemCount *uint64 `json:"item_count,omitempty"`
+	// On a timeline: read newest first, its owner's choice; oldest first
+	// when left out.
+	NewestFirst bool `json:"newest_first,omitempty"`
+	// On a post in a timeline's list of posts: its date and label there.
+	Dated *entities.Dated `json:"dated,omitempty"`
 
 	// Its hashtags, in the order it was tagged. Only when asked for
 	// (`include=tags`), and then an empty list for a post with none.
@@ -233,6 +239,11 @@ type MediumNode struct {
 	CitationCount int64 `json:"citation_count"`
 	// On a collection: how many posts in it the viewer may see.
 	ItemCount *uint64 `json:"item_count,omitempty"`
+	// On a timeline: read newest first, its owner's choice; oldest first
+	// when left out.
+	NewestFirst bool `json:"newest_first,omitempty"`
+	// On a post in a timeline's list of posts: its date and label there.
+	Dated *entities.Dated `json:"dated,omitempty"`
 	// On a reply: removed, and kept as an empty placeholder because other
 	// replies hang from it. It carries no text and no author.
 	Deleted bool `json:"deleted,omitempty"`
@@ -373,6 +384,9 @@ func (r *MediumNodeResponse) MapMediumNodeItem(node *entities.AnahitaNode) *Medi
 		}(),
 		Files:     NewPhotoFiles(node.Files),
 		ItemCount: node.ItemCount,
+		NewestFirst: node.Type == constants.NodeMediumTimelineEntityType &&
+			timelines.NewestFirst(node.Meta),
+		Dated:     node.Dated,
 		Hashtags:  postHashtags(node.Tags),
 		Locations: postLocations(node.Tags),
 		Mentions:  postMentions(node.Tags),
@@ -426,36 +440,39 @@ func (r *MediumNodeResponse) MapMediumNode(node *entities.AnahitaNode) *MediumNo
 	}
 
 	return &MediumNode{
-		ID:                   node.ID,
-		URI:                  node.URI,
-		OriginDomain:         node.OriginDomain,
-		Type:                 node.Type,
-		Title:                node.Name,
-		Alias:                node.Alias,
-		Content:              node.Body,
-		QuoteCount:           node.QuoteCount,
-		CreatedAt:            node.CreatedAt,
-		UpdatedAt:            node.UpdatedAt,
-		Mimetype:             node.Mimetype,
-		Language:             node.Language,
-		ParentID:             replyParent(node),
-		RootID:               node.RootID,
-		LinkPreview:          NewLinkPreview(node),
-		LinkPreviews:         NewLinkPreviews(node),
-		MediaRemoved:         NewMediaRemoved(node),
-		Video:                NewVideo(node),
-		Audio:                NewAudio(node),
-		MediaElsewhere:       NewElsewhere(node),
-		Quote:                NewQuoteEmbed(node),
-		QuoteID:              node.QuoteID,
-		Root:                 NewRoot(node.Root),
-		QuotePolicy:          node.QuotePolicy,
-		AllowDownload:        allowDownloadOf(node),
-		Warning:              NewWarning(node),
-		LibraryOnly:          node.LibraryOnly,
-		Draft:                node.Draft,
-		CitationCount:        node.CitationCount,
-		ItemCount:            node.ItemCount,
+		ID:             node.ID,
+		URI:            node.URI,
+		OriginDomain:   node.OriginDomain,
+		Type:           node.Type,
+		Title:          node.Name,
+		Alias:          node.Alias,
+		Content:        node.Body,
+		QuoteCount:     node.QuoteCount,
+		CreatedAt:      node.CreatedAt,
+		UpdatedAt:      node.UpdatedAt,
+		Mimetype:       node.Mimetype,
+		Language:       node.Language,
+		ParentID:       replyParent(node),
+		RootID:         node.RootID,
+		LinkPreview:    NewLinkPreview(node),
+		LinkPreviews:   NewLinkPreviews(node),
+		MediaRemoved:   NewMediaRemoved(node),
+		Video:          NewVideo(node),
+		Audio:          NewAudio(node),
+		MediaElsewhere: NewElsewhere(node),
+		Quote:          NewQuoteEmbed(node),
+		QuoteID:        node.QuoteID,
+		Root:           NewRoot(node.Root),
+		QuotePolicy:    node.QuotePolicy,
+		AllowDownload:  allowDownloadOf(node),
+		Warning:        NewWarning(node),
+		LibraryOnly:    node.LibraryOnly,
+		Draft:          node.Draft,
+		CitationCount:  node.CitationCount,
+		ItemCount:      node.ItemCount,
+		NewestFirst: node.Type == constants.NodeMediumTimelineEntityType &&
+			timelines.NewestFirst(node.Meta),
+		Dated:                node.Dated,
 		Deleted:              node.RootID > 0 && node.DeletedAt != nil,
 		Hidden:               node.Hidden,
 		Access:               node.Access,

@@ -3,10 +3,11 @@
 Posts gathered and put in order by somebody: a reading list, the best of
 a year, the posts of a project. A collection is a post of its own, with a
 title, a description and a cover, and holds up to 100 posts of any kind.
-curation-service serves it; the plan is
-[collections.md](plans/collections.md), roadmap row 66, where timelines
-follow as a kind of their own. A post of several photos is an album
-already, and is not a collection ([Photos](photos.md)).
+curation-service serves it, and **timelines**, a kind of collection of
+their own, whose posts each carry a date and a label and are read in the
+order of their dates ([Timelines](#timelines)); the plan is
+[collections.md](plans/collections.md), roadmap row 66. A post of several
+photos is an album already, and is not a collection ([Photos](photos.md)).
 
 ## Contents
 
@@ -14,12 +15,13 @@ already, and is not a collection ([Photos](photos.md)).
 2. [Drafts](#drafts)
 3. [What is in it](#what-is-in-it)
 4. [Who sees what](#who-sees-what)
-5. [Narrowing by tags](#narrowing-by-tags)
-6. [Pinned collections](#pinned-collections)
-7. [On other servers](#on-other-servers)
-8. [Routes](#routes)
-9. [Where the code is](#where-the-code-is)
-10. [What is not built](#what-is-not-built)
+5. [Timelines](#timelines)
+6. [Narrowing by tags](#narrowing-by-tags)
+7. [Pinned collections](#pinned-collections)
+8. [On other servers](#on-other-servers)
+9. [Routes](#routes)
+10. [Where the code is](#where-the-code-is)
+11. [What is not built](#what-is-not-built)
 
 ## What a collection is
 
@@ -125,6 +127,48 @@ goes too.
    number, `item_count`, counted the same way, for the web app to show
    under its title.
 
+## Timelines
+
+A timeline is a collection whose posts each carry a **date**, as precise
+as it is known, and a short **label**, and are read in the order of their
+dates: the steps of a project, the history of a place (decisions 16, 27
+and 28 of [the plan](plans/collections.md)). A media node of its own
+type, `node.medium.curation-service.timeline.v1`, served by the same
+handlers as a collection's at `/timelines/`, with everything a collection
+has: drafts, Publish, pins of its own, suggestions, who may put posts in.
+Neither kind holds the other, nor one of its own.
+
+1. **A date as precise as it is known,** kept on the post's edge, in its
+   `meta`, with the zone it was given in:
+
+   | `precision` | `date` | Shown as |
+   | --- | --- | --- |
+   | `year` | `1912` | 1912 |
+   | `month` | `1912-04` | April 1912 |
+   | `day` | `1912-04-15` | 15 April 1912 |
+   | `minute` | `1969-07-20T20:17Z` | 20 July 1969, 20:17 UTC |
+
+   Years from 1 to 9999, as the browser's own date inputs take them.
+2. **A post goes in at its own date,** to the minute, and no label, unless
+   a date and a label are sent with it (`PUT /timelines/:id/items/:post_id`
+   `{date, precision, label}`). Sent again for a post in it, by whoever may
+   change the timeline, they change the post's date or label; one left
+   out stays. A date not of its precision, or a label over 40 letters, is
+   refused: `date_invalid`.
+3. **In the order of their dates,** kept in each edge's `ordering`, the
+   earliest first; of two that begin together, 1912 and 15 April 1912,
+   the less precise first, then as moved by hand: a new order sent
+   (`PATCH /timelines/:id/items`) settles only what the dates do not.
+4. **Newest first** is the timeline's own setting, its owner's
+   (`newest_first`, when made or with `PATCH /timelines/:id`), kept in its
+   `meta`: its posts are then listed the last first. Oldest first when it
+   is not set.
+5. **Each post in its list** carries its `dated`: `{date, precision,
+   label}`.
+
+The code is `anahita-libs/timelines`, its tests beside it, and the
+handlers' in `curation-service/cmd/api/handlers/timelines_test.go`.
+
 ## Narrowing by tags
 
 `GET /collections/:id/items?include=tags` gives each post its hashtags,
@@ -179,9 +223,11 @@ its posts, in order ([Data export](data-export.md)).
 
 ## Routes
 
-All through the gateway's `/collections/`. Reads need no token; every
-change needs one with `media:write`. The API reference has each, from
-the code ([curation-service](api/index.html)).
+All through the gateway's `/collections/`, and a timeline's the same at
+`/timelines/` (`GET /timelines/:owner_id/`, `PUT
+/timelines/:id/items/:post_id` with its date and label, and so on). Reads
+need no token; every change needs one with `media:write`. The API
+reference has each, from the code ([curation-service](api/index.html)).
 
 | Route | Who | What |
 | --- | --- | --- |
@@ -211,7 +257,8 @@ the code ([curation-service](api/index.html)).
 | The author told | `notification-service/cmd/api/handlers/event_edge_item.go` (`itemAdded`, and `collectionPublished` when a draft is published), grouped in `group.go` |
 | Other servers told | `activitypub-service/cmd/api/handlers/collections.go`, `ap/collection.go`; its tests, `collections_test.go` and `data/repositories/objects_integration_test.go`. Bluesky: `atproto-service/cmd/api/handlers/out.go` (`localPosted`) and `out_write.go`, tested in `out_test.go` |
 | The tests | `curation-service/cmd/api/handlers/items_test.go` (putting in, a group's followers too, taking out, ordering, which hold a post, the rate limit, tags when asked for), `pins_test.go`, `covers_test.go`, `publish_test.go` and `suggestions_test.go`; against MySQL (`ACCESS_TEST_DSN`, [Getting started](getting-started.md)), in `graph-grpc-service/data/repositories/`, `collection_items_integration_test.go` (the order, and who sees which), `collection_drafts_integration_test.go` (a draft listed to its maker alone) and `collection_suggestions_integration_test.go` (what is suggested, in what order, a draft to its maker alone); `activitypub-service/ap/collection_announcement_test.go` (the announcement post) and `cmd/api/handlers/collections_test.go` (a draft sent nowhere, the announcement sent once and deleted with the collection) |
-| Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` |
+| Its type and kind | `anahita-libs/constants/entity_types.go`, `anahita-libs/posts/kinds.go` (`IsCollection`, either kind); in curation-service, `constants.Kind` |
+| A timeline's dates and order | `anahita-libs/timelines`; newest first is `BrowseNeighbours`'s `arranged` ordering with `desc` |
 | Items in order | `BrowseNeighbours` with the `arranged` ordering (`graph-grpc-service/data/repositories/graph.go`) |
 | Citations counted | `graph-grpc-service/data/repositories/citations.go` |
 
@@ -220,7 +267,8 @@ the code ([curation-service](api/index.html)).
 Not yet, in the order of [the plan](plans/collections.md#status):
 
 - Collections received from other servers.
-- Timelines.
+- Timelines going to other servers, as an `OrderedCollection` whose items
+  carry their dates and labels (decision 47); they stay here for now.
 - Who else may add to a collection that is not a group's (mutuals,
   people followed, followers, or people invited), and "Added by" on a
   post somebody else put in (decision 26 of the plan).

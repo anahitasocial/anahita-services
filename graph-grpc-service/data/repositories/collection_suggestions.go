@@ -13,7 +13,7 @@ import (
 type CollectionSuggestionsRepoInterface interface {
 	// Suggest is the ids of the owner's collections that suit the post, the
 	// best first, at most limit.
-	Suggest(ownerID, postID, viewerID int64, limit uint32) ([]int64, error)
+	Suggest(ownerID, postID, viewerID int64, nodeType string, limit uint32) ([]int64, error)
 }
 
 type collectionSuggestionsRepo struct {
@@ -76,12 +76,17 @@ HAVING tags > 0 OR by_author > 0
 ORDER BY tags DESC, by_author DESC, last_added DESC, c.id DESC
 LIMIT ?`
 
-func (r *collectionSuggestionsRepo) Suggest(ownerID, postID, viewerID int64, limit uint32) ([]int64, error) {
+func (r *collectionSuggestionsRepo) Suggest(ownerID, postID, viewerID int64, nodeType string, limit uint32) ([]int64, error) {
 	if ownerID <= 0 || postID <= 0 {
 		return []int64{}, nil
 	}
 	if limit == 0 || limit > maxCollectionSuggestions {
 		limit = maxCollectionSuggestions
+	}
+	// Of one kind of collection: a collection's when none is named, and
+	// never a type that is not a collection.
+	if nodeType != constants.NodeMediumTimelineEntityType {
+		nodeType = constants.NodeMediumCollectionEntityType
 	}
 	citation := constants.EdgeMediumCitationType
 	hashtag := constants.EdgeTagHashtagType
@@ -89,7 +94,7 @@ func (r *collectionSuggestionsRepo) Suggest(ownerID, postID, viewerID int64, lim
 		hashtag, citation, postID, hashtag,
 		citation, postID,
 		citation, viewerID,
-		constants.NodeMediumCollectionEntityType, ownerID, viewerID,
+		nodeType, ownerID, viewerID,
 		citation, postID,
 		limit)
 	if err != nil {

@@ -42,7 +42,7 @@ type GraphGRPCInterface interface {
 	ReadInstance() (*Offered, error)
 	// SuggestCollections is which of a profile's collections suit a post,
 	// the best first (roadmap row 66).
-	SuggestCollections(ownerID, postID int64, viewer *entities.Viewer, limit uint32) ([]int64, error)
+	SuggestCollections(ownerID, postID int64, nodeType string, viewer *entities.Viewer, limit uint32) ([]int64, error)
 }
 
 // NewGraphGRPC creates a new graph service
@@ -393,12 +393,12 @@ func (srv *GraphGRPC) ReadInstance() (*Offered, error) {
 
 // SuggestCollections implements GraphGRPCInterface. With no graph to ask,
 // none.
-func (srv *GraphGRPC) SuggestCollections(ownerID, postID int64, viewer *entities.Viewer, limit uint32) ([]int64, error) {
+func (srv *GraphGRPC) SuggestCollections(ownerID, postID int64, nodeType string, viewer *entities.Viewer, limit uint32) ([]int64, error) {
 	client, err := srv.getClient()
 	if err != nil || client == nil {
 		return []int64{}, err
 	}
-	req := &graphpb.SuggestCollectionsRequest{OwnerId: ownerID, PostId: postID, Limit: limit}
+	req := &graphpb.SuggestCollectionsRequest{OwnerId: ownerID, PostId: postID, Type: nodeType, Limit: limit}
 	if viewer != nil {
 		req.Viewer = &graphpb.Viewer{Id: viewer.ID, PersonType: viewer.PersonType, Authenticated: viewer.Authenticated}
 	}

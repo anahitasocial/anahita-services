@@ -116,7 +116,7 @@ func TestSuggestedCollectionsSuitThePostAndKeepDraftsToTheirMakers(t *testing.T)
 		{"a group's, to Holden, who made the other", tycho, holden, 10, []int64{210}},
 		{"a group's, to Amos, who made neither", tycho, amos, 10, []int64{}},
 	} {
-		got, err := repo.Suggest(each.owner, post, each.viewer, each.limit)
+		got, err := repo.Suggest(each.owner, post, each.viewer, "", each.limit)
 		if err != nil {
 			t.Fatalf("%s: %v", each.name, err)
 		}
@@ -126,7 +126,7 @@ func TestSuggestedCollectionsSuitThePostAndKeepDraftsToTheirMakers(t *testing.T)
 	}
 
 	t.Run("a post that is not there suggests nothing", func(t *testing.T) {
-		got, err := repo.Suggest(naomi, 999, naomi, 10)
+		got, err := repo.Suggest(naomi, 999, naomi, "", 10)
 		if err != nil || len(got) != 0 {
 			t.Errorf("suggested %v (%v); want nothing", got, err)
 		}

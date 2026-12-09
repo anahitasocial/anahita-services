@@ -60,10 +60,10 @@ Unfollow post does.
 
 | `type` | Told when | Who is told |
 | --- | --- | --- |
-| `note_add`, `article_add`, `photo_add`, `topic_add`, `video_add`, `audio_add`, `collection_add` | A profile posts | Its subscribers who may see the post |
+| `note_add`, `article_add`, `photo_add`, `topic_add`, `video_add`, `audio_add`, `collection_add`, `timeline_add` | A profile posts | Its subscribers who may see the post |
 | `reply_add` | A reply is made | The author of the post at the top of the thread and of what it answers, whoever answered; the post's subscribers who follow whoever answered; each when they may see the thread and the reply |
 | `quote_add` | A note quotes a post | The quoted post's author, when they may see the note |
-| `collection_item_add` | A post is put in a collection, by curation-service's `edge.item.curation.added.v1`; taken back when it is taken out | The post's author, or a channel's admins, when they may see the collection; not whoever put it in |
+| `collection_item_add` | A post is put in a collection or a timeline, by curation-service's `edge.item.curation.added.v1`; taken back when it is taken out | The post's author, or a channel's admins, when they may see the collection; not whoever put it in |
 | `repost_add` | A post is reposted | Its author, and its subscribers who follow whoever reposted |
 | `voteup` | A post is liked | Its author, and its subscribers who follow whoever liked |
 
@@ -171,7 +171,7 @@ none. `medium_warned` and `domain_lapsed` are in no kind of thing: they cannot b
 | `replies` | `reply_add` |
 | `mentions` | `actor_mention`, `actor_mention_reply`, `profile_mention`, `profile_mention_reply`, `actor_tag_request`, `actor_tag`, `actor_tag_accept` |
 | `follows` | `actor_follow`, `actor_follow_request`, `actor_follow_request_accept`, `actor_moved`, `actor_moved_asked` |
-| `posts` | `note_add`, `article_add`, `photo_add`, `topic_add`, `video_add`, `audio_add`, `collection_add` |
+| `posts` | `note_add`, `article_add`, `photo_add`, `topic_add`, `video_add`, `audio_add`, `collection_add`, `timeline_add` |
 | `events` | `event_rsvp`, `event_changed`, `event_cancelled`, `event_reminder` |
 | `invitations` | `actor_invite`, `actor_invite_accept`, `admin_add` |
 
@@ -198,7 +198,7 @@ stored: `notification-service/cmd/api/handlers/actions.go`):
 | `answer_request` | `actor_follow_request` | The request is still waiting: accept or decline it |
 | `answer_tag` | `actor_tag_request` | The tag is still waiting: accept (`PUT /people/:id/tags/:post_id`) or decline (`DELETE`) |
 | `follow` | `actor_follow` | The reader does not follow whoever followed |
-| `notify_off` | `note_add`, `article_add`, `photo_add`, `topic_add`, `video_add`, `audio_add`, `collection_add` | The reader is still told of the profile's new posts: Turn off ends the subscription to it, with Undo |
+| `notify_off` | `note_add`, `article_add`, `photo_add`, `topic_add`, `video_add`, `audio_add`, `collection_add`, `timeline_add` | The reader is still told of the profile's new posts: Turn off ends the subscription to it, with Undo |
 | `reply` | `reply_add`, `actor_mention`, `actor_mention_reply`, `profile_mention`, `profile_mention_reply`, `quote_add` | Always: the web app leads to the post, to be read and answered there |
 
 An event's notifications have none: whoever is told has answered the event

@@ -28,6 +28,7 @@ func TestEveryKindOfPostHasOnePageAndOneAnswer(t *testing.T) {
 		"/videos/12": "node.medium.video-service.video.v1", "/audio/12": "node.medium.video-service.audio.v1",
 		"/articles/12": "node.medium.text-service.article.v1", "/topics/12": TopicType,
 		"/collections/12": "node.medium.curation-service.collection.v1",
+		"/timelines/12":   "node.medium.curation-service.timeline.v1",
 	} {
 		if Page(want, 12) != page {
 			t.Errorf("%s is read at %s, want %s", want, Page(want, 12), page)
@@ -37,12 +38,14 @@ func TestEveryKindOfPostHasOnePageAndOneAnswer(t *testing.T) {
 		t.Error("a type that is no kind of post is not read as a note")
 	}
 
-	// Topics stay here; the rest go out, collections among them.
+	// Topics stay here, and timelines until they go out as decision 47
+	// says; the rest go out, collections among them.
 	if Federates(TopicType) || slices.Contains(FederatingTypes(), TopicType) {
 		t.Error("a topic goes out")
 	}
-	if len(FederatingTypes()) != len(Kinds)-1 || !Federates("node.medium.video-service.audio.v1") ||
-		!Federates("node.medium.curation-service.collection.v1") {
+	if len(FederatingTypes()) != len(Kinds)-2 || !Federates("node.medium.video-service.audio.v1") ||
+		!Federates("node.medium.curation-service.collection.v1") ||
+		Federates("node.medium.curation-service.timeline.v1") {
 		t.Errorf("going out: %v", FederatingTypes())
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"anahita-libs/ratelimit"
 	"curation/cmd/api/permissions"
 	"curation/config"
+	"curation/constants"
 	curation "curation/data/services"
 
 	"github.com/labstack/echo/v4"
@@ -23,13 +24,17 @@ type Env struct {
 	Limiter ratelimit.Counter
 }
 
+// Handlers serves each kind of collection at its own path, with the same
+// handlers, each given its kind.
 type Handlers struct {
-	Collection *collectionHandler
+	Collection *CollectionHandler
+	Timeline   *CollectionHandler
 }
 
 func NewHandlers(env *Env) *Handlers {
 	return &Handlers{
-		Collection: &collectionHandler{env},
+		Collection: &CollectionHandler{Env: env, kind: constants.Collection},
+		Timeline:   &CollectionHandler{Env: env, kind: constants.Timeline},
 	}
 }
 

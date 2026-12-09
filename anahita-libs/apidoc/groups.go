@@ -37,6 +37,10 @@ var Groups = []Group{
 		// what is a sound's alone.
 		"audio",
 		"curation-service",
+		// curation-service's sections (curation-service/cmd/api/
+		// routes.go): each kind of collection at its own path.
+		"collections",
+		"timelines",
 		"like-service",
 		"link-preview-service",
 		"hashtag-service",

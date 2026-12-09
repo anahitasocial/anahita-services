@@ -10,6 +10,19 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- Timelines, a kind of collection of their own
+  (`node.medium.curation-service.timeline.v1`, at `/timelines/`): each
+  post in one carries a date, as precise as it is known (a year, a month,
+  a day, or a day and a time), and a short label, and they are read in
+  the order of their dates, oldest first unless the timeline is set to
+  newest first. Everything a collection has, a timeline has: drafts,
+  Publish, pins of its own, suggestions. They stay on this server for now
+  ([Timelines](docs/collections.md#timelines)).
+
 ## v1.13.4 Birth, 2026-12-08
 
 ### Added

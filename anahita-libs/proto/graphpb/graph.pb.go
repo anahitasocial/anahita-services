@@ -1332,11 +1332,13 @@ func (x *ReadInstanceResponse) GetPosts() []string {
 // collections and the post alone, nothing anybody did. Its drafts are the
 // viewer's own; one holding the post already is left out.
 type SuggestCollectionsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	OwnerId       int64                  `protobuf:"varint,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
-	PostId        int64                  `protobuf:"varint,2,opt,name=post_id,json=postId,proto3" json:"post_id,omitempty"`
-	Viewer        *Viewer                `protobuf:"bytes,3,opt,name=viewer,proto3" json:"viewer,omitempty"`
-	Limit         uint32                 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	OwnerId int64                  `protobuf:"varint,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	PostId  int64                  `protobuf:"varint,2,opt,name=post_id,json=postId,proto3" json:"post_id,omitempty"`
+	Viewer  *Viewer                `protobuf:"bytes,3,opt,name=viewer,proto3" json:"viewer,omitempty"`
+	Limit   uint32                 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	// The kind of collection, its node type: a collection's when empty.
+	Type          string `protobuf:"bytes,5,opt,name=type,proto3" json:"type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1397,6 +1399,13 @@ func (x *SuggestCollectionsRequest) GetLimit() uint32 {
 		return x.Limit
 	}
 	return 0
+}
+
+func (x *SuggestCollectionsRequest) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
 }
 
 type SuggestCollectionsResponse struct {
@@ -1570,12 +1579,13 @@ const file_proto_graphpb_graph_proto_rawDesc = "" +
 	"\x13ReadInstanceRequest\"H\n" +
 	"\x14ReadInstanceResponse\x12\x1a\n" +
 	"\bprofiles\x18\x01 \x03(\tR\bprofiles\x12\x14\n" +
-	"\x05posts\x18\x02 \x03(\tR\x05posts\"\x8c\x01\n" +
+	"\x05posts\x18\x02 \x03(\tR\x05posts\"\xa0\x01\n" +
 	"\x19SuggestCollectionsRequest\x12\x19\n" +
 	"\bowner_id\x18\x01 \x01(\x03R\aownerId\x12\x17\n" +
 	"\apost_id\x18\x02 \x01(\x03R\x06postId\x12%\n" +
 	"\x06viewer\x18\x03 \x01(\v2\r.graph.ViewerR\x06viewer\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\rR\x05limit\".\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limit\x12\x12\n" +
+	"\x04type\x18\x05 \x01(\tR\x04type\".\n" +
 	"\x1aSuggestCollectionsResponse\x12\x10\n" +
 	"\x03ids\x18\x01 \x03(\x03R\x03ids2\xf6\x05\n" +
 	"\fGraphService\x12S\n" +

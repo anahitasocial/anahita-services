@@ -108,8 +108,13 @@ func (r *graphRepo) BrowseNeighbours(req *graphpb.BrowseNeighboursRequest, viewe
 			query = query.OrderBy("edge.created_at DESC", "edge.id DESC")
 		}
 	} else if req.Ordering == constants.OrderingArranged {
-		// In the order somebody put them in: a collection's items.
-		query = query.OrderBy("edge.ordering ASC", "edge.id ASC")
+		// In the order somebody put them in: a collection's items. The last
+		// first when asked: a timeline read newest first.
+		if req.OrderingDir == constants.DirDesc {
+			query = query.OrderBy("edge.ordering DESC", "edge.id DESC")
+		} else {
+			query = query.OrderBy("edge.ordering ASC", "edge.id ASC")
+		}
 	} else if req.Ordering != "" {
 		if req.Ordering == constants.OrderingPopular {
 			query = query.OrderBy("(node.repost_count + node.comment_count + node.vote_up_count + node.subscriber_count + node.follower_count + node.citation_count) DESC")

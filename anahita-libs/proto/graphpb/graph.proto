@@ -178,6 +178,8 @@ message SuggestCollectionsRequest {
     int64 post_id = 2;
     Viewer viewer = 3;
     uint32 limit = 4;
+    // The kind of collection, its node type: a collection's when empty.
+    string type = 5;
 }
 
 message SuggestCollectionsResponse {

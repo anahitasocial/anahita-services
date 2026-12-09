@@ -239,14 +239,14 @@ func citation(collection, ownerType string, from, to int64, ordering int32) *ent
 }
 
 // world is the handler, with Walks holding the given posts in that order.
-func world(holding ...int64) (*collectionHandler, *fakeEdges) {
+func world(holding ...int64) (*CollectionHandler, *fakeEdges) {
 	reply := node(aReply, note, holden, holden)
 	reply.RootID = holdensNote
 	edges := &fakeEdges{}
 	for i, id := range holding {
 		edges.held = append(edges.held, citation("", constants.NodeMediumCollectionType, walks, id, int32(i+1)))
 	}
-	return &collectionHandler{&Env{
+	return &CollectionHandler{kind: constants.Collection, Env: &Env{
 		Perms: &anthperms.Permissions{Media: fakePerms{}},
 		Srv: &curation.Services{
 			MediaGRPC: &fakeMedia{nodes: map[int64]*entities.AnahitaNode{
