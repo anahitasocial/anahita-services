@@ -152,11 +152,11 @@ The web app keeps them in the searcher's browser, per person.
 ### Their own weights
 
 Each person who is signed in can also change how much each sign counts for
-them, as they can for their suggestions (the "Adjust" chip by "Most
-relevant"). There are six: likes, saves, replies, followers, citations,
-and who or what they follow (the people, groups and events, and what is
-posted on them). Each is set to a step that multiplies the operator's
-weight:
+them, as they can for their suggestions ("Adjust ranking algorithm" in
+the web app's search options, with "Most relevant"). There are six:
+likes, saves, replies, followers, citations, and who or what they follow
+(the people, groups and events, and what is posted on them). Each is set
+to a step that multiplies the operator's weight:
 
 | Step | Multiplies by |
 |---|---|
@@ -198,7 +198,8 @@ feed's posts do, so that its Like and Repost show as they are
 (`decoratePosts`, graph-grpc-service, as for every list of posts:
 [Architecture](architecture.md#finishing-a-list-of-posts); since v1.13.1).
 
-**Where it looks** (`scope` on `GET /search/`), each a tab in the web app:
+**Where it looks** (`scope` on `GET /search/`), Show in the web app's
+search options:
 
 | `scope` | Finds |
 | --- | --- |
@@ -210,13 +211,14 @@ feed's posts do, so that its Like and Repost show as they are
 
 Until 2026-10-20 `media` was every kind of post; it is `posts` now.
 
-**How many each tab finds** (`GET /search/counts`, with `term` and the
+**How many each scope finds** (`GET /search/counts`, with `term` and the
 distance as `GET /search/` takes them): `{ all, actors, posts, media,
 feeds }`, the totals `GET /search/` gives for each scope, counted in one
-reading of the nodes (`Counts`, graph-grpc-service). The web app asked for
-each tab's count apart until 2026-12-11: with the results, six searches at
-once for one, and on banu.io some ran past their time and the search
-failed.
+reading of the nodes (`Counts`, graph-grpc-service). The web app asks only
+when a search found nothing, to offer the others. Until 2026-12-11 it had
+tabs with a count beside each, asked apart: with the results, six
+searches at once for one, and on banu.io some ran past their time and the
+search failed.
 
 **How long a search is given:** 10 seconds (`searchTimeout`), where other
 reads of the graph are given 3 (`constants.DBTimeout`). The words may be
@@ -252,7 +254,7 @@ search's time. The nodes are read straight through, not by their index on
 1. `graph-grpc-service/data/repositories/search.go`: what is found
    (`wordsMatch`, `aliasHas`), the two scores (`relevance`), the order,
    ranking the page's ids before reading their rows (`browseByRelevance`),
-   and the tabs' counts (`Counts`).
+   and the scopes' counts (`Counts`).
 2. `graph-grpc-service/ranking`: the weights, the file, reading it again, and
    each person's steps (`Adjusted`).
 3. `graph-grpc-service/data/repositories/search_preferences.go` and
