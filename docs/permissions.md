@@ -386,6 +386,17 @@ administrators alone. Anywhere else a reply is its writer's. Who may make a
 channel and connect its feed is `CHANNELS_FROM`, administrators unless set.
 See [Channels](channels.md).
 
+### Posting on a profile from another server
+
+Nobody here posts on a person of another server, the server's
+administrators included, and the graph refuses such a post. A group of
+another server is posted in by its followers here, signed in, and only
+with what goes to other servers: a note, a photo post, a video post, an
+audio post or an article, public alone. Not when its server says only its
+moderators post, nor on a server that allows no public posts
+(`canPostToRemoteGroup`, `CanPostTo`; roadmap row 73). See
+[Federation](federation.md#posting-in-a-group-on-another-server).
+
 ### Collections and timelines
 
 A profile's collections and timelines are made, filled and changed by the

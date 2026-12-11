@@ -32,7 +32,8 @@ import (
 //
 //   - a note or a photo post, written here, by somebody who is on the
 //     fediverse. A photo post is sent as a note with its pictures;
-//   - on their own profile, not in a group and not on somebody else's;
+//   - on their own profile, or in a group of another server (roadmap row
+//     73), and not in a group here or on somebody else's;
 //   - open to everybody: not to members, not to followers;
 //   - or a reply in a thread that is open to everybody, to something other
 //     servers can see: see answers;
@@ -83,9 +84,16 @@ func (h *Handlers) goesOutAsPost(note *entities.AnahitaNode) (*entities.AnahitaN
 		return nil, nil
 	}
 	// Somebody's own post, on their own profile; a channel's, made of its
-	// feed, is the channel's on both counts.
-	if note.CreatedBy <= 0 || note.OwnerID != note.CreatedBy {
+	// feed, is the channel's on both counts. Or a post in a group of another
+	// server, owned by the group and written by them, while the group's
+	// server is not refused.
+	if note.CreatedBy <= 0 {
 		return nil, nil
+	}
+	if note.OwnerID != note.CreatedBy {
+		if note.OwnerType != constants.NodeActorActivityPubGroupEntityType || h.remoteGroup(note.OwnerID) == nil {
+			return nil, nil
+		}
 	}
 
 	// A reply says nothing of its own about who may read it: its thread
@@ -171,16 +179,62 @@ func (h *Handlers) answers(reply *entities.AnahitaNode) *answer {
 	if err != nil || kept == nil {
 		return nil
 	}
-	writer, err := h.Nodes.Read(parent.OwnerID)
+	// In a group of another server, whoever wrote it is answered, and the
+	// group is sent the reply, to repeat it as Lemmy and Pixelfed do (roadmap
+	// row 73).
+	writerKept := kept
+	if parent.OwnerType == constants.NodeActorActivityPubGroupEntityType && parent.CreatedBy != parent.OwnerID {
+		if writerKept, err = h.Actors.ReadByNode(parent.CreatedBy); err != nil || writerKept == nil {
+			return nil
+		}
+	}
+	writer, err := h.Nodes.Read(writerKept.NodeID)
 	if err != nil || writer == nil || writer.Alias == "" {
 		return nil
 	}
 
-	inbox := kept.SharedInbox
-	if inbox == "" {
-		inbox = kept.Inbox
+	return &answer{ID: parent.URI, Actor: writerKept.URI, Handle: "@" + writer.Alias, Inbox: inboxOf(kept)}
+}
+
+// inboxOf is where somebody of another server is written to: their server's
+// shared inbox, or their own.
+func inboxOf(kept *repositories.RemoteActor) string {
+	if kept.SharedInbox != "" {
+		return kept.SharedInbox
 	}
-	return &answer{ID: parent.URI, Actor: kept.URI, Handle: "@" + writer.Alias, Inbox: inbox}
+	return kept.Inbox
+}
+
+// remoteGroup is the group of another server with that id, or nil, also
+// when its server is refused.
+func (h *Handlers) remoteGroup(id int64) *entities.AnahitaNode {
+	if id <= 0 {
+		return nil
+	}
+	group, err := h.Nodes.Read(id)
+	if err != nil || group == nil || !group.IsRemoteGroup() {
+		return nil
+	}
+	if h.Blocks != nil && h.Blocks.IsBlocked(hostOf(group.URI)) {
+		return nil
+	}
+	return group
+}
+
+// groupOf is the group of another server a post is in, or nil: the group
+// that owns it, or, for a reply, the one that owns its thread.
+func (h *Handlers) groupOf(note *entities.AnahitaNode) *entities.AnahitaNode {
+	if note.OwnerType == constants.NodeActorActivityPubGroupEntityType {
+		return h.remoteGroup(note.OwnerID)
+	}
+	if note.RootID <= 0 {
+		return nil
+	}
+	root, err := h.Nodes.Read(note.RootID)
+	if err != nil || root == nil || root.OwnerType != constants.NodeActorActivityPubGroupEntityType {
+		return nil
+	}
+	return h.remoteGroup(root.OwnerID)
 }
 
 // How long a photo post's pictures are waited for before it is left to the
@@ -309,6 +363,10 @@ func (h *Handlers) described(note, author *entities.AnahitaNode, answering *answ
 	// Who is in it, named beside the words as mentioned, which is what has
 	// their followers' servers know whose picture it is.
 	sent.WithPeople(h.peopleIn(note))
+	// The group of another server it is in, as its audience.
+	if group := h.groupOf(note); group != nil {
+		sent.InGroup(group.URI, "@"+group.Alias)
+	}
 	// A photo post goes with its pictures, each at an address of this
 	// installation's that leads to it for as long as the post goes out.
 	if note.Type == constants.NodeMediumPhotoEntityType && h.PhotoFiles != nil {
@@ -717,6 +775,14 @@ func (h *Handlers) tellOf(ctx context.Context, nodeID int64, retagged bool) erro
 	replyInbox := ""
 	if answering != nil {
 		replyInbox = answering.Inbox
+	}
+	// In a group of another server, the group is sent it, to repeat it to
+	// its followers; a reply under a reply here, in its thread, too. Kept
+	// with it, so that a change or a deletion reaches the group as well.
+	if group := h.groupOf(note); group != nil && replyInbox == "" {
+		if kept, err := h.Actors.ReadByNode(group.ID); err == nil && kept != nil {
+			replyInbox = inboxOf(kept)
+		}
 	}
 
 	begun, err := h.Objects.Begin(&repositories.Object{NodeID: note.ID, UUID: note.UUID, ActorID: author.ID, ReplyInbox: replyInbox})

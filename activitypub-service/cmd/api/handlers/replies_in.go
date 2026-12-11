@@ -58,6 +58,21 @@ func (h *Handlers) receivedReply(ctx context.Context, from *remote.Actor, note *
 		return nil
 	}
 
+	// In the thread of a group of another server that somebody here
+	// follows: a comment there, which its writer's server sends to whoever
+	// it answers (roadmap row 73). Its writer is kept as a person.
+	if root.IsRemote() && root.OwnerType == constants.NodeActorActivityPubGroupEntityType {
+		followed, err := h.Follows.IsFollowedFromHere(root.OwnerID)
+		if err != nil || !followed {
+			return err
+		}
+		author, err := h.known(ctx, from)
+		if err != nil || author == nil {
+			return err
+		}
+		return h.store(author.ID, note, parent.ID)
+	}
+
 	if root.IsRemote() {
 		kept, err := h.Actors.ReadByURI(from.ID)
 		if err != nil || kept == nil {

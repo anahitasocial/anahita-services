@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"anahita-libs/constants"
+	"anahita-libs/data/entities"
 	"anahita-libs/proto/graphpb"
 	"context"
 	"errors"
@@ -138,4 +139,17 @@ func requireRulesAgreed(env *Env, personID, profileID int64) error {
 // an event.
 func hasRules(nodeType string) bool {
 	return nodeType == constants.NodeActorGroupEntityType || nodeType == constants.NodeActorEventEntityType
+}
+
+// refuseRemoteOwner refuses a post made here on a profile of another
+// server, unless it is a group there, which its followers here post in
+// (roadmap row 73): a person there is posted on by nobody here.
+func refuseRemoteOwner(node *entities.AnahitaNode) error {
+	if node.ParentID > 0 || !repositories.IsRemoteActorType(node.OwnerType) {
+		return nil
+	}
+	if node.OwnerType == constants.NodeActorActivityPubGroupEntityType {
+		return nil
+	}
+	return status.Error(codes.InvalidArgument, "a post here is not made on a profile of another server")
 }

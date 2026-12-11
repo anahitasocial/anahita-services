@@ -2,9 +2,11 @@ package permissions
 
 import (
 	"fmt"
+	"slices"
 
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
+	"anahita-libs/policy"
 )
 
 // What a viewer may add to a profile or a post, as the answers the server
@@ -25,8 +27,12 @@ import (
 // defaults in; rel is owner's relationship to the viewer.
 func CanPostTo(viewer *entities.Viewer, owner *entities.AnahitaNode, rel *entities.ActorRelation, service, entity string) (bool, error) {
 	// Nobody posts on the profile of somebody on another server, an
-	// administrator included: it is not this installation's profile.
+	// administrator included: it is not this installation's profile. A
+	// group there is posted in by its followers here (roadmap row 73).
 	if owner != nil && owner.IsRemote() {
+		if owner.IsRemoteGroup() {
+			return canPostToRemoteGroup(viewer, owner, rel, entity)
+		}
 		return false, fmt.Errorf("actor %d is on another server", owner.GetID())
 	}
 	if viewer.IsAdmin() {
@@ -83,6 +89,38 @@ func CanPostTo(viewer *entities.Viewer, owner *entities.AnahitaNode, rel *entiti
 	}
 
 	return false, fmt.Errorf("viewer %d does not have permission to add %s to actor %d", viewer.ID, entity, owner.GetID())
+}
+
+// postsInRemoteGroups are the kinds of post made in a group of another
+// server: those that go to other servers. A topic, a collection and a
+// timeline stay here, and a group there is not a place for them.
+var postsInRemoteGroups = []string{"note", "photo", "video", "audio", "article"}
+
+// canPostToRemoteGroup is CanPostTo for a group of another server: somebody
+// signed in who follows it posts in it, as its followers there do, unless
+// its server says only its moderators post, who are all on that server.
+// An administrator here is no exception: the group is not this server's.
+//
+// A follow of a group is sent by somebody on the fediverse alone; whether
+// they still are is asked again when the post goes out.
+func canPostToRemoteGroup(viewer *entities.Viewer, group *entities.AnahitaNode, rel *entities.ActorRelation, entity string) (bool, error) {
+	if viewer == nil || !viewer.Authenticated || viewer.ID <= 0 {
+		return false, fmt.Errorf("nobody signed in posts in group %d", group.GetID())
+	}
+	if !slices.Contains(postsInRemoteGroups, entity) {
+		return false, fmt.Errorf("a %s is not made in group %d, on another server", entity, group.GetID())
+	}
+	// Only a public post goes there, and this server may allow none.
+	if !policy.AllowsPublic() {
+		return false, fmt.Errorf("this server allows no public posts, which are all group %d takes", group.GetID())
+	}
+	if group.PostingRestrictedToMods() {
+		return false, fmt.Errorf("only the moderators of group %d post in it", group.GetID())
+	}
+	if !relationOrEmpty(rel).IsLeading {
+		return false, fmt.Errorf("viewer %d does not follow group %d", viewer.ID, group.GetID())
+	}
+	return true, nil
 }
 
 // Composers lists the composers on owner's profile the viewer may use: every

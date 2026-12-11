@@ -460,3 +460,73 @@ func TestAGroupOfAnotherServerOwnsWhatItRepeats(t *testing.T) {
 		t.Errorf("the group took its post away: %v, %v", deleted, err)
 	}
 }
+
+// A group of another server that somebody here posted in keeps its node when
+// it goes, with their post on it; what came from it goes, and so does
+// every follow of it. One nobody here posted in goes whole (roadmap row 73).
+func TestAGroupPostedInHereKeepsItsNodeWhenItGoes(t *testing.T) {
+	t.Setenv("ENV", "prod")
+	t.Setenv("DOMAIN_NAME", "example.org")
+
+	db := accessTestDB(t)
+	for _, statement := range []string{
+		`DELETE FROM edges`,
+		`DELETE FROM nodes`,
+		`INSERT INTO nodes (id,type,service,name,alias,access,enabled,created_at,updated_at) VALUES
+			(1,'node.actor.person-service.person.v1','person-service','Ana','ana','public',1,NOW(),NOW())`,
+	} {
+		if _, err := db.Exec(statement); err != nil {
+			t.Fatalf("seed: %v\n%s", err, statement)
+		}
+	}
+	repo := NewNodesRepo(db)
+
+	keepGroup := func(name string) *entities.AnahitaNode {
+		group, _, err := repo.UpsertRemote(&entities.AnahitaNode{
+			Type:         constants.NodeActorActivityPubGroupEntityType,
+			URI:          "https://lemmy.example/c/" + name,
+			OriginDomain: "lemmy.example",
+			Name:         name,
+			Alias:        name + "@lemmy.example",
+		})
+		if err != nil {
+			t.Fatalf("keeping %s: %v", name, err)
+		}
+		if _, err := db.Exec(`INSERT INTO edges (type, node_a_id, node_a_type, node_b_id, node_b_type, created_at) VALUES (?, 1, ?, ?, ?, NOW())`,
+			constants.EdgeFollowEntityType, constants.NodeActorPersonEntityType, group.ID, group.Type); err != nil {
+			t.Fatal(err)
+		}
+		return group
+	}
+	rust, zig := keepGroup("rust"), keepGroup("zig")
+
+	// Ana's post in rust, made here.
+	if _, err := db.Exec(`INSERT INTO nodes (id,type,service,name,body,access,enabled,owner_id,owner_type,created_by,created_at,updated_at) VALUES
+		(500,?,'text-service','','Hello','public',1,?,?,1,NOW(),NOW())`,
+		constants.NodeMediumNoteEntityType, rust.ID, rust.Type); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, group := range []*entities.AnahitaNode{rust, zig} {
+		if gone, _, err := repo.DeleteRemoteActor(group.URI); err != nil || !gone {
+			t.Fatalf("removing %s: %v, %v", group.Name, gone, err)
+		}
+	}
+
+	count := func(query string, args ...any) int {
+		var n int
+		if err := db.QueryRow(query, args...).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	if n := count(`SELECT COUNT(*) FROM nodes WHERE id IN (?, 500)`, rust.ID); n != 2 {
+		t.Errorf("rust and ana's post in it: %d of 2 left", n)
+	}
+	if n := count(`SELECT COUNT(*) FROM nodes WHERE id = ?`, zig.ID); n != 0 {
+		t.Error("zig, which nobody here posted in, is still kept")
+	}
+	if n := count(`SELECT COUNT(*) FROM edges WHERE node_b_id IN (?, ?)`, rust.ID, zig.ID); n != 0 {
+		t.Errorf("%d follows of the groups are left", n)
+	}
+}

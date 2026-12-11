@@ -259,3 +259,93 @@ func TestAnAuthorsDeletionOfAGroupPostTakesItAway(t *testing.T) {
 		t.Errorf("still kept after its author took it back: %+v", kept)
 	}
 }
+
+// Carol, on the same Pixelfed as Bob, comments under his post in the group.
+const (
+	carolID   = "https://pixelfed.example/users/carol"
+	commentID = "https://pixelfed.example/c/1"
+)
+
+func withComment(pages map[string]string, answers string) map[string]string {
+	carol, _ := json.Marshal(map[string]any{
+		"id": carolID, "type": "Person", "preferredUsername": "carol", "name": "Carol",
+		"inbox":     carolID + "/inbox",
+		"publicKey": map[string]any{"id": carolID + "#main-key", "owner": carolID, "publicKeyPem": remoteKey.PublicPEM},
+	})
+	comment, _ := json.Marshal(map[string]any{
+		"id": commentID, "type": "Note", "attributedTo": carolID, "inReplyTo": answers,
+		"content": "<p>Nice one.</p>", "to": []string{publicTo}, "cc": []string{bobID},
+		"published": "2026-12-10T11:00:00Z",
+	})
+	pages[carolID], pages[commentID] = string(carol), string(comment)
+	return pages
+}
+
+// Bob's post kept on the group, with Carol's comment to be read.
+func groupThread(t *testing.T, answers string) (*inboxWorld, *entities.AnahitaNode, *entities.AnahitaNode) {
+	t.Helper()
+	iw := newInboxWorld()
+	iw.fetcher.pages = withComment(groupFixtures(rustID), answers)
+	group := followedGroup(t, iw)
+	if err := iw.h.announced(context.Background(), &remote.Actor{ID: rustID}, announce(`"`+postID+`"`)); err != nil {
+		t.Fatalf("announced: %v", err)
+	}
+	bobs, _ := iw.nodes.ReadByURI(postID)
+	if bobs == nil {
+		t.Fatal("bob's post was not kept")
+	}
+	return iw, group, bobs
+}
+
+// THE RULE THIS GUARDS: a comment in the thread of a group somebody here
+// follows is kept under what it answers, its writer's own, whether the group
+// repeats it or its writer's server sends it here; and the group's repeated
+// deletion of it, as its moderators remove a comment, takes it away.
+func TestACommentInAGroupsThreadIsKept(t *testing.T) {
+	iw, _, bobs := groupThread(t, postID)
+
+	if err := iw.h.announced(context.Background(), &remote.Actor{ID: rustID}, announce(`"`+commentID+`"`)); err != nil {
+		t.Fatalf("announced: %v", err)
+	}
+	kept, _ := iw.nodes.ReadByURI(commentID)
+	carol, _ := iw.nodes.ReadByURI(carolID)
+	if kept == nil || carol == nil || kept.ParentID != bobs.ID || kept.OwnerID != carol.ID || kept.CreatedBy != carol.ID {
+		t.Fatalf("kept as %+v; want under bob's post %d, carol's own %v", kept, bobs.ID, carol)
+	}
+
+	deletion := announce(`{"id":"https://lemmy.example/activities/delete-1","type":"Delete","actor":"` + rustID + `","object":"` + commentID + `"}`)
+	if err := iw.h.announced(context.Background(), &remote.Actor{ID: rustID}, deletion); err != nil {
+		t.Fatalf("announced delete: %v", err)
+	}
+	if kept, _ := iw.nodes.ReadByURI(commentID); kept != nil {
+		t.Errorf("the comment is still kept after the group took it down: %+v", kept)
+	}
+}
+
+// Sent here by its writer's server, as Pixelfed and Lemmy send a comment to
+// whoever it answers, it is kept too, though nobody here follows Carol.
+func TestACommentSentHereInAGroupsThreadIsKept(t *testing.T) {
+	iw, _, bobs := groupThread(t, postID)
+
+	var note ap.ReceivedNote
+	_ = json.Unmarshal([]byte(iw.fetcher.pages[commentID]), &note)
+	if err := iw.h.receivedReply(context.Background(), &remote.Actor{ID: carolID}, &note); err != nil {
+		t.Fatalf("received: %v", err)
+	}
+	if kept, _ := iw.nodes.ReadByURI(commentID); kept == nil || kept.ParentID != bobs.ID {
+		t.Errorf("kept as %+v; want under bob's post %d", kept, bobs.ID)
+	}
+}
+
+// A comment the group repeats that is not in its thread is not kept: a
+// group does not put replies under somebody else's posts here.
+func TestACommentOutsideTheGroupsThreadIsNotKept(t *testing.T) {
+	iw, _, _ := groupThread(t, "https://mastodon.example/users/alice/statuses/1")
+
+	if err := iw.h.announced(context.Background(), &remote.Actor{ID: rustID}, announce(`"`+commentID+`"`)); err != nil {
+		t.Fatalf("announced: %v", err)
+	}
+	if kept, _ := iw.nodes.ReadByURI(commentID); kept != nil {
+		t.Errorf("kept outside the group's thread: %+v", kept)
+	}
+}

@@ -17,7 +17,11 @@ Releases before v1.0.17 are described on GitHub, under
 - A group on another server, a community on Lemmy or Pixelfed, looked up by
   `!name@server` and followed as a person is. What it repeats is kept on it,
   written by its author, and its recent posts are read when it is first
-  followed. Posting in it, and the web app's page for it, come later.
+  followed. The web app's page for it comes later.
+- Posting and replying in a group on another server, for somebody who
+  follows it: public notes, photo posts, video and audio posts and
+  articles, sent to the group to repeat, unless only its moderators post
+  there. Comments from elsewhere in its threads are kept too.
 
 ## v1.14.0 Birth, 2026-12-09
 

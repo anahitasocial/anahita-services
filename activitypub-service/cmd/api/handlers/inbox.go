@@ -656,9 +656,19 @@ func (h *Handlers) takeDown(kept *repositories.RemoteActor, gone string) error {
 	}
 
 	owner, ownerType := kept.NodeID, constants.NodeActorActivityPubPersonEntityType
+	// Who takes it down: its author, or its group.
+	subjectType := constants.NodeActorActivityPubPersonEntityType
 	if was != nil && was.OwnerType == constants.NodeActorActivityPubGroupEntityType &&
 		(was.OwnerID == kept.NodeID || was.CreatedBy == kept.NodeID) {
 		owner, ownerType = was.OwnerID, was.OwnerType
+		if was.OwnerID == kept.NodeID {
+			subjectType = was.OwnerType
+		}
+	}
+	// A comment in a group's thread, taken down by the group, as its
+	// moderators do: in its writer's name, whose it is.
+	if was != nil && was.RootID > 0 && was.IsRemote() && was.OwnerID != kept.NodeID && h.groupOwnsThread(kept.NodeID, was.RootID) {
+		owner, subjectType = was.OwnerID, constants.NodeActorActivityPubGroupEntityType
 	}
 
 	deleted, err := h.Nodes.DeleteRemote(gone, owner)
@@ -679,12 +689,11 @@ func (h *Handlers) takeDown(kept *repositories.RemoteActor, gone string) error {
 		SourceService: "activitypub-service",
 		OwnerID:       owner,
 		OwnerType:     ownerType,
-		// Who took it down: its author, or its group.
-		SubjectID:   kept.NodeID,
-		SubjectType: subjectTypeOf(kept.NodeID, owner, ownerType),
-		ObjectID:    was.ID,
-		ObjectType:  was.Type,
-		ViewerID:    kept.NodeID,
+		SubjectID:     kept.NodeID,
+		SubjectType:   subjectType,
+		ObjectID:      was.ID,
+		ObjectType:    was.Type,
+		ViewerID:      kept.NodeID,
 	}
 	h.later(func() {
 		if err := h.Announce(payload, event.RemoteNoteDeleted); err != nil {
@@ -692,15 +701,6 @@ func (h *Handlers) takeDown(kept *repositories.RemoteActor, gone string) error {
 		}
 	})
 	return nil
-}
-
-// subjectTypeOf is the kind of whoever took a post down: its owner's kind
-// when it was its owner, and otherwise a person, its author.
-func subjectTypeOf(subjectID, ownerID int64, ownerType string) string {
-	if subjectID == ownerID {
-		return ownerType
-	}
-	return constants.NodeActorActivityPubPersonEntityType
 }
 
 // forget removes somebody from another server and everything of theirs.

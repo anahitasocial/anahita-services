@@ -593,6 +593,10 @@
           "attributedTo": {
             "type": "string"
           },
+          "audience": {
+            "description": "The group of another server it is posted in, by its address (FEP-1b12; roadmap row 73).",
+            "type": "string"
+          },
           "cc": {
             "items": {
               "type": "string"

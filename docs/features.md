@@ -124,7 +124,7 @@ is gathered at the end, [for planning](#not-built).
 | Follow hashtags | yes | And locations |
 | Lists | planned | Kept for later: [Lists of profiles](plans/lists.md), shared across Anahita servers and Bluesky (row 189). Custom feeds hold up to 100 chosen profiles until then ([Custom feeds](feeds.md)) |
 | Bookmarks | yes | Saved posts |
-| Join fediverse groups | in progress | Following a group on another server, and its posts kept here, is built in the API ([Federation](federation.md#following-a-group-on-another-server)); posting in it and the page for it are row 73's later phases ([Groups on the fediverse](plans/federated-groups.md)) |
+| Join fediverse groups | in progress | Following a group on another server, its posts and comments kept here, and posting and replying in it, are built in the API ([Federation](federation.md#following-a-group-on-another-server)); the page for it is row 73's phase 5 ([Groups on the fediverse](plans/federated-groups.md)) |
 | Host groups or communities | yes | [Groups](groups.md) |
 | Interact from another server | yes | Both ways: `/authorize_interaction` for people here, and + Follow and answering from one's own server for visitors ([Federation](federation.md#from-a-page-on-another-server)) |
 | Events | yes | [Events](events.md) |
@@ -182,7 +182,7 @@ is gathered at the end, [for planning](#not-built).
 | RFC 9421 HTTP signatures | yes | Read with RSA, ECDSA, Ed25519 and ML-DSA-44 keys; sent after a draft signature is refused ([Federation](federation.md#signing-keys-and-signed-requests)) |
 | Post-quantum keys (FEP-521a) | yes | Each profile publishes an ML-DSA-44 Multikey; others' are read |
 | Object integrity proofs | no | |
-| Group federation (FEP-1b12) | in progress | [Groups on the fediverse](plans/federated-groups.md) (row 73): groups on other servers are followed and their posts kept; a group here on the fediverse, and posting in groups elsewhere, are still to come |
+| Group federation (FEP-1b12) | in progress | [Groups on the fediverse](plans/federated-groups.md) (row 73): groups on other servers are followed, their posts kept and posted in; a group here on the fediverse is still to come |
 | Fetches missing replies | no | |
 | Diaspora protocol | no | |
 | Nomadic identity | no | |

@@ -62,6 +62,10 @@ func (h *mediumHandler) AddThread(ctx context.Context, req *graphpb.MediumThread
 		parts = append(parts, part)
 	}
 
+	if err := refuseRemoteOwner(parts[0]); err != nil {
+		return nil, err
+	}
+
 	// A thread that begins a post on a group or an event with rules: as a
 	// post, agreed to first (roadmap row 102, part 5c).
 	if parent == nil && hasRules(parts[0].OwnerType) {

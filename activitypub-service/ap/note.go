@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"html"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -54,6 +55,9 @@ type Note struct {
 	QuoteAuthorization string `json:"quoteAuthorization,omitempty"`
 	// Who may quote it: Mastodon offers its Quote button by it.
 	InteractionPolicy *InteractionPolicy `json:"interactionPolicy,omitempty"`
+	// The group of another server it is posted in, by its address
+	// (FEP-1b12; roadmap row 73).
+	Audience string `json:"audience,omitempty"`
 }
 
 // SentPicture is one picture of a post, as it is sent: where to fetch it,
@@ -286,6 +290,26 @@ func (n *Note) Answering(what, actor, handle string) *Note {
 	}
 	n.Tag = append(n.Tag, Tag{Type: "Mention", Href: actor, Name: handle})
 	return n
+}
+
+// InGroup has the note posted in a group of another server (FEP-1b12;
+// roadmap row 73): the group is its audience and among those it is
+// addressed to, as Lemmy, Pixelfed and NodeBB find a group's posts. A post
+// is addressed to the group and names it as mentioned, so that Mastodon and
+// the like show where it was posted; a reply in the group's thread has it
+// in cc, beside whoever it answers.
+func (n *Note) InGroup(group, handle string) *Note {
+	n.Audience = group
+	if n.InReplyTo != "" {
+		if !slices.Contains(n.Cc, group) {
+			n.Cc = append(n.Cc, group)
+		}
+		return n
+	}
+	if !slices.Contains(n.To, group) {
+		n.To = append(n.To, group)
+	}
+	return n.WithPeople([]federation.Named{{Name: handle, Href: group}})
 }
 
 // WithPeople names who is in a photo or a video as mentioned (roadmap row

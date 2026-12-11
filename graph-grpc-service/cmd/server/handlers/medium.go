@@ -316,6 +316,9 @@ func (h *mediumHandler) Add(ctx context.Context, req *graphpb.MediumAddRequest) 
 	if err := v.ValidateAdd(node); err != nil {
 		return nil, err
 	}
+	if err := refuseRemoteOwner(node); err != nil {
+		return nil, err
+	}
 
 	// A post on a group or an event with rules: they agreed to the version
 	// they are at, asked again after a change (roadmap row 102, part 5c).

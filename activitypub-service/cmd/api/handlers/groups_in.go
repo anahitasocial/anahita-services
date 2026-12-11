@@ -54,9 +54,10 @@ func (h *Handlers) groupAnnounced(ctx context.Context, group *entities.AnahitaNo
 }
 
 // keepGroupPost keeps a post that a group repeated: read from the server it
-// is on, which must be its author's own, and only when it is public, not a
-// reply, and names the group as its audience. Its author is kept as a person
-// of another server, and the group owns it.
+// is on, which must be its author's own, and only when it is public and
+// names the group as its audience. Its author is kept as a person of another
+// server, and the group owns it. A reply, a comment in the group's thread,
+// is kept under what it answers, and is its author's own.
 func (h *Handlers) keepGroupPost(ctx context.Context, group *entities.AnahitaNode, address string) error {
 	if address == "" || len(address) > 512 || h.Site.IsOurs(address) {
 		return nil
@@ -65,12 +66,41 @@ func (h *Handlers) keepGroupPost(ctx context.Context, group *entities.AnahitaNod
 	if err != nil || note == nil || author == nil {
 		return err
 	}
+	if note.IsReply() {
+		parent := h.inGroupThread(group.ID, note.Answers())
+		if parent == nil {
+			return nil
+		}
+		return h.store(author.ID, note, parent.ID)
+	}
 	return h.storeAs(group.ID, author.ID, note, 0)
 }
 
+// inGroupThread is what a reply answers, when it is here and in the thread
+// of a post that group owns, open to everybody; or nil.
+func (h *Handlers) inGroupThread(groupID int64, answers string) *entities.AnahitaNode {
+	parent := h.answeredHere(answers)
+	if parent == nil {
+		return nil
+	}
+	root := parent
+	if parent.RootID > 0 {
+		var err error
+		if root, err = h.Nodes.Read(parent.RootID); err != nil || root == nil || root.ID == 0 {
+			return nil
+		}
+	}
+	if root.OwnerID != groupID || root.OwnerType != constants.NodeActorActivityPubGroupEntityType ||
+		!root.Enabled || root.Access != constants.AnahitaAccessPublic {
+		return nil
+	}
+	return parent
+}
+
 // fetchGroupPost reads a post a group repeated from the server it is on, and
-// says whether it may be kept in that group: its author's own, public, not a
-// reply, and addressed to the group. The author is kept as a person.
+// says whether it may be kept in that group: its author's own, public, and
+// addressed to the group, or a reply, which keepGroupPost finds in the
+// group's thread. The author is kept as a person.
 func (h *Handlers) fetchGroupPost(ctx context.Context, groupURI, address string) (*ap.ReceivedNote, *entities.AnahitaNode, error) {
 	if h.Fetcher == nil || (h.Blocks != nil && h.Blocks.IsBlocked(hostOf(address))) {
 		return nil, nil, nil
@@ -87,10 +117,12 @@ func (h *Handlers) fetchGroupPost(ctx context.Context, groupURI, address string)
 	if (note.Type != "Note" && note.Type != "Page") || note.ID == "" || !sameHost(note.ID, address) || len(note.ID) > 512 {
 		return nil, nil, nil
 	}
-	if !note.IsPublic() || note.IsReply() || !sameHost(note.Author(), note.ID) || h.accountRefused(note.Author()) {
+	if !note.IsPublic() || !sameHost(note.Author(), note.ID) || h.accountRefused(note.Author()) {
 		return nil, nil, nil
 	}
-	if note.AnnouncedCollection() != "" || !note.Addressed(groupURI) {
+	// A reply is the group's by its thread, which is checked where it is
+	// kept: a comment need not name the group (Pixelfed's do not).
+	if note.AnnouncedCollection() != "" || (!note.IsReply() && !note.Addressed(groupURI)) {
 		return nil, nil, nil
 	}
 
@@ -174,4 +206,12 @@ func (h *Handlers) groupKeeping(address string, authorID int64) int64 {
 		return 0
 	}
 	return was.OwnerID
+}
+
+// groupOwnsThread says whether a group of another server owns the post a
+// thread began with.
+func (h *Handlers) groupOwnsThread(groupID, rootID int64) bool {
+	root, err := h.Nodes.Read(rootID)
+	return err == nil && root != nil && root.OwnerID == groupID &&
+		root.OwnerType == constants.NodeActorActivityPubGroupEntityType
 }

@@ -371,6 +371,13 @@ WHERE post.owner_id = ?
 DELETE FROM nodes
 WHERE owner_id = ?
   AND uri IS NOT NULL`
+
+	// Posts made here in a group of another server (roadmap row 73).
+	countPostsHereIn = `
+SELECT COUNT(*)
+FROM nodes
+WHERE owner_id = ?
+  AND uri IS NULL`
 )
 
 // DeleteRemoteActor takes away somebody from another server, with what
@@ -417,15 +424,29 @@ func (r *nodesRepo) DeleteRemoteActor(uri string) (bool, []int64, error) {
 		return false, nil, err
 	}
 
-	for _, statement := range []struct {
+	// A group of another server that posts were made in here keeps its
+	// node, so that they keep their group and stay with their authors, who
+	// may take them away themselves (roadmap row 73). What came from it,
+	// and every follow of it, still goes.
+	var madeHere int64
+	if err := r.db.QueryRowContext(ctx, countPostsHereIn, id).Scan(&madeHere); err != nil {
+		return false, nil, err
+	}
+	statements := []struct {
 		query string
 		args  []any
 	}{
 		{deleteRemoteActorPostEdges, []any{id}},
 		{deleteRemoteActorPosts, []any{id}},
 		{deleteRemoteNoteEdges, []any{id, id}},
-		{deleteRemoteNote, []any{id}},
-	} {
+	}
+	if madeHere == 0 {
+		statements = append(statements, struct {
+			query string
+			args  []any
+		}{deleteRemoteNote, []any{id}})
+	}
+	for _, statement := range statements {
 		if _, err := r.db.ExecContext(ctx, statement.query, statement.args...); err != nil {
 			return false, nil, err
 		}

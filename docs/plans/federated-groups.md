@@ -21,7 +21,7 @@ communities are the ones Anahita is likeliest to share a social graph with.
 | # | What | Status |
 | --- | --- | --- |
 | 1 | Following a group on another server, and its posts kept here | ✅ |
-| 2 | Posting and replying in a group on another server | ⬜ |
+| 2 | Posting and replying in a group on another server | ✅ |
 | 3 | A group here on the fediverse, its followers' posts repeated by it | ⬜ |
 | 4 | Posts from elsewhere in a group here, and looking after them | ⬜ |
 | 5 | The web app | ⬜ |
@@ -33,7 +33,7 @@ found by `!name@server`, followed by the same `Follow`, and what it repeats is k
 it, written by its author (`cmd/api/handlers/groups_in.go`; the graph's
 `validateRemote` and `checkRemoteAuthor`). Its outbox is read when first followed.
 [Following a group on another server](../federation.md#following-a-group-on-another-server)
-says what is kept. Not yet: phases 2 to 6, and the web app.
+says what is kept.
 
 **Different from the plan, in phase 1:**
 
@@ -53,6 +53,38 @@ says what is kept. Not yet: phases 2 to 6, and the web app.
    Naming the group puts nothing in it; only its repeat does.
 6. A remote group is among the kinds of profile that feeds, the sweep, the
    known-profiles list and refused profiles take, as a remote person is.
+
+**Phase 2 is built** (2026-12-11): the API, with its tests. A follower here
+posts in a group of another server (`canPostToRemoteGroup` in
+`anahita-libs/permissions/capabilities.go`); the post goes out with the
+group as its `audience` and to its inbox (`groupOf` and `InGroup`, in
+activitypub-service's `notes.go` and `ap/note.go`), and so does a reply in
+its thread. Comments from elsewhere in a followed group's thread are kept.
+[Posting in a group on another server](../federation.md#posting-in-a-group-on-another-server)
+says the rules. Not yet: phases 3 to 6.
+
+**Different from the plan, in phase 2:**
+
+1. What may be made in a group of another server is what goes to other
+   servers: a note, a photo post, a video post, an audio post or an article.
+   A topic, a collection and a timeline stay here, so they are not made
+   there. Public alone, and nothing on a server that allows no public
+   posts.
+2. The graph's change is a guard: a post made here may be owned by a
+   profile of another server only when it is a group (`refuseRemoteOwner`).
+   A group that goes from here keeps its node while posts made here are in
+   it, so they keep their group.
+3. A reply in a group's thread goes to the group's inbox, not to its
+   author's: a post keeps one inbox besides its author's followers', and the
+   group is the one that repeats it. The author hears of it from the
+   group's repeat.
+4. Comments from elsewhere in a group's thread (phase 1's note 3) are kept
+   when the group repeats them or their writer's server sends them, under
+   what they answer and their writer's own; the group's repeated `Delete`
+   takes one away, as its moderators remove a comment.
+5. Reading a group of another server as a profile, with its composers and
+   audiences, is the web app's, in phase 5: the person endpoints read
+   people alone.
 
 ## Contents
 

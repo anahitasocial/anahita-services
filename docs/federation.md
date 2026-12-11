@@ -603,6 +603,8 @@ What the group repeats is kept on it, and a post in it stays its author's:
 | Its outbox, when it is first followed | Its `Announce`s are read, up to 20, as a person's recent posts are |
 | Its author's own `Update` of a post it repeated | The post is changed on the group, though nobody here follows its author |
 | Its author's own `Delete` of a post it repeated | The post is taken away, as the group's server may not repeat the deletion |
+| An `Announce` of a comment, a reply in its thread | Read from its own server, kept under what it answers, its writer's own. A reply that answers nothing in the group's thread here is not kept |
+| An `Announce` of a `Delete` of a comment | Taken away, as its moderators remove a comment |
 
 1. **Only a group somebody here follows.** A group nobody here follows repeats
    nothing here.
@@ -618,9 +620,39 @@ What the group repeats is kept on it, and a post in it stays its author's:
    Lemmy's and Pixelfed's) is kept with the group, for posting in it later.
 6. **The sweep** ([What is sent, and when it does not arrive](#what-is-sent-and-when-it-does-not-arrive))
    sends a `Follow` of a group that was missed, as it does a person's.
-7. **Not yet:** posting in a group on another server, replies in its threads,
-   groups here on the fediverse, and the web app's page for a group
-   (`plans/federated-groups.md`, phases 2 to 5).
+7. **Not yet:** groups here on the fediverse, and the web app's page for a
+   group (`plans/federated-groups.md`, phases 3 to 5).
+
+### Posting in a group on another server
+
+Somebody here who follows a group on another server posts in it, as its
+followers there do (roadmap row 73):
+
+| What | The rule |
+| --- | --- |
+| Who | Somebody signed in who follows it. An administrator here is no exception: the group is not this server's |
+| When not | When its server says only its moderators post (`postingRestrictedToMods`), or this server allows no public posts (`MIN_CONTENT_ACCESS=registered`) |
+| What | A note, a photo post, a video post, an audio post or an article, which go to other servers. A topic, a collection or a timeline stays here, and is not made in it |
+| Audience | Public alone |
+| Whose | The group's, written by them (`owner_id` the group, `created_by` them). The graph takes no post made here on a person of another server |
+
+It goes out as any post of theirs goes ([Posts going out](#posts-going-out)),
+with the group as its `audience`, in `to` beside the public, and named as
+mentioned, as Lemmy, Pixelfed and NodeBB find a group's posts and Mastodon
+shows where it was posted. It is sent to their followers' servers and to the
+group's inbox, which repeats it to the group's followers; a change or a
+deletion reaches the group too. Not while the group's server is refused.
+
+A reply under a post in the group, or under a reply in its thread, goes as
+replies go ([Replies](#replies)): it answers whoever wrote what it answers,
+has the group as its `audience` and in `cc`, and is sent to the group's
+inbox, to repeat as Lemmy and Pixelfed repeat comments. Whoever wrote what it
+answers hears of it from the group's repeat.
+
+When the group goes from here (its server deleted it, or it was refused), a
+post made here in it stays, with the group's node, until its author takes
+it away; what came from the group, and every follow of it, goes. The sweep
+sends a post in a group that was missed, as it does one's own.
 
 ## From a page on another server
 
@@ -743,7 +775,9 @@ narrow, and is asked of the post as it is at that moment:
    post as a note with its video, an audio post as a note with its sound,
    an article as an `Article`, and a collection or a timeline as an
    `OrderedCollection`;
-2. on **their own profile**: not in a group, not on somebody else's;
+2. on **their own profile**, or in [a group on another
+   server](#posting-in-a-group-on-another-server): not in a group here, not
+   on somebody else's;
 3. **open to everybody**: not to members, not to followers;
 4. or **a reply**, by [the rule for replies](#replies);
 5. and a visitor may see it, by the graph's own reckoning.
@@ -1186,8 +1220,10 @@ It is sent with `inReplyTo` set to what it answers, by the address that
 has between servers, to its author's followers and to whoever wrote what
 it answers when they are on another server. They are named beside the text
 as mentioned (a `Mention`) and as somebody it is for, which is what has
-their server tell them; their name is not written into the reply. Where it
-was sent beyond the followers is kept (`activitypub_objects.reply_inbox`),
+their server tell them; their name is not written into the reply. In a
+group of another server's thread it goes to the group instead, which
+repeats it ([Posting in a group on another server](#posting-in-a-group-on-another-server)).
+Where it was sent beyond the followers is kept (`activitypub_objects.reply_inbox`),
 so that a change or a deletion goes there too, after the reply is gone.
 
 ### Coming in
@@ -1207,7 +1243,10 @@ root is open to everybody, and:
   author has blocked is refused. Whoever wrote the reply need not be known
   already: they are looked up and kept;
 - **under a thread that began elsewhere**, somebody here follows its
-  author, as for any note.
+  author, as for any note;
+- **under a thread a group of another server began**, somebody here follows
+  the group, whoever wrote the reply; or the group repeated it (roadmap row
+  73, [Following a group on another server](#following-a-group-on-another-server)).
 
 Mastodon begins a reply with the name of whoever is answered, as a link to
 their profile. Where that is somebody of this installation the name alone
