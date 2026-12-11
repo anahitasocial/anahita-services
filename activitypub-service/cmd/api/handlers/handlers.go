@@ -64,6 +64,9 @@ type Env struct {
 	Actors   repositories.ActorsInterface
 	Follows  repositories.FollowsInterface
 	Objects  repositories.ObjectsInterface
+	// Which group here repeated a post made in it (roadmap row 73, phase
+	// 3). Nil in tests that are not of it: then no group repeats anything.
+	GroupAnnounces repositories.GroupAnnouncesInterface
 	// Quotes between servers (roadmap row 156). Nil in tests that are not
 	// of quotes: then quotes go as a line that leads to the quoted post.
 	Quotes repositories.QuotesInterface

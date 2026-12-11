@@ -22,7 +22,7 @@ communities are the ones Anahita is likeliest to share a social graph with.
 | --- | --- | --- |
 | 1 | Following a group on another server, and its posts kept here | ✅ |
 | 2 | Posting and replying in a group on another server | ✅ |
-| 3 | A group here on the fediverse, its followers' posts repeated by it | ➡️ |
+| 3 | A group here on the fediverse, its followers' posts repeated by it | ✅ |
 | 4 | Posts from elsewhere in a group here, and looking after them | ⬜ |
 | 5 | The web app | ⬜ |
 | 6 | Tried against Pixelfed first, then Lemmy, Friendica and NodeBB; the docs | ⬜ |
@@ -86,14 +86,16 @@ says the rules. Not yet: phases 3 to 6.
    audiences, is the web app's, in phase 5: the person endpoints read
    people alone.
 
-**Phase 3, part 1 is built** (2026-12-11): a group's admins put it on the
+**Phase 3 is built** (2026-12-11): a group's admins put it on the
 fediverse; it is a `Group` with its moderators and `postingRestrictedToMods`,
 found by WebFinger, and followed from elsewhere, as a request when it has
 rules, answered with `Accept` or `Reject` when its admins decide
 (`groups_here.go`, `groupAnswered`).
 [A group here on the fediverse](../federation.md#a-group-here-on-the-fediverse)
-says how. Part 2, its followers' posts going out as their `Create` and the
-group's `Announce`, is next.
+says how. A post in it by somebody on the fediverse goes out as their
+`Create`, and the group repeats it to its followers as an `Announce` of
+that `Create`; its `Update` and `Delete` the same way (`groupHereRepeats`).
+Phase 4, posts from elsewhere in it, is next.
 
 **Different from the plan, in phase 3:**
 
@@ -104,6 +106,16 @@ group's `Announce`, is next.
 2. The settled rule 3's "never `manuallyApprovesFollowers`" holds even for
    a group with rules: its follows from elsewhere are requests here all the
    same, and Pixelfed would read the flag as a private group.
+3. A change or a deletion is repeated as the group's `Announce` of the
+   author's `Update` or `Delete`, not as an `Undo` of its first `Announce`:
+   that is how Lemmy and Pixelfed's branch read a group taking a post back,
+   and what they send themselves. Which group repeated a post is kept in
+   `activitypub_group_announces`, for a deletion heard of after the post
+   is gone.
+4. A topic in a group here stays here for now; settled rule 6's `Page` is
+   for when somebody asks. A collection or a timeline in it stays here too.
+5. A reply in a group's thread is repeated when it is by somebody here;
+   one from elsewhere is phase 4's, with posts from elsewhere.
 
 ## Contents
 

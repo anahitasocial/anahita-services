@@ -404,10 +404,9 @@ not on the fediverse yet.
 | Followed from elsewhere, with no rules | At once, as a person is, and `Accept` is sent |
 | Followed from elsewhere, with rules | Asked, and the request waits for its admins, who read the rules for whoever asks: somebody elsewhere cannot agree to them here. Accepted, their server is sent `Accept`; declined, `Reject`. A `Follow` sent again while it waits waits as the same request; an `Undo` takes it back |
 | Named in a post here | A link to the group and a `Mention`, as a person is |
-
-What is posted in it goes out as its author's `Create`, and the group's
-`Announce` of it to the group's followers: phase 3's second part
-(`plans/federated-groups.md`).
+| A post in it | Its author's, when they are on the fediverse: their `Create` to their followers' servers, with the group as its `audience`, in `to` and as a `Mention`; and the group's `Announce` of that `Create`, whole inside it, to the group's followers' servers. A reply in its thread the same way, the group in `cc` |
+| A post in it changed or deleted | The author's `Update` or `Delete` to their followers' servers, and the group's `Announce` of it to the group's, as Lemmy and Pixelfed read a group's. Which group repeated a post is kept (`activitypub_group_announces`), so that its `Delete` is repeated after the post is gone |
+| What stays here | A post by somebody not on the fediverse, a topic, and a collection or a timeline in it; and everything posted in it while the group is off the fediverse or not public |
 
 ## What a person is called
 
@@ -795,9 +794,10 @@ narrow, and is asked of the post as it is at that moment:
    post as a note with its video, an audio post as a note with its sound,
    an article as an `Article`, and a collection or a timeline as an
    `OrderedCollection`;
-2. on **their own profile**, or in [a group on another
-   server](#posting-in-a-group-on-another-server): not in a group here, not
-   on somebody else's;
+2. on **their own profile**, in [a group on another
+   server](#posting-in-a-group-on-another-server), or in
+   [a group here on the fediverse](#a-group-here-on-the-fediverse), which
+   repeats it; not on somebody else's;
 3. **open to everybody**: not to members, not to followers;
 4. or **a reply**, by [the rule for replies](#replies);
 5. and a visitor may see it, by the graph's own reckoning.
@@ -1409,7 +1409,7 @@ differ:
 | --- | --- |
 | A follow of somebody elsewhere that their server was never asked about | It is asked. Or the follow is taken away, where it is one that cannot be: by somebody not on the fediverse, or from the lab to a real server |
 | A follow their server was asked about that is no longer in the graph | Their server is told it is over |
-| A public note by somebody on the fediverse, written in the last two days and since they joined, that was never sent | It is sent to their followers |
+| A public note by somebody on the fediverse, written in the last two days and since they joined, that was never sent | It is sent to their followers; in a group here on the fediverse, the group repeats it |
 | A note that was sent and is gone here, deleted with its thread among them, disabled, or no longer open to everybody | Servers that have it are told to drop it |
 | A note other servers have that was changed here since they were last sent it | They are sent the change |
 | Somebody whose profile was changed since their followers' servers were last sent it | They are sent it as it is now |
@@ -2230,6 +2230,7 @@ app.
 | The inbox, and being followed | `cmd/api/handlers/inbox.go`, table `activitypub_follows` |
 | Following from here | `cmd/api/handlers/events.go`, listening for `edge.follow.*` on the bus (`AMQP_ADDR`) |
 | Posts going out | `cmd/api/handlers/notes.go`, `ap/note.go`, listening for `node.medium.*`, table `activitypub_objects` |
+| A group here repeating its posts | `cmd/api/handlers/groups_here.go`, table `activitypub_group_announces` |
 | Collections | `cmd/api/handlers/collections.go`, `ap/collection.go`, listening for `edge.item.*` |
 | Posts coming in | `cmd/api/handlers/inbox.go`: `received`, `withdrawn` |
 | Somebody who moved | `cmd/api/handlers/moving.go`; `alsoKnownAs` read in `remote/actor.go` |

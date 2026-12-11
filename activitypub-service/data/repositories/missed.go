@@ -180,7 +180,13 @@ WHERE note.type IN (%s)
   AND note.enabled = 1
   AND note.deleted_at IS NULL
   AND COALESCE(root.access, note.access) = ?
-  AND (note.owner_id = note.created_by OR note.owner_type = ?)
+  AND (note.owner_id = note.created_by
+       OR note.owner_type = ?
+       OR (note.owner_type = ?
+           AND EXISTS (SELECT 1
+                       FROM activitypub_accounts AS group_account
+                       WHERE group_account.person_id = note.owner_id
+                         AND group_account.enabled = 1)))
   AND note.uri IS NULL
   AND note.created_at >= account.enabled_at
   AND note.created_at >= ?
@@ -227,9 +233,12 @@ func (repo *Missed) NotesNotSent(since, olderThan time.Time, limit int) ([]int64
 	for _, kind := range kinds {
 		args = append(args, kind)
 	}
-	// Their own, or in a group of another server (roadmap row 73), which
-	// is the group's and written by them.
-	args = append(args, constants.AnahitaAccessPublic, constants.NodeActorActivityPubGroupEntityType, since, olderThan, limit)
+	// Their own, or in a group (roadmap row 73), which is the group's and
+	// written by them: one of another server, or one here that is on the
+	// fediverse.
+	args = append(args, constants.AnahitaAccessPublic,
+		constants.NodeActorActivityPubGroupEntityType, constants.NodeActorGroupEntityType,
+		since, olderThan, limit)
 	query := fmt.Sprintf(notesNotSent, strings.TrimSuffix(strings.Repeat("?, ", len(kinds)), ", "))
 	people, err := repo.ids(query, args...)
 	if err != nil {

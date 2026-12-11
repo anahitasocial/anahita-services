@@ -175,6 +175,16 @@ func NewAnnounce(id, actor, object, published string, cc ...string) *Announced {
 	}
 }
 
+// NewGroupAnnounce is a group here repeating to its followers something
+// done in it: the Create, Update or Delete of a post, whole inside it, as
+// FEP-1b12 has a group do (roadmap row 73, phase 3).
+func NewGroupAnnounce(id, group, followers string, activity any) *Posted {
+	return &Posted{
+		Context: contextActivityStreams, ID: id, Type: "Announce", Actor: group,
+		To: []string{Public}, Cc: []string{followers}, Object: activity,
+	}
+}
+
 // NewUndoAnnounce takes a repost back, quoting the Announce by its name and
 // what it reposted, which Pixelfed asks for before it lets a repost go.
 func NewUndoAnnounce(id, actor, announceID, reposted string) *Sent {

@@ -34,7 +34,8 @@ type Acts interface {
 const (
 	// Nobody, or nothing, at that address.
 	ReasonNotFound = "not_found"
-	// A group or an event on another Anahita: not on the fediverse.
+	// An event, or a group not on the fediverse, on another Anahita: no
+	// address to be found by.
 	ReasonNotOnFediverse = "not_on_fediverse"
 	// On a server, or an account, this site refuses.
 	ReasonRefused = "refused"
@@ -124,8 +125,8 @@ func (im *Importer) Do(ctx context.Context, person *entities.Viewer, line *repos
 		return repositories.LineAlready, ReasonEnded
 	}
 
-	// A group or an event on another Anahita has no address to be found by:
-	// groups are not on the fediverse.
+	// An event, or a group not on the fediverse, on another Anahita has no
+	// address to be found by.
 	if line.Address == "" && line.URI == "" {
 		return repositories.LineFailed, ReasonNotOnFediverse
 	}

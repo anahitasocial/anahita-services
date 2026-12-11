@@ -32,8 +32,9 @@ import (
 //
 //   - a note or a photo post, written here, by somebody who is on the
 //     fediverse. A photo post is sent as a note with its pictures;
-//   - on their own profile, or in a group of another server (roadmap row
-//     73), and not in a group here or on somebody else's;
+//   - on their own profile, or in a group (roadmap row 73): one of another
+//     server, or one here that is on the fediverse, which repeats it; not
+//     on somebody else's;
 //   - open to everybody: not to members, not to followers;
 //   - or a reply in a thread that is open to everybody, to something other
 //     servers can see: see answers;
@@ -86,12 +87,15 @@ func (h *Handlers) goesOutAsPost(note *entities.AnahitaNode) (*entities.AnahitaN
 	// Somebody's own post, on their own profile; a channel's, made of its
 	// feed, is the channel's on both counts. Or a post in a group of another
 	// server, owned by the group and written by them, while the group's
-	// server is not refused.
+	// server is not refused. Or a post in a group here that is on the
+	// fediverse, a collection aside: the group repeats what is posted in it.
 	if note.CreatedBy <= 0 {
 		return nil, nil
 	}
 	if note.OwnerID != note.CreatedBy {
-		if note.OwnerType != constants.NodeActorActivityPubGroupEntityType || h.remoteGroup(note.OwnerID) == nil {
+		inGroupElsewhere := note.OwnerType == constants.NodeActorActivityPubGroupEntityType && h.remoteGroup(note.OwnerID) != nil
+		inGroupHere := note.OwnerType == constants.NodeActorGroupEntityType && !isCollection(note) && h.groupHereOf(note) != nil
+		if !inGroupElsewhere && !inGroupHere {
 			return nil, nil
 		}
 	}
@@ -363,9 +367,12 @@ func (h *Handlers) described(note, author *entities.AnahitaNode, answering *answ
 	// Who is in it, named beside the words as mentioned, which is what has
 	// their followers' servers know whose picture it is.
 	sent.WithPeople(h.peopleIn(note))
-	// The group of another server it is in, as its audience.
+	// The group it is in, as its audience: one of another server, or one
+	// here on the fediverse.
 	if group := h.groupOf(note); group != nil {
 		sent.InGroup(group.URI, "@"+group.Alias)
+	} else if group := h.groupHereOf(note); group != nil {
+		sent.InGroup(h.addresses.Actor(group.UUID), "@"+group.Alias+"@"+h.addresses.Site.Domain)
 	}
 	// A photo post goes with its pictures, each at an address of this
 	// installation's that leads to it for as long as the post goes out.
@@ -789,8 +796,14 @@ func (h *Handlers) tellOf(ctx context.Context, nodeID int64, retagged bool) erro
 	if err != nil {
 		return err
 	}
+	// In a group here, the group repeats it to its own followers.
+	groupHere := h.groupHereOf(note)
 	if begun {
-		if err := h.toReaders(ctx, author, replyInbox, ap.NewCreate(h.addresses, sent, note.UUID), "create:"+note.UUID); err != nil {
+		create := ap.NewCreate(h.addresses, sent, note.UUID)
+		if err := h.toReaders(ctx, author, replyInbox, create, "create:"+note.UUID); err != nil {
+			return err
+		}
+		if err := h.groupHereRepeats(ctx, note.ID, groupHere, create, "create:"+note.UUID); err != nil {
 			return err
 		}
 		return h.Objects.Told(note.ID, note.UpdatedAt)
@@ -809,7 +822,11 @@ func (h *Handlers) tellOf(ctx context.Context, nodeID int64, retagged bool) erro
 	if sent.Updated == "" {
 		return nil
 	}
-	if err := h.toReaders(ctx, author, replyInbox, ap.NewUpdate(h.addresses.Activity(newUUID()), sent), key); err != nil {
+	update := ap.NewUpdate(h.addresses.Activity(newUUID()), sent)
+	if err := h.toReaders(ctx, author, replyInbox, update, key); err != nil {
+		return err
+	}
+	if err := h.groupHereRepeats(ctx, note.ID, groupHere, update, key); err != nil {
 		return err
 	}
 	// What other servers now have, so that the sweep can tell a change
@@ -842,9 +859,12 @@ func (h *Handlers) removed(ctx context.Context, nodeID int64) error {
 	if object.Kind == repositories.KindCollection {
 		return h.collectionRemoved(ctx, object, author)
 	}
-	return h.toReaders(ctx, author, object.ReplyInbox,
-		ap.NewDelete(h.addresses.Activity(newUUID()), h.addresses.Actor(author.UUID), h.addresses.Note(object.UUID)),
-		"delete:"+object.UUID)
+	deletion := ap.NewDelete(h.addresses.Activity(newUUID()), h.addresses.Actor(author.UUID), h.addresses.Note(object.UUID))
+	if err := h.toReaders(ctx, author, object.ReplyInbox, deletion, "delete:"+object.UUID); err != nil {
+		return err
+	}
+	// The group here that repeated it repeats its going, and forgets it.
+	return h.groupHereRepeatsGone(ctx, nodeID, deletion, "delete:"+object.UUID)
 }
 
 // articleSummary is an article summed up for other servers: its first

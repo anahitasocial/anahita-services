@@ -25,6 +25,9 @@ Releases before v1.0.17 are described on GitHub, under
 - A group's admins may put it on the fediverse, while it is public: a
   `Group` with its moderators, followed from other servers, and asked to be
   followed when it has rules, its admins answering for it.
+- In a group on the fediverse, a post by somebody who is on it goes to
+  their followers elsewhere, and the group repeats it, its changes and its
+  deletion to its own.
 
 ## v1.14.0 Birth, 2026-12-09
 

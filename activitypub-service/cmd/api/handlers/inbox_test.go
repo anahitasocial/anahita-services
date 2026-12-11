@@ -102,12 +102,19 @@ func (f *fakeQueue) enqueue(actorID int64, target string, payload []byte, key st
 
 type fakeFollows struct {
 	kept map[string]*repositories.Follow
-	// Where a person's followers elsewhere are written to.
+	// Where a person's followers elsewhere are written to; byActor, where
+	// a profile's are when it has its own.
 	inboxes []string
+	byActor map[int64][]string
 }
 
-func (f *fakeFollows) FollowerInboxes(int64) ([]string, error) { return f.inboxes, nil }
-func (f *fakeFollows) KnownInboxes(int64) ([]string, error)    { return f.inboxes, nil }
+func (f *fakeFollows) FollowerInboxes(id int64) ([]string, error) {
+	if inboxes, ok := f.byActor[id]; ok {
+		return inboxes, nil
+	}
+	return f.inboxes, nil
+}
+func (f *fakeFollows) KnownInboxes(int64) ([]string, error) { return f.inboxes, nil }
 func (f *fakeFollows) AllFor(localID int64) ([]*repositories.Follow, error) {
 	var all []*repositories.Follow
 	for _, follow := range f.kept {

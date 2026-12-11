@@ -17,7 +17,93 @@ import (
 // It is a `Group`, at the address every profile has, followed by `Follow`;
 // a follow from elsewhere waits for its admins when it has rules, which
 // nobody elsewhere can agree to here. What is posted in it is its author's,
-// and the group repeats it to its followers (FEP-1b12).
+// and the group repeats it to its followers (FEP-1b12): the author's
+// `Create` goes to the author's followers, and the group's `Announce` of
+// that `Create` to the group's. Its `Update` and `Delete` go the same way,
+// each repeated whole by the group, as Lemmy and Pixelfed read them.
+
+// groupHereOf is the group here a post is in, while that group is on the
+// fediverse, or nil: the group that owns it, or, for a reply, the one that
+// owns its thread.
+func (h *Handlers) groupHereOf(note *entities.AnahitaNode) *entities.AnahitaNode {
+	if note == nil {
+		return nil
+	}
+	ownerID, ownerType := note.OwnerID, note.OwnerType
+	if ownerType != constants.NodeActorGroupEntityType && note.RootID > 0 {
+		root, err := h.Nodes.Read(note.RootID)
+		if err != nil || root == nil {
+			return nil
+		}
+		ownerID, ownerType = root.OwnerID, root.OwnerType
+	}
+	if ownerType != constants.NodeActorGroupEntityType || ownerID <= 0 {
+		return nil
+	}
+	group, err := h.Nodes.Read(ownerID)
+	if err != nil || !isGroupHere(group) {
+		return nil
+	}
+	return h.federating(group)
+}
+
+// groupHereRepeats is a group here repeating to its followers what was done to
+// a post in it, made or changed: `group` is the group it is in now, or nil.
+// Which group repeated it is kept from its making on, so that its changes
+// are repeated by the same group, and only while that group is on the
+// fediverse.
+func (h *Handlers) groupHereRepeats(ctx context.Context, nodeID int64, group *entities.AnahitaNode, activity any, key string) error {
+	if h.GroupAnnounces == nil {
+		return nil
+	}
+	if group != nil {
+		if _, err := h.GroupAnnounces.Begin(nodeID, group.ID); err != nil {
+			return err
+		}
+	}
+	kept, err := h.GroupAnnounces.Read(nodeID)
+	if err != nil || kept == nil {
+		return err
+	}
+	return h.announcedByGroup(ctx, kept.GroupID, activity, key)
+}
+
+// groupHereRepeatsGone is a post a group here repeated having gone, or having
+// stopped going out: the group repeats its Delete, and it is forgotten.
+func (h *Handlers) groupHereRepeatsGone(ctx context.Context, nodeID int64, deletion any, key string) error {
+	if h.GroupAnnounces == nil {
+		return nil
+	}
+	kept, err := h.GroupAnnounces.Read(nodeID)
+	if err != nil || kept == nil {
+		return err
+	}
+	if _, err := h.GroupAnnounces.End(nodeID); err != nil {
+		return err
+	}
+	return h.announcedByGroup(ctx, kept.GroupID, deletion, key)
+}
+
+// announcedByGroup sends a group's Announce of an activity to its followers'
+// servers, each once, while the group is on the fediverse.
+func (h *Handlers) announcedByGroup(ctx context.Context, groupID int64, activity any, key string) error {
+	group, err := h.Nodes.Read(groupID)
+	if err != nil && !gone(err) {
+		return err
+	}
+	if group = h.federating(group); group == nil || !isGroupHere(group) {
+		return nil
+	}
+	inboxes, err := h.Follows.FollowerInboxes(group.ID)
+	if err != nil {
+		return err
+	}
+	if len(inboxes) == 0 {
+		return nil
+	}
+	announce := ap.NewGroupAnnounce(h.addresses.Activity(newUUID()), h.addresses.Actor(group.UUID), h.addresses.Followers(group.UUID), activity)
+	return h.sendMany(ctx, group.ID, inboxes, announce, "group:"+key)
+}
 
 // moderatorsOf is a group's admins who are on the fediverse, by their
 // addresses. Nobody who is not on it is named.

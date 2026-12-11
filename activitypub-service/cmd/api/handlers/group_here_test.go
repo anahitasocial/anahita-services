@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"activitypub/ap"
 	"activitypub/data/repositories"
@@ -201,5 +203,171 @@ func TestAGroupsAdminsPutItOnTheFediverse(t *testing.T) {
 	w.relations.relation = &entities.ActorRelation{ActorAId: bajorID, ActorBId: anaID, HasAdmin: true}
 	if code := edit(anaID, "registered"); code != http.StatusOK || !w.accounts.enabled[bajorID] {
 		t.Errorf("put on by its admin: %d", code)
+	}
+}
+
+type fakeGroupAnnounces struct{ kept map[int64]int64 }
+
+func (f *fakeGroupAnnounces) Begin(nodeID, groupID int64) (bool, error) {
+	if _, ok := f.kept[nodeID]; ok {
+		return false, nil
+	}
+	f.kept[nodeID] = groupID
+	return true, nil
+}
+
+func (f *fakeGroupAnnounces) Read(nodeID int64) (*repositories.GroupAnnounce, error) {
+	groupID, ok := f.kept[nodeID]
+	if !ok {
+		return nil, nil
+	}
+	return &repositories.GroupAnnounce{NodeID: nodeID, GroupID: groupID}, nil
+}
+
+func (f *fakeGroupAnnounces) End(nodeID int64) (bool, error) {
+	_, ok := f.kept[nodeID]
+	delete(f.kept, nodeID)
+	return ok, nil
+}
+
+const lemmyInbox = "https://lemmy.example/inbox"
+
+// Ana's note, posted in Bajor: the group's, written by her. Her followers
+// are on mastodon.example; Bajor's on lemmy.example and mastodon.example.
+func anasNoteInBajor() (*inboxWorld, *fakeGroupAnnounces) {
+	w, bajor := groupHereWorld()
+	note := anasNote()
+	note.OwnerID, note.OwnerType = bajor.ID, bajor.Type
+	w.nodes.people = append(w.nodes.people, note)
+	w.follows.inboxes = []string{"https://mastodon.example/inbox"}
+	w.follows.byActor = map[int64][]string{bajorID: {lemmyInbox, "https://mastodon.example/inbox"}}
+	announces := &fakeGroupAnnounces{kept: map[int64]int64{}}
+	w.h.GroupAnnounces = announces
+	return w, announces
+}
+
+// repeated is what the group sent, by the type of the activity inside each
+// of its Announces, and where to.
+func repeated(t *testing.T, sent []queued) map[string][]string {
+	t.Helper()
+	by := map[string][]string{}
+	for _, each := range sent {
+		if each.actorID != bajorID {
+			continue
+		}
+		inner, _ := each.payload["object"].(map[string]any)
+		if each.payload["type"] != "Announce" || each.payload["actor"] != bajorActor || inner == nil {
+			t.Errorf("the group sent %v", each.payload)
+			continue
+		}
+		by[inner["type"].(string)] = append(by[inner["type"].(string)], each.target)
+	}
+	return by
+}
+
+// THE RULE THIS GUARDS: a post in a group here on the fediverse goes out as
+// its author's Create, to their followers, naming the group as its
+// audience; and the group repeats that Create, and later its Update and its
+// Delete, to the group's followers (FEP-1b12).
+func TestAPostInAGroupHereIsRepeatedByTheGroup(t *testing.T) {
+	w, announces := anasNoteInBajor()
+
+	for i := 0; i < 2; i++ {
+		if err := w.h.HandleEvent(made(noteID)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var create map[string]any
+	for _, each := range w.queue.sent {
+		if each.actorID == anaID {
+			if create != nil || each.target != "https://mastodon.example/inbox" {
+				t.Errorf("ana's Create went to %s", targets(w.queue.sent))
+			}
+			create = each.payload
+		}
+	}
+	object, _ := create["object"].(map[string]any)
+	if create["type"] != "Create" || object["audience"] != bajorActor || !slices.Contains(addressed(object, "to"), bajorActor) {
+		t.Fatalf("ana's Create: %v", create)
+	}
+	if tags, _ := json.Marshal(object["tag"]); !strings.Contains(string(tags), `"href":"`+bajorActor+`","name":"@bajor@example.org","type":"Mention"`) {
+		t.Errorf("the group is not named: %s", tags)
+	}
+	if got := repeated(t, w.queue.sent); strings.Join(got["Create"], " ") != lemmyInbox+" https://mastodon.example/inbox" || len(got) != 1 {
+		t.Errorf("the group repeated %v", got)
+	}
+	if announces.kept[noteID] != bajorID {
+		t.Errorf("which group repeated it is not kept: %v", announces.kept)
+	}
+
+	// Changed: the group repeats the Update.
+	w.queue.sent = nil
+	w.note().Body = "The peas are up."
+	w.note().UpdatedAt = w.note().CreatedAt.Add(time.Hour)
+	if err := w.h.HandleEvent(changed(noteID)); err != nil {
+		t.Fatal(err)
+	}
+	if got := repeated(t, w.queue.sent); len(got["Update"]) != 2 || len(got) != 1 {
+		t.Errorf("the change was repeated as %v", got)
+	}
+
+	// Deleted: the group repeats the Delete, and forgets it.
+	w.queue.sent = nil
+	w.note().Enabled = false
+	if err := w.h.HandleEvent(deleted(noteID)); err != nil {
+		t.Fatal(err)
+	}
+	if got := repeated(t, w.queue.sent); len(got["Delete"]) != 2 || len(got) != 1 {
+		t.Errorf("the deletion was repeated as %v", got)
+	}
+	if _, kept := announces.kept[noteID]; kept {
+		t.Error("still kept as repeated")
+	}
+}
+
+// A reply in a thread of a group here is repeated by the group too, as
+// Lemmy's comments are.
+func TestAReplyInAGroupHereIsRepeatedByTheGroup(t *testing.T) {
+	w, _ := anasNoteInBajor()
+	_ = w.h.HandleEvent(made(noteID))
+	w.nodes.people = append(w.nodes.people, anasReply(noteID, noteID))
+	w.queue.sent = nil
+
+	if err := w.h.HandleEvent(made(replyID)); err != nil {
+		t.Fatal(err)
+	}
+	got := repeated(t, w.queue.sent)
+	if len(got["Create"]) != 2 {
+		t.Fatalf("the reply was repeated as %v", got)
+	}
+	for _, each := range w.queue.sent {
+		if each.actorID == anaID {
+			object, _ := each.payload["object"].(map[string]any)
+			if object["audience"] != bajorActor || !slices.Contains(addressed(object, "cc"), bajorActor) {
+				t.Errorf("the reply's audience %v, cc %v", object["audience"], object["cc"])
+			}
+		}
+	}
+}
+
+// A group here that is not on the fediverse, or not open to everybody,
+// sends nothing of what is posted in it, and neither do its authors.
+func TestAPostInAGroupNotOnTheFediverseStaysHere(t *testing.T) {
+	for name, change := range map[string]func(w *inboxWorld){
+		"turned off": func(w *inboxWorld) { w.accounts.enabled[bajorID] = false },
+		"for its followers": func(w *inboxWorld) {
+			for _, node := range w.nodes.people {
+				if node.ID == bajorID {
+					node.Access = "followers"
+				}
+			}
+		},
+	} {
+		w, _ := anasNoteInBajor()
+		change(w)
+		_ = w.h.HandleEvent(made(noteID))
+		if len(w.queue.sent) != 0 {
+			t.Errorf("%s: sent to %s", name, targets(w.queue.sent))
+		}
 	}
 }

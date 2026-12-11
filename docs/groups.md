@@ -37,7 +37,8 @@ Its handle is made from its name, and changes when it is renamed.
 
 A group is on the fediverse once one of its admins turns it on, while it is
 public: a `Group` that people elsewhere follow, its follows from elsewhere
-waiting for its admins when it has rules
+waiting for its admins when it has rules, and the posts of its followers who
+are on the fediverse going out as theirs and repeated by the group
 ([A group here on the fediverse](federation.md#a-group-here-on-the-fediverse)).
 It is not on Bluesky. A group on another server can be followed from here,
 and what it repeats is kept on it
