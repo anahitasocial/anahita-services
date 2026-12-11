@@ -142,8 +142,7 @@ or an event blocks somebody in its own right, done by one of its
 administrators from the menu on what that person wrote in it, and lifted from
 its settings (Privacy, Blocked). Its block hides what the blocked person left
 in it, for every reader, as a person's does, and keeps them out of it. It is
-told to no other server: a group's blocks are not sent to the fediverse yet
-(`plans/federated-groups.md`, phase 4).
+told to no other server: groups are not on the fediverse.
 
 | Request | Allowed to |
 | --- | --- |
@@ -230,12 +229,6 @@ Who can create a note, article, topic, photo or video on somebody's profile.
   posts from anybody who happens to be signed in.
 
 Default: `followers`.
-
-**A group of another server** takes posts from somebody here who follows it,
-signed in, and only public ones, which are the only ones sent to it. Nobody
-posts in one whose server says its moderators alone post
-(`postingRestrictedToMods`), and an administrator here does not post in one
-they do not follow ([Posting in a group on another server](federation.md#posting-in-a-group-on-another-server)).
 
 ## Replies
 

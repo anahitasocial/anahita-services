@@ -73,12 +73,8 @@ var actorContext = []any{
 	map[string]any{
 		"toot":                      "http://joinmastodon.org/ns#",
 		"manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
-		// A group's, as FEP-1b12 and Lemmy have them: only its moderators post,
-		// and where they are listed.
-		"postingRestrictedToMods": "as:postingRestrictedToMods",
-		"moderators":              map[string]string{"@id": "as:moderators", "@type": "@id"},
-		"discoverable":            "toot:discoverable",
-		"indexable":               "toot:indexable",
+		"discoverable":              "toot:discoverable",
+		"indexable":                 "toot:indexable",
 		// As Mastodon declares them: each an address.
 		"alsoKnownAs": map[string]string{"@id": "as:alsoKnownAs", "@type": "@id"},
 		"movedTo":     map[string]string{"@id": "as:movedTo", "@type": "@id"},
@@ -116,11 +112,6 @@ type Actor struct {
 	Published string     `json:"published,omitempty"`
 	// Whether a follow waits to be approved.
 	ManuallyApprovesFollowers bool `json:"manuallyApprovesFollowers"`
-	// A group only: whether only its moderators may post in it, and where
-	// they are listed (roadmap row 73, phase 3). Set for a group alone.
-	PostingRestrictedToMods bool   `json:"postingRestrictedToMods,omitempty"`
-	Moderators              string `json:"moderators,omitempty"`
-	AttributedTo            string `json:"attributedTo,omitempty"`
 	// Whether other servers may list them, and find them in search: their
 	// own choices.
 	Discoverable bool `json:"discoverable"`
@@ -177,21 +168,6 @@ type Collection struct {
 	ID         string `json:"id"`
 	Type       string `json:"type"`
 	TotalItems int64  `json:"totalItems"`
-}
-
-// Moderators is a group's admins who are on the fediverse, by their addresses
-// (roadmap row 73, phase 3). Nobody who is not on it is named.
-type Moderators struct {
-	Context      any      `json:"@context"`
-	ID           string   `json:"id"`
-	Type         string   `json:"type"`
-	TotalItems   int64    `json:"totalItems"`
-	OrderedItems []string `json:"orderedItems"`
-}
-
-// NewModerators is a group's moderators, each by address.
-func NewModerators(id string, moderators []string) *Moderators {
-	return &Moderators{Context: contextActivityStreams, ID: id, Type: "OrderedCollection", TotalItems: int64(len(moderators)), OrderedItems: moderators}
 }
 
 // NewCollection is a list of so many, with none of them named.

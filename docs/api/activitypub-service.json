@@ -173,9 +173,6 @@
             },
             "type": "array"
           },
-          "attributedTo": {
-            "type": "string"
-          },
           "discoverable": {
             "description": "Whether other servers may list them, and find them in search: their own choices.",
             "type": "boolean"
@@ -208,9 +205,6 @@
             "description": "Whether a follow waits to be approved.",
             "type": "boolean"
           },
-          "moderators": {
-            "type": "string"
-          },
           "movedTo": {
             "type": "string"
           },
@@ -220,10 +214,6 @@
           },
           "outbox": {
             "type": "string"
-          },
-          "postingRestrictedToMods": {
-            "description": "A group only: whether only its moderators may post in it, and where they are listed (roadmap row 73, phase 3). Set for a group alone.",
-            "type": "boolean"
           },
           "preferredUsername": {
             "type": "string"
@@ -544,39 +534,6 @@
         ],
         "type": "object"
       },
-      "activitypub.Moderators": {
-        "description": "Moderators is a group's admins who are on the fediverse, by their addresses (roadmap row 73, phase 3). Nobody who is not on it is named.",
-        "properties": {
-          "@context": {},
-          "id": {
-            "type": "string"
-          },
-          "orderedItems": {
-            "items": {
-              "type": "string"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "totalItems": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "type": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "@context",
-          "id",
-          "type",
-          "totalItems",
-          "orderedItems"
-        ],
-        "type": "object"
-      },
       "activitypub.MoveStatus": {
         "description": "MoveStatus is whether this account moved, and when it may.",
         "properties": {
@@ -634,10 +591,6 @@
             "type": "array"
           },
           "attributedTo": {
-            "type": "string"
-          },
-          "audience": {
-            "description": "The group it is posted in, by its address (FEP-1b12; roadmap row 73, phase 2). Also copied to Cc, so that other servers show it.",
             "type": "string"
           },
           "cc": {
@@ -939,7 +892,7 @@
             "type": "string"
           },
           "type": {
-            "description": "The type of a person on the fediverse, or of a group (roadmap row 73).",
+            "description": "Always the type of a person on the fediverse.",
             "type": "string"
           },
           "uri": {
@@ -3101,50 +3054,6 @@
           "activitypub-service"
         ],
         "x-handler": "activitypub/cmd/api/handlers.(*Handlers).Inbox",
-        "x-viewer": "anyone"
-      }
-    },
-    "/ap/users/{uuid}/moderators": {
-      "get": {
-        "description": "For other servers, in ActivityStreams (https://www.w3.org/TR/activitystreams-vocabulary/). A group's admins who are on the fediverse, by their addresses, and nobody else.\n\nWho may call it: anyone, signed in or not.",
-        "operationId": "getApUsersByUuidModerators",
-        "parameters": [
-          {
-            "description": "Their UUID, as other servers know them.",
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/activity+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/activitypub.Moderators"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "404": {
-            "description": "nobody here by that name is on the fediverse"
-          }
-        },
-        "security": [
-          {},
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Who moderates a group",
-        "tags": [
-          "activitypub-service"
-        ],
-        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).Moderators",
         "x-viewer": "anyone"
       }
     },

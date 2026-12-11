@@ -84,12 +84,6 @@ func audiences(viewer *entities.Viewer, owner *entities.AnahitaNode, authorID in
 		return policy.Allowed(audiences)
 	}
 
-	// A group of another server takes only public posts: they are the only
-	// ones sent to it (roadmap row 73).
-	if owner.IsRemoteGroup() {
-		return []string{constants.AnahitaAccessPublic}
-	}
-
 	audiences := []string{
 		constants.AnahitaAccessPublic,
 		constants.AnahitaAccessRegistered,

@@ -58,17 +58,14 @@ var (
 	ErrRemoteDomain   = errors.New("what comes from another server needs the name of that server")
 	ErrRemoteType     = errors.New("only a person of another server, or a post or a collection of posts, is kept from one")
 	ErrRemoteAlias    = errors.New("a person of another server is called by their name and their server's")
-	ErrRemoteOwner    = errors.New("a note from another server is kept on the profile of a person or a group of another server")
-	ErrRemoteAuthor   = errors.New("a note in a group of another server is written by a person of another server")
+	ErrRemoteOwner    = errors.New("a note from another server is kept on the profile of a person of another server")
 	ErrRemoteMismatch = errors.New("what is known by that address is something else")
 	ErrRemoteParent   = errors.New("a note from another server answers only a post that is here")
 )
 
-// remoteActorTypes is the kinds of person another server has, and the
-// groups it has (roadmap row 73).
+// remoteActorTypes is the kinds of person another server has.
 var remoteActorTypes = []string{
 	constants.NodeActorActivityPubPersonEntityType,
-	constants.NodeActorActivityPubGroupEntityType,
 	constants.NodeActorATProtoPersonEntityType,
 }
 
@@ -500,10 +497,8 @@ func (r *nodesRepo) addRemote(ctx context.Context, node *entities.AnahitaNode) (
 	if !IsRemoteActorType(node.Type) {
 		columns["owner_id"] = nullableID(node.OwnerID)
 		columns["owner_type"] = node.OwnerType
-		// Written by its owner, or, in a group, by the person who wrote it
-		// (validateRemote says which).
-		columns["created_by"] = nullableID(node.CreatedBy)
-		columns["modified_by"] = nullableID(node.CreatedBy)
+		columns["created_by"] = nullableID(node.OwnerID)
+		columns["modified_by"] = nullableID(node.OwnerID)
 		// Its content warning, as its author's server says it (roadmap
 		// row 122): read for each network by the service that keeps it.
 		columns["warning"] = node.Warning
@@ -650,49 +645,11 @@ func (r *nodesRepo) validateRemote(node *entities.AnahitaNode) error {
 		}
 		node.OwnerType = ownerType
 		node.Alias = ""
-		// A post is written by its owner, unless its owner is a group: then
-		// it is written by somebody of another server, who is named by
-		// created_by, and the group repeats it.
-		if ownerType == constants.NodeActorActivityPubGroupEntityType {
-			if err := r.checkRemoteAuthor(ctx, node.CreatedBy); err != nil {
-				return err
-			}
-		} else {
-			node.CreatedBy = node.OwnerID
-		}
 
 	default:
 		return ErrRemoteType
 	}
 
-	return nil
-}
-
-const readRemoteAuthor = `
-SELECT type, uri IS NOT NULL
-FROM nodes
-WHERE id = ?`
-
-// checkRemoteAuthor says whether somebody is one who may write in a group of
-// another server: a person of another server, and not a group.
-func (r *nodesRepo) checkRemoteAuthor(ctx context.Context, authorID int64) error {
-	if authorID <= 0 {
-		return ErrRemoteAuthor
-	}
-	var (
-		authorType string
-		remote     bool
-	)
-	err := r.db.QueryRowContext(ctx, readRemoteAuthor, authorID).Scan(&authorType, &remote)
-	if errors.Is(err, sql.ErrNoRows) {
-		return ErrRemoteAuthor
-	}
-	if err != nil {
-		return err
-	}
-	if !remote || !IsRemoteActorType(authorType) || authorType == constants.NodeActorActivityPubGroupEntityType {
-		return ErrRemoteAuthor
-	}
 	return nil
 }
 

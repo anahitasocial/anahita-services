@@ -32,8 +32,7 @@ import (
 //
 //   - a note or a photo post, written here, by somebody who is on the
 //     fediverse. A photo post is sent as a note with its pictures;
-//   - on their own profile, or in a group of another server that they
-//     follow (roadmap row 73), and not on somebody else's;
+//   - on their own profile, not in a group and not on somebody else's;
 //   - open to everybody: not to members, not to followers;
 //   - or a reply in a thread that is open to everybody, to something other
 //     servers can see: see answers;
@@ -84,11 +83,8 @@ func (h *Handlers) goesOutAsPost(note *entities.AnahitaNode) (*entities.AnahitaN
 		return nil, nil
 	}
 	// Somebody's own post, on their own profile; a channel's, made of its
-	// feed, is the channel's on both counts. Or in a group of another
-	// server, which they follow: owned by the group, written by them. Or in a
-	// group here that is on the fediverse, which announces it (roadmap row 73,
-	// phase 3).
-	if note.CreatedBy <= 0 || (note.OwnerID != note.CreatedBy && !inRemoteGroup(note) && h.localGroupOf(note) == nil) {
+	// feed, is the channel's on both counts.
+	if note.CreatedBy <= 0 || note.OwnerID != note.CreatedBy {
 		return nil, nil
 	}
 
@@ -112,36 +108,6 @@ func (h *Handlers) goesOutAsPost(note *entities.AnahitaNode) (*entities.AnahitaN
 		return nil, nil
 	}
 	return author, answering
-}
-
-// inRemoteGroup says whether a post is owned by a group of another server,
-// or is a reply in a thread that one owns: then it goes out in that group,
-// with its audience (roadmap row 73).
-func inRemoteGroup(note *entities.AnahitaNode) bool {
-	return note.OwnerType == constants.NodeActorActivityPubGroupEntityType
-}
-
-// remoteGroupOf is the group of another server that a post is in, or nil:
-// the group that owns it, or the one that owns the thread it answers.
-func (h *Handlers) remoteGroupOf(note *entities.AnahitaNode) *entities.AnahitaNode {
-	if inRemoteGroup(note) {
-		return h.groupNode(note.OwnerID)
-	}
-	if note.RootID > 0 {
-		if root, err := h.Nodes.Read(note.RootID); err == nil && root != nil && inRemoteGroup(root) {
-			return h.groupNode(root.OwnerID)
-		}
-	}
-	return nil
-}
-
-// groupNode is the group of another server with that id, or nil.
-func (h *Handlers) groupNode(id int64) *entities.AnahitaNode {
-	group, err := h.Nodes.Read(id)
-	if err != nil || group == nil || !group.IsRemoteGroup() {
-		return nil
-	}
-	return group
 }
 
 // answer is what a reply answers, as it is known between servers.
@@ -201,23 +167,11 @@ func (h *Handlers) answers(reply *entities.AnahitaNode) *answer {
 	if h.Blocks != nil && h.Blocks.IsBlocked(hostOf(parent.URI)) {
 		return nil
 	}
-	// In a group of another server, whoever wrote it is answered, and the
-	// group, which repeats it, is sent it (roadmap row 73).
-	writerID := parent.OwnerID
-	if inRemoteGroup(parent) {
-		writerID = parent.CreatedBy
-	}
 	kept, err := h.Actors.ReadByNode(parent.OwnerID)
 	if err != nil || kept == nil {
 		return nil
 	}
-	writerKept := kept
-	if writerID != parent.OwnerID {
-		if writerKept, err = h.Actors.ReadByNode(writerID); err != nil || writerKept == nil {
-			return nil
-		}
-	}
-	writer, err := h.Nodes.Read(writerID)
+	writer, err := h.Nodes.Read(parent.OwnerID)
 	if err != nil || writer == nil || writer.Alias == "" {
 		return nil
 	}
@@ -226,7 +180,7 @@ func (h *Handlers) answers(reply *entities.AnahitaNode) *answer {
 	if inbox == "" {
 		inbox = kept.Inbox
 	}
-	return &answer{ID: parent.URI, Actor: writerKept.URI, Handle: "@" + writer.Alias, Inbox: inbox}
+	return &answer{ID: parent.URI, Actor: kept.URI, Handle: "@" + writer.Alias, Inbox: inbox}
 }
 
 // How long a photo post's pictures are waited for before it is left to the
@@ -353,20 +307,8 @@ func (h *Handlers) described(note, author *entities.AnahitaNode, answering *answ
 		sent.WithPlaces(places)
 	}
 	// Who is in it, named beside the words as mentioned, which is what has
-	// their followers' servers know whose picture it is. A post in a group
-	// of another server names the group, and is addressed to it (roadmap row
-	// 73, phase 2).
-	people := h.peopleIn(note)
-	if group := h.remoteGroupOf(note); group != nil {
-		sent.InGroup(group.URI)
-		people = append(people, federation.Named{Name: "@" + group.Alias, Href: group.URI})
-	} else if group := h.localGroupOf(note); group != nil {
-		// A group here is its own profile's address (roadmap row 73, phase 3).
-		address := h.addresses.Actor(group.UUID)
-		sent.InGroup(address)
-		people = append(people, federation.Named{Name: "@" + group.Alias, Href: address})
-	}
-	sent.WithPeople(people)
+	// their followers' servers know whose picture it is.
+	sent.WithPeople(h.peopleIn(note))
 	// A photo post goes with its pictures, each at an address of this
 	// installation's that leads to it for as long as the post goes out.
 	if note.Type == constants.NodeMediumPhotoEntityType && h.PhotoFiles != nil {
@@ -776,14 +718,6 @@ func (h *Handlers) tellOf(ctx context.Context, nodeID int64, retagged bool) erro
 	if answering != nil {
 		replyInbox = answering.Inbox
 	}
-	// In a group of another server, the group is sent it too, as the one that
-	// repeats it to its followers, unless what it answers already names an
-	// inbox (roadmap row 73, phase 2).
-	if group := h.remoteGroupOf(note); group != nil && replyInbox == "" {
-		if kept, err := h.Actors.ReadByNode(group.ID); err == nil && kept != nil {
-			replyInbox = kept.Inbox
-		}
-	}
 
 	begun, err := h.Objects.Begin(&repositories.Object{NodeID: note.ID, UUID: note.UUID, ActorID: author.ID, ReplyInbox: replyInbox})
 	if err != nil {
@@ -792,12 +726,6 @@ func (h *Handlers) tellOf(ctx context.Context, nodeID int64, retagged bool) erro
 	if begun {
 		if err := h.toReaders(ctx, author, replyInbox, ap.NewCreate(h.addresses, sent, note.UUID), "create:"+note.UUID); err != nil {
 			return err
-		}
-		// In a group here, the group announces it to its own followers.
-		if group := h.localGroupOf(note); group != nil {
-			if err := h.announcedBy(ctx, group, note); err != nil {
-				return err
-			}
 		}
 		return h.Objects.Told(note.ID, note.UpdatedAt)
 	}
@@ -838,11 +766,6 @@ func (h *Handlers) removed(ctx context.Context, nodeID int64) error {
 
 	ended, err := h.Objects.End(nodeID)
 	if err != nil || !ended {
-		return err
-	}
-	// A group here that announced it takes its announcement back, whoever
-	// wrote it now.
-	if err := h.unannouncedBy(ctx, object.NodeID, object.UUID); err != nil {
 		return err
 	}
 

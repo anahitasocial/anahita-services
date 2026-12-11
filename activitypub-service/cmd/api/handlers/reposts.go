@@ -146,11 +146,6 @@ func (h *Handlers) announced(ctx context.Context, from *remote.Actor, activity *
 		if err != nil || reposter == nil {
 			return err
 		}
-		// A group repeats what it was sent to: a post made in it is already
-		// its own, and is not a repost of it (roadmap row 73, phase 2).
-		if note.OwnerID == reposter.ID {
-			return nil
-		}
 		author, err := h.Nodes.Read(note.CreatedBy)
 		if err != nil || author == nil || author.ID == 0 {
 			return err
@@ -170,13 +165,6 @@ func (h *Handlers) announced(ctx context.Context, from *remote.Actor, activity *
 	kept, err := h.Actors.ReadByURI(from.ID)
 	if err != nil || kept == nil {
 		return err
-	}
-	// A group followed here repeats the posts of its members: they are kept
-	// on the group, not as a repost by it (roadmap row 73).
-	if group, err := h.Nodes.Read(kept.NodeID); err != nil {
-		return err
-	} else if isGroupNode(group) {
-		return h.groupAnnounced(ctx, group, kept, activity)
 	}
 	followed, err := h.Follows.IsFollowedFromHere(kept.NodeID)
 	if err != nil || !followed {

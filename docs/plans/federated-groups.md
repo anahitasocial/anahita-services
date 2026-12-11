@@ -20,65 +20,12 @@ communities are the ones Anahita is likeliest to share a social graph with.
 
 | # | What | Status |
 | --- | --- | --- |
-| 1 | Following a group on another server, and its posts kept here | ✅ |
-| 2 | Posting and replying in a group on another server | ✅ |
-| 3 | A group here on the fediverse, its followers' posts repeated by it | ✅ |
+| 1 | Following a group on another server, and its posts kept here | ⬜ |
+| 2 | Posting and replying in a group on another server | ⬜ |
+| 3 | A group here on the fediverse, its followers' posts repeated by it | ⬜ |
 | 4 | Posts from elsewhere in a group here, and looking after them | ⬜ |
 | 5 | The web app | ⬜ |
 | 6 | Tried against Pixelfed first, then Lemmy, Friendica and NodeBB; the docs | ⬜ |
-
-**Phase 1 is built** (2026-12-10): the API, with its tests. A group is read
-as a `Group` (`remote/actor.go`), kept as `node.actor.activitypub-service.group.v1`,
-found by `!name@server`, followed by the same `Follow`, and what it repeats is kept on
-it, written by its author (`cmd/api/handlers/groups_in.go`; the graph's
-`validateRemote` and `checkRemoteAuthor`). Its outbox is read when first followed.
-[Following a group on another server](../federation.md#following-a-group-on-another-server)
-says what is kept. **Phase 2 is built** (2026-12-10): the composer's check
-(`canPostToRemoteGroup` in `anahita-libs/permissions/capabilities.go`), public
-posts only (`audience.go`), a post in a group sent with `audience` to the
-group's inbox (`notes.go`, `ap/note.go`), and replies answered to their author
-and sent to the group. [Posting in a group on another server](../federation.md#posting-in-a-group-on-another-server)
-says what goes out. Not yet: phases 4 to 6, and the web app.
-
-**Phase 3 is built** (2026-12-10): a group here is turned on by its
-administrators (`settings.go`, as a channel is), is a `Group` at its profile
-address with WebFinger (`ap/actor.go`, `discovery.go`), and takes a follow as a
-request, which nothing answers until the web app can (`inbox.go`). A post made
-in it goes out as its author's `Create` with `audience`, the group announces
-it to its followers once, and deleting it sends the `Delete` and the group's
-`Undo` (`groups_here.go`, `notes.go`; `activitypub_group_announces`). Its
-`postingRestrictedToMods`, `moderators` and `attributedTo` are in its profile,
-and `/ap/users/<uuid>/moderators` lists its administrators who are on the
-fediverse. [A group here on the fediverse](../federation.md#a-group-here-on-the-fediverse)
-says what is sent. Not yet: phases 4 to 6, and the web app.
-
-**Different from the plan, in phase 3:**
-
-1. Its moderators are listed at `/ap/users/<uuid>/moderators`, one
-   `OrderedCollection` named by both `moderators` and `attributedTo`: the plan
-   left the address open.
-2. Whether only its admins post is its notes' add permission for `text-service`
-   (`admins`), which is where the web app already sets it.
-3. A group's follows stay requests, with `manuallyApprovesFollowers` false, as
-   settled 3 says: the request is kept here and not said in the profile.
-4. Not yet checked against a live graph or a live MySQL: the tests use fakes for
-   the graph's features and admins, and the `activitypub_group_announces` table
-   is only in the schema files.
-
-**Different from the plan, in phase 1:**
-
-1. A post a group repeats must name the group as its audience, `to` or `cc`:
-   the plan said a post names its group by `audience`, and nothing checked it.
-   Without it a group could repeat somebody's post that is not in it.
-2. A post is fetched from its own server, whichever server the group is on,
-   and must be public and not a reply. A group's `Announce` of a `Delete` takes
-   the post away through the graph's rule that only its owner may.
-3. Replies in a group's thread are not kept yet, from others; they are phase
-   4's. Ours are sent (phase 2).
-4. A reply to somebody else's post in a group's thread goes to that person and
-   not to the group, and a deletion of it does not reach the group: a post
-   keeps one reply inbox, for its deletion. Left as it is until somebody needs
-   it.
 
 ## Contents
 

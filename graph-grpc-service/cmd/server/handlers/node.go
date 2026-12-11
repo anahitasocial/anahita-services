@@ -127,7 +127,7 @@ func (h *nodeHandler) UpsertRemote(ctx context.Context, req *graphpb.NodeUpsertR
 	if err != nil {
 		for _, refused := range []error{
 			repositories.ErrRemoteURI, repositories.ErrRemoteDomain, repositories.ErrRemoteType,
-			repositories.ErrRemoteAlias, repositories.ErrRemoteOwner, repositories.ErrRemoteAuthor, repositories.ErrRemoteMismatch,
+			repositories.ErrRemoteAlias, repositories.ErrRemoteOwner, repositories.ErrRemoteMismatch,
 		} {
 			if errors.Is(err, refused) {
 				return nil, status.Error(codes.InvalidArgument, err.Error())

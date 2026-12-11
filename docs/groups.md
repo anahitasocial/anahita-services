@@ -35,11 +35,8 @@ Its handle is made from its name, and changes when it is renamed.
 | Inviting people to follow it, up to 500 waiting at once | [Permissions](permissions.md#invitations) |
 | Being left without an admin, and an administrator appointing one | [Account lifecycle](account-lifecycle.md#groups-left-without-an-administrator) |
 
-A group, and what is posted on it, stays here unless its administrators put
-it on the fediverse ([A group here on the fediverse](federation.md#a-group-here-on-the-fediverse)).
-It is not on Bluesky ([Federation](federation.md#groups-events-and-the-rest)). A group on
-another server can be followed from here, and what it repeats is kept on it
-([Following a group on another server](federation.md#following-a-group-on-another-server)).
+A group, and what is posted on it, stays here: it is not on the fediverse or
+Bluesky ([Federation](federation.md#groups-events-and-the-rest)).
 
 ## The API
 

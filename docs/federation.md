@@ -31,29 +31,27 @@ Bluesky account they already have. See [Bluesky](#bluesky).
 10. [Looking somebody up on another server](#looking-somebody-up-on-another-server)
 11. [Being followed from another server](#being-followed-from-another-server)
 12. [Following somebody on another server](#following-somebody-on-another-server)
-13. [Following a group on another server](#following-a-group-on-another-server)
-14. [A group here on the fediverse](#a-group-here-on-the-fediverse)
-15. [From a page on another server](#from-a-page-on-another-server)
-16. [Somebody who moved](#somebody-who-moved)
-17. [Moving one's own account](#moving-ones-own-account)
-18. [Posts going out](#posts-going-out)
-19. [Quotes](#quotes)
-20. [Posts coming in](#posts-coming-in)
-21. [What can be done with what came from elsewhere](#what-can-be-done-with-what-came-from-elsewhere)
-22. [The inbox](#the-inbox)
-23. [What is sent, and when it does not arrive](#what-is-sent-and-when-it-does-not-arrive)
-24. [Signing keys and signed requests](#signing-keys-and-signed-requests)
-25. [The API](#the-api)
-26. [Leaving, and what follows a person's changes](#leaving-and-what-follows-a-persons-changes)
-27. [Replies](#replies)
-28. [Likes and reposts](#likes-and-reposts)
-29. [Servers that are refused](#servers-that-are-refused)
-30. [Profiles that are refused](#profiles-that-are-refused)
-31. [Pictures that are removed](#pictures-that-are-removed)
-32. [Posts and people that are removed](#posts-and-people-that-are-removed)
-33. [Bluesky](#bluesky)
-34. [Where the code is](#where-the-code-is)
-35. [Further reading](#further-reading)
+13. [From a page on another server](#from-a-page-on-another-server)
+14. [Somebody who moved](#somebody-who-moved)
+15. [Moving one's own account](#moving-ones-own-account)
+16. [Posts going out](#posts-going-out)
+17. [Quotes](#quotes)
+18. [Posts coming in](#posts-coming-in)
+19. [What can be done with what came from elsewhere](#what-can-be-done-with-what-came-from-elsewhere)
+20. [The inbox](#the-inbox)
+21. [What is sent, and when it does not arrive](#what-is-sent-and-when-it-does-not-arrive)
+22. [Signing keys and signed requests](#signing-keys-and-signed-requests)
+23. [The API](#the-api)
+24. [Leaving, and what follows a person's changes](#leaving-and-what-follows-a-persons-changes)
+25. [Replies](#replies)
+26. [Likes and reposts](#likes-and-reposts)
+27. [Servers that are refused](#servers-that-are-refused)
+28. [Profiles that are refused](#profiles-that-are-refused)
+29. [Pictures that are removed](#pictures-that-are-removed)
+30. [Posts and people that are removed](#posts-and-people-that-are-removed)
+31. [Bluesky](#bluesky)
+32. [Where the code is](#where-the-code-is)
+33. [Further reading](#further-reading)
 
 ## What it is
 
@@ -156,13 +154,11 @@ domain, is written down for later (`docs/plans/atproto-server.md`).
 
 ### Groups, events and the rest
 
-What only Anahita has (groups here, events, topics, followers-only
+What only Anahita has (groups, events, topics, followers-only
 posts, likes and follows between people here, custom feeds) stays here, on
-either network. A group on another server is followed here, as a person is
-([Following a group on another server](#following-a-group-on-another-server)).
-An app built on the AT Protocol may keep such things as records of its own
-kinds in people's repositories; Anahita does not, since a repository is
-public and much of this is not.
+either network. An app built on the AT Protocol may keep such things as
+records of its own kinds in people's repositories; Anahita does not, since
+a repository is public and much of this is not.
 
 ## Setting it up
 
@@ -387,10 +383,7 @@ person is, and only while it is public, enabled and not on its way to being
 deleted, on a server that federates. It is an `Organization`, found by
 its handle as a person is.
 
-Events here are not on the fediverse yet. A group here can be, as a channel
-is ([A group here on the fediverse](#a-group-here-on-the-fediverse)), and a
-group on another server is followed here
-([Following a group on another server](#following-a-group-on-another-server)).
+Groups and events are not on the fediverse yet.
 
 ## What a person is called
 
@@ -587,81 +580,6 @@ to know to look them up again.
   [the sweep](#what-the-bus-lost) finds it, within a few minutes, and asks.
   The same for a request; and a request still waiting is not taken for a
   follow that is gone.
-
-## Following a group on another server
-
-A group on another server, a community on Lemmy or Pixelfed, is a `Group`.
-It is followed here as a person is: the same button, the same `Follow` sent
-to its server, and found by `!name@server`, as Lemmy writes a group, or by
-`@name@server`. It is kept as a group, `node.actor.activitypub-service.group.v1`,
-so it is not counted among people. Who follows it is not said, only how many.
-
-What the group repeats is kept on it, and a post in it stays its author's:
-
-| What the group sends | What happens here |
-| --- | --- |
-| An `Announce` of a post, a `Note` or a `Page` | The post is read from the server it is on. It is kept on the group, written by its author, when it is public, not a reply, and names the group as its audience (`audience`, `to` or `cc`). A `Page`'s title is kept as its first line |
-| An `Announce` of an `Update` of a post | The post is read again, and what is kept is brought up to date |
-| An `Announce` of a `Delete` of a post | The post is taken away, as the author's own deletion takes it away |
-| Its outbox, when it is first followed | Its `Announce`s are read, up to 20, as a person's recent posts are |
-
-- **Only a group somebody here follows.** A group nobody here follows repeats
-  nothing here.
-- **The author is kept as a person of their own server,** with nothing to
-  follow. A post from an author on another server than the post's is not kept.
-- **Not yet:** the web app's page for a group, and posts from elsewhere in
-  a group here (`plans/federated-groups.md`, phases 4 and 5).
-
-### Posting in a group on another server
-
-Somebody here who follows a group on another server posts in it, and replies
-in its threads. A post in a group is theirs, and the group repeats it to its
-followers:
-
-1. **Who may post.** Somebody signed in who follows the group. Nobody posts in
-   a group whose server says only its moderators post, and the group's
-   moderators are not known here.
-2. **Only what is public.** A post in a group takes the audience "public", and
-   nothing else: it is sent to the group only if it is public.
-3. **What goes out.** A `Create` of the post, with `audience` the group, the
-   group in `cc`, and a `Mention` of it. It goes to the group's inbox, which
-   repeats it to its followers, and to the followers of whoever wrote it.
-4. **A reply** in a group's thread is answered to whoever wrote what it
-   answers, and goes to the group's inbox too. It names the group in the same
-   way.
-5. **Deleting or changing it** is sent the same way, as the post was.
-
-A group's repeat of a post made here is not kept as a repost by the group:
-the post is its own already.
-
-Not done yet: a reply to a post of somebody on another server, in a group's
-thread, goes to that person and not to the group, and a deletion of it does
-not reach the group, since each post keeps one inbox for its deletion.
-
-## A group here on the fediverse
-
-A group here can be on the fediverse, as a channel is. Its administrators
-turn it on in its settings, and only while it is open to everybody.
-
-1. **On and off.** Only a group's administrators can turn it on or off, as
-   for a channel (`/activitypub/settings?person_id=`). Turned off, its
-   addresses answer `404`, as a person's do.
-2. **What it is.** A `Group` at `/ap/users/<uuid>`, with its inbox, outbox,
-   followers and following, found by its handle through WebFinger as a person
-   is. Its follows are requests: they wait for its administrators, and nothing
-   answers them yet (the web app comes in
-   `plans/federated-groups.md`, phase 5).
-3. **What it says of itself.** `postingRestrictedToMods` when only its
-   administrators may post, which is its notes' add permission set to
-   `admins`. `moderators` and `attributedTo` both name
-   `/ap/users/<uuid>/moderators`, which lists its administrators who are on
-   the fediverse, and nobody who is not.
-4. **A post in it,** made by somebody here who is on the fediverse, goes out as
-   their `Create`, naming the group as its `audience`. The group then announces
-   it to its followers, once. Deleting the post sends the author's `Delete`,
-   and the group's `Undo` of its `Announce`.
-5. **Not yet:** a post from elsewhere in a group here, which is kept and
-   repeated (phase 4), and the web app's Federated tab (phase 5).
 
 ## From a page on another server
 
@@ -1795,12 +1713,10 @@ only their latest. `0` turns any of the three off.
    5. they have been left alone for `REMOTE_UNFOLLOWED_DAYS`.
 
    Looked up again, they are read again. With that setting at `0` nobody
-   is removed. A group from elsewhere ([Following a group on another
-   server](#following-a-group-on-another-server)) is removed the same way,
-   and its posts with it.
+   is removed.
 7. **Each service looks after what came through it,** every hour, two
    hundred posts and two hundred people at a time, the longest left alone
-   first. Groups from elsewhere are looked after as people are.
+   first.
 
 A video from elsewhere is copied only when played, and its copy removed
 `REMOTE_VIDEO_DAYS` after it was last played
