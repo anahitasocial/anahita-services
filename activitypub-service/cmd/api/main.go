@@ -237,7 +237,13 @@ func main() {
 			people = append(people, stale...)
 		}
 		_, forgotten := h.Tidy(nil, people)
-		return removed, forgotten
+		// And whoever was removed but kept for what hung from them, once
+		// nothing does (roadmap row 73), whatever the rules.
+		left, err := federation.LeftBehind(db, "activitypub_actors", remoteOwnerTypes, now, 200)
+		if err != nil {
+			log.Println("looking for people kept for what hung from them:", err)
+		}
+		return removed, forgotten + h.LetGo(left)
 	})
 
 	// What the bus lost is looked for now and then. See handlers/sweep.go.

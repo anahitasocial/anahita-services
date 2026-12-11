@@ -622,4 +622,58 @@ func TestAGroupPostedInHereKeepsItsNodeWhenItGoes(t *testing.T) {
 	if n := count(`SELECT COUNT(*) FROM nodes WHERE id IN (?, 500, 600)`, rust.ID); n != 3 {
 		t.Errorf("rust, ana's post in it and the group here: %d of 3 left", n)
 	}
+
+	// Cy's post in the group here, which Ana answered, and Cy's reply
+	// under it, and Cy's own post nobody answered: the answered one is
+	// emptied and kept, with Cy, for Ana's answer; the rest go.
+	cy, _, err := repo.UpsertRemote(&entities.AnahitaNode{
+		Type:         constants.NodeActorActivityPubPersonEntityType,
+		URI:          "https://pixelfed.example/users/cy",
+		OriginDomain: "pixelfed.example",
+		Name:         "Cy",
+		Alias:        "cy@pixelfed.example",
+	})
+	if err != nil {
+		t.Fatalf("keeping cy: %v", err)
+	}
+	for _, statement := range []string{
+		fmt.Sprintf(`INSERT INTO nodes (id,type,service,name,body,uri,origin_domain,access,enabled,owner_id,owner_type,created_by,root_id,parent_id,created_at,updated_at) VALUES
+			(700,'%[1]s','text-service','','Cy here','https://pixelfed.example/p/700','pixelfed.example','public',1,600,'%[2]s',%[3]d,NULL,NULL,NOW(),NOW()),
+			(701,'%[1]s','text-service','','Ana answers',NULL,NULL,'public',1,1,'%[4]s',1,700,700,NOW(),NOW()),
+			(702,'%[1]s','text-service','','Cy again','https://pixelfed.example/p/702','pixelfed.example','public',1,%[3]d,'%[5]s',%[3]d,700,700,NOW(),NOW()),
+			(703,'%[1]s','text-service','','Cy alone','https://pixelfed.example/p/703','pixelfed.example','public',1,%[3]d,'%[5]s',%[3]d,NULL,NULL,NOW(),NOW())`,
+			constants.NodeMediumNoteEntityType, constants.NodeActorGroupEntityType, cy.ID, constants.NodeActorPersonEntityType, cy.Type),
+	} {
+		if _, err := db.Exec(statement); err != nil {
+			t.Fatalf("%v\n%s", err, statement)
+		}
+	}
+	if gone, _, err := repo.DeleteRemoteActor(cy.URI); err != nil || !gone {
+		t.Fatalf("removing cy: %v, %v", gone, err)
+	}
+	var body string
+	var deleted bool
+	if err := db.QueryRow(`SELECT body, deleted_at IS NOT NULL FROM nodes WHERE id = 700`).Scan(&body, &deleted); err != nil {
+		t.Fatalf("cy's answered post is gone: %v", err)
+	}
+	if body != "" || !deleted {
+		t.Errorf("cy's answered post kept as %q, deleted %v; want emptied", body, deleted)
+	}
+	if n := count(`SELECT COUNT(*) FROM nodes WHERE id IN (?, 701)`, cy.ID); n != 2 {
+		t.Errorf("cy and ana's answer: %d of 2 left", n)
+	}
+	if n := count(`SELECT COUNT(*) FROM nodes WHERE id IN (702, 703)`); n != 0 {
+		t.Errorf("%d of cy's unanswered posts are left", n)
+	}
+
+	// Ana's answer goes: asked again, Cy goes, with the emptied post.
+	if _, err := db.Exec(`DELETE FROM nodes WHERE id = 701`); err != nil {
+		t.Fatal(err)
+	}
+	if gone, _, err := repo.DeleteRemoteActor(cy.URI); err != nil || !gone {
+		t.Fatalf("removing cy again: %v, %v", gone, err)
+	}
+	if n := count(`SELECT COUNT(*) FROM nodes WHERE id IN (?, 700)`, cy.ID); n != 0 {
+		t.Errorf("cy and the emptied post: %d left", n)
+	}
 }

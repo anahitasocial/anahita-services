@@ -145,3 +145,62 @@ func TestRetentionSaysWhatIsDue(t *testing.T) {
 		t.Errorf("people due with the rule off: %v", people)
 	}
 }
+
+// Somebody removed here but kept for what hangs from them is found once
+// nothing does, and not before; nor is anybody the service still keeps,
+// nor somebody kept a moment ago.
+func TestRetentionLeftBehind(t *testing.T) {
+	db := retentionDB(t)
+	long := "NOW() - INTERVAL 2 DAY"
+	group := "node.actor.activitypub-service.group.v1"
+	person := "node.actor.activitypub-service.person.v1"
+	for _, stmt := range []string{
+		`DELETE FROM activitypub_actors`, `DELETE FROM edges`, `DELETE FROM nodes`,
+		// Ana is here. Gone elsewhere: Bob, whose post Ana answered; Cy,
+		// whose post nobody answered; the group Rust, where Ana posted; and
+		// the group Zig, emptied. Dee is still kept; Eli was kept a moment
+		// ago.
+		`INSERT INTO nodes (id,type,service,name,alias,access,body,enabled,uri,created_at,updated_at) VALUES
+		 (1,'` + local + `','person-service','Ana','ana','public','',1,NULL,NOW(),NOW()),
+		 (10,'` + person + `','activitypub-service','Bob','bob@x.test','public','',1,'https://x.test/bob',` + long + `,` + long + `),
+		 (20,'` + person + `','activitypub-service','Cy','cy@x.test','public','',1,'https://x.test/cy',` + long + `,` + long + `),
+		 (30,'` + group + `','activitypub-service','Rust','rust@x.test','public','',1,'https://x.test/rust',` + long + `,` + long + `),
+		 (40,'` + group + `','activitypub-service','Zig','zig@x.test','public','',1,'https://x.test/zig',` + long + `,` + long + `),
+		 (50,'` + person + `','activitypub-service','Dee','dee@x.test','public','',1,'https://x.test/dee',` + long + `,` + long + `),
+		 (60,'` + person + `','activitypub-service','Eli','eli@x.test','public','',1,'https://x.test/eli',NOW(),NOW())`,
+		`INSERT INTO activitypub_actors (node_id,uri,inbox,key_id,public_key,fetched_at,created_at) VALUES
+		 (50,'https://x.test/dee','https://x.test/dee/inbox','https://x.test/dee#key','',NOW(),NOW())`,
+		`INSERT INTO nodes (id,type,service,name,alias,access,body,enabled,uri,owner_id,owner_type,created_by,root_id,parent_id,created_at,updated_at) VALUES
+		 (100,'` + note + `','text-service','','','public','',1,'https://x.test/p/1',10,'` + person + `',10,NULL,NULL,NOW(),NOW()),
+		 (101,'` + note + `','text-service','','','public','Ana answers',1,NULL,1,'` + local + `',1,100,100,NOW(),NOW()),
+		 (200,'` + note + `','text-service','','','public','',1,'https://x.test/p/2',20,'` + person + `',20,NULL,NULL,NOW(),NOW()),
+		 (300,'` + note + `','text-service','','','public','Ana in Rust',1,NULL,30,'` + group + `',1,NULL,NULL,NOW(),NOW())`,
+	} {
+		if _, err := db.Exec(stmt); err != nil {
+			t.Fatalf("%v\n%s", err, stmt)
+		}
+	}
+
+	types := []string{person, group}
+	found, err := LeftBehind(db, "activitypub_actors", types, time.Now(), 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprint(found) != "[https://x.test/cy https://x.test/zig]" {
+		t.Errorf("left behind: %v, want Cy and Zig alone", found)
+	}
+
+	// Ana's answer and her post in Rust go: Bob and Rust are free to go.
+	if _, err := db.Exec(`DELETE FROM nodes WHERE id IN (101, 300)`); err != nil {
+		t.Fatal(err)
+	}
+	found, _ = LeftBehind(db, "activitypub_actors", types, time.Now(), 10)
+	if fmt.Sprint(found) != "[https://x.test/bob https://x.test/cy https://x.test/rust https://x.test/zig]" {
+		t.Errorf("left behind once nothing hangs from them: %v", found)
+	}
+
+	// Only the two services' own tables are named.
+	if found, err := LeftBehind(db, "nodes", types, time.Now(), 10); err != nil || found != nil {
+		t.Errorf("another table: %v, %v", found, err)
+	}
+}

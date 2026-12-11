@@ -217,7 +217,13 @@ func main() {
 			log.Println("looking for people of whom nothing is left:", err)
 		}
 		_, forgotten := h.Tidy(nil, people)
-		return removed, forgotten
+		// And whoever was removed but kept for what hung from them, once
+		// nothing does (roadmap row 73), whatever the rules.
+		left, err := federation.LeftBehind(db, "atproto_actors", []string{constants.NodeActorATProtoPersonEntityType}, now, 200)
+		if err != nil {
+			log.Println("looking for people kept for what hung from them:", err)
+		}
+		return removed, forgotten + h.LetGo(left)
 	})
 
 	// An account refused is removed within a minute, with what is here of

@@ -371,23 +371,60 @@ JOIN nodes AS post
 WHERE (post.owner_id = ? OR post.created_by = ?)
   AND post.uri IS NOT NULL`
 
-	deleteRemoteActorPosts = `
-DELETE FROM nodes
-WHERE (owner_id = ? OR created_by = ?)
-  AND uri IS NOT NULL`
+	// Theirs that somebody else answered, in its thread or under it: what
+	// they said there goes and the post stays, as when one post of theirs
+	// is taken away (emptyRemoteNote), so that the answers keep their place.
+	// DISTINCT has MySQL make the list before it changes the table.
+	answeredRemoteActorPosts = `
+SELECT DISTINCT post.id
+FROM nodes AS post
+JOIN nodes AS under
+  ON under.parent_id = post.id
+  OR under.root_id = post.id
+WHERE (post.owner_id = ? OR post.created_by = ?)
+  AND post.uri IS NOT NULL
+  AND NOT (under.owner_id <=> ? OR under.created_by <=> ?)`
 
-	// Posts made here in a group of another server (roadmap row 73).
-	countPostsHereIn = `
+	emptyRemoteActorPosts = `
+UPDATE nodes AS post
+JOIN (` + answeredRemoteActorPosts + `) AS answered
+  ON answered.id = post.id
+SET post.body = '',
+    post.name = '',
+    post.meta = '',
+    post.deleted_at = COALESCE(post.deleted_at, UTC_TIMESTAMP()),
+    post.updated_at = UTC_TIMESTAMP()`
+
+	// The rest of theirs goes.
+	deleteRemoteActorPosts = `
+DELETE post
+FROM nodes AS post
+LEFT JOIN (` + answeredRemoteActorPosts + `) AS answered
+  ON answered.id = post.id
+WHERE (post.owner_id = ? OR post.created_by = ?)
+  AND post.uri IS NOT NULL
+  AND answered.id IS NULL`
+
+	// What keeps them here once they are removed: a post of theirs that
+	// was answered, or one made here in their group.
+	countRemoteActorKept = `
 SELECT COUNT(*)
 FROM nodes
 WHERE owner_id = ?
-  AND uri IS NULL`
+   OR created_by = ?`
+
 )
 
 // DeleteRemoteActor takes away somebody from another server, with what
 // they posted and every follow, like and save that touches either. It says
 // whether there was such a person, and who here was connected to them, for
 // their counts to be put right.
+//
+// A post of theirs that somebody else answered is emptied and kept, as one
+// they took away themselves is (DeleteRemote), and so is a group of another
+// server that posts were made in here: they keep their node, with nothing
+// else, until nothing hangs from it, when the service that kept them asks
+// again (federation.LeftBehind).
 //
 // Only ever somebody who came from elsewhere: a person of another server,
 // found by the address they have there. Nothing made here has one.
@@ -428,30 +465,29 @@ func (r *nodesRepo) DeleteRemoteActor(uri string) (bool, []int64, error) {
 		return false, nil, err
 	}
 
-	// A group of another server that posts were made in here keeps its
-	// node, so that they keep their group and stay with their authors, who
-	// may take them away themselves (roadmap row 73). What came from it,
-	// and every follow of it, still goes.
-	var madeHere int64
-	if err := r.db.QueryRowContext(ctx, countPostsHereIn, id).Scan(&madeHere); err != nil {
-		return false, nil, err
-	}
-	statements := []struct {
+	for _, statement := range []struct {
 		query string
 		args  []any
 	}{
 		{deleteRemoteActorPostEdges, []any{id, id}},
-		{deleteRemoteActorPosts, []any{id, id}},
+		{emptyRemoteActorPosts, []any{id, id, id, id}},
+		{deleteRemoteActorPosts, []any{id, id, id, id, id, id}},
 		{deleteRemoteNoteEdges, []any{id, id}},
-	}
-	if madeHere == 0 {
-		statements = append(statements, struct {
-			query string
-			args  []any
-		}{deleteRemoteNote, []any{id}})
-	}
-	for _, statement := range statements {
+	} {
 		if _, err := r.db.ExecContext(ctx, statement.query, statement.args...); err != nil {
+			return false, nil, err
+		}
+	}
+
+	// Kept while anything hangs from them (roadmap row 73): what made here
+	// in their group stays with its authors, who may take it away
+	// themselves, and an answer keeps what it answers.
+	var kept int64
+	if err := r.db.QueryRowContext(ctx, countRemoteActorKept, id, id).Scan(&kept); err != nil {
+		return false, nil, err
+	}
+	if kept == 0 {
+		if _, err := r.db.ExecContext(ctx, deleteRemoteNote, id); err != nil {
 			return false, nil, err
 		}
 	}

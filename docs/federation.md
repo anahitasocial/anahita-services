@@ -1615,7 +1615,11 @@ written from here.
 **From the other side.** A profile changed elsewhere is read again from
 its own server, and not taken from the message that says so. An account
 closed elsewhere is removed here: the person, what they posted, in groups
-too, here or elsewhere, and every follow between them and anybody here.
+too, here or elsewhere, and every follow between them and anybody here. A
+post of theirs that somebody here answered is emptied and kept, as one
+they take away themselves is, so that the answers keep their thread; the
+person is kept as long as such a post, or a post made here in their group,
+is left, and removed within two hours of the last of them going.
 Only they can say so of themselves, and a stranger saying they are gone is
 taken without their server being asked anything: a large server announces
 every closed account to every server it knows.
@@ -1845,6 +1849,11 @@ only their latest. `0` turns any of the three off.
 7. **Each service looks after what came through it,** every hour, two
    hundred posts and two hundred people at a time, the longest left alone
    first. Groups from elsewhere are looked after as people are.
+8. **What a closed account left behind.** Somebody whose account was
+   closed or refused, kept only for an emptied post that somebody here
+   answered, or for a group of theirs with posts made here in it, is
+   removed in the same round once none of that is left
+   (`federation.LeftBehind`), whatever `REMOTE_UNFOLLOWED_DAYS` says.
 
 A video from elsewhere is copied only when played, and its copy removed
 `REMOTE_VIDEO_DAYS` after it was last played

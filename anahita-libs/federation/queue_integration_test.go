@@ -353,7 +353,7 @@ func TestOneThingIsQueuedForManyPlaces(t *testing.T) {
 	if err := queue.EnqueueMany(ctx, 1, []byte(`{"id":"b"}`), []Destination{{Target: ""}}); err == nil {
 		t.Error("something was queued for nowhere")
 	}
-	if err := queue.EnqueueMany(ctx, 0, []byte(`{"id":"b"}`), to); err == nil {
+	if err := queue.EnqueueMany(ctx, -1, []byte(`{"id":"b"}`), to); err == nil { // 0 is the server itself
 		t.Error("something was queued for nobody")
 	}
 }

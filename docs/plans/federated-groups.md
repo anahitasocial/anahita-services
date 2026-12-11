@@ -234,6 +234,13 @@ after deployment.
    owned by the group and written by nobody: only what they owned went.
    What they wrote goes with them now (`deleteRemoteActorPosts`, in
    graph-grpc's `nodes_remote.go`). Found while cleaning up after the lab.
+10. What somebody of another server posted that somebody here answered was
+    removed with them, the answers left with no thread. It is emptied and
+    kept now, as `DeleteRemoteActor` does for one post, and the node kept
+    for them stays while such a post, or a post made here in their group,
+    is left. The hourly round removes it once nothing hangs from it
+    (`federation.LeftBehind`), and the sweeper no longer takes an emptied
+    post from elsewhere for an account in its grace (the user, 2026-12-11).
 
 **What Lemmy does that is left as it is, in phase 6:**
 

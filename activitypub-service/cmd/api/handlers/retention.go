@@ -62,6 +62,24 @@ func (h *Handlers) Tidy(posts, people []int64) (int, int) {
 	return removedPosts, removedPeople
 }
 
+// LetGo removes, by their addresses, people of other servers who were
+// kept only for what hung from them, now that nothing does
+// (federation.LeftBehind). It answers with how many went.
+func (h *Handlers) LetGo(addresses []string) int {
+	gone := 0
+	for _, address := range addresses {
+		removed, err := h.Nodes.DeleteRemoteActor(address)
+		if err != nil {
+			log.Printf("%s, kept for what hung from them, was not removed: %v", address, err)
+			continue
+		}
+		if removed {
+			gone++
+		}
+	}
+	return gone
+}
+
 // RunTidy does a round now and then until `ctx` is done. `round` does one
 // and says how many posts and people went.
 func RunTidy(ctx context.Context, every time.Duration, round func() (int, int)) {

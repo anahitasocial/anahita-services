@@ -107,6 +107,10 @@ WHERE id = ? AND deleted_at IS NOT NULL;
 // purged account stayed in the queue for good, and once a run's worth of them
 // had built up the sweeper never reached a new deletion.
 //
+// Accounts alone, made here: a post from elsewhere that was emptied and
+// kept for its answers is marked deleted too (emptyRemoteNote), and is not
+// an account to purge.
+//
 // The sweeper's queue. Ordered oldest first so a backlog drains in the order it
 // accumulated, and limited so one run cannot take the database down with it.
 func (r *nodesRepo) BrowseDeletedBefore(cutoff time.Time, limit uint64) ([]int64, error) {
@@ -119,6 +123,8 @@ FROM nodes
 WHERE deleted_at IS NOT NULL
   AND deleted_at < ?
   AND purged_at IS NULL
+  AND type LIKE 'node.actor.%'
+  AND uri IS NULL
 ORDER BY deleted_at ASC
 LIMIT ?;
 `

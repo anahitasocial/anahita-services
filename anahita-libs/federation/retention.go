@@ -3,6 +3,7 @@ package federation
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"os"
 	"strconv"
 	"strings"
@@ -215,6 +216,75 @@ func StalePeople(db *sql.DB, ownerType string, rules Retention, now time.Time, l
 		return nil, nil
 	}
 	return idsOf(db, stalePeople, ownerType, now.AddDate(0, 0, -rules.UnfollowedDays).UTC(), limit)
+}
+
+// Somebody of another server who was removed here, their account closed
+// or refused, and was kept only for what hangs from them: a post of theirs
+// that somebody answered, or one made here in their group (roadmap row 73).
+// The service that kept them has nothing of them left (the table named),
+// and once nothing hangs from them any more they are asked to go again,
+// whatever the rules: DeleteRemoteActor takes them then. An hour's grace,
+// so that somebody just being kept is never taken for them.
+const leftBehind = `
+SELECT person.id, person.uri
+FROM nodes AS person
+WHERE person.type IN (%s)
+  AND person.uri IS NOT NULL
+  AND person.updated_at < ?
+  AND NOT EXISTS (
+      SELECT 1
+      FROM %s AS kept
+      WHERE kept.node_id = person.id
+  )
+  AND NOT EXISTS (
+      SELECT 1
+      FROM nodes AS post
+      JOIN nodes AS under
+        ON under.parent_id = post.id
+        OR under.root_id = post.id
+      WHERE (post.owner_id = person.id OR post.created_by = person.id)
+        AND NOT (under.owner_id <=> person.id OR under.created_by <=> person.id)
+  )
+  AND NOT EXISTS (
+      SELECT 1
+      FROM nodes AS made
+      WHERE made.owner_id = person.id
+        AND made.uri IS NULL
+  )
+ORDER BY person.id
+LIMIT ?`
+
+// LeftBehind finds them, by their addresses, among the kinds of profile
+// one service keeps in its table: activitypub_actors or atproto_actors.
+func LeftBehind(db *sql.DB, table string, types []string, now time.Time, limit int) ([]string, error) {
+	if table != "activitypub_actors" && table != "atproto_actors" || len(types) == 0 {
+		return nil, nil
+	}
+	marks := strings.TrimSuffix(strings.Repeat("?, ", len(types)), ", ")
+	args := make([]any, 0, len(types)+2)
+	for _, kind := range types {
+		args = append(args, kind)
+	}
+	args = append(args, now.Add(-time.Hour).UTC(), limit)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	rows, err := db.QueryContext(ctx, fmt.Sprintf(leftBehind, marks, table), args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var addresses []string
+	for rows.Next() {
+		var id int64
+		var address string
+		if err := rows.Scan(&id, &address); err != nil {
+			return nil, err
+		}
+		addresses = append(addresses, address)
+	}
+	return addresses, rows.Err()
 }
 
 func idsOf(db *sql.DB, query string, args ...any) ([]int64, error) {
