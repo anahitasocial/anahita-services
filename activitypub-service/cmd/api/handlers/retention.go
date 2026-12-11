@@ -5,7 +5,6 @@ import (
 	"log"
 	"time"
 
-	"anahita-libs/constants"
 	"anahita-libs/event"
 )
 
@@ -38,9 +37,9 @@ func (h *Handlers) Tidy(posts, people []int64) (int, int) {
 			Name:          event.RemoteNoteDeleted,
 			SourceService: "activitypub-service",
 			OwnerID:       was.OwnerID,
-			OwnerType:     constants.NodeActorActivityPubPersonEntityType,
+			OwnerType:     ownerTypeOf(was),
 			SubjectID:     was.OwnerID,
-			SubjectType:   constants.NodeActorActivityPubPersonEntityType,
+			SubjectType:   ownerTypeOf(was),
 			ObjectID:      was.ID,
 			ObjectType:    was.Type,
 			ViewerID:      was.OwnerID,

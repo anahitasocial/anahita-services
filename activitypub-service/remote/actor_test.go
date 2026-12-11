@@ -122,7 +122,6 @@ func TestWhatAServerMayNotSay(t *testing.T) {
 		"an inbox here":              {func(a map[string]any) { a["inbox"] = "https://api.example.org/inbox" }, ErrNotAPerson},
 		"no name to go by":           {func(a map[string]any) { a["preferredUsername"] = "" }, ErrNotAPerson},
 		"a name with a handle in it": {func(a map[string]any) { a["preferredUsername"] = "ana@example.org" }, ErrNotAPerson},
-		"a group":                    {func(a map[string]any) { a["type"] = "Group" }, ErrNotAPerson},
 		"a post":                     {func(a map[string]any) { a["type"] = "Note" }, ErrNotAPerson},
 	}
 
@@ -186,14 +185,68 @@ func TestAHandleIsTheirsWhenItLeadsToThem(t *testing.T) {
 // only https addresses count.
 func TestAlsoKnownAsIsReadInEveryShape(t *testing.T) {
 	for raw, want := range map[string]int{
-		`"https://old.example/users/naomi"`:                                    1,
+		`"https://old.example/users/naomi"`:                                  1,
 		`["https://old.example/users/naomi","http://plain.example/users/x"]`: 1,
-		`[{"id":"https://old.example/users/naomi"},"https://b.example/u/n"]`:  2,
+		`[{"id":"https://old.example/users/naomi"},"https://b.example/u/n"]`: 2,
 		`null`: 0,
 		``:     0,
 	} {
 		if got := addresses(json.RawMessage(raw)); len(got) != want {
 			t.Errorf("%s: %v", raw, got)
+		}
+	}
+}
+
+// A group is read as a group, from whichever of its types it lists, and is
+// not a person; what is not a person or a group is still refused.
+func TestAGroupIsReadAsAGroup(t *testing.T) {
+	for name, kind := range map[string]any{
+		"one type":       "Group",
+		"a list":         []string{"Group"},
+		"a list of more": []string{"Page", "Group"},
+	} {
+		described := alice()
+		described["type"] = kind
+		f := &fakeFetcher{objects: map[string]map[string]any{aliceID: described}}
+		actor, err := Fetch(context.Background(), f, aliceID, ours)
+		if err != nil || !actor.Group {
+			t.Errorf("%s: read as %+v (%v), want a group", name, actor, err)
+		}
+	}
+
+	f := &fakeFetcher{objects: map[string]map[string]any{aliceID: alice()}}
+	actor, err := Fetch(context.Background(), f, aliceID, ours)
+	if err != nil || actor.Group {
+		t.Errorf("a person read as %+v (%v), want not a group", actor, err)
+	}
+
+	for name, kind := range map[string]any{"a post": "Note", "a list of posts": []string{"Note", "Page"}} {
+		described := alice()
+		described["type"] = kind
+		f := &fakeFetcher{objects: map[string]map[string]any{aliceID: described}}
+		if _, err := Fetch(context.Background(), f, aliceID, ours); !errors.Is(err, ErrNotAPerson) {
+			t.Errorf("%s: got %v, want %v", name, err, ErrNotAPerson)
+		}
+	}
+}
+
+// Only a group's moderators post in it when its server says so; a person's
+// saying it means nothing.
+func TestAGroupSaysWhoPostsInIt(t *testing.T) {
+	for name, c := range map[string]struct {
+		kind string
+		want bool
+	}{
+		"a group":  {"Group", true},
+		"a person": {"Person", false},
+	} {
+		described := alice()
+		described["type"] = c.kind
+		described["postingRestrictedToMods"] = true
+		f := &fakeFetcher{objects: map[string]map[string]any{aliceID: described}}
+		actor, err := Fetch(context.Background(), f, aliceID, ours)
+		if err != nil || actor.RestrictedToMods != c.want {
+			t.Errorf("%s: read as %+v (%v), want restricted %v", name, actor, err, c.want)
 		}
 	}
 }

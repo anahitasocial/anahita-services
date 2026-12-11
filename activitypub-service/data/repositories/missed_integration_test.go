@@ -87,9 +87,15 @@ VALUES (?, ?, ?, ?, 'accepted', ?, ?)`, local, far, direction, fmt.Sprintf("a-%d
 	exec(`INSERT INTO edges (type, node_a_id, node_a_type, node_b_id, node_b_type, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
 		constants.EdgeFollowEntityType, alice, remote, ana, person, hour(1))
 	follow(3, person, alice, now)
+	// Ana > a group of another server is a follow like any other (roadmap
+	// row 73); a group of another server following Alice is not ours.
+	exec(`INSERT INTO edges (type, node_a_id, node_a_type, node_b_id, node_b_type, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+		constants.EdgeFollowEntityType, ana, person, 16, constants.NodeActorActivityPubGroupEntityType, hour(1))
+	exec(`INSERT INTO edges (type, node_a_id, node_a_type, node_b_id, node_b_type, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+		constants.EdgeFollowEntityType, 16, constants.NodeActorActivityPubGroupEntityType, alice, remote, hour(1))
 
 	found, err := repo.FollowsNotAsked(now.Add(-2*time.Minute), 50)
-	if err != nil || fmt.Sprint(found) != "[{1 10} {2 10}]" {
+	if err != nil || fmt.Sprint(found) != "[{1 10} {2 10} {1 16}]" {
 		t.Errorf("follows not asked: %v (%v)", found, err)
 	}
 

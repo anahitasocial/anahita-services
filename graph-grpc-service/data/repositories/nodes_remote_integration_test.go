@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -375,5 +376,87 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 	})
 	if err != nil || !created || carol.Service != "atproto-service" {
 		t.Errorf("carol: %+v (%v)", carol, err)
+	}
+}
+
+// A group of another server owns what it repeats, and each post names who
+// wrote it: a person of another server, never the group and never somebody
+// here (roadmap row 73).
+func TestAGroupOfAnotherServerOwnsWhatItRepeats(t *testing.T) {
+	t.Setenv("ENV", "prod")
+	t.Setenv("DOMAIN_NAME", "example.org")
+
+	db := accessTestDB(t)
+	for _, statement := range []string{
+		`DELETE FROM edges`,
+		`DELETE FROM nodes`,
+		`INSERT INTO nodes (id,type,service,name,alias,access,enabled,created_at,updated_at) VALUES
+			(1,'node.actor.person-service.person.v1','person-service','Ana','ana','public',1,NOW(),NOW())`,
+	} {
+		if _, err := db.Exec(statement); err != nil {
+			t.Fatalf("seed: %v\n%s", err, statement)
+		}
+	}
+	repo := NewNodesRepo(db)
+
+	group, created, err := repo.UpsertRemote(&entities.AnahitaNode{
+		Type:         constants.NodeActorActivityPubGroupEntityType,
+		URI:          "https://lemmy.example/c/rust",
+		OriginDomain: "lemmy.example",
+		Name:         "Rust",
+		Alias:        "rust@lemmy.example",
+	})
+	if err != nil || !created || group.Type != constants.NodeActorActivityPubGroupEntityType || !group.IsRemote() {
+		t.Fatalf("keeping the group: %+v (created %v, %v)", group, created, err)
+	}
+
+	bob, _, err := repo.UpsertRemote(&entities.AnahitaNode{
+		Type:         constants.NodeActorActivityPubPersonEntityType,
+		URI:          "https://pixelfed.example/users/bob",
+		OriginDomain: "pixelfed.example",
+		Name:         "Bob",
+		Alias:        "bob@pixelfed.example",
+	})
+	if err != nil {
+		t.Fatalf("keeping bob: %v", err)
+	}
+
+	post := func(owner, author int64) *entities.AnahitaNode {
+		return &entities.AnahitaNode{
+			Type:         constants.NodeMediumNoteEntityType,
+			URI:          "https://pixelfed.example/p/1",
+			OriginDomain: "pixelfed.example",
+			Body:         "Hello, the group.",
+			OwnerID:      owner,
+			CreatedBy:    author,
+			CreatedAt:    time.Now(),
+		}
+	}
+
+	// Kept on the group, written by bob.
+	saved, created, err := repo.UpsertRemote(post(group.ID, bob.ID))
+	if err != nil || !created {
+		t.Fatalf("keeping the post: %+v (created %v, %v)", saved, created, err)
+	}
+	if saved.OwnerID != group.ID || saved.OwnerType != constants.NodeActorActivityPubGroupEntityType || saved.CreatedBy != bob.ID {
+		t.Errorf("the post was kept as owned by %d (%s), written by %d; want the group, written by bob %d",
+			saved.OwnerID, saved.OwnerType, saved.CreatedBy, bob.ID)
+	}
+
+	// Not written by the group, nor by nobody, nor by somebody here.
+	for i, author := range []int64{0, group.ID, 1} {
+		refused := post(group.ID, author)
+		refused.URI = fmt.Sprintf("https://pixelfed.example/p/refused-%d", i)
+		if _, _, err := repo.UpsertRemote(refused); !errors.Is(err, ErrRemoteAuthor) {
+			t.Errorf("written by %d: got %v, want %v", author, err, ErrRemoteAuthor)
+		}
+	}
+
+	// Taken away by the group that owns it, and by nobody else.
+	if deleted, err := repo.DeleteRemote(saved.URI, bob.ID); err != nil || deleted {
+		t.Errorf("bob took the group's post away: %v, %v", deleted, err)
+	}
+	if deleted, err := repo.DeleteRemote(saved.URI, group.ID); err != nil || !deleted {
+		t.Errorf("the group took its post away: %v, %v", deleted, err)
 	}
 }

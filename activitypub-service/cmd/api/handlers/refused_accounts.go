@@ -151,7 +151,9 @@ func (h *Handlers) refusedByProfile(id int64) (*federation.RefusedAccount, int, 
 
 	account := &federation.RefusedAccount{Handle: node.Alias, Name: node.Name}
 	switch node.Type {
-	case constants.NodeActorActivityPubPersonEntityType:
+	case constants.NodeActorActivityPubPersonEntityType, constants.NodeActorActivityPubGroupEntityType:
+		// A group of another server is refused as a person is (roadmap
+		// row 73): by its address.
 		kept, err := h.Actors.ReadByNode(node.ID)
 		if err != nil || kept == nil {
 			return nil, http.StatusNotFound, "account_not_found"

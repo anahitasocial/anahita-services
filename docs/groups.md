@@ -36,7 +36,9 @@ Its handle is made from its name, and changes when it is renamed.
 | Being left without an admin, and an administrator appointing one | [Account lifecycle](account-lifecycle.md#groups-left-without-an-administrator) |
 
 A group, and what is posted on it, stays here: it is not on the fediverse or
-Bluesky ([Federation](federation.md#groups-events-and-the-rest)).
+Bluesky ([Federation](federation.md#groups-events-and-the-rest)). A group on
+another server can be followed from here, and what it repeats is kept on it
+([Following a group on another server](federation.md#following-a-group-on-another-server)).
 
 ## The API
 

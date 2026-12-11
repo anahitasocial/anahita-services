@@ -31,27 +31,28 @@ Bluesky account they already have. See [Bluesky](#bluesky).
 10. [Looking somebody up on another server](#looking-somebody-up-on-another-server)
 11. [Being followed from another server](#being-followed-from-another-server)
 12. [Following somebody on another server](#following-somebody-on-another-server)
-13. [From a page on another server](#from-a-page-on-another-server)
-14. [Somebody who moved](#somebody-who-moved)
-15. [Moving one's own account](#moving-ones-own-account)
-16. [Posts going out](#posts-going-out)
-17. [Quotes](#quotes)
-18. [Posts coming in](#posts-coming-in)
-19. [What can be done with what came from elsewhere](#what-can-be-done-with-what-came-from-elsewhere)
-20. [The inbox](#the-inbox)
-21. [What is sent, and when it does not arrive](#what-is-sent-and-when-it-does-not-arrive)
-22. [Signing keys and signed requests](#signing-keys-and-signed-requests)
-23. [The API](#the-api)
-24. [Leaving, and what follows a person's changes](#leaving-and-what-follows-a-persons-changes)
-25. [Replies](#replies)
-26. [Likes and reposts](#likes-and-reposts)
-27. [Servers that are refused](#servers-that-are-refused)
-28. [Profiles that are refused](#profiles-that-are-refused)
-29. [Pictures that are removed](#pictures-that-are-removed)
-30. [Posts and people that are removed](#posts-and-people-that-are-removed)
-31. [Bluesky](#bluesky)
-32. [Where the code is](#where-the-code-is)
-33. [Further reading](#further-reading)
+13. [Following a group on another server](#following-a-group-on-another-server)
+14. [From a page on another server](#from-a-page-on-another-server)
+15. [Somebody who moved](#somebody-who-moved)
+16. [Moving one's own account](#moving-ones-own-account)
+17. [Posts going out](#posts-going-out)
+18. [Quotes](#quotes)
+19. [Posts coming in](#posts-coming-in)
+20. [What can be done with what came from elsewhere](#what-can-be-done-with-what-came-from-elsewhere)
+21. [The inbox](#the-inbox)
+22. [What is sent, and when it does not arrive](#what-is-sent-and-when-it-does-not-arrive)
+23. [Signing keys and signed requests](#signing-keys-and-signed-requests)
+24. [The API](#the-api)
+25. [Leaving, and what follows a person's changes](#leaving-and-what-follows-a-persons-changes)
+26. [Replies](#replies)
+27. [Likes and reposts](#likes-and-reposts)
+28. [Servers that are refused](#servers-that-are-refused)
+29. [Profiles that are refused](#profiles-that-are-refused)
+30. [Pictures that are removed](#pictures-that-are-removed)
+31. [Posts and people that are removed](#posts-and-people-that-are-removed)
+32. [Bluesky](#bluesky)
+33. [Where the code is](#where-the-code-is)
+34. [Further reading](#further-reading)
 
 ## What it is
 
@@ -154,11 +155,13 @@ domain, is written down for later (`docs/plans/atproto-server.md`).
 
 ### Groups, events and the rest
 
-What only Anahita has (groups, events, topics, followers-only
+What only Anahita has (groups here, events, topics, followers-only
 posts, likes and follows between people here, custom feeds) stays here, on
-either network. An app built on the AT Protocol may keep such things as
-records of its own kinds in people's repositories; Anahita does not, since
-a repository is public and much of this is not.
+either network. A group on another server is followed here, as a person is
+([Following a group on another server](#following-a-group-on-another-server)).
+An app built on the AT Protocol may keep such things as records of its own
+kinds in people's repositories; Anahita does not, since a repository is
+public and much of this is not.
 
 ## Setting it up
 
@@ -383,7 +386,8 @@ person is, and only while it is public, enabled and not on its way to being
 deleted, on a server that federates. It is an `Organization`, found by
 its handle as a person is.
 
-Groups and events are not on the fediverse yet.
+Groups here and events are not on the fediverse yet. A group on another
+server is followed here ([Following a group on another server](#following-a-group-on-another-server)).
 
 ## What a person is called
 
@@ -580,6 +584,43 @@ to know to look them up again.
   [the sweep](#what-the-bus-lost) finds it, within a few minutes, and asks.
   The same for a request; and a request still waiting is not taken for a
   follow that is gone.
+
+## Following a group on another server
+
+A group on another server, a community on Lemmy or Pixelfed, is a `Group`.
+It is followed here as a person is: the same button, the same `Follow` sent
+to its server, and found by `!name@server`, as Lemmy writes a group, or by
+`@name@server`. It is kept as a group, `node.actor.activitypub-service.group.v1`,
+so it is not counted among people. Who follows it is not said, only how many.
+
+What the group repeats is kept on it, and a post in it stays its author's:
+
+| What the group sends | What happens here |
+| --- | --- |
+| An `Announce` of a post, a `Note` or a `Page` | The post is read from the server it is on. It is kept on the group, written by its author, when it is public, not a reply, and names the group as its audience (`audience`, `to` or `cc`). A `Page`'s title is kept as its first line |
+| An `Announce` of an `Update` of a post | The post is read again, and what is kept is brought up to date |
+| An `Announce` of a `Delete` of a post | The post is taken away, as the author's own deletion takes it away |
+| Its outbox, when it is first followed | Its `Announce`s are read, up to 20, as a person's recent posts are |
+| Its author's own `Update` of a post it repeated | The post is changed on the group, though nobody here follows its author |
+| Its author's own `Delete` of a post it repeated | The post is taken away, as the group's server may not repeat the deletion |
+
+1. **Only a group somebody here follows.** A group nobody here follows repeats
+   nothing here.
+2. **The author is kept as a person of their own server,** with nothing to
+   follow. A post from an author on another server than the post's is not kept.
+3. **Only the group's repeat puts a post in it.** A post that names the group
+   but that the group did not repeat is kept only as any post is: when
+   somebody here follows its author, and then on its author.
+4. **A post is kept once.** One kept already on its author stays there when
+   its group repeats it, and one kept on its group stays there; the server
+   that sent it is not asked to send it again.
+5. **Whether only its moderators post in it** (`postingRestrictedToMods`,
+   Lemmy's and Pixelfed's) is kept with the group, for posting in it later.
+6. **The sweep** ([What is sent, and when it does not arrive](#what-is-sent-and-when-it-does-not-arrive))
+   sends a `Follow` of a group that was missed, as it does a person's.
+7. **Not yet:** posting in a group on another server, replies in its threads,
+   groups here on the fediverse, and the web app's page for a group
+   (`plans/federated-groups.md`, phases 2 to 5).
 
 ## From a page on another server
 
@@ -1713,10 +1754,12 @@ only their latest. `0` turns any of the three off.
    5. they have been left alone for `REMOTE_UNFOLLOWED_DAYS`.
 
    Looked up again, they are read again. With that setting at `0` nobody
-   is removed.
+   is removed. A group from elsewhere ([Following a group on another
+   server](#following-a-group-on-another-server)) is removed the same way,
+   and its posts with it.
 7. **Each service looks after what came through it,** every hour, two
    hundred posts and two hundred people at a time, the longest left alone
-   first.
+   first. Groups from elsewhere are looked after as people are.
 
 A video from elsewhere is copied only when played, and its copy removed
 `REMOTE_VIDEO_DAYS` after it was last played

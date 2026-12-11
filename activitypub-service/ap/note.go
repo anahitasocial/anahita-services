@@ -399,7 +399,10 @@ type ReceivedNote struct {
 	URL          json.RawMessage   `json:"url"`
 	To           json.RawMessage   `json:"to"`
 	Cc           json.RawMessage   `json:"cc"`
-	InReplyTo    json.RawMessage   `json:"inReplyTo"`
+	// The group a post is in, as its audience names it (FEP-1b12; roadmap
+	// row 73).
+	Audience  json.RawMessage `json:"audience"`
+	InReplyTo json.RawMessage `json:"inReplyTo"`
 	// What is listed beside the text. Read for its custom emoji, and for
 	// the Places it names.
 	Tag json.RawMessage `json:"tag"`
@@ -412,6 +415,9 @@ type ReceivedNote struct {
 	// On a Note, the words its author put before it, which Mastodon shows
 	// to be clicked past: its content warning. On an Article, its opening.
 	Summary string `json:"summary"`
+	// Its title, on a Page: what a post in a group is, as Lemmy, Pixelfed
+	// and NodeBB send it (roadmap row 73). Read as the first line of it.
+	Name string `json:"name"`
 	// The post it quotes, under whichever name its server uses (roadmap row
 	// 156), and the stamp that says its author let it.
 	Quote              json.RawMessage `json:"quote"`
@@ -425,6 +431,33 @@ type ReceivedNote struct {
 	// Read because another post quotes it: what it quotes in turn is not
 	// read, only found among what is kept already.
 	ForAQuote bool `json:"-"`
+}
+
+// Addressed says whether a post names an address as its audience, or as
+// somebody it is to or copied to: how a post says which group it is in.
+func (n *ReceivedNote) Addressed(address string) bool {
+	for _, each := range n.Addressees() {
+		if each == address {
+			return true
+		}
+	}
+	return false
+}
+
+// Addressees is everybody a post names as its audience, or as somebody it is
+// to or copied to, its audience first, each once.
+func (n *ReceivedNote) Addressees() []string {
+	var all []string
+	seen := map[string]bool{}
+	for _, raw := range []json.RawMessage{n.Audience, n.To, n.Cc} {
+		for _, each := range strings2(raw) {
+			if each != "" && !seen[each] {
+				seen[each] = true
+				all = append(all, each)
+			}
+		}
+	}
+	return all
 }
 
 // Quoted is the address of the post it quotes, or nothing: FEP-044f's

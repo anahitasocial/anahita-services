@@ -83,29 +83,32 @@ LEFT JOIN activitypub_follows AS asked
       AND asked.remote_id = follow.node_b_id
       AND asked.direction = 'out'
 WHERE follow.type = ?
-  AND follow.node_b_type = ?
-  AND follow.node_a_type <> ?
+  AND follow.node_b_type IN (?, ?)
+  AND follow.node_a_type NOT IN (?, ?)
   AND follow.created_at <= ?
   AND asked.id IS NULL
 ORDER BY follow.id
 LIMIT ?`
 
+// Who is followed across the fediverse: a person of another server, or a
+// group (roadmap row 73). The follower is somebody here, of neither kind.
+var followedElsewhere = []any{
+	constants.NodeActorActivityPubPersonEntityType,
+	constants.NodeActorActivityPubGroupEntityType,
+}
+
 func (repo *Missed) FollowsNotAsked(olderThan time.Time, limit int) ([]Pair, error) {
-	return repo.pairs(followsNotAsked,
-		constants.EdgeFollowEntityType,
-		constants.NodeActorActivityPubPersonEntityType,
-		constants.NodeActorActivityPubPersonEntityType,
-		olderThan, limit)
+	args := append([]any{constants.EdgeFollowEntityType}, followedElsewhere...)
+	args = append(args, followedElsewhere...)
+	return repo.pairs(followsNotAsked, append(args, olderThan, limit)...)
 }
 
 // RequestsNotAsked is FollowsNotAsked for a request: the same pairs, of
 // the request's edge.
 func (repo *Missed) RequestsNotAsked(olderThan time.Time, limit int) ([]Pair, error) {
-	return repo.pairs(followsNotAsked,
-		constants.EdgeFollowRequestEntityType,
-		constants.NodeActorActivityPubPersonEntityType,
-		constants.NodeActorActivityPubPersonEntityType,
-		olderThan, limit)
+	args := append([]any{constants.EdgeFollowRequestEntityType}, followedElsewhere...)
+	args = append(args, followedElsewhere...)
+	return repo.pairs(followsNotAsked, append(args, olderThan, limit)...)
 }
 
 // A request still waiting is not gone: it has a record and no follow, until

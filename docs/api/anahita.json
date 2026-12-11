@@ -3852,7 +3852,7 @@
             "type": "string"
           },
           "type": {
-            "description": "Always the type of a person on the fediverse.",
+            "description": "The type of a person on the fediverse, or of a group (roadmap row 73).",
             "type": "string"
           },
           "uri": {

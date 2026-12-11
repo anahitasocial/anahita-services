@@ -177,14 +177,17 @@ var mediaOrder = []string{"note", "article", "topic", "photo", "video", "audio",
 
 // A person is somebody here or on another server: a feed kept to posts on
 // people's profiles has the posts of people followed on Mastodon and
-// Bluesky too.
+// Bluesky too. A group is one here or on another server (roadmap row 73).
 var actorTypes = map[string][]string{
 	"person": {
 		constants.NodeActorPersonEntityType,
 		constants.NodeActorActivityPubPersonEntityType,
 		constants.NodeActorATProtoPersonEntityType,
 	},
-	"group":   {"node.actor.group-service.group.v1"},
+	"group": {
+		constants.NodeActorGroupEntityType,
+		constants.NodeActorActivityPubGroupEntityType,
+	},
 	"event":   {constants.NodeActorEventEntityType},
 	"channel": {constants.NodeActorChannelEntityType},
 }

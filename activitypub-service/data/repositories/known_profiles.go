@@ -47,7 +47,7 @@ func NewKnownProfiles(db *sql.DB) *KnownProfiles {
 const countKnownProfiles = `
 SELECT COUNT(*)
 FROM nodes
-WHERE type IN (?, ?)
+WHERE type IN (?, ?, ?)
   AND purged_at IS NULL
   AND deleted_at IS NULL
   AND (name LIKE ? ESCAPE '!' OR alias LIKE ? ESCAPE '!')`
@@ -55,7 +55,7 @@ WHERE type IN (?, ?)
 const browseKnownProfiles = `
 SELECT id, type, name, alias, COALESCE(uri, ''), follower_count, created_at
 FROM nodes
-WHERE type IN (?, ?)
+WHERE type IN (?, ?, ?)
   AND purged_at IS NULL
   AND deleted_at IS NULL
   AND (name LIKE ? ESCAPE '!' OR alias LIKE ? ESCAPE '!')
@@ -68,17 +68,20 @@ func (repo *KnownProfiles) Browse(search string, limit, offset int) ([]*KnownPro
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
+	// People of the fediverse and of Bluesky, and groups of the fediverse
+	// (roadmap row 73).
 	fediverse := constants.NodeActorActivityPubPersonEntityType
+	groups := constants.NodeActorActivityPubGroupEntityType
 	bluesky := constants.NodeActorATProtoPersonEntityType
 	pattern := "%" + likeEscaper.Replace(strings.TrimSpace(search)) + "%"
 
 	var total int
-	err := repo.db.QueryRowContext(ctx, countKnownProfiles, fediverse, bluesky, pattern, pattern).Scan(&total)
+	err := repo.db.QueryRowContext(ctx, countKnownProfiles, fediverse, groups, bluesky, pattern, pattern).Scan(&total)
 	if err != nil {
 		return nil, 0, err
 	}
 
-	rows, err := repo.db.QueryContext(ctx, browseKnownProfiles, fediverse, bluesky, pattern, pattern, limit, offset)
+	rows, err := repo.db.QueryContext(ctx, browseKnownProfiles, fediverse, groups, bluesky, pattern, pattern, limit, offset)
 	if err != nil {
 		return nil, 0, err
 	}

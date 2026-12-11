@@ -18,6 +18,9 @@ import (
 
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 var remoteKey, _ = keys.Generate()
@@ -127,10 +130,14 @@ func (f *fakeActors) ReadByURI(uri string) (*repositories.RemoteActor, error) {
 }
 
 // UpsertRemote as the graph does it, as far as these tests go: one node for
-// each address, and no two with one handle.
+// each address, and no two with one handle; a post stays with its owner, and
+// is kept with its owner's kind.
 func (f *fakeNodes) UpsertRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error) {
 	for _, kept := range f.people {
 		if kept.URI == node.URI {
+			if kept.OwnerID != node.OwnerID {
+				return nil, false, status.Error(codes.InvalidArgument, "the post is kept on another profile")
+			}
 			kept.Name, kept.Alias, kept.Body = node.Name, node.Alias, node.Body
 			kept.QuoteID, kept.Meta = node.QuoteID, node.Meta
 			if node.AvatarFilename != "" {
@@ -152,6 +159,9 @@ func (f *fakeNodes) UpsertRemote(node *entities.AnahitaNode) (*entities.AnahitaN
 	// and a reply in the thread of what it answers, saying nothing of its
 	// own about who may read it.
 	saved.Access, saved.Enabled, saved.RootID = "public", true, 0
+	if owner, _ := f.Read(saved.OwnerID); owner != nil && saved.OwnerID > 0 {
+		saved.OwnerType = owner.Type
+	}
 	if saved.ParentID > 0 {
 		parent, _ := f.Read(saved.ParentID)
 		if parent == nil || !parent.Enabled {
@@ -230,7 +240,7 @@ func TestWhoIsNotFound(t *testing.T) {
 		"nobody of that name":     {"@nobody@mastodon.example", nil, http.StatusNotFound, errLookupNobody},
 		"a server with no such":   {"@alice@elsewhere.example", nil, http.StatusNotFound, errLookupNobody},
 		"gone since":              {"@alice@mastodon.example", func(f *fakeFetcher) { f.gone = true }, http.StatusNotFound, errLookupNobody},
-		"a group":                 {"@alice@mastodon.example", func(f *fakeFetcher) { f.kind = "Group" }, http.StatusNotFound, errLookupKind},
+		"a post":                  {"@alice@mastodon.example", func(f *fakeFetcher) { f.kind = "Note" }, http.StatusNotFound, errLookupKind},
 		"an address in the clear": {"http://mastodon.example/users/alice", nil, http.StatusBadRequest, errLookupQuery},
 	}
 
@@ -266,6 +276,28 @@ func TestWhoIsNotFound(t *testing.T) {
 
 // Somebody else kept here goes by the handle: the newcomer is called by the
 // server they are on.
+// A group, as Lemmy writes its handle (!name@server), is found and kept as a
+// group, not as a person (roadmap row 73).
+func TestAGroupOnAnotherServerIsFoundAndKeptAsAGroup(t *testing.T) {
+	for _, query := range []string{"!alice@mastodon.example", "@alice@mastodon.example"} {
+		w, fetcher, actors := lookupWorld()
+		fetcher.kind = "Group"
+
+		rec := w.call(w.h.Lookup, http.MethodGet, "/activitypub/lookup?q="+url.QueryEscape(query), "", anaID)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%q: %d %s", query, rec.Code, rec.Body.String())
+		}
+		var found RemotePerson
+		_ = json.Unmarshal(rec.Body.Bytes(), &found)
+		if found.Type != constants.NodeActorActivityPubGroupEntityType || found.URI != aliceID || found.Alias != "alice@mastodon.example" {
+			t.Errorf("%q: found %+v", query, found)
+		}
+		if kept := actors.kept[found.ID]; kept == nil || kept.Inbox != aliceID+"/inbox" {
+			t.Errorf("%q: kept %+v", query, kept)
+		}
+	}
+}
+
 func TestAHandleSomebodyElseHas(t *testing.T) {
 	w, _, _ := lookupWorld()
 	w.nodes.people = append(w.nodes.people, &entities.AnahitaNode{

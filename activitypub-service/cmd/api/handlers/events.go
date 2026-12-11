@@ -139,7 +139,7 @@ func (h *Handlers) HandleEvent(payload *event.EventPayload) error {
 // server that speaks ActivityPub.
 func (h *Handlers) across(sourceID, targetID int64) (source, target *entities.AnahitaNode, kept *repositories.RemoteActor, err error) {
 	target, err = h.Nodes.Read(targetID)
-	if err != nil || target == nil || target.Type != constants.NodeActorActivityPubPersonEntityType {
+	if err != nil || target == nil || (target.Type != constants.NodeActorActivityPubPersonEntityType && !isGroupNode(target)) {
 		return nil, nil, nil, err
 	}
 	source, err = h.Nodes.Read(sourceID)

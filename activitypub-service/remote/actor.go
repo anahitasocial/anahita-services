@@ -62,6 +62,12 @@ type Actor struct {
 	// on Mastodon): listed on Explore and the People page here only when
 	// they did (roadmap row 185 of anahita-web).
 	Discoverable bool
+	// Group is whether they are a group (a `Group`, roadmap row 73), kept
+	// as a group and not as a person. Read from any of the types they list.
+	Group bool
+	// RestrictedToMods says only a group's moderators post in it
+	// (`postingRestrictedToMods`, Lemmy's and Pixelfed's).
+	RestrictedToMods bool
 	// AlsoKnownAs is the other accounts they say they hold
 	// (`alsoKnownAs`): what a Move to them from one of those is checked
 	// against.
@@ -82,6 +88,11 @@ const (
 // The kinds of actor that are kept as a person: somebody, or something that
 // posts as somebody would (a bot, an organisation's account).
 var personLike = map[string]bool{"Person": true, "Service": true, "Application": true, "Organization": true}
+
+// groupType is the kind of actor that is kept as a group: a community whose
+// posts its members write and it repeats (FEP-1b12, as Lemmy, Pixelfed and
+// NodeBB send it). Read from any of the types an actor lists.
+const groupType = "Group"
 
 // wire is a description as it arrives. Fields that servers send as one
 // thing or as several are kept raw and read leniently.
@@ -110,6 +121,7 @@ type wire struct {
 	Image                     json.RawMessage `json:"image"`
 	ManuallyApprovesFollowers bool            `json:"manuallyApprovesFollowers"`
 	Discoverable              bool            `json:"discoverable"`
+	PostingRestrictedToMods   bool            `json:"postingRestrictedToMods"`
 	AlsoKnownAs               json.RawMessage `json:"alsoKnownAs"`
 	// Their other keys, as Multikeys (FEP-521a).
 	AssertionMethod json.RawMessage `json:"assertionMethod"`
@@ -150,7 +162,8 @@ func read(w *wire, from string, isOurs func(string) bool) (*Actor, error) {
 		return nil, fmt.Errorf("%w: %s says it is %s", ErrNotTheirs, from, w.ID)
 	}
 
-	if !personLike[firstString(w.Type)] {
+	group := hasType(w.Type, groupType)
+	if !group && !personLike[firstString(w.Type)] {
 		return nil, ErrNotAPerson
 	}
 
@@ -184,6 +197,9 @@ func read(w *wire, from string, isOurs func(string) bool) (*Actor, error) {
 		PublicKeyPEM: w.PublicKey.PublicKeyPem,
 		Locked:       w.ManuallyApprovesFollowers,
 		Discoverable: w.Discoverable,
+		Group:        group,
+		// Only a group's: a person posts as they please.
+		RestrictedToMods: group && w.PostingRestrictedToMods,
 	}
 	if actor.Name == "" {
 		actor.Name = username
@@ -463,6 +479,28 @@ func firstString(raw json.RawMessage) string {
 		}
 	}
 	return ""
+}
+
+// hasType says whether a type is among those an actor lists. A type is one
+// word, or a list of them (`["Group", "Page"]`); sent as one thing or the
+// other, or as an object, the same.
+func hasType(raw json.RawMessage, want string) bool {
+	if len(raw) == 0 {
+		return false
+	}
+	var one string
+	if json.Unmarshal(raw, &one) == nil {
+		return one == want
+	}
+	var many []json.RawMessage
+	if json.Unmarshal(raw, &many) == nil {
+		for _, item := range many {
+			if hasType(item, want) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // firstURL reads the address of a picture, sent as an object with a url, a

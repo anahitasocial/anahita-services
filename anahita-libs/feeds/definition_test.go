@@ -128,7 +128,8 @@ func TestEntityTypes(t *testing.T) {
 	if got := fmt.Sprint(def.MediaEntityTypes()); got != "[node.medium.photo-service.photo.v1]" {
 		t.Errorf("media %s", got)
 	}
-	if got := fmt.Sprint(def.ActorEntityTypes()); got != "[node.actor.actor-service.event.v1 node.actor.group-service.group.v1]" {
+	// Groups, like people, are groups here and on other servers alike.
+	if got := fmt.Sprint(def.ActorEntityTypes()); got != "[node.actor.actor-service.event.v1 node.actor.group-service.group.v1 node.actor.activitypub-service.group.v1]" {
 		t.Errorf("actors %s", got)
 	}
 

@@ -29,6 +29,8 @@ import (
 	"anahita-libs/videos"
 
 	"github.com/labstack/echo/v4"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type rsaKey = rsa.PrivateKey
@@ -419,7 +421,8 @@ func (h *Handlers) received(ctx context.Context, from *remote.Actor, activity *a
 // The same rule whether it was sent here or read from the list of what they
 // have posted.
 func (h *Handlers) keepNote(author *repositories.RemoteActor, note *ap.ReceivedNote) error {
-	if note == nil || note.Type != "Note" || note.Author() != author.URI {
+	// A Page only as a post in a group, below.
+	if note == nil || (note.Type != "Note" && note.Type != "Page") || note.Author() != author.URI {
 		return nil
 	}
 	// Its address must be on its author's own server.
@@ -435,6 +438,16 @@ func (h *Handlers) keepNote(author *repositories.RemoteActor, note *ap.ReceivedN
 		return nil
 	}
 
+	// A post a group repeated is kept on the group: its author's own copy
+	// of it, changed, changes it there (roadmap row 73). Only the group's
+	// repeat puts a post in a group; naming the group does not.
+	if group := h.groupKeeping(note.ID, author.NodeID); group > 0 {
+		return h.storeAs(group, author.NodeID, note, 0)
+	}
+	if note.Type != "Note" {
+		return nil
+	}
+
 	followed, err := h.Follows.IsFollowedFromHere(author.NodeID)
 	if err != nil || !followed {
 		return err
@@ -446,6 +459,14 @@ func (h *Handlers) keepNote(author *repositories.RemoteActor, note *ap.ReceivedN
 // store keeps a note that has been found to be one that is kept: on its
 // author's profile, and under what it answers when it answers something.
 func (h *Handlers) store(authorID int64, note *ap.ReceivedNote, parentID int64) error {
+	return h.storeAs(authorID, authorID, note, parentID)
+}
+
+// storeAs is store for a post whose owner is not its author: a post in a
+// group of another server, owned by the group and written by createdBy
+// (roadmap row 73). A post of a person is owned by them and written by them.
+func (h *Handlers) storeAs(ownerID, createdBy int64, note *ap.ReceivedNote, parentID int64) error {
+	authorID := createdBy
 	// With pictures it is a photo post, which is what a post with pictures
 	// is here. What it was first kept as it stays, whatever came after.
 	pictures := h.picturesToKeep(note)
@@ -466,11 +487,12 @@ func (h *Handlers) store(authorID int64, note *ap.ReceivedNote, parentID int64) 
 	node.Type = kind
 	node.URI = note.ID
 	node.OriginDomain = hostOf(note.ID)
-	node.OwnerID = authorID
+	node.OwnerID = ownerID
+	node.CreatedBy = createdBy
 	node.ParentID = parentID
 	// A quote, kept as one when its author let it be (roadmap row 156):
 	// then the line that leads to the quoted post goes, as it shows.
-	content := note.Content
+	content := pageContent(note)
 	if parentID == 0 {
 		if node.QuoteID = h.keepsQuote(note); node.QuoteID > 0 {
 			content = withoutQuoteLine(content)
@@ -513,6 +535,15 @@ func (h *Handlers) store(authorID int64, note *ap.ReceivedNote, parentID int64) 
 	}
 
 	saved, created, err := h.Nodes.UpsertRemote(node)
+	if status.Code(err) == codes.InvalidArgument {
+		// Refused by the graph as something it cannot be: a post kept
+		// already on another profile (a post its author sent here before
+		// its group repeated it, or the other way round), or one whose
+		// owner or author is not one it takes. Sending it again would not
+		// change that, so the sender is not asked to (roadmap row 73).
+		log.Printf("%s is not kept: %v", note.ID, err)
+		return nil
+	}
 	if err != nil {
 		return err
 	}
@@ -607,6 +638,15 @@ func (h *Handlers) withdrawn(from *remote.Actor, activity *ap.Activity) error {
 	if gone == from.ID {
 		return h.forget(kept)
 	}
+	return h.takeDown(kept, gone)
+}
+
+// takeDown removes a post that somebody kept here owned, and says so to
+// whoever was told of it. The graph takes it away only in its owner's name:
+// a person's post, or a group's, which the group takes down when it repeats
+// a deletion (roadmap row 73). A post in a group also goes when its author
+// takes it back, as the group's server may not repeat that.
+func (h *Handlers) takeDown(kept *repositories.RemoteActor, gone string) error {
 	// What it was here, to say afterwards that it is gone, and what
 	// pictures of it are in storage.
 	was, _ := h.Nodes.ReadByURI(gone)
@@ -615,8 +655,13 @@ func (h *Handlers) withdrawn(from *remote.Actor, activity *ap.Activity) error {
 		pictures, _ = h.PhotoFiles.BrowsePhotoFiles([]int64{was.ID})
 	}
 
-	// The graph takes it away only if it is theirs.
-	deleted, err := h.Nodes.DeleteRemote(gone, kept.NodeID)
+	owner, ownerType := kept.NodeID, constants.NodeActorActivityPubPersonEntityType
+	if was != nil && was.OwnerType == constants.NodeActorActivityPubGroupEntityType &&
+		(was.OwnerID == kept.NodeID || was.CreatedBy == kept.NodeID) {
+		owner, ownerType = was.OwnerID, was.OwnerType
+	}
+
+	deleted, err := h.Nodes.DeleteRemote(gone, owner)
 	if err != nil || !deleted || was == nil || was.ID == 0 {
 		return err
 	}
@@ -632,13 +677,14 @@ func (h *Handlers) withdrawn(from *remote.Actor, activity *ap.Activity) error {
 	payload := &event.EventPayload{
 		Name:          event.RemoteNoteDeleted,
 		SourceService: "activitypub-service",
-		OwnerID:       kept.NodeID,
-		OwnerType:     constants.NodeActorActivityPubPersonEntityType,
-		SubjectID:     kept.NodeID,
-		SubjectType:   constants.NodeActorActivityPubPersonEntityType,
-		ObjectID:      was.ID,
-		ObjectType:    was.Type,
-		ViewerID:      kept.NodeID,
+		OwnerID:       owner,
+		OwnerType:     ownerType,
+		// Who took it down: its author, or its group.
+		SubjectID:   kept.NodeID,
+		SubjectType: subjectTypeOf(kept.NodeID, owner, ownerType),
+		ObjectID:    was.ID,
+		ObjectType:  was.Type,
+		ViewerID:    kept.NodeID,
 	}
 	h.later(func() {
 		if err := h.Announce(payload, event.RemoteNoteDeleted); err != nil {
@@ -646,6 +692,15 @@ func (h *Handlers) withdrawn(from *remote.Actor, activity *ap.Activity) error {
 		}
 	})
 	return nil
+}
+
+// subjectTypeOf is the kind of whoever took a post down: its owner's kind
+// when it was its owner, and otherwise a person, its author.
+func subjectTypeOf(subjectID, ownerID int64, ownerType string) string {
+	if subjectID == ownerID {
+		return ownerType
+	}
+	return constants.NodeActorActivityPubPersonEntityType
 }
 
 // forget removes somebody from another server and everything of theirs.

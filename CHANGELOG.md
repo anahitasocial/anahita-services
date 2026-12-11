@@ -10,6 +10,15 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- A group on another server, a community on Lemmy or Pixelfed, looked up by
+  `!name@server` and followed as a person is. What it repeats is kept on it,
+  written by its author, and its recent posts are read when it is first
+  followed. Posting in it, and the web app's page for it, come later.
+
 ## v1.14.0 Birth, 2026-12-09
 
 ### Added
