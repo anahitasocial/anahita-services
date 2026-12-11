@@ -89,7 +89,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Fediverse and Bluesky</p>
 <ul>
-<li><a href="#activitypub-service">The fediverse</a> <span class="count">36</span></li>
+<li><a href="#activitypub-service">The fediverse</a> <span class="count">37</span></li>
 <li><a href="#atproto-service">Bluesky</a> <span class="count">7</span></li>
 <li><a href="#syndication-service">Channels</a> <span class="count">19</span></li>
 </ul>
@@ -99,7 +99,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">205</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">206</span></li>
 </ul>
 </nav>
 <main>
@@ -13029,6 +13029,28 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).Inbox</code></p>
 </details>
+<details class="route" id="getApUsersByUuidModerators" data-search="get /ap/users/{uuid}/moderators who moderates a group for other servers, in activitystreams (https://www.w3.org/tr/activitystreams-vocabulary/). a group&#39;s admins who are on the fediverse, by their addresses (roadmap row 73): its `moderators` and `attributedto`, as pixelfed and lemmy read them. nobody who is not on the fediverse is named.
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/ap/users/{uuid}/moderators</code> <span class="summary">Who moderates a group</span></summary>
+<div class="description"><p>For other servers, in ActivityStreams (https://www.w3.org/TR/activitystreams-vocabulary/). A group&#39;s admins who are on the fediverse, by their addresses (roadmap row 73): its <code>moderators</code> and <code>attributedTo</code>, as Pixelfed and Lemmy read them. Nobody who is not on the fediverse is named.</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>uuid</code> <span class="required">required</span></td><td>path</td><td>string</td><td>Their UUID, as other servers know them.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-activitypub.Members">activitypub.Members</a> <span class="media">application/activity+json</span></div></td></tr>
+<tr><td class="status s4">404</td><td>no group here on the fediverse at that address</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).Moderators</code></p>
+</details>
 <details class="route" id="getApUsersByUuidOutbox" data-search="get /ap/users/{uuid}/outbox how many posts they have sent out for other servers, in activitystreams (https://www.w3.org/tr/activitystreams-vocabulary/). a collection with its count and no items.
 
 who may call it: anyone, signed in or not.">
@@ -15102,7 +15124,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-activitypub.Actor" data-search="activitypub.actor @context alsoknownas assertionmethod attachment discoverable endpoints followers following icon id image inbox indexable manuallyapprovesfollowers movedto name outbox preferredusername publickey published summary type url">
+<div class="route schema" id="schema-activitypub.Actor" data-search="activitypub.actor @context alsoknownas assertionmethod attachment attributedto discoverable endpoints followers following icon id image inbox indexable manuallyapprovesfollowers moderators movedto name outbox postingrestrictedtomods preferredusername publickey published summary type url">
 <h3>activitypub.Actor</h3>
 <p>Somebody, as they are described to another server.</p>
 <table>
@@ -15112,6 +15134,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>alsoKnownAs</code></td><td>list of string</td><td>The old accounts they also are, and the account they moved to (roadmap row 124, part 3).</td></tr>
 <tr><td><code>assertionMethod</code></td><td>list of <a href="#schema-activitypub.Multikey">activitypub.Multikey</a></td><td>Their other keys, as Multikeys (FEP-521a): ML-DSA-44, post-quantum, beside the RSA key in publicKey (roadmap row 196).</td></tr>
 <tr><td><code>attachment</code></td><td>list of <a href="#schema-activitypub.ProfileLink">activitypub.ProfileLink</a></td><td>The links on a profile: its verified domain (roadmap row 63 of anahita-web).</td></tr>
+<tr><td><code>attributedTo</code></td><td>string</td><td></td></tr>
 <tr><td><code>discoverable</code> <span class="required">always</span></td><td>boolean</td><td>Whether other servers may list them, and find them in search: their own choices.</td></tr>
 <tr><td><code>endpoints</code></td><td><a href="#schema-activitypub.Endpoints">activitypub.Endpoints</a></td><td></td></tr>
 <tr><td><code>followers</code> <span class="required">always</span></td><td>string</td><td></td></tr>
@@ -15122,9 +15145,11 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>inbox</code> <span class="required">always</span></td><td>string</td><td></td></tr>
 <tr><td><code>indexable</code> <span class="required">always</span></td><td>boolean</td><td></td></tr>
 <tr><td><code>manuallyApprovesFollowers</code> <span class="required">always</span></td><td>boolean</td><td>Whether a follow waits to be approved.</td></tr>
+<tr><td><code>moderators</code></td><td>string</td><td>A group&#39;s moderators, its admins who are on the fediverse, by the address of their collection: <code>moderators</code>, which Pixelfed reads, and <code>attributedTo</code>, which Lemmy reads (roadmap row 73). And whether only they post in it.</td></tr>
 <tr><td><code>movedTo</code></td><td>string</td><td></td></tr>
 <tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td>Always said, empty or not: Pixelfed takes a profile&#39;s Update only with both in it.</td></tr>
 <tr><td><code>outbox</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>postingRestrictedToMods</code></td><td>boolean</td><td></td></tr>
 <tr><td><code>preferredUsername</code> <span class="required">always</span></td><td>string</td><td></td></tr>
 <tr><td><code>publicKey</code> <span class="required">always</span></td><td><a href="#schema-activitypub.PublicKey">activitypub.PublicKey</a></td><td></td></tr>
 <tr><td><code>published</code></td><td>string</td><td></td></tr>
@@ -15284,6 +15309,20 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>network</code> <span class="required">always</span></td><td>string</td><td><code>activitypub</code> or <code>atproto</code>.</td></tr>
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>What kind of profile it is, as any node says.</td></tr>
 <tr><td><code>uri</code> <span class="required">always</span></td><td>string</td><td>Where they are: their actor&#39;s address, or <code>at://</code> and their DID.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-activitypub.Members" data-search="activitypub.members @context id ordereditems totalitems type">
+<h3>activitypub.Members</h3>
+<p>A short list named in full: a group&#39;s moderators.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>@context</code> <span class="required">always</span></td><td>anything</td><td></td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>orderedItems</code> <span class="required">always</span></td><td>list of string or null</td><td></td></tr>
+<tr><td><code>totalItems</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td></td></tr>
 </tbody>
 </table>
 </div>

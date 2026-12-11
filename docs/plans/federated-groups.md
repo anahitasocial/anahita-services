@@ -22,7 +22,7 @@ communities are the ones Anahita is likeliest to share a social graph with.
 | --- | --- | --- |
 | 1 | Following a group on another server, and its posts kept here | ✅ |
 | 2 | Posting and replying in a group on another server | ✅ |
-| 3 | A group here on the fediverse, its followers' posts repeated by it | ⬜ |
+| 3 | A group here on the fediverse, its followers' posts repeated by it | ➡️ |
 | 4 | Posts from elsewhere in a group here, and looking after them | ⬜ |
 | 5 | The web app | ⬜ |
 | 6 | Tried against Pixelfed first, then Lemmy, Friendica and NodeBB; the docs | ⬜ |
@@ -85,6 +85,25 @@ says the rules. Not yet: phases 3 to 6.
 5. Reading a group of another server as a profile, with its composers and
    audiences, is the web app's, in phase 5: the person endpoints read
    people alone.
+
+**Phase 3, part 1 is built** (2026-12-11): a group's admins put it on the
+fediverse; it is a `Group` with its moderators and `postingRestrictedToMods`,
+found by WebFinger, and followed from elsewhere, as a request when it has
+rules, answered with `Accept` or `Reject` when its admins decide
+(`groups_here.go`, `groupAnswered`).
+[A group here on the fediverse](../federation.md#a-group-here-on-the-fediverse)
+says how. Part 2, its followers' posts going out as their `Create` and the
+group's `Announce`, is next.
+
+**Different from the plan, in phase 3:**
+
+1. A request from elsewhere to follow a group with rules is taken by the
+   graph without the rules agreed: nobody elsewhere can agree to them here,
+   and the admins read them for whoever asks (`socialgraph_follow.go`).
+   Following outright, and asking from here, still need them agreed.
+2. The settled rule 3's "never `manuallyApprovesFollowers`" holds even for
+   a group with rules: its follows from elsewhere are requests here all the
+   same, and Pixelfed would read the flag as a private group.
 
 ## Contents
 

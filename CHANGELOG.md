@@ -22,6 +22,9 @@ Releases before v1.0.17 are described on GitHub, under
   follows it: public notes, photo posts, video and audio posts and
   articles, sent to the group to repeat, unless only its moderators post
   there. Comments from elsewhere in its threads are kept too.
+- A group's admins may put it on the fediverse, while it is public: a
+  `Group` with its moderators, followed from other servers, and asked to be
+  followed when it has rules, its admins answering for it.
 
 ## v1.14.0 Birth, 2026-12-09
 

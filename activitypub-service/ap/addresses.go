@@ -29,6 +29,9 @@ func (a Addresses) Outbox(uuid string) string    { return a.Actor(uuid) + "/outb
 func (a Addresses) Followers(uuid string) string { return a.Actor(uuid) + "/followers" }
 func (a Addresses) Following(uuid string) string { return a.Actor(uuid) + "/following" }
 
+// Moderators is where a group here lists its moderators (roadmap row 73).
+func (a Addresses) Moderators(uuid string) string { return a.Actor(uuid) + "/moderators" }
+
 // Activity is the address of something this installation did: an Accept,
 // a Follow. Named by a UUID made for it.
 func (a Addresses) Activity(uuid string) string { return a.Site.API("/ap/activities/" + uuid) }

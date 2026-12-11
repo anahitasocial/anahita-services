@@ -50,6 +50,17 @@ func (h *Handlers) Followers(c echo.Context) error {
 	return activityJSON(c, ap.NewCollection(h.addresses.Followers(person.UUID), person.FollowerCount))
 }
 
+// Moderators lists a group's admins who are on the fediverse, by their
+// addresses: the moderators Lemmy and Pixelfed show (roadmap row 73).
+// Nobody who is not on the fediverse is named.
+func (h *Handlers) Moderators(c echo.Context) error {
+	group := h.actorOf(c)
+	if !isGroupHere(group) {
+		return c.NoContent(http.StatusNotFound)
+	}
+	return activityJSON(c, ap.NewMembers(h.addresses.Moderators(group.UUID), h.moderatorsOf(group)))
+}
+
 // Following says how many a person follows, and not who.
 func (h *Handlers) Following(c echo.Context) error {
 	person := h.actorOf(c)
@@ -64,6 +75,11 @@ func (h *Handlers) Following(c echo.Context) error {
 func (h *Handlers) actorDescribed(person *entities.AnahitaNode, publicKey string) *ap.Actor {
 	actor := ap.NewActor(h.addresses, person, publicKey)
 	actor.AssertionMethod = h.multikeysOf(person.ID, actor.ID)
+	if isGroupHere(person) {
+		actor.Moderators = h.addresses.Moderators(person.UUID)
+		actor.AttributedTo = actor.Moderators
+		actor.PostingRestrictedToMods = h.postingRestricted(person)
+	}
 	if account, err := h.Accounts.Read(person.ID); err == nil && account != nil {
 		actor.Discoverable, actor.Indexable = account.Discoverable, account.Indexable
 		actor.AlsoKnownAs, actor.MovedTo = account.AlsoKnownAs, account.MovedTo

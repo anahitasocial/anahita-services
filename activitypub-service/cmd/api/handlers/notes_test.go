@@ -501,8 +501,9 @@ func TestEverybodyAPostNamesIsReadTogether(t *testing.T) {
 	body := "With @ana, @Naomi and @nobody, and @alice@mastodon.example and @bob@mastodon.example, and @ana again"
 	rendered := federation.ToHTML(body, w.h.linksFor(body))
 
-	if counted.one != 0 || counted.together != 3 {
-		t.Errorf("read %d names one at a time and %d together, want 0 and 3", counted.one, counted.together)
+	// People, channels and groups here, and people elsewhere.
+	if counted.one != 0 || counted.together != 4 {
+		t.Errorf("read %d names one at a time and %d together, want 0 and 4", counted.one, counted.together)
 	}
 	var linked []string
 	for _, named := range rendered.Mentions {

@@ -83,8 +83,13 @@ func domainLink(node *entities.AnahitaNode) *ProfileLink {
 }
 
 func actorType(node *entities.AnahitaNode) string {
-	if node.Type == constants.NodeActorChannelEntityType {
+	switch node.Type {
+	case constants.NodeActorChannelEntityType:
 		return "Organization"
+	case constants.NodeActorGroupEntityType:
+		// One word: Lemmy and NodeBB take a group only as that (roadmap
+		// row 73).
+		return "Group"
 	}
 	return "Person"
 }

@@ -119,8 +119,11 @@ func (h *socialgraphFollowGrpcHandler) Add(ctx context.Context, req *graphpb.Soc
 
 	// Following a group or an event, or asking to, for oneself: its rules,
 	// if it has any, agreed to first (roadmap row 102, part 5b). Not when an
-	// administrator adds somebody, who is not asked.
-	if source.ID == req.Viewer.Id && hasRules(target.Type) {
+	// administrator adds somebody, who is not asked; nor a request from
+	// somebody on another server, who cannot agree to rules here, and whose
+	// request its admins answer having read them for them (roadmap row 73).
+	fromElsewhere := req.IsFollowRequest && source.IsRemote()
+	if source.ID == req.Viewer.Id && hasRules(target.Type) && !fromElsewhere {
 		if err := requireRulesAgreed(h.env, source.ID, target.ID); err != nil {
 			return nil, err
 		}

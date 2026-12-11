@@ -87,6 +87,11 @@ var actorContext = []any{
 		"assertionMethod":    map[string]string{"@id": "sec:assertionMethod", "@type": "@id", "@container": "@set"},
 		"controller":         map[string]string{"@id": "sec:controller", "@type": "@id"},
 		"publicKeyMultibase": "sec:publicKeyMultibase",
+		// A group's moderators, and whether only they post in it, as Lemmy
+		// declares them (roadmap row 73).
+		"lemmy":                   "https://join-lemmy.org/ns#",
+		"moderators":              map[string]string{"@id": "lemmy:moderators", "@type": "@id"},
+		"postingRestrictedToMods": "lemmy:postingRestrictedToMods",
 	},
 }
 
@@ -126,6 +131,13 @@ type Actor struct {
 	// Their other keys, as Multikeys (FEP-521a): ML-DSA-44, post-quantum,
 	// beside the RSA key in publicKey (roadmap row 196).
 	AssertionMethod []Multikey `json:"assertionMethod,omitempty"`
+	// A group's moderators, its admins who are on the fediverse, by the
+	// address of their collection: `moderators`, which Pixelfed reads, and
+	// `attributedTo`, which Lemmy reads (roadmap row 73). And whether only
+	// they post in it.
+	Moderators              string `json:"moderators,omitempty"`
+	AttributedTo            string `json:"attributedTo,omitempty"`
+	PostingRestrictedToMods bool   `json:"postingRestrictedToMods,omitempty"`
 }
 
 // Multikey is a public key as FEP-521a and W3C Controlled Identifiers
@@ -168,6 +180,23 @@ type Collection struct {
 	ID         string `json:"id"`
 	Type       string `json:"type"`
 	TotalItems int64  `json:"totalItems"`
+}
+
+// Members is a short list named in full: a group's moderators.
+type Members struct {
+	Context      any      `json:"@context"`
+	ID           string   `json:"id"`
+	Type         string   `json:"type"`
+	TotalItems   int      `json:"totalItems"`
+	OrderedItems []string `json:"orderedItems"`
+}
+
+// NewMembers is a list of these, by their addresses.
+func NewMembers(id string, addresses []string) *Members {
+	if addresses == nil {
+		addresses = []string{}
+	}
+	return &Members{Context: contextActivityStreams, ID: id, Type: "OrderedCollection", TotalItems: len(addresses), OrderedItems: addresses}
 }
 
 // NewCollection is a list of so many, with none of them named.

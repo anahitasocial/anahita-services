@@ -3133,6 +3133,9 @@
             },
             "type": "array"
           },
+          "attributedTo": {
+            "type": "string"
+          },
           "discoverable": {
             "description": "Whether other servers may list them, and find them in search: their own choices.",
             "type": "boolean"
@@ -3165,6 +3168,10 @@
             "description": "Whether a follow waits to be approved.",
             "type": "boolean"
           },
+          "moderators": {
+            "description": "A group's moderators, its admins who are on the fediverse, by the address of their collection: `moderators`, which Pixelfed reads, and `attributedTo`, which Lemmy reads (roadmap row 73). And whether only they post in it.",
+            "type": "string"
+          },
           "movedTo": {
             "type": "string"
           },
@@ -3174,6 +3181,9 @@
           },
           "outbox": {
             "type": "string"
+          },
+          "postingRestrictedToMods": {
+            "type": "boolean"
           },
           "preferredUsername": {
             "type": "string"
@@ -3491,6 +3501,39 @@
           "uri",
           "follower_count",
           "created_at"
+        ],
+        "type": "object"
+      },
+      "activitypub.Members": {
+        "description": "Members is a short list named in full: a group's moderators.",
+        "properties": {
+          "@context": {},
+          "id": {
+            "type": "string"
+          },
+          "orderedItems": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "totalItems": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "@context",
+          "id",
+          "type",
+          "totalItems",
+          "orderedItems"
         ],
         "type": "object"
       },
@@ -12315,6 +12358,50 @@
           "activitypub-service"
         ],
         "x-handler": "activitypub/cmd/api/handlers.(*Handlers).Inbox",
+        "x-viewer": "anyone"
+      }
+    },
+    "/ap/users/{uuid}/moderators": {
+      "get": {
+        "description": "For other servers, in ActivityStreams (https://www.w3.org/TR/activitystreams-vocabulary/). A group's admins who are on the fediverse, by their addresses (roadmap row 73): its `moderators` and `attributedTo`, as Pixelfed and Lemmy read them. Nobody who is not on the fediverse is named.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getApUsersByUuidModerators",
+        "parameters": [
+          {
+            "description": "Their UUID, as other servers know them.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/activity+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/activitypub.Members"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "description": "no group here on the fediverse at that address"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Who moderates a group",
+        "tags": [
+          "activitypub-service"
+        ],
+        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).Moderators",
         "x-viewer": "anyone"
       }
     },

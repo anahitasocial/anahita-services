@@ -321,7 +321,8 @@ func notThere() map[string]func(w *world) {
 		"disabled":                func(w *world) { w.ana.Enabled = false },
 		"on the way to deleted":   func(w *world) { now := time.Now(); w.ana.DeletedAt = &now },
 		"hidden by the graph":     func(w *world) { w.nodes.hidden[anaID] = true },
-		"a group":                 func(w *world) { w.ana.Type = "node.actor.group-service.group.v1" },
+		// A group may be, since roadmap row 73; an event may not.
+		"an event":                func(w *world) { w.ana.Type = constants.NodeActorEventEntityType },
 		"somebody from elsewhere": func(w *world) { w.ana.URI = "https://mastodon.example/users/ana" },
 		"a site with no address": func(w *world) {
 			w.h.Site = site.Addresses{Domain: "localhost", WebURL: "http://localhost:3000", APIURL: "http://localhost"}

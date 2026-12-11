@@ -34,6 +34,17 @@ type Listing interface {
 	SetDiscoverable(id int64, discoverable bool) (bool, error)
 }
 
+// GroupAdmins lists a group's admins, for its moderators (roadmap row 73).
+type GroupAdmins interface {
+	Browse(actorID int64) ([]*entities.AnahitaNode, error)
+}
+
+// ProfileReader reads a profile as the graph's actor read has it, with its
+// features and their defaults: what a group allows is in them.
+type ProfileReader interface {
+	ReadOfType(id int64, nodeType string, viewer *entities.Viewer) (*entities.AnahitaNode, error)
+}
+
 type QuoteDetacher interface {
 	DetachQuote(noteID int64, viewer *entities.Viewer) error
 }
@@ -66,6 +77,11 @@ type Env struct {
 	// Lists a person here on Explore and the People page, or not, as their
 	// Fediverse setting says. Nil in tests that are not of it.
 	Listing Listing
+	// A group's admins, and a profile read with its features, for what a
+	// group here says of itself (roadmap row 73). Nil in tests that are not
+	// of groups: then a group names no moderators and lets anybody post.
+	Admins   GroupAdmins
+	Profiles ProfileReader
 	// Takes a quoted post out of a quote here, when its author on another
 	// server refused it (roadmap row 162). Nil in tests that are not of it.
 	Detacher QuoteDetacher
@@ -224,9 +240,19 @@ func (h *Handlers) federating(person *entities.AnahitaNode) *entities.AnahitaNod
 }
 
 // isFederatingType is the kinds of profile here that may be on the
-// fediverse: a person, and a channel, when they choose to be.
+// fediverse: a person, a channel and a group, when they choose to be, or
+// their admins for them.
 func isFederatingType(nodeType string) bool {
-	return nodeType == constants.NodeActorPersonEntityType || nodeType == constants.NodeActorChannelEntityType
+	return nodeType == constants.NodeActorPersonEntityType || nodeType == constants.NodeActorChannelEntityType ||
+		nodeType == constants.NodeActorGroupEntityType
+}
+
+// profileTypes is the kinds of profile here that are on the fediverse, by
+// their handles, which they share: one handle is one of them.
+var profileTypes = []string{constants.NodeActorPersonEntityType, constants.NodeActorChannelEntityType, constants.NodeActorGroupEntityType}
+
+func isGroupHere(node *entities.AnahitaNode) bool {
+	return node != nil && node.Type == constants.NodeActorGroupEntityType && !node.IsRemote()
 }
 
 func isChannel(node *entities.AnahitaNode) bool {

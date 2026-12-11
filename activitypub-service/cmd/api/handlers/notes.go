@@ -569,10 +569,10 @@ func (h *Handlers) linksFor(text string) federation.Links {
 		}
 	}
 
-	// A person, or a channel: they share the space of handles, so one name
-	// is one or the other, and a person is looked for first.
+	// A person, a channel or a group: they share the space of handles, so
+	// one name is one of them, and a person is looked for first.
 	if len(hereNames) > 0 {
-		for _, nodeType := range []string{constants.NodeActorPersonEntityType, constants.NodeActorChannelEntityType} {
+		for _, nodeType := range profileTypes {
 			found, err := h.Nodes.BatchReadByAliases(&services.GraphNodeBatchReadByAliasesRequest{Aliases: hereNames, NodeType: nodeType, Viewer: entities.NewViewer()})
 			if err != nil {
 				// Each is read on its own when it is met, as before.

@@ -29,12 +29,17 @@ import (
 type fakeEdges struct {
 	services.SocialgraphFollowGRPCInterface
 	log []string
+	// What a follow outright is refused with, when the profile asks for its
+	// rules to be agreed first (a group here with rules).
+	refuseFollow error
 }
 
 func (f *fakeEdges) Add(req *services.SocialgraphFollowAddRequest) error {
 	kind := "follow"
 	if req.IsFollowRequest {
 		kind = "request"
+	} else if f.refuseFollow != nil {
+		return f.refuseFollow
 	}
 	f.log = append(f.log, "add "+kind+" "+req.Source.Alias+">"+req.Target.Alias)
 	return nil

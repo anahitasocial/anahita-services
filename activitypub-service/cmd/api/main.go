@@ -76,6 +76,8 @@ func main() {
 		Site:     addresses,
 		Nodes:    services.NewGraphNodeGRPC(config),
 		Listing:  services.NewActorsGRPC(config),
+		Profiles: services.NewActorsGRPC(config),
+		Admins:   services.NewActorAdminsGRPC(config),
 		Accounts: repositories.NewAccounts(db),
 		Keys:     repositories.NewKeys(db),
 		Actors:   repositories.NewActors(db),

@@ -155,9 +155,11 @@ domain, is written down for later (`docs/plans/atproto-server.md`).
 
 ### Groups, events and the rest
 
-What only Anahita has (groups here, events, topics, followers-only
-posts, likes and follows between people here, custom feeds) stays here, on
-either network. A group on another server is followed here, as a person is
+What only Anahita has (events, topics, followers-only posts, likes and
+follows between people here, custom feeds) stays here, on either network.
+A group is on the fediverse when its admins put it there
+([A group here on the fediverse](#a-group-here-on-the-fediverse)), and not
+on Bluesky; a group on another server is followed here, as a person is
 ([Following a group on another server](#following-a-group-on-another-server)).
 An app built on the AT Protocol may keep such things as records of its own
 kinds in people's repositories; Anahita does not, since a repository is
@@ -386,8 +388,26 @@ person is, and only while it is public, enabled and not on its way to being
 deleted, on a server that federates. It is an `Organization`, found by
 its handle as a person is.
 
-Groups here and events are not on the fediverse yet. A group on another
-server is followed here ([Following a group on another server](#following-a-group-on-another-server)).
+A **group** is on the fediverse the same way, once one of its admins turns
+it on (roadmap row 73): see
+[A group here on the fediverse](#a-group-here-on-the-fediverse). Events are
+not on the fediverse yet.
+
+### A group here on the fediverse
+
+| What | How |
+| --- | --- |
+| Turning it on | One of its admins, in its settings (`PUT /activitypub/settings?person_id=<group>`), as for a channel. A server administrator reads it and does not choose for it. Only while the group is public, enabled and not on its way to being deleted |
+| What it is | A `Group`, one word, as Lemmy and NodeBB take it, at `/ap/users/<uuid>`, found by WebFinger by its handle; a handle is one profile's, person, channel or group. `manuallyApprovesFollowers` is never sent, which Pixelfed reads as a private group |
+| Its moderators | `/ap/users/<uuid>/moderators`, its admins who are on the fediverse themselves, and nobody else; named as `moderators` (Pixelfed's) and `attributedTo` (Lemmy's), in Lemmy's terms |
+| Who posts in it | `postingRestrictedToMods` when only its admins may add notes, as its settings say |
+| Followed from elsewhere, with no rules | At once, as a person is, and `Accept` is sent |
+| Followed from elsewhere, with rules | Asked, and the request waits for its admins, who read the rules for whoever asks: somebody elsewhere cannot agree to them here. Accepted, their server is sent `Accept`; declined, `Reject`. A `Follow` sent again while it waits waits as the same request; an `Undo` takes it back |
+| Named in a post here | A link to the group and a `Mention`, as a person is |
+
+What is posted in it goes out as its author's `Create`, and the group's
+`Announce` of it to the group's followers: phase 3's second part
+(`plans/federated-groups.md`).
 
 ## What a person is called
 
@@ -620,8 +640,8 @@ What the group repeats is kept on it, and a post in it stays its author's:
    Lemmy's and Pixelfed's) is kept with the group, for posting in it later.
 6. **The sweep** ([What is sent, and when it does not arrive](#what-is-sent-and-when-it-does-not-arrive))
    sends a `Follow` of a group that was missed, as it does a person's.
-7. **Not yet:** groups here on the fediverse, and the web app's page for a
-   group (`plans/federated-groups.md`, phases 3 to 5).
+7. **Not yet:** the web app's page for a group of another server
+   (`plans/federated-groups.md`, phase 5).
 
 ### Posting in a group on another server
 

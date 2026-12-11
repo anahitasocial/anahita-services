@@ -112,6 +112,18 @@ func (r *Routes) serverRoutes(api *apidoc.Router) {
 		Sends(http.StatusOK, ap.Collection{}).
 		Refuses(http.StatusNotFound, gone)
 
+	ap_.GET("/users/:uuid/moderators", r.handler.Moderators, r.setViewer).
+		Summary("Who moderates a group").
+		Describe(server+"A group's admins who are on the fediverse, by their addresses (roadmap row 73): "+
+			"its `moderators` and `attributedTo`, as Pixelfed and Lemmy read them. Nobody who is not "+
+			"on the fediverse is named.").
+		Viewer(apidoc.Anyone).
+		Media(activity).
+		Takes(&handlers.ActorRef{}).
+		Unbound().
+		Sends(http.StatusOK, ap.Members{}).
+		Refuses(http.StatusNotFound, "no group here on the fediverse at that address")
+
 	ap_.GET("/users/:uuid/following", r.handler.Following, r.setViewer).
 		Summary("How many they follow").
 		Describe(server+"A collection with its count and no items.").

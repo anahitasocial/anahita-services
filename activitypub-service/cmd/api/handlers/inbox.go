@@ -24,6 +24,7 @@ import (
 	"anahita-libs/data/services"
 	"anahita-libs/event"
 	"anahita-libs/federation"
+	an_handlers "anahita-libs/handlers"
 	"anahita-libs/ratelimit"
 
 	"anahita-libs/videos"
@@ -282,15 +283,35 @@ func (h *Handlers) followed(ctx context.Context, from *remote.Actor, activity *a
 	viewer.ID = follower.ID
 
 	already := relation != nil && relation.IsLeading
+	waiting := relation != nil && relation.HasRequested
 
 	switch {
 	case already:
 		// Asked again by somebody who follows already: told yes again.
 
+	case waiting:
+		// Asked again while the group's admins have not answered: still
+		// waiting, under the newest Follow, which is the one answered.
+		follow.State = repositories.FollowPending
+		return h.Follows.Save(follow)
+
 	default:
 		add := services.NewSocialgraphFollowRequest().Add
 		add.Source, add.Target, add.Viewer = follower, person, viewer
-		if err := h.FollowEdges.Add(add); err != nil {
+		err := h.FollowEdges.Add(add)
+		if an_handlers.IsRulesNotAgreed(err) {
+			// A group here with rules, which nobody elsewhere can agree to
+			// here: asked, and its admins answer, as they read the rules
+			// for them (roadmap row 73). Their server is told when they do
+			// (groupAnswered).
+			add.IsFollowRequest = true
+			if err := h.FollowEdges.Add(add); err != nil {
+				return err
+			}
+			follow.State = repositories.FollowPending
+			return h.Follows.Save(follow)
+		}
+		if err != nil {
 			return err
 		}
 	}

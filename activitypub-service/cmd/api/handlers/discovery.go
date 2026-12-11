@@ -7,7 +7,6 @@ import (
 
 	"activitypub/ap"
 
-	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
 
@@ -146,9 +145,10 @@ func (h *Handlers) personByAlias(alias string) *entities.AnahitaNode {
 		return nil
 	}
 
-	// A person, or a channel: the two kinds of profile here on the fediverse.
-	// They share the space of handles, so one alias is one or the other.
-	for _, nodeType := range []string{constants.NodeActorPersonEntityType, constants.NodeActorChannelEntityType} {
+	// A person, a channel or a group: the kinds of profile here on the
+	// fediverse. They share the space of handles, so one alias is one of
+	// them.
+	for _, nodeType := range profileTypes {
 		req := services.NewGraphNodeRequest().ReadByAlias
 		req.Alias = alias
 		req.NodeType = nodeType
