@@ -23,7 +23,7 @@ communities are the ones Anahita is likeliest to share a social graph with.
 | 1 | Following a group on another server, and its posts kept here | ✅ |
 | 2 | Posting and replying in a group on another server | ✅ |
 | 3 | A group here on the fediverse, its followers' posts repeated by it | ✅ |
-| 4 | Posts from elsewhere in a group here, and looking after them | ⬜ |
+| 4 | Posts from elsewhere in a group here, and looking after them | ➡️ |
 | 5 | The web app | ⬜ |
 | 6 | Tried against Pixelfed first, then Lemmy, Friendica and NodeBB; the docs | ⬜ |
 
@@ -116,6 +116,26 @@ Phase 4, posts from elsewhere in it, is next.
    for when somebody asks. A collection or a timeline in it stays here too.
 5. A reply in a group's thread is repeated when it is by somebody here;
    one from elsewhere is phase 4's, with posts from elsewhere.
+
+**Phase 4, part 1 is built** (2026-12-11): a post from elsewhere that names
+a group here, by one of its followers, is kept as the group's, written by
+them, and the group repeats it as they sent it; so are their changes, their
+deletion and their replies in its threads (`receivedInGroupHere`,
+`repliedInGroupHere`, in `groups_here.go`). The graph keeps a post from
+elsewhere in a group here (`validateRemote`). Part 2, its admins' deletions
+and blocks sent as the group's, is next.
+
+**Different from the plan, in phase 4:**
+
+1. Who may post in it from elsewhere is its followers, whatever its posting
+   level says beyond "admins only": somebody elsewhere is never a member
+   here, and following is what joining is on the fediverse.
+2. A post from somebody who may not post in it is not dropped: it is what
+   it would have been without the group, kept on their own profile when
+   somebody here follows them, as any post of theirs is. Nothing tells
+   their server, as settled rule 9 says.
+3. The group repeats what was sent, whole, not an activity of its own made
+   of it: Lemmy and Pixelfed check the author's own activity inside.
 
 ## Contents
 

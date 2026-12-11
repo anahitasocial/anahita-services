@@ -30,7 +30,7 @@ import (
 //
 // What it answers is not fetched when it is not here: a reply to something
 // unknown is dropped.
-func (h *Handlers) receivedReply(ctx context.Context, from *remote.Actor, note *ap.ReceivedNote) error {
+func (h *Handlers) receivedReply(ctx context.Context, from *remote.Actor, note *ap.ReceivedNote, activity *ap.Activity) error {
 	if note.Type != "Note" || note.Author() != from.ID {
 		return nil
 	}
@@ -73,7 +73,9 @@ func (h *Handlers) receivedReply(ctx context.Context, from *remote.Actor, note *
 		return h.store(author.ID, note, parent.ID)
 	}
 
-	if root.IsRemote() {
+	// A post from elsewhere in a group here is answered as one made here:
+	// the group's thread, by the group's rules (roadmap row 73, phase 4).
+	if root.IsRemote() && root.OwnerType != constants.NodeActorGroupEntityType {
 		kept, err := h.Actors.ReadByURI(from.ID)
 		if err != nil || kept == nil {
 			return err
@@ -97,7 +99,12 @@ func (h *Handlers) receivedReply(ctx context.Context, from *remote.Actor, note *
 		log.Printf("inbox: a reply from %s to %d is not kept: they may not reply to it", from.ID, root.ID)
 		return nil
 	}
-	return h.store(author.ID, note, parent.ID)
+	if err := h.store(author.ID, note, parent.ID); err != nil {
+		return err
+	}
+	// In the thread of a group here, the group repeats it (roadmap row 73,
+	// phase 4).
+	return h.repliedInGroupHere(ctx, root, note.ID, activity)
 }
 
 // answeredHere finds what a reply answers, when it is something that is

@@ -329,7 +329,7 @@ func TestACommentSentHereInAGroupsThreadIsKept(t *testing.T) {
 
 	var note ap.ReceivedNote
 	_ = json.Unmarshal([]byte(iw.fetcher.pages[commentID]), &note)
-	if err := iw.h.receivedReply(context.Background(), &remote.Actor{ID: carolID}, &note); err != nil {
+	if err := iw.h.receivedReply(context.Background(), &remote.Actor{ID: carolID}, &note, &ap.Activity{}); err != nil {
 		t.Fatalf("received: %v", err)
 	}
 	if kept, _ := iw.nodes.ReadByURI(commentID); kept == nil || kept.ParentID != bobs.ID {

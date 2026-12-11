@@ -461,6 +461,67 @@ func TestAGroupOfAnotherServerOwnsWhatItRepeats(t *testing.T) {
 	}
 }
 
+// A group here is posted in from elsewhere: the post is the group's, written
+// by a person of another server, and taken away by the group's name, as its
+// author takes it back. A person here owns nothing from elsewhere (roadmap
+// row 73, phase 4).
+func TestAGroupHereOwnsWhatIsPostedInItFromElsewhere(t *testing.T) {
+	t.Setenv("ENV", "prod")
+	t.Setenv("DOMAIN_NAME", "example.org")
+
+	db := accessTestDB(t)
+	for _, statement := range []string{
+		`DELETE FROM edges`,
+		`DELETE FROM nodes`,
+		`INSERT INTO nodes (id,type,service,name,alias,access,enabled,created_at,updated_at) VALUES
+			(1,'node.actor.person-service.person.v1','person-service','Kira','kira','public',1,NOW(),NOW()),
+			(2,'node.actor.group-service.group.v1','group-service','Bajor','bajor','public',1,NOW(),NOW())`,
+	} {
+		if _, err := db.Exec(statement); err != nil {
+			t.Fatalf("seed: %v\n%s", err, statement)
+		}
+	}
+	repo := NewNodesRepo(db)
+
+	amos, _, err := repo.UpsertRemote(&entities.AnahitaNode{
+		Type:         constants.NodeActorActivityPubPersonEntityType,
+		URI:          "https://lemmy.example/u/amos",
+		OriginDomain: "lemmy.example",
+		Name:         "Amos",
+		Alias:        "amos@lemmy.example",
+	})
+	if err != nil {
+		t.Fatalf("keeping amos: %v", err)
+	}
+	post := func(uri string, owner, author int64) *entities.AnahitaNode {
+		return &entities.AnahitaNode{
+			Type:         constants.NodeMediumNoteEntityType,
+			URI:          uri,
+			OriginDomain: "lemmy.example",
+			Body:         "The Rocinante is in dock.",
+			OwnerID:      owner,
+			CreatedBy:    author,
+			CreatedAt:    time.Now(),
+		}
+	}
+
+	saved, created, err := repo.UpsertRemote(post("https://lemmy.example/post/1", 2, amos.ID))
+	if err != nil || !created || saved.OwnerID != 2 || saved.OwnerType != constants.NodeActorGroupEntityType || saved.CreatedBy != amos.ID {
+		t.Fatalf("kept as %+v (created %v, %v); want Bajor's, written by amos", saved, created, err)
+	}
+	// Not written by somebody here, and not on a person here.
+	if _, _, err := repo.UpsertRemote(post("https://lemmy.example/post/2", 2, 1)); !errors.Is(err, ErrRemoteAuthor) {
+		t.Errorf("written by kira: %v, want %v", err, ErrRemoteAuthor)
+	}
+	if _, _, err := repo.UpsertRemote(post("https://lemmy.example/post/3", 1, amos.ID)); !errors.Is(err, ErrRemoteOwner) {
+		t.Errorf("on kira's profile: %v, want %v", err, ErrRemoteOwner)
+	}
+
+	if deleted, err := repo.DeleteRemote(saved.URI, 2); err != nil || !deleted {
+		t.Errorf("taken away in the group's name: %v, %v", deleted, err)
+	}
+}
+
 // A group of another server that somebody here posted in keeps its node when
 // it goes, with their post on it; what came from it goes, and so does
 // every follow of it. One nobody here posted in goes whole (roadmap row 73).

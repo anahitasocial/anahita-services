@@ -398,6 +398,12 @@ moderators post, nor on a server that allows no public posts
 (`canPostToRemoteGroup`, `CanPostTo`; roadmap row 73). See
 [Federation](federation.md#posting-in-a-group-on-another-server).
 
+A group here on the fediverse is posted in from another server by its
+followers there, whom it has not blocked, unless only its admins post in it
+(`mayPostInGroupHere`; roadmap row 73, phase 4). Their replies in its
+threads are held to the rules anybody's are. See
+[A group here on the fediverse](federation.md#a-group-here-on-the-fediverse).
+
 ### Collections and timelines
 
 A profile's collections and timelines are made, filled and changed by the

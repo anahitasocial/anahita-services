@@ -58,7 +58,7 @@ var (
 	ErrRemoteDomain   = errors.New("what comes from another server needs the name of that server")
 	ErrRemoteType     = errors.New("only a person of another server, or a post or a collection of posts, is kept from one")
 	ErrRemoteAlias    = errors.New("a person of another server is called by their name and their server's")
-	ErrRemoteOwner    = errors.New("a note from another server is kept on the profile of a person or a group of another server")
+	ErrRemoteOwner    = errors.New("a note from another server is kept on the profile of a person or a group of another server, or in a group here")
 	ErrRemoteAuthor   = errors.New("a note in a group of another server is written by a person of another server")
 	ErrRemoteMismatch = errors.New("what is known by that address is something else")
 	ErrRemoteParent   = errors.New("a note from another server answers only a post that is here")
@@ -663,7 +663,9 @@ func (r *nodesRepo) validateRemote(node *entities.AnahitaNode) error {
 			remote    bool
 		)
 		err := r.db.QueryRowContext(ctx, readRemoteOwner, node.OwnerID).Scan(&ownerType, &remote)
-		if errors.Is(err, sql.ErrNoRows) || (err == nil && (!remote || !IsRemoteActorType(ownerType))) {
+		// A group here, posted in from elsewhere (roadmap row 73, phase 4).
+		groupHere := err == nil && !remote && ownerType == constants.NodeActorGroupEntityType
+		if errors.Is(err, sql.ErrNoRows) || (err == nil && !groupHere && (!remote || !IsRemoteActorType(ownerType))) {
 			return ErrRemoteOwner
 		}
 		if err != nil {
@@ -671,10 +673,10 @@ func (r *nodesRepo) validateRemote(node *entities.AnahitaNode) error {
 		}
 		node.OwnerType = ownerType
 		node.Alias = ""
-		// A post is written by its owner, unless its owner is a group: then
-		// it is written by somebody of another server, who is named by
-		// created_by, and the group repeats it.
-		if ownerType == constants.NodeActorActivityPubGroupEntityType {
+		// A post is written by its owner, unless its owner is a group, of
+		// another server or here: then it is written by somebody of another
+		// server, who is named by created_by, and the group repeats it.
+		if ownerType == constants.NodeActorActivityPubGroupEntityType || groupHere {
 			if err := r.checkRemoteAuthor(ctx, node.CreatedBy); err != nil {
 				return err
 			}

@@ -182,7 +182,7 @@ is gathered at the end, [for planning](#not-built).
 | RFC 9421 HTTP signatures | yes | Read with RSA, ECDSA, Ed25519 and ML-DSA-44 keys; sent after a draft signature is refused ([Federation](federation.md#signing-keys-and-signed-requests)) |
 | Post-quantum keys (FEP-521a) | yes | Each profile publishes an ML-DSA-44 Multikey; others' are read |
 | Object integrity proofs | no | |
-| Group federation (FEP-1b12) | in progress | [Groups on the fediverse](plans/federated-groups.md) (row 73): groups on other servers are followed, their posts kept and posted in; a group here is on the fediverse when its admins turn it on, followed from elsewhere and repeating what its followers here post; posts from elsewhere in it are phase 4 |
+| Group federation (FEP-1b12) | in progress | [Groups on the fediverse](plans/federated-groups.md) (row 73): groups on other servers are followed, their posts kept and posted in; a group here is on the fediverse when its admins turn it on, followed from elsewhere and repeating what its followers post, here and elsewhere; its admins' deletions and blocks going out are still to come |
 | Fetches missing replies | no | |
 | Diaspora protocol | no | |
 | Nomadic identity | no | |

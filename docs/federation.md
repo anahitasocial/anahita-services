@@ -407,6 +407,9 @@ not on the fediverse yet.
 | A post in it | Its author's, when they are on the fediverse: their `Create` to their followers' servers, with the group as its `audience`, in `to` and as a `Mention`; and the group's `Announce` of that `Create`, whole inside it, to the group's followers' servers. A reply in its thread the same way, the group in `cc` |
 | A post in it changed or deleted | The author's `Update` or `Delete` to their followers' servers, and the group's `Announce` of it to the group's, as Lemmy and Pixelfed read a group's. Which group repeated a post is kept (`activitypub_group_announces`), so that its `Delete` is repeated after the post is gone |
 | What stays here | A post by somebody not on the fediverse, a topic, and a collection or a timeline in it; and everything posted in it while the group is off the fediverse or not public |
+| Posted in from elsewhere | A `Note` or a `Page` that names the group as its `audience`, in `to` or in `cc`, public, from somebody who follows the group, whom it has not blocked, while not only its admins post: kept as the group's, written by them, and repeated by the group to its followers' servers, as they sent it, whole inside its `Announce`. From anybody else it is not kept in the group, and is what it would have been without it: kept on their own profile only when somebody here follows them |
+| Changed or taken back from elsewhere | Their `Update` changes it here and their `Delete` takes it away, each repeated by the group the same way. Only by whoever wrote it |
+| A reply from elsewhere in its thread | Kept by the rules a reply from elsewhere is ([Replies](#replies)), and repeated by the group, as are its changes and its deletion |
 
 ## What a person is called
 

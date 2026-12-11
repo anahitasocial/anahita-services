@@ -28,6 +28,8 @@ Releases before v1.0.17 are described on GitHub, under
 - In a group on the fediverse, a post by somebody who is on it goes to
   their followers elsewhere, and the group repeats it, its changes and its
   deletion to its own.
+- Its followers on other servers post in it too, and reply in its threads:
+  the group keeps what they post and repeats it to its followers.
 
 ## v1.14.0 Birth, 2026-12-09
 

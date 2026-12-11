@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"encoding/json"
 	"log"
 
 	"activitypub/ap"
@@ -84,6 +85,109 @@ func (h *Handlers) groupHereRepeatsGone(ctx context.Context, nodeID int64, delet
 	return h.announcedByGroup(ctx, kept.GroupID, deletion, key)
 }
 
+// Posts from elsewhere in a group here (roadmap row 73, phase 4).
+//
+// Somebody elsewhere who follows a group here posts in it by naming it, as
+// its audience or among whom it is to: kept as the group's, written by them,
+// and repeated by the group to its followers, the activity whole, as they
+// sent it. Not when the group has blocked them, or only its admins post; then
+// the post is what it would have been without the group, kept only when
+// somebody here follows them. Their changes and their deletion of it are
+// repeated the same way, and so are their replies in its threads.
+
+// namedGroupHere is the group here on the fediverse that a post from
+// elsewhere names as its audience, or among whom it is to or copied to; nil
+// when it names none.
+func (h *Handlers) namedGroupHere(note *ap.ReceivedNote) *entities.AnahitaNode {
+	for _, address := range note.Addressees() {
+		uuid := h.addresses.UUIDOf(address)
+		if !uuidShape.MatchString(uuid) {
+			continue
+		}
+		node, err := h.Nodes.ReadByUUID(uuid)
+		if err != nil || !isGroupHere(node) {
+			continue
+		}
+		if group := h.federating(node); group != nil {
+			return group
+		}
+	}
+	return nil
+}
+
+// mayPostInGroupHere says whether somebody elsewhere may post in a group
+// here: they follow it, it has not blocked them, and not only its admins
+// post in it.
+func (h *Handlers) mayPostInGroupHere(group *entities.AnahitaNode, authorID int64) (bool, error) {
+	if h.postingRestricted(group) {
+		return false, nil
+	}
+	relation, err := h.Relations.Read(group.ID, authorID)
+	if err != nil || relation == nil {
+		return false, err
+	}
+	return relation.IsLeading && !relation.IsBlocking && !relation.IsServerBlocked, nil
+}
+
+// receivedInGroupHere is a post from elsewhere, made or changed, in a group
+// here; handled says whether it was one, and nothing else is to be done
+// with it.
+func (h *Handlers) receivedInGroupHere(ctx context.Context, kept *repositories.RemoteActor, activity *ap.Activity, note *ap.ReceivedNote) (bool, error) {
+	if !h.keepable(kept, note) {
+		return false, nil
+	}
+	key := activity.Type + ":" + activity.ID
+
+	// Changed: a post of theirs in a group here stays in it, and the group
+	// repeats the change. Nobody else's change is taken.
+	was, err := h.Nodes.ReadByURI(note.ID)
+	if err == nil && was != nil && was.ID != 0 && was.OwnerType == constants.NodeActorGroupEntityType {
+		if !was.IsRemote() || was.CreatedBy != kept.NodeID {
+			return true, nil
+		}
+		if err := h.storeAs(was.OwnerID, kept.NodeID, note, 0); err != nil {
+			return true, err
+		}
+		return true, h.groupHereRepeats(ctx, was.ID, h.groupHereOf(was), activity.Raw, key)
+	}
+
+	group := h.namedGroupHere(note)
+	if group == nil {
+		return false, nil
+	}
+	may, err := h.mayPostInGroupHere(group, kept.NodeID)
+	if err != nil {
+		return true, err
+	}
+	if !may {
+		log.Printf("inbox: a post from %s is not kept in group %d: they may not post in it", kept.URI, group.ID)
+		return false, nil
+	}
+	if err := h.storeAs(group.ID, kept.NodeID, note, 0); err != nil {
+		return true, err
+	}
+	saved, err := h.Nodes.ReadByURI(note.ID)
+	if err != nil || saved == nil || saved.ID == 0 || saved.OwnerID != group.ID {
+		// Not kept, or kept before somewhere else, where it stays.
+		return true, err
+	}
+	return true, h.groupHereRepeats(ctx, saved.ID, group, activity.Raw, key)
+}
+
+// repliedInGroupHere is a reply from elsewhere, kept in a thread: when the
+// thread is a group's here, the group repeats it, made or changed.
+func (h *Handlers) repliedInGroupHere(ctx context.Context, root *entities.AnahitaNode, address string, activity *ap.Activity) error {
+	group := h.groupHereOf(root)
+	if group == nil || activity == nil {
+		return nil
+	}
+	saved, err := h.Nodes.ReadByURI(address)
+	if err != nil || saved == nil || saved.ID == 0 {
+		return err
+	}
+	return h.groupHereRepeats(ctx, saved.ID, group, activity.Raw, activity.Type+":"+activity.ID)
+}
+
 // announcedByGroup sends a group's Announce of an activity to its followers'
 // servers, each once, while the group is on the fediverse.
 func (h *Handlers) announcedByGroup(ctx context.Context, groupID int64, activity any, key string) error {
@@ -92,6 +196,10 @@ func (h *Handlers) announcedByGroup(ctx context.Context, groupID int64, activity
 		return err
 	}
 	if group = h.federating(group); group == nil || !isGroupHere(group) {
+		return nil
+	}
+	// Something from elsewhere with nothing kept of it as it was sent.
+	if raw, ok := activity.(json.RawMessage); ok && len(raw) == 0 {
 		return nil
 	}
 	inboxes, err := h.Follows.FollowerInboxes(group.ID)

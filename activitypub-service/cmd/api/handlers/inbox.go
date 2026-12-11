@@ -90,6 +90,7 @@ func (h *Handlers) Inbox(c echo.Context) error {
 	if err := json.Unmarshal(body, &activity); err != nil || activity.Type == "" || activity.ActorID() == "" {
 		return c.NoContent(http.StatusBadRequest)
 	}
+	activity.Raw = body
 
 	// A server that is refused is not listened to, and is not asked for
 	// anything either: its key is not fetched.
@@ -428,14 +429,32 @@ func (h *Handlers) received(ctx context.Context, from *remote.Actor, activity *a
 		return nil
 	}
 	if note.IsReply() {
-		return h.receivedReply(ctx, from, note)
+		return h.receivedReply(ctx, from, note, activity)
 	}
 
 	kept, err := h.Actors.ReadByURI(from.ID)
 	if err != nil || kept == nil {
 		return err
 	}
+	// In a group here, which repeats it (roadmap row 73, phase 4).
+	if handled, err := h.receivedInGroupHere(ctx, kept, activity, note); handled || err != nil {
+		return err
+	}
 	return h.keepNote(kept, note)
+}
+
+// keepable says whether a post of somebody elsewhere is one that may be
+// kept at all: a note, or a page, which is a post in a group; theirs, at an
+// address on their own server; public, and not a reply; and not the post
+// that tells of a collection (decision 55), which is kept as the collection.
+func (h *Handlers) keepable(author *repositories.RemoteActor, note *ap.ReceivedNote) bool {
+	if note == nil || (note.Type != "Note" && note.Type != "Page") || note.Author() != author.URI {
+		return false
+	}
+	if !sameHost(note.ID, author.URI) || h.Site.IsOurs(note.ID) || len(note.ID) > 512 {
+		return false
+	}
+	return note.IsPublic() && !note.IsReply() && note.AnnouncedCollection() == ""
 }
 
 // keepNote keeps one post of somebody elsewhere, if it is one that is kept.
@@ -443,19 +462,7 @@ func (h *Handlers) received(ctx context.Context, from *remote.Actor, activity *a
 // have posted.
 func (h *Handlers) keepNote(author *repositories.RemoteActor, note *ap.ReceivedNote) error {
 	// A Page only as a post in a group, below.
-	if note == nil || (note.Type != "Note" && note.Type != "Page") || note.Author() != author.URI {
-		return nil
-	}
-	// Its address must be on its author's own server.
-	if !sameHost(note.ID, author.URI) || h.Site.IsOurs(note.ID) || len(note.ID) > 512 {
-		return nil
-	}
-	if !note.IsPublic() || note.IsReply() {
-		return nil
-	}
-	// The post that tells timelines of a collection (decision 55): the
-	// collection itself is kept, as it is sent, not the post.
-	if note.AnnouncedCollection() != "" {
+	if !h.keepable(author, note) {
 		return nil
 	}
 
@@ -659,7 +666,16 @@ func (h *Handlers) withdrawn(from *remote.Actor, activity *ap.Activity) error {
 	if gone == from.ID {
 		return h.forget(kept)
 	}
-	return h.takeDown(kept, gone)
+	// A post of theirs that a group here repeated: the group repeats its
+	// going too (roadmap row 73, phase 4).
+	was, _ := h.Nodes.ReadByURI(gone)
+	if err := h.takeDown(kept, gone); err != nil {
+		return err
+	}
+	if was == nil || was.ID == 0 || was.CreatedBy != kept.NodeID {
+		return nil
+	}
+	return h.groupHereRepeatsGone(context.Background(), was.ID, activity.Raw, "delete:"+activity.ID)
 }
 
 // takeDown removes a post that somebody kept here owned, and says so to
@@ -685,6 +701,11 @@ func (h *Handlers) takeDown(kept *repositories.RemoteActor, gone string) error {
 		if was.OwnerID == kept.NodeID {
 			subjectType = was.OwnerType
 		}
+	}
+	// A post of theirs in a group here, which they take back (roadmap row
+	// 73, phase 4).
+	if was != nil && was.IsRemote() && was.OwnerType == constants.NodeActorGroupEntityType && was.CreatedBy == kept.NodeID {
+		owner, ownerType = was.OwnerID, was.OwnerType
 	}
 	// A comment in a group's thread, taken down by the group, as its
 	// moderators do: in its writer's name, whose it is.

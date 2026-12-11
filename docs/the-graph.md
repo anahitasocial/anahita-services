@@ -62,7 +62,7 @@ empty.
 | `type` | What kind of node it is ([How a type is named](#how-a-type-is-named)) |
 | `name`, `alias`, `body` | What it is called, its handle or address, and what it says |
 | `owner_id` | The profile it is on: the person or group a post was posted to. On a profile, empty |
-| `created_by` | Who made it, who need not be its owner: a person's post in a group is owned by the group |
+| `created_by` | Who made it, who need not be its owner: a person's post in a group is owned by the group, a group here or of another server, and a post from another server in one is written by a person of another server |
 | `parent_id`, `root_id` | On a reply, what it answers and the post at the top of its thread. On a repost, the original |
 | `quote_id` | On a note that quotes a post, that post |
 | `access` | Who may see it ([Who may see a node](#who-may-see-a-node)) |

@@ -371,3 +371,147 @@ func TestAPostInAGroupNotOnTheFediverseStaysHere(t *testing.T) {
 		}
 	}
 }
+
+const alicesPostInBajor = "https://mastodon.example/users/alice/statuses/73"
+
+func alicesCreateInBajor(kind string) string {
+	return `{"@context":"https://www.w3.org/ns/activitystreams","id":"` + alicesPostInBajor + `/` + kind + `","type":"` + kind + `","actor":"` + aliceID + `",` +
+		`"object":{"id":"` + alicesPostInBajor + `","type":"Note","attributedTo":"` + aliceID + `","content":"<p>The wormhole is open.</p>",` +
+		`"published":"2026-12-11T10:00:00Z","audience":"` + bajorActor + `","to":["https://www.w3.org/ns/activitystreams#Public","` + bajorActor + `"]}}`
+}
+
+// Alice, on mastodon.example, follows Bajor: her follow is taken, and from
+// here on the graph says she follows it. Bajor's followers are on
+// lemmy.example and mastodon.example.
+func aliceFollowsBajor(t *testing.T) (*inboxWorld, *entities.AnahitaNode, *fakeGroupAnnounces) {
+	t.Helper()
+	w, _ := groupHereWorld()
+	if rec := w.fromAlice(followBajor()); rec.Code != http.StatusAccepted {
+		t.Fatalf("%d", rec.Code)
+	}
+	w.queue.sent = nil
+	w.relations.relation = &entities.ActorRelation{IsLeading: true}
+	w.follows.byActor = map[int64][]string{bajorID: {lemmyInbox, "https://mastodon.example/inbox"}}
+	announces := &fakeGroupAnnounces{kept: map[int64]int64{}}
+	w.h.GroupAnnounces = announces
+	alice, _ := w.nodes.ReadByURI(aliceID)
+	return w, alice, announces
+}
+
+// THE RULE THIS GUARDS: a post from elsewhere that names a group here, by
+// one of its followers, is kept as the group's, written by them, and the
+// group repeats what they sent, whole; and their change and their deletion
+// of it the same way (FEP-1b12).
+func TestAPostFromElsewhereInAGroupHereIsRepeated(t *testing.T) {
+	w, alice, announces := aliceFollowsBajor(t)
+
+	if rec := w.fromAlice(alicesCreateInBajor("Create")); rec.Code != http.StatusAccepted {
+		t.Fatalf("%d", rec.Code)
+	}
+	kept, _ := w.nodes.ReadByURI(alicesPostInBajor)
+	if kept == nil || kept.OwnerID != bajorID || kept.CreatedBy != alice.ID {
+		t.Fatalf("kept as %+v; want Bajor's, written by alice", kept)
+	}
+	got := repeated(t, w.queue.sent)
+	if strings.Join(got["Create"], " ") != lemmyInbox+" https://mastodon.example/inbox" || len(got) != 1 {
+		t.Fatalf("the group repeated %v", got)
+	}
+	inner, _ := w.queue.sent[0].payload["object"].(map[string]any)
+	if inner["id"] != alicesPostInBajor+"/Create" || inner["actor"] != aliceID {
+		t.Errorf("repeated as %v; want what alice sent", inner)
+	}
+	if announces.kept[kept.ID] != bajorID {
+		t.Errorf("which group repeated it is not kept: %v", announces.kept)
+	}
+
+	// Changed by her: changed here, and repeated.
+	w.queue.sent = nil
+	if rec := w.fromAlice(strings.Replace(alicesCreateInBajor("Update"), "is open", "is closed", 1)); rec.Code != http.StatusAccepted {
+		t.Fatalf("%d", rec.Code)
+	}
+	if kept, _ = w.nodes.ReadByURI(alicesPostInBajor); !strings.Contains(kept.Body, "closed") {
+		t.Errorf("not changed: %q", kept.Body)
+	}
+	if got := repeated(t, w.queue.sent); len(got["Update"]) != 2 || len(got) != 1 {
+		t.Errorf("the change was repeated as %v", got)
+	}
+
+	// Taken back by her: gone here, and repeated.
+	w.queue.sent = nil
+	deletion := `{"id":"` + alicesPostInBajor + `/Delete","type":"Delete","actor":"` + aliceID + `","object":{"id":"` + alicesPostInBajor + `","type":"Tombstone"}}`
+	if rec := w.fromAlice(deletion); rec.Code != http.StatusAccepted {
+		t.Fatalf("%d", rec.Code)
+	}
+	if gone, _ := w.nodes.ReadByURI(alicesPostInBajor); gone != nil && gone.ID != 0 {
+		t.Errorf("still here: %+v", gone)
+	}
+	if got := repeated(t, w.queue.sent); len(got["Delete"]) != 2 || len(got) != 1 {
+		t.Errorf("the deletion was repeated as %v", got)
+	}
+	if _, still := announces.kept[kept.ID]; still {
+		t.Error("still kept as repeated")
+	}
+}
+
+// Somebody who does not follow the group, or whom it has blocked, or in a
+// group only its admins post in, does not post in it: nothing is kept in it,
+// and the group repeats nothing.
+func TestAPostFromElsewhereInAGroupHereIsRefused(t *testing.T) {
+	restricted := func(w *inboxWorld) {
+		read := *w.h.Profiles.(*fakeProfiles).read
+		_ = read.SetFeatures([]*entities.AnahitaNodeFeature{{
+			Service: constants.TextService, Enabled: true,
+			AddPermissions: []entities.AnahitaNodeAddPermission{{Entity: "note", Access: constants.AnahitaAccessAdmins}},
+		}})
+		w.h.Profiles = &fakeProfiles{read: &read}
+	}
+	for name, change := range map[string]func(w *inboxWorld){
+		"not following": func(w *inboxWorld) { w.relations.relation = &entities.ActorRelation{} },
+		"blocked":       func(w *inboxWorld) { w.relations.relation = &entities.ActorRelation{IsLeading: true, IsBlocking: true} },
+		"admins only":   restricted,
+	} {
+		w, _, _ := aliceFollowsBajor(t)
+		change(w)
+		if rec := w.fromAlice(alicesCreateInBajor("Create")); rec.Code != http.StatusAccepted {
+			t.Fatalf("%s: %d", name, rec.Code)
+		}
+		if kept, _ := w.nodes.ReadByURI(alicesPostInBajor); kept != nil && kept.OwnerID == bajorID {
+			t.Errorf("%s: kept in the group", name)
+		}
+		if len(w.queue.sent) != 0 {
+			t.Errorf("%s: sent to %s", name, targets(w.queue.sent))
+		}
+	}
+}
+
+// A reply from elsewhere in a thread of a group here is kept under what it
+// answers, and the group repeats it.
+func TestAReplyFromElsewhereInAGroupHereIsRepeated(t *testing.T) {
+	w, alice, _ := aliceFollowsBajor(t)
+	note := anasNote()
+	note.OwnerID, note.OwnerType = bajorID, constants.NodeActorGroupEntityType
+	note.CommentStatus = true
+	w.nodes.people = append(w.nodes.people, note)
+	if err := w.h.HandleEvent(made(noteID)); err != nil {
+		t.Fatal(err)
+	}
+	if sent, _ := w.objects.Read(noteID); sent == nil {
+		t.Fatalf("ana's note did not go out: %s", targets(w.queue.sent))
+	}
+	w.queue.sent = nil
+
+	reply := `{"id":"https://mastodon.example/activities/reply-1","type":"Create","actor":"` + aliceID + `",` +
+		`"object":{"id":"https://mastodon.example/users/alice/statuses/74","type":"Note","attributedTo":"` + aliceID + `",` +
+		`"content":"<p>Agreed.</p>","inReplyTo":"https://api.example.org/ap/notes/` + note.UUID + `",` +
+		`"to":["https://www.w3.org/ns/activitystreams#Public"],"cc":["` + bajorActor + `"]}}`
+	if rec := w.fromAlice(reply); rec.Code != http.StatusAccepted {
+		t.Fatalf("%d", rec.Code)
+	}
+	kept, _ := w.nodes.ReadByURI("https://mastodon.example/users/alice/statuses/74")
+	if kept == nil || kept.ParentID != noteID || kept.CreatedBy != alice.ID {
+		t.Fatalf("kept as %+v", kept)
+	}
+	if got := repeated(t, w.queue.sent); len(got["Create"]) != 2 || len(got) != 1 {
+		t.Errorf("the reply was repeated as %v", got)
+	}
+}
