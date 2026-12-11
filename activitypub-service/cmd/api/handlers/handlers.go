@@ -140,6 +140,10 @@ type Env struct {
 	Edges      services.GraphEdgeGRPCInterface
 	BlockEdges services.SocialgraphBlockGRPCInterface
 	MuteEdges  services.SocialgraphMuteGRPCInterface
+	// What removes a post made here that a group of another server removed
+	// (roadmap row 73), as its deletion here is made: its thread with it,
+	// and said to have gone. Nil in tests that are not of it: then it stays.
+	Removals Removals
 	// Where a person's proof of who they are, just given, is found
 	// (step-up): asked before they move their account away.
 	Session sessions.KeyValueInterface

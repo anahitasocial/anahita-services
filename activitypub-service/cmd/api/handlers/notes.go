@@ -179,7 +179,14 @@ func (h *Handlers) answers(reply *entities.AnahitaNode) *answer {
 	if h.Blocks != nil && h.Blocks.IsBlocked(hostOf(parent.URI)) {
 		return nil
 	}
-	kept, err := h.Actors.ReadByNode(parent.OwnerID)
+	// A post from elsewhere in a group here is the group's, which is
+	// nobody's elsewhere: whoever wrote it is answered, and the group
+	// repeats the reply (roadmap row 73).
+	answered := parent.OwnerID
+	if parent.OwnerType == constants.NodeActorGroupEntityType {
+		answered = parent.CreatedBy
+	}
+	kept, err := h.Actors.ReadByNode(answered)
 	if err != nil || kept == nil {
 		return nil
 	}

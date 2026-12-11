@@ -486,7 +486,7 @@ fedi_lab:
 	@# activitypub-service is started again as the lab's site: the names
 	@# other servers are told, and the lab's authority as the one it trusts.
 	${FEDI_LAB_ENV} docker-compose up -d --force-recreate ${ACTIVITYPUB_SRV}
-	@echo "The lab is up. Add to /etc/hosts:  127.0.0.1 anahita.test api.anahita.test gts.test"
+	@echo "The lab is up. Add to /etc/hosts:  127.0.0.1 anahita.test api.anahita.test gts.test pixelfed.test"
 
 ## fedi_lab_down: stops the federation lab, keeping what its GoToSocial holds
 fedi_lab_down:
@@ -498,6 +498,19 @@ fedi_lab_down:
 ## fedi_lab_reset: stops the federation lab and empties its GoToSocial
 fedi_lab_reset: fedi_lab_down
 	- docker volume rm anahita-services_fedi-lab-gotosocial
+
+## fedi_lab_pixelfed: starts Pixelfed in the federation lab, at pixelfed.test, from the image PIXELFED_LAB_IMAGE (default pixelfed-lab). See docs/federation-lab.md
+fedi_lab_pixelfed: fedi_lab
+	@# Its application key, made once and kept with the lab's certificates.
+	@test -f fedi-lab/certs/pixelfed.env || echo "APP_KEY=base64:$$(openssl rand -base64 32)" > fedi-lab/certs/pixelfed.env
+	docker-compose --profile fedi-lab-pixelfed up -d pixelfed-db pixelfed-redis pixelfed pixelfed-horizon
+	@echo "Pixelfed is starting at https://pixelfed.test. Add pixelfed.test to /etc/hosts beside the others."
+
+## fedi_lab_pixelfed_reset: stops the lab's Pixelfed and empties it
+fedi_lab_pixelfed_reset:
+	- docker-compose --profile fedi-lab-pixelfed stop pixelfed pixelfed-horizon pixelfed-db pixelfed-redis
+	- docker-compose --profile fedi-lab-pixelfed rm -f pixelfed pixelfed-horizon pixelfed-db pixelfed-redis
+	- docker volume rm anahita-services_fedi-lab-pixelfed anahita-services_fedi-lab-pixelfed-db
 
 ## web_shell: builds the web shell and starts it. Not started by `up`: it needs the web app's build, given as WEB_BUILD=<folder> or WEB_BUILD_PATH in .env
 web_shell: build_web_shell

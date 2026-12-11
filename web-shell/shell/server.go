@@ -1,6 +1,8 @@
 package shell
 
 import (
+	"context"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -41,6 +43,8 @@ type Server struct {
 	// "https://api.example.org": where what other servers look for under
 	// /.well-known is answered. "" to answer for none of it.
 	APIURL string
+	// What asks the API those; nil for one that follows no redirect.
+	API *http.Client
 	// Draws and keeps profiles' link cards (roadmap row 172 of
 	// anahita-web); nil, and a profile is shown by its photo alone.
 	Cards *cards.Maker
@@ -98,13 +102,25 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // Somebody here is known elsewhere as ana@example.org, so a server that
 // wants to find her asks example.org, the host the web app is on, where
 // she is. This shell is what answers on that host, and it knows nothing of
-// people. The API does; so the question is sent on to it, as asked. A server
-// asking these follows where it is sent.
+// people. The API does; so the question is asked of it, as asked, and its
+// answer given here. A redirect would be allowed (RFC 7033, 4.2), but not
+// every server follows one (roadmap row 73: Pixelfed's groups do not), so
+// the answer comes from the host that was asked.
 var wellKnown = map[string]bool{
 	"/.well-known/webfinger": true,
 	"/.well-known/host-meta": true,
 	"/.well-known/nodeinfo":  true,
 }
+
+// How long the API is waited for, and the most of its answer that is sent
+// on: an answer to any of these is a few hundred bytes.
+const (
+	wellKnownWait = 10 * time.Second
+	wellKnownMost = 1 << 20
+)
+
+// What of the API's answer is said again here.
+var wellKnownHeaders = []string{"Content-Type", "Cache-Control", "Vary", "Location"}
 
 func (s *Server) wellKnown(w http.ResponseWriter, r *http.Request, clean string) {
 	if s.APIURL == "" {
@@ -117,9 +133,52 @@ func (s *Server) wellKnown(w http.ResponseWriter, r *http.Request, clean string)
 		to += "?" + r.URL.RawQuery
 	}
 
+	ctx, cancel := context.WithTimeout(r.Context(), wellKnownWait)
+	defer cancel()
+	ask, err := http.NewRequestWithContext(ctx, r.Method, to, nil)
+	if err != nil {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	if accept := r.Header.Get("Accept"); accept != "" {
+		ask.Header.Set("Accept", accept)
+	}
+
+	answer, err := s.apiClient().Do(ask)
+	if err != nil {
+		log.Printf("web shell: %s: %v", clean, err)
+		http.Error(w, "the API did not answer", http.StatusBadGateway)
+		return
+	}
+	defer answer.Body.Close()
+
+	for _, name := range wellKnownHeaders {
+		if value := answer.Header.Get(name); value != "" {
+			w.Header().Set(name, value)
+		}
+	}
 	// Any site may ask, from a page in a browser too.
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	http.Redirect(w, r, to, http.StatusFound)
+	w.WriteHeader(answer.StatusCode)
+	if r.Method != http.MethodHead {
+		_, _ = io.Copy(w, io.LimitReader(answer.Body, wellKnownMost))
+	}
+}
+
+// apiClient asks the API what other servers ask this host. A redirect the
+// API answers with is passed on as it is, not followed here.
+func (s *Server) apiClient() *http.Client {
+	if s.API != nil {
+		return s.API
+	}
+	return askTheAPI
+}
+
+var askTheAPI = &http.Client{
+	Timeout: wellKnownWait,
+	CheckRedirect: func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	},
 }
 
 // file sends one of the build's own files, and says whether there was one.

@@ -142,6 +142,49 @@ func TestAGroupsDeletionTakesItsPostAway(t *testing.T) {
 	}
 }
 
+// fakeRemovals keeps what was deleted as a post made here is, and by whom.
+type fakeRemovals struct{ deleted map[int64]int64 }
+
+func (f *fakeRemovals) Delete(id int64, viewer *entities.Viewer) error {
+	f.deleted[id] = viewer.ID
+	return nil
+}
+
+// THE RULE THIS GUARDS: a post made here in a group of another server, which
+// the group's moderators removed, goes here too, in the group's name, so the
+// group reads the same on both servers (the user, 2026-12-11). Only a post in
+// that group: nothing else made here is removed from elsewhere.
+func TestAGroupsRemovalOfAPostMadeHereTakesItAway(t *testing.T) {
+	for _, inGroup := range []bool{true, false} {
+		iw := newInboxWorld()
+		iw.fetcher.pages = groupFixtures(rustID)
+		group := followedGroup(t, iw)
+		removals := &fakeRemovals{deleted: map[int64]int64{}}
+		iw.h.Removals = removals
+
+		note := anasNote()
+		if inGroup {
+			note.OwnerID, note.OwnerType = group.ID, constants.NodeActorActivityPubGroupEntityType
+		}
+		iw.nodes.people = append(iw.nodes.people, note)
+		_, _ = iw.objects.Begin(&repositories.Object{NodeID: noteID, UUID: noteUUID, ActorID: anaID})
+
+		ours := "https://api.example.org/ap/notes/" + noteUUID
+		removal := announce(`{"id":"https://lemmy.example/activities/remove-1","type":"Delete","actor":"https://lemmy.example/u/mod",` +
+			`"object":"` + ours + `","summary":"","audience":"` + rustID + `"}`)
+		if err := iw.h.announced(context.Background(), &remote.Actor{ID: rustID}, removal); err != nil {
+			t.Fatalf("announced: %v", err)
+		}
+		by, removed := removals.deleted[noteID]
+		if removed != inGroup {
+			t.Errorf("in the group %v: removed %v", inGroup, removed)
+		}
+		if removed && by != group.ID {
+			t.Errorf("removed in the name of %d, not the group %d", by, group.ID)
+		}
+	}
+}
+
 // A Page's title is kept as its first line, unless its words say it already,
 // and Pixelfed's "Photo" or "Photos" titles, said of pictures alone, are not.
 func TestAPagesTitleIsItsFirstLine(t *testing.T) {

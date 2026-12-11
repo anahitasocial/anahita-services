@@ -248,26 +248,32 @@ on the fediverse as example.org, reached at https://api.example.org
 this installation is not on the fediverse: …
 ~~~
 
-### 5. Have the web app's host send servers on to the API
+### 5. Have the web app's host answer with the API's answers
 
 A server that meets `ana@example.org` asks `example.org`, the web app's
-host, who that is. That host has to send the question on:
+host, who that is. That host has to ask the API and give its answer, with a
+200, from its own address. A redirect is allowed by RFC 7033, but not every
+server follows one: Pixelfed's groups do not, and an Anahita group is then
+not found by its handle there.
 
-| Asked of the web app's host | Sent on to |
+| Asked of the web app's host | Answered by |
 | --- | --- |
 | `/.well-known/webfinger?…` | `https://api.example.org/.well-known/webfinger?…`, with the same question |
 | `/.well-known/host-meta` | `https://api.example.org/.well-known/host-meta` |
 | `/.well-known/nodeinfo` | `https://api.example.org/.well-known/nodeinfo` |
 
-- **With the web shell,** this is done: it redirects all three
+- **With the web shell,** this is done: it asks the API all three
   ([The web shell](web-shell.md#what-other-servers-ask-this-host)).
-- **On a static host,** add three redirects (302, keeping the query). In
+- **On a static host,** pass the three on to the API, keeping the query. In
   nginx:
 
   ~~~nginx
-  location /.well-known/ {
+  location ~ ^/\.well-known/(webfinger|host-meta|nodeinfo)$ {
+      proxy_pass https://api.example.org;
+      proxy_set_header Host api.example.org;
+      proxy_ssl_server_name on;
+      proxy_hide_header Access-Control-Allow-Origin;
       add_header Access-Control-Allow-Origin * always;
-      return 302 https://api.example.org$request_uri;
   }
   ~~~
 
@@ -354,7 +360,8 @@ them. A public note they post arrives there within seconds.
 
 | What is seen | Likely why |
 | --- | --- |
-| Nobody here is found by their handle from another server | The web app's host does not send `/.well-known/webfinger` on to the API (step 5). Try the `curl` of step 6 |
+| Nobody here is found by their handle from another server | The web app's host does not answer `/.well-known/webfinger` with the API's answer (step 5). Try the `curl` of step 6 |
+| A group here is found by its address on Pixelfed, not by its handle | The web app's host answers `/.well-known/webfinger` with a redirect, which Pixelfed does not follow (step 5) |
 | One person is not found | They have not turned it on; or their profile is not open to everybody; or the other server asked earlier and is remembering the answer |
 | The Fediverse card says the server has no address other servers can reach | The `PUBLIC_` settings, or `DOMAIN_NAME` and `ENV`, say `localhost`, a private address, or `http` (step 3) |
 | The card says the server keeps what is on it to its members | `SITE_READ_ACCESS` is not `public` (step 2) |
@@ -630,6 +637,7 @@ What the group repeats is kept on it, and a post in it stays its author's:
 | Its author's own `Delete` of a post it repeated | The post is taken away, as the group's server may not repeat the deletion |
 | An `Announce` of a comment, a reply in its thread | Read from its own server, kept under what it answers, its writer's own. A reply that answers nothing in the group's thread here is not kept |
 | An `Announce` of a `Delete` of a comment | Taken away, as its moderators remove a comment |
+| An `Announce` of a `Delete` of a post or a reply made here | Removed here too, in the group's name, when it is in the group or in one of its threads: its moderators removed it, as FEP-1b12 has them do, and the group reads the same on both servers. It goes as a deletion here goes, its thread with it. The only thing sent from elsewhere that removes what was made here |
 
 1. **Only a group somebody here follows.** A group nobody here follows repeats
    nothing here.
@@ -1295,7 +1303,8 @@ is dropped; the rest of a thread is not fetched from its server.
 Taken away where it was written, it is taken away here, the thread is
 counted again (one that people here have answered is emptied and kept, as a
 reply here is when it is removed after being answered: what was said under
-it is theirs, and nothing sent from outside removes what was made here), and the news of it goes with it: the service says on the bus
+it is theirs, and nothing sent from outside removes what was made here, but
+a group's removal in its own thread, [above](#following-a-group-on-another-server)), and the news of it goes with it: the service says on the bus
 that it is gone (`federation.medium.text-service.note.deleted.v1`), and
 notification-service removes what it told anybody of the reply.
 

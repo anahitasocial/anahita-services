@@ -1,7 +1,7 @@
 #!/bin/sh
 # Makes the certificates for the federation lab (the `fedi-lab` profile in
 # docker-compose.yml): a private certificate authority, and one certificate
-# signed by it for the three names the lab answers to.
+# signed by it for the names the lab answers to.
 #
 # Other servers are only spoken to over https, at a name, so trying
 # federation on one machine needs both. The names end in .test, which is
@@ -13,10 +13,20 @@
 set -eu
 
 DIR="${FEDI_LAB_CERTS_DIR:-./fedi-lab/certs}"
-NAMES="anahita.test api.anahita.test gts.test"
+NAMES="anahita.test api.anahita.test gts.test pixelfed.test"
+
+# Made again when a name was added since: a server is reached only at a
+# name its certificate holds.
+covers_all() {
+    held=$(openssl x509 -in "$DIR/tls.crt" -noout -ext subjectAltName 2>/dev/null)
+    for name in $NAMES; do
+        case "$held" in *"DNS:$name"*) ;; *) return 1 ;; esac
+    done
+}
 
 if [ -f "$DIR/tls.crt" ] && [ -f "$DIR/tls.key" ] && [ -f "$DIR/ca.crt" ] \
-    && openssl x509 -in "$DIR/tls.crt" -noout -checkend 2592000 >/dev/null 2>&1; then
+    && openssl x509 -in "$DIR/tls.crt" -noout -checkend 2592000 >/dev/null 2>&1 \
+    && covers_all; then
     exit 0
 fi
 

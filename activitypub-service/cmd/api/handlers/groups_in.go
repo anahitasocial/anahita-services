@@ -38,9 +38,43 @@ func (h *Handlers) groupRepeats(ctx context.Context, group *entities.AnahitaNode
 	case "Note", "Page":
 		return h.keepGroupPost(ctx, group, inner.ID)
 	case "Delete":
+		if h.Site.IsOurs(inner.ObjectID()) {
+			return h.removedByGroupThere(group, inner.ObjectID())
+		}
 		return h.takeDown(kept, inner.ObjectID())
 	}
 	return nil
+}
+
+// Removals is what deletes a post made here, as its deletion here is made:
+// its thread with it, and said to have gone (graph-grpc's medium Delete).
+type Removals interface {
+	Delete(id int64, viewer *entities.Viewer) error
+}
+
+// removedByGroupThere is a post made here in a group of another server, or
+// a reply here in one of its threads, that the group removed, as its
+// moderators do: it goes here too, in the group's name, so that the group
+// reads the same on both servers (roadmap row 73; the user, 2026-12-11).
+// Nothing else sent from elsewhere removes what was made here.
+func (h *Handlers) removedByGroupThere(group *entities.AnahitaNode, address string) error {
+	if h.Removals == nil {
+		return nil
+	}
+	post := h.answeredHere(address)
+	if post == nil || post.IsRemote() {
+		return nil
+	}
+	inGroup := post.OwnerID == group.ID && post.OwnerType == constants.NodeActorActivityPubGroupEntityType
+	if !inGroup && post.RootID > 0 {
+		inGroup = h.groupOwnsThread(group.ID, post.RootID)
+	}
+	if !inGroup {
+		return nil
+	}
+	remover := entities.NewViewer()
+	remover.ID = group.ID
+	return h.Removals.Delete(post.ID, remover)
 }
 
 // groupAnnounced is a group repeating something, here where it is followed.

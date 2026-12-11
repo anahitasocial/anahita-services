@@ -434,30 +434,72 @@ func TestTextIsMadePlainAndCut(t *testing.T) {
 }
 
 // The web app's host is where other servers come looking; what they look
-// for is the API's to answer.
-func TestWhatOtherServersLookForIsSentOnToTheAPI(t *testing.T) {
+// for is the API's to answer, and its answer is given from here, for not
+// every server follows a redirect (roadmap row 73).
+func TestWhatOtherServersLookForIsAnsweredByTheAPI(t *testing.T) {
+	asked := []string{}
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		asked = append(asked, r.URL.RequestURI())
+		switch r.URL.Path {
+		case "/.well-known/webfinger":
+			if r.URL.Query().Get("resource") != "acct:ana@example.org" {
+				http.NotFound(w, r)
+				return
+			}
+			w.Header().Set("Content-Type", "application/jrd+json")
+			_, _ = w.Write([]byte(`{"subject":"acct:ana@example.org"}`))
+		case "/.well-known/nodeinfo":
+			http.Redirect(w, r, "/nodeinfo/2.1", http.StatusFound)
+		default:
+			w.Header().Set("Content-Type", "application/xrd+xml")
+			_, _ = w.Write([]byte("<XRD/>"))
+		}
+	}))
+	defer api.Close()
+
 	s, _ := newServer(t)
-	s.APIURL = "https://api.example.org"
+	s.APIURL = api.URL
 
 	found := get(s, "/.well-known/webfinger?resource=acct:ana@example.org")
-	if found.Code != http.StatusFound || found.Header().Get("Location") != "https://api.example.org/.well-known/webfinger?resource=acct:ana@example.org" {
-		t.Errorf("webfinger: %d to %q", found.Code, found.Header().Get("Location"))
+	if found.Code != http.StatusOK || found.Body.String() != `{"subject":"acct:ana@example.org"}` {
+		t.Errorf("webfinger: %d %q", found.Code, found.Body.String())
+	}
+	if found.Header().Get("Content-Type") != "application/jrd+json" {
+		t.Errorf("said to be %q", found.Header().Get("Content-Type"))
 	}
 	if found.Header().Get("Access-Control-Allow-Origin") != "*" {
 		t.Error("a page on another site could not ask")
 	}
-	for _, path := range []string{"/.well-known/host-meta", "/.well-known/nodeinfo"} {
-		if got := get(s, path); got.Code != http.StatusFound || got.Header().Get("Location") != "https://api.example.org"+path {
-			t.Errorf("%s: %d to %q", path, got.Code, got.Header().Get("Location"))
-		}
+	if asked[0] != "/.well-known/webfinger?resource=acct:ana@example.org" {
+		t.Errorf("the API was asked %q", asked[0])
 	}
 
-	// Nothing else under that name is sent anywhere, and it is not a page.
-	if other := get(s, "/.well-known/webfinger/../../people/ana"); other.Header().Get("Location") != "" {
-		t.Errorf("sent on to %q", other.Header().Get("Location"))
+	// Somebody not there is not there here either.
+	if got := get(s, "/.well-known/webfinger?resource=acct:nobody@example.org"); got.Code != http.StatusNotFound {
+		t.Errorf("nobody: %d", got.Code)
+	}
+	if got := get(s, "/.well-known/host-meta"); got.Code != http.StatusOK || got.Body.String() != "<XRD/>" {
+		t.Errorf("host-meta: %d %q", got.Code, got.Body.String())
+	}
+	// A redirect the API answers with is passed on, not followed.
+	if got := get(s, "/.well-known/nodeinfo"); got.Code != http.StatusFound || got.Header().Get("Location") != "/nodeinfo/2.1" {
+		t.Errorf("nodeinfo: %d to %q", got.Code, got.Header().Get("Location"))
 	}
 
-	// With no API named, there is nothing to send anybody on to.
+	// Nothing else under that name is asked of the API, and it is not a page.
+	before := len(asked)
+	get(s, "/.well-known/webfinger/../../people/ana")
+	if len(asked) != before {
+		t.Errorf("asked %q", asked[before:])
+	}
+
+	// An API that does not answer is said to be so.
+	api.Close()
+	if got := get(s, "/.well-known/host-meta"); got.Code != http.StatusBadGateway {
+		t.Errorf("with the API down: %d", got.Code)
+	}
+
+	// With no API named, there is nobody to ask.
 	s.APIURL = ""
 	if got := get(s, "/.well-known/webfinger?resource=acct:ana@example.org"); got.Code != http.StatusNotFound {
 		t.Errorf("with no API: %d", got.Code)

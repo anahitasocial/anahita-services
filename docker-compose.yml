@@ -1547,8 +1547,10 @@ services:
     image: nginx:alpine
     profiles: ["fedi-lab"]
     restart: unless-stopped
+    # For a browser alone: the servers reach it over Docker's network.
+    # FEDI_LAB_PORT when something else holds 443, such as a tunnel.
     ports:
-      - "443:443"
+      - "${FEDI_LAB_PORT:-443}:443"
     volumes:
       - ./fedi-lab/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./fedi-lab/certs:/certs:ro
@@ -1559,6 +1561,7 @@ services:
           - anahita.test
           - api.anahita.test
           - gts.test
+          - pixelfed.test
 
 # GoToSocial: a small server that speaks ActivityPub, as Mastodon does. What
 # this installation follows, is followed by, and exchanges posts with, to
@@ -1593,6 +1596,111 @@ services:
       anahita-network:
         ipv4_address: 172.20.1.51
 
+# Pixelfed, with its groups, which federate as FEP-1b12 has them: what a
+# group here is tried against first (roadmap row 73). A profile of its own,
+# `make fedi_lab_pixelfed`, since no image of a version with groups is
+# published yet: it runs the image PIXELFED_LAB_IMAGE names, built from
+# its source (docs/federation-lab.md, "Pixelfed and its groups").
+  pixelfed:
+    image: ${PIXELFED_LAB_IMAGE:-pixelfed-lab}
+    profiles: ["fedi-lab-pixelfed"]
+    restart: unless-stopped
+    env_file: &pixelfed-env
+      - ./fedi-lab/certs/pixelfed.env
+    environment: &pixelfed-environment
+      APP_NAME: Pixelfed lab
+      APP_ENV: production
+      APP_URL: https://pixelfed.test
+      APP_DOMAIN: pixelfed.test
+      ADMIN_DOMAIN: pixelfed.test
+      SESSION_DOMAIN: pixelfed.test
+      TRUST_PROXIES: "*"
+      OPEN_REGISTRATION: "false"
+      ENFORCE_EMAIL_VERIFICATION: "false"
+      # Tokens made by hand, to drive it from a terminal.
+      OAUTH_PAT_ENABLED: "true"
+      DB_CONNECTION: mysql
+      DB_HOST: pixelfed-db
+      DB_PORT: "3306"
+      DB_DATABASE: pixelfed
+      DB_USERNAME: pixelfed
+      DB_PASSWORD: pixelfed-lab
+      REDIS_CLIENT: phpredis
+      REDIS_HOST: pixelfed-redis
+      REDIS_PASSWORD: "null"
+      REDIS_PORT: "6379"
+      SESSION_DRIVER: database
+      CACHE_STORE: redis
+      QUEUE_DRIVER: redis
+      BROADCAST_DRIVER: log
+      LOG_CHANNEL: stderr
+      MAIL_DRIVER: log
+      ACTIVITY_PUB: "true"
+      AP_REMOTE_FOLLOW: "true"
+      AP_INBOX: "true"
+      AP_OUTBOX: "true"
+      AP_SHAREDINBOX: "true"
+      GROUPS_ENABLED: "true"
+      GROUPS_FEDERATION: "true"
+      # It refuses, as it should, to fetch from a private address. In the
+      # lab every server is at one.
+      AP_ALLOWED_PRIVATE_ADDRESSES: 172.20.1.0/24
+      SSL_MODE: "off"
+      AUTORUN_ENABLED: "true"
+      AUTORUN_LARAVEL_MIGRATION: "true"
+      AUTORUN_LARAVEL_STORAGE_LINK: "true"
+    volumes: &pixelfed-volumes
+      - fedi-lab-pixelfed:/var/www/html/storage
+      # It trusts the lab's authority and nothing else, which is all there
+      # is to reach here.
+      - ./fedi-lab/certs/ca.crt:/etc/ssl/certs/ca-certificates.crt:ro
+    depends_on:
+      - pixelfed-db
+      - pixelfed-redis
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.60
+
+# What sends what Pixelfed posts and its groups repeat: its queues.
+  pixelfed-horizon:
+    image: ${PIXELFED_LAB_IMAGE:-pixelfed-lab}
+    profiles: ["fedi-lab-pixelfed"]
+    restart: unless-stopped
+    command: ["php", "artisan", "horizon"]
+    env_file: *pixelfed-env
+    environment:
+      <<: *pixelfed-environment
+      AUTORUN_ENABLED: "false"
+    volumes: *pixelfed-volumes
+    depends_on:
+      - pixelfed
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.61
+
+  pixelfed-db:
+    image: mysql:8.4
+    profiles: ["fedi-lab-pixelfed"]
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: pixelfed
+      MYSQL_USER: pixelfed
+      MYSQL_PASSWORD: pixelfed-lab
+      MYSQL_ROOT_PASSWORD: pixelfed-lab
+    volumes:
+      - fedi-lab-pixelfed-db:/var/lib/mysql
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.62
+
+  pixelfed-redis:
+    image: redis:8-alpine
+    profiles: ["fedi-lab-pixelfed"]
+    restart: unless-stopped
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.63
+
 networks:
     anahita-network:
         driver: bridge
@@ -1603,3 +1711,6 @@ networks:
 volumes:
     # What the lab's GoToSocial keeps. `make fedi_lab_reset` empties it.
     fedi-lab-gotosocial:
+    # What the lab's Pixelfed keeps. `make fedi_lab_pixelfed_reset` empties it.
+    fedi-lab-pixelfed:
+    fedi-lab-pixelfed-db:

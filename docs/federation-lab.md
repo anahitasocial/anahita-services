@@ -18,10 +18,11 @@ each at a name of its own, speaking to each other over https.
 11. [Looking somebody on GoToSocial up from here](#looking-somebody-on-gotosocial-up-from-here)
 12. [Asking as another server would](#asking-as-another-server-would)
 13. [Somebody moving their account](#somebody-moving-their-account)
-14. [Stopping and emptying it](#stopping-and-emptying-it)
-15. [Real servers, from the lab](#real-servers-from-the-lab)
-16. [What it is not](#what-it-is-not)
-17. [Where the code is](#where-the-code-is)
+14. [Pixelfed and its groups](#pixelfed-and-its-groups)
+15. [Stopping and emptying it](#stopping-and-emptying-it)
+16. [Real servers, from the lab](#real-servers-from-the-lab)
+17. [What it is not](#what-it-is-not)
+18. [Where the code is](#where-the-code-is)
 
 ## Why it is needed
 
@@ -40,8 +41,9 @@ though it can reach out: see [Real servers, from the lab](#real-servers-from-the
 | Name | What answers | Container |
 | --- | --- | --- |
 | `https://api.anahita.test` | This installation's API, as other servers reach it | the gateway, `nginx` |
-| `https://anahita.test` | The web app's host, where a handle such as `ana@anahita.test` is looked up | `web-shell`, when it is running |
+| `https://anahita.test` | The web app's host, where a handle such as `ana@anahita.test` is looked up: the API's answer, given by the front door | `web-shell`, when it is running |
 | `https://gts.test` | [GoToSocial](https://gotosocial.org), a small server that speaks ActivityPub as Mastodon does | `gotosocial` |
+| `https://pixelfed.test` | [Pixelfed](https://pixelfed.org), with its groups, when started ([below](#pixelfed-and-its-groups)) | `pixelfed` |
 
 While the lab is up, `activitypub-service` is this installation's part in
 it: `make fedi_lab` starts it again as the server `anahita.test`, reached at
@@ -51,7 +53,7 @@ and allowed to fetch from the private addresses the lab's servers are at
 `make fedi_lab_down` puts it back as it was.
 
 `fedi-lab-tls` is the front door: an nginx that holds the certificate and is
-known on the Docker network by all three names, so each server reaches the
+known on the Docker network by all these names, so each server reaches the
 other by name, as two servers on the internet would. The certificate is
 signed by an authority made for the lab (`scripts/fedi-lab-certs.sh`, in
 `fedi-lab/certs/`, which Git ignores). GoToSocial is told to trust that
@@ -67,9 +69,9 @@ make fedi_lab
 ~~~
 
 It is not started by `make up`, and takes port 443 on your machine while it
-runs. If something else holds that port, its front door does not start: a
-browser needs the port, and the servers, which speak over Docker's network, do
-not.
+runs. If something else holds that port, give it another, as
+`FEDI_LAB_PORT=8443 make fedi_lab`: a browser needs the port, and the
+servers, which speak over Docker's network, do not.
 
 A development database built again gives this installation a new key, and
 GoToSocial keeps the old one, so it refuses what is signed here with
@@ -80,7 +82,7 @@ GoToSocial keeps the old one, so it refuses what is signed here with
 Add the names to `/etc/hosts`:
 
 ~~~
-127.0.0.1 anahita.test api.anahita.test gts.test
+127.0.0.1 anahita.test api.anahita.test gts.test pixelfed.test
 ~~~
 
 and, to be spared the warnings, trust `fedi-lab/certs/ca.crt` in your
@@ -259,11 +261,44 @@ Moving away. GoToSocial moves nobody to an account that says it moved, and
 allows no second move within seven days of the last, so coming back cannot
 be tried in the same week.
 
+## Pixelfed and its groups
+
+Pixelfed's groups follow FEP-1b12, as Lemmy's communities do, and are what
+groups here are tried against (roadmap row 73). Pixelfed has no image of its
+groups to pull, so build one from its repository, with its own `Dockerfile`,
+and name it:
+
+~~~sh
+git clone https://github.com/pixelfed/pixelfed && cd pixelfed
+git checkout <the branch with the groups>
+docker build -t pixelfed-lab .
+cd - && make fedi_lab_pixelfed
+~~~
+
+`PIXELFED_LAB_IMAGE` names another image. `make fedi_lab_pixelfed` starts the
+lab, then Pixelfed, its queue worker (Horizon), its MySQL and its Redis,
+with an application key made once in `fedi-lab/certs/pixelfed.env`. It is
+told to trust the lab's authority, to fetch from the lab's private addresses
+(`AP_ALLOWED_PRIVATE_ADDRESSES`), to turn groups on, and to allow personal
+access tokens (`OAUTH_PAT_ENABLED`), so it can be driven from a script.
+
+1. **Somebody on it:** `docker compose exec pixelfed php artisan user:create`.
+2. **A token,** under Settings › Applications at `https://pixelfed.test`.
+   Its keys are made again when it starts again, and the tokens with them.
+3. **Its group API** is `/api/v1.2/groups`: `search?q=@name@anahita.test`
+   finds a group here, `{id}/join` follows it, `{id}/posts` posts in it,
+   `DELETE {id}/posts/{post}` removes a post as its admin.
+4. **It remembers a failed lookup for an hour.**
+   `docker compose exec pixelfed php artisan cache:clear` forgets it.
+5. **Its own user 1** is refused a token by Passport, the library its
+   tokens come from; use a second account for scripts.
+
 ## Stopping and emptying it
 
 ~~~sh
-make fedi_lab_down     # stop it; what GoToSocial holds is kept
-make fedi_lab_reset    # stop it and empty GoToSocial
+make fedi_lab_down             # stop it; what GoToSocial holds is kept
+make fedi_lab_reset            # stop it and empty GoToSocial
+make fedi_lab_pixelfed_reset   # stop Pixelfed and empty it
 ~~~
 
 **Empty it whenever this installation's identity changes** (a fresh
@@ -301,7 +336,8 @@ containers's requests go out as anybody's do.
 | What | Where |
 | --- | --- |
 | The profile, its two containers and its volume | `docker-compose.yml`, `fedi-lab` |
+| Pixelfed's four containers and two volumes | `docker-compose.yml`, `fedi-lab-pixelfed` |
 | The front door | `fedi-lab/nginx.conf` |
 | The certificates | `scripts/fedi-lab-certs.sh` → `fedi-lab/certs/` |
 | A token for a GoToSocial account | `fedi-lab/gts-token.sh` |
-| `fedi_lab`, `fedi_lab_down`, `fedi_lab_reset` | `Makefile` |
+| `fedi_lab`, `fedi_lab_down`, `fedi_lab_reset`, `fedi_lab_pixelfed`, `fedi_lab_pixelfed_reset` | `Makefile` |

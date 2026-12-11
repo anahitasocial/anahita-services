@@ -25,7 +25,7 @@ communities are the ones Anahita is likeliest to share a social graph with.
 | 3 | A group here on the fediverse, its followers' posts repeated by it | ✅ |
 | 4 | Posts from elsewhere in a group here, and looking after them | ✅ |
 | 5 | The web app | ✅ |
-| 6 | Tried against Pixelfed first, then Lemmy, Friendica and NodeBB; the docs | ⬜ |
+| 6 | Tried against Pixelfed first, then Lemmy, Friendica and NodeBB; the docs | ➡️ |
 
 **Phase 1 is built** (2026-12-11, rebuilt after the first attempt was rolled back): the API, with its tests. A group is read
 as a `Group` (`remote/actor.go`), kept as `node.actor.activitypub-service.group.v1`,
@@ -172,6 +172,35 @@ the others, is next, after deployment.
 3. The web app's Admins card is left out when a profile names no admins,
    as a group of another server names none here.
 
+**Phase 6 is under way** (2026-12-11): tried in the federation lab against
+Pixelfed's groups (its `newui` branch), which the lab now runs
+([Pixelfed and its groups](../federation-lab.md#pixelfed-and-its-groups)).
+Following a group there, its posts kept here, posting and replying both
+ways and an author's own deletion work; so do a group here followed from
+Pixelfed, its posts repeated, its admins' removal and their block. Lemmy,
+Friendica and NodeBB are next, then real groups from banu.io after
+deployment.
+
+**Found, and put right, in phase 6:**
+
+1. A reply here to a post from elsewhere in a group here answered the group
+   instead of the post's author, and was not sent (`answers`, in
+   `notes.go`).
+2. A group elsewhere whose moderators removed a post made here repeated the
+   `Delete`, and the post stayed here, by the graph's rule that nothing
+   sent from elsewhere removes what was made here. Now it is removed here
+   too, in the group's name, when it is in the group or one of its threads
+   (`removedByGroupThere`, in `groups_in.go`; the user, 2026-12-11): the
+   group reads the same on both servers, as FEP-1b12 has it.
+3. The web app's host answered `/.well-known/webfinger` with a redirect to
+   the API, which RFC 7033 allows and Pixelfed's groups do not follow, so a
+   group here was not found by its handle there. The web shell now gives
+   the API's answer itself, with a 200 (`wellKnown`, in
+   `web-shell/shell/server.go`).
+4. Pixelfed names a group here and its followers by the host of their
+   actor's address, `api.example.org`, not the handle's. Left as it is: it
+   is where the actors are, and WebFinger answers for both.
+
 ## Contents
 
 1. [What there is](#what-there-is)
@@ -306,7 +335,8 @@ Proposed here, for the user to read.
     group is the group's `Block`, with the group as `target`, as Lemmy's
     ban. A `Delete` repeated by a group elsewhere removes the post here
     (the graph removes a post from elsewhere in its owner's name, and the
-    group is its owner).
+    group is its owner), and so it does a post or a reply made here in the
+    group or one of its threads, in the group's name (phase 6's note 2).
 11. **A group elsewhere is a profile from elsewhere of a type of its own,**
     `node.actor.activitypub-service.group.v1`. `type` is read as a list,
     and `Group` anywhere in it is a group. It is followed with the same

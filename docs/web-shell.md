@@ -246,8 +246,11 @@ people follow a blog, a newsroom or a library without an account anywhere
 
 Somebody here is known elsewhere as `ana@example.org`, so a server that
 wants to find them asks `example.org`, the web app's host, where they are. The
-shell knows nothing of people; the API does. So three addresses are answered
-with a redirect to the same path on the API, with whatever was asked:
+shell knows nothing of people; the API does. So for three addresses the
+shell asks the API the same question, at the same path, and gives its answer
+as it came: its status, its `Content-Type` and its body, with
+`Access-Control-Allow-Origin: *`. A redirect would be allowed (RFC 7033), but
+not every server follows one, and Pixelfed's groups do not:
 
 | Address | What it is for |
 | --- | --- |
@@ -256,7 +259,9 @@ with a redirect to the same path on the API, with whatever was asked:
 | `/.well-known/nodeinfo` | What software this is and how many use it |
 
 The API's address is `PUBLIC_API_URL`, or `https://api.DOMAIN_NAME` when
-that is not set. activitypub-service answers WebFinger there.
+that is not set. activitypub-service answers WebFinger there. The shell
+waits ten seconds for it and answers 502 when it does not answer; a redirect
+the API answers with is passed on, not followed.
 
 ## Running it
 
@@ -314,7 +319,7 @@ Without that, nobody here can be found by their handle.
 
 | What | Where |
 | --- | --- |
-| What it sends, and the `/.well-known` redirects | `web-shell/shell/server.go` (`ServeHTTP`, `file`, `page`, `image`, `wellKnown`) |
+| What it sends, and the API's answers under `/.well-known` | `web-shell/shell/server.go` (`ServeHTTP`, `file`, `page`, `image`, `wellKnown`) |
 | Which pages are described | `web-shell/shell/pages.go` (`Resolve`, `ResolveImage`) |
 | What is never described | `web-shell/shell/pages.go` (`IsPublic`), with `anahita-libs/policy/policy.go` (`MembersOnly`) |
 | Writing the tags into `index.html` | `web-shell/shell/template.go` (`NewTemplate`, `Render`) |

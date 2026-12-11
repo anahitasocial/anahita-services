@@ -33,6 +33,20 @@ Releases before v1.0.17 are described on GitHub, under
   the group keeps what they post and repeats it to its followers.
 - What its admins remove from it, and whom they block, is sent to other
   servers as the group's moderators' removals and bans.
+- A post made here in a group on another server, or a reply here in one of
+  its threads, that the group's moderators remove there is removed here
+  too, so that the group reads the same on both servers.
+- The federation lab runs Pixelfed, with its groups, at `pixelfed.test`
+  (`make fedi_lab_pixelfed`), and takes another port than 443 with
+  `FEDI_LAB_PORT`.
+
+### Changed
+
+- The web app's host answers what other servers ask it under
+  `/.well-known` (WebFinger, host-meta and NodeInfo) with the API's answer
+  and a 200, not a redirect to the API, which not every server follows:
+  Pixelfed now finds a group here by its handle. A static host in front of
+  the web app does the same ([Federation](docs/federation.md), step 5).
 
 ## v1.14.0 Birth, 2026-12-09
 

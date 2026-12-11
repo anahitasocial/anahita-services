@@ -539,6 +539,36 @@ func alicesPostKeptInBajor(t *testing.T) (*inboxWorld, *entities.AnahitaNode, *e
 	return w, alice, kept
 }
 
+// THE RULE THIS GUARDS: a reply here to a post from elsewhere in a group here
+// answers whoever wrote that post, and the group repeats it. The post is the
+// group's, which is nobody's elsewhere, and was once taken for its writer:
+// the reply then went nowhere (found against Pixelfed in the lab).
+func TestAReplyHereToAPostFromElsewhereInAGroupHereGoesOut(t *testing.T) {
+	w, _, kept := alicesPostKeptInBajor(t)
+	kept.Access = constants.AnahitaAccessPublic
+	w.nodes.people = append(w.nodes.people, anasReply(kept.ID, kept.ID))
+
+	if err := w.h.HandleEvent(made(replyID)); err != nil {
+		t.Fatal(err)
+	}
+	if sent, _ := w.objects.Read(replyID); sent == nil {
+		t.Fatalf("ana's reply did not go out: %s", targets(w.queue.sent))
+	}
+	var answered bool
+	for _, each := range w.queue.sent {
+		if each.actorID == anaID {
+			object, _ := each.payload["object"].(map[string]any)
+			answered = answered || object["inReplyTo"] == alicesPostInBajor
+		}
+	}
+	if !answered {
+		t.Errorf("the reply does not answer alice's post: %s", targets(w.queue.sent))
+	}
+	if got := repeated(t, w.queue.sent); len(got["Create"]) == 0 {
+		t.Errorf("the reply was repeated as %v", got)
+	}
+}
+
 // inner is the activity inside each Announce the group sent.
 func inner(sent []queued) []map[string]any {
 	var all []map[string]any

@@ -100,6 +100,7 @@ func main() {
 		Edges:       services.NewGraphEdgeGRPC(config),
 		BlockEdges:  services.NewSocialgraphBlockGRPC(config),
 		MuteEdges:   services.NewSocialgraphMuteGRPC(config),
+		Removals:    services.NewMediaGRPC(config),
 		Crypt:       secrets,
 		Limiter:     session,
 		Session:     session,

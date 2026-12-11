@@ -554,7 +554,7 @@ by servers this one may never hear from again.
    down for an afternoon. Each protocol's service has a table of its own and
    any number of workers on it; a row is handed to one at a time.
 7. **The web app's host answers what other servers ask it under
-   `/.well-known`** by sending them on to the API
+   `/.well-known`** with the API's answers
    ([The web shell](web-shell.md)).
 
 Federation is built on this; see [Federation](federation.md), and to try
