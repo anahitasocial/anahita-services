@@ -1564,6 +1564,10 @@ services:
           - pixelfed.test
           - lemmy.test
           - friendica.test
+          - nodebb.test
+      # Where NodeBB reaches it: see nodebb, below.
+      fedi-lab-public:
+        ipv4_address: 11.11.11.2
 
 # GoToSocial: a small server that speaks ActivityPub, as Mastodon does. What
 # this installation follows, is followed by, and exchanges posts with, to
@@ -1806,12 +1810,77 @@ services:
       anahita-network:
         ipv4_address: 172.20.1.68
 
+# NodeBB, whose categories are groups: the last of the four a group here is
+# tried against (roadmap row 73). The version real servers run, with Redis.
+# A profile of its own, `make fedi_lab_nodebb`.
+  nodebb:
+    image: ghcr.io/nodebb/nodebb:${NODEBB_LAB_VERSION:-4.16.9}
+    profiles: ["fedi-lab-nodebb"]
+    restart: unless-stopped
+    environment:
+      # Its first start installs it from these, not from its web installer;
+      # its admin's password is the lab's alone.
+      NODEBB_INIT_VERB: setup
+      NODEBB_URL: https://nodebb.test
+      NODEBB_PORT: "4567"
+      NODEBB_ADMIN_USERNAME: moss
+      NODEBB_ADMIN_PASSWORD: nodebb-lab-only
+      NODEBB_ADMIN_EMAIL: moss@nodebb.test
+      NODEBB_DB: redis
+      NODEBB_DB_HOST: nodebb-redis
+      NODEBB_DB_PORT: "6379"
+      NODEBB_DB_NAME: "0"
+      # It trusts the lab's authority, beside the usual ones.
+      NODE_EXTRA_CA_CERTS: /fedi-lab-certs/ca.crt
+    volumes:
+      - fedi-lab-nodebb-config:/opt/config
+      - fedi-lab-nodebb-build:/usr/src/app/build
+      - ./fedi-lab/certs:/fedi-lab-certs:ro
+    depends_on:
+      - nodebb-redis
+    # It refuses to reach a private address, as it should, and has no
+    # setting to allow one; every server in the lab is at one. So it reaches
+    # the lab's front door on a network of its own whose addresses it takes
+    # for public ones.
+    extra_hosts:
+      - "anahita.test:11.11.11.2"
+      - "api.anahita.test:11.11.11.2"
+      - "gts.test:11.11.11.2"
+      - "pixelfed.test:11.11.11.2"
+      - "lemmy.test:11.11.11.2"
+      - "friendica.test:11.11.11.2"
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.69
+      fedi-lab-public:
+        ipv4_address: 11.11.11.3
+
+  nodebb-redis:
+    image: redis:7-alpine
+    profiles: ["fedi-lab-nodebb"]
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - fedi-lab-nodebb-redis:/data
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.70
+
 networks:
     anahita-network:
         driver: bridge
         ipam:
             config:
                 - subnet: 172.20.1.0/24
+    # The federation lab's front door and NodeBB alone, at addresses NodeBB
+    # takes for public ones, which it must reach to federate. They are real
+    # addresses on the internet, eight of them, out of reach of those two
+    # containers alone while the lab is up.
+    fedi-lab-public:
+        driver: bridge
+        ipam:
+            config:
+                - subnet: 11.11.11.0/29
 
 volumes:
     # What the lab's GoToSocial keeps. `make fedi_lab_reset` empties it.
@@ -1824,3 +1893,7 @@ volumes:
     # What the lab's Friendica keeps. `make fedi_lab_friendica_reset` empties it.
     fedi-lab-friendica:
     fedi-lab-friendica-db:
+    # What the lab's NodeBB keeps. `make fedi_lab_nodebb_reset` empties it.
+    fedi-lab-nodebb-config:
+    fedi-lab-nodebb-build:
+    fedi-lab-nodebb-redis:

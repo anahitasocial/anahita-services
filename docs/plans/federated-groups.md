@@ -185,8 +185,11 @@ it away here (note 2). Then against Friendica 2026.05, the version real
 servers run
 ([Friendica and its groups](../federation-lab.md#friendica-and-its-groups)):
 the same, both ways, once an author's deletion and a removal were read from
-the group's taken-back repeat (notes 6 and 7). NodeBB is next, then real
-groups from banu.io after deployment.
+the group's taken-back repeat (notes 6 and 7). Then against NodeBB 4.16.9
+([NodeBB and its categories](../federation-lab.md#nodebb-and-its-categories)):
+the same, both ways, once its topics, which are `Article`s, were kept
+(note 8); its admin's deletion of a topic made here takes it away here, by
+its taken-back repeat. Real groups from banu.io are next, after deployment.
 
 **Found, and put right, in phase 6:**
 
@@ -219,6 +222,11 @@ groups from banu.io after deployment.
    post, too, and a post made here stayed. It is removed here now, as in
    note 2, in the group's name and only when it is in the group or one of
    its threads (the user, 2026-12-11).
+8. NodeBB sends a topic as an `Article`, always with a title, and a post in
+   a group was kept only as a `Note` or a `Page`: nothing NodeBB posted in a
+   group arrived, either way. An `Article` is kept as a `Page` is, as a post
+   in a group alone, its title its first line (`groupPost`, in
+   `groups_in.go`).
 
 **What Lemmy does that is left as it is, in phase 6:**
 
@@ -238,6 +246,24 @@ groups from banu.io after deployment.
 4. It answers 400 for anything it will not take, which a server reading
    RFC 9421 alone answers too; so each refusal is sent once more, signed
    that way, and refused again. Harmless.
+
+**What NodeBB does that is left as it is, in phase 6:**
+
+1. It answers 424 to a group's repeat of one of its own posts sent back to
+   it, which it cannot read back (its `resolveActivity` passes on the
+   post's number, not its address). Sent again for two days, as anything
+   else not taken; harmless.
+2. It sends nothing when its admin deletes a post from another server, so
+   a reply made here and deleted there stays here.
+3. It does not take a group's removal of a post by one of its own people:
+   it answers `Reject`, and leaves the request unanswered until it times
+   out. Nor does it read a group's `Block`.
+4. It names a group here by the host of its address,
+   `name@api.example.org`, as Pixelfed does (note 4 above); a person by
+   their handle.
+5. It repeats a reply made here, in a group here, back to the group, in its
+   own server's name and with a key that is not that one's; refused, and
+   sent again for as long as it tries.
 
 ## Contents
 
@@ -380,7 +406,8 @@ Proposed here, for the user to read.
     and `Group` anywhere in it is a group. It is followed with the same
     button and the same `Follow`. What it repeats (`Announce` of a
     `Create`) is kept as a post on it, written by its author, fetched as
-    any profile from elsewhere is. A `Page` keeps its `name` as its first
+    any profile from elsewhere is. A `Page`, or an `Article` (NodeBB's
+    topic), keeps its `name` as its first
     line, unless its words begin with it already, or it is Pixelfed's
     `Photo` or `Photos`, said of pictures with no words. It is then in its followers' feeds with
     nothing changed in the feeds, which show what the profiles they follow

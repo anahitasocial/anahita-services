@@ -13,7 +13,7 @@
 set -eu
 
 DIR="${FEDI_LAB_CERTS_DIR:-./fedi-lab/certs}"
-NAMES="anahita.test api.anahita.test gts.test pixelfed.test lemmy.test friendica.test"
+NAMES="anahita.test api.anahita.test gts.test pixelfed.test lemmy.test friendica.test nodebb.test"
 
 # Made again when a name was added since: a server is reached only at a
 # name its certificate holds.

@@ -14,8 +14,8 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Added
 
-- A group on another server, a community on Lemmy or Pixelfed or a group
-  on Friendica, looked up by `!name@server` and followed as a person is.
+- A group on another server, a community on Lemmy or Pixelfed, a group
+  on Friendica or a category on NodeBB, looked up by `!name@server` and followed as a person is.
   What it repeats is kept on it, written by its author, and its recent posts
   are read when it is first followed; what it takes back goes. Its handle, `name@server`, leads to it as a group, read at
   `GET /groups/:id` with nothing for anybody here to change or run.
@@ -40,9 +40,10 @@ Releases before v1.0.17 are described on GitHub, under
   taken back.
 - The federation lab runs Pixelfed, with its groups, at `pixelfed.test`
   (`make fedi_lab_pixelfed`), Lemmy 0.19, with its communities, at
-  `lemmy.test` (`make fedi_lab_lemmy`), and Friendica 2026.05, with its
-  groups, at `friendica.test` (`make fedi_lab_friendica`), and takes another
-  port than 443 with `FEDI_LAB_PORT`.
+  `lemmy.test` (`make fedi_lab_lemmy`), Friendica 2026.05, with its
+  groups, at `friendica.test` (`make fedi_lab_friendica`), and NodeBB
+  4.16, with its categories, at `nodebb.test` (`make fedi_lab_nodebb`), and
+  takes another port than 443 with `FEDI_LAB_PORT`.
 
 ### Changed
 

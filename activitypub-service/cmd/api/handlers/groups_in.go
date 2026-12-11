@@ -35,7 +35,7 @@ func (h *Handlers) groupRepeats(ctx context.Context, group *entities.AnahitaNode
 	switch inner.Type {
 	case "Create", "Update":
 		return h.keepGroupPost(ctx, group, inner.ObjectID())
-	case "Note", "Page":
+	case "Note", "Page", "Article":
 		return h.keepGroupPost(ctx, group, inner.ID)
 	case "Delete":
 		if h.Site.IsOurs(inner.ObjectID()) {
@@ -146,9 +146,9 @@ func (h *Handlers) fetchGroupPost(ctx context.Context, groupURI, address string)
 		log.Printf("a post a group repeated, at %s, could not be read: %v", address, err)
 		return nil, nil, nil
 	}
-	// A Note, or a Page, which is what a post in a group is (Lemmy and
-	// Pixelfed send a Page; a Note is a post with no title).
-	if (note.Type != "Note" && note.Type != "Page") || note.ID == "" || !sameHost(note.ID, address) || len(note.ID) > 512 {
+	// A post in a group: a Note, or a Page or an Article, which have a
+	// title (groupPost).
+	if !groupPost(note.Type) || note.ID == "" || !sameHost(note.ID, address) || len(note.ID) > 512 {
 		return nil, nil, nil
 	}
 	if !note.IsPublic() || !sameHost(note.Author(), note.ID) || h.accountRefused(note.Author()) {
@@ -171,13 +171,21 @@ func (h *Handlers) fetchGroupPost(ctx context.Context, groupURI, address string)
 	return &note, author, nil
 }
 
-// pageContent is the words of a post as they are kept. A Page's title is its
-// first line, as Lemmy and the forums have it, unless its words begin with it
-// already. Pixelfed's pictures in a group have "Photo" or "Photos" for a
-// title, which says nothing, so it is not kept.
+// groupPost says whether a post of this type may be one in a group: a Note,
+// a post with no title; a Page, which Lemmy and Pixelfed send for one with a
+// title; or an Article, which NodeBB sends for a topic, always titled. A
+// Page or an Article is kept only as a post in a group (keepNote).
+func groupPost(kind string) bool {
+	return kind == "Note" || kind == "Page" || kind == "Article"
+}
+
+// pageContent is the words of a post as they are kept. The title of a Page
+// or an Article is its first line, as Lemmy and the forums have it, unless
+// its words begin with it already. Pixelfed's pictures in a group have
+// "Photo" or "Photos" for a title, which says nothing, so it is not kept.
 func pageContent(note *ap.ReceivedNote) string {
 	name := strings.TrimSpace(note.Name)
-	if note.Type != "Page" || name == "" || name == "Photo" || name == "Photos" {
+	if note.Type == "Note" || name == "" || name == "Photo" || name == "Photos" {
 		return note.Content
 	}
 	if strings.HasPrefix(strings.TrimSpace(federation.PostToMarkdown(note.Content)), name) {

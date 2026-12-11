@@ -21,10 +21,11 @@ each at a name of its own, speaking to each other over https.
 14. [Pixelfed and its groups](#pixelfed-and-its-groups)
 15. [Lemmy and its communities](#lemmy-and-its-communities)
 16. [Friendica and its groups](#friendica-and-its-groups)
-17. [Stopping and emptying it](#stopping-and-emptying-it)
-18. [Real servers, from the lab](#real-servers-from-the-lab)
-19. [What it is not](#what-it-is-not)
-20. [Where the code is](#where-the-code-is)
+17. [NodeBB and its categories](#nodebb-and-its-categories)
+18. [Stopping and emptying it](#stopping-and-emptying-it)
+19. [Real servers, from the lab](#real-servers-from-the-lab)
+20. [What it is not](#what-it-is-not)
+21. [Where the code is](#where-the-code-is)
 
 ## Why it is needed
 
@@ -48,6 +49,7 @@ though it can reach out: see [Real servers, from the lab](#real-servers-from-the
 | `https://pixelfed.test` | [Pixelfed](https://pixelfed.org), with its groups, when started ([below](#pixelfed-and-its-groups)) | `pixelfed` |
 | `https://lemmy.test` | [Lemmy](https://join-lemmy.org), with its communities, when started ([below](#lemmy-and-its-communities)) | `lemmy` |
 | `https://friendica.test` | [Friendica](https://friendi.ca), with its groups, when started ([below](#friendica-and-its-groups)) | `friendica` |
+| `https://nodebb.test` | [NodeBB](https://nodebb.org), a forum whose categories are groups, when started ([below](#nodebb-and-its-categories)) | `nodebb` |
 
 While the lab is up, `activitypub-service` is this installation's part in
 it: `make fedi_lab` starts it again as the server `anahita.test`, reached at
@@ -63,6 +65,10 @@ signed by an authority made for the lab (`scripts/fedi-lab-certs.sh`, in
 `fedi-lab/certs/`, which Git ignores). GoToSocial is told to trust that
 authority, and to fetch from the lab's private addresses, which it would
 otherwise refuse as any careful server does.
+
+When a name is added to the lab, `make fedi_lab` makes the authority again
+with the certificate. Start each of the lab's servers again, so that it
+trusts the new one, and trust it again in the browser.
 
 ## Starting it
 
@@ -86,7 +92,7 @@ GoToSocial keeps the old one, so it refuses what is signed here with
 Add the names to `/etc/hosts`:
 
 ~~~
-127.0.0.1 anahita.test api.anahita.test gts.test pixelfed.test lemmy.test friendica.test
+127.0.0.1 anahita.test api.anahita.test gts.test pixelfed.test lemmy.test friendica.test nodebb.test
 ~~~
 
 and, to be spared the warnings, trust `fedi-lab/certs/ca.crt` in your
@@ -368,6 +374,51 @@ lab does.
    (`Undo{Announce}`) when the author deletes the post, whose `Delete` goes
    to the group alone, and when a moderator removes it.
 
+## NodeBB and its categories
+
+A category on NodeBB is a group, and a topic in it a post in that group.
+The lab runs the version real servers run, `4.16.9` (`NODEBB_LAB_VERSION`
+names another), with its Redis.
+
+~~~sh
+make fedi_lab_nodebb
+~~~
+
+It starts the lab, then NodeBB and its Redis; its first start installs it,
+with `moss` as its admin and the password in `docker-compose.yml`, which is
+the lab's alone. It trusts the lab's authority beside the usual ones
+(`NODE_EXTRA_CA_CERTS`).
+
+NodeBB refuses to reach a private address, which every server in the lab is
+at, and has no setting to allow one. So it reaches the front door on a
+network of its own, `fedi-lab-public`, at an address it takes for a public
+one, and the lab's names point there for it alone (`extra_hosts`).
+
+1. **Its API** is `/api/v3`, with a token sent as `Authorization: Bearer`.
+   A token for somebody is a hash in its Redis: `token:<token>` with their
+   `uid`, and the token in the sorted sets `tokens:createtime` and
+   `tokens:uid`. `POST /api/v3/users` makes somebody, as its admin.
+2. **Its groups:** `POST /api/v3/categories` makes a category, found here by
+   `!name@nodebb.test`. A group here is found there at
+   `/api/category/<name>@api.anahita.test`, by the API's host (below), and
+   followed with `PUT /api/v3/categories/<its address>/watch`, state
+   `tracking`. `POST /api/v3/topics`, with the category as `cid`, posts in
+   it, and `POST /api/v3/topics/<tid>` replies.
+3. **What holds a newcomer back:** its post queue and the wait between
+   their posts. `PUT /api/v3/admin/settings/postQueue`, `newbiePostDelay` and
+   `postDelay`, each with `value` `0`, lift them.
+4. **What it says of a group's posts:** a topic goes as an `Article`, with
+   its title as `name`; a reply as a `Note`. Its admin's deletion of a
+   topic goes as the topic's `Remove`, the post's `Delete` and the
+   category taking back its repeat (`Undo{Announce}`). Its admin's deletion
+   of a post from another server is not sent at all.
+5. **What it does not take:** a group's repeat of its own post sent back to
+   it (424), a group's removal of a post of its own people, whose request it
+   leaves unanswered, and a group's `Block`, which it ignores.
+6. **It names a group on a server whose handles are on another host by the
+   host of its address** (`ceres-station-test@api.anahita.test`), as
+   Pixelfed does; it does a person by their handle.
+
 ## Stopping and emptying it
 
 ~~~sh
@@ -376,6 +427,7 @@ make fedi_lab_reset            # stop it and empty GoToSocial
 make fedi_lab_pixelfed_reset   # stop Pixelfed and empty it
 make fedi_lab_lemmy_reset      # stop Lemmy and empty it
 make fedi_lab_friendica_reset  # stop Friendica and empty it
+make fedi_lab_nodebb_reset     # stop NodeBB and empty it
 ~~~
 
 **Empty it whenever this installation's identity changes** (a fresh
@@ -416,7 +468,8 @@ containers's requests go out as anybody's do.
 | Pixelfed's four containers and two volumes | `docker-compose.yml`, `fedi-lab-pixelfed` |
 | Lemmy's two containers, its volume and its settings | `docker-compose.yml`, `fedi-lab-lemmy`; `fedi-lab/lemmy.hjson` |
 | Friendica's three containers and two volumes | `docker-compose.yml`, `fedi-lab-friendica` |
+| NodeBB's two containers, its three volumes and its network | `docker-compose.yml`, `fedi-lab-nodebb`; `fedi-lab-public` |
 | The front door | `fedi-lab/nginx.conf` |
 | The certificates | `scripts/fedi-lab-certs.sh` → `fedi-lab/certs/` |
 | A token for a GoToSocial account | `fedi-lab/gts-token.sh` |
-| `fedi_lab`, `fedi_lab_down`, `fedi_lab_reset`, `fedi_lab_pixelfed`, `fedi_lab_pixelfed_reset`, `fedi_lab_lemmy`, `fedi_lab_lemmy_reset`, `fedi_lab_friendica`, `fedi_lab_friendica_reset` | `Makefile` |
+| `fedi_lab`, `fedi_lab_down`, `fedi_lab_reset`, `fedi_lab_pixelfed`, `fedi_lab_pixelfed_reset`, `fedi_lab_lemmy`, `fedi_lab_lemmy_reset`, `fedi_lab_friendica`, `fedi_lab_friendica_reset`, `fedi_lab_nodebb`, `fedi_lab_nodebb_reset` | `Makefile` |

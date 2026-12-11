@@ -91,6 +91,46 @@ func TestAPostAGroupRepeatsIsKeptOnTheGroupWrittenByItsAuthor(t *testing.T) {
 	}
 }
 
+// A topic NodeBB's category repeats is an Article, always with a title: kept
+// on the group as a Page is, its title its first line. An Article its author
+// sends alone, outside a group, is not kept, as a Page is not.
+func TestAnArticleAGroupRepeatsIsKeptAsAPageIs(t *testing.T) {
+	iw := newInboxWorld()
+	iw.fetcher.pages = groupFixtures(rustID)
+	iw.fetcher.pages[postID] = strings.Replace(iw.fetcher.pages[postID], `"type":"Page"`, `"type":"Article"`, 1)
+	group := followedGroup(t, iw)
+
+	if err := iw.h.announced(context.Background(), &remote.Actor{ID: rustID}, announce(`"`+postID+`"`)); err != nil {
+		t.Fatalf("announced: %v", err)
+	}
+	kept, _ := iw.nodes.ReadByURI(postID)
+	if kept == nil || kept.OwnerID != group.ID {
+		t.Fatalf("an Article the group repeated was not kept on it: %+v", kept)
+	}
+	if !strings.HasPrefix(kept.Body, "Rust post") || !strings.Contains(kept.Body, "Hello, the group.") {
+		t.Errorf("body %q", kept.Body)
+	}
+
+	// Its author's own, outside the group, though followed from here.
+	bob, _ := iw.nodes.ReadByURI(bobID)
+	bobKept, _ := iw.h.Actors.ReadByURI(bobID)
+	if bob == nil || bobKept == nil {
+		t.Fatal("bob was not kept")
+	}
+	iw.follows.kept[followKey(anaID, bob.ID, "out")] = &repositories.Follow{
+		LocalID: anaID, RemoteID: bob.ID, Direction: repositories.FollowOut, State: repositories.FollowAccepted,
+	}
+	own := &ap.ReceivedNote{ID: "https://pixelfed.example/p/2", Type: "Article", Name: "Elsewhere",
+		Content: "<p>Not in a group.</p>", To: json.RawMessage(`["` + publicTo + `"]`)}
+	own.AttributedTo = json.RawMessage(`"` + bobID + `"`)
+	if err := iw.h.keepNote(bobKept, own); err != nil {
+		t.Fatalf("keepNote: %v", err)
+	}
+	if outside, _ := iw.nodes.ReadByURI(own.ID); outside != nil {
+		t.Errorf("an Article outside a group was kept: %+v", outside)
+	}
+}
+
 // What a group repeats that is not addressed to it, or is not public, is not
 // kept: a group does not get to show a post of somebody's that is not in it.
 func TestAPostNotAddressedToTheGroupIsNotKept(t *testing.T) {
@@ -279,6 +319,7 @@ func TestAPagesTitleIsItsFirstLine(t *testing.T) {
 		"a picture's Photo":        {ap.ReceivedNote{Type: "Page", Name: "Photo", Content: "<p>Pictures</p>"}, "<p>Pictures</p>"},
 		"a picture's Photos":       {ap.ReceivedNote{Type: "Page", Name: "Photos", Content: ""}, ""},
 		"a note with a name":       {ap.ReceivedNote{Type: "Note", Name: "Not a title", Content: "<p>Words</p>"}, "<p>Words</p>"},
+		"an article's title":       {ap.ReceivedNote{Type: "Article", Name: "Docking", Content: "<p>Open</p>"}, "<p>Docking</p><p>Open</p>"},
 	}
 	for name, c := range cases {
 		if got := pageContent(&c.note); got != c.want {

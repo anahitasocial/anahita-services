@@ -486,7 +486,7 @@ fedi_lab:
 	@# activitypub-service is started again as the lab's site: the names
 	@# other servers are told, and the lab's authority as the one it trusts.
 	${FEDI_LAB_ENV} docker-compose up -d --force-recreate ${ACTIVITYPUB_SRV}
-	@echo "The lab is up. Add to /etc/hosts:  127.0.0.1 anahita.test api.anahita.test gts.test pixelfed.test lemmy.test friendica.test"
+	@echo "The lab is up. Add to /etc/hosts:  127.0.0.1 anahita.test api.anahita.test gts.test pixelfed.test lemmy.test friendica.test nodebb.test"
 
 ## fedi_lab_down: stops the federation lab, keeping what its GoToSocial holds
 fedi_lab_down:
@@ -533,6 +533,17 @@ fedi_lab_friendica_reset:
 	- docker-compose --profile fedi-lab-friendica stop friendica-cron friendica friendica-db
 	- docker-compose --profile fedi-lab-friendica rm -f friendica-cron friendica friendica-db
 	- docker volume rm anahita-services_fedi-lab-friendica anahita-services_fedi-lab-friendica-db
+
+## fedi_lab_nodebb: starts NodeBB in the federation lab, at nodebb.test, the version NODEBB_LAB_VERSION names (default 4.16.9). See docs/federation-lab.md
+fedi_lab_nodebb: fedi_lab
+	docker-compose --profile fedi-lab-nodebb up -d nodebb-redis nodebb
+	@echo "NodeBB is starting at https://nodebb.test; its first start installs it. Add nodebb.test to /etc/hosts beside the others."
+
+## fedi_lab_nodebb_reset: stops the lab's NodeBB and empties it
+fedi_lab_nodebb_reset:
+	- docker-compose --profile fedi-lab-nodebb stop nodebb nodebb-redis
+	- docker-compose --profile fedi-lab-nodebb rm -f nodebb nodebb-redis
+	- docker volume rm anahita-services_fedi-lab-nodebb-config anahita-services_fedi-lab-nodebb-build anahita-services_fedi-lab-nodebb-redis
 
 ## web_shell: builds the web shell and starts it. Not started by `up`: it needs the web app's build, given as WEB_BUILD=<folder> or WEB_BUILD_PATH in .env
 web_shell: build_web_shell

@@ -444,11 +444,12 @@ func (h *Handlers) received(ctx context.Context, from *remote.Actor, activity *a
 }
 
 // keepable says whether a post of somebody elsewhere is one that may be
-// kept at all: a note, or a page, which is a post in a group; theirs, at an
-// address on their own server; public, and not a reply; and not the post
-// that tells of a collection (decision 55), which is kept as the collection.
+// kept at all: a note, or a page or an article, which are posts in a group
+// (groupPost); theirs, at an address on their own server; public, and not a
+// reply; and not the post that tells of a collection (decision 55), which is
+// kept as the collection.
 func (h *Handlers) keepable(author *repositories.RemoteActor, note *ap.ReceivedNote) bool {
-	if note == nil || (note.Type != "Note" && note.Type != "Page") || note.Author() != author.URI {
+	if note == nil || !groupPost(note.Type) || note.Author() != author.URI {
 		return false
 	}
 	if !sameHost(note.ID, author.URI) || h.Site.IsOurs(note.ID) || len(note.ID) > 512 {
@@ -461,7 +462,7 @@ func (h *Handlers) keepable(author *repositories.RemoteActor, note *ap.ReceivedN
 // The same rule whether it was sent here or read from the list of what they
 // have posted.
 func (h *Handlers) keepNote(author *repositories.RemoteActor, note *ap.ReceivedNote) error {
-	// A Page only as a post in a group, below.
+	// A Page or an Article only as a post in a group, below.
 	if !h.keepable(author, note) {
 		return nil
 	}
