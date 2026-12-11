@@ -82,6 +82,7 @@ func main() {
 		Follows:        repositories.NewFollows(db),
 		Objects:        repositories.NewObjects(db),
 		GroupAnnounces: repositories.NewGroupAnnounces(db),
+		Admins:         services.NewActorAdminsGRPC(config),
 		Quotes:         repositories.NewQuotes(db),
 		Blocks:         repositories.NewBlocks(db),
 		// The accounts refused one by one (docs/plans/done/refused-accounts.md).

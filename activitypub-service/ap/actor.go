@@ -39,11 +39,12 @@ func NewActor(a Addresses, person *entities.AnahitaNode, publicKeyPEM string) *A
 			Owner:        a.Actor(uuid),
 			PublicKeyPem: publicKeyPEM,
 		},
-		// Never for a person or a channel: only a profile that is open to
-		// everybody is on the fediverse, and such a profile is followed by
-		// whoever chooses to, here as from elsewhere. Always for a group,
-		// which has rules: a follow is a request until its admins answer it.
-		ManuallyApprovesFollowers: person.Type == constants.NodeActorGroupEntityType,
+		// Never: only a profile that is open to everybody is on the
+		// fediverse, and such a profile is followed by whoever chooses to,
+		// here as from elsewhere. A group's follows are still requests here,
+		// which its profile does not say (docs/plans/federated-groups.md,
+		// settled 3).
+		ManuallyApprovesFollowers: false,
 		Discoverable:              true,
 		Indexable:                 true,
 	}

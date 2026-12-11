@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"log"
 	"time"
 
 	"activitypub/ap"
@@ -28,6 +29,32 @@ func (h *Handlers) localGroupOf(note *entities.AnahitaNode) *entities.AnahitaNod
 		return nil
 	}
 	return h.federating(group)
+}
+
+// moderatorsOf is a group's admins who are on the fediverse, by their
+// addresses. Nobody who is not on it is named.
+func (h *Handlers) moderatorsOf(group *entities.AnahitaNode) []string {
+	moderators := []string{}
+	if h.Admins == nil {
+		return moderators
+	}
+	admins, err := h.Admins.Browse(group.ID)
+	if err != nil {
+		log.Println("activitypub moderators:", err)
+		return moderators
+	}
+	for _, admin := range admins {
+		if person := h.federating(h.personByUUID(admin.UUID)); person != nil {
+			moderators = append(moderators, h.addresses.Actor(person.UUID))
+		}
+	}
+	return moderators
+}
+
+// postingRestricted says whether only a group's admins may post in it: its
+// notes are its admins' alone. The group's own add permission for a note.
+func postingRestricted(group *entities.AnahitaNode) bool {
+	return group.AddPermissionAccess("text-service", "note") == constants.AnahitaAccessAdmins
 }
 
 // groupAnnounceID is the address of a group's Announce of a post. It is one

@@ -22,7 +22,7 @@ communities are the ones Anahita is likeliest to share a social graph with.
 | --- | --- | --- |
 | 1 | Following a group on another server, and its posts kept here | ✅ |
 | 2 | Posting and replying in a group on another server | ✅ |
-| 3 | A group here on the fediverse, its followers' posts repeated by it | ⬜ |
+| 3 | A group here on the fediverse, its followers' posts repeated by it | ✅ |
 | 4 | Posts from elsewhere in a group here, and looking after them | ⬜ |
 | 5 | The web app | ⬜ |
 | 6 | Tried against Pixelfed first, then Lemmy, Friendica and NodeBB; the docs | ⬜ |
@@ -38,7 +38,32 @@ says what is kept. **Phase 2 is built** (2026-12-10): the composer's check
 posts only (`audience.go`), a post in a group sent with `audience` to the
 group's inbox (`notes.go`, `ap/note.go`), and replies answered to their author
 and sent to the group. [Posting in a group on another server](../federation.md#posting-in-a-group-on-another-server)
-says what goes out. Not yet: phases 3 to 6, and the web app.
+says what goes out. Not yet: phases 4 to 6, and the web app.
+
+**Phase 3 is built** (2026-12-10): a group here is turned on by its
+administrators (`settings.go`, as a channel is), is a `Group` at its profile
+address with WebFinger (`ap/actor.go`, `discovery.go`), and takes a follow as a
+request, which nothing answers until the web app can (`inbox.go`). A post made
+in it goes out as its author's `Create` with `audience`, the group announces
+it to its followers once, and deleting it sends the `Delete` and the group's
+`Undo` (`groups_here.go`, `notes.go`; `activitypub_group_announces`). Its
+`postingRestrictedToMods`, `moderators` and `attributedTo` are in its profile,
+and `/ap/users/<uuid>/moderators` lists its administrators who are on the
+fediverse. [A group here on the fediverse](../federation.md#a-group-here-on-the-fediverse)
+says what is sent. Not yet: phases 4 to 6, and the web app.
+
+**Different from the plan, in phase 3:**
+
+1. Its moderators are listed at `/ap/users/<uuid>/moderators`, one
+   `OrderedCollection` named by both `moderators` and `attributedTo`: the plan
+   left the address open.
+2. Whether only its admins post is its notes' add permission for `text-service`
+   (`admins`), which is where the web app already sets it.
+3. A group's follows stay requests, with `manuallyApprovesFollowers` false, as
+   settled 3 says: the request is kept here and not said in the profile.
+4. Not yet checked against a live graph or a live MySQL: the tests use fakes for
+   the graph's features and admins, and the `activitypub_group_announces` table
+   is only in the schema files.
 
 **Different from the plan, in phase 1:**
 

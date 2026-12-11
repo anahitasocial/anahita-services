@@ -13,6 +13,7 @@ import (
 
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
+	"anahita-libs/data/services"
 
 	"github.com/labstack/echo/v4"
 )
@@ -83,7 +84,8 @@ func TestAGroupHereIsOnTheFediverseWhenItsAdministratorsSaySo(t *testing.T) {
 	rec = w.get(w.h.Actor, "/ap/users/"+groupUUID, "uuid", groupUUID)
 	var actor map[string]any
 	_ = json.Unmarshal(rec.Body.Bytes(), &actor)
-	if rec.Code != http.StatusOK || actor["type"] != "Group" || actor["preferredUsername"] != "bridge-crew" || actor["manuallyApprovesFollowers"] != true {
+	// Its follows are requests here, which the profile does not say.
+	if rec.Code != http.StatusOK || actor["type"] != "Group" || actor["preferredUsername"] != "bridge-crew" || actor["manuallyApprovesFollowers"] != false {
 		t.Errorf("the actor: %d %v", rec.Code, actor)
 	}
 
@@ -205,5 +207,54 @@ func TestAPostInAGroupHereIsAnnouncedByTheGroup(t *testing.T) {
 	}
 	if left, _ := w.h.GroupAnnounces.Read(noteID); left != nil {
 		t.Errorf("the announcement is still kept: %+v", left)
+	}
+}
+
+// The admins of a group, as the graph names them.
+type fakeAdmins struct {
+	services.ActorAdminsGRPCInterface
+	admins []*entities.AnahitaNode
+}
+
+func (f *fakeAdmins) Browse(int64) ([]*entities.AnahitaNode, error) { return f.admins, nil }
+
+// A group's moderators are its admins who are on the fediverse, and nobody
+// who is not. Its actor says whether only they post, and lists them.
+func TestAGroupsModeratorsAreItsAdminsOnTheFediverse(t *testing.T) {
+	w := groupWorld()
+	w.accounts.enabled[groupID] = true
+
+	// Ana is on the fediverse; Worf, an admin too, is not.
+	const worfID, worfUUID = 972, "3f9a8b7c-6d5e-4f30-9a2b-1c0d9e8f7a6b"
+	worf := entities.NewAnahitaNode()
+	worf.ID, worf.UUID, worf.Alias, worf.Name = worfID, worfUUID, "worf", "Worf"
+	worf.Type, worf.Access, worf.Enabled = constants.NodeActorPersonEntityType, "public", true
+	w.nodes.people = append(w.nodes.people, worf)
+	w.accounts.enabled[worfID] = false
+
+	w.h.Admins = &fakeAdmins{admins: []*entities.AnahitaNode{w.nodes.people[0], worf}}
+
+	moderators := "https://api.example.org/ap/users/" + groupUUID + "/moderators"
+	rec := w.get(w.h.Moderators, "/ap/users/"+groupUUID+"/moderators", "uuid", groupUUID)
+	var listed ap.Moderators
+	_ = json.Unmarshal(rec.Body.Bytes(), &listed)
+	if rec.Code != http.StatusOK || listed.ID != moderators || listed.TotalItems != 1 || len(listed.OrderedItems) != 1 || listed.OrderedItems[0] != anaActor {
+		t.Errorf("the moderators: %d %+v", rec.Code, listed)
+	}
+
+	rec = w.get(w.h.Actor, "/ap/users/"+groupUUID, "uuid", groupUUID)
+	var actor map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &actor)
+	if actor["moderators"] != moderators || actor["attributedTo"] != moderators || actor["postingRestrictedToMods"] != nil {
+		t.Errorf("the actor names its moderators: %v", actor)
+	}
+
+	// Only its admins may post in it when its notes are theirs alone.
+	w.nodes.people[1].FeaturesRaw = json.RawMessage(`[{"service":"text-service","add_permissions":[{"entity":"note","access":"admins"}]}]`)
+	rec = w.get(w.h.Actor, "/ap/users/"+groupUUID, "uuid", groupUUID)
+	actor = map[string]any{}
+	_ = json.Unmarshal(rec.Body.Bytes(), &actor)
+	if actor["postingRestrictedToMods"] != true {
+		t.Errorf("admins only, but not said: %v", actor)
 	}
 }

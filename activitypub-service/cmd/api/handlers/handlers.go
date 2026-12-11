@@ -56,6 +56,9 @@ type Env struct {
 	// The groups here that announced posts made in them (roadmap row 73,
 	// phase 3). Nil in tests that are not of groups.
 	GroupAnnounces repositories.GroupAnnouncesInterface
+	// The admins of a group, from the graph, for its moderators (roadmap row
+	// 73, phase 3). Nil in tests that are not of groups.
+	Admins services.ActorAdminsGRPCInterface
 	// Quotes between servers (roadmap row 156). Nil in tests that are not
 	// of quotes: then quotes go as a line that leads to the quoted post.
 	Quotes repositories.QuotesInterface

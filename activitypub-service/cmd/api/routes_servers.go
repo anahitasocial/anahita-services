@@ -102,6 +102,16 @@ func (r *Routes) serverRoutes(api *apidoc.Router) {
 		Refuses(http.StatusNotFound, gone).
 		Refuses(http.StatusServiceUnavailable, "their key cannot be read now")
 
+	ap_.GET("/users/:uuid/moderators", r.handler.Moderators, r.setViewer).
+		Summary("Who moderates a group").
+		Describe(server+"A group's admins who are on the fediverse, by their addresses, and nobody else.").
+		Viewer(apidoc.Anyone).
+		Media(activity).
+		Takes(&handlers.ActorRef{}).
+		Unbound().
+		Sends(http.StatusOK, ap.Moderators{}).
+		Refuses(http.StatusNotFound, gone)
+
 	ap_.GET("/users/:uuid/followers", r.handler.Followers, r.setViewer).
 		Summary("How many follow them").
 		Describe(server+"A collection with its count and no items.").
