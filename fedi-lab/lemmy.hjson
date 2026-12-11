@@ -1,0 +1,16 @@
+{
+  # The federation lab's Lemmy (docs/federation-lab.md, "Lemmy and its
+  # communities"). For the lab alone: its passwords are nobody's secret.
+  setup: {
+    admin_username: "holden"
+    admin_password: "lemmy-lab-only"
+    site_name: "Lemmy lab"
+  }
+  database: {
+    uri: "postgres://lemmy:lemmy-lab@lemmy-db:5432/lemmy"
+  }
+  hostname: "lemmy.test"
+  bind: "0.0.0.0"
+  port: 8536
+  tls_enabled: true
+}

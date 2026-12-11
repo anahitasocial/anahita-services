@@ -185,6 +185,33 @@ func TestAGroupsRemovalOfAPostMadeHereTakesItAway(t *testing.T) {
 	}
 }
 
+// A group elsewhere repeating a post made here in it shares it with its
+// followers, as Lemmy sends to the post's own server too: not a repost by
+// the group. Its repeat of a post here that is not in it is one.
+func TestAGroupsRepeatOfAPostMadeHereInItIsNotARepost(t *testing.T) {
+	for _, inGroup := range []bool{true, false} {
+		iw := newInboxWorld()
+		iw.fetcher.pages = groupFixtures(rustID)
+		group := followedGroup(t, iw)
+		reposts := iw.withReposts()
+
+		note := anasNote()
+		if inGroup {
+			note.OwnerID, note.OwnerType = group.ID, constants.NodeActorActivityPubGroupEntityType
+		}
+		iw.nodes.people = append(iw.nodes.people, note)
+		_, _ = iw.objects.Begin(&repositories.Object{NodeID: noteID, UUID: noteUUID, ActorID: anaID})
+
+		ours := "https://api.example.org/ap/notes/" + noteUUID
+		if err := iw.h.announced(context.Background(), &remote.Actor{ID: rustID}, announce(`"`+ours+`"`)); err != nil {
+			t.Fatalf("announced: %v", err)
+		}
+		if reposted := len(reposts.kept) == 1; reposted == inGroup {
+			t.Errorf("in the group %v: reposts %v", inGroup, reposts.kept)
+		}
+	}
+}
+
 // A Page's title is kept as its first line, unless its words say it already,
 // and Pixelfed's "Photo" or "Photos" titles, said of pictures alone, are not.
 func TestAPagesTitleIsItsFirstLine(t *testing.T) {

@@ -37,8 +37,9 @@ Releases before v1.0.17 are described on GitHub, under
   its threads, that the group's moderators remove there is removed here
   too, so that the group reads the same on both servers.
 - The federation lab runs Pixelfed, with its groups, at `pixelfed.test`
-  (`make fedi_lab_pixelfed`), and takes another port than 443 with
-  `FEDI_LAB_PORT`.
+  (`make fedi_lab_pixelfed`), and Lemmy 0.19, with its communities, at
+  `lemmy.test` (`make fedi_lab_lemmy`), and takes another port than 443
+  with `FEDI_LAB_PORT`.
 
 ### Changed
 

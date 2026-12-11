@@ -177,9 +177,12 @@ Pixelfed's groups (its `newui` branch), which the lab now runs
 ([Pixelfed and its groups](../federation-lab.md#pixelfed-and-its-groups)).
 Following a group there, its posts kept here, posting and replying both
 ways and an author's own deletion work; so do a group here followed from
-Pixelfed, its posts repeated, its admins' removal and their block. Lemmy,
-Friendica and NodeBB are next, then real groups from banu.io after
-deployment.
+Pixelfed, its posts repeated, its admins' removal and their block. Then
+against Lemmy 0.19.21, the version real servers run
+([Lemmy and its communities](../federation-lab.md#lemmy-and-its-communities)):
+the same, both ways, and a moderator's removal of a post made here takes
+it away here (note 2). Friendica and NodeBB are next, then real groups from
+banu.io after deployment.
 
 **Found, and put right, in phase 6:**
 
@@ -200,6 +203,29 @@ deployment.
 4. Pixelfed names a group here and its followers by the host of their
    actor's address, `api.example.org`, not the handle's. Left as it is: it
    is where the actors are, and WebFinger answers for both.
+5. A group elsewhere repeating a post made here in it was kept as a repost
+   by the group, as anybody's repost of a post here is: Lemmy sends its
+   repeat to the post's own server too. It is not one now
+   (`repeatedInItsGroup`, in `reposts.go`).
+
+**What Lemmy does that is left as it is, in phase 6:**
+
+1. It takes nothing of its own back from another server, so a group here
+   repeating a post or a comment made on Lemmy leaves a failed delivery
+   (400). Pixelfed leaves the sender's server out; a group here does not,
+   since Mastodon, which reads the repeat as a boost, shows it to the
+   group's followers on the author's server that way.
+2. It ends the follows of whoever is banned, and takes nothing in a group
+   of another server that nobody on it follows. An unban of the last
+   follower on a Lemmy server does not reach it, sent repeated or as it
+   is; Lemmy's own servers have the same between them.
+3. It keeps what it was sent for a week. A group's ban has the same
+   address for the same person each time, so a second ban within a week is
+   taken as one it had. Rare; an address of its own for each ban would
+   need it kept, for its Undo to quote.
+4. It answers 400 for anything it will not take, which a server reading
+   RFC 9421 alone answers too; so each refusal is sent once more, signed
+   that way, and refused again. Harmless.
 
 ## Contents
 

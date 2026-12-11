@@ -19,10 +19,11 @@ each at a name of its own, speaking to each other over https.
 12. [Asking as another server would](#asking-as-another-server-would)
 13. [Somebody moving their account](#somebody-moving-their-account)
 14. [Pixelfed and its groups](#pixelfed-and-its-groups)
-15. [Stopping and emptying it](#stopping-and-emptying-it)
-16. [Real servers, from the lab](#real-servers-from-the-lab)
-17. [What it is not](#what-it-is-not)
-18. [Where the code is](#where-the-code-is)
+15. [Lemmy and its communities](#lemmy-and-its-communities)
+16. [Stopping and emptying it](#stopping-and-emptying-it)
+17. [Real servers, from the lab](#real-servers-from-the-lab)
+18. [What it is not](#what-it-is-not)
+19. [Where the code is](#where-the-code-is)
 
 ## Why it is needed
 
@@ -44,6 +45,7 @@ though it can reach out: see [Real servers, from the lab](#real-servers-from-the
 | `https://anahita.test` | The web app's host, where a handle such as `ana@anahita.test` is looked up: the API's answer, given by the front door | `web-shell`, when it is running |
 | `https://gts.test` | [GoToSocial](https://gotosocial.org), a small server that speaks ActivityPub as Mastodon does | `gotosocial` |
 | `https://pixelfed.test` | [Pixelfed](https://pixelfed.org), with its groups, when started ([below](#pixelfed-and-its-groups)) | `pixelfed` |
+| `https://lemmy.test` | [Lemmy](https://join-lemmy.org), with its communities, when started ([below](#lemmy-and-its-communities)) | `lemmy` |
 
 While the lab is up, `activitypub-service` is this installation's part in
 it: `make fedi_lab` starts it again as the server `anahita.test`, reached at
@@ -82,7 +84,7 @@ GoToSocial keeps the old one, so it refuses what is signed here with
 Add the names to `/etc/hosts`:
 
 ~~~
-127.0.0.1 anahita.test api.anahita.test gts.test pixelfed.test
+127.0.0.1 anahita.test api.anahita.test gts.test pixelfed.test lemmy.test
 ~~~
 
 and, to be spared the warnings, trust `fedi-lab/certs/ca.crt` in your
@@ -293,12 +295,46 @@ access tokens (`OAUTH_PAT_ENABLED`), so it can be driven from a script.
 5. **Its own user 1** is refused a token by Passport, the library its
    tokens come from; use a second account for scripts.
 
+## Lemmy and its communities
+
+Lemmy's communities are most of the groups on the fediverse. The lab runs
+the version real servers run, `0.19.21` (`LEMMY_LAB_VERSION` names
+another), its server alone: no web app and no pictures, driven through its
+API.
+
+~~~sh
+make fedi_lab_lemmy
+~~~
+
+It starts the lab, then Lemmy and its Postgres. Its settings are in
+`fedi-lab/lemmy.hjson`: its admin is `holden`, with the password there, which
+is the lab's alone. It is told to trust the lab's authority
+(`SSL_CERT_FILE`) and to fetch from the lab's private addresses
+(`DANGER_FEDERATION_ALLOW_LOCAL_IP`). `LEMMY_LAB_LOG` says more in its log,
+as `warn,lemmy_apub=debug`.
+
+1. **Signing in:** `POST https://lemmy.test/api/v3/user/login` with
+   `username_or_email` and `password` gives a token, sent as
+   `Authorization: Bearer`.
+2. **Somebody else on it:** open sign-ups with `PUT /api/v3/site`
+   (`registration_mode` `Open`), then `POST /api/v3/user/register`.
+3. **Its community API:** `POST /community` makes one,
+   `GET /resolve_object?q=!name@anahita.test` finds a group here,
+   `POST /community/follow` follows it, `POST /post` and `POST /comment`
+   post, `POST /post/remove` removes as a moderator, `POST /post/delete`
+   as the author.
+4. **It sends to a server it has just met only after a minute:** what was
+   posted before then does not go.
+5. **It answers 400 for anything it will not take,** and logs why. Its own
+   post or comment repeated back by a group here is one: it has it already.
+
 ## Stopping and emptying it
 
 ~~~sh
 make fedi_lab_down             # stop it; what GoToSocial holds is kept
 make fedi_lab_reset            # stop it and empty GoToSocial
 make fedi_lab_pixelfed_reset   # stop Pixelfed and empty it
+make fedi_lab_lemmy_reset      # stop Lemmy and empty it
 ~~~
 
 **Empty it whenever this installation's identity changes** (a fresh
@@ -337,7 +373,8 @@ containers's requests go out as anybody's do.
 | --- | --- |
 | The profile, its two containers and its volume | `docker-compose.yml`, `fedi-lab` |
 | Pixelfed's four containers and two volumes | `docker-compose.yml`, `fedi-lab-pixelfed` |
+| Lemmy's two containers, its volume and its settings | `docker-compose.yml`, `fedi-lab-lemmy`; `fedi-lab/lemmy.hjson` |
 | The front door | `fedi-lab/nginx.conf` |
 | The certificates | `scripts/fedi-lab-certs.sh` → `fedi-lab/certs/` |
 | A token for a GoToSocial account | `fedi-lab/gts-token.sh` |
-| `fedi_lab`, `fedi_lab_down`, `fedi_lab_reset`, `fedi_lab_pixelfed`, `fedi_lab_pixelfed_reset` | `Makefile` |
+| `fedi_lab`, `fedi_lab_down`, `fedi_lab_reset`, `fedi_lab_pixelfed`, `fedi_lab_pixelfed_reset`, `fedi_lab_lemmy`, `fedi_lab_lemmy_reset` | `Makefile` |

@@ -486,7 +486,7 @@ fedi_lab:
 	@# activitypub-service is started again as the lab's site: the names
 	@# other servers are told, and the lab's authority as the one it trusts.
 	${FEDI_LAB_ENV} docker-compose up -d --force-recreate ${ACTIVITYPUB_SRV}
-	@echo "The lab is up. Add to /etc/hosts:  127.0.0.1 anahita.test api.anahita.test gts.test pixelfed.test"
+	@echo "The lab is up. Add to /etc/hosts:  127.0.0.1 anahita.test api.anahita.test gts.test pixelfed.test lemmy.test"
 
 ## fedi_lab_down: stops the federation lab, keeping what its GoToSocial holds
 fedi_lab_down:
@@ -511,6 +511,17 @@ fedi_lab_pixelfed_reset:
 	- docker-compose --profile fedi-lab-pixelfed stop pixelfed pixelfed-horizon pixelfed-db pixelfed-redis
 	- docker-compose --profile fedi-lab-pixelfed rm -f pixelfed pixelfed-horizon pixelfed-db pixelfed-redis
 	- docker volume rm anahita-services_fedi-lab-pixelfed anahita-services_fedi-lab-pixelfed-db
+
+## fedi_lab_lemmy: starts Lemmy in the federation lab, at lemmy.test, the version LEMMY_LAB_VERSION names (default 0.19.21). See docs/federation-lab.md
+fedi_lab_lemmy: fedi_lab
+	docker-compose --profile fedi-lab-lemmy up -d lemmy-db lemmy
+	@echo "Lemmy is starting at https://lemmy.test. Add lemmy.test to /etc/hosts beside the others."
+
+## fedi_lab_lemmy_reset: stops the lab's Lemmy and empties it
+fedi_lab_lemmy_reset:
+	- docker-compose --profile fedi-lab-lemmy stop lemmy lemmy-db
+	- docker-compose --profile fedi-lab-lemmy rm -f lemmy lemmy-db
+	- docker volume rm anahita-services_fedi-lab-lemmy-db
 
 ## web_shell: builds the web shell and starts it. Not started by `up`: it needs the web app's build, given as WEB_BUILD=<folder> or WEB_BUILD_PATH in .env
 web_shell: build_web_shell

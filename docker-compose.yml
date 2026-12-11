@@ -1562,6 +1562,7 @@ services:
           - api.anahita.test
           - gts.test
           - pixelfed.test
+          - lemmy.test
 
 # GoToSocial: a small server that speaks ActivityPub, as Mastodon does. What
 # this installation follows, is followed by, and exchanges posts with, to
@@ -1701,6 +1702,48 @@ services:
       anahita-network:
         ipv4_address: 172.20.1.63
 
+# Lemmy, whose communities are groups as FEP-1b12 has them, and what most
+# groups on the fediverse are: what a group here is tried against after
+# Pixelfed (roadmap row 73). The version real servers run; its server alone,
+# driven through its API, with no web app and no pictures. A profile of its
+# own, `make fedi_lab_lemmy`.
+  lemmy:
+    image: dessalines/lemmy:${LEMMY_LAB_VERSION:-0.19.21}
+    profiles: ["fedi-lab-lemmy"]
+    restart: unless-stopped
+    environment:
+      # LEMMY_LAB_LOG says more, as lemmy_apub=debug, to see what it does
+      # with what it is sent.
+      RUST_LOG: ${LEMMY_LAB_LOG:-warn,lemmy_server=info,lemmy_apub=info,activitypub_federation=info}
+      # It trusts the lab's authority and nothing else, which is all there
+      # is to reach here.
+      SSL_CERT_FILE: /certs/ca.crt
+      # It refuses, as it should, to fetch from a private address. In the
+      # lab every server is at one.
+      DANGER_FEDERATION_ALLOW_LOCAL_IP: "1"
+    volumes:
+      - ./fedi-lab/lemmy.hjson:/config/config.hjson:ro
+      - ./fedi-lab/certs:/certs:ro
+    depends_on:
+      - lemmy-db
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.64
+
+  lemmy-db:
+    image: postgres:16-alpine
+    profiles: ["fedi-lab-lemmy"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lemmy
+      POSTGRES_PASSWORD: lemmy-lab
+      POSTGRES_DB: lemmy
+    volumes:
+      - fedi-lab-lemmy-db:/var/lib/postgresql/data
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.65
+
 networks:
     anahita-network:
         driver: bridge
@@ -1714,3 +1757,5 @@ volumes:
     # What the lab's Pixelfed keeps. `make fedi_lab_pixelfed_reset` empties it.
     fedi-lab-pixelfed:
     fedi-lab-pixelfed-db:
+    # What the lab's Lemmy keeps. `make fedi_lab_lemmy_reset` empties it.
+    fedi-lab-lemmy-db:

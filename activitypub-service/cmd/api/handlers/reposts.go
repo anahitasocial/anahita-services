@@ -142,6 +142,9 @@ func (h *Handlers) announced(ctx context.Context, from *remote.Actor, activity *
 
 	// Something here that went out: anybody's repost of it counts.
 	if note := h.answeredHere(what); note != nil && !note.IsRemote() {
+		if h.repeatedInItsGroup(from, note) {
+			return nil
+		}
 		reposter, err := h.known(ctx, from)
 		if err != nil || reposter == nil {
 			return err
@@ -191,6 +194,21 @@ func (h *Handlers) announced(ctx context.Context, from *remote.Actor, activity *
 		}
 	}
 	return h.keepRepost(reposter, note, false)
+}
+
+// repeatedInItsGroup is a group of another server repeating a post made
+// here in it, or a reply here in one of its threads: how the group shares
+// it with its followers (FEP-1b12), which Lemmy sends to the post's own
+// server too. It is not a repost (roadmap row 73).
+func (h *Handlers) repeatedInItsGroup(from *remote.Actor, note *entities.AnahitaNode) bool {
+	kept, err := h.Actors.ReadByURI(from.ID)
+	if err != nil || kept == nil || kept.NodeID == 0 {
+		return false
+	}
+	if note.OwnerID == kept.NodeID && note.OwnerType == constants.NodeActorActivityPubGroupEntityType {
+		return true
+	}
+	return note.RootID > 0 && h.groupOwnsThread(kept.NodeID, note.RootID)
 }
 
 // unannounced is somebody elsewhere having taken a repost back.
