@@ -1614,11 +1614,11 @@ written from here.
 
 **From the other side.** A profile changed elsewhere is read again from
 its own server, and not taken from the message that says so. An account
-closed elsewhere is removed here: the person, what they posted, and every
-follow between them and anybody here. Only they can say so of themselves,
-and a stranger saying they are gone is taken without their server being
-asked anything: a large server announces every closed account to every
-server it knows.
+closed elsewhere is removed here: the person, what they posted, in groups
+too, here or elsewhere, and every follow between them and anybody here.
+Only they can say so of themselves, and a stranger saying they are gone is
+taken without their server being asked anything: a large server announces
+every closed account to every server it knows.
 
 ## Servers that are refused
 

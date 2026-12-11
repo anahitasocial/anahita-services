@@ -590,4 +590,36 @@ func TestAGroupPostedInHereKeepsItsNodeWhenItGoes(t *testing.T) {
 	if n := count(`SELECT COUNT(*) FROM edges WHERE node_b_id IN (?, ?)`, rust.ID, zig.ID); n != 0 {
 		t.Errorf("%d follows of the groups are left", n)
 	}
+	// Somebody of another server who posted in a group here, and in rust,
+	// kept on each and written by them: their posts go with them.
+	bob, _, err := repo.UpsertRemote(&entities.AnahitaNode{
+		Type:         constants.NodeActorActivityPubPersonEntityType,
+		URI:          "https://pixelfed.example/users/bob",
+		OriginDomain: "pixelfed.example",
+		Name:         "Bob",
+		Alias:        "bob@pixelfed.example",
+	})
+	if err != nil {
+		t.Fatalf("keeping bob: %v", err)
+	}
+	if _, err := db.Exec(`INSERT INTO nodes (id,type,service,name,alias,access,enabled,created_at,updated_at) VALUES
+		(600,'node.actor.group-service.group.v1','group-service','Ceres','ceres','public',1,NOW(),NOW())`); err != nil {
+		t.Fatal(err)
+	}
+	for i, owner := range []*entities.AnahitaNode{{ID: 600, Type: constants.NodeActorGroupEntityType}, rust} {
+		if _, err := db.Exec(`INSERT INTO nodes (id,type,service,name,body,uri,origin_domain,access,enabled,owner_id,owner_type,created_by,created_at,updated_at) VALUES
+			(?,?,'text-service','','Bob here',?,'pixelfed.example','public',1,?,?,?,NOW(),NOW())`,
+			601+i, constants.NodeMediumNoteEntityType, fmt.Sprintf("https://pixelfed.example/p/%d", i), owner.ID, owner.Type, bob.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if gone, _, err := repo.DeleteRemoteActor(bob.URI); err != nil || !gone {
+		t.Fatalf("removing bob: %v, %v", gone, err)
+	}
+	if n := count(`SELECT COUNT(*) FROM nodes WHERE id IN (601, 602)`); n != 0 {
+		t.Errorf("%d of bob's posts in groups are left", n)
+	}
+	if n := count(`SELECT COUNT(*) FROM nodes WHERE id IN (?, 500, 600)`, rust.ID); n != 3 {
+		t.Errorf("rust, ana's post in it and the group here: %d of 3 left", n)
+	}
 }

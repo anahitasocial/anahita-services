@@ -30,7 +30,8 @@ Releases before v1.0.17 are described on GitHub, under
   their followers elsewhere, and the group repeats it, its changes and its
   deletion to its own.
 - Its followers on other servers post in it too, and reply in its threads:
-  the group keeps what they post and repeats it to its followers.
+  the group keeps what they post and repeats it to its followers. What
+  they posted goes with them when their account is closed or refused.
 - What its admins remove from it, and whom they block, is sent to other
   servers as the group's moderators' removals and bans.
 - A post made here in a group on another server, or a reply here in one of

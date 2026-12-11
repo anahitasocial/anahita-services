@@ -359,17 +359,21 @@ FROM edges
 WHERE node_a_id = ?
    OR node_b_id = ?`
 
+	// What came from them: on their own profile, or on a group they posted
+	// in, here or on another server, which owns it while they wrote it
+	// (roadmap row 73). Only what has its address elsewhere: nothing made
+	// here.
 	deleteRemoteActorPostEdges = `
 DELETE edge
 FROM edges AS edge
 JOIN nodes AS post
   ON post.id IN (edge.node_a_id, edge.node_b_id)
-WHERE post.owner_id = ?
+WHERE (post.owner_id = ? OR post.created_by = ?)
   AND post.uri IS NOT NULL`
 
 	deleteRemoteActorPosts = `
 DELETE FROM nodes
-WHERE owner_id = ?
+WHERE (owner_id = ? OR created_by = ?)
   AND uri IS NOT NULL`
 
 	// Posts made here in a group of another server (roadmap row 73).
@@ -436,8 +440,8 @@ func (r *nodesRepo) DeleteRemoteActor(uri string) (bool, []int64, error) {
 		query string
 		args  []any
 	}{
-		{deleteRemoteActorPostEdges, []any{id}},
-		{deleteRemoteActorPosts, []any{id}},
+		{deleteRemoteActorPostEdges, []any{id, id}},
+		{deleteRemoteActorPosts, []any{id, id}},
 		{deleteRemoteNoteEdges, []any{id, id}},
 	}
 	if madeHere == 0 {

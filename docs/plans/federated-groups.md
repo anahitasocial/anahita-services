@@ -189,7 +189,9 @@ the group's taken-back repeat (notes 6 and 7). Then against NodeBB 4.16.9
 ([NodeBB and its categories](../federation-lab.md#nodebb-and-its-categories)):
 the same, both ways, once its topics, which are `Article`s, were kept
 (note 8); its admin's deletion of a topic made here takes it away here, by
-its taken-back repeat. Real groups from banu.io are next, after deployment.
+its taken-back repeat. What the lab left on the development stack was
+cleared and the lab emptied (note 9). Real groups from banu.io are next,
+after deployment.
 
 **Found, and put right, in phase 6:**
 
@@ -227,6 +229,11 @@ its taken-back repeat. Real groups from banu.io are next, after deployment.
    group arrived, either way. An `Article` is kept as a `Page` is, as a post
    in a group alone, its title its first line (`groupPost`, in
    `groups_in.go`).
+9. Somebody of another server removed here, their account closed or
+   refused, left their posts in groups behind, here or on another server,
+   owned by the group and written by nobody: only what they owned went.
+   What they wrote goes with them now (`deleteRemoteActorPosts`, in
+   graph-grpc's `nodes_remote.go`). Found while cleaning up after the lab.
 
 **What Lemmy does that is left as it is, in phase 6:**
 
