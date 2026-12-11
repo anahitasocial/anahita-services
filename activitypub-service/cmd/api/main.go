@@ -73,16 +73,17 @@ func main() {
 	session := sessions.NewSession(config)
 
 	env := &handlers.Env{
-		Site:     addresses,
-		Nodes:    services.NewGraphNodeGRPC(config),
-		Listing:  services.NewActorsGRPC(config),
-		Accounts: repositories.NewAccounts(db),
-		Keys:     repositories.NewKeys(db),
-		Actors:   repositories.NewActors(db),
-		Follows:  repositories.NewFollows(db),
-		Objects:  repositories.NewObjects(db),
-		Quotes:   repositories.NewQuotes(db),
-		Blocks:   repositories.NewBlocks(db),
+		Site:           addresses,
+		Nodes:          services.NewGraphNodeGRPC(config),
+		Listing:        services.NewActorsGRPC(config),
+		Accounts:       repositories.NewAccounts(db),
+		Keys:           repositories.NewKeys(db),
+		Actors:         repositories.NewActors(db),
+		Follows:        repositories.NewFollows(db),
+		Objects:        repositories.NewObjects(db),
+		GroupAnnounces: repositories.NewGroupAnnounces(db),
+		Quotes:         repositories.NewQuotes(db),
+		Blocks:         repositories.NewBlocks(db),
 		// The accounts refused one by one (docs/plans/done/refused-accounts.md).
 		RefusedAccounts: federation.NewRefusedAccounts(db),
 		KnownProfiles:   repositories.NewKnownProfiles(db),

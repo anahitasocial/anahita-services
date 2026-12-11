@@ -85,8 +85,10 @@ func (h *Handlers) goesOutAsPost(note *entities.AnahitaNode) (*entities.AnahitaN
 	}
 	// Somebody's own post, on their own profile; a channel's, made of its
 	// feed, is the channel's on both counts. Or in a group of another
-	// server, which they follow: owned by the group, written by them.
-	if note.CreatedBy <= 0 || (note.OwnerID != note.CreatedBy && !inRemoteGroup(note)) {
+	// server, which they follow: owned by the group, written by them. Or in a
+	// group here that is on the fediverse, which announces it (roadmap row 73,
+	// phase 3).
+	if note.CreatedBy <= 0 || (note.OwnerID != note.CreatedBy && !inRemoteGroup(note) && h.localGroupOf(note) == nil) {
 		return nil, nil
 	}
 
@@ -358,6 +360,11 @@ func (h *Handlers) described(note, author *entities.AnahitaNode, answering *answ
 	if group := h.remoteGroupOf(note); group != nil {
 		sent.InGroup(group.URI)
 		people = append(people, federation.Named{Name: "@" + group.Alias, Href: group.URI})
+	} else if group := h.localGroupOf(note); group != nil {
+		// A group here is its own profile's address (roadmap row 73, phase 3).
+		address := h.addresses.Actor(group.UUID)
+		sent.InGroup(address)
+		people = append(people, federation.Named{Name: "@" + group.Alias, Href: address})
 	}
 	sent.WithPeople(people)
 	// A photo post goes with its pictures, each at an address of this
@@ -786,6 +793,12 @@ func (h *Handlers) tellOf(ctx context.Context, nodeID int64, retagged bool) erro
 		if err := h.toReaders(ctx, author, replyInbox, ap.NewCreate(h.addresses, sent, note.UUID), "create:"+note.UUID); err != nil {
 			return err
 		}
+		// In a group here, the group announces it to its own followers.
+		if group := h.localGroupOf(note); group != nil {
+			if err := h.announcedBy(ctx, group, note); err != nil {
+				return err
+			}
+		}
 		return h.Objects.Told(note.ID, note.UpdatedAt)
 	}
 
@@ -825,6 +838,11 @@ func (h *Handlers) removed(ctx context.Context, nodeID int64) error {
 
 	ended, err := h.Objects.End(nodeID)
 	if err != nil || !ended {
+		return err
+	}
+	// A group here that announced it takes its announcement back, whoever
+	// wrote it now.
+	if err := h.unannouncedBy(ctx, object.NodeID, object.UUID); err != nil {
 		return err
 	}
 

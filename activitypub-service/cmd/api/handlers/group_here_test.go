@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"activitypub/ap"
 	"activitypub/data/repositories"
@@ -120,5 +121,89 @@ func TestAFollowOfAGroupIsARequestNotAFollow(t *testing.T) {
 	}
 	if saved == nil || saved.LocalID != groupID || saved.State != repositories.FollowPending {
 		t.Errorf("recorded %+v", saved)
+	}
+}
+
+// What a group here has announced: by the post's id, and the group.
+type fakeGroupAnnounces struct{ kept map[int64]int64 }
+
+func (f *fakeGroupAnnounces) Begin(nodeID, groupID int64) (bool, error) {
+	if _, ok := f.kept[nodeID]; ok {
+		return false, nil
+	}
+	f.kept[nodeID] = groupID
+	return true, nil
+}
+
+func (f *fakeGroupAnnounces) Read(nodeID int64) (*repositories.GroupAnnounce, error) {
+	groupID, ok := f.kept[nodeID]
+	if !ok {
+		return nil, nil
+	}
+	return &repositories.GroupAnnounce{NodeID: nodeID, GroupID: groupID}, nil
+}
+
+func (f *fakeGroupAnnounces) End(nodeID int64) (bool, error) {
+	if _, ok := f.kept[nodeID]; !ok {
+		return false, nil
+	}
+	delete(f.kept, nodeID)
+	return true, nil
+}
+
+// A post made by somebody here, in a group here, goes out as their Create,
+// and the group announces it to its followers, once. Deleting it sends the
+// Delete and takes the announcement back.
+func TestAPostInAGroupHereIsAnnouncedByTheGroup(t *testing.T) {
+	w := groupWorld()
+	w.accounts.enabled[groupID] = true
+	w.relations.relation = nil
+	w.h.GroupAnnounces = &fakeGroupAnnounces{kept: map[int64]int64{}}
+	w.follows.inboxes = []string{"https://mastodon.example/inbox"}
+
+	note := anasNote()
+	note.OwnerID, note.OwnerType = groupID, constants.NodeActorGroupEntityType
+	w.nodes.people = append(w.nodes.people, note)
+
+	_ = w.h.HandleEvent(made(noteID))
+	if len(w.queue.sent) != 2 {
+		t.Fatalf("queued %d: %+v", len(w.queue.sent), w.queue.sent)
+	}
+	create, announce := w.queue.sent[0], w.queue.sent[1]
+	object, _ := create.payload["object"].(map[string]any)
+	if create.actorID != anaID || create.payload["type"] != "Create" || object["audience"] != groupActor {
+		t.Errorf("the post: sent as %d, %v, object %v", create.actorID, create.payload["type"], object)
+	}
+	if announce.actorID != groupID || announce.payload["type"] != "Announce" || announce.payload["actor"] != groupActor ||
+		announce.payload["object"] != w.h.addresses.Note(noteUUID) {
+		t.Errorf("the announcement: sent as %d, %+v", announce.actorID, announce.payload)
+	}
+
+	// Made once: hearing of it again sends nothing more.
+	w.queue.sent = nil
+	_ = w.h.HandleEvent(made(noteID))
+	if len(w.queue.sent) != 0 {
+		t.Errorf("announced twice: %+v", w.queue.sent)
+	}
+
+	// Deleted: the Delete goes as the author's, and the group takes back
+	// its announcement.
+	now := time.Now()
+	note.DeletedAt = &now
+	_ = w.h.HandleEvent(deleted(noteID))
+	if len(w.queue.sent) != 2 {
+		t.Fatalf("on deletion, queued %d: %+v", len(w.queue.sent), w.queue.sent)
+	}
+	// The group's undo is sent first: the author's Delete follows it.
+	undo, del := w.queue.sent[0], w.queue.sent[1]
+	if del.actorID != anaID || del.payload["type"] != "Delete" {
+		t.Errorf("the deletion: sent as %d, %+v", del.actorID, del.payload)
+	}
+	inner, _ := undo.payload["object"].(map[string]any)
+	if undo.actorID != groupID || undo.payload["type"] != "Undo" || inner["type"] != "Announce" || undo.payload["actor"] != groupActor {
+		t.Errorf("the undo: sent as %d, %+v", undo.actorID, undo.payload)
+	}
+	if left, _ := w.h.GroupAnnounces.Read(noteID); left != nil {
+		t.Errorf("the announcement is still kept: %+v", left)
 	}
 }

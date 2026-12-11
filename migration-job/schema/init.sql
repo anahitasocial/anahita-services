@@ -1456,6 +1456,18 @@ CREATE TABLE IF NOT EXISTS activitypub_objects (
     KEY `actor_id` (`actor_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- Which groups here announced a post made in them, to other servers (roadmap
+-- row 73, phase 3): the group's Announce is undone when the post goes.
+CREATE TABLE IF NOT EXISTS activitypub_group_announces (
+    -- The post here, in the group.
+    `node_id` bigint unsigned NOT NULL,
+    -- The group here that announced it.
+    `group_id` bigint unsigned NOT NULL,
+    `created_at` datetime NOT NULL,
+    PRIMARY KEY (`node_id`),
+    KEY `group_id` (`group_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- Quotes between servers (roadmap row 156, FEP-044f). A quote here of a
 -- post on another server asks that post's author to let it, and keeps
 -- what they answered: the address of their stamp.
