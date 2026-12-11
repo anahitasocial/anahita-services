@@ -230,7 +230,7 @@ func TestWhoIsNotFound(t *testing.T) {
 		"nobody of that name":     {"@nobody@mastodon.example", nil, http.StatusNotFound, errLookupNobody},
 		"a server with no such":   {"@alice@elsewhere.example", nil, http.StatusNotFound, errLookupNobody},
 		"gone since":              {"@alice@mastodon.example", func(f *fakeFetcher) { f.gone = true }, http.StatusNotFound, errLookupNobody},
-		"a group":                 {"@alice@mastodon.example", func(f *fakeFetcher) { f.kind = "Group" }, http.StatusNotFound, errLookupKind},
+		"a post":                  {"@alice@mastodon.example", func(f *fakeFetcher) { f.kind = "Note" }, http.StatusNotFound, errLookupKind},
 		"an address in the clear": {"http://mastodon.example/users/alice", nil, http.StatusBadRequest, errLookupQuery},
 	}
 
@@ -266,6 +266,28 @@ func TestWhoIsNotFound(t *testing.T) {
 
 // Somebody else kept here goes by the handle: the newcomer is called by the
 // server they are on.
+// A group, as Lemmy writes its handle (!name@server), is found and kept as a
+// group, not as a person (roadmap row 73).
+func TestAGroupOnAnotherServerIsFoundAndKeptAsAGroup(t *testing.T) {
+	for _, query := range []string{"!alice@mastodon.example", "@alice@mastodon.example"} {
+		w, fetcher, actors := lookupWorld()
+		fetcher.kind = "Group"
+
+		rec := w.call(w.h.Lookup, http.MethodGet, "/activitypub/lookup?q="+url.QueryEscape(query), "", anaID)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%q: %d %s", query, rec.Code, rec.Body.String())
+		}
+		var found RemotePerson
+		_ = json.Unmarshal(rec.Body.Bytes(), &found)
+		if found.Type != constants.NodeActorActivityPubGroupEntityType || found.URI != aliceID || found.Alias != "alice@mastodon.example" {
+			t.Errorf("%q: found %+v", query, found)
+		}
+		if kept := actors.kept[found.ID]; kept == nil || kept.Inbox != aliceID+"/inbox" {
+			t.Errorf("%q: kept %+v", query, kept)
+		}
+	}
+}
+
 func TestAHandleSomebodyElseHas(t *testing.T) {
 	w, _, _ := lookupWorld()
 	w.nodes.people = append(w.nodes.people, &entities.AnahitaNode{

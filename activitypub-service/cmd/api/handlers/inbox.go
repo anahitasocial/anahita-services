@@ -446,6 +446,14 @@ func (h *Handlers) keepNote(author *repositories.RemoteActor, note *ap.ReceivedN
 // store keeps a note that has been found to be one that is kept: on its
 // author's profile, and under what it answers when it answers something.
 func (h *Handlers) store(authorID int64, note *ap.ReceivedNote, parentID int64) error {
+	return h.storeAs(authorID, authorID, note, parentID)
+}
+
+// storeAs is store for a post whose owner is not its author: a post in a
+// group of another server, owned by the group and written by createdBy
+// (roadmap row 73). A post of a person is owned by them and written by them.
+func (h *Handlers) storeAs(ownerID, createdBy int64, note *ap.ReceivedNote, parentID int64) error {
+	authorID := createdBy
 	// With pictures it is a photo post, which is what a post with pictures
 	// is here. What it was first kept as it stays, whatever came after.
 	pictures := h.picturesToKeep(note)
@@ -466,11 +474,12 @@ func (h *Handlers) store(authorID int64, note *ap.ReceivedNote, parentID int64) 
 	node.Type = kind
 	node.URI = note.ID
 	node.OriginDomain = hostOf(note.ID)
-	node.OwnerID = authorID
+	node.OwnerID = ownerID
+	node.CreatedBy = createdBy
 	node.ParentID = parentID
 	// A quote, kept as one when its author let it be (roadmap row 156):
 	// then the line that leads to the quoted post goes, as it shows.
-	content := note.Content
+	content := pageContent(note)
 	if parentID == 0 {
 		if node.QuoteID = h.keepsQuote(note); node.QuoteID > 0 {
 			content = withoutQuoteLine(content)
@@ -607,6 +616,13 @@ func (h *Handlers) withdrawn(from *remote.Actor, activity *ap.Activity) error {
 	if gone == from.ID {
 		return h.forget(kept)
 	}
+	return h.takeDown(kept, gone)
+}
+
+// takeDown removes a post that somebody kept here owned, and says so to
+// whoever was told of it. The graph takes it away only if it is theirs: a
+// post of a person, or of a group they own (roadmap row 73).
+func (h *Handlers) takeDown(kept *repositories.RemoteActor, gone string) error {
 	// What it was here, to say afterwards that it is gone, and what
 	// pictures of it are in storage.
 	was, _ := h.Nodes.ReadByURI(gone)

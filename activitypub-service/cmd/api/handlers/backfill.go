@@ -89,6 +89,13 @@ func (h *Handlers) backfill(kept *repositories.RemoteActor) {
 		items = append(page.OrderedItems, page.Items...)
 	}
 
+	// A group's outbox lists what it repeated, read as those are (roadmap
+	// row 73).
+	if actor.Group {
+		h.backfillGroup(ctx, kept, items)
+		return
+	}
+
 	kept2 := 0
 	for _, item := range items {
 		if kept2 >= backfillNotes {

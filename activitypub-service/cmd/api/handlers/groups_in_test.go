@@ -1,0 +1,163 @@
+package handlers
+
+import (
+	"context"
+	"encoding/json"
+	"strings"
+	"testing"
+
+	"activitypub/ap"
+	"activitypub/data/repositories"
+	"activitypub/remote"
+
+	"anahita-libs/constants"
+	"anahita-libs/data/entities"
+)
+
+// A group of another server, Rust's on a Lemmy, and the post of one of its
+// members, Bob's, on a Pixelfed: the group repeats it, and it is kept on the
+// group, written by Bob (roadmap row 73).
+const (
+	rustID   = "https://lemmy.example/c/rust"
+	bobID    = "https://pixelfed.example/users/bob"
+	postID   = "https://pixelfed.example/p/1"
+	publicTo = "https://www.w3.org/ns/activitystreams#Public"
+)
+
+func groupFixtures(audience string) map[string]string {
+	group, _ := json.Marshal(map[string]any{
+		"id": rustID, "type": "Group", "preferredUsername": "rust", "name": "Rust",
+		"inbox": rustID + "/inbox", "outbox": rustID + "/outbox",
+		"publicKey": map[string]any{"id": rustID + "#main-key", "owner": rustID, "publicKeyPem": remoteKey.PublicPEM},
+	})
+	bob, _ := json.Marshal(map[string]any{
+		"id": bobID, "type": "Person", "preferredUsername": "bob", "name": "Bob",
+		"inbox":     bobID + "/inbox",
+		"publicKey": map[string]any{"id": bobID + "#main-key", "owner": bobID, "publicKeyPem": remoteKey.PublicPEM},
+	})
+	post, _ := json.Marshal(map[string]any{
+		"id": postID, "type": "Page", "attributedTo": bobID, "name": "Rust post",
+		"content": "<p>Hello, the group.</p>", "to": []string{publicTo}, "audience": audience,
+		"published": "2026-12-10T10:00:00Z",
+	})
+	return map[string]string{rustID: string(group), bobID: string(bob), postID: string(post)}
+}
+
+// Keeps the group as a followed one: followed here, and kept with its node.
+func followedGroup(t *testing.T, iw *inboxWorld) *entities.AnahitaNode {
+	t.Helper()
+	group, err := remote.Fetch(context.Background(), iw.fetcher, rustID, iw.h.Site.IsOurs)
+	if err != nil || !group.Group {
+		t.Fatalf("reading the group: %+v (%v)", group, err)
+	}
+	node, err := iw.h.keep(group)
+	if err != nil || node.Type != constants.NodeActorActivityPubGroupEntityType {
+		t.Fatalf("keeping the group: %+v (%v)", node, err)
+	}
+	iw.follows.kept[followKey(anaID, node.ID, "out")] = &repositories.Follow{
+		LocalID: anaID, RemoteID: node.ID, Direction: repositories.FollowOut, State: repositories.FollowAccepted,
+	}
+	return node
+}
+
+func announce(object string) *ap.Activity {
+	var activity ap.Activity
+	_ = json.Unmarshal([]byte(`{"id":"https://lemmy.example/activities/1","type":"Announce","actor":"`+rustID+`","object":`+object+`}`), &activity)
+	return &activity
+}
+
+// The post a group repeats is kept on the group, and written by its author.
+func TestAPostAGroupRepeatsIsKeptOnTheGroupWrittenByItsAuthor(t *testing.T) {
+	iw := newInboxWorld()
+	iw.fetcher.pages = groupFixtures(rustID)
+	group := followedGroup(t, iw)
+
+	from := &remote.Actor{ID: rustID}
+	if err := iw.h.announced(context.Background(), from, announce(`"`+postID+`"`)); err != nil {
+		t.Fatalf("announced: %v", err)
+	}
+
+	kept, _ := iw.nodes.ReadByURI(postID)
+	if kept == nil {
+		t.Fatal("the post was not kept")
+	}
+	bob, _ := iw.nodes.ReadByURI(bobID)
+	if bob == nil || kept.OwnerID != group.ID || kept.CreatedBy != bob.ID {
+		t.Errorf("kept as %+v; want owned by the group %d, written by bob %v", kept, group.ID, bob)
+	}
+	// A Page's title is its first line.
+	if !strings.HasPrefix(kept.Body, "Rust post") || !strings.Contains(kept.Body, "Hello, the group.") {
+		t.Errorf("body %q", kept.Body)
+	}
+}
+
+// What a group repeats that is not addressed to it, or is not public, is not
+// kept: a group does not get to show a post of somebody's that is not in it.
+func TestAPostNotAddressedToTheGroupIsNotKept(t *testing.T) {
+	iw := newInboxWorld()
+	iw.fetcher.pages = groupFixtures("https://lemmy.example/c/other")
+	followedGroup(t, iw)
+
+	if err := iw.h.announced(context.Background(), &remote.Actor{ID: rustID}, announce(`"`+postID+`"`)); err != nil {
+		t.Fatalf("announced: %v", err)
+	}
+	if kept, _ := iw.nodes.ReadByURI(postID); kept != nil {
+		t.Errorf("a post addressed to another group was kept on this one: %+v", kept)
+	}
+}
+
+// Nothing is kept from a group nobody here follows.
+func TestAGroupNobodyFollowsRepeatsNothingHere(t *testing.T) {
+	iw := newInboxWorld()
+	iw.fetcher.pages = groupFixtures(rustID)
+	if _, err := iw.h.keep(&remote.Actor{ID: rustID, Domain: "lemmy.example", Handle: "rust@lemmy.example", Username: "rust", Group: true, Inbox: rustID + "/inbox", KeyID: rustID + "#main-key", PublicKeyPEM: remoteKey.PublicPEM}); err != nil {
+		t.Fatalf("keeping the group: %v", err)
+	}
+
+	if err := iw.h.announced(context.Background(), &remote.Actor{ID: rustID}, announce(`"`+postID+`"`)); err != nil {
+		t.Fatalf("announced: %v", err)
+	}
+	if kept, _ := iw.nodes.ReadByURI(postID); kept != nil {
+		t.Errorf("kept for a group nobody follows: %+v", kept)
+	}
+}
+
+// The group taking back what it repeated takes the post away, from the group
+// that owns it.
+func TestAGroupsDeletionTakesItsPostAway(t *testing.T) {
+	iw := newInboxWorld()
+	iw.fetcher.pages = groupFixtures(rustID)
+	followedGroup(t, iw)
+	from := &remote.Actor{ID: rustID}
+	if err := iw.h.announced(context.Background(), from, announce(`"`+postID+`"`)); err != nil {
+		t.Fatalf("announced: %v", err)
+	}
+
+	deletion := announce(`{"id":"https://pixelfed.example/p/1/delete","type":"Delete","actor":"` + bobID + `","object":"` + postID + `"}`)
+	if err := iw.h.announced(context.Background(), from, deletion); err != nil {
+		t.Fatalf("announced delete: %v", err)
+	}
+	if kept, _ := iw.nodes.ReadByURI(postID); kept != nil {
+		t.Errorf("the post is still kept after the group deleted it: %+v", kept)
+	}
+}
+
+// A Page's title is kept as its first line, unless its words say it already,
+// and Pixelfed's "Photo" or "Photos" titles, said of pictures alone, are not.
+func TestAPagesTitleIsItsFirstLine(t *testing.T) {
+	cases := map[string]struct {
+		note ap.ReceivedNote
+		want string
+	}{
+		"a title and words":        {ap.ReceivedNote{Type: "Page", Name: "Rust <b>news</b>", Content: "<p>Hello</p>"}, "<p>Rust &lt;b&gt;news&lt;/b&gt;</p><p>Hello</p>"},
+		"words that begin with it": {ap.ReceivedNote{Type: "Page", Name: "Hello", Content: "<p>Hello, all</p>"}, "<p>Hello, all</p>"},
+		"a picture's Photo":        {ap.ReceivedNote{Type: "Page", Name: "Photo", Content: "<p>Pictures</p>"}, "<p>Pictures</p>"},
+		"a picture's Photos":       {ap.ReceivedNote{Type: "Page", Name: "Photos", Content: ""}, ""},
+		"a note with a name":       {ap.ReceivedNote{Type: "Note", Name: "Not a title", Content: "<p>Words</p>"}, "<p>Words</p>"},
+	}
+	for name, c := range cases {
+		if got := pageContent(&c.note); got != c.want {
+			t.Errorf("%s: %q, want %q", name, got, c.want)
+		}
+	}
+}

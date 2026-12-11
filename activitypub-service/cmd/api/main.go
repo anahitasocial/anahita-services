@@ -30,6 +30,13 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 )
 
+// The kinds of owner, from another server, whose posts and pictures the
+// sweeps look after: people, and the groups they post in (roadmap row 73).
+var remoteOwnerTypes = []string{
+	constants.NodeActorActivityPubPersonEntityType,
+	constants.NodeActorActivityPubGroupEntityType,
+}
+
 func main() {
 	config := config.NewConfig()
 	if err := config.Validate(); err != nil {
@@ -193,7 +200,11 @@ func main() {
 	// for a while are removed from storage, to be copied again when asked
 	// for. Any copy may do it: what one has removed the next does not find.
 	go handlers.RunPictureSweep(context.Background(), time.Hour, func() int {
-		return h.PictureKeeper().DeleteOldPictures(db, constants.NodeActorActivityPubPersonEntityType, time.Now(), 200)
+		removed := 0
+		for _, ownerType := range remoteOwnerTypes {
+			removed += h.PictureKeeper().DeleteOldPictures(db, ownerType, time.Now(), 200)
+		}
+		return removed
 	})
 
 	// And what nobody here holds to goes altogether: the posts of
@@ -201,16 +212,25 @@ func main() {
 	// of. See anahita-libs/federation/retention.go for the rules.
 	go handlers.RunTidy(context.Background(), time.Hour, func() (int, int) {
 		rules, now := federation.RetentionFromEnv(), time.Now()
-		posts, err := federation.OldPosts(db, constants.NodeActorActivityPubPersonEntityType, rules, now, 200)
-		if err != nil {
-			log.Println("looking for posts that are due to go:", err)
+		// Posts of people and of groups elsewhere (roadmap row 73) alike.
+		var posts []int64
+		for _, ownerType := range remoteOwnerTypes {
+			due, err := federation.OldPosts(db, ownerType, rules, now, 200)
+			if err != nil {
+				log.Println("looking for posts that are due to go:", err)
+			}
+			posts = append(posts, due...)
 		}
 		removed, _ := h.Tidy(posts, nil)
 		// After the posts, so that whoever has just been left with
 		// none is found in the same round.
-		people, err := federation.StalePeople(db, constants.NodeActorActivityPubPersonEntityType, rules, now, 200)
-		if err != nil {
-			log.Println("looking for people of whom nothing is left:", err)
+		var people []int64
+		for _, ownerType := range remoteOwnerTypes {
+			stale, err := federation.StalePeople(db, ownerType, rules, now, 200)
+			if err != nil {
+				log.Println("looking for people of whom nothing is left:", err)
+			}
+			people = append(people, stale...)
 		}
 		_, forgotten := h.Tidy(nil, people)
 		return removed, forgotten

@@ -36,7 +36,7 @@ var lookupLimit = ratelimit.Limit{Max: 30, Window: 10 * time.Minute}
 type RemotePerson struct {
 	// Their id here.
 	ID int64 `json:"id"`
-	// Always the type of a person on the fediverse.
+	// The type of a person on the fediverse, or of a group (roadmap row 73).
 	Type string `json:"type"`
 	// Their name.
 	Name string `json:"name"`
@@ -174,9 +174,12 @@ func (h *Handlers) find(ctx context.Context, query string) (*remote.Actor, strin
 		actor, err = remote.Fetch(ctx, h.Fetcher, query, h.Site.IsOurs)
 
 	default:
-		// @alice@mastodon.example, with or without the first @.
-		mentions := entities.ParseMentions("@" + strings.TrimPrefix(query, "@"))
-		if len(mentions) != 1 || mentions[0].Host == "" || mentions[0].End != len(strings.TrimPrefix(query, "@"))+1 {
+		// @alice@mastodon.example, with or without the first @; and a group,
+		// as Lemmy writes one, !group@lemmy.example (roadmap row 73), which
+		// is the same handle.
+		query = strings.TrimPrefix(strings.TrimPrefix(query, "!"), "@")
+		mentions := entities.ParseMentions("@" + query)
+		if len(mentions) != 1 || mentions[0].Host == "" || mentions[0].End != len(query)+1 {
 			return nil, errLookupQuery
 		}
 		if mentions[0].IsLocal(h.Site.Domain) {
@@ -226,6 +229,9 @@ func (h *Handlers) keep(actor *remote.Actor) (*entities.AnahitaNode, error) {
 	}
 	node := entities.NewAnahitaNode()
 	node.Type = constants.NodeActorActivityPubPersonEntityType
+	if actor.Group {
+		node.Type = constants.NodeActorActivityPubGroupEntityType
+	}
 	node.URI = actor.ID
 	node.OriginDomain = actor.Domain
 	node.Name = actor.Name

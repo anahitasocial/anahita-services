@@ -47,10 +47,13 @@ const (
 	// having been told to. Their names end as a person's does, so what asks
 	// whether a node is person-like still says yes.
 	NodeActorActivityPubPersonEntityType = "node.actor.activitypub-service.person.v1"
-	NodeActorATProtoPersonEntityType     = "node.actor.atproto-service.person.v1"
-	NodeBaseRepostType                   = "node.base.repost-service.repost.v1"
-	NodeBaseHashtagEntityType            = "node.tag.hashtag-service.hashtag.v1"
-	NodeBaseLocationEntityType           = "node.tag.location-service.location.v1"
+	// A group of another server, a `Group` on the fediverse (roadmap row
+	// 73): followed like a person, and what it repeats is kept on it.
+	NodeActorActivityPubGroupEntityType = "node.actor.activitypub-service.group.v1"
+	NodeActorATProtoPersonEntityType    = "node.actor.atproto-service.person.v1"
+	NodeBaseRepostType                  = "node.base.repost-service.repost.v1"
+	NodeBaseHashtagEntityType           = "node.tag.hashtag-service.hashtag.v1"
+	NodeBaseLocationEntityType          = "node.tag.location-service.location.v1"
 
 	// Edge Types
 	EdgeActorAdminEntityType = "edge.actor.admin.v1"

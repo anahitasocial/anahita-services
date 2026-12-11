@@ -20,12 +20,31 @@ communities are the ones Anahita is likeliest to share a social graph with.
 
 | # | What | Status |
 | --- | --- | --- |
-| 1 | Following a group on another server, and its posts kept here | ⬜ |
+| 1 | Following a group on another server, and its posts kept here | ✅ |
 | 2 | Posting and replying in a group on another server | ⬜ |
 | 3 | A group here on the fediverse, its followers' posts repeated by it | ⬜ |
 | 4 | Posts from elsewhere in a group here, and looking after them | ⬜ |
 | 5 | The web app | ⬜ |
 | 6 | Tried against Pixelfed first, then Lemmy, Friendica and NodeBB; the docs | ⬜ |
+
+**Phase 1 is built** (2026-12-10): the API, with its tests. A group is read
+as a `Group` (`remote/actor.go`), kept as `node.actor.activitypub-service.group.v1`,
+found by `!name@server`, followed by the same `Follow`, and what it repeats is kept on
+it, written by its author (`cmd/api/handlers/groups_in.go`; the graph's
+`validateRemote` and `checkRemoteAuthor`). Its outbox is read when first followed.
+[Following a group on another server](../federation.md#following-a-group-on-another-server)
+says what is kept. Not yet: phases 2 to 6, and the web app.
+
+**Different from the plan, in phase 1:**
+
+1. A post a group repeats must name the group as its audience, `to` or `cc`:
+   the plan said a post names its group by `audience`, and nothing checked it.
+   Without it a group could repeat somebody's post that is not in it.
+2. A post is fetched from its own server, whichever server the group is on,
+   and must be public and not a reply. A group's `Announce` of a `Delete` takes
+   the post away through the graph's rule that only its owner may.
+3. Replies in a group's thread are not kept yet; they are phase 2's, with
+   posting.
 
 ## Contents
 
