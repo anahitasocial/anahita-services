@@ -48,6 +48,8 @@ Releases before v1.0.17 are described on GitHub, under
   groups, at `friendica.test` (`make fedi_lab_friendica`), and NodeBB
   4.16, with its categories, at `nodebb.test` (`make fedi_lab_nodebb`), and
   takes another port than 443 with `FEDI_LAB_PORT`.
+- `GET /search/counts`: how many each tab of the search page finds, all
+  five in one request.
 
 ### Changed
 
@@ -56,6 +58,15 @@ Releases before v1.0.17 are described on GitHub, under
   and a 200, not a redirect to the API, which not every server follows:
   Pixelfed now finds a group here by its handle. A static host in front of
   the web app does the same ([Federation](docs/federation.md), step 5).
+
+### Fixed
+
+- A search, of words or of a handle, failed now and then on a server with
+  many posts, and asked to be tried again: each one read every post more
+  than once, within three seconds, and the web app made six at once. It
+  reads them faster, is given ten seconds, and the web app makes two.
+  Handles are found through a full-text index, added when upgrading; the
+  first one on the nodes table rebuilds it, for a few seconds.
 
 ## v1.14.0 Birth, 2026-12-09
 

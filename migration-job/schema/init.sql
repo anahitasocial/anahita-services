@@ -2,6 +2,12 @@
 -- as DEFAULT ('') is recorded in: the same whatever the client's own is.
 SET NAMES utf8mb4;
 
+-- With no stopwords, for the full-text index on handles below (ft_alias):
+-- its ngram parser cuts a handle into pieces of two letters, and a piece
+-- that is a stopword ("is", "an", "at") would be left out of the index, and
+-- isabel not found by "isa". Kept with the index when it is made.
+SET SESSION innodb_ft_enable_stopword = OFF;
+
 -- --------------------------------------------------------
 
 CREATE TABLE nodes (
@@ -219,7 +225,10 @@ CREATE TABLE nodes (
   KEY `ends_at` (`ends_at`),
   KEY `type_enabled` (`type`,`enabled`),
   KEY `type_updated_at` (`type`,`updated_at`),
-  KEY `type_created_at` (`type`,`created_at`)
+  KEY `type_created_at` (`type`,`created_at`),
+  -- Search finds a handle by any part of it, as LIKE '%...%' would, without
+  -- reading every node (roadmap row 73's release, 2026-12-11).
+  FULLTEXT KEY `ft_alias` (`alias`) WITH PARSER ngram
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 -- --------------------------------------------------------
 

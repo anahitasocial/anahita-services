@@ -210,6 +210,19 @@ feed's posts do, so that its Like and Repost show as they are
 
 Until 2026-10-20 `media` was every kind of post; it is `posts` now.
 
+**How many each tab finds** (`GET /search/counts`, with `term` and the
+distance as `GET /search/` takes them): `{ all, actors, posts, media,
+feeds }`, the totals `GET /search/` gives for each scope, counted in one
+reading of the nodes (`Counts`, graph-grpc-service). The web app asked for
+each tab's count apart until 2026-12-11: with the results, six searches at
+once for one, and on banu.io some ran past their time and the search
+failed.
+
+**How long a search is given:** 10 seconds (`searchTimeout`), where other
+reads of the graph are given 3 (`constants.DBTimeout`). The words may be
+anywhere in a post, so a search reads every node: on a server with many,
+it is slow before it fails.
+
 **What may be searched for** (`search_query`, `anahita-libs/validators`):
 letters, marks and numbers in any language ("Montréal", "Zürich", "東京"),
 spaces, and what people type in a name, a handle or an address: `-` `_` `.`
@@ -220,27 +233,44 @@ profile's followers) takes the same letters with `-` `_` `.` `+` `"` `'` `’`.
 None of it is written into SQL: the words are bound parameters, `LIKE`'s
 wildcards are taken out, and a regular expression made of them is quoted.
 
+**Handles** are found through a full-text index (`ft_alias` on
+`nodes.alias`, MySQL's `ngram` parser, two letters a piece), by any part
+of them, as `LIKE '%…%'` found them: "isa" finds isabel, and
+"social.example" everybody of that server. The index is made with no
+stopwords (`innodb_ft_enable_stopword = OFF`, kept with it), or a piece
+that is one ("is", "an") would be left out. One letter, shorter than a
+piece, is looked for with `LIKE` as before. Unlike `LIKE` it minds
+accents: "ebe" does not find "ébène".
+
+**Pictures and the people in them** are each a set found once for the
+words (`node.id IN (…)`): asked of each node in turn, they took most of a
+search's time. The nodes are read straight through, not by their index on
+`deleted_at`, which is NULL for nearly all of them (`searchedNodes`).
+
 ## Where the code is
 
 1. `graph-grpc-service/data/repositories/search.go`: what is found
-   (`wordsMatch`), the two scores (`relevance`), and the order, ranking the
-   page's ids before reading their rows (`browseByRelevance`).
+   (`wordsMatch`, `aliasHas`), the two scores (`relevance`), the order,
+   ranking the page's ids before reading their rows (`browseByRelevance`),
+   and the tabs' counts (`Counts`).
 2. `graph-grpc-service/ranking`: the weights, the file, reading it again, and
    each person's steps (`Adjusted`).
 3. `graph-grpc-service/data/repositories/search_preferences.go` and
    `search-service/cmd/api/handlers/preferences.go`: each person's steps,
    kept and given.
-4. `graph-grpc-service/data/repositories/search_ranking_integration_test.go`:
-   the order checked against MySQL, with searches as people make them.
+4. `graph-grpc-service/data/repositories/search_ranking_integration_test.go`
+   and `search_counts_integration_test.go`: the order, the counts and the
+   handles checked against MySQL, with searches as people make them.
 
 ## What is not built
 
-- **An index of words.** Search matches with `LIKE '%…%'`, which reads every
-  row and knows nothing of words or languages. MySQL's `FULLTEXT` index with
-  the `ngram` parser was tried and put off: it missed posts that `LIKE`
-  finds (two-letter stopwords, text indexed before the index existed,
-  Japanese). Search is fast enough without it at today's sizes; a search
-  engine beside the database is the likelier answer when it is not.
+- **An index of words.** Search matches names and posts with `LIKE '%…%'`,
+  which reads every row and knows nothing of words or languages. MySQL's
+  `FULLTEXT` index with the `ngram` parser was tried on them and put off:
+  it missed posts that `LIKE` finds (two-letter stopwords, text indexed
+  before the index existed, Japanese). Handles have one since 2026-12-11,
+  with no stopwords (above). A search engine beside the database is the
+  likelier answer when reading every post is too slow.
 - **Ranking by the citers' own standing,** as Google ranks the web, where
   a citation from what is itself much cited counts for more. Citations
   count today each as one (above); weighing them by who cites is for when

@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"graph/ranking"
 
@@ -25,6 +26,9 @@ type SearchRepoInterface interface {
 	// Count returns the number of Searchs
 	Count(req *graphpb.SearchCountRequest, viewer *entities.Viewer) (uint64, error)
 
+	// Counts is how many each tab finds, by scope, in one reading.
+	Counts(req *graphpb.SearchCountRequest, viewer *entities.Viewer) (map[string]uint64, error)
+
 	// Browse returns a list of Searchs
 	Browse(req *graphpb.SearchBrowseRequest, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
 
@@ -39,10 +43,22 @@ type SearchRepoInterface interface {
 func NewSearchRepo(db *sql.DB) SearchRepoInterface {
 	return &SearchRepo{
 		db:        db,
-		dbTimeout: constants.DBTimeout,
+		dbTimeout: searchTimeout,
 		ranking:   ranking.FromEnv(),
 	}
 }
+
+// searchTimeout is how long a search is given. Longer than what other
+// reads are (constants.DBTimeout): what was searched for may be anywhere
+// in a post, and so every node is read, and on a server with many posts a
+// search that is only slow failed instead (banu.io, 2026-12-11).
+const searchTimeout = 10 * time.Second
+
+// searchedNodes is the nodes as a search reads them: straight through.
+// Its index on deleted_at, NULL for nearly every node, would have the
+// database read them one by one through the index instead, at twice the
+// time (banu.io, 2026-12-11).
+const searchedNodes = "nodes AS node IGNORE INDEX (`deleted_at`)"
 
 // SearchRepo is the Search repository
 type SearchRepo struct {
@@ -87,33 +103,48 @@ func handleOf(keywords string) string {
 // their tag approved (roadmap row 103). The
 // handle is matched without the `@` somebody typed before it, so that
 // `@rastin.example` finds rastin.example.
+//
+// The images and the people in them are each a set found once, by the
+// words, and a node is looked for in it: asked of each node in turn, as
+// they were, they took most of the time a search took.
 func wordsMatch(keywords string) sq.Or {
 	return sq.Or{
 		sq.Like{"node.name": "%" + keywords + "%"},
-		sq.Like{"node.alias": "%" + handleOf(keywords) + "%"},
+		aliasHas(handleOf(keywords)),
 		sq.Like{"node.body": "%" + keywords + "%"},
 		sq.Expr(altTextHas, "%"+keywords+"%"),
-		sq.Expr(`EXISTS (
-        SELECT 1
+		sq.Expr(`node.id IN (
+        SELECT pictured.node_b_id
         FROM edges AS pictured
         JOIN nodes AS person ON person.id = pictured.node_a_id
-        WHERE pictured.node_b_id = node.id
-          AND pictured.type = ?
+        WHERE pictured.type = ?
           AND pictured.meta = ?
           AND (LOWER(person.alias) = ? OR LOWER(person.name) = ?)
     )`, constants.EdgeTagPersonType, constants.TagApproved, handleOf(keywords), strings.ToLower(keywords)),
 	}
 }
 
+// aliasHas is the condition that a handle holds what was searched for,
+// anywhere in it, as LIKE '%...%' would, through the index on handles
+// (ft_alias: two letters at a time, by MySQL's ngram parser, with no
+// stopwords). A phrase of one letter is shorter than the index's pieces,
+// and is looked for as it was.
+func aliasHas(handle string) sq.Sqlizer {
+	phrase := strings.TrimSpace(strings.ReplaceAll(handle, `"`, ""))
+	if utf8.RuneCountInString(phrase) < 2 {
+		return sq.Like{"node.alias": "%" + handle + "%"}
+	}
+	return sq.Expr("MATCH (node.alias) AGAINST (? IN BOOLEAN MODE)", `"`+phrase+`"`)
+}
+
 // altTextHas is the condition that the alt text of one of a post's images
 // holds what was searched for, as `LIKE` or `REGEXP_LIKE` takes it: what
 // an image shows is the post's words as much as its text is, and every
 // image counts, not only the first.
-const altTextHas = `EXISTS (
-        SELECT 1
+const altTextHas = `node.id IN (
+        SELECT pictured_file.node_id
         FROM photo_files AS pictured_file
-        WHERE pictured_file.node_id = node.id
-          AND pictured_file.alt_text LIKE ?
+        WHERE pictured_file.alt_text LIKE ?
     )`
 
 // altTextHasWord is altTextHas for a whole word.
@@ -353,7 +384,73 @@ func (repo *SearchRepo) Count(req *graphpb.SearchCountRequest, viewer *entities.
 	ctx, cancel := context.WithTimeout(context.Background(), repo.dbTimeout)
 	defer cancel()
 
-	query := sq.Select("COUNT(*)").From("nodes AS node")
+	query := repo.counted(sq.Select("COUNT(*)"), req, viewer)
+	query = repo.getScopeQuery(query, req.Scope)
+
+	sql, args, err := query.ToSql()
+	if err != nil {
+		return 0, err
+	}
+
+	var count uint64
+	err = repo.db.QueryRowContext(ctx, sql, args...).Scan(&count)
+	if err != nil {
+		return 0, err
+	}
+
+	return count, nil
+}
+
+// Counts is how many each tab of the search page finds: everything, then
+// profiles, posts, photos and videos, and feeds, counted in one reading of
+// the nodes, where a request for each read them five times over. The
+// request's own scope is not read.
+func (repo *SearchRepo) Counts(req *graphpb.SearchCountRequest, viewer *entities.Viewer) (map[string]uint64, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), repo.dbTimeout)
+	defer cancel()
+
+	scopes := []string{
+		constants.SearchScopeActor,
+		constants.SearchScopePosts,
+		constants.SearchScopeMedium,
+		constants.SearchScopeFeed,
+	}
+	query := sq.Select("COUNT(*)")
+	for _, scope := range scopes {
+		condition, args, err := scopeCondition(scope).ToSql()
+		if err != nil {
+			return nil, err
+		}
+		query = query.Column(sq.Expr("COALESCE(SUM(CASE WHEN "+condition+" THEN 1 ELSE 0 END), 0)", args...))
+	}
+	query = repo.counted(query, req, viewer)
+	query = repo.getScopeQuery(query, constants.SearchScopeAll)
+
+	statement, args, err := query.ToSql()
+	if err != nil {
+		return nil, err
+	}
+
+	totals := make([]uint64, len(scopes)+1)
+	into := make([]any, len(totals))
+	for i := range totals {
+		into[i] = &totals[i]
+	}
+	if err := repo.db.QueryRowContext(ctx, statement, args...).Scan(into...); err != nil {
+		return nil, err
+	}
+
+	counts := map[string]uint64{constants.SearchScopeAll: totals[0]}
+	for i, scope := range scopes {
+		counts[scope] = totals[i+1]
+	}
+	return counts, nil
+}
+
+// counted is what Count and Counts count from: what the viewer may see,
+// with the words and the distance, in any scope.
+func (repo *SearchRepo) counted(query sq.SelectBuilder, req *graphpb.SearchCountRequest, viewer *entities.Viewer) sq.SelectBuilder {
+	query = query.From(searchedNodes)
 	query = query.LeftJoin("nodes AS owner ON owner.id = node.owner_id")
 
 	if req.CoordLat != 0.0 && req.CoordLng != 0.0 {
@@ -365,7 +462,6 @@ func (repo *SearchRepo) Count(req *graphpb.SearchCountRequest, viewer *entities.
 		)
 	}
 
-	query = repo.getScopeQuery(query, req.Scope)
 	query = SetSearchAccessQuery(query, viewer)
 	query = SetMutedQuery(query, viewer)
 	query = SetLifecycleQuery(query, viewer)
@@ -382,19 +478,7 @@ func (repo *SearchRepo) Count(req *graphpb.SearchCountRequest, viewer *entities.
 		calculateDistance := repo.calculateDistance(req.CoordLat, req.CoordLng)
 		query = query.Where(fmt.Sprintf("%s <= %d", calculateDistance, req.CoordRadius))
 	}
-
-	sql, args, err := query.ToSql()
-	if err != nil {
-		return 0, err
-	}
-
-	var count uint64
-	err = repo.db.QueryRowContext(ctx, sql, args...).Scan(&count)
-	if err != nil {
-		return 0, err
-	}
-
-	return count, nil
+	return query
 }
 
 // Browse returns a list of Searchs.
@@ -458,7 +542,7 @@ func (repo *SearchRepo) nearestThenID(query sq.SelectBuilder, req *graphpb.Searc
 func (repo *SearchRepo) browseByRelevance(req *graphpb.SearchBrowseRequest, keywords string, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
 	// The page's ids. What may be seen is decided on the node and its
 	// owner, which is all this reads.
-	ranked := sq.Select("node.id").From("nodes AS node").
+	ranked := sq.Select("node.id").From(searchedNodes).
 		LeftJoin("nodes AS owner ON node.owner_id = owner.id")
 	if req.CoordLat != 0.0 && req.CoordLng != 0.0 {
 		ranked = ranked.Join(
@@ -559,6 +643,11 @@ func (repo *SearchRepo) idsOf(query sq.SelectBuilder) ([]int64, error) {
 }
 
 func (repo *SearchRepo) getScopeQuery(query sq.SelectBuilder, scope string) sq.SelectBuilder {
+	return query.Where(scopeCondition(scope))
+}
+
+// scopeCondition is what a tab of the search page holds.
+func scopeCondition(scope string) sq.Sqlizer {
 	actorCondition := sq.Like{"node.type": constants.NodeActorPrefixEntityType + "%"}
 	mediumCondition := sq.Like{"node.type": constants.NodeMediumPrefixEntityType + "%"}
 
@@ -574,14 +663,14 @@ func (repo *SearchRepo) getScopeQuery(query sq.SelectBuilder, scope string) sq.S
 
 	switch scope {
 	case constants.SearchScopeActor:
-		return query.Where(actorCondition)
+		return actorCondition
 	case constants.SearchScopePosts:
-		return query.Where(mediumCondition)
+		return mediumCondition
 	case constants.SearchScopeMedium:
-		return query.Where(pictureCondition)
+		return pictureCondition
 	case constants.SearchScopeFeed:
-		return query.Where(feedCondition)
+		return feedCondition
 	default:
-		return query.Where(sq.Or{actorCondition, mediumCondition, feedCondition})
+		return sq.Or{actorCondition, mediumCondition, feedCondition}
 	}
 }

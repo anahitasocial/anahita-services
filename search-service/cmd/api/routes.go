@@ -56,6 +56,16 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Takes(requests.NewSearchRequest().Browse).
 		Sends(http.StatusOK, responses.List[*responses.NodeItem]{})
 
+	search.GET("/counts", r.handler.Search.Counts, r.setViewer).
+		Summary("How many each tab finds").
+		Describe("How many of what the viewer may see match the words, for each tab of the "+
+			"search page: everything, profiles, posts, photos and videos, and custom feeds. "+
+			"Counted in one reading, where a search for each tab would read everything five "+
+			"times; the totals are the ones GET /search answers for each scope.").
+		Viewer(apidoc.Anyone).
+		Takes(&requests.SearchCountsRequest{}).
+		Sends(http.StatusOK, handlers.CountsResponse{})
+
 	search.GET("/preferences", r.handler.Preferences.Read, r.authorize).
 		Summary("The viewer's weights for Most relevant").
 		Describe("How much each sign that something was found useful counts for the viewer: a "+

@@ -85,7 +85,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#hashtag-service">Hashtags</a> <span class="count">10</span></li>
 <li><a href="#location-service">Locations</a> <span class="count">10</span></li>
 <li><a href="#feed-service">Feeds</a> <span class="count">19</span></li>
-<li><a href="#search-service">Search</a> <span class="count">3</span></li>
+<li><a href="#search-service">Search</a> <span class="count">4</span></li>
 </ul>
 <p class="group">Fediverse and Bluesky</p>
 <ul>
@@ -99,7 +99,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">206</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">207</span></li>
 </ul>
 </nav>
 <main>
@@ -12214,6 +12214,31 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>search/cmd/api/handlers.(*searchHandler).Browse</code></p>
 </details>
+<details class="route" id="getSearchCounts" data-search="get /search/counts how many each tab finds how many of what the viewer may see match the words, for each tab of the search page: everything, profiles, posts, photos and videos, and custom feeds. counted in one reading, where a search for each tab would read everything five times; the totals are the ones get /search answers for each scope.
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/search/counts</code> <span class="summary">How many each tab finds</span></summary>
+<div class="description"><p>How many of what the viewer may see match the words, for each tab of the search page: everything, profiles, posts, photos and videos, and custom feeds. Counted in one reading, where a search for each tab would read everything five times; the totals are the ones GET /search answers for each scope.</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>term</code> <span class="required">required</span></td><td>query</td><td>string</td><td>The words looked for. At most 100 characters.</td></tr>
+<tr><td><code>search_range</code></td><td>query</td><td>integer</td><td>How far from coord_lat and coord_lng, in metres, when both are given.</td></tr>
+<tr><td><code>coord_lng</code></td><td>query</td><td>number</td><td>Where to search near: longitude.</td></tr>
+<tr><td><code>coord_lat</code></td><td>query</td><td>number</td><td>Where to search near: latitude.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-search.CountsResponse">search.CountsResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>search/cmd/api/handlers.(*searchHandler).Counts</code></p>
+</details>
 <details class="route" id="getSearchPreferences" data-search="get /search/preferences the viewer&#39;s weights for most relevant how much each sign that something was found useful counts for the viewer: a step that multiplies the installation&#39;s own weight (search.md).
 
 who may call it: somebody signed in.">
@@ -16987,6 +17012,20 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>actor_id</code> <span class="required">always</span></td><td>integer</td><td>The profile&#39;s id.</td></tr>
 <tr><td><code>reasons</code> <span class="required">always</span></td><td>list of <a href="#schema-recommendation.Reason">recommendation.Reason</a> or null</td><td>Why, the one that counted most first.</td></tr>
 <tr><td><code>score</code> <span class="required">always</span></td><td>number</td><td>What it scored: higher is better.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-search.CountsResponse" data-search="search.countsresponse actors all feeds media posts">
+<h3>search.CountsResponse</h3>
+<p>How many each tab of the search page finds.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>actors</code> <span class="required">always</span></td><td>integer</td><td>People, groups, events and channels. At least 0.</td></tr>
+<tr><td><code>all</code> <span class="required">always</span></td><td>integer</td><td>Everything: profiles, posts and custom feeds. At least 0.</td></tr>
+<tr><td><code>feeds</code> <span class="required">always</span></td><td>integer</td><td>Custom feeds somebody has shared. At least 0.</td></tr>
+<tr><td><code>media</code> <span class="required">always</span></td><td>integer</td><td>Photos and videos alone, among the posts. At least 0.</td></tr>
+<tr><td><code>posts</code> <span class="required">always</span></td><td>integer</td><td>Posts of every kind. At least 0.</td></tr>
 </tbody>
 </table>
 </div>

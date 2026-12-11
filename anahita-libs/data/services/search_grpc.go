@@ -13,6 +13,8 @@ type SearchGRPCConfigInterface interface {
 // SearchGRPCInterface is the interface for search service
 type SearchGRPCInterface interface {
 	Count(req *SearchBrowseRequest, viewer *entities.Viewer) (uint64, error)
+	// Counts is how many each tab finds, by scope, in one reading.
+	Counts(req *SearchBrowseRequest, viewer *entities.Viewer) (map[string]uint64, error)
 	Browse(req *SearchBrowseRequest, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
 	// The viewer's own steps for Most relevant, and keeping them.
 	ReadPreferences(viewer *entities.Viewer) (map[string]float64, error)
@@ -73,6 +75,39 @@ func (srv *SearchGRPC) Count(req *SearchBrowseRequest, viewer *entities.Viewer) 
 	}
 
 	return resp.Total, nil
+}
+
+// Counts implements SearchGRPCInterface
+func (srv *SearchGRPC) Counts(req *SearchBrowseRequest, viewer *entities.Viewer) (map[string]uint64, error) {
+	client, err := srv.getClient()
+	if err != nil {
+		return nil, err
+	}
+	if client == nil {
+		return map[string]uint64{}, nil
+	}
+
+	resp, err := client.Counts(context.Background(), &graphpb.SearchCountRequest{
+		Keywords:    req.Keywords,
+		CoordRadius: req.CoordRadius,
+		CoordLng:    req.CoordLng,
+		CoordLat:    req.CoordLat,
+		Viewer: &graphpb.Viewer{
+			Id:         viewer.ID,
+			PersonType: viewer.PersonType,
+			Email:      viewer.Email,
+			Username:   viewer.Username,
+		},
+		AccessCheck: req.AccessCheck,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if resp == nil || resp.Totals == nil {
+		return map[string]uint64{}, nil
+	}
+
+	return resp.Totals, nil
 }
 
 // Browse implements SearchGRPCInterface

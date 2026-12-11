@@ -47,6 +47,13 @@ message SearchCountResponse {
     uint64 total = 1;
 }
 
+// How many each tab of the search page finds, by scope (all, actors,
+// posts, media, feeds), counted in one reading of the nodes rather than
+// one for each: the request's scope is not read.
+message SearchCountsResponse {
+    map<string, uint64> totals = 1;
+}
+
 // Somebody's own steps for Most relevant: by name, a step that multiplies
 // the installation's own weight (graph ranking.Adjustable, ranking.Steps).
 // Only what they have set; the rest is as the installation has it.
@@ -66,6 +73,7 @@ message SearchPreferencesSaveRequest {
 service SearchService {
     rpc Browse(SearchBrowseRequest) returns (SearchBrowseResponse);
     rpc Count(SearchCountRequest) returns (SearchCountResponse);
+    rpc Counts(SearchCountRequest) returns (SearchCountsResponse);
     rpc ReadPreferences(SearchPreferencesReadRequest) returns (SearchPreferences);
     rpc SavePreferences(SearchPreferencesSaveRequest) returns (SearchPreferences);
 }

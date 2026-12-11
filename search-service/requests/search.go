@@ -45,3 +45,16 @@ type SearchBrowseRequest struct {
 	FollowedFirst bool `query:"followed_first"`
 	RecentFirst   bool `query:"recent_first"`
 }
+
+// SearchCountsRequest is what the counts of the search page's tabs are
+// counted from: the words, and the distance when there is one.
+type SearchCountsRequest struct {
+	// The words looked for.
+	Keywords string `query:"term" validate:"required,max=100,search_query"`
+	// How far from coord_lat and coord_lng, in metres, when both are given.
+	CoordRadius int32 `query:"search_range" validate:"number,omitempty"`
+	// Where to search near: longitude.
+	CoordLng float32 `query:"coord_lng" validate:"number,omitempty"`
+	// Where to search near: latitude.
+	CoordLat float32 `query:"coord_lat" validate:"number,omitempty"`
+}

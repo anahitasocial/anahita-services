@@ -1121,6 +1121,49 @@
         ],
         "type": "object"
       },
+      "search.CountsResponse": {
+        "description": "CountsResponse is how many each tab of the search page finds.",
+        "properties": {
+          "actors": {
+            "description": "People, groups, events and channels.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "all": {
+            "description": "Everything: profiles, posts and custom feeds.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "feeds": {
+            "description": "Custom feeds somebody has shared.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "media": {
+            "description": "Photos and videos alone, among the posts.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "posts": {
+            "description": "Posts of every kind.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "all",
+          "actors",
+          "posts",
+          "media",
+          "feeds"
+        ],
+        "type": "object"
+      },
       "search.PreferencesResponse": {
         "description": "PreferencesResponse is the viewer's own steps for search's Most relevant: how much each sign that something was found useful counts for them, as a step that multiplies the installation's own weight.",
         "properties": {
@@ -1352,6 +1395,77 @@
           "search-service"
         ],
         "x-handler": "search/cmd/api/handlers.(*searchHandler).Browse",
+        "x-viewer": "anyone"
+      }
+    },
+    "/search/counts": {
+      "get": {
+        "description": "How many of what the viewer may see match the words, for each tab of the search page: everything, profiles, posts, photos and videos, and custom feeds. Counted in one reading, where a search for each tab would read everything five times; the totals are the ones GET /search answers for each scope.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getSearchCounts",
+        "parameters": [
+          {
+            "description": "The words looked for.",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "type": "string",
+              "x-validate": "search_query"
+            }
+          },
+          {
+            "description": "How far from coord_lat and coord_lng, in metres, when both are given.",
+            "in": "query",
+            "name": "search_range",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Where to search near: longitude.",
+            "in": "query",
+            "name": "coord_lng",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Where to search near: latitude.",
+            "in": "query",
+            "name": "coord_lat",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/search.CountsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How many each tab finds",
+        "tags": [
+          "search-service"
+        ],
+        "x-handler": "search/cmd/api/handlers.(*searchHandler).Counts",
         "x-viewer": "anyone"
       }
     },

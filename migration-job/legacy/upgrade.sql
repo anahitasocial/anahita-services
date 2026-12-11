@@ -2609,3 +2609,13 @@ UPDATE nodes
 SET verified = 0
 WHERE verified = 1
   AND uri IS NULL;
+
+-- 20261211000003_search_alias_index: a full-text index on handles, so that
+-- search finds one by any part of it without reading every node. With no
+-- stopwords, which the index keeps: its ngram parser cuts a handle into
+-- pieces of two letters, and one that is a stopword ("is") would be left
+-- out.
+SET SESSION innodb_ft_enable_stopword = OFF;
+ALTER TABLE nodes
+    ADD FULLTEXT KEY `ft_alias` (`alias`) WITH PARSER ngram;
+SET SESSION innodb_ft_enable_stopword = ON;

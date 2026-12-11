@@ -35,6 +35,24 @@ func (h *searchHandler) Count(ctx context.Context, req *graphpb.SearchCountReque
 	}, nil
 }
 
+// Counts is how many each tab finds, by scope, in one reading.
+func (h *searchHandler) Counts(ctx context.Context, req *graphpb.SearchCountRequest) (*graphpb.SearchCountsResponse, error) {
+	viewer := entities.NewViewer()
+	if req.Viewer != nil {
+		viewer.ID = req.Viewer.Id
+		viewer.PersonType = req.Viewer.PersonType
+		viewer.Username = req.Viewer.Username
+		viewer.Email = req.Viewer.Email
+	}
+
+	totals, err := h.env.Repos.Search.Counts(req, viewer)
+	if err != nil {
+		return nil, err
+	}
+
+	return &graphpb.SearchCountsResponse{Totals: totals}, nil
+}
+
 // Browse return a list of search results
 func (h *searchHandler) Browse(ctx context.Context, req *graphpb.SearchBrowseRequest) (*graphpb.SearchBrowseResponse, error) {
 

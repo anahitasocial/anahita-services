@@ -412,7 +412,6 @@ SELECT COUNT(*)
 FROM nodes
 WHERE owner_id = ?
    OR created_by = ?`
-
 )
 
 // DeleteRemoteActor takes away somebody from another server, with what
