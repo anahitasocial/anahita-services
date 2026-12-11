@@ -1464,6 +1464,9 @@ CREATE TABLE IF NOT EXISTS activitypub_group_announces (
     `node_id` bigint unsigned NOT NULL,
     -- The group here that announced it.
     `group_id` bigint unsigned NOT NULL,
+    -- Its address, when it came from another server: what the group's
+    -- admins remove, after it is gone here (roadmap row 73, phase 4).
+    `uri` varchar(512) DEFAULT NULL,
     `created_at` datetime NOT NULL,
     PRIMARY KEY (`node_id`),
     KEY `group_id` (`group_id`)

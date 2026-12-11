@@ -53,12 +53,15 @@ func (h *Handlers) groupHereOf(note *entities.AnahitaNode) *entities.AnahitaNode
 // Which group repeated it is kept from its making on, so that its changes
 // are repeated by the same group, and only while that group is on the
 // fediverse.
-func (h *Handlers) groupHereRepeats(ctx context.Context, nodeID int64, group *entities.AnahitaNode, activity any, key string) error {
+//
+// `uri` is the post's address when it came from another server, kept for
+// its removal by the group's admins; empty for one made here.
+func (h *Handlers) groupHereRepeats(ctx context.Context, nodeID int64, group *entities.AnahitaNode, uri string, activity any, key string) error {
 	if h.GroupAnnounces == nil {
 		return nil
 	}
 	if group != nil {
-		if _, err := h.GroupAnnounces.Begin(nodeID, group.ID); err != nil {
+		if _, err := h.GroupAnnounces.Begin(nodeID, group.ID, uri); err != nil {
 			return err
 		}
 	}
@@ -148,7 +151,7 @@ func (h *Handlers) receivedInGroupHere(ctx context.Context, kept *repositories.R
 		if err := h.storeAs(was.OwnerID, kept.NodeID, note, 0); err != nil {
 			return true, err
 		}
-		return true, h.groupHereRepeats(ctx, was.ID, h.groupHereOf(was), activity.Raw, key)
+		return true, h.groupHereRepeats(ctx, was.ID, h.groupHereOf(was), was.URI, activity.Raw, key)
 	}
 
 	group := h.namedGroupHere(note)
@@ -171,7 +174,7 @@ func (h *Handlers) receivedInGroupHere(ctx context.Context, kept *repositories.R
 		// Not kept, or kept before somewhere else, where it stays.
 		return true, err
 	}
-	return true, h.groupHereRepeats(ctx, saved.ID, group, activity.Raw, key)
+	return true, h.groupHereRepeats(ctx, saved.ID, group, saved.URI, activity.Raw, key)
 }
 
 // repliedInGroupHere is a reply from elsewhere, kept in a thread: when the
@@ -185,7 +188,80 @@ func (h *Handlers) repliedInGroupHere(ctx context.Context, root *entities.Anahit
 	if err != nil || saved == nil || saved.ID == 0 {
 		return err
 	}
-	return h.groupHereRepeats(ctx, saved.ID, group, activity.Raw, activity.Type+":"+activity.ID)
+	return h.groupHereRepeats(ctx, saved.ID, group, saved.URI, activity.Raw, activity.Type+":"+activity.ID)
+}
+
+// What a group's admins do in it (roadmap row 73, phase 4).
+//
+// A post or a reply from elsewhere that an admin removes, or somebody
+// elsewhere whom they ban, is said as Pixelfed's and Lemmy's groups say it:
+// a `Delete`, or a `Block` with the group as its target, by the admin, with
+// the group as its audience, and repeated by the group. The admin is named
+// when they are on the fediverse, which Lemmy asks of a moderator; else the
+// group is, which Pixelfed takes and Lemmy does not. A post made here goes
+// as its author's `Delete`, whoever removed it (groupHereRepeatsGone).
+
+// moderatorOf is who is named as having done something in a group: the
+// person here who did it, when they are on the fediverse, or the group.
+func (h *Handlers) moderatorOf(group *entities.AnahitaNode, viewerID int64) string {
+	if viewerID > 0 && viewerID != group.ID {
+		if person, err := h.Nodes.Read(viewerID); err == nil && person != nil &&
+			person.Type == constants.NodeActorPersonEntityType && h.federating(person) != nil {
+			return h.addresses.Actor(person.UUID)
+		}
+	}
+	return h.addresses.Actor(group.UUID)
+}
+
+// removedFromGroup is a post or a reply from elsewhere, which a group here
+// repeated, removed here by somebody who looks after it: the group repeats
+// its removal, once.
+func (h *Handlers) removedFromGroup(ctx context.Context, nodeID, viewerID int64) error {
+	if h.GroupAnnounces == nil {
+		return nil
+	}
+	kept, err := h.GroupAnnounces.Read(nodeID)
+	if err != nil || kept == nil || kept.URI == "" {
+		return err
+	}
+	ended, err := h.GroupAnnounces.End(nodeID)
+	if err != nil || !ended {
+		return err
+	}
+	group, err := h.Nodes.Read(kept.GroupID)
+	if err != nil && !gone(err) {
+		return err
+	}
+	if group = h.federating(group); group == nil || !isGroupHere(group) {
+		return nil
+	}
+	removal := ap.NewGroupRemoval(h.addresses.Activity(newUUID()), h.moderatorOf(group, viewerID),
+		h.addresses.Actor(group.UUID), kept.URI)
+	return h.announcedByGroup(ctx, group.ID, removal, "remove:"+kept.URI)
+}
+
+// groupBlocked is a group here having blocked somebody elsewhere, or
+// unblocked them: the ban, or its end, goes to the group's followers'
+// servers, repeated by the group, and to theirs.
+func (h *Handlers) groupBlocked(ctx context.Context, group *entities.AnahitaNode, kept *repositories.RemoteActor, viewerID int64, blocked bool) error {
+	if h.federating(group) == nil {
+		return nil
+	}
+	address := h.addresses.Actor(group.UUID)
+	moderator := h.moderatorOf(group, viewerID)
+	block := ap.NewGroupBlock(h.blockID(group.UUID, kept.NodeID), moderator, address, kept.URI)
+	var activity any = block
+	key := "group-block:" + block.ID
+	if !blocked {
+		activity = ap.NewGroupUnblock(h.addresses.Activity(newUUID()), moderator, address, block)
+		key = "group-unblock:" + newUUID()
+	}
+	inboxes, err := h.Follows.FollowerInboxes(group.ID)
+	if err != nil {
+		return err
+	}
+	announce := ap.NewGroupAnnounce(h.addresses.Activity(newUUID()), address, h.addresses.Followers(group.UUID), activity)
+	return h.sendMany(ctx, group.ID, append(inboxes, inboxOf(kept)), announce, key)
 }
 
 // announcedByGroup sends a group's Announce of an activity to its followers'

@@ -13,13 +13,16 @@ import (
 type GroupAnnounce struct {
 	NodeID  int64
 	GroupID int64
+	// Its address, when it came from another server; empty for a post made
+	// here, whose author takes it back.
+	URI string
 }
 
 // GroupAnnouncesInterface is the posts a group here repeated.
 type GroupAnnouncesInterface interface {
 	// Begin records that a group announced a post, and says whether it was
 	// this call that did: the one that is told yes is the one that sends it.
-	Begin(nodeID, groupID int64) (bool, error)
+	Begin(nodeID, groupID int64, uri string) (bool, error)
 	// Read is the record of a post's announcement, or nil when none went out.
 	Read(nodeID int64) (*GroupAnnounce, error)
 	// End forgets an announcement, and says whether it was this call that did.
@@ -35,14 +38,18 @@ func NewGroupAnnounces(db *sql.DB) *GroupAnnounces {
 }
 
 const beginGroupAnnounce = `
-INSERT IGNORE INTO activitypub_group_announces (node_id, group_id, created_at)
-VALUES (?, ?, ?)`
+INSERT IGNORE INTO activitypub_group_announces (node_id, group_id, uri, created_at)
+VALUES (?, ?, ?, ?)`
 
-func (repo *GroupAnnounces) Begin(nodeID, groupID int64) (bool, error) {
+func (repo *GroupAnnounces) Begin(nodeID, groupID int64, uri string) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
-	result, err := repo.db.ExecContext(ctx, beginGroupAnnounce, nodeID, groupID, time.Now().UTC())
+	var address any
+	if uri != "" {
+		address = uri
+	}
+	result, err := repo.db.ExecContext(ctx, beginGroupAnnounce, nodeID, groupID, address, time.Now().UTC())
 	if err != nil {
 		return false, err
 	}
@@ -51,7 +58,7 @@ func (repo *GroupAnnounces) Begin(nodeID, groupID int64) (bool, error) {
 }
 
 const readGroupAnnounce = `
-SELECT node_id, group_id
+SELECT node_id, group_id, COALESCE(uri, '')
 FROM activitypub_group_announces
 WHERE node_id = ?`
 
@@ -60,7 +67,7 @@ func (repo *GroupAnnounces) Read(nodeID int64) (*GroupAnnounce, error) {
 	defer cancel()
 
 	announce := &GroupAnnounce{}
-	err := repo.db.QueryRowContext(ctx, readGroupAnnounce, nodeID).Scan(&announce.NodeID, &announce.GroupID)
+	err := repo.db.QueryRowContext(ctx, readGroupAnnounce, nodeID).Scan(&announce.NodeID, &announce.GroupID, &announce.URI)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

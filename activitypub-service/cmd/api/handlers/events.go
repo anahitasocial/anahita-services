@@ -79,9 +79,9 @@ func (h *Handlers) HandleEvent(payload *event.EventPayload) error {
 
 	// Somebody here blocked somebody elsewhere, or unblocked them.
 	case strings.HasPrefix(payload.Name, "edge.block.") && payload.Action() == event.ActionAdded:
-		err = h.localBlocked(ctx, payload.ObjectID, payload.TargetID)
+		err = h.localBlocked(ctx, payload.ObjectID, payload.TargetID, payload.ViewerID)
 	case strings.HasPrefix(payload.Name, "edge.block.") && payload.Action() == event.ActionDeleted:
-		err = h.localUnblocked(ctx, payload.ObjectID, payload.TargetID)
+		err = h.localUnblocked(ctx, payload.ObjectID, payload.TargetID, payload.ViewerID)
 
 	// Somebody liked something, or took a like back. The payload names
 	// who (the subject) and what (the object).
@@ -128,6 +128,11 @@ func (h *Handlers) HandleEvent(payload *event.EventPayload) error {
 	case strings.HasPrefix(payload.Name, "node.medium.") && goesOutKind(payload.ObjectType):
 		if payload.Action() == event.ActionDeleted {
 			err = h.removed(ctx, payload.ObjectID)
+			// One from elsewhere, removed from a group here by whoever
+			// looks after it (roadmap row 73, phase 4).
+			if err == nil {
+				err = h.removedFromGroup(ctx, payload.ObjectID, payload.ViewerID)
+			}
 		} else {
 			err = h.posted(ctx, payload.ObjectID)
 		}
@@ -354,7 +359,10 @@ func (h *Handlers) blockID(sourceUUID string, targetID int64) string {
 // themselves without saying so. And for somebody on the fediverse, the
 // other server is sent a Block, which Mastodon and what speaks to it keep
 // to: the blocked person stops seeing their posts and answering them.
-func (h *Handlers) localBlocked(ctx context.Context, sourceID, targetID int64) error {
+//
+// A group here bans them, as its own (roadmap row 73, phase 4): see
+// groupBlocked. viewerID is who did it.
+func (h *Handlers) localBlocked(ctx context.Context, sourceID, targetID, viewerID int64) error {
 	source, target, kept, err := h.across(sourceID, targetID)
 	if err != nil || source == nil {
 		return err
@@ -363,6 +371,9 @@ func (h *Handlers) localBlocked(ctx context.Context, sourceID, targetID int64) e
 		if err := h.Follows.Delete(source.ID, target.ID, direction); err != nil {
 			return err
 		}
+	}
+	if isGroupHere(source) {
+		return h.groupBlocked(ctx, source, kept, viewerID, true)
 	}
 	if h.federating(source) == nil {
 		return nil
@@ -373,10 +384,13 @@ func (h *Handlers) localBlocked(ctx context.Context, sourceID, targetID int64) e
 
 // localUnblocked is somebody here having unblocked somebody elsewhere: the
 // Block is taken back. Follows ended by it are not made again.
-func (h *Handlers) localUnblocked(ctx context.Context, sourceID, targetID int64) error {
+func (h *Handlers) localUnblocked(ctx context.Context, sourceID, targetID, viewerID int64) error {
 	source, target, kept, err := h.across(sourceID, targetID)
 	if err != nil || source == nil || h.federating(source) == nil {
 		return err
+	}
+	if isGroupHere(source) {
+		return h.groupBlocked(ctx, source, kept, viewerID, false)
 	}
 	id := h.blockID(source.UUID, target.ID)
 	actor := h.addresses.Actor(source.UUID)

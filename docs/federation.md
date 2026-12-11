@@ -410,6 +410,9 @@ not on the fediverse yet.
 | Posted in from elsewhere | A `Note` or a `Page` that names the group as its `audience`, in `to` or in `cc`, public, from somebody who follows the group, whom it has not blocked, while not only its admins post: kept as the group's, written by them, and repeated by the group to its followers' servers, as they sent it, whole inside its `Announce`. From anybody else it is not kept in the group, and is what it would have been without it: kept on their own profile only when somebody here follows them |
 | Changed or taken back from elsewhere | Their `Update` changes it here and their `Delete` takes it away, each repeated by the group the same way. Only by whoever wrote it |
 | A reply from elsewhere in its thread | Kept by the rules a reply from elsewhere is ([Replies](#replies)), and repeated by the group, as are its changes and its deletion |
+| Removed by its admins | A post or a reply from elsewhere that one of its admins, or an administrator, deletes: a `Delete` of it by them, with an empty `summary`, which Lemmy and Pixelfed read as a moderator's removal, and the group as its `audience`, repeated by the group to its followers' servers. A post made here goes as its author's own `Delete`, whoever deleted it. Which address it had is kept with which group repeated it, since it is gone here when this is sent |
+| Blocked by its admins | Somebody elsewhere blocked from the group: a `Block` of them by the admin, with the group as its `target`, as Lemmy bans from a community, repeated by the group to its followers' servers and to theirs. Unblocked, an `Undo` of that `Block`. What they left in it is hidden here, not removed, and `removeData` is not sent |
+| Who is named as having done it | The admin, when they are on the fediverse themselves, as Lemmy asks of a moderator; otherwise the group, which Pixelfed takes and Lemmy does not |
 
 ## What a person is called
 

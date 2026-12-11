@@ -188,6 +188,53 @@ func NewGroupAnnounce(id, group, followers string, activity any) *Posted {
 	}
 }
 
+// Moderated is something a group's admin did in it, as FEP-1b12 groups say
+// it (roadmap row 73, phase 4): a post removed from it, or somebody banned
+// from it, with the group as the audience; and the group repeats it.
+type Moderated struct {
+	Context  any      `json:"@context,omitempty"`
+	ID       string   `json:"id"`
+	Type     string   `json:"type"`
+	Actor    string   `json:"actor"`
+	To       []string `json:"to"`
+	Cc       []string `json:"cc,omitempty"`
+	Audience string   `json:"audience,omitempty"`
+	Object   any      `json:"object"`
+	Target   string   `json:"target,omitempty"`
+	// Said, even empty, of a removal: Lemmy and Pixelfed take a Delete
+	// with a summary for a moderator's, not its author's.
+	Summary *string `json:"summary,omitempty"`
+}
+
+func moderated(id, kind, actor, group string, object any) *Moderated {
+	return &Moderated{
+		Context: contextActivityStreams, ID: id, Type: kind, Actor: actor,
+		To: []string{Public}, Cc: []string{group}, Audience: group, Object: object,
+	}
+}
+
+// NewGroupRemoval is a group's admin removing a post or a reply from it.
+func NewGroupRemoval(id, actor, group, object string) *Moderated {
+	removal := moderated(id, "Delete", actor, group, object)
+	removal.Summary = new(string)
+	return removal
+}
+
+// NewGroupBlock is a group's admin banning somebody from it: a Block with
+// the group as its target, as Lemmy and Pixelfed send.
+func NewGroupBlock(id, actor, group, person string) *Moderated {
+	block := moderated(id, "Block", actor, group, person)
+	block.Target = group
+	return block
+}
+
+// NewGroupUnblock takes a ban back, quoting the Block.
+func NewGroupUnblock(id, actor, group string, block *Moderated) *Moderated {
+	quoted := *block
+	quoted.Context = nil
+	return moderated(id, "Undo", actor, group, &quoted)
+}
+
 // NewUndoAnnounce takes a repost back, quoting the Announce by its name and
 // what it reposted, which Pixelfed asks for before it lets a repost go.
 func NewUndoAnnounce(id, actor, announceID, reposted string) *Sent {

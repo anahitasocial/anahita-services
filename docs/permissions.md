@@ -142,8 +142,9 @@ or an event blocks somebody in its own right, done by one of its
 administrators from the menu on what that person wrote in it, and lifted from
 its settings (Privacy, Blocked). Its block hides what the blocked person left
 in it, for every reader, as a person's does, and keeps them out of it. It is
-told to no other server: a group's blocks are not sent to the fediverse yet
-(`plans/federated-groups.md`, phase 4).
+told to no other server, except by a group on the fediverse, whose block of
+somebody elsewhere goes out as its ban
+([A group here on the fediverse](federation.md#a-group-here-on-the-fediverse)).
 
 | Request | Allowed to |
 | --- | --- |

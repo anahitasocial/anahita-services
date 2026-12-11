@@ -206,13 +206,21 @@ func TestAGroupsAdminsPutItOnTheFediverse(t *testing.T) {
 	}
 }
 
-type fakeGroupAnnounces struct{ kept map[int64]int64 }
+// Which group repeated each post, and the address of one from elsewhere.
+type fakeGroupAnnounces struct {
+	kept map[int64]int64
+	uris map[int64]string
+}
 
-func (f *fakeGroupAnnounces) Begin(nodeID, groupID int64) (bool, error) {
+func (f *fakeGroupAnnounces) Begin(nodeID, groupID int64, uri string) (bool, error) {
 	if _, ok := f.kept[nodeID]; ok {
 		return false, nil
 	}
 	f.kept[nodeID] = groupID
+	if f.uris == nil {
+		f.uris = map[int64]string{}
+	}
+	f.uris[nodeID] = uri
 	return true, nil
 }
 
@@ -221,7 +229,7 @@ func (f *fakeGroupAnnounces) Read(nodeID int64) (*repositories.GroupAnnounce, er
 	if !ok {
 		return nil, nil
 	}
-	return &repositories.GroupAnnounce{NodeID: nodeID, GroupID: groupID}, nil
+	return &repositories.GroupAnnounce{NodeID: nodeID, GroupID: groupID, URI: f.uris[nodeID]}, nil
 }
 
 func (f *fakeGroupAnnounces) End(nodeID int64) (bool, error) {
@@ -513,5 +521,98 @@ func TestAReplyFromElsewhereInAGroupHereIsRepeated(t *testing.T) {
 	}
 	if got := repeated(t, w.queue.sent); len(got["Create"]) != 2 || len(got) != 1 {
 		t.Errorf("the reply was repeated as %v", got)
+	}
+}
+
+// alicesPostKeptInBajor is alice's post, kept in Bajor and repeated by it.
+func alicesPostKeptInBajor(t *testing.T) (*inboxWorld, *entities.AnahitaNode, *entities.AnahitaNode) {
+	t.Helper()
+	w, alice, _ := aliceFollowsBajor(t)
+	if rec := w.fromAlice(alicesCreateInBajor("Create")); rec.Code != http.StatusAccepted {
+		t.Fatalf("%d", rec.Code)
+	}
+	kept, _ := w.nodes.ReadByURI(alicesPostInBajor)
+	if kept == nil || kept.OwnerID != bajorID {
+		t.Fatalf("not kept in Bajor: %+v", kept)
+	}
+	w.queue.sent = nil
+	return w, alice, kept
+}
+
+// inner is the activity inside each Announce the group sent.
+func inner(sent []queued) []map[string]any {
+	var all []map[string]any
+	for _, each := range sent {
+		if each.actorID == bajorID && each.payload["type"] == "Announce" {
+			if activity, ok := each.payload["object"].(map[string]any); ok {
+				all = append(all, activity)
+			}
+		}
+	}
+	return all
+}
+
+// THE RULE THIS GUARDS: a post from elsewhere removed from a group here by
+// one of its admins is the group's removal: a Delete by the admin, said to
+// be a moderator's, repeated by the group, once. An admin who is not on the
+// fediverse is not named; the group is.
+func TestAnAdminsRemovalIsRepeatedByTheGroup(t *testing.T) {
+	for _, admin := range []struct {
+		id    int64
+		actor string
+	}{{anaID, anaActor}, {odoID, bajorActor}} {
+		w, _, kept := alicesPostKeptInBajor(t)
+		removed := &event.EventPayload{Name: "node.medium.text.note.deleted.v1", ObjectID: kept.ID,
+			ObjectType: constants.NodeMediumNoteEntityType, ViewerID: admin.id}
+		for i := 0; i < 2; i++ {
+			if err := w.h.HandleEvent(removed); err != nil {
+				t.Fatal(err)
+			}
+		}
+		activities := inner(w.queue.sent)
+		if len(w.queue.sent) != 2 || len(activities) != 2 {
+			t.Fatalf("by %d: sent %s", admin.id, targets(w.queue.sent))
+		}
+		removal := activities[0]
+		summary, said := removal["summary"]
+		if removal["type"] != "Delete" || removal["actor"] != admin.actor || removal["object"] != alicesPostInBajor ||
+			removal["audience"] != bajorActor || !said || summary != "" {
+			t.Errorf("by %d: %v", admin.id, removal)
+		}
+	}
+}
+
+// THE RULE THIS GUARDS: a group here banning somebody elsewhere is a Block
+// by its admin with the group as its target, repeated by the group to its
+// followers' servers and theirs; and the ban lifted is its Undo.
+func TestAGroupsBanIsRepeatedByTheGroup(t *testing.T) {
+	w, alice, _ := alicesPostKeptInBajor(t)
+	ban := func(action string) *event.EventPayload {
+		return &event.EventPayload{Name: "edge.block.socialgraph." + action + ".v1", ObjectID: bajorID, TargetID: alice.ID, ViewerID: anaID}
+	}
+
+	if err := w.h.HandleEvent(ban("added")); err != nil {
+		t.Fatal(err)
+	}
+	activities := inner(w.queue.sent)
+	if len(activities) != 2 || !strings.Contains(targets(w.queue.sent), lemmyInbox) || !strings.Contains(targets(w.queue.sent), "mastodon.example") {
+		t.Fatalf("sent to %s", targets(w.queue.sent))
+	}
+	block := activities[0]
+	if block["type"] != "Block" || block["actor"] != anaActor || block["object"] != aliceID || block["target"] != bajorActor {
+		t.Fatalf("the ban: %v", block)
+	}
+
+	w.queue.sent = nil
+	if err := w.h.HandleEvent(ban("deleted")); err != nil {
+		t.Fatal(err)
+	}
+	activities = inner(w.queue.sent)
+	if len(activities) == 0 {
+		t.Fatal("the ban was not lifted")
+	}
+	undone, _ := activities[0]["object"].(map[string]any)
+	if activities[0]["type"] != "Undo" || undone["type"] != "Block" || undone["id"] != block["id"] || undone["target"] != bajorActor {
+		t.Errorf("the ban lifted: %v", activities[0])
 	}
 }

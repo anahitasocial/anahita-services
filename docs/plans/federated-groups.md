@@ -23,7 +23,7 @@ communities are the ones Anahita is likeliest to share a social graph with.
 | 1 | Following a group on another server, and its posts kept here | ✅ |
 | 2 | Posting and replying in a group on another server | ✅ |
 | 3 | A group here on the fediverse, its followers' posts repeated by it | ✅ |
-| 4 | Posts from elsewhere in a group here, and looking after them | ➡️ |
+| 4 | Posts from elsewhere in a group here, and looking after them | ✅ |
 | 5 | The web app | ⬜ |
 | 6 | Tried against Pixelfed first, then Lemmy, Friendica and NodeBB; the docs | ⬜ |
 
@@ -117,13 +117,16 @@ Phase 4, posts from elsewhere in it, is next.
 5. A reply in a group's thread is repeated when it is by somebody here;
    one from elsewhere is phase 4's, with posts from elsewhere.
 
-**Phase 4, part 1 is built** (2026-12-11): a post from elsewhere that names
+**Phase 4 is built** (2026-12-11): a post from elsewhere that names
 a group here, by one of its followers, is kept as the group's, written by
 them, and the group repeats it as they sent it; so are their changes, their
 deletion and their replies in its threads (`receivedInGroupHere`,
 `repliedInGroupHere`, in `groups_here.go`). The graph keeps a post from
-elsewhere in a group here (`validateRemote`). Part 2, its admins' deletions
-and blocks sent as the group's, is next.
+elsewhere in a group here (`validateRemote`). Its admins' removal of a post
+or a reply from elsewhere goes as a moderator's `Delete`, and their block of
+somebody elsewhere as a `Block` with the group as its `target`, both
+repeated by the group (`removedFromGroup`, `groupBlocked`). Phase 5, the web
+app, is next.
 
 **Different from the plan, in phase 4:**
 
@@ -136,6 +139,18 @@ and blocks sent as the group's, is next.
    their server, as settled rule 9 says.
 3. The group repeats what was sent, whole, not an activity of its own made
    of it: Lemmy and Pixelfed check the author's own activity inside.
+4. Settled rule 10's "the group's `Delete`" is the admin's, repeated by the
+   group, as Pixelfed and Lemmy send it: Lemmy takes a moderator's action
+   only from a person. The group is named instead when the admin is not on
+   the fediverse, which Pixelfed takes and Lemmy drops. A post made here
+   goes as its author's `Delete`, whoever deleted it.
+5. A block is the admin's `Block` with the group as its `target`, not the
+   group's own, for the same reason. `removeData` is not sent: a group's
+   block here hides what was left in it, and removes nothing.
+6. What the address of a removed post from elsewhere was is kept with
+   which group repeated it (`activitypub_group_announces.uri`, migration
+   20261211000002), since the post is gone here by the time its removal is
+   heard of.
 
 ## Contents
 

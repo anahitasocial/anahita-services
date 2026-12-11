@@ -30,6 +30,8 @@ Releases before v1.0.17 are described on GitHub, under
   deletion to its own.
 - Its followers on other servers post in it too, and reply in its threads:
   the group keeps what they post and repeats it to its followers.
+- What its admins remove from it, and whom they block, is sent to other
+  servers as the group's moderators' removals and bans.
 
 ## v1.14.0 Birth, 2026-12-09
 

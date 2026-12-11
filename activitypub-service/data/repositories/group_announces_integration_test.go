@@ -11,14 +11,21 @@ func TestAPostIsRepeatedByOneGroupOnce(t *testing.T) {
 	}
 	repo := NewGroupAnnounces(db)
 
-	if begun, err := repo.Begin(100, 17); err != nil || !begun {
+	if begun, err := repo.Begin(100, 17, ""); err != nil || !begun {
 		t.Fatalf("begun %v (%v)", begun, err)
 	}
-	if begun, err := repo.Begin(100, 18); err != nil || begun {
+	if begun, err := repo.Begin(100, 18, ""); err != nil || begun {
 		t.Errorf("begun twice: %v (%v)", begun, err)
 	}
-	if kept, err := repo.Read(100); err != nil || kept == nil || kept.GroupID != 17 {
-		t.Errorf("read %+v (%v); want group 17", kept, err)
+	if kept, err := repo.Read(100); err != nil || kept == nil || kept.GroupID != 17 || kept.URI != "" {
+		t.Errorf("read %+v (%v); want group 17, and no address", kept, err)
+	}
+	// One from another server keeps its address.
+	if _, err := repo.Begin(101, 17, "https://lemmy.example/post/1"); err != nil {
+		t.Fatal(err)
+	}
+	if kept, err := repo.Read(101); err != nil || kept == nil || kept.URI != "https://lemmy.example/post/1" {
+		t.Errorf("read %+v (%v); want its address", kept, err)
 	}
 	if ended, err := repo.End(100); err != nil || !ended {
 		t.Errorf("ended %v (%v)", ended, err)

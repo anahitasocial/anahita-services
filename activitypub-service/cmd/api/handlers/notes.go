@@ -803,7 +803,7 @@ func (h *Handlers) tellOf(ctx context.Context, nodeID int64, retagged bool) erro
 		if err := h.toReaders(ctx, author, replyInbox, create, "create:"+note.UUID); err != nil {
 			return err
 		}
-		if err := h.groupHereRepeats(ctx, note.ID, groupHere, create, "create:"+note.UUID); err != nil {
+		if err := h.groupHereRepeats(ctx, note.ID, groupHere, "", create, "create:"+note.UUID); err != nil {
 			return err
 		}
 		return h.Objects.Told(note.ID, note.UpdatedAt)
@@ -826,7 +826,7 @@ func (h *Handlers) tellOf(ctx context.Context, nodeID int64, retagged bool) erro
 	if err := h.toReaders(ctx, author, replyInbox, update, key); err != nil {
 		return err
 	}
-	if err := h.groupHereRepeats(ctx, note.ID, groupHere, update, key); err != nil {
+	if err := h.groupHereRepeats(ctx, note.ID, groupHere, "", update, key); err != nil {
 		return err
 	}
 	// What other servers now have, so that the sweep can tell a change
