@@ -53,7 +53,9 @@ Each is described once, on the page named.
 
 Every profile has a handle, unique among every kind: `ana`, `ten-forward`,
 `warp-theory-seminar`. Its page in the web app is `/@handle`, whatever its
-kind, and `GET /actors/:alias` says which kind a handle is and its id. A
+kind, and `GET /actors/:alias` says which kind a handle is and its id; a
+handle with a server in it is somebody of another server or a group of one
+(`rocinante@lemmy.example`, read then at `GET /groups/:id`). A
 person chooses theirs when they sign up. A group's is made from its name,
 and changes when it is renamed. An event's is made from its name when it is
 made and stays, since invitations and calendars link to it. A website's is

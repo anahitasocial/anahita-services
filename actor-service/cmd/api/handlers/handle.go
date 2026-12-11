@@ -28,7 +28,8 @@ type HandleResponse struct {
 //
 // A profile's address in the web app is its alias, /@ana, whatever kind of
 // profile it is: a person, somebody on another server (/@ana@mastodon.social,
-// /@ana.bsky.social), a group or an event. Aliases are one namespace across
+// /@ana.bsky.social), a group or an event, or a group of another server
+// (/@rocinante@lemmy.example), whose kind is "groups". Aliases are one namespace across
 // every kind, so at most one is found. Answered only when the viewer may see
 // it; anybody else is told there is none, as reading it would tell them.
 func (h *personHandler) Handle(c echo.Context) error {
@@ -46,6 +47,14 @@ func (h *personHandler) Handle(c echo.Context) error {
 		{"groups", constants.NodeActorGroupType},
 		{"events", an_constants.NodeActorEventEntityType},
 		{"channels", an_constants.NodeActorChannelEntityType},
+	}
+	// A group of another server, rust@lemmy.example, which a handle with a
+	// server in it may be as well as a person (roadmap row 73, phase 5).
+	if strings.Contains(alias, "@") {
+		kinds = append(kinds, struct {
+			kind     string
+			nodeType string
+		}{"groups", an_constants.NodeActorActivityPubGroupEntityType})
 	}
 	for _, each := range kinds {
 		req := services.NewGraphNodeRequest().ReadByAlias

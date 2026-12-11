@@ -17,7 +17,8 @@ Releases before v1.0.17 are described on GitHub, under
 - A group on another server, a community on Lemmy or Pixelfed, looked up by
   `!name@server` and followed as a person is. What it repeats is kept on it,
   written by its author, and its recent posts are read when it is first
-  followed. The web app's page for it comes later.
+  followed. Its handle, `name@server`, leads to it as a group, read at
+  `GET /groups/:id` with nothing for anybody here to change or run.
 - Posting and replying in a group on another server, for somebody who
   follows it: public notes, photo posts, video and audio posts and
   articles, sent to the group to repeat, unless only its moderators post

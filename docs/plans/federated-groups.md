@@ -24,7 +24,7 @@ communities are the ones Anahita is likeliest to share a social graph with.
 | 2 | Posting and replying in a group on another server | ✅ |
 | 3 | A group here on the fediverse, its followers' posts repeated by it | ✅ |
 | 4 | Posts from elsewhere in a group here, and looking after them | ✅ |
-| 5 | The web app | ⬜ |
+| 5 | The web app | ✅ |
 | 6 | Tried against Pixelfed first, then Lemmy, Friendica and NodeBB; the docs | ⬜ |
 
 **Phase 1 is built** (2026-12-11, rebuilt after the first attempt was rolled back): the API, with its tests. A group is read
@@ -151,6 +151,26 @@ app, is next.
    which group repeated it (`activitypub_group_announces.uri`, migration
    20261211000002), since the post is gone here by the time its removal is
    heard of.
+
+**Phase 5 is built** (2026-12-11): a group's settings have a Federated
+tab, for its admins, with the card a person's has in the group's own words:
+what goes out (the posts in it by people on the fediverse, which the group
+shares) and what stays (the posts of people who are not, its topics,
+collections and timelines). A group of another server has a group's page,
+at `/@name@server`, its posts under their authors, and its followers post in
+it from there with the +, as in a group here. Phase 6, trying it against
+the others, is next, after deployment.
+
+**Different from the plan, in phase 5:**
+
+1. A group of another server is read by the group endpoints, not the
+   person ones (phase 2's note 5): `GET /actors/:alias` answers `groups`
+   for `name@server` when it is one, and `GET /groups/:id` reads it, with
+   nothing for anybody here to change, run, invite to or add followers to,
+   and no admins listed (actor-service `handle.go`, `group.go`).
+2. An event has no Federated tab: events are row 200's.
+3. The web app's Admins card is left out when a profile names no admins,
+   as a group of another server names none here.
 
 ## Contents
 

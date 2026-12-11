@@ -645,8 +645,14 @@ What the group repeats is kept on it, and a post in it stays its author's:
    Lemmy's and Pixelfed's) is kept with the group, for posting in it later.
 6. **The sweep** ([What is sent, and when it does not arrive](#what-is-sent-and-when-it-does-not-arrive))
    sends a `Follow` of a group that was missed, as it does a person's.
-7. **Not yet:** the web app's page for a group of another server
-   (`plans/federated-groups.md`, phase 5).
+7. **Its page** is a group's: `GET /actors/:alias` answers `groups` for
+   `name@server`, and `GET /groups/:id` reads it as it reads a group here.
+   Nobody here may change it, run it, invite to it or add followers to it,
+   an administrator included, and its admins are not listed: what it
+   answers that a group here would not is `authorized.edit`, `delete`,
+   `administration`, `add_follower` and `invite` all false, `asks` empty and
+   no `administrators`. Its `composers` and `audiences` are what posting in
+   it allows (below).
 
 ### Posting in a group on another server
 

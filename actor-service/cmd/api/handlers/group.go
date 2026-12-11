@@ -136,6 +136,11 @@ func (h *groupHandler) Read(c echo.Context) error {
 	}
 
 	actor, err := h.Srv.ActorsGRPC.ReadOfType(req.ID, h.nodeType, viewer)
+	// A group of another server is read at a group's address too (roadmap
+	// row 73, phase 5).
+	if err != nil && h.nodeType == constants.NodeActorGroupType {
+		actor, err = h.Srv.ActorsGRPC.ReadOfType(req.ID, an_constants.NodeActorActivityPubGroupEntityType, viewer)
+	}
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusNotFound)
@@ -803,6 +808,21 @@ func (h *groupHandler) onAfterFetched(c echo.Context, item *entities.AnahitaNode
 	item.Authorized.Invite = &invite
 	// And whether the viewer has themselves been invited, to answer here.
 	item.IsInvitedViewer = rel.HasInvite
+
+	// A group of another server is looked at, followed and posted in by
+	// its followers here, as its server lets them (roadmap row 73), and
+	// nothing else: nobody here changes it, runs it, invites to it or adds
+	// followers to it, an administrator included.
+	if item.IsRemote() {
+		item.Authorized.Edit = false
+		item.Authorized.Delete = false
+		item.Authorized.Administration = false
+		item.Authorized.Asks = []string{}
+		noOne := false
+		item.Authorized.AddFollower = &noOne
+		item.Authorized.Invite = &noOne
+		item.Administrators = nil
+	}
 
 	return nil
 }
