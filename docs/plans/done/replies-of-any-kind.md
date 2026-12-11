@@ -16,7 +16,7 @@ The core already allows it. Looked at on 2026-10-14:
 
 - **The graph files any new post under its parent.** Given a parent, it places the post in the thread whatever the post's own kind (`graph-grpc-service/cmd/server/handlers/medium_thread.go`), taking the thread's root and leaving the post's own audience empty.
 - **Threads, reply counts, the thread's audience and notifications go by the thread,** never by the kind: `root_id` in `data/repositories/replies.go` and `access_medium.go`; `RootID > 0` in notification-service.
-- **Photo replies exist already.** A reply from Mastodon or Bluesky that carries pictures is kept as a photo post in its thread (`activitypub-service/cmd/api/handlers/inbox.go`, `atproto-service/cmd/api/handlers/posts.go`).
+- **Photo replies exist already.** A reply from another server that carries pictures is kept as a photo post in its thread (`activitypub-service/cmd/api/handlers/inbox.go`, `atproto-service/cmd/api/handlers/posts.go`).
 - **And their pictures are not shown.** The web app's reply list draws a reply's words and link card only (`src/containers/replies/ReplyItem.jsx`), and the thread as sent carries no pictures. A reply from Mastodon that is only a picture shows as an empty row. This is a bug today.
 
 Where a reply is still a note only:
@@ -47,7 +47,7 @@ Where a reply is still a note only:
 
 **A reply in the thread (web).** `ReplyItem` draws a photo reply's pictures (the slides of a photo post, smaller) and a video reply's video (the looping clip for a GIF), under its words. Changing and deleting a reply goes to the service of its kind: words and alt text for a photo reply, words for a video reply.
 
-**Between networks.** Nothing new is needed to send them: a photo or video reply goes to Mastodon as a note answering its parent, with its pictures or video, and to Bluesky as a reply with the embed, by the rules that already decide whether a reply goes. A video reply from Mastodon or Bluesky is not brought in yet, as no video is.
+**Between networks.** Nothing new is needed to send them: a photo or video reply goes to the fediverse as a note answering its parent, with its pictures or video, and to Bluesky as a reply with the embed, by the rules that already decide whether a reply goes. A video reply from Mastodon or Bluesky is not brought in yet, as no video is.
 
 ## Estimate
 

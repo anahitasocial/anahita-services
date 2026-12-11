@@ -26,7 +26,7 @@ what a visitor may already read.
 | A location | `/locations/12.rss` | Public posts tagged with it, newest first |
 | A custom feed, shared | `/feeds/12-arts-design.rss` | What the feed shows a visitor, in its own order |
 
-A profile from elsewhere (a Mastodon or Bluesky profile cached here) has
+A profile from elsewhere (one on the fediverse or Bluesky, cached here) has
 none: its own server offers one.
 
 ## What is in it

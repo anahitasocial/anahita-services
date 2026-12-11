@@ -19,7 +19,7 @@ type ActorNodeItem struct {
 	Type string `json:"type"`
 	// Its name.
 	Name string `json:"name,omitempty"`
-	// Its handle (`ana`, or `ana@mastodon.social` for somebody on another
+	// Its handle (`ana`, or `ana@social.example` for somebody on another
 	// server).
 	Alias string `json:"alias,omitempty"`
 	// Its description.

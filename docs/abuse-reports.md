@@ -70,7 +70,7 @@ and `"forward": true` to send it to the server it is from as well
 
 A post or a profile from another server can be refused here, but only its
 own server can take it down. So whoever reports one may tick "Also tell
-mastodon.social" in the report dialog, and the report goes there as well
+social.example" in the report dialog, and the report goes there as well
 (roadmap row 177, [the plan](plans/done/report-forwarding.md)). Off unless
 ticked.
 
@@ -86,7 +86,7 @@ ticked.
 3. **The reporter is never named.** Their reason and words are sent; their
    name is not.
 4. **Recorded on the report:** `forwarded_to`, the server, and
-   `forwarded_at`. Administrators see "Sent to mastodon.social" under it.
+   `forwarded_at`. Administrators see "Sent to social.example" under it.
    Reporting again with the tick sends again.
 5. **The report here is kept whatever happens there.** When it could not be
    sent (the server is refused here, or this server is not federating), the
@@ -123,7 +123,7 @@ from here, and choose to tell this server. Their server sends a `Flag`, and
 it becomes a report here as anybody's does (roadmap row 177).
 
 1. **It opens the thing's case,** or joins its open one. The server is the
-   reporter, shown by its name where a person's would be: "mastodon.social
+   reporter, shown by its name where a person's would be: "social.example
    · Reported by another server". Its words are the report's, cut at 1,000
    characters; the reason is `from_server`, built in as `rule` is, and one
    of the reasons to filter cases by.

@@ -1,7 +1,7 @@
 # Federation
 
-How people here take part in the fediverse (ActivityPub: Mastodon and the
-servers like it) and in Bluesky (the AT Protocol), and what an installation
+How people here take part in the fediverse (the servers that speak
+ActivityPub) and in Bluesky (the AT Protocol), and what an installation
 has to do for that to happen.
 
 Its routes are in the API reference: [activitypub-service](api/index.html#activitypub-service) and [atproto-service](api/index.html#atproto-service).
@@ -72,9 +72,9 @@ for whoever connects the Bluesky account they already have. See
 Anahita takes part in the two networks in two different ways, and what
 people own, and where, follows from that.
 
-| | ActivityPub (Mastodon and the fediverse) | AT Protocol (Bluesky) |
+| | ActivityPub (the fediverse) | AT Protocol (Bluesky) |
 | --- | --- | --- |
-| Anahita is | a server, as a Mastodon server is | an app, as a Bluesky client is, with a small reader of its own |
+| Anahita is | a server, as any other ActivityPub server is | an app, as a Bluesky client is, with a small reader of its own |
 | Somebody's identity there | `@name@your-site.example`, made by Anahita when they turn federation on | the Bluesky account they already have, which they connect |
 | Who holds the keys that sign for them | Anahita, encrypted | their own Bluesky server; Anahita keeps only a token to post as them, encrypted |
 | Needed to take part | turning it on in their settings | a Bluesky account of their own |
@@ -300,8 +300,8 @@ with an `Application` that has a `publicKey`. And that it can reach and be
 understood by another server, with any account you know of on one:
 
 ~~~sh
-docker compose exec activitypub-service /app/app-binary lookup @someone@mastodon.example
-kubectl exec deploy/activitypub-service -- /app/app-binary lookup @someone@mastodon.example
+docker compose exec activitypub-service /app/app-binary lookup @someone@social.example
+kubectl exec deploy/activitypub-service -- /app/app-binary lookup @someone@social.example
 ~~~
 
 It prints who was found. This is the one command that tries everything at
@@ -504,7 +504,7 @@ and kept each time atproto-service reads it (`bsky.Public`).
 
 ## Looking somebody up on another server
 
-A person here types a handle, `@alice@mastodon.example`, or pastes the
+A person here types a handle, `@alice@social.example`, or pastes the
 address of a profile. The service asks that server who it is and keeps them
 as a person of another server: a node of type
 `node.actor.activitypub-service.person.v1`, with their address as its `uri`
@@ -704,7 +704,7 @@ Somebody reading a page of another server can follow, answer, like or
 repost from where they have an account, without copying an address into a
 search box (roadmap row 134). It works both ways.
 
-**Somebody here, on a page of Mastodon, Pixelfed or the like.** They give
+**Somebody here, on a page of another server on the fediverse.** They give
 their handle there, and that server reads this one's WebFinger, which lists,
 for everybody on the fediverse here, where to send them:
 
@@ -1135,7 +1135,7 @@ A post that was kept before something about keeping posts was put right
 can be read again from its own server:
 
 ~~~sh
-docker compose exec activitypub-service /app/app-binary reread https://mastodon.example/users/alice/statuses/1
+docker compose exec activitypub-service /app/app-binary reread https://social.example/users/alice/statuses/1
 ~~~
 
 **Its locations are tagged here** (roadmap row 82, part 4), unless the
@@ -1159,7 +1159,7 @@ alone (`federation.PostToMarkdown`), and the note is then given its
 hashtags by hashtag-service exactly as a note written here is: one that is
 not here yet is made, and the note is found under it with every other post
 that has it. So `#gardening` in a note from elsewhere leads to this
-installation's own page for it, as it does on Mastodon. Only its first ten
+installation's own page for it, as it does on other servers. Only its first ten
 different hashtags are filed, as for a post written here ([Hashtags and
 locations](hashtags.md#at-most-ten-hashtags)); the rest stay words. A hashtag in letters this installation does not take for one (see
 `entities.HashtagRegexPattern`) is left the link it came as; so is one in
@@ -1359,7 +1359,7 @@ followed, and little else. The rules are the installation's own, in
 
 | | Allowed? |
 | --- | --- |
-| Reading their profile, at `GET /people/<handle>` with the whole handle (`alice@mastodon.example`) | As for any public profile. It answers with `uri` and `origin_domain`, which nothing made here has |
+| Reading their profile, at `GET /people/<handle>` with the whole handle (`alice@social.example`) | As for any public profile. It answers with `uri` and `origin_domain`, which nothing made here has |
 | Following and unfollowing them, blocking them | Yes, through the same routes as for anybody. A block ends every follow between the two, both ways, so that nothing more is delivered to their server, and their server is sent a `Block` by somebody on the fediverse, which Mastodon and what speaks to it keep to: they stop seeing the blocker's posts and answering them. Unblocking sends `Undo` of it; the follows are not made again. The sweep forgets any follow left across a block |
 | Changing their profile, their settings, their pictures | Nobody, an administrator included: every route that changes a person reads them as a person of this installation, and does not find them |
 | Posting on their profile | Nobody |
@@ -1520,8 +1520,8 @@ Signed in, for the person themselves:
 | `GET /activitypub/known-profiles` | Administrators: who from other servers is kept here, for the Remote profiles tab of Server settings › Federated |
 | `GET /activitypub/aliases`, `PUT /activitypub/aliases` `{ "also_known_as": ["ana@old.example"] }` | The old accounts the viewer's also is, for moving in ([Moving one's own account](#moving-ones-own-account)) |
 | `GET /activitypub/move`, `POST /activitypub/move` `{ "to": "ana@new.example" }`, `DELETE /activitypub/move` | Whether the viewer's account moved; moving it away, after step-up; coming back |
-| `GET /activitypub/lookup?q=@alice@mastodon.example` | Finds somebody on another server, by handle or by the address of their profile, and keeps them; or a post, by its address |
-| `GET /activitypub/intent?handle=@alice@mastodon.example&node_id=12` | Anybody, signed in or not: where somebody from another server is sent to follow a profile here or act on a post here ([From a page on another server](#from-a-page-on-another-server)) |
+| `GET /activitypub/lookup?q=@alice@social.example` | Finds somebody on another server, by handle or by the address of their profile, and keeps them; or a post, by its address |
+| `GET /activitypub/intent?handle=@alice@social.example&node_id=12` | Anybody, signed in or not: where somebody from another server is sent to follow a profile here or act on a post here ([From a page on another server](#from-a-page-on-another-server)) |
 
 ~~~json
 {
@@ -1550,11 +1550,11 @@ A lookup answers with who was found:
   "id": 170292,
   "type": "node.actor.activitypub-service.person.v1",
   "name": "Alice",
-  "alias": "alice@mastodon.example",
+  "alias": "alice@social.example",
   "body": "Grows **beans**",
-  "uri": "https://mastodon.example/users/alice",
-  "origin_domain": "mastodon.example",
-  "url": "https://mastodon.example/@alice",
+  "uri": "https://social.example/users/alice",
+  "origin_domain": "social.example",
+  "url": "https://social.example/@alice",
   "locked": true
 }
 ~~~
@@ -1570,7 +1570,7 @@ server could not be reached or understood), `429 too_many_lookups`.
 whether it and another server can reach and understand each other:
 
 ~~~sh
-docker compose exec activitypub-service /app/app-binary lookup @alice@mastodon.example
+docker compose exec activitypub-service /app/app-binary lookup @alice@social.example
 ~~~
 
 ## Leaving, and what follows a person's changes
@@ -1595,7 +1595,7 @@ again. So turning it on again makes a person findable here, and whether
 any server they met before will know them is that server's choice.
 
 This is what the fediverse itself does: a `Delete` of the person is how
-Mastodon and the rest say an account is gone, and there is no gentler
+ActivityPub servers say an account is gone, and there is no gentler
 message that means "stop showing them". Staying silent instead would leave
 a person's profile and posts on other servers, in public, for good.
 
@@ -1921,7 +1921,7 @@ minutes for each person.
 
 In the web app it is the same box as for the fediverse, on the search
 page. How a handle is written says which network is asked:
-`@alice@mastodon.example` has its server after a second `@`, and
+`@alice@social.example` has its server after a second `@`, and
 `alice.bsky.social` is a name of its own.
 
 | Refused with | When |
@@ -2113,7 +2113,7 @@ its own. The card says to use one and where to make it.
    the DID kept here or asked of Bluesky; somebody here as a mention of
    their own Bluesky account, when their posts go there already and they
    let the author mention them; somebody on the fediverse,
-   `@alice@mastodon.social`, as a link to this server's page for them,
+   `@alice@social.example`, as a link to this server's page for them,
    Bluesky having no account for them; anybody else as words; a note so cut carries a card of itself here,
    where the rest is. Not a channel's note from its feed, which is only the
    item's title, summary and link: it keeps the card of its link, picture
@@ -2131,8 +2131,8 @@ its own. The card says to use one and where to make it.
    out of on Bluesky is taken out here too.
    A post or a reply that is changed here afterwards
    is not changed there: Bluesky has no changing a post, and taking it down
-   to post it again would lose its likes, reposts and replies. Mastodon and
-   other servers are sent the change.
+   to post it again would lose its likes, reposts and replies. Other servers
+   on the fediverse are sent the change.
 6. **Following.** Somebody connected who follows an account on Bluesky from
    here follows it there too, as their account: it is the only kind of
    follow Bluesky has, so whoever is followed is told and sees them among

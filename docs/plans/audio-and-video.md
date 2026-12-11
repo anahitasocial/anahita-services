@@ -3,7 +3,7 @@
 Row 120, asked for by the user on 2026-11-01 after a Bluesky post came with
 its words only: videos from other servers played here. Row 137, from
 FediDB's comparison with Mastodon, Pixelfed and Loops (2026-11-07): audio
-posts, and the sounds that arrive from Mastodon played here. Built
+posts, and the sounds that arrive from the fediverse played here. Built
 together: both are a file from elsewhere copied on demand, and both use
 video-service's worker and ffmpeg. Decided with the user on 2026-11-08:
 copied on first play, one size kept, audio a kind of post of its own, up
@@ -21,7 +21,7 @@ to an hour. Phases 1 and 2 built 2026-11-08; phase 3 not.
 
 ## Why
 
-A post from Bluesky or Mastodon with a video shows its poster and leads to
+A post from another server with a video shows its poster and leads to
 the video on its own server (2026-11-08), and a sound only leads there.
 People follow people for what they post, and a video they cannot watch
 here is half a post. Sound is the one kind of post Anahita has none of, and

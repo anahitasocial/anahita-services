@@ -66,7 +66,7 @@ type Parent struct {
 	// What kind of thing it is: `node.actor.<service>.person.v1`, `...group.v1`,
 	// `...event.v1`, or a post's kind.
 	Type string `json:"type"`
-	// A profile's handle (`ana`, or `ana@mastodon.social` for somebody on
+	// A profile's handle (`ana`, or `ana@social.example` for somebody on
 	// another server), or a hashtag's name.
 	Alias string `json:"alias,omitempty"`
 	// A profile's name. Left out on a post, which has a title instead.

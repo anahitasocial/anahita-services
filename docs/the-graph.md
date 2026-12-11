@@ -41,7 +41,7 @@ the same way:
   over different edges ([How things are found](how-things-are-found.md)).
 - **Something new needs no new tables.** A custom feed is a node, and
   keeping it on the home page is an edge
-  ([A feed is a node](feeds.md#a-feed-is-a-node)). A post from Mastodon is
+  ([A feed is a node](feeds.md#a-feed-is-a-node)). A post from another server is
   a node too, so following it, liking it and blocking its author need
   nothing new.
 
@@ -233,7 +233,7 @@ see, so no service has a rule of its own to get wrong
 
 ## Nodes from other servers
 
-A person on Mastodon or Bluesky, and what they post, are nodes here once
+A person on another server, on the fediverse or Bluesky, and what they post, are nodes here once
 somebody here has met them: looked them up, followed them, or been replied
 to. Each has a `uri`, what it is called where it lives, and an
 `origin_domain`; a node without a `uri` was made here. See

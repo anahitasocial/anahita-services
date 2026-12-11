@@ -40,7 +40,7 @@ type RemotePerson struct {
 	Type string `json:"type"`
 	// Their name.
 	Name string `json:"name"`
-	// Their handle: alice@mastodon.example.
+	// Their handle: alice@social.example.
 	Alias string `json:"alias"`
 	// What they say of themselves.
 	Body string `json:"body"`

@@ -915,7 +915,7 @@
         "description": "RemotePerson is somebody on another server, as the web app is told.",
         "properties": {
           "alias": {
-            "description": "Their handle: alice@mastodon.example.",
+            "description": "Their handle: alice@social.example.",
             "type": "string"
           },
           "body": {
@@ -1809,7 +1809,7 @@
         "operationId": "getActivitypubLookup",
         "parameters": [
           {
-            "description": "Their handle (`@alice@mastodon.example`) or the address of their profile there.",
+            "description": "Their handle (`@alice@social.example`) or the address of their profile there.",
             "in": "query",
             "name": "q",
             "schema": {

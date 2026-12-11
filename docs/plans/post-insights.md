@@ -24,7 +24,7 @@ Profile-level analytics (how many visited the profile, how many went on to follo
 
 ## Decisions
 - **View counts are a plain number, never a list.** Nobody, including the author, can see *who* viewed a post. This keeps the rule set in the pinned-posts plan (item 15): no view tracking of people.
-- **The view count is shown to the author only** (and to the admins of the profile or group the post is on, and administrators). Likes, reposts, quotes and replies stay visible to everyone who can see the post, as today and as on Mastodon and Bluesky.
+- **The view count is shown to the author only** (and to the admins of the profile or group the post is on, and administrators). Likes, reposts, quotes and replies stay visible to everyone who can see the post, as today and as on other servers.
 - **No profile analytics.** Profile visits and "viewed, then followed" funnels need per-person tracking over time, which is the surveillance this project avoids, and no fediverse server offers it. A profile already shows its follower count.
 
 ## Design

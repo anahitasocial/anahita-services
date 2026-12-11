@@ -43,7 +43,7 @@ to.
    web app's `utils/contentfilter/mention.js`) stops at the first dot, so
    `@worf.bsky.social` names `worf`, whoever has that handle here: they are
    told they were mentioned, and the web app links them. The same mistake
-   the second `@` once made of `@alice@mastodon.social` (`ParseMentions`).
+   the second `@` once made of `@alice@social.example` (`ParseMentions`).
    And a Bluesky profile cannot be mentioned at all, which is why row 198
    offers none.
 2. **Links lead to a profile's address for servers, not to its page.** In

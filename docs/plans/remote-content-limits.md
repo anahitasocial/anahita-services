@@ -9,7 +9,7 @@ do: by age more than by number, and pictures and videos before words.
 
 ## Why
 
-Nothing that arrives from Mastodon or Bluesky is ever removed. Every post
+Nothing that arrives from other servers is ever removed. Every post
 of every account followed from here is kept, with its pictures copied into
 the installation's storage at every size a photo is kept at, for good. A
 server of a few people who each follow a few hundred busy accounts stores

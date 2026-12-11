@@ -22,7 +22,7 @@ you against their feature matrix." Not built.
 
 ## Why
 
-The fediverse is thousands of Mastodon servers and others like them. A
+The fediverse is thousands of servers that speak ActivityPub. A
 person there who sends somebody on Anahita a private message today is not
 heard: Anahita keeps a post from another server only when it is addressed to
 everybody ([Federation](../federation.md#posts-coming-in)), so the message is

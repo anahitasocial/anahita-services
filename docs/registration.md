@@ -394,7 +394,7 @@ servers read, and the web app reads it too.
    [Federation](federation.md#setting-it-up).
 2. `metadata.networks` — the networks the server takes part in, from the same
    setting: `activitypub`, `atproto`, or both. The web app's front page says
-   from it that the server is on Mastodon and Bluesky.
+   from it that the server is part of the fediverse, of Bluesky, or both.
 3. `openRegistrations` — true in `open` and `approval`. The web app shows its
    "Create account" button from this.
 4. `metadata` — `nodeName`, `registrationMode`, `approvalRequired`,

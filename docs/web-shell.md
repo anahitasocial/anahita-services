@@ -1,7 +1,7 @@
 # The web shell
 
-A link to a profile or a post, pasted into Mastodon, Bluesky, Slack or a
-message, is shown with a title, a line of text and a picture. The site it
+A link to a profile or a post, pasted into a post on the fediverse or Bluesky, into Slack
+or a message, is shown with a title, a line of text and a picture. The site it
 is pasted into gets those by fetching the page and reading the tags in its
 `<head>`. It runs no JavaScript, and the web app is nothing but JavaScript:
 every page of it is the same `index.html`, so every link looked the same.
@@ -115,7 +115,7 @@ header `X-Robots-Tag: noindex`.
 | --- | --- |
 | A profile, at any of its addresses, and its tabs | The profile said no |
 | A post | Its author, or the profile it is on, said no |
-| A profile or a post from another server, `/@ana@mastodon.social` | Always: its own server's page is the one to be found |
+| A profile or a post from another server, `/@ana@social.example` | Always: its own server's page is the one to be found |
 | Hashtags, locations, feeds and every other page | Never |
 
 1. **It hides nothing.** The page is described and shown as before; who

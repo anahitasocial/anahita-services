@@ -69,7 +69,7 @@
         "description": "Author is who wrote something.",
         "properties": {
           "alias": {
-            "description": "A profile's handle (`ana`, or `ana@mastodon.social` for somebody on another server), or a hashtag's name.",
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
             "type": "string"
           },
           "avatar_urls": {
@@ -179,7 +179,7 @@
         "description": "Editor is who changed something last.",
         "properties": {
           "alias": {
-            "description": "A profile's handle (`ana`, or `ana@mastodon.social` for somebody on another server), or a hashtag's name.",
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
             "type": "string"
           },
           "avatar_urls": {
@@ -980,7 +980,7 @@
         "description": "Owner is the profile something is on.",
         "properties": {
           "alias": {
-            "description": "A profile's handle (`ana`, or `ana@mastodon.social` for somebody on another server), or a hashtag's name.",
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
             "type": "string"
           },
           "avatar_urls": {
@@ -1063,7 +1063,7 @@
             "type": "string"
           },
           "alias": {
-            "description": "A profile's handle (`ana`, or `ana@mastodon.social` for somebody on another server), or a hashtag's name.",
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
             "type": "string"
           },
           "audio": {

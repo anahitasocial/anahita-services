@@ -32,7 +32,7 @@ type NotePictureRef struct {
 
 // LookupRequest asks for somebody on another server.
 type LookupRequest struct {
-	// Their handle (`@alice@mastodon.example`) or the address of their
+	// Their handle (`@alice@social.example`) or the address of their
 	// profile there.
 	Q string `query:"q"`
 }

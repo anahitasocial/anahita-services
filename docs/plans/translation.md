@@ -1,6 +1,6 @@
 # Translating posts (item 43)
 
-Asked for by the user on 2026-10-12, once posts from Mastodon were being
+Asked for by the user on 2026-10-12, once posts from the fediverse were being
 read here: a **Translate** button under a post that is in another language,
 as Mastodon has. Planned, not built. It takes the place of the "Translate
 item" sketched at the end of [content-language.md](done/content-language.md).

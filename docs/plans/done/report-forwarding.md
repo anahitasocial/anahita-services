@@ -84,7 +84,7 @@ Claude's, on 2026-12-05.
    `object` the author, then the post; `content` the reason's English name,
    then the words (for a rule, "Breaks a rule: " and its title).
 4. **The report records it:** `forwarded_to` (the server) and
-   `forwarded_at`. The case shows "Sent to mastodon.social" under the
+   `forwarded_at`. The case shows "Sent to social.example" under the
    report.
 
 ### Sending to Bluesky
@@ -124,7 +124,7 @@ Claude's, on 2026-12-05.
 ### The interface
 
 1. **The tick,** under the words in the report dialog, only where it can be
-   sent: "Also tell mastodon.social", and beside it the line that says what
+   sent: "Also tell social.example", and beside it the line that says what
    is sent. Its height is kept whether shown or not, so nothing jumps.
 2. **The case** shows a report from another server with the server's name,
    and a sent one with "Sent to …".

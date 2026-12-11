@@ -52,7 +52,7 @@ strangers on its own. These are costs Anahita chooses to pay.
 ## Two networks, not a third
 
 There are two open ways for social software to talk to each other now:
-ActivityPub, which Mastodon and most of the fediverse speak, and the AT
+ActivityPub, which the servers of the fediverse speak, and the AT
 Protocol, which Bluesky speaks. They are built on different ideas.
 
 - **ActivityPub** is servers sending each other messages. A person's

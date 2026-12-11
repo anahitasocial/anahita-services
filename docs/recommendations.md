@@ -123,7 +123,7 @@ person like any other to whoever is asking who to follow, and is suggested
 for the same reasons: people the viewer follows follow them, they follow
 the viewer, they post about what the viewer does. They are among the
 people, with their whole handle (`alice.bsky.social`,
-`@bob@mastodon.example`) to say where they are.
+`@bob@social.example`) to say where they are.
 
 1. **Only the ones kept here.** This installation knows of nobody on those
    networks but whoever somebody here looked up or follows, whoever they

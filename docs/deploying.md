@@ -558,7 +558,7 @@ Traefik answers 429. Tried on k3s with Traefik 3.6.
 
 ## Joining the fediverse
 
-Being found and followed from Mastodon and the like is its own piece of
+Being found and followed from the fediverse is its own piece of
 setting up, with names that cannot be changed afterwards. It has a page of
 its own, in the order to do it: [Federation](federation.md#setting-it-up).
 Reading Bluesky, and writing to it for people who connect their own

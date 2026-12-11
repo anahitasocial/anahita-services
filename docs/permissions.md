@@ -623,7 +623,7 @@ address on a line of its own, which shows its card. People, channels,
 groups and events can be mentioned, here or on another server.
 
 A handle is read as the services read it (`entities.ParseMentions`):
-`@ana` is somebody here; `@alice@mastodon.social`, with a second `@` and a
+`@ana` is somebody here; `@alice@social.example`, with a second `@` and a
 host, is somebody on the fediverse; `@ana.bsky.social`, a name with a dot
 and more of a domain, is somebody on Bluesky, whole (roadmap row 199).
 Neither is ever whoever here shares the first part of it. A full stop with

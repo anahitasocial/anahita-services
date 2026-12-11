@@ -5,7 +5,7 @@
         "description": "ActorBrief is an actor named beside something else: who invited, who was invited, what they were invited to. Enough to show a picture and a name and to lead to the profile, and nothing of the profile itself.",
         "properties": {
           "alias": {
-            "description": "A profile's handle (`ana`, or `ana@mastodon.social` for somebody on another server), or a hashtag's name.",
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
             "type": "string"
           },
           "avatar_urls": {
@@ -129,7 +129,7 @@
             "type": "string"
           },
           "alias": {
-            "description": "Its handle (`ana`, or `ana@mastodon.social` for somebody on another server).",
+            "description": "Its handle (`ana`, or `ana@social.example` for somebody on another server).",
             "type": "string"
           },
           "allow_download": {
@@ -409,7 +409,7 @@
         "description": "Author is who wrote something.",
         "properties": {
           "alias": {
-            "description": "A profile's handle (`ana`, or `ana@mastodon.social` for somebody on another server), or a hashtag's name.",
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
             "type": "string"
           },
           "avatar_urls": {
@@ -497,7 +497,7 @@
         "description": "Editor is who changed something last.",
         "properties": {
           "alias": {
-            "description": "A profile's handle (`ana`, or `ana@mastodon.social` for somebody on another server), or a hashtag's name.",
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
             "type": "string"
           },
           "avatar_urls": {
@@ -944,7 +944,7 @@
             "type": "string"
           },
           "alias": {
-            "description": "A profile's handle (`ana`, or `ana@mastodon.social` for somebody on another server), or a hashtag's name.",
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
             "type": "string"
           },
           "audio": {
@@ -1175,7 +1175,7 @@
         "description": "Owner is the profile something is on.",
         "properties": {
           "alias": {
-            "description": "A profile's handle (`ana`, or `ana@mastodon.social` for somebody on another server), or a hashtag's name.",
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
             "type": "string"
           },
           "avatar_urls": {
@@ -1258,7 +1258,7 @@
             "type": "string"
           },
           "alias": {
-            "description": "A profile's handle (`ana`, or `ana@mastodon.social` for somebody on another server), or a hashtag's name.",
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
             "type": "string"
           },
           "audio": {
@@ -1769,7 +1769,7 @@
             "type": "array"
           },
           "alias": {
-            "description": "Its handle (`ana`, or `ana@mastodon.social` for somebody on another server).",
+            "description": "Its handle (`ana`, or `ana@social.example` for somebody on another server).",
             "type": "string"
           },
           "allow_download": {
@@ -2001,7 +2001,7 @@
             "type": "array"
           },
           "alias": {
-            "description": "Its handle (`ana`, or `ana@mastodon.social` for somebody on another server).",
+            "description": "Its handle (`ana`, or `ana@social.example` for somebody on another server).",
             "type": "string"
           },
           "allow_download": {
@@ -2254,7 +2254,7 @@
             "type": "array"
           },
           "alias": {
-            "description": "Its handle (`ana`, or `ana@mastodon.social` for somebody on another server).",
+            "description": "Its handle (`ana`, or `ana@social.example` for somebody on another server).",
             "type": "string"
           },
           "allow_download": {
@@ -2527,7 +2527,7 @@
             "type": "string"
           },
           "alias": {
-            "description": "Its handle (`ana`, or `ana@mastodon.social` for somebody on another server).",
+            "description": "Its handle (`ana`, or `ana@social.example` for somebody on another server).",
             "type": "string"
           },
           "allow_download": {
@@ -2845,7 +2845,7 @@
         "operationId": "getActorsByAlias",
         "parameters": [
           {
-            "description": "A profile's alias: `ana`, `anahita-atrium`, or `ana@mastodon.social` for somebody elsewhere.",
+            "description": "A profile's alias: `ana`, `anahita-atrium`, or `ana@social.example` for somebody elsewhere.",
             "in": "path",
             "name": "alias",
             "required": true,

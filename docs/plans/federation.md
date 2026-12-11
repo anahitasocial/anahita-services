@@ -3,7 +3,7 @@
 *Roadmap item 8, planned 2026-09-28. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md) for order and dependencies.*
 
 ## Context
-We want local people to follow Mastodon and Bluesky accounts, those accounts to follow back, local posts to go out, and remote posts to show up in the leaders feed.
+We want local people to follow people on the fediverse and Bluesky, those people to follow back, local posts to go out, and remote posts to show up in the leaders feed.
 
 **Today:**
 - There's no federation code. The one exception is NodeInfo 2.1 in auth-service (`auth-service/cmd/api/handlers/node_info.go`), which deliberately reports `protocols: []`.
@@ -45,7 +45,7 @@ We want local people to follow Mastodon and Bluesky accounts, those accounts to 
 1. **New columns on `nodes`:** `uri` (the ActivityPub id or `at://` URI, with a unique index) and `origin_domain`.
 2. **New remote-actor types, one per protocol,** following the `node.<family>.<service>.<entity>.v1` convention: `node.actor.activitypub-service.person.v1` and `node.actor.atproto-service.person.v1`. The web app picks the badge from the type. Remote posts stay `node.medium.text-service.note.v1` (with `uri` set), so feeds need no changes; they are written by the protocol services through graph-grpc. Using separate actor types keeps remote actors out of local people browse, mention resolution, NodeInfo counts and admin queries automatically.
    - The web app treats it as person-like (`isPerson` and the feed's `ActorEntityTypes` include it).
-   - Remote aliases are domain-qualified, for example `alice@mastodon.social` or `alice.bsky.social`. The `@` and `.` mean they can never collide with local aliases in `uq_unique_alias`.
+   - Remote aliases are domain-qualified, for example `alice@social.example` or `alice.bsky.social`. The `@` and `.` mean they can never collide with local aliases in `uq_unique_alias`.
 3. **New table `federation_actors`:**
    - `node_id`, `protocol` (`ap` | `atproto`), `uri` or `did`, `handle`;
    - `inbox`, `shared_inbox`, `public_key_pem`, `followers_url`, `fetched_at`.
@@ -144,7 +144,7 @@ Written by hand with small JSON structs and an HTTP-signature library (`github.c
    4. A profile edit sends `Update(Person)`.
    5. Opting out sends `Delete(Person)`.
 7. **Looking up remote accounts:**
-   - `GET /activitypub/lookup?q=@alice@mastodon.social` runs WebFinger, fetches the actor and creates or refreshes the remote actor node.
+   - `GET /activitypub/lookup?q=@alice@social.example` runs WebFinger, fetches the actor and creates or refreshes the remote actor node.
    - On first follow, backfill the last 20 posts from the outbox.
 8. **Safety, minimal:**
    - Blocking a remote actor works through the existing block edge; nothing is delivered to them and their posts are dropped.
@@ -230,8 +230,8 @@ Written by hand with small JSON structs and an HTTP-signature library (`github.c
 | --- | --- |
 | **Settings → "Fediverse" section:** separate toggles for ActivityPub and Bluesky; shows your handles (`@alice@DOMAIN`, `alice.DOMAIN`); explains that posts sent out can't be fully recalled | 2 h |
 | **Remote lookup box** in search, then a remote profile page with a Follow button (pending until accepted) | 2–3 h |
-| **Remote badges** on actors and posts (a Mastodon/ActivityPub or Bluesky icon plus the domain) and "View original" links | 1–2 h |
-| **Remote posts in the feed:** likes and replies are disabled on them in phase 1, with "Reply on mastodon.social" or "Reply on Bluesky" links instead | 1–2 h |
+| **Remote badges** on actors and posts (an ActivityPub or Bluesky icon plus the domain) and "View original" links | 1–2 h |
+| **Remote posts in the feed:** likes and replies are disabled on them in phase 1, with "Reply on social.example" or "Reply on Bluesky" links instead | 1–2 h |
 | **Admin domain blocklist tab** | 1–2 h |
 | **Total** | **about 7–11 h, about 2–3 sessions** |
 
@@ -1083,7 +1083,7 @@ whose shape is `TableSQL`. Each protocol's service has a table of its own.
    links to the web. No pictures, which travel beside the text; nothing that
    runs or styles. HTML typed into a post is not passed on as HTML.
 4. **`entities.ParseMentions` understands `@user@host`.** This was a fault
-   already, with or without federation: `@alice@mastodon.social` was read as
+   already, with or without federation: `@alice@social.example` was read as
    `@alice`, so whoever is called alice here was told they had been
    mentioned. Somebody named on another server is now nobody here, unless the
    host is this installation's own. The web app's filter was made to agree:

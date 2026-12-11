@@ -94,7 +94,7 @@ gains what another server needs to find it again (built 2026-11-08):
 
 | Field | Holds |
 | --- | --- |
-| `address` | A person's handle, `ana@banu.io`, `alice@mastodon.social` or `alice.bsky.social` |
+| `address` | A person's handle, `ana@banu.io`, `alice@social.example` or `alice.bsky.social` |
 | `uri` | Its ActivityPub id, for a profile or a saved post on the fediverse |
 | `hide_notifications`, `ends_at` | In `muted.json`: whether its notifications were hidden, and when the mute ends, if it does |
 

@@ -117,7 +117,7 @@ who may call it: anyone, signed in or not.">
 <table>
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>alias</code> <span class="required">required</span></td><td>path</td><td>string</td><td>A profile&#39;s alias: <code>ana</code>, <code>anahita-atrium</code>, or <code>ana@mastodon.social</code> for somebody elsewhere.</td></tr>
+<tr><td><code>alias</code> <span class="required">required</span></td><td>path</td><td>string</td><td>A profile&#39;s alias: <code>ana</code>, <code>anahita-atrium</code>, or <code>ana@social.example</code> for somebody elsewhere.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -12506,7 +12506,7 @@ who may call it: somebody signed in.">
 <table>
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>q</code></td><td>query</td><td>string</td><td>Their handle (<code>@alice@mastodon.example</code>) or the address of their profile there.</td></tr>
+<tr><td><code>q</code></td><td>query</td><td>string</td><td>Their handle (<code>@alice@social.example</code>) or the address of their profile there.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -14055,7 +14055,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>alias</code></td><td>string</td><td>A profile&#39;s handle (<code>ana</code>, or <code>ana@mastodon.social</code> for somebody on another server), or a hashtag&#39;s name.</td></tr>
+<tr><td><code>alias</code></td><td>string</td><td>A profile&#39;s handle (<code>ana</code>, or <code>ana@social.example</code> for somebody on another server), or a hashtag&#39;s name.</td></tr>
 <tr><td><code>avatar_urls</code></td><td>map of <a href="#schema-Image">Image</a></td><td>Its picture, in each size there is: <code>small</code>, <code>medium</code>, <code>large</code>, <code>square</code>.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
 <tr><td><code>name</code></td><td>string</td><td>A profile&#39;s name, or a post&#39;s title where it has one.</td></tr>
@@ -14097,7 +14097,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>access</code> <span class="required">always</span></td><td>string</td><td>Who may see it: <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code> or <code>myself</code> (<a href="../permissions.md">permissions.md</a>).</td></tr>
-<tr><td><code>alias</code></td><td>string</td><td>Its handle (<code>ana</code>, or <code>ana@mastodon.social</code> for somebody on another server).</td></tr>
+<tr><td><code>alias</code></td><td>string</td><td>Its handle (<code>ana</code>, or <code>ana@social.example</code> for somebody on another server).</td></tr>
 <tr><td><code>allow_download</code> <span class="required">always</span></td><td>boolean</td><td>What this actor&#39;s new photos and videos start with: whether they may be downloaded.</td></tr>
 <tr><td><code>allow_follow_request</code> <span class="required">always</span></td><td>boolean</td><td>Whether people its profile is not open to may ask to follow it.</td></tr>
 <tr><td><code>archived_at</code></td><td>time</td><td>Permanent, and set only once archived, so the settings page can show the state rather than offering an action that no longer applies.</td></tr>
@@ -14184,7 +14184,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>alias</code></td><td>string</td><td>A profile&#39;s handle (<code>ana</code>, or <code>ana@mastodon.social</code> for somebody on another server), or a hashtag&#39;s name.</td></tr>
+<tr><td><code>alias</code></td><td>string</td><td>A profile&#39;s handle (<code>ana</code>, or <code>ana@social.example</code> for somebody on another server), or a hashtag&#39;s name.</td></tr>
 <tr><td><code>avatar_urls</code></td><td>map of <a href="#schema-Image">Image</a></td><td>Its picture, in each size there is: <code>small</code>, <code>medium</code>, <code>large</code>, <code>square</code>.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
 <tr><td><code>name</code></td><td>string</td><td>A profile&#39;s name, or a post&#39;s title where it has one.</td></tr>
@@ -14244,7 +14244,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>alias</code></td><td>string</td><td>A profile&#39;s handle (<code>ana</code>, or <code>ana@mastodon.social</code> for somebody on another server), or a hashtag&#39;s name.</td></tr>
+<tr><td><code>alias</code></td><td>string</td><td>A profile&#39;s handle (<code>ana</code>, or <code>ana@social.example</code> for somebody on another server), or a hashtag&#39;s name.</td></tr>
 <tr><td><code>avatar_urls</code></td><td>map of <a href="#schema-Image">Image</a></td><td>Its picture, in each size there is: <code>small</code>, <code>medium</code>, <code>large</code>, <code>square</code>.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
 <tr><td><code>name</code></td><td>string</td><td>A profile&#39;s name, or a post&#39;s title where it has one.</td></tr>
@@ -14602,7 +14602,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>access</code></td><td>string</td><td>Who may see it: <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code> or <code>myself</code> (<a href="../permissions.md">permissions.md</a>).</td></tr>
-<tr><td><code>alias</code></td><td>string</td><td>A profile&#39;s handle (<code>ana</code>, or <code>ana@mastodon.social</code> for somebody on another server), or a hashtag&#39;s name.</td></tr>
+<tr><td><code>alias</code></td><td>string</td><td>A profile&#39;s handle (<code>ana</code>, or <code>ana@social.example</code> for somebody on another server), or a hashtag&#39;s name.</td></tr>
 <tr><td><code>audio</code></td><td><a href="#schema-Audio">Audio</a></td><td>What an audio post plays.</td></tr>
 <tr><td><code>author</code></td><td><a href="#schema-Author">Author</a></td><td>Related Entities</td></tr>
 <tr><td><code>authorized</code></td><td><a href="#schema-NodeAuthorized">NodeAuthorized</a></td><td>What the viewer may do with the item. feed-service fills in comment and like, which the feed&#39;s buttons read; nothing else here computes it.</td></tr>
@@ -14661,7 +14661,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>alias</code></td><td>string</td><td>A profile&#39;s handle (<code>ana</code>, or <code>ana@mastodon.social</code> for somebody on another server), or a hashtag&#39;s name.</td></tr>
+<tr><td><code>alias</code></td><td>string</td><td>A profile&#39;s handle (<code>ana</code>, or <code>ana@social.example</code> for somebody on another server), or a hashtag&#39;s name.</td></tr>
 <tr><td><code>avatar_urls</code></td><td>map of <a href="#schema-Image">Image</a></td><td>Its picture, in each size there is: <code>small</code>, <code>medium</code>, <code>large</code>, <code>square</code>.</td></tr>
 <tr><td><code>body</code></td><td>string</td><td>Its description.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
@@ -14692,7 +14692,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>access</code></td><td>string</td><td>Who may see it. Said so that a repost can be shared as what it reposts.</td></tr>
-<tr><td><code>alias</code></td><td>string</td><td>A profile&#39;s handle (<code>ana</code>, or <code>ana@mastodon.social</code> for somebody on another server), or a hashtag&#39;s name.</td></tr>
+<tr><td><code>alias</code></td><td>string</td><td>A profile&#39;s handle (<code>ana</code>, or <code>ana@social.example</code> for somebody on another server), or a hashtag&#39;s name.</td></tr>
 <tr><td><code>audio</code></td><td><a href="#schema-Audio">Audio</a></td><td></td></tr>
 <tr><td><code>author</code></td><td><a href="#schema-Author">Author</a></td><td>Who wrote it.</td></tr>
 <tr><td><code>authorized</code></td><td><a href="#schema-NodeAuthorized">NodeAuthorized</a></td><td>What the viewer may do with it.</td></tr>
@@ -15474,7 +15474,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>alias</code> <span class="required">always</span></td><td>string</td><td>Their handle: alice@mastodon.example.</td></tr>
+<tr><td><code>alias</code> <span class="required">always</span></td><td>string</td><td>Their handle: alice@social.example.</td></tr>
 <tr><td><code>body</code> <span class="required">always</span></td><td>string</td><td>What they say of themselves.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Their id here.</td></tr>
 <tr><td><code>locked</code> <span class="required">always</span></td><td>boolean</td><td>Whether a follow of theirs waits to be approved.</td></tr>
@@ -15565,7 +15565,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>access</code> <span class="required">always</span></td><td>string</td><td>Who may see it: <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code> or <code>myself</code> (<a href="../permissions.md">permissions.md</a>).</td></tr>
 <tr><td><code>administrators</code></td><td>list of <a href="#schema-Admin">Admin</a></td><td></td></tr>
-<tr><td><code>alias</code></td><td>string</td><td>Its handle (<code>ana</code>, or <code>ana@mastodon.social</code> for somebody on another server).</td></tr>
+<tr><td><code>alias</code></td><td>string</td><td>Its handle (<code>ana</code>, or <code>ana@social.example</code> for somebody on another server).</td></tr>
 <tr><td><code>allow_download</code> <span class="required">always</span></td><td>boolean</td><td>What this actor&#39;s new photos and videos start with: whether they may be downloaded.</td></tr>
 <tr><td><code>allow_follow_request</code> <span class="required">always</span></td><td>boolean</td><td>Whether people its profile is not open to may ask to follow it.</td></tr>
 <tr><td><code>archived_at</code></td><td>time</td><td>Permanent, and set only once archived, so the settings page can show the state rather than offering an action that no longer applies.</td></tr>
@@ -15628,7 +15628,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>access</code> <span class="required">always</span></td><td>string</td><td>Who may see it: <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code> or <code>myself</code> (<a href="../permissions.md">permissions.md</a>).</td></tr>
 <tr><td><code>administrators</code></td><td>list of <a href="#schema-Admin">Admin</a></td><td></td></tr>
-<tr><td><code>alias</code></td><td>string</td><td>Its handle (<code>ana</code>, or <code>ana@mastodon.social</code> for somebody on another server).</td></tr>
+<tr><td><code>alias</code></td><td>string</td><td>Its handle (<code>ana</code>, or <code>ana@social.example</code> for somebody on another server).</td></tr>
 <tr><td><code>allow_download</code> <span class="required">always</span></td><td>boolean</td><td>What this actor&#39;s new photos and videos start with: whether they may be downloaded.</td></tr>
 <tr><td><code>allow_follow_request</code> <span class="required">always</span></td><td>boolean</td><td>Whether people its profile is not open to may ask to follow it.</td></tr>
 <tr><td><code>archived_at</code></td><td>time</td><td>Permanent, and set only once archived, so the settings page can show the state rather than offering an action that no longer applies.</td></tr>
@@ -15696,7 +15696,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>access</code> <span class="required">always</span></td><td>string</td><td>Who may see it: <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code> or <code>myself</code> (<a href="../permissions.md">permissions.md</a>).</td></tr>
 <tr><td><code>administrators</code></td><td>list of <a href="#schema-Admin">Admin</a></td><td></td></tr>
-<tr><td><code>alias</code></td><td>string</td><td>Its handle (<code>ana</code>, or <code>ana@mastodon.social</code> for somebody on another server).</td></tr>
+<tr><td><code>alias</code></td><td>string</td><td>Its handle (<code>ana</code>, or <code>ana@social.example</code> for somebody on another server).</td></tr>
 <tr><td><code>allow_download</code> <span class="required">always</span></td><td>boolean</td><td>What this actor&#39;s new photos and videos start with: whether they may be downloaded.</td></tr>
 <tr><td><code>allow_follow_request</code> <span class="required">always</span></td><td>boolean</td><td>Whether people its profile is not open to may ask to follow it.</td></tr>
 <tr><td><code>archived_at</code></td><td>time</td><td>Permanent, and set only once archived, so the settings page can show the state rather than offering an action that no longer applies.</td></tr>
@@ -15775,7 +15775,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>access</code> <span class="required">always</span></td><td>string</td><td>Who may see it: <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code> or <code>myself</code> (<a href="../permissions.md">permissions.md</a>).</td></tr>
-<tr><td><code>alias</code></td><td>string</td><td>Its handle (<code>ana</code>, or <code>ana@mastodon.social</code> for somebody on another server).</td></tr>
+<tr><td><code>alias</code></td><td>string</td><td>Its handle (<code>ana</code>, or <code>ana@social.example</code> for somebody on another server).</td></tr>
 <tr><td><code>allow_download</code> <span class="required">always</span></td><td>boolean</td><td>What this actor&#39;s new photos and videos start with: whether they may be downloaded.</td></tr>
 <tr><td><code>allow_follow_request</code> <span class="required">always</span></td><td>boolean</td><td>Whether people its profile is not open to may ask to follow it.</td></tr>
 <tr><td><code>archived_at</code></td><td>time</td><td>Permanent, and set only once archived, so the settings page can show the state rather than offering an action that no longer applies.</td></tr>

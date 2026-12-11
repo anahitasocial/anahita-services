@@ -16,7 +16,7 @@ type ActorBrief struct {
 	Type string `json:"type"`
 	// A profile's name, or a post's title where it has one.
 	Name string `json:"name,omitempty"`
-	// A profile's handle (`ana`, or `ana@mastodon.social` for somebody on
+	// A profile's handle (`ana`, or `ana@social.example` for somebody on
 	// another server), or a hashtag's name.
 	Alias string `json:"alias,omitempty"`
 	// Whether the profile proved it holds a domain, by a TXT record.

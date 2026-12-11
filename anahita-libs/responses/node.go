@@ -23,7 +23,7 @@ type NodeItem struct {
 	Name string `json:"name,omitempty"`
 	// A post's title, where it has one.
 	Title string `json:"title,omitempty"`
-	// A profile's handle (`ana`, or `ana@mastodon.social` for somebody on
+	// A profile's handle (`ana`, or `ana@social.example` for somebody on
 	// another server), or a hashtag's name.
 	Alias string `json:"alias,omitempty"`
 	// A profile's description, or a custom feed's. Left out on a post, whose

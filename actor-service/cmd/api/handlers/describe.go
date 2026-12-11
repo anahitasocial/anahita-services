@@ -54,7 +54,7 @@ type GroupDeletionCounts struct {
 // HandleRequest asks what an alias is. The handler reads it with c.Param;
 // nothing binds into it.
 type HandleRequest struct {
-	// A profile's alias: `ana`, `anahita-atrium`, or `ana@mastodon.social`
+	// A profile's alias: `ana`, `anahita-atrium`, or `ana@social.example`
 	// for somebody elsewhere.
 	Alias string `param:"alias"`
 }
