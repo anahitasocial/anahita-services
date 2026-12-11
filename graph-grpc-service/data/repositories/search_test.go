@@ -87,3 +87,19 @@ func TestATermOfOnlyWildcardsSanitisesToEmpty(t *testing.T) {
 		}
 	}
 }
+
+func TestIsHandleSearch(t *testing.T) {
+	for words, want := range map[string]bool{
+		"@rastin":              true,
+		"@amos@social.example": true,
+		"rastin":               false,
+		"@":                    false,
+		"@@":                   false,
+		"@rastin coffee":       false,
+		"coffee @rastin":       false,
+	} {
+		if got := isHandleSearch(words); got != want {
+			t.Errorf("%q: got %v, want %v", words, got, want)
+		}
+	}
+}

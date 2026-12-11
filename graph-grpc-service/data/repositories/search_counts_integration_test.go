@@ -50,7 +50,8 @@ func TestSearchCountsAreEachTabsTotal(t *testing.T) {
 
 // THE RULE THIS GUARDS: a handle is found by any part of it, as before
 // it had a full-text index: a part that is a stopword ("is"), one with
-// its server, one typed with an @ before it, and a single letter.
+// its server, one typed with an @ before it, and a single letter; and
+// one written as a handle is looked for among handles alone.
 func TestSearchFindsAHandleByAnyPart(t *testing.T) {
 	browse := seedRankingFixture(t)
 	db := accessTestDB(t)
@@ -75,6 +76,18 @@ func TestSearchFindsAHandleByAnyPart(t *testing.T) {
 		if found := browse("actors", words, 1); !slices.Contains(found, want) {
 			t.Errorf("%q: want %d found, got %v", words, want, found)
 		}
+	}
+	// Written as a handle, only handles: a post that says @isabel is
+	// found by isabel, not by @isabel.
+	if _, err := db.Exec(`INSERT INTO nodes (id,type,service,body,access,enabled,owner_id,owner_type,created_by,created_at,updated_at) VALUES
+		 (42,'node.medium.text-service.note.v1','text-service','Coffee with @isabel','public',1,3,'node.actor.person-service.person.v1',3,NOW(),NOW())`); err != nil {
+		t.Fatal(err)
+	}
+	if found := browse("all", "@isabel", 1); !slices.Contains(found, 40) || slices.Contains(found, 42) {
+		t.Errorf("@isabel: want 40 and not the post 42, got %v", found)
+	}
+	if found := browse("all", "isabel", 1); !slices.Contains(found, 40) || !slices.Contains(found, 42) {
+		t.Errorf("isabel: want 40 and the post 42, got %v", found)
 	}
 	if found := browse("actors", "zzq", 1); len(found) != 0 {
 		t.Errorf("zzq: want nothing, got %v", found)

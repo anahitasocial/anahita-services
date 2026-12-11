@@ -58,6 +58,11 @@ Releases before v1.0.17 are described on GitHub, under
   and a 200, not a redirect to the API, which not every server follows:
   Pixelfed now finds a group here by its handle. A static host in front of
   the web app does the same ([Federation](docs/federation.md), step 5).
+- A search written as a handle, `@` and no space (`@rastin`,
+  `@amos@social.example`), looks among handles alone, through their
+  full-text index, and no longer reads every post: a post that says
+  `@rastin` is found by `rastin`
+  ([Search](docs/search.md#what-is-found-at-all)).
 
 ### Fixed
 

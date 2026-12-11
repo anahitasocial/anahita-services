@@ -189,7 +189,11 @@ The order does not change what is found. A result has the words in its
 name, its handle (matched without a typed `@`), its body, or the alt text
 of any of its pictures, the last as well as the first, or is a photo or a
 video with somebody of that name or handle in it, and is one the searcher
-may see; see [Permissions](permissions.md). A photo post found is answered
+may see; see [Permissions](permissions.md). What is written as a handle,
+an `@` and no space (`@rastin`, `@amos@social.example`), is looked for in
+handles alone, through their full-text index (`ft_alias`), and not read
+from every post: somebody who types it is looking for a profile, and a
+post that says `@rastin` is found by `rastin`. A photo post found is answered
 with all its pictures, as a feed has it, and so are a hashtag's, a
 location's and the liked posts. Each post found says, to the searcher
 alone, whether they liked it, reposted it and saved it

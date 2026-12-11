@@ -104,10 +104,19 @@ func handleOf(keywords string) string {
 // handle is matched without the `@` somebody typed before it, so that
 // `@rastin.example` finds rastin.example.
 //
+// What is written as a handle, an `@` and then no space, is looked for in
+// handles alone: somebody typing `@rastin` is looking for a profile, and
+// handles alone are what their full-text index answers at once, where any
+// LIKE '%...%' beside it in the condition reads every node (the user,
+// 2026-12-11).
+//
 // The images and the people in them are each a set found once, by the
 // words, and a node is looked for in it: asked of each node in turn, as
 // they were, they took most of the time a search took.
-func wordsMatch(keywords string) sq.Or {
+func wordsMatch(keywords string) sq.Sqlizer {
+	if isHandleSearch(keywords) {
+		return aliasHas(handleOf(keywords))
+	}
 	return sq.Or{
 		sq.Like{"node.name": "%" + keywords + "%"},
 		aliasHas(handleOf(keywords)),
@@ -122,6 +131,14 @@ func wordsMatch(keywords string) sq.Or {
           AND (LOWER(person.alias) = ? OR LOWER(person.name) = ?)
     )`, constants.EdgeTagPersonType, constants.TagApproved, handleOf(keywords), strings.ToLower(keywords)),
 	}
+}
+
+// isHandleSearch is whether what was searched for is written as a handle:
+// an `@`, then something, and no space (`@rastin`, `@amos@social.example`).
+func isHandleSearch(keywords string) bool {
+	return strings.HasPrefix(keywords, "@") &&
+		strings.TrimLeft(keywords, "@") != "" &&
+		!strings.ContainsAny(keywords, " \t\n")
 }
 
 // aliasHas is the condition that a handle holds what was searched for,
