@@ -54,8 +54,8 @@ type SettingsRequest struct {
 // An administrator may ask it of somebody else (?person_id=), to read and
 // not to change: they can change that person's profile in ways that take
 // them off the fediverse, and have to be able to see that it would. A
-// channel's administrators may ask it of the channel, which they turn on
-// and off as a person does for themselves.
+// channel's or a group's administrators may ask it of the channel or the
+// group, which they turn on and off as a person does for themselves.
 func (h *Handlers) ReadSettings(c echo.Context) error {
 	viewer := getViewer(c)
 
@@ -65,7 +65,7 @@ func (h *Handlers) ReadSettings(c echo.Context) error {
 		if err != nil || id <= 0 {
 			return refuse(c, http.StatusBadRequest, "person_unreadable")
 		}
-		if id != viewer.ID && !viewer.IsAdmin() && !h.administersChannel(viewer.ID, id) {
+		if id != viewer.ID && !viewer.IsAdmin() && !h.administersProfile(viewer.ID, id) {
 			return c.NoContent(http.StatusForbidden)
 		}
 		personID = id
@@ -94,7 +94,7 @@ func (h *Handlers) EditSettings(c echo.Context) error {
 		if err != nil || id <= 0 {
 			return refuse(c, http.StatusBadRequest, "person_unreadable")
 		}
-		if id != viewer.ID && !h.administersChannel(viewer.ID, id) {
+		if id != viewer.ID && !h.administersProfile(viewer.ID, id) {
 			return c.NoContent(http.StatusForbidden)
 		}
 		personID = id
@@ -197,15 +197,14 @@ func (h *Handlers) changeListing(personID int64, settings *Settings, req *Settin
 	return nil
 }
 
-// administersChannel says whether the viewer is one of a channel's
-// administrators. Anything that is not a channel here is not theirs to ask
-// about.
-func (h *Handlers) administersChannel(viewerID, id int64) bool {
+// administersProfile says whether the viewer is one of a channel's or a
+// group's administrators. Anything else here is not theirs to ask about.
+func (h *Handlers) administersProfile(viewerID, id int64) bool {
 	if h.Relations == nil {
 		return false
 	}
 	channel, err := h.Nodes.Read(id)
-	if err != nil || !isChannel(channel) || channel.IsRemote() {
+	if err != nil || !(isChannel(channel) || isGroup(channel)) || channel.IsRemote() {
 		return false
 	}
 	// Read(actor, viewer).HasAdmin: the viewer administers the actor.

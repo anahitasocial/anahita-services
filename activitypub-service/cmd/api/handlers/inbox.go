@@ -281,6 +281,19 @@ func (h *Handlers) followed(ctx context.Context, from *remote.Actor, activity *a
 
 	already := relation != nil && relation.IsLeading
 
+	// A group has rules, so a follow of it is a request: it is neither
+	// followed nor accepted until its administrators answer it.
+	if isGroup(person) && !already {
+		add := services.NewSocialgraphFollowRequest().Add
+		add.Source, add.Target, add.Viewer = follower, person, viewer
+		add.IsFollowRequest = true
+		if err := h.FollowEdges.Add(add); err != nil {
+			return err
+		}
+		follow.State = repositories.FollowPending
+		return h.Follows.Save(follow)
+	}
+
 	switch {
 	case already:
 		// Asked again by somebody who follows already: told yes again.

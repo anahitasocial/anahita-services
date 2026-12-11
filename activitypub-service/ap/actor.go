@@ -11,10 +11,10 @@ import (
 	"anahita-libs/federation"
 )
 
-// NewActor describes a person or a channel here to another server: a Person,
-// or an Organization, which is what a channel's feed is to Mastodon. Not a
-// Service, which Mastodon marks as automated: its administrators answer as
-// it (docs/plans/done/channel.md).
+// NewActor describes a person, a channel or a group here to another server: a
+// Person, an Organization, which is what a channel's feed is to Mastodon, or a
+// Group (roadmap row 73). Not a Service, which Mastodon marks as automated: its
+// administrators answer as it (docs/plans/done/channel.md).
 //
 // The caller has decided that they may be described at all. Nothing here is
 // more than their public profile already shows a visitor: a name, what they
@@ -39,10 +39,11 @@ func NewActor(a Addresses, person *entities.AnahitaNode, publicKeyPEM string) *A
 			Owner:        a.Actor(uuid),
 			PublicKeyPem: publicKeyPEM,
 		},
-		// Never: only a profile that is open to everybody is on the
-		// fediverse, and such a profile is followed by whoever chooses to,
-		// here as from elsewhere.
-		ManuallyApprovesFollowers: false,
+		// Never for a person or a channel: only a profile that is open to
+		// everybody is on the fediverse, and such a profile is followed by
+		// whoever chooses to, here as from elsewhere. Always for a group,
+		// which has rules: a follow is a request until its admins answer it.
+		ManuallyApprovesFollowers: person.Type == constants.NodeActorGroupEntityType,
 		Discoverable:              true,
 		Indexable:                 true,
 	}
@@ -83,8 +84,11 @@ func domainLink(node *entities.AnahitaNode) *ProfileLink {
 }
 
 func actorType(node *entities.AnahitaNode) string {
-	if node.Type == constants.NodeActorChannelEntityType {
+	switch node.Type {
+	case constants.NodeActorChannelEntityType:
 		return "Organization"
+	case constants.NodeActorGroupEntityType:
+		return "Group"
 	}
 	return "Person"
 }

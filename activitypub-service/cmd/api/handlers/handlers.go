@@ -214,8 +214,8 @@ func (h *Handlers) federating(person *entities.AnahitaNode) *entities.AnahitaNod
 	if !h.mayFederate(person) {
 		return nil
 	}
-	// A person chooses it for themselves, and a channel's administrators
-	// for it.
+	// A person chooses it for themselves, and a channel's or a group's
+	// administrators for it.
 	account, err := h.Accounts.Read(person.ID)
 	if err != nil || account == nil || !account.Enabled {
 		return nil
@@ -224,13 +224,21 @@ func (h *Handlers) federating(person *entities.AnahitaNode) *entities.AnahitaNod
 }
 
 // isFederatingType is the kinds of profile here that may be on the
-// fediverse: a person, and a channel, when they choose to be.
+// fediverse: a person, and a channel or a group, when their administrators
+// choose to be (roadmap row 73).
 func isFederatingType(nodeType string) bool {
-	return nodeType == constants.NodeActorPersonEntityType || nodeType == constants.NodeActorChannelEntityType
+	return nodeType == constants.NodeActorPersonEntityType ||
+		nodeType == constants.NodeActorChannelEntityType ||
+		nodeType == constants.NodeActorGroupEntityType
 }
 
 func isChannel(node *entities.AnahitaNode) bool {
 	return node != nil && node.Type == constants.NodeActorChannelEntityType
+}
+
+// isGroup is a group here, which other servers see as a `Group`.
+func isGroup(node *entities.AnahitaNode) bool {
+	return node != nil && node.Type == constants.NodeActorGroupEntityType
 }
 
 // activityJSON answers in the type a server asked for.

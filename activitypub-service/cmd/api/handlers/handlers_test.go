@@ -315,14 +315,14 @@ func (w *world) call(handler echo.HandlerFunc, method, target, body string, view
 // answer exactly as a name nobody has.
 func notThere() map[string]func(w *world) {
 	return map[string]func(w *world){
-		"never chose to be":       func(w *world) { w.accounts.enabled[anaID] = false },
-		"a profile for members":   func(w *world) { w.ana.Access = "registered" },
-		"a profile for followers": func(w *world) { w.ana.Access = "followers" },
-		"disabled":                func(w *world) { w.ana.Enabled = false },
-		"on the way to deleted":   func(w *world) { now := time.Now(); w.ana.DeletedAt = &now },
-		"hidden by the graph":     func(w *world) { w.nodes.hidden[anaID] = true },
-		"a group":                 func(w *world) { w.ana.Type = "node.actor.group-service.group.v1" },
-		"somebody from elsewhere": func(w *world) { w.ana.URI = "https://mastodon.example/users/ana" },
+		"never chose to be":              func(w *world) { w.accounts.enabled[anaID] = false },
+		"a profile for members":          func(w *world) { w.ana.Access = "registered" },
+		"a profile for followers":        func(w *world) { w.ana.Access = "followers" },
+		"disabled":                       func(w *world) { w.ana.Enabled = false },
+		"on the way to deleted":          func(w *world) { now := time.Now(); w.ana.DeletedAt = &now },
+		"hidden by the graph":            func(w *world) { w.nodes.hidden[anaID] = true },
+		"a group that never chose to be": func(w *world) { w.ana.Type = "node.actor.group-service.group.v1"; w.accounts.enabled[anaID] = false },
+		"somebody from elsewhere":        func(w *world) { w.ana.URI = "https://mastodon.example/users/ana" },
 		"a site with no address": func(w *world) {
 			w.h.Site = site.Addresses{Domain: "localhost", WebURL: "http://localhost:3000", APIURL: "http://localhost"}
 		},
