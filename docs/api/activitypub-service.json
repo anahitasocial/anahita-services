@@ -593,6 +593,10 @@
           "attributedTo": {
             "type": "string"
           },
+          "audience": {
+            "description": "The group it is posted in, by its address (FEP-1b12; roadmap row 73, phase 2). Also copied to Cc, so that other servers show it.",
+            "type": "string"
+          },
           "cc": {
             "items": {
               "type": "string"

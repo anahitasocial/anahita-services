@@ -25,9 +25,14 @@ import (
 // defaults in; rel is owner's relationship to the viewer.
 func CanPostTo(viewer *entities.Viewer, owner *entities.AnahitaNode, rel *entities.ActorRelation, service, entity string) (bool, error) {
 	// Nobody posts on the profile of somebody on another server, an
-	// administrator included: it is not this installation's profile.
+	// administrator included: it is not this installation's profile. A
+	// group elsewhere is the exception: somebody here who follows it may
+	// post in it, unless it is for its moderators (roadmap row 73).
 	if owner != nil && owner.IsRemote() {
-		return false, fmt.Errorf("actor %d is on another server", owner.GetID())
+		if !owner.IsRemoteGroup() {
+			return false, fmt.Errorf("actor %d is on another server", owner.GetID())
+		}
+		return canPostToRemoteGroup(viewer, owner, rel)
 	}
 	if viewer.IsAdmin() {
 		return true, nil
@@ -83,6 +88,24 @@ func CanPostTo(viewer *entities.Viewer, owner *entities.AnahitaNode, rel *entiti
 	}
 
 	return false, fmt.Errorf("viewer %d does not have permission to add %s to actor %d", viewer.ID, entity, owner.GetID())
+}
+
+// canPostToRemoteGroup is CanPostTo for a group of another server: a person
+// who follows it posts in it, as its followers do on the fediverse, unless its
+// server says only its moderators post (roadmap row 73, phase 2). Its follow
+// is what made them somebody who is on the fediverse here: a follow of a
+// group by a person who is not is taken away as soon as it is heard of.
+func canPostToRemoteGroup(viewer *entities.Viewer, group *entities.AnahitaNode, rel *entities.ActorRelation) (bool, error) {
+	if viewer.ID <= 0 {
+		return false, fmt.Errorf("nobody signed in posts in group %d", group.GetID())
+	}
+	if group.PostingRestrictedToMods() {
+		return false, fmt.Errorf("group %d is only for its moderators to post in", group.GetID())
+	}
+	if !relationOrEmpty(rel).IsLeading {
+		return false, fmt.Errorf("viewer %d does not follow group %d", viewer.ID, group.GetID())
+	}
+	return true, nil
 }
 
 // Composers lists the composers on owner's profile the viewer may use: every

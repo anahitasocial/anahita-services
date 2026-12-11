@@ -54,6 +54,21 @@ type Note struct {
 	QuoteAuthorization string `json:"quoteAuthorization,omitempty"`
 	// Who may quote it: Mastodon offers its Quote button by it.
 	InteractionPolicy *InteractionPolicy `json:"interactionPolicy,omitempty"`
+	// The group it is posted in, by its address (FEP-1b12; roadmap row 73,
+	// phase 2). Also copied to Cc, so that other servers show it.
+	Audience string `json:"audience,omitempty"`
+}
+
+// InGroup says that a note is posted in a group, by the group's address.
+func (n *Note) InGroup(group string) *Note {
+	n.Audience = group
+	for _, already := range n.Cc {
+		if already == group {
+			return n
+		}
+	}
+	n.Cc = append(n.Cc, group)
+	return n
 }
 
 // SentPicture is one picture of a post, as it is sent: where to fetch it,

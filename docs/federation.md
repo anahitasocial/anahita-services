@@ -606,9 +606,34 @@ What the group repeats is kept on it, and a post in it stays its author's:
   nothing here.
 - **The author is kept as a person of their own server,** with nothing to
   follow. A post from an author on another server than the post's is not kept.
-- **Not yet:** posting in a group on another server, replies in its threads,
-  groups here on the fediverse, and the web app's page for a group
-  (`plans/federated-groups.md`, phases 2 to 5).
+- **Not yet:** groups here on the fediverse, and the web app's page for a
+  group (`plans/federated-groups.md`, phases 3 to 5).
+
+### Posting in a group on another server
+
+Somebody here who follows a group on another server posts in it, and replies
+in its threads. A post in a group is theirs, and the group repeats it to its
+followers:
+
+1. **Who may post.** Somebody signed in who follows the group. Nobody posts in
+   a group whose server says only its moderators post, and the group's
+   moderators are not known here.
+2. **Only what is public.** A post in a group takes the audience "public", and
+   nothing else: it is sent to the group only if it is public.
+3. **What goes out.** A `Create` of the post, with `audience` the group, the
+   group in `cc`, and a `Mention` of it. It goes to the group's inbox, which
+   repeats it to its followers, and to the followers of whoever wrote it.
+4. **A reply** in a group's thread is answered to whoever wrote what it
+   answers, and goes to the group's inbox too. It names the group in the same
+   way.
+5. **Deleting or changing it** is sent the same way, as the post was.
+
+A group's repeat of a post made here is not kept as a repost by the group:
+the post is its own already.
+
+Not done yet: a reply to a post of somebody on another server, in a group's
+thread, goes to that person and not to the group, and a deletion of it does
+not reach the group, since each post keeps one inbox for its deletion.
 
 ## From a page on another server
 

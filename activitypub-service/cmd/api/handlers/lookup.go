@@ -231,6 +231,8 @@ func (h *Handlers) keep(actor *remote.Actor) (*entities.AnahitaNode, error) {
 	node.Type = constants.NodeActorActivityPubPersonEntityType
 	if actor.Group {
 		node.Type = constants.NodeActorActivityPubGroupEntityType
+		// Only its moderators post in it, as its server says.
+		node.Meta = entities.RemoteGroupMeta(actor.RestrictedToMods)
 	}
 	node.URI = actor.ID
 	node.OriginDomain = actor.Domain

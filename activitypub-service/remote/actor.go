@@ -65,6 +65,8 @@ type Actor struct {
 	// Group is whether they are a group (a `Group`, roadmap row 73), kept
 	// as a group and not as a person. Read from any of the types they list.
 	Group bool
+	// RestrictedToMods is whether, in a group, only its moderators post.
+	RestrictedToMods bool
 	// AlsoKnownAs is the other accounts they say they hold
 	// (`alsoKnownAs`): what a Move to them from one of those is checked
 	// against.
@@ -117,8 +119,10 @@ type wire struct {
 	Icon                      json.RawMessage `json:"icon"`
 	Image                     json.RawMessage `json:"image"`
 	ManuallyApprovesFollowers bool            `json:"manuallyApprovesFollowers"`
-	Discoverable              bool            `json:"discoverable"`
-	AlsoKnownAs               json.RawMessage `json:"alsoKnownAs"`
+	// Only its moderators post in a group (Lemmy's and Pixelfed's).
+	PostingRestrictedToMods bool            `json:"postingRestrictedToMods"`
+	Discoverable            bool            `json:"discoverable"`
+	AlsoKnownAs             json.RawMessage `json:"alsoKnownAs"`
 	// Their other keys, as Multikeys (FEP-521a).
 	AssertionMethod json.RawMessage `json:"assertionMethod"`
 	Authentication  json.RawMessage `json:"authentication"`
@@ -182,18 +186,19 @@ func read(w *wire, from string, isOurs func(string) bool) (*Actor, error) {
 	}
 
 	actor := &Actor{
-		ID:           w.ID,
-		Domain:       strings.ToLower(id.Host),
-		Username:     username,
-		Handle:       strings.ToLower(username) + "@" + strings.ToLower(id.Host),
-		Name:         cut(strings.TrimSpace(federation.WithoutCustomEmoji(w.Name, w.Tag)), nameMax),
-		Bio:          cut(federation.WithoutCustomEmoji(federation.ToMarkdown(w.Summary), w.Tag), bioMax),
-		Inbox:        inbox.String(),
-		KeyID:        w.PublicKey.ID,
-		PublicKeyPEM: w.PublicKey.PublicKeyPem,
-		Locked:       w.ManuallyApprovesFollowers,
-		Discoverable: w.Discoverable,
-		Group:        group,
+		ID:               w.ID,
+		Domain:           strings.ToLower(id.Host),
+		Username:         username,
+		Handle:           strings.ToLower(username) + "@" + strings.ToLower(id.Host),
+		Name:             cut(strings.TrimSpace(federation.WithoutCustomEmoji(w.Name, w.Tag)), nameMax),
+		Bio:              cut(federation.WithoutCustomEmoji(federation.ToMarkdown(w.Summary), w.Tag), bioMax),
+		Inbox:            inbox.String(),
+		KeyID:            w.PublicKey.ID,
+		PublicKeyPEM:     w.PublicKey.PublicKeyPem,
+		Locked:           w.ManuallyApprovesFollowers,
+		Discoverable:     w.Discoverable,
+		Group:            group,
+		RestrictedToMods: w.PostingRestrictedToMods,
 	}
 	if actor.Name == "" {
 		actor.Name = username

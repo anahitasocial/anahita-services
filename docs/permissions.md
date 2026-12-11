@@ -230,6 +230,12 @@ Who can create a note, article, topic, photo or video on somebody's profile.
 
 Default: `followers`.
 
+**A group of another server** takes posts from somebody here who follows it,
+signed in, and only public ones, which are the only ones sent to it. Nobody
+posts in one whose server says its moderators alone post
+(`postingRestrictedToMods`), and an administrator here does not post in one
+they do not follow ([Posting in a group on another server](federation.md#posting-in-a-group-on-another-server)).
+
 ## Replies
 
 A reply is a post that answers a post or another reply. Most are notes; a

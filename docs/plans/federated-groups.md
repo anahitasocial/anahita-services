@@ -21,7 +21,7 @@ communities are the ones Anahita is likeliest to share a social graph with.
 | # | What | Status |
 | --- | --- | --- |
 | 1 | Following a group on another server, and its posts kept here | ✅ |
-| 2 | Posting and replying in a group on another server | ⬜ |
+| 2 | Posting and replying in a group on another server | ✅ |
 | 3 | A group here on the fediverse, its followers' posts repeated by it | ⬜ |
 | 4 | Posts from elsewhere in a group here, and looking after them | ⬜ |
 | 5 | The web app | ⬜ |
@@ -33,7 +33,12 @@ found by `!name@server`, followed by the same `Follow`, and what it repeats is k
 it, written by its author (`cmd/api/handlers/groups_in.go`; the graph's
 `validateRemote` and `checkRemoteAuthor`). Its outbox is read when first followed.
 [Following a group on another server](../federation.md#following-a-group-on-another-server)
-says what is kept. Not yet: phases 2 to 6, and the web app.
+says what is kept. **Phase 2 is built** (2026-12-10): the composer's check
+(`canPostToRemoteGroup` in `anahita-libs/permissions/capabilities.go`), public
+posts only (`audience.go`), a post in a group sent with `audience` to the
+group's inbox (`notes.go`, `ap/note.go`), and replies answered to their author
+and sent to the group. [Posting in a group on another server](../federation.md#posting-in-a-group-on-another-server)
+says what goes out. Not yet: phases 3 to 6, and the web app.
 
 **Different from the plan, in phase 1:**
 
@@ -43,8 +48,12 @@ says what is kept. Not yet: phases 2 to 6, and the web app.
 2. A post is fetched from its own server, whichever server the group is on,
    and must be public and not a reply. A group's `Announce` of a `Delete` takes
    the post away through the graph's rule that only its owner may.
-3. Replies in a group's thread are not kept yet; they are phase 2's, with
-   posting.
+3. Replies in a group's thread are not kept yet, from others; they are phase
+   4's. Ours are sent (phase 2).
+4. A reply to somebody else's post in a group's thread goes to that person and
+   not to the group, and a deletion of it does not reach the group: a post
+   keeps one reply inbox, for its deletion. Left as it is until somebody needs
+   it.
 
 ## Contents
 
