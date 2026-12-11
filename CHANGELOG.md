@@ -14,10 +14,10 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Added
 
-- A group on another server, a community on Lemmy or Pixelfed, looked up by
-  `!name@server` and followed as a person is. What it repeats is kept on it,
-  written by its author, and its recent posts are read when it is first
-  followed. Its handle, `name@server`, leads to it as a group, read at
+- A group on another server, a community on Lemmy or Pixelfed or a group
+  on Friendica, looked up by `!name@server` and followed as a person is.
+  What it repeats is kept on it, written by its author, and its recent posts
+  are read when it is first followed; what it takes back goes. Its handle, `name@server`, leads to it as a group, read at
   `GET /groups/:id` with nothing for anybody here to change or run.
 - Posting and replying in a group on another server, for somebody who
   follows it: public notes, photo posts, video and audio posts and
@@ -35,11 +35,14 @@ Releases before v1.0.17 are described on GitHub, under
   servers as the group's moderators' removals and bans.
 - A post made here in a group on another server, or a reply here in one of
   its threads, that the group's moderators remove there is removed here
-  too, so that the group reads the same on both servers.
+  too, so that the group reads the same on both servers: as Lemmy and
+  Pixelfed say it, a repeated deletion, and as Friendica does, a repeat
+  taken back.
 - The federation lab runs Pixelfed, with its groups, at `pixelfed.test`
-  (`make fedi_lab_pixelfed`), and Lemmy 0.19, with its communities, at
-  `lemmy.test` (`make fedi_lab_lemmy`), and takes another port than 443
-  with `FEDI_LAB_PORT`.
+  (`make fedi_lab_pixelfed`), Lemmy 0.19, with its communities, at
+  `lemmy.test` (`make fedi_lab_lemmy`), and Friendica 2026.05, with its
+  groups, at `friendica.test` (`make fedi_lab_friendica`), and takes another
+  port than 443 with `FEDI_LAB_PORT`.
 
 ### Changed
 

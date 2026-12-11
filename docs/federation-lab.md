@@ -20,10 +20,11 @@ each at a name of its own, speaking to each other over https.
 13. [Somebody moving their account](#somebody-moving-their-account)
 14. [Pixelfed and its groups](#pixelfed-and-its-groups)
 15. [Lemmy and its communities](#lemmy-and-its-communities)
-16. [Stopping and emptying it](#stopping-and-emptying-it)
-17. [Real servers, from the lab](#real-servers-from-the-lab)
-18. [What it is not](#what-it-is-not)
-19. [Where the code is](#where-the-code-is)
+16. [Friendica and its groups](#friendica-and-its-groups)
+17. [Stopping and emptying it](#stopping-and-emptying-it)
+18. [Real servers, from the lab](#real-servers-from-the-lab)
+19. [What it is not](#what-it-is-not)
+20. [Where the code is](#where-the-code-is)
 
 ## Why it is needed
 
@@ -46,6 +47,7 @@ though it can reach out: see [Real servers, from the lab](#real-servers-from-the
 | `https://gts.test` | [GoToSocial](https://gotosocial.org), a small server that speaks ActivityPub as Mastodon does | `gotosocial` |
 | `https://pixelfed.test` | [Pixelfed](https://pixelfed.org), with its groups, when started ([below](#pixelfed-and-its-groups)) | `pixelfed` |
 | `https://lemmy.test` | [Lemmy](https://join-lemmy.org), with its communities, when started ([below](#lemmy-and-its-communities)) | `lemmy` |
+| `https://friendica.test` | [Friendica](https://friendi.ca), with its groups, when started ([below](#friendica-and-its-groups)) | `friendica` |
 
 While the lab is up, `activitypub-service` is this installation's part in
 it: `make fedi_lab` starts it again as the server `anahita.test`, reached at
@@ -84,7 +86,7 @@ GoToSocial keeps the old one, so it refuses what is signed here with
 Add the names to `/etc/hosts`:
 
 ~~~
-127.0.0.1 anahita.test api.anahita.test gts.test pixelfed.test lemmy.test
+127.0.0.1 anahita.test api.anahita.test gts.test pixelfed.test lemmy.test friendica.test
 ~~~
 
 and, to be spared the warnings, trust `fedi-lab/certs/ca.crt` in your
@@ -328,6 +330,44 @@ as `warn,lemmy_apub=debug`.
 5. **It answers 400 for anything it will not take,** and logs why. Its own
    post or comment repeated back by a group here is one: it has it already.
 
+## Friendica and its groups
+
+A group on Friendica is a profile of its own, of the group kind, that
+repeats what is posted to it. The lab runs the version real servers run,
+`2026.05` (`FRIENDICA_LAB_VERSION` names another), with its cron, which
+sends what it posts.
+
+~~~sh
+make fedi_lab_friendica
+~~~
+
+It starts the lab, then Friendica, its cron and its MariaDB. It trusts the
+lab's authority alone, and is told not to check that a server's name
+resolves to a public address (`FRIENDICA_NO_VALIDATION`), which none in the
+lab does.
+
+1. **Somebody on it:** `bin/console.php user add <name> <nick> <email> en`,
+   then `user password <nick> <password>`, run as `www-data` in
+   `/var/www/html` in the `friendica` container. A group is somebody made the
+   same way and turned into a group under its settings' Account type.
+2. **Its API is Mastodon's,** with Basic authentication:
+   `GET /api/v1/accounts/search?q=name@anahita.test&resolve=true` finds a
+   group here, `POST /api/v1/accounts/<id>/follow` follows it, and
+   `POST /api/v1/statuses` posts, replies with `in_reply_to_id`, and posts in
+   a group when the text begins with `!name@server`.
+3. **Its system account signs what it fetches,** and a new installation may
+   have none that works: user 0 with an empty nickname, and a contact named
+   `relay` at `https://friendica.test/friendica` with no key. Friendica then
+   signs nothing and refuses every signature. In its database, set the
+   nickname of user 0 to `friendica`, delete that contact and its
+   `account-user` row, then have Friendica make the account again
+   (`User::getSystemAccount()`).
+4. **It is slow:** its cron runs every minute, and a step from it takes up
+   to five minutes to arrive.
+5. **What it says of a group's posts:** a group takes back its repeat
+   (`Undo{Announce}`) when the author deletes the post, whose `Delete` goes
+   to the group alone, and when a moderator removes it.
+
 ## Stopping and emptying it
 
 ~~~sh
@@ -335,6 +375,7 @@ make fedi_lab_down             # stop it; what GoToSocial holds is kept
 make fedi_lab_reset            # stop it and empty GoToSocial
 make fedi_lab_pixelfed_reset   # stop Pixelfed and empty it
 make fedi_lab_lemmy_reset      # stop Lemmy and empty it
+make fedi_lab_friendica_reset  # stop Friendica and empty it
 ~~~
 
 **Empty it whenever this installation's identity changes** (a fresh
@@ -374,7 +415,8 @@ containers's requests go out as anybody's do.
 | The profile, its two containers and its volume | `docker-compose.yml`, `fedi-lab` |
 | Pixelfed's four containers and two volumes | `docker-compose.yml`, `fedi-lab-pixelfed` |
 | Lemmy's two containers, its volume and its settings | `docker-compose.yml`, `fedi-lab-lemmy`; `fedi-lab/lemmy.hjson` |
+| Friendica's three containers and two volumes | `docker-compose.yml`, `fedi-lab-friendica` |
 | The front door | `fedi-lab/nginx.conf` |
 | The certificates | `scripts/fedi-lab-certs.sh` → `fedi-lab/certs/` |
 | A token for a GoToSocial account | `fedi-lab/gts-token.sh` |
-| `fedi_lab`, `fedi_lab_down`, `fedi_lab_reset`, `fedi_lab_pixelfed`, `fedi_lab_pixelfed_reset`, `fedi_lab_lemmy`, `fedi_lab_lemmy_reset` | `Makefile` |
+| `fedi_lab`, `fedi_lab_down`, `fedi_lab_reset`, `fedi_lab_pixelfed`, `fedi_lab_pixelfed_reset`, `fedi_lab_lemmy`, `fedi_lab_lemmy_reset`, `fedi_lab_friendica`, `fedi_lab_friendica_reset` | `Makefile` |

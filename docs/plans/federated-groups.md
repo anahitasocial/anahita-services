@@ -181,8 +181,12 @@ Pixelfed, its posts repeated, its admins' removal and their block. Then
 against Lemmy 0.19.21, the version real servers run
 ([Lemmy and its communities](../federation-lab.md#lemmy-and-its-communities)):
 the same, both ways, and a moderator's removal of a post made here takes
-it away here (note 2). Friendica and NodeBB are next, then real groups from
-banu.io after deployment.
+it away here (note 2). Then against Friendica 2026.05, the version real
+servers run
+([Friendica and its groups](../federation-lab.md#friendica-and-its-groups)):
+the same, both ways, once an author's deletion and a removal were read from
+the group's taken-back repeat (notes 6 and 7). NodeBB is next, then real
+groups from banu.io after deployment.
 
 **Found, and put right, in phase 6:**
 
@@ -207,6 +211,14 @@ banu.io after deployment.
    by the group, as anybody's repost of a post here is: Lemmy sends its
    repeat to the post's own server too. It is not one now
    (`repeatedInItsGroup`, in `reposts.go`).
+6. Friendica sends an author's deletion of a post in a group to the group
+   alone, which then takes back its repeat (`Undo{Announce}`), and the post
+   stayed here. A group's taken-back repeat now takes the post away, as its
+   repeated `Delete` does (`groupTookBack`, in `reposts.go`).
+7. Friendica's group takes back its repeat when its moderators remove a
+   post, too, and a post made here stayed. It is removed here now, as in
+   note 2, in the group's name and only when it is in the group or one of
+   its threads (the user, 2026-12-11).
 
 **What Lemmy does that is left as it is, in phase 6:**
 

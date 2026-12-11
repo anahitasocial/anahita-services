@@ -641,7 +641,8 @@ What the group repeats is kept on it, and a post in it stays its author's:
 | An `Announce` of a comment, a reply in its thread | Read from its own server, kept under what it answers, its writer's own. A reply that answers nothing in the group's thread here is not kept |
 | An `Announce` of a `Delete` of a comment | Taken away, as its moderators remove a comment |
 | An `Announce` of a post or a reply made here in it | Nothing: it is the group sharing it with its followers, not a repost, though Lemmy sends it to the post's own server too |
-| An `Announce` of a `Delete` of a post or a reply made here | Removed here too, in the group's name, when it is in the group or in one of its threads: its moderators removed it, as FEP-1b12 has them do, and the group reads the same on both servers. It goes as a deletion here goes, its thread with it. The only thing sent from elsewhere that removes what was made here |
+| An `Announce` of a `Delete` of a post or a reply made here | Removed here too, in the group's name, when it is in the group or in one of its threads: its moderators removed it, as FEP-1b12 has them do, and the group reads the same on both servers. It goes as a deletion here goes, its thread with it. With its `Undo` of a repeat, below, the only thing sent from elsewhere that removes what was made here |
+| An `Undo` of its `Announce` of a post or a comment | Taken away, as Friendica's groups say that its author deleted it, whose `Delete` goes to the group alone, or that its moderators removed it. The `Announce` may name the post or its author's `Create`. A post or a reply made here goes in the group's name, as for a `Delete`, when it is in the group or in one of its threads |
 
 1. **Only a group somebody here follows.** A group nobody here follows repeats
    nothing here.

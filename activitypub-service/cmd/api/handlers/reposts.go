@@ -211,6 +211,27 @@ func (h *Handlers) repeatedInItsGroup(from *remote.Actor, note *entities.Anahita
 	return note.RootID > 0 && h.groupOwnsThread(kept.NodeID, note.RootID)
 }
 
+// groupTookBack is a group of another server taking back its repeat of a
+// post, or of a comment in its thread: it goes here too, as when the group
+// repeats its deletion. Friendica's groups take a repeat back when its author
+// deletes it, whose deletion goes to the group alone, and when its moderators
+// remove it (roadmap row 73). The repeat may quote the author's Create, or
+// the post itself. A post made here goes only when it is in the group or one
+// of its threads, in the group's name (the user, 2026-12-11).
+func (h *Handlers) groupTookBack(group *entities.AnahitaNode, kept *repositories.RemoteActor, repeat *ap.Activity) error {
+	address := repeat.ObjectID()
+	if wrapped := repeat.Inner(); wrapped != nil && wrapped.ObjectID() != "" && (wrapped.Type == "Create" || wrapped.Type == "Update") {
+		address = wrapped.ObjectID()
+	}
+	if address == "" || len(address) > 512 {
+		return nil
+	}
+	if h.Site.IsOurs(address) {
+		return h.removedByGroupThere(group, address)
+	}
+	return h.takeDown(kept, address)
+}
+
 // unannounced is somebody elsewhere having taken a repost back.
 func (h *Handlers) unannounced(from *remote.Actor, inner *ap.Activity) error {
 	if inner.ActorID() != "" && inner.ActorID() != from.ID {
@@ -219,6 +240,11 @@ func (h *Handlers) unannounced(from *remote.Actor, inner *ap.Activity) error {
 	kept, err := h.Actors.ReadByURI(from.ID)
 	if err != nil || kept == nil {
 		return err
+	}
+	if group, err := h.Nodes.Read(kept.NodeID); err != nil {
+		return err
+	} else if isGroupNode(group) {
+		return h.groupTookBack(group, kept, inner)
 	}
 	note := h.answeredHere(inner.ObjectID())
 	if note == nil {

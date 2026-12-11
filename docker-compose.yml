@@ -1563,6 +1563,7 @@ services:
           - gts.test
           - pixelfed.test
           - lemmy.test
+          - friendica.test
 
 # GoToSocial: a small server that speaks ActivityPub, as Mastodon does. What
 # this installation follows, is followed by, and exchanges posts with, to
@@ -1744,6 +1745,67 @@ services:
       anahita-network:
         ipv4_address: 172.20.1.65
 
+# Friendica, whose groups are profiles of their own that repeat what is
+# posted to them: what a group here is tried against after Lemmy (roadmap
+# row 73). The version real servers run, with its cron, which sends what it
+# posts. A profile of its own, `make fedi_lab_friendica`.
+  friendica:
+    image: friendica:${FRIENDICA_LAB_VERSION:-2026.05}-apache
+    profiles: ["fedi-lab-friendica"]
+    restart: unless-stopped
+    environment: &friendica-environment
+      FRIENDICA_URL: https://friendica.test
+      FRIENDICA_ADMIN_MAIL: admin@friendica.test
+      FRIENDICA_TZ: UTC
+      FRIENDICA_LANG: en
+      FRIENDICA_SITENAME: Friendica lab
+      # It refuses, as it should, a server whose name does not resolve to a
+      # public address. In the lab every server is at a private one.
+      FRIENDICA_NO_VALIDATION: "1"
+      MYSQL_HOST: friendica-db
+      MYSQL_DATABASE: friendica
+      MYSQL_USER: friendica
+      MYSQL_PASSWORD: friendica-lab
+    volumes: &friendica-volumes
+      - fedi-lab-friendica:/var/www/html
+      # It trusts the lab's authority and nothing else, which is all there
+      # is to reach here.
+      - ./fedi-lab/certs/ca.crt:/etc/ssl/certs/ca-certificates.crt:ro
+    depends_on:
+      - friendica-db
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.66
+
+# What sends what Friendica posts, and fetches: its workers, every minute.
+  friendica-cron:
+    image: friendica:${FRIENDICA_LAB_VERSION:-2026.05}-apache
+    profiles: ["fedi-lab-friendica"]
+    restart: unless-stopped
+    entrypoint: /cron.sh
+    environment: *friendica-environment
+    volumes: *friendica-volumes
+    depends_on:
+      - friendica
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.67
+
+  friendica-db:
+    image: mariadb:11
+    profiles: ["fedi-lab-friendica"]
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: friendica
+      MARIADB_USER: friendica
+      MARIADB_PASSWORD: friendica-lab
+      MARIADB_ROOT_PASSWORD: friendica-lab
+    volumes:
+      - fedi-lab-friendica-db:/var/lib/mysql
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.68
+
 networks:
     anahita-network:
         driver: bridge
@@ -1759,3 +1821,6 @@ volumes:
     fedi-lab-pixelfed-db:
     # What the lab's Lemmy keeps. `make fedi_lab_lemmy_reset` empties it.
     fedi-lab-lemmy-db:
+    # What the lab's Friendica keeps. `make fedi_lab_friendica_reset` empties it.
+    fedi-lab-friendica:
+    fedi-lab-friendica-db:

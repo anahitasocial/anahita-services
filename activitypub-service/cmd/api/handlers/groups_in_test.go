@@ -212,6 +212,61 @@ func TestAGroupsRepeatOfAPostMadeHereInItIsNotARepost(t *testing.T) {
 	}
 }
 
+// A group elsewhere taking back its repeat of a post kept on it takes the
+// post away, as Friendica's groups say its author's deletion; its repeat may
+// quote the author's Create. A post made here goes too, in the group's name,
+// as Friendica's groups say its moderators' removal, but only when it is in
+// the group (the user, 2026-12-11).
+func TestAGroupTakingBackItsRepeatTakesThePostAway(t *testing.T) {
+	for name, quoted := range map[string]string{
+		"the post":     `"` + postID + `"`,
+		"their Create": `{"id":"` + postID + `/Create","type":"Create","actor":"` + bobID + `","object":"` + postID + `"}`,
+	} {
+		iw := newInboxWorld()
+		iw.fetcher.pages = groupFixtures(rustID)
+		followedGroup(t, iw)
+		if err := iw.h.announced(context.Background(), &remote.Actor{ID: rustID}, announce(`"`+postID+`"`)); err != nil {
+			t.Fatalf("%s: announced: %v", name, err)
+		}
+		if kept, _ := iw.nodes.ReadByURI(postID); kept == nil {
+			t.Fatalf("%s: the post was not kept", name)
+		}
+
+		if err := iw.h.unannounced(&remote.Actor{ID: rustID}, announce(quoted)); err != nil {
+			t.Fatalf("%s: unannounced: %v", name, err)
+		}
+		if kept, _ := iw.nodes.ReadByURI(postID); kept != nil {
+			t.Errorf("%s: still kept: %+v", name, kept)
+		}
+	}
+
+	for _, inGroup := range []bool{true, false} {
+		iw := newInboxWorld()
+		iw.fetcher.pages = groupFixtures(rustID)
+		group := followedGroup(t, iw)
+		removals := &fakeRemovals{deleted: map[int64]int64{}}
+		iw.h.Removals = removals
+
+		note := anasNote()
+		if inGroup {
+			note.OwnerID, note.OwnerType = group.ID, constants.NodeActorActivityPubGroupEntityType
+		}
+		iw.nodes.people = append(iw.nodes.people, note)
+		_, _ = iw.objects.Begin(&repositories.Object{NodeID: noteID, UUID: noteUUID, ActorID: anaID})
+		ours := "https://api.example.org/ap/notes/" + noteUUID
+		if err := iw.h.unannounced(&remote.Actor{ID: rustID}, announce(`"`+ours+`"`)); err != nil {
+			t.Fatalf("unannounced: %v", err)
+		}
+		by, removed := removals.deleted[noteID]
+		if removed != inGroup {
+			t.Errorf("a post made here, in the group %v: removed %v", inGroup, removed)
+		}
+		if removed && by != group.ID {
+			t.Errorf("removed in the name of %d, not the group %d", by, group.ID)
+		}
+	}
+}
+
 // A Page's title is kept as its first line, unless its words say it already,
 // and Pixelfed's "Photo" or "Photos" titles, said of pictures alone, are not.
 func TestAPagesTitleIsItsFirstLine(t *testing.T) {
