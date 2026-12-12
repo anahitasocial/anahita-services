@@ -1,7 +1,7 @@
 # Events on other servers (roadmap row 200)
 
 anahita-web roadmap row 200, split from row 73 by the user on 2026-12-06,
-planned beside [federated-groups.md](done/federated-groups.md): "Devise your
+planned beside [federated-groups.md](federated-groups.md): "Devise your
 cleanest architecture that fits within the existing Anahita graph
 architecture and existing groups and events implementations." What the
 active projects send is the baseline, and Anahita may do more (the user,
@@ -21,7 +21,7 @@ fediverse the same way.
 | 4 | An event here on Bluesky, and answers from here written there | ✅ |
 | 5 | Going and maybe from Bluesky | ✅ |
 | 6 | The web app, tried against Friendica and Mastodon, and the docs | ✅ |
-| 7 | Tried from banu.io after the release, Bluesky with it | ⬜ |
+| 7 | Tried from banu.io after the release, Bluesky with it | ➡️ |
 
 Phase 1 built 2026-12-12: `event.actor.saved.v1` from graph-grpc-service
 when an event's details are saved or it is called off; the `Event` at
@@ -79,6 +79,10 @@ post with its name and a link. Bluesky (phases 4 and 5) is tried from
 banu.io after the release, at the user's word (2026-12-12), as groups were
 (row 73), and so is the fediverse beyond the lab.
 
+Released in v1.16.0 (services) and v1.8.0 (web) on 2026-12-12, and on
+banu.io the same day. Row 200 is done at the user's word: trying it from
+banu.io, Bluesky with it, is maintenance from then on.
+
 ## Contents
 
 1. [What there is](#what-there-is)
@@ -91,14 +95,14 @@ banu.io after the release, at the user's word (2026-12-12), as groups were
 
 ## What there is
 
-1. **An event is a profile here** ([Events](../events.md)): followed, and
+1. **An event is a profile here** ([Events](../../events.md)): followed, and
    going is following it, with the answer, going or maybe, on the follow.
    Places are given under a lock on the event, and an invitation accepted
    when every place is taken is maybe.
 2. **Its host** is the group or the channel that hosts it
    (`edge.actor.host.v1`), or else the person who made it. A person and a
    channel can be on the fediverse and connect a Bluesky account; a group
-   can once [federated-groups.md](done/federated-groups.md) is built.
+   can once [federated-groups.md](federated-groups.md) is built.
 3. **Where it is held is not public.** The address and where to join online
    are shown only to whoever is going and whoever looks after it
    (`CanSeeOnlineURL`). A public venue can be tagged on it as a location.
@@ -227,7 +231,7 @@ follows are (`activitypub_follows`), for undoing it.
    its address and the way to join being whatever its organiser wrote;
    tried in the federation lab against Friendica and Mastodon, and against
    Bluesky with a test account that is nobody's own; then
-   [federation.md](../federation.md) and [events.md](../events.md).
+   [federation.md](../../federation.md) and [events.md](../../events.md).
 
 Phases 1 and 2 need nothing of the groups plan; an event hosted by a group
 goes out once the group can (its phase 3).
@@ -244,9 +248,9 @@ goes out once the group can (its phase 3).
 
 ## Documentation
 
-1. [federation.md](../federation.md): events going out and coming in, and
+1. [federation.md](../../federation.md): events going out and coming in, and
    answers both ways, on the fediverse and on Bluesky.
-2. [events.md](../events.md): "it is not on the fediverse or Bluesky" made
-   true no longer; [the-graph.md](../the-graph.md): the new type, and the
+2. [events.md](../../events.md): "it is not on the fediverse or Bluesky" made
+   true no longer; [the-graph.md](../../the-graph.md): the new type, and the
    host edge from elsewhere.
 3. anahita-web: the roadmap, `docs/README.md` and the CHANGELOGs.

@@ -5,7 +5,7 @@ planned on 2026-12-06, after Pixelfed and Lemmy began federating groups
 and the user cloned Friendica and NodeBB to compare: "Devise your cleanest
 architecture that fits within the existing Anahita graph architecture and
 existing groups and events implementations." Events are a plan of their
-own, [federated-events.md](../federated-events.md) (row 200).
+own, [federated-events.md](federated-events.md) (row 200).
 
 People here follow groups on other servers and post in them, and a group
 here is followed and posted in from other servers. A post in a group is
