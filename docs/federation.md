@@ -162,7 +162,8 @@ domain, is written down for later (`docs/plans/atproto-server.md`).
 What only Anahita has (topics, followers-only posts, likes and follows
 between people here, custom feeds) stays here, on either network. An event
 goes to the fediverse with its host
-([Events going out](#events-going-out)), and not yet to Bluesky.
+([Events going out](#events-going-out)), and to Bluesky as a calendar
+record in its host's connected account ([Events on Bluesky](#events-on-bluesky)).
 A group is on the fediverse when its admins put it there
 ([A group here on the fediverse](#a-group-here-on-the-fediverse)), and not
 on Bluesky; a group on another server is followed here, as a person is
@@ -2307,6 +2308,33 @@ its own. The card says to use one and where to make it.
 
 `ATPROTO_PLC_URL` is where the server that holds an account is looked up:
 left out, `https://plc.directory`.
+
+### Events on Bluesky
+
+An event anybody may see is written to Bluesky by its host, the person who
+made it or the channel that hosts it, when the host has connected an
+account (roadmap row 200). It goes as Lexicon Community's calendar record,
+which Bluesky's app does not show, and a post leading to its page here,
+which it does. An event a group hosts is not written: a group connects no
+account.
+
+| Record | What it says |
+| --- | --- |
+| `community.lexicon.calendar.event`, in the host's account | Its name, its description, when it starts and ends, `mode` (`#inperson`, `#virtual` when there is only a way to join online, `#hybrid` when there are both), `status` (`#scheduled`, or `#cancelled` once called off), and its page here in `uris`. Never where it is held, nor how to join |
+| A post, in the host's account | Its name, and when it is in its own zone ("Saturday 9 January 2027, 18:00 to 21:00, Europe/London"), with a card to its page |
+| `community.lexicon.calendar.rsvp`, in the answerer's account | An answer here, by somebody who connected an account: `#going`, or `#interested` for maybe, naming the event's record by its address and CID |
+
+| Then | On Bluesky |
+| --- | --- |
+| Changed or called off | The record is written again, under the same name. The post stays as it was: a post cannot be edited there |
+| Deleted, or no longer for everybody | The record and the post are taken away |
+| Archived | Nothing |
+| An answer changed, or taken back | The RSVP record written again, or taken away |
+
+What is heard on the bus is what is written: `event.actor.saved.v1`, the
+event's profile changed or gone, and `event.actor.rsvp.v1`. Nothing looks
+for a message the bus lost, and an event made before its host connected an
+account is written the next time it is saved.
 
 ### Reports
 

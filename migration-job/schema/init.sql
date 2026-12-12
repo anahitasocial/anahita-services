@@ -1634,7 +1634,8 @@ CREATE TABLE IF NOT EXISTS atproto_accounts (
 
 CREATE TABLE IF NOT EXISTS atproto_sent (
     `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-    -- 'post' (a reply), 'like' or 'repost'.
+    -- 'post' (a reply), 'like' or 'repost'; 'follow' or 'block'; 'event',
+    -- an event's calendar record, or 'rsvp', an answer to one.
     `kind` varchar(16) NOT NULL,
     `person_id` bigint unsigned NOT NULL,
     -- What it is here: the reply's node, the node that was liked, or the

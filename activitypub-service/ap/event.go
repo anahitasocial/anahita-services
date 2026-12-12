@@ -4,9 +4,6 @@ import (
 	"html"
 	"strings"
 	"time"
-	// Every zone's rules, built into the program: the image this runs in
-	// has no zone database of its own.
-	_ "time/tzdata"
 
 	"anahita-libs/data/entities"
 	"anahita-libs/federation"
@@ -89,7 +86,7 @@ func NewEvent(a Addresses, event, host *entities.AnahitaNode, when EventWhen, li
 		Cc:           []string{a.Followers(host.UUID)},
 	}
 
-	first := EventTimes(event.StartsAt, event.EndsAt, when.Timezone)
+	first := federation.EventTimes(event.StartsAt, event.EndsAt, when.Timezone)
 	if when.CancelledAt != nil {
 		sent.EventStatus = EventCancelled
 		first = "Cancelled. It was " + first
@@ -113,22 +110,6 @@ func NewEvent(a Addresses, event, host *entities.AnahitaNode, when EventWhen, li
 		sent.Updated = event.UpdatedAt.UTC().Format(time.RFC3339)
 	}
 	return sent
-}
-
-// EventTimes says when an event is, in its own zone: "Saturday 19
-// December 2026, 18:00 to 21:00, America/Vancouver", or from one day to
-// another when it ends on a later day.
-func EventTimes(startsAt, endsAt time.Time, zone string) string {
-	location, err := time.LoadLocation(zone)
-	if err != nil || zone == "" {
-		location, zone = time.UTC, "UTC"
-	}
-	start, end := startsAt.In(location), endsAt.In(location)
-	const day, hour = "Monday 2 January 2006", "15:04"
-	if start.Format("2006-01-02") == end.Format("2006-01-02") {
-		return start.Format(day) + ", " + start.Format(hour) + " to " + end.Format(hour) + ", " + zone
-	}
-	return start.Format(day+", "+hour) + " to " + end.Format(day+", "+hour) + ", " + zone
 }
 
 // WithPlaces gives the event the public venue tagged on it: the first as

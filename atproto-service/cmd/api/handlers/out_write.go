@@ -69,6 +69,15 @@ func (h *Handlers) Write(ctx context.Context, delivery federation.Delivery) erro
 			return h.Writer.CreateRecord(ctx, account.PDS, token, account.DID, w.Collection, w.RKey,
 				&bsky.OutFollow{Type: bsky.BlockCollection, Subject: w.Subject, CreatedAt: bsky.Stamp(h.now())})
 		}
+		// An event's record, or an answer to one, as it is now (roadmap row
+		// 200).
+		if w.Collection == bsky.CalendarEventCollection || w.Collection == bsky.CalendarRsvpCollection {
+			record, err := h.calendarRecord(ctx, account, w)
+			if err != nil || record == nil {
+				return err
+			}
+			return h.Writer.CreateRecord(ctx, account.PDS, token, account.DID, w.Collection, w.RKey, record)
+		}
 		// What is to be written, made now: a post's words as they are
 		// now, what it answers as Bluesky names it now, and its pictures
 		// given to the account's server first.
@@ -201,6 +210,10 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video 
 	if note == nil || note.ID == 0 || note.DeletedAt != nil || !note.Enabled {
 		// Deleted before it was written.
 		return nil, nil
+	}
+	// The post that leads to an event's page (events_out.go).
+	if note.Type == constants.NodeActorEventEntityType {
+		return h.eventPost(note, upload)
 	}
 	words := note.Body
 	// A video post's title comes first, as its own line, and an article's

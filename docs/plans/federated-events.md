@@ -18,7 +18,7 @@ fediverse the same way.
 | 1 | An event here on the fediverse, sent by its host | ✅ |
 | 2 | Going and maybe from the fediverse | ✅ |
 | 3 | Events from the fediverse, and answering them from here | ✅ |
-| 4 | An event here on Bluesky, and answers from here written there | ⬜ |
+| 4 | An event here on Bluesky, and answers from here written there | ✅ |
 | 5 | Going and maybe from Bluesky | ⬜ |
 | 6 | The web app, tried against Friendica and Mastodon, and the docs | ⬜ |
 
@@ -43,6 +43,15 @@ and `Update`, gone with its `Delete`; answers from here sent on
 `event.actor.rsvp.v1`, kept in `activitypub_follows` with going or maybe as
 the state. Where it is held is not kept: its page there says. One with no
 end is taken to end an hour after it starts.
+
+Phase 4 built 2026-12-12: atproto-service hears `event.actor.saved.v1`,
+`event.actor.rsvp.v1` and the event's profile on the bus, and writes the
+host's `community.lexicon.calendar.event` record and its post, and each
+answerer's `community.lexicon.calendar.rsvp`, kept in `atproto_sent` as
+`event` and `rsvp`. The record is written again under the same name when the
+event changes. No location is written: the lexicon's are for places, and
+the public venue tagged on an event is left for later. No sweep looks for
+what the bus lost.
 
 ## Contents
 

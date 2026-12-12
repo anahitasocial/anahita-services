@@ -127,7 +127,7 @@ is gathered at the end, [for planning](#not-built).
 | Join fediverse groups | yes | Following a group on another server, its posts and comments kept here, and posting and replying in it from its page ([Federation](federation.md#following-a-group-on-another-server)); tried against Pixelfed, Lemmy, Friendica and NodeBB ([Groups on the fediverse](plans/done/federated-groups.md)) |
 | Host groups or communities | yes | [Groups](groups.md) |
 | Interact from another server | yes | Both ways: `/authorize_interaction` for people here, and + Follow and answering from one's own server for visitors ([Federation](federation.md#from-a-page-on-another-server)) |
-| Events | yes | [Events](events.md); one anybody may see goes to the fediverse with its host, and is answered there ([Federation](federation.md#events-going-out)); events of the fediverse are kept and answered from here ([Events from other servers](federation.md#events-from-other-servers)); Bluesky planned ([Events on other servers](plans/federated-events.md)) |
+| Events | yes | [Events](events.md); one anybody may see goes to the fediverse with its host, and is answered there ([Federation](federation.md#events-going-out)); events of the fediverse are kept and answered from here ([Events from other servers](federation.md#events-from-other-servers)); on Bluesky as its host's calendar record ([Events on Bluesky](federation.md#events-on-bluesky)) |
 
 ## Privacy and safety
 

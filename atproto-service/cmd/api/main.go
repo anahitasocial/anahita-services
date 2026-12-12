@@ -113,6 +113,9 @@ func main() {
 		}
 		env.Accounts = repositories.NewAccounts(db)
 		env.Sent = repositories.NewSent(db)
+		// Events, written as their hosts' calendar records (roadmap row
+		// 200).
+		env.Events = services.NewEventsGRPC(config)
 		env.Missed = repositories.NewMissed(db)
 		env.Writer = client
 		env.Crypt = secrets

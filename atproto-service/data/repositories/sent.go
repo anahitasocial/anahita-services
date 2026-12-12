@@ -21,6 +21,13 @@ const (
 	SentFollow = "follow"
 	// A block of somebody on Bluesky. LocalID is their node here.
 	SentBlock = "block"
+	// An event here, as its host's calendar record (roadmap row 200).
+	// LocalID is the event; its post leading to its page is a SentPost
+	// with the same LocalID.
+	SentEvent = "event"
+	// An answer to that event, going or maybe, as the answerer's record.
+	// LocalID is the event.
+	SentRsvp = "rsvp"
 )
 
 // Sent is one thing written.

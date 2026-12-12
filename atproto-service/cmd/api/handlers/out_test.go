@@ -370,6 +370,14 @@ func (f *fakeWriter) RecordRefOf(_ context.Context, pds, uri string) (*bsky.Ref,
 	return &bsky.Ref{URI: uri, CID: "cid-" + rkey}, &bsky.Ref{URI: "at://root", CID: "cid-root"}, nil
 }
 
+// RecordRef names a record that is there by its address and a CID.
+func (f *fakeWriter) RecordRef(_ context.Context, pds, did, collection, rkey string) (*bsky.Ref, error) {
+	if _, ok := f.records[collection+"/"+rkey]; !ok {
+		return nil, bsky.ErrNobody
+	}
+	return &bsky.Ref{URI: bsky.RecordURI(did, collection, rkey), CID: "cid-" + rkey}, nil
+}
+
 // GetRecord reads a record back as the server gives it: as JSON.
 func (f *fakeWriter) GetRecord(_ context.Context, pds, did, collection, rkey string) (map[string]any, error) {
 	record, ok := f.records[collection+"/"+rkey]

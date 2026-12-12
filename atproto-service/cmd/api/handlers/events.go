@@ -31,6 +31,11 @@ var EventTopics = []string{
 	"edge.hidden-reply.*.*.v1",
 	"node.repost.*.*.*.v1",
 	"node.medium.*.*.*.v1",
+	// An event's details saved or called off, its profile changed, and an
+	// answer to it (roadmap row 200).
+	"event.*.saved.v1",
+	"event.*.rsvp.v1",
+	"node.actor.*.event.*.v1",
 }
 
 // HandleEvent is told of something that happened here.
@@ -69,6 +74,15 @@ func (h *Handlers) HandleEvent(payload *event.EventPayload) error {
 
 	// Notes, photo posts, video and audio posts, and articles; topics stay
 	// here (anahita-libs/posts).
+	// An event, the kind people go to, as it is now; or an answer to it
+	// (events_out.go).
+	case strings.HasPrefix(payload.Name, "event.") && payload.Action() == event.ActionSaved:
+		err = h.localEventSaved(ctx, payload.TargetID)
+	case strings.HasPrefix(payload.Name, "event.") && payload.Action() == event.ActionRsvp:
+		err = h.localRsvp(ctx, payload.ObjectID, payload.TargetID)
+	case isEventProfile(payload.Name) && payload.Action() != event.ActionAdded && payload.Action() != "archived":
+		err = h.localEventSaved(ctx, payload.ObjectID)
+
 	case strings.HasPrefix(payload.Name, "node.medium.") && posts.Federates(payload.ObjectType):
 		if deleted {
 			err = h.localRemoved(ctx, payload.ObjectID)

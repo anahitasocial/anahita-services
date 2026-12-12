@@ -49,6 +49,9 @@ type Writer interface {
 	RefOf(ctx context.Context, uri string) (post, root *bsky.Ref, err error)
 	RecordRefOf(ctx context.Context, pds, uri string) (post, root *bsky.Ref, err error)
 	GetRecord(ctx context.Context, pds, did, collection, rkey string) (map[string]any, error)
+	// A record as another names it, its address and CID: an event's, for
+	// an answer to it (roadmap row 200).
+	RecordRef(ctx context.Context, pds, did, collection, rkey string) (*bsky.Ref, error)
 	// A report made as the account (roadmap row 177).
 	CreateReport(ctx context.Context, pds, accessJWT, service string, report bsky.Report) error
 }
@@ -78,6 +81,8 @@ var collections = map[string]string{
 	repositories.SentRepost: bsky.RepostCollection,
 	repositories.SentFollow: bsky.FollowCollection,
 	repositories.SentBlock:  bsky.BlockCollection,
+	repositories.SentEvent:  bsky.CalendarEventCollection,
+	repositories.SentRsvp:   bsky.CalendarRsvpCollection,
 }
 
 // onBluesky is the address on Bluesky of something here: what it came

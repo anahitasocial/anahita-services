@@ -29,6 +29,10 @@ Releases before v1.0.17 are described on GitHub, under
   listed with the events here and answered from here, the answer sent to
   its organiser; moved or called off there, whoever answered here is told
   ([Events from other servers](docs/federation.md#events-from-other-servers)).
+- Events on Bluesky: an event anybody may see is written to its host's
+  connected Bluesky account as a calendar record, with a post leading to
+  its page; an answer here by somebody with an account connected is written
+  in theirs ([Events on Bluesky](docs/federation.md#events-on-bluesky)).
 
 ## v1.15.1 Birth, 2026-12-11
 

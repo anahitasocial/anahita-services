@@ -66,6 +66,10 @@ type Env struct {
 	// them nothing is written.
 	Accounts repositories.AccountsInterface
 	Sent     repositories.SentInterface
+	// What only an event has: when, its zone, its host, whether it was
+	// called off, and what somebody answered (roadmap row 200). Without
+	// it no event is written.
+	Events EventsReader
 	// Posts that should have been written and were not: what the bus
 	// lost. Without it nothing is looked for.
 	Missed    repositories.MissedInterface

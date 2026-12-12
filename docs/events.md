@@ -1,6 +1,6 @@
 # Events
 
-On the fediverse; not on Bluesky. An event goes out with its host; who is
+On the fediverse and on Bluesky. An event goes out with its host; who is
 going, where it is held and what is posted on it stay here. Events of other
 servers are kept, listed and answered too.
 
@@ -95,8 +95,11 @@ the channel that hosts it or else the person who made it, when the host is
 on the fediverse: as an `Event`, made, changed, called off and deleted
 ([Events going out](federation.md#events-going-out)). People there answer it
 going or maybe, through the same rules as here. Who is going, where it is
-held, where to join it online and what is posted on it stay here. It is
-not on Bluesky yet (roadmap row 200).
+held, where to join it online and what is posted on it stay here. A host with a
+Bluesky account connected writes it there too, as a calendar record and a
+post leading to it, and an answer here by somebody with an account
+connected is written in theirs
+([Events on Bluesky](federation.md#events-on-bluesky)).
 
 An event of a server of the fediverse, sent by its organiser whom somebody
 here follows, is kept as an event of its own kind and listed with the
