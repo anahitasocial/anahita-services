@@ -110,6 +110,24 @@ func (c *Client) Following(ctx context.Context, did, cursor string) ([]Profile, 
 	return page.Follows, page.Cursor, nil
 }
 
+// Followers reads a page of who follows an account, the ones who followed
+// it most lately first, and where the next page begins ("" when there is
+// none).
+func (c *Client) Followers(ctx context.Context, did, cursor string) ([]Profile, string, error) {
+	var page struct {
+		Followers []Profile `json:"followers"`
+		Cursor    string    `json:"cursor"`
+	}
+	query := url.Values{"actor": {did}, "limit": {"100"}}
+	if cursor != "" {
+		query.Set("cursor", cursor)
+	}
+	if err := c.xrpc(ctx, "app.bsky.graph.getFollowers", query, &page); err != nil {
+		return nil, "", err
+	}
+	return page.Followers, page.Cursor, nil
+}
+
 // How many pages of a list of who liked or reposted something are read.
 // A post with more than that is not checked: nobody can be said to be
 // missing from a list that was not read to its end.

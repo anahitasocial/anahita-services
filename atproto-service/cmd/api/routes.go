@@ -139,7 +139,47 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Takes(&handlers.ImportRequest{}).
 		Sends(http.StatusAccepted, handlers.ImportStarted{}).
 		Sends(http.StatusNotFound, responses.Refusal{}, off).
+		Sends(http.StatusConflict, responses.Refusal{}, "`bluesky_not_connected`; `import_running`, one is going already").
+		Sends(http.StatusTooManyRequests, responses.Refusal{}, "`too_many_tries`").
+		Sends(http.StatusBadGateway, responses.Refusal{}, "`bluesky_failed`")
+
+	atproto.GET("/settings/import-progress", r.handler.ImportProgressOf).
+		Summary("How far each import from Bluesky has got").
+		Describe("The viewer's, or with `profile_id` a channel's they look after: `followers` and "+
+			"`follows`, each null when none was asked for in the last day. A run that has not moved "+
+			"for two minutes is `stopped`.").
+		Viewer(apidoc.SignedIn).
+		Takes(&handlers.SettingsRequest{}).
+		Sends(http.StatusOK, handlers.ImportProgresses{}).
+		Sends(http.StatusForbidden, responses.Refusal{}, notYours).
+		Sends(http.StatusNotFound, responses.Refusal{}, off+"; `bluesky_not_yours`, there is no "+
+			"such channel")
+
+	atproto.GET("/settings/import-followers", r.handler.ImportFollowersPreview).
+		Summary("How many follow the viewer's Bluesky account, before they are brought here").
+		Describe("With `profile_id`, a channel's account the viewer looks after.").
+		Viewer(apidoc.SignedIn).
+		Takes(&handlers.SettingsRequest{}).
+		Sends(http.StatusOK, handlers.FollowersPreview{}).
+		Sends(http.StatusForbidden, responses.Refusal{}, notYours).
+		Sends(http.StatusNotFound, responses.Refusal{}, off+"; `bluesky_not_yours`, there is no "+
+			"such channel").
 		Sends(http.StatusConflict, responses.Refusal{}, "`bluesky_not_connected`").
+		Sends(http.StatusBadGateway, responses.Refusal{}, "`bluesky_failed`")
+
+	atproto.POST("/settings/import-followers", r.handler.ImportFollowers).
+		Summary("Make whoever follows the viewer's Bluesky account a follower here").
+		Describe("With `profile_id`, a channel's account the viewer looks after. Each follow is the "+
+			"follower's own record on Bluesky, and is checked there now and then. Leaves out whoever "+
+			"is refused or blocked, and tells nobody of each follow. Answered at once and carried on "+
+			"with afterwards. Nothing is written to Bluesky. Three times an hour.").
+		Viewer(apidoc.SignedIn).
+		Takes(&handlers.SettingsRequest{}).
+		Sends(http.StatusAccepted, handlers.ImportStarted{}).
+		Sends(http.StatusForbidden, responses.Refusal{}, notYours).
+		Sends(http.StatusNotFound, responses.Refusal{}, off+"; `bluesky_not_yours`, there is no "+
+			"such channel").
+		Sends(http.StatusConflict, responses.Refusal{}, "`bluesky_not_connected`; `import_running`, one is going already").
 		Sends(http.StatusTooManyRequests, responses.Refusal{}, "`too_many_tries`").
 		Sends(http.StatusBadGateway, responses.Refusal{}, "`bluesky_failed`")
 

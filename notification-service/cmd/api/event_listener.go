@@ -50,6 +50,9 @@ func startEventListerner(h *handlers.Handlers, config *config.Config) error {
 		event.EventMediumWarned,
 		// A profile's verified domain lapsed (roadmap row 63 of anahita-web).
 		event.EventDomainLapsed,
+		// An import from Bluesky ended, for whoever asked for it.
+		event.EventBlueskyFollowersImported,
+		event.EventBlueskyFollowsImported,
 	}
 	if err = cosumer.Listen(topics, h.Event.HandleEvents); err != nil {
 		return err

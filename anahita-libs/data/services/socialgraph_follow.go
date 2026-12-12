@@ -32,6 +32,9 @@ type SocialgraphFollowAddRequest struct {
 	Target          *entities.AnahitaNode
 	Viewer          *entities.Viewer
 	IsFollowRequest bool
+	// Nobody is told of the follow: one of many brought in at once, as a
+	// person's followers on Bluesky are.
+	Quiet bool
 }
 
 type SocialgraphFollowDeleteRequest struct {

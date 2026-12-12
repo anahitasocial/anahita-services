@@ -45,6 +45,10 @@ type Config struct {
 	CryptBackend  string
 	CryptLocalKey string
 	AwsKmsKeyId   string
+	// The most of a connected account's followers on Bluesky brought here
+	// when it asks, the ones who followed most lately. 0 or less for the
+	// default, 1,000.
+	FollowersMost int
 }
 
 func NewConfig() *Config {
@@ -58,6 +62,7 @@ func NewConfig() *Config {
 		CryptBackend:   getenv.String("CRYPT_BACKEND", constants.CryptBackendLocal),
 		CryptLocalKey:  os.Getenv("CRYPT_LOCAL_KEY"),
 		AwsKmsKeyId:    os.Getenv("AWS_KMS_KEY_ID"),
+		FollowersMost:  getenv.Int("ATPROTO_FOLLOWERS_MOST", 0),
 	}
 
 	return config

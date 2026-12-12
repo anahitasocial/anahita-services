@@ -229,6 +229,7 @@ type fakeBluesky struct {
 	posts    map[string]*bsky.Post
 	// Who an account follows, a page at a time: "did|" then "did|next".
 	following map[string][]bsky.Profile
+	followers map[string][]bsky.Profile
 	asked     []string
 	err       error
 }
@@ -252,6 +253,18 @@ func (f *fakeBluesky) Following(_ context.Context, did, cursor string) ([]bsky.P
 	page := f.following[did+"|"+cursor]
 	next := ""
 	if _, more := f.following[did+"|next"]; more && cursor == "" {
+		next = "next"
+	}
+	return page, next, nil
+}
+
+func (f *fakeBluesky) Followers(_ context.Context, did, cursor string) ([]bsky.Profile, string, error) {
+	if f.err != nil {
+		return nil, "", f.err
+	}
+	page := f.followers[did+"|"+cursor]
+	next := ""
+	if _, more := f.followers[did+"|next"]; more && cursor == "" {
 		next = "next"
 	}
 	return page, next, nil

@@ -89,6 +89,7 @@ func (srv *SocialgraphFollowGRPC) Add(req *SocialgraphFollowAddRequest) error {
 			Username:   req.Viewer.Username,
 		},
 		IsFollowRequest: req.IsFollowRequest,
+		Quiet:           req.Quiet,
 	})
 	if err != nil {
 		return err

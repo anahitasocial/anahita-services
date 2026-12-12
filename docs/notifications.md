@@ -78,7 +78,7 @@ their own server, never here.
 | `actor_tag_request` | A person is tagged in a photo or a video, and the tag waits for them | The person, when they may see the post ([Permissions](permissions.md#people-in-pictures-and-videos)) |
 | `actor_tag` | A person is tagged at once, as they chose | The person, likewise |
 | `actor_tag_accept` | A person approves being tagged; its subject is them | The post's author |
-| `actor_follow` | A profile is followed | The person, or a group's or an event's administrators |
+| `actor_follow` | A profile is followed; not a follow marked `quiet`, one of the followers brought in at once from Bluesky (`import-followers`, [Federation](federation.md)) | The person, or a group's or an event's administrators |
 | `actor_follow_request`, `actor_follow_request_accept` | Somebody asks to follow, and is let | The person or the administrators; then the one who asked |
 | `actor_follow_request_decline` | A profile on another server says no to a follow or a request from here, before it ever said yes ([Federation](federation.md#following-somebody-on-another-server)); its subject is the profile | The one who followed or asked |
 | `actor_moved`, `actor_moved_asked` | Somebody followed from here, on another server, moved their account, and the follower follows the new one now, or has asked to; its subject is the old profile, its target the new ([Federation](federation.md#somebody-who-moved)) | Each follower |
@@ -88,6 +88,7 @@ their own server, never here.
 | `event_changed`, `event_cancelled`, `event_reminder` | An event moves, is called off, or is near | Each person who answered it |
 | `medium_warned` | The server's administrators gave a post a content warning ([Content warnings](content-warnings.md#a-warning-the-administrators-gave)); its subject is the author, not the administrator | The post's author, a person here |
 | `domain_lapsed` | A profile's verified domain lapsed, its record gone a week ([Profiles](profiles.md#its-domain)); its subject is the profile | The person, or a group's or channel's admins |
+| `bluesky_followers_imported`, `bluesky_follows_imported` | An import from Bluesky ended: the account's followers there follow here, or the accounts it follows there are followed here, by atproto-service's `bluesky.followers.imported.v1` and `bluesky.follows.imported.v1` ([Federation](federation.md)); subject and target are the profile | Whoever asked for it: the person, or the channel's admin who did |
 
 **Subscribers.** Following a profile, or becoming one of its
 administrators, subscribes to it; each is a reason to stay subscribed, and
@@ -167,7 +168,7 @@ Everybody is told about everything to begin with. A person turns kinds of
 thing off, and on again, in the Notifications section of their settings
 (`GET` and `PATCH /notifications/settings`); a notification of a kind turned
 off is not made at all. Each off is a row in `notifications_off`; on is
-none. `medium_warned` and `domain_lapsed` are in no kind of thing: they cannot be turned off. A purge takes them with the person.
+none. `medium_warned`, `domain_lapsed`, `bluesky_followers_imported` and `bluesky_follows_imported` are in no kind of thing: they cannot be turned off. A purge takes them with the person.
 
 | Kind of thing (`topic`) | Notifications |
 | --- | --- |

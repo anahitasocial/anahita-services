@@ -86,8 +86,11 @@ func main() {
 		Cards:     federation.NewCards(config.LinkPreviewURL),
 		Announce:  event.NewLazyPublisher(config).Publish,
 		Limiter:   sessions.NewSession(config),
-		CDN:       config.CDNURL,
-		Settle:    3 * time.Second,
+		Progress: handlers.LazyProgress(func() (handlers.ProgressStore, error) {
+			return sessions.NewCache(config)
+		}),
+		CDN:    config.CDNURL,
+		Settle: 3 * time.Second,
 		// An account's server, for a post's video (roadmap row 120).
 		PDS: handlers.CachedPDS(func(ctx context.Context, did string) (string, error) {
 			return client.PDSOf(ctx, config.DirectoryURL, did)
@@ -122,6 +125,7 @@ func main() {
 		env.Crypt = secrets
 		env.Queue = queue
 		env.Directory = config.DirectoryURL
+		env.FollowersMost = config.FollowersMost
 		env.PicturesWait = 3 * time.Second
 		env.Media = services.NewMediaGRPC(config)
 		env.Likes = services.NewLikesGRPC(config)

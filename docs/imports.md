@@ -38,7 +38,9 @@ by its name. One whose kind cannot be told is refused with `kind_unknown`,
 and the person is asked which it is. Lists (`List name,Account address`)
 and blocked servers (`#domain`) are refused with `not_supported`: Anahita
 has neither yet. A list of somebody's followers is not read: their
-followers come by moving ([Moving](plans/done/moving.md), part 3).
+followers come by moving ([Moving](plans/done/moving.md), part 3), or,
+for a connected Bluesky account, from Bluesky itself
+([Federation](federation.md), `import-followers`).
 
 ## How each line is done
 

@@ -40,6 +40,7 @@ type Bluesky interface {
 	AuthorFeed(ctx context.Context, did string, limit int) ([]bsky.FeedItem, error)
 	PostAt(ctx context.Context, uri string) (*bsky.Post, error)
 	Following(ctx context.Context, did, cursor string) ([]bsky.Profile, string, error)
+	Followers(ctx context.Context, did, cursor string) ([]bsky.Profile, string, error)
 }
 
 // Refused is the servers this installation will have nothing to do with.
@@ -129,6 +130,12 @@ type Env struct {
 	// How long a profile that has just changed is left before it is read
 	// again: the reader of the network hears of the change as this does.
 	Settle time.Duration
+	// Where how far each import from Bluesky has got is kept: Valkey. Nil
+	// keeps nothing, and the imports go on all the same.
+	Progress ProgressStore
+	// The most followers on Bluesky brought here in one go
+	// (`ATPROTO_FOLLOWERS_MOST`); the default, 1,000, when 0 or less.
+	FollowersMost int
 }
 
 type Handlers struct {

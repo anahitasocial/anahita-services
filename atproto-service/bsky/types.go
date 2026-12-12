@@ -15,8 +15,9 @@ type Profile struct {
 	// Where its pictures are. Empty for none.
 	Avatar string `json:"avatar"`
 	Banner string `json:"banner"`
-	// How many accounts it follows.
-	FollowsCount int `json:"followsCount"`
+	// How many accounts it follows, and how many follow it.
+	FollowsCount   int `json:"followsCount"`
+	FollowersCount int `json:"followersCount"`
 	// The labels on it, its own among them: `!no-unauthenticated` is its
 	// owner asking not to be shown to people who are not signed in.
 	Labels []ProfileLabel `json:"labels"`

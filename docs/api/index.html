@@ -91,7 +91,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <p class="group">Fediverse and Bluesky</p>
 <ul>
 <li><a href="#activitypub-service">The fediverse</a> <span class="count">38</span></li>
-<li><a href="#atproto-service">Bluesky</a> <span class="count">7</span></li>
+<li><a href="#atproto-service">Bluesky</a> <span class="count">10</span></li>
 <li><a href="#syndication-service">Channels</a> <span class="count">19</span></li>
 </ul>
 <p class="group">Run a server</p>
@@ -100,7 +100,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">208</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">211</span></li>
 </ul>
 </nav>
 <main>
@@ -13312,6 +13312,61 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>atproto/cmd/api/handlers.(*Handlers).DeleteSettings</code></p>
 </details>
+<details class="route" id="getAtprotoSettingsImportFollowers" data-search="get /atproto/settings/import-followers how many follow the viewer&#39;s bluesky account, before they are brought here with `profile_id`, a channel&#39;s account the viewer looks after.
+
+who may call it: somebody signed in.">
+<summary><span class="method get">GET</span> <code class="path">/atproto/settings/import-followers</code> <span class="summary">How many follow the viewer&#39;s Bluesky account, before they are brought here</span></summary>
+<div class="description"><p>With <code>profile_id</code>, a channel&#39;s account the viewer looks after.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>profile_id</code></td><td>query</td><td>integer</td><td>A channel the viewer is an administrator of. Left out, the viewer.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-atproto.FollowersPreview">atproto.FollowersPreview</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td><code>bluesky_not_yours</code>: profile_id is not a channel the viewer is an administrator of<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">404</td><td><code>bluesky_writing_off</code>: this installation does not write to Bluesky; <code>bluesky_not_yours</code>, there is no such channel<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">409</td><td><code>bluesky_not_connected</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s5">502</td><td><code>bluesky_failed</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>atproto/cmd/api/handlers.(*Handlers).ImportFollowersPreview</code></p>
+</details>
+<details class="route" id="postAtprotoSettingsImportFollowers" data-search="post /atproto/settings/import-followers make whoever follows the viewer&#39;s bluesky account a follower here with `profile_id`, a channel&#39;s account the viewer looks after. each follow is the follower&#39;s own record on bluesky, and is checked there now and then. leaves out whoever is refused or blocked, and tells nobody of each follow. answered at once and carried on with afterwards. nothing is written to bluesky. three times an hour.
+
+who may call it: somebody signed in.">
+<summary><span class="method post">POST</span> <code class="path">/atproto/settings/import-followers</code> <span class="summary">Make whoever follows the viewer&#39;s Bluesky account a follower here</span></summary>
+<div class="description"><p>With <code>profile_id</code>, a channel&#39;s account the viewer looks after. Each follow is the follower&#39;s own record on Bluesky, and is checked there now and then. Leaves out whoever is refused or blocked, and tells nobody of each follow. Answered at once and carried on with afterwards. Nothing is written to Bluesky. Three times an hour.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>profile_id</code></td><td>query</td><td>integer</td><td>A channel the viewer is an administrator of. Left out, the viewer.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">202</td><td>Accepted<div class="body"><a href="#schema-atproto.ImportStarted">atproto.ImportStarted</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td><code>bluesky_not_yours</code>: profile_id is not a channel the viewer is an administrator of<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">404</td><td><code>bluesky_writing_off</code>: this installation does not write to Bluesky; <code>bluesky_not_yours</code>, there is no such channel<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">409</td><td><code>bluesky_not_connected</code>; <code>import_running</code>, one is going already<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td><code>too_many_tries</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s5">502</td><td><code>bluesky_failed</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>atproto/cmd/api/handlers.(*Handlers).ImportFollowers</code></p>
+</details>
 <details class="route" id="getAtprotoSettingsImportFollows" data-search="get /atproto/settings/import-follows what following here whoever the viewer follows on bluesky would do who may call it: somebody signed in.">
 <summary><span class="method get">GET</span> <code class="path">/atproto/settings/import-follows</code> <span class="summary">What following here whoever the viewer follows on Bluesky would do</span></summary>
 <p class="who"><strong>Who:</strong> somebody signed in</p>
@@ -13347,12 +13402,37 @@ who may call it: somebody signed in.">
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">404</td><td><code>bluesky_writing_off</code>: this installation does not write to Bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">409</td><td><code>bluesky_not_connected</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">409</td><td><code>bluesky_not_connected</code>; <code>import_running</code>, one is going already<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td><code>too_many_tries</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s5">502</td><td><code>bluesky_failed</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>atproto/cmd/api/handlers.(*Handlers).ImportFollows</code></p>
+</details>
+<details class="route" id="getAtprotoSettingsImportProgress" data-search="get /atproto/settings/import-progress how far each import from bluesky has got the viewer&#39;s, or with `profile_id` a channel&#39;s they look after: `followers` and `follows`, each null when none was asked for in the last day. a run that has not moved for two minutes is `stopped`.
+
+who may call it: somebody signed in.">
+<summary><span class="method get">GET</span> <code class="path">/atproto/settings/import-progress</code> <span class="summary">How far each import from Bluesky has got</span></summary>
+<div class="description"><p>The viewer&#39;s, or with <code>profile_id</code> a channel&#39;s they look after: <code>followers</code> and <code>follows</code>, each null when none was asked for in the last day. A run that has not moved for two minutes is <code>stopped</code>.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>profile_id</code></td><td>query</td><td>integer</td><td>A channel the viewer is an administrator of. Left out, the viewer.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-atproto.ImportProgresses">atproto.ImportProgresses</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td><code>bluesky_not_yours</code>: profile_id is not a channel the viewer is an administrator of<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">404</td><td><code>bluesky_writing_off</code>: this installation does not write to Bluesky; <code>bluesky_not_yours</code>, there is no such channel<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>atproto/cmd/api/handlers.(*Handlers).ImportProgressOf</code></p>
 </details>
 </section>
 <section id="syndication-service" class="service">
@@ -15968,6 +16048,17 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
+<div class="route schema" id="schema-atproto.FollowersPreview" data-search="atproto.followerspreview followers most">
+<h3>atproto.FollowersPreview</h3>
+<p>FollowersPreview says how many follow the account on Bluesky, before they are brought here.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>followers</code> <span class="required">always</span></td><td>integer</td><td>How many accounts follow it on Bluesky.</td></tr>
+<tr><td><code>most</code> <span class="required">always</span></td><td>integer</td><td>The most brought here in one go.</td></tr>
+</tbody>
+</table>
+</div>
 <div class="route schema" id="schema-atproto.ImportPreview" data-search="atproto.importpreview following most posts_of_each">
 <h3>atproto.ImportPreview</h3>
 <p>What following here whoever the viewer follows on Bluesky would do, before it is done.</p>
@@ -15977,6 +16068,32 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>following</code> <span class="required">always</span></td><td>integer</td><td>How many accounts the viewer follows on Bluesky.</td></tr>
 <tr><td><code>most</code> <span class="required">always</span></td><td>integer</td><td>The most followed here in one go.</td></tr>
 <tr><td><code>posts_of_each</code> <span class="required">always</span></td><td>integer</td><td>How many of each one&#39;s latest posts are read.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-atproto.ImportProgress" data-search="atproto.importprogress added asker done state total updated_at">
+<h3>atproto.ImportProgress</h3>
+<p>How far one import has got.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>added</code> <span class="required">always</span></td><td>integer</td><td>How many of them were new here: followers, or accounts followed.</td></tr>
+<tr><td><code>asker</code></td><td>integer</td><td>Who asked for it, to be told when it ends. Not answered.</td></tr>
+<tr><td><code>done</code> <span class="required">always</span></td><td>integer</td><td>How many of the list were gone through, of how many there are to go through, the most taken in one go at most. 0 when it is not known.</td></tr>
+<tr><td><code>state</code> <span class="required">always</span></td><td>string</td><td><code>running</code>, <code>done</code>, or <code>stopped</code> when it stopped before its end, as by a restart; asked for again, it brings whoever is still missing.</td></tr>
+<tr><td><code>total</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>updated_at</code> <span class="required">always</span></td><td>time</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-atproto.ImportProgresses" data-search="atproto.importprogresses followers follows">
+<h3>atproto.ImportProgresses</h3>
+<p>How far each kind of import has got for a profile: none for a kind that was not asked for in the last day.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>followers</code> <span class="required">always</span></td><td>one of <a href="#schema-atproto.ImportProgress">atproto.ImportProgress</a>, null</td><td></td></tr>
+<tr><td><code>follows</code> <span class="required">always</span></td><td>one of <a href="#schema-atproto.ImportProgress">atproto.ImportProgress</a>, null</td><td></td></tr>
 </tbody>
 </table>
 </div>

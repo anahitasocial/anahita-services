@@ -131,8 +131,11 @@ type SocialgraphFollowAddRequest struct {
 	Source          *Source                `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
 	Viewer          *Viewer                `protobuf:"bytes,3,opt,name=viewer,proto3" json:"viewer,omitempty"`
 	IsFollowRequest bool                   `protobuf:"varint,4,opt,name=is_follow_request,json=isFollowRequest,proto3" json:"is_follow_request,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Nobody is told of the follow: one of many brought in at once, as a
+	// person's followers on Bluesky are.
+	Quiet         bool `protobuf:"varint,5,opt,name=quiet,proto3" json:"quiet,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SocialgraphFollowAddRequest) Reset() {
@@ -189,6 +192,13 @@ func (x *SocialgraphFollowAddRequest) GetViewer() *Viewer {
 func (x *SocialgraphFollowAddRequest) GetIsFollowRequest() bool {
 	if x != nil {
 		return x.IsFollowRequest
+	}
+	return false
+}
+
+func (x *SocialgraphFollowAddRequest) GetQuiet() bool {
+	if x != nil {
+		return x.Quiet
 	}
 	return false
 }
@@ -1081,12 +1091,13 @@ const file_proto_graphpb_socialgraph_follow_proto_rawDesc = "" +
 	"\x06source\x18\x02 \x01(\v2\r.graph.SourceR\x06source\x12%\n" +
 	"\x06viewer\x18\x03 \x01(\v2\r.graph.ViewerR\x06viewer\x122\n" +
 	"\x15accept_follow_request\x18\x04 \x01(\bR\x13acceptFollowRequest\"\x1f\n" +
-	"\x1dSocialgraphFollowEditResponse\"\xbe\x01\n" +
+	"\x1dSocialgraphFollowEditResponse\"\xd4\x01\n" +
 	"\x1bSocialgraphFollowAddRequest\x12%\n" +
 	"\x06target\x18\x01 \x01(\v2\r.graph.TargetR\x06target\x12%\n" +
 	"\x06source\x18\x02 \x01(\v2\r.graph.SourceR\x06source\x12%\n" +
 	"\x06viewer\x18\x03 \x01(\v2\r.graph.ViewerR\x06viewer\x12*\n" +
-	"\x11is_follow_request\x18\x04 \x01(\bR\x0fisFollowRequest\"\x1e\n" +
+	"\x11is_follow_request\x18\x04 \x01(\bR\x0fisFollowRequest\x12\x14\n" +
+	"\x05quiet\x18\x05 \x01(\bR\x05quiet\"\x1e\n" +
 	"\x1cSocialgraphFollowAddResponse\"\xc1\x01\n" +
 	"\x1eSocialgraphFollowDeleteRequest\x12%\n" +
 	"\x06target\x18\x01 \x01(\v2\r.graph.TargetR\x06target\x12%\n" +

@@ -54,6 +54,13 @@ const (
 	// that it, or its admins, are told.
 	EventDomainLapsed = "domain.lapsed.v1"
 
+	// An import from Bluesky ended (atproto-service): a connected account's
+	// followers there made followers here, or the accounts it follows there
+	// followed here. Subject, object and target are the profile; the viewer
+	// is whoever asked for it, who is told.
+	EventBlueskyFollowersImported = "bluesky.followers.imported.v1"
+	EventBlueskyFollowsImported   = "bluesky.follows.imported.v1"
+
 	EventFormatNodeRepostAdded   = "node.repost.repost.%s.added.v1"
 	EventFormatNodeRepostDeleted = "node.repost.repost.%s.deleted.v1"
 

@@ -20,6 +20,9 @@ message SocialgraphFollowAddRequest {
     Source source = 2;
     Viewer viewer = 3;
     bool is_follow_request = 4;
+    // Nobody is told of the follow: one of many brought in at once, as a
+    // person's followers on Bluesky are.
+    bool quiet = 5;
 }
 
 message SocialgraphFollowAddResponse {}

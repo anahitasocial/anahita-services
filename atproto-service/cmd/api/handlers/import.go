@@ -90,6 +90,9 @@ func (h *Handlers) ImportFollows(c echo.Context) error {
 	if account == nil {
 		return refuse(c, http.StatusConflict, errImportNotConnected)
 	}
+	if h.running(partFollows, account.PersonID) {
+		return refuse(c, http.StatusConflict, errImportRunning)
+	}
 	if h.Limiter != nil && ratelimit.Exceeded(h.Limiter, "atproto_import", fmt.Sprint(viewer.ID), importLimit) {
 		return refuse(c, http.StatusTooManyRequests, errConnectLimit)
 	}
@@ -112,15 +115,22 @@ func (h *Handlers) ImportFollows(c echo.Context) error {
 		return refuse(c, http.StatusBadGateway, errConnectFailed)
 	}
 
-	h.later(func() { h.importFollows(account, first, next, limit) })
+	total := 0
+	if profile, err := h.Bluesky.Profile(ctx, account.DID); err == nil {
+		total = min(profile.FollowsCount, limit)
+	}
+
+	run := h.beginImport(partFollows, account.PersonID, viewer.ID, total)
+	h.later(func() { h.importFollows(account, first, next, limit, run) })
 	return c.JSON(http.StatusAccepted, ImportStarted{Started: true, Limit: limit})
 }
 
 // importFollows follows here each account of the list, page by page, the
 // ones followed most lately first, and no more than `most` of them.
-func (h *Handlers) importFollows(account *repositories.Account, page []bsky.Profile, next string, most int) {
+func (h *Handlers) importFollows(account *repositories.Account, page []bsky.Profile, next string, most int, run *importRun) {
 	person, err := h.Nodes.Read(account.PersonID)
 	if err != nil || person == nil || person.ID == 0 {
+		run.stop()
 		return
 	}
 
@@ -129,10 +139,13 @@ func (h *Handlers) importFollows(account *repositories.Account, page []bsky.Prof
 		for i := range page {
 			if done >= most {
 				log.Printf("%s now follows %d more accounts of Bluesky here, of the first %d followed there", account.Handle, followed, done)
+				run.end()
 				return
 			}
 			done++
-			if h.importFollow(person, &page[i]) {
+			now := h.importFollow(person, &page[i])
+			run.step(now)
+			if now {
 				followed++
 				if h.Settle > 0 {
 					time.Sleep(importPause)
@@ -147,10 +160,12 @@ func (h *Handlers) importFollows(account *repositories.Account, page []bsky.Prof
 		cancel()
 		if err != nil {
 			log.Printf("who %s follows on Bluesky, further on: %v", account.Handle, err)
-			break
+			run.stop()
+			return
 		}
 	}
 	log.Printf("%s now follows %d more accounts of Bluesky here, of %d followed there", account.Handle, followed, done)
+	run.end()
 }
 
 // importFollow follows one account here, and says whether it did.

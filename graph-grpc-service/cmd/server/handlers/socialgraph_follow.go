@@ -199,7 +199,7 @@ func (h *socialgraphFollowGrpcHandler) Add(ctx context.Context, req *graphpb.Soc
 		return nil, err
 	}
 
-	h.publish(event.EventFormatEdgeFollowAdded, source, target, req.Viewer)
+	h.publishFollow(event.EventFormatEdgeFollowAdded, source, target, req.Viewer, req.GetQuiet())
 
 	return &graphpb.SocialgraphFollowAddResponse{}, nil
 }
@@ -312,6 +312,11 @@ func (h *socialgraphFollowGrpcHandler) updateCounts(source *entities.AnahitaNode
 // the target. The subject is whoever did it, which is not always the source:
 // an administrator accepts a request, or removes a follower.
 func (h *socialgraphFollowGrpcHandler) publish(format string, source *entities.AnahitaNode, target *entities.AnahitaNode, viewer *graphpb.Viewer) {
+	h.publishFollow(format, source, target, viewer, false)
+}
+
+// publishFollow is publish, saying whether anybody is to be told of it.
+func (h *socialgraphFollowGrpcHandler) publishFollow(format string, source *entities.AnahitaNode, target *entities.AnahitaNode, viewer *graphpb.Viewer, quiet bool) {
 	routingKey := fmt.Sprintf(format, "socialgraph")
 	payload := &event.EventPayload{
 		Name:             routingKey,
@@ -321,6 +326,7 @@ func (h *socialgraphFollowGrpcHandler) publish(format string, source *entities.A
 		TargetID:         target.ID,
 		ViewerID:         viewer.GetId(),
 		ViewerPersonType: viewer.GetPersonType(),
+		Quiet:            quiet,
 	}
 
 	go func() {

@@ -18,6 +18,18 @@ Releases before v1.0.17 are described on GitHub, under
   only the groups or channels that person is an admin of. The web app's
   Administering tab asked for this and got every one; Add to collection
   uses it to offer the channels and groups somebody looks after.
+- Your followers on Bluesky, brought here: `GET` and `POST
+  /atproto/settings/import-followers`, for a person's connected account or
+  a channel's. Each becomes a follower here, as they are there, checked
+  against Bluesky with the rest; nobody is told of each one. At most the
+  1,000 who followed most lately, or `ATPROTO_FOLLOWERS_MOST`.
+- How far an import from Bluesky has got: `GET
+  /atproto/settings/import-progress`, kept in Valkey a day, and a
+  notification for whoever asked when it ends (`bluesky_followers_imported`,
+  `bluesky_follows_imported`). A second import of the same kind is refused
+  while one runs (`409 import_running`). A follow
+  through the graph can be `quiet`, which notification-service leaves
+  untold.
 
 ## v1.16.1 Birth, 2026-12-12
 

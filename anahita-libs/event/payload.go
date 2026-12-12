@@ -19,6 +19,10 @@ type EventPayload struct {
 	// 101): 1 for the first, 2 and on for the rest, 0 for a post made on its
 	// own. Who is told of a thread is told of its first part.
 	Part int `json:"part,omitempty"`
+	// Quiet is a follow nobody is told of: one of many brought in at once,
+	// as a person's followers on Bluesky are. The rest of what a follow
+	// does is done.
+	Quiet bool `json:"quiet,omitempty"`
 }
 
 // What an event says was done: the word before its version, as "added" in

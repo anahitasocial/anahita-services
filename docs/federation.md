@@ -2148,9 +2148,15 @@ lock of its own (`anahita_atproto_answers`) and its own row of
 ### Answering on Bluesky
 
 Somebody here who has a Bluesky account connects it in their settings,
-under Privacy, with their handle and **an app password**: a password
+under Federated, with their handle and **an app password**: a password
 Bluesky lets an account make for one app and take back without touching
-its own. The card says to use one and where to make it.
+its own. The card says to use one and where to make it. Once it is
+connected, the card offers **Import followers** and **Import following**,
+each with a dialog that says how many there are before anything is done
+(`import-followers` and `import-follows` below), beside **Disconnect**;
+a channel's card offers the first alone. While one runs, the card shows
+how far it has got (`import-progress`), on whichever device it is opened,
+and whoever asked is told when it ends.
 
 1. **What is kept.** The password is sent once to the server that holds
    the account, found from the account's lasting name, and exchanged there
@@ -2279,7 +2285,9 @@ its own. The card says to use one and where to make it.
    nobody here follows them, and their like, repost, reply or follow is
    theirs. The person here is told as of anybody's. Somebody they have
    blocked does none of it. What happened before the account was connected
-   is not gone back for.
+   is not gone back for, but for its followers: whoever followed it before
+   is brought here when asked, each as a follower here, quietly (see
+   `import-followers` below).
 10. **What is taken back there.** An account is told when somebody likes,
     reposts, answers or follows, and not when they think better of it. So
     every five minutes, and once soon after the service starts, what is
@@ -2328,6 +2336,9 @@ its own. The card says to use one and where to make it.
 | `DELETE /atproto/settings` | Disconnects |
 | `GET /atproto/settings/import-follows` | What that would do, before it is done: `following`, how many accounts the viewer follows on Bluesky; `most`, the most followed here in one go; `posts_of_each`, how many posts of each are read |
 | `POST /atproto/settings/import-follows` `{ "limit": 25 }` | Follows here the accounts the viewer's Bluesky account follows already, the ones followed most lately first: `limit` of them, 25 when none is said and 500 at most, leaving out whoever is refused or blocked. Answered `202` at once and carried on with afterwards: each account is kept and has its recent posts read, which for a long list takes minutes. Nothing is written to Bluesky. Three times an hour |
+| `GET /atproto/settings/import-progress` | How far each import has got, the viewer's or with `profile_id` a channel's: `followers` and `follows`, each `{ state, done, total, added, updated_at }` or null when none was asked for in the last day. `state` is `running`, `done`, or `stopped` for one that stopped before its end, as by a restart, or has not moved for two minutes; asked for again, it brings whoever is still missing. Kept in Valkey a day. Asking for either import while it runs is refused, `409 import_running`. When one ends, whoever asked for it is told (`bluesky_followers_imported`, `bluesky_follows_imported`, [Notifications](notifications.md)) |
+| `GET /atproto/settings/import-followers` | How many follow the viewer's Bluesky account, or with `profile_id` a channel's they look after: `followers`; `most`, the most brought here, the ones who followed most lately (`ATPROTO_FOLLOWERS_MOST`, 1,000 when not set) |
+| `POST /atproto/settings/import-followers` | Makes whoever follows that account on Bluesky a follower here, the ones who followed most lately first, up to `most`, leaving out whoever is refused or blocked, or follows here already. Each follow is the follower's own record on Bluesky, checked there with the rest (item 10). Nobody is told of each one (`quiet` on the graph's follow, [Notifications](notifications.md)), and their posts are not read. Answered `202` at once and carried on with afterwards. Nothing is written to Bluesky. Three times an hour |
 
 `ATPROTO_PLC_URL` is where the server that holds an account is looked up:
 left out, `https://plc.directory`.

@@ -65,6 +65,11 @@ func (h *eventHandler) HandleEvents(payload *event.EventPayload) error {
 		return h.eventMediumWarned(payload)
 	}
 
+	// An import from Bluesky ended: whoever asked for it is told.
+	if payload.Name == event.EventBlueskyFollowersImported || payload.Name == event.EventBlueskyFollowsImported {
+		return h.eventBlueskyImported(payload)
+	}
+
 	// A profile's verified domain lapsed: it, or its admins, are told.
 	if payload.Name == event.EventDomainLapsed {
 		return h.eventDomainLapsed(payload)

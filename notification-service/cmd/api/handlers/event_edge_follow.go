@@ -18,6 +18,12 @@ func (h *eventHandler) eventFormatEdgeFollowAdded(payload *event.EventPayload) e
 
 	viewer.ID = payload.ViewerID
 
+	// One of many followers brought in at once, from Bluesky: the person
+	// asked for them, and a notification for each would bury the rest.
+	if payload.Quiet {
+		return nil
+	}
+
 	subject, err := h.Srv.ActorsGRPC.Read(payload.ObjectID, viewer)
 	if err != nil {
 		return err

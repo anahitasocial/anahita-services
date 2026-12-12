@@ -5239,6 +5239,26 @@
         ],
         "type": "object"
       },
+      "atproto.FollowersPreview": {
+        "description": "FollowersPreview says how many follow the account on Bluesky, before they are brought here.",
+        "properties": {
+          "followers": {
+            "description": "How many accounts follow it on Bluesky.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "most": {
+            "description": "The most brought here in one go.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "followers",
+          "most"
+        ],
+        "type": "object"
+      },
       "atproto.ImportPreview": {
         "description": "ImportPreview is what following here whoever the viewer follows on Bluesky would do, before it is done.",
         "properties": {
@@ -5262,6 +5282,76 @@
           "following",
           "most",
           "posts_of_each"
+        ],
+        "type": "object"
+      },
+      "atproto.ImportProgress": {
+        "description": "ImportProgress is how far one import has got.",
+        "properties": {
+          "added": {
+            "description": "How many of them were new here: followers, or accounts followed.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "asker": {
+            "description": "Who asked for it, to be told when it ends. Not answered.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "done": {
+            "description": "How many of the list were gone through, of how many there are to go through, the most taken in one go at most. 0 when it is not known.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "state": {
+            "description": "`running`, `done`, or `stopped` when it stopped before its end, as by a restart; asked for again, it brings whoever is still missing.",
+            "type": "string"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "done",
+          "total",
+          "added",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "atproto.ImportProgresses": {
+        "description": "ImportProgresses is how far each kind of import has got for a profile: none for a kind that was not asked for in the last day.",
+        "properties": {
+          "followers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/atproto.ImportProgress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "follows": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/atproto.ImportProgress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "followers",
+          "follows"
         ],
         "type": "object"
       },
@@ -14483,6 +14573,186 @@
         "x-viewer": "signed_in"
       }
     },
+    "/atproto/settings/import-followers": {
+      "get": {
+        "description": "With `profile_id`, a channel's account the viewer looks after.\n\nWho may call it: somebody signed in.",
+        "operationId": "getAtprotoSettingsImportFollowers",
+        "parameters": [
+          {
+            "description": "A channel the viewer is an administrator of. Left out, the viewer.",
+            "in": "query",
+            "name": "profile_id",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/atproto.FollowersPreview"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`bluesky_not_yours`: profile_id is not a channel the viewer is an administrator of"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`bluesky_writing_off`: this installation does not write to Bluesky; `bluesky_not_yours`, there is no such channel"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`bluesky_not_connected`"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`bluesky_failed`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How many follow the viewer's Bluesky account, before they are brought here",
+        "tags": [
+          "atproto-service"
+        ],
+        "x-handler": "atproto/cmd/api/handlers.(*Handlers).ImportFollowersPreview",
+        "x-viewer": "signed_in"
+      },
+      "post": {
+        "description": "With `profile_id`, a channel's account the viewer looks after. Each follow is the follower's own record on Bluesky, and is checked there now and then. Leaves out whoever is refused or blocked, and tells nobody of each follow. Answered at once and carried on with afterwards. Nothing is written to Bluesky. Three times an hour.\n\nWho may call it: somebody signed in.",
+        "operationId": "postAtprotoSettingsImportFollowers",
+        "parameters": [
+          {
+            "description": "A channel the viewer is an administrator of. Left out, the viewer.",
+            "in": "query",
+            "name": "profile_id",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/atproto.ImportStarted"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`bluesky_not_yours`: profile_id is not a channel the viewer is an administrator of"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`bluesky_writing_off`: this installation does not write to Bluesky; `bluesky_not_yours`, there is no such channel"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`bluesky_not_connected`; `import_running`, one is going already"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`too_many_tries`"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`bluesky_failed`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Make whoever follows the viewer's Bluesky account a follower here",
+        "tags": [
+          "atproto-service"
+        ],
+        "x-handler": "atproto/cmd/api/handlers.(*Handlers).ImportFollowers",
+        "x-viewer": "signed_in"
+      }
+    },
     "/atproto/settings/import-follows": {
       "get": {
         "description": "Who may call it: somebody signed in.",
@@ -14599,7 +14869,7 @@
                 }
               }
             },
-            "description": "`bluesky_not_connected`"
+            "description": "`bluesky_not_connected`; `import_running`, one is going already"
           },
           "429": {
             "content": {
@@ -14632,6 +14902,72 @@
           "atproto-service"
         ],
         "x-handler": "atproto/cmd/api/handlers.(*Handlers).ImportFollows",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/atproto/settings/import-progress": {
+      "get": {
+        "description": "The viewer's, or with `profile_id` a channel's they look after: `followers` and `follows`, each null when none was asked for in the last day. A run that has not moved for two minutes is `stopped`.\n\nWho may call it: somebody signed in.",
+        "operationId": "getAtprotoSettingsImportProgress",
+        "parameters": [
+          {
+            "description": "A channel the viewer is an administrator of. Left out, the viewer.",
+            "in": "query",
+            "name": "profile_id",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/atproto.ImportProgresses"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`bluesky_not_yours`: profile_id is not a channel the viewer is an administrator of"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`bluesky_writing_off`: this installation does not write to Bluesky; `bluesky_not_yours`, there is no such channel"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How far each import from Bluesky has got",
+        "tags": [
+          "atproto-service"
+        ],
+        "x-handler": "atproto/cmd/api/handlers.(*Handlers).ImportProgressOf",
         "x-viewer": "signed_in"
       }
     },
