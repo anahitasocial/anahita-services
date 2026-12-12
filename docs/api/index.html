@@ -16048,13 +16048,15 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-atproto.FollowersPreview" data-search="atproto.followerspreview followers most">
+<div class="route schema" id="schema-atproto.FollowersPreview" data-search="atproto.followerspreview counted followers more most">
 <h3>atproto.FollowersPreview</h3>
 <p>FollowersPreview says how many follow the account on Bluesky, before they are brought here.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>followers</code> <span class="required">always</span></td><td>integer</td><td>How many accounts follow it on Bluesky.</td></tr>
+<tr><td><code>counted</code> <span class="required">always</span></td><td>integer</td><td>How many Bluesky counts. Its count takes in accounts it no longer lists, deactivated, deleted or suspended, and is often far more than its list (bsky-docs issue 215).</td></tr>
+<tr><td><code>followers</code> <span class="required">always</span></td><td>integer</td><td>How many accounts Bluesky lists as following it: the active ones, up to the most brought here in one go.</td></tr>
+<tr><td><code>more</code> <span class="required">always</span></td><td>boolean</td><td>Whether there are more than the most brought here in one go.</td></tr>
 <tr><td><code>most</code> <span class="required">always</span></td><td>integer</td><td>The most brought here in one go.</td></tr>
 </tbody>
 </table>

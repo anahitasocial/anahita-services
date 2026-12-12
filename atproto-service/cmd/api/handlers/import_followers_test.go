@@ -107,7 +107,13 @@ func TestAChannelsFollowersOnBluesky(t *testing.T) {
 	w.h.FollowEdges = fakeFollows{fakeGraph: graph}
 	w.h.Relations = adminRelations{fakeRelations: fakeRelations{fakeGraph: graph}, admins: map[int64]int64{gardenID: anaID}}
 	w.accounts.kept[gardenID] = &repositories.Account{PersonID: gardenID, DID: "did:plc:garden", Handle: "garden.example.org", PDS: anaPDS, Refresh: "enc(refresh)"}
+	// Bluesky counts 626, and lists three: the rest deactivated, deleted
+	// or suspended.
 	w.bluesky.profiles["did:plc:garden"] = &bsky.Profile{DID: "did:plc:garden", Handle: "garden.example.org", FollowersCount: 626}
+	w.bluesky.followers = map[string][]bsky.Profile{
+		"did:plc:garden|":     {{DID: aliceDID, Handle: "alice.bsky.social"}, {DID: bobDID, Handle: "bob.bsky.social"}},
+		"did:plc:garden|next": {{DID: "did:plc:dddddddddddddddddddddddd", Handle: "carol.bsky.social"}},
+	}
 
 	preview := func(viewerID int64, profile string) (int, FollowersPreview) {
 		req := httptest.NewRequest(http.MethodGet, "/atproto/settings/import-followers?profile_id="+profile, nil)
@@ -122,7 +128,7 @@ func TestAChannelsFollowersOnBluesky(t *testing.T) {
 		return rec.Code, found
 	}
 
-	if code, found := preview(anaID, "900"); code != http.StatusOK || found.Followers != 626 || found.Most != followersMost {
+	if code, found := preview(anaID, "900"); code != http.StatusOK || found.Followers != 3 || found.More || found.Counted != 626 || found.Most != followersMost {
 		t.Errorf("an administrator: %d %+v", code, found)
 	}
 	// The operator's number, when there is one.
@@ -130,6 +136,12 @@ func TestAChannelsFollowersOnBluesky(t *testing.T) {
 	if _, found := preview(anaID, "900"); found.Most != 250 {
 		t.Errorf("most with ATPROTO_FOLLOWERS_MOST=250: %d", found.Most)
 	}
+	// More listed than the most: so many, and more.
+	w.h.FollowersMost = 2
+	if _, found := preview(anaID, "900"); found.Followers != 2 || !found.More {
+		t.Errorf("more than the most: %+v", found)
+	}
+	w.h.FollowersMost = 0
 	if code, _ := preview(8, "900"); code != http.StatusForbidden {
 		t.Errorf("somebody who does not look after it: %d", code)
 	}

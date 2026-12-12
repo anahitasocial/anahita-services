@@ -2153,7 +2153,10 @@ Bluesky lets an account make for one app and take back without touching
 its own. The card says to use one and where to make it. Once it is
 connected, the card offers **Import followers** and **Import following**,
 each with a dialog that says how many there are before anything is done
-(`import-followers` and `import-follows` below), beside **Disconnect**;
+(`import-followers` and `import-follows` below), beside **Disconnect**.
+For followers it is the active ones, those Bluesky lists, with Bluesky's
+own count beside them, which also takes in deactivated, deleted and
+suspended accounts and is often far more;
 a channel's card offers the first alone. While one runs, the card shows
 how far it has got (`import-progress`), on whichever device it is opened,
 and whoever asked is told when it ends.
@@ -2337,8 +2340,8 @@ and whoever asked is told when it ends.
 | `GET /atproto/settings/import-follows` | What that would do, before it is done: `following`, how many accounts the viewer follows on Bluesky; `most`, the most followed here in one go; `posts_of_each`, how many posts of each are read |
 | `POST /atproto/settings/import-follows` `{ "limit": 25 }` | Follows here the accounts the viewer's Bluesky account follows already, the ones followed most lately first: `limit` of them, 25 when none is said and 500 at most, leaving out whoever is refused or blocked. Answered `202` at once and carried on with afterwards: each account is kept and has its recent posts read, which for a long list takes minutes. Nothing is written to Bluesky. Three times an hour |
 | `GET /atproto/settings/import-progress` | How far each import has got, the viewer's or with `profile_id` a channel's: `followers` and `follows`, each `{ state, done, total, added, updated_at }` or null when none was asked for in the last day. `state` is `running`, `done`, or `stopped` for one that stopped before its end, as by a restart, or has not moved for two minutes; asked for again, it brings whoever is still missing. Kept in Valkey a day. Asking for either import while it runs is refused, `409 import_running`. When one ends, whoever asked for it is told (`bluesky_followers_imported`, `bluesky_follows_imported`, [Notifications](notifications.md)) |
-| `GET /atproto/settings/import-followers` | How many follow the viewer's Bluesky account, or with `profile_id` a channel's they look after: `followers`; `most`, the most brought here, the ones who followed most lately (`ATPROTO_FOLLOWERS_MOST`, 1,000 when not set) |
-| `POST /atproto/settings/import-followers` | Makes whoever follows that account on Bluesky a follower here, the ones who followed most lately first, up to `most`, leaving out whoever is refused or blocked, or follows here already. Each follow is the follower's own record on Bluesky, checked there with the rest (item 10). Nobody is told of each one (`quiet` on the graph's follow, [Notifications](notifications.md)), and their posts are not read. Answered `202` at once and carried on with afterwards. Nothing is written to Bluesky. Three times an hour |
+| `GET /atproto/settings/import-followers` | How many follow the viewer's Bluesky account, or with `profile_id` a channel's they look after, read from Bluesky's list, up to the most brought here: `followers`, how many it lists, the active ones; `more`, true when it lists more than `most`; `counted`, Bluesky's own count, which takes in accounts it no longer lists (deactivated, deleted or suspended) and is often far more; `most`, the most brought here, the ones who followed most lately (`ATPROTO_FOLLOWERS_MOST`, 1,000 when not set) |
+| `POST /atproto/settings/import-followers` | Makes whoever follows that account on Bluesky a follower here, the ones who followed most lately first, up to `most`, leaving out whoever is refused or blocked, or follows here already. Each follow is the follower's own record on Bluesky, checked there with the rest (item 10). Nobody is told of each one (`quiet` on the graph's follow, [Notifications](notifications.md)), and their posts are not read. Answered `202` at once and carried on with afterwards: the list is read first, and the progress's `total` is how many it holds, not Bluesky's count. Nothing is written to Bluesky. Three times an hour |
 
 `ATPROTO_PLC_URL` is where the server that holds an account is looked up:
 left out, `https://plc.directory`.

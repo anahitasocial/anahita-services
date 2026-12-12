@@ -121,6 +121,15 @@ func (h *Handlers) beginImport(part string, profileID, askerID int64, total int)
 	return run
 }
 
+// total keeps how many there are to go through, once it is known.
+func (r *importRun) total(n int) {
+	if r == nil {
+		return
+	}
+	r.progress.Total = n
+	r.keep()
+}
+
 // step counts one more of the list gone through, and whether it was new.
 func (r *importRun) step(added bool) {
 	if r == nil {

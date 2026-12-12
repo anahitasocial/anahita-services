@@ -22,7 +22,10 @@ Releases before v1.0.17 are described on GitHub, under
   /atproto/settings/import-followers`, for a person's connected account or
   a channel's. Each becomes a follower here, as they are there, checked
   against Bluesky with the rest; nobody is told of each one. At most the
-  1,000 who followed most lately, or `ATPROTO_FOLLOWERS_MOST`.
+  1,000 who followed most lately, or `ATPROTO_FOLLOWERS_MOST`. The
+  numbers are Bluesky's list, the active followers (`followers`), with its
+  own count beside them (`counted`), which takes in deactivated, deleted
+  and suspended accounts and can be twice as many.
 - How far an import from Bluesky has got: `GET
   /atproto/settings/import-progress`, kept in Valkey a day, and a
   notification for whoever asked when it ends (`bluesky_followers_imported`,

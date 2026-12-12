@@ -48,7 +48,8 @@ func TestAnImportFromBlueskySaysHowFarItHasGot(t *testing.T) {
 	w.connect()
 
 	const carolDID = "did:plc:dddddddddddddddddddddddd"
-	w.bluesky.profiles[anaDID] = &bsky.Profile{DID: anaDID, Handle: "ana.example.org", FollowersCount: 3}
+	// Bluesky counts 626 and lists three: the three are how many there are.
+	w.bluesky.profiles[anaDID] = &bsky.Profile{DID: anaDID, Handle: "ana.example.org", FollowersCount: 626}
 	w.bluesky.followers = map[string][]bsky.Profile{
 		anaDID + "|": {
 			{DID: bobDID, Handle: "bob.bsky.social"},

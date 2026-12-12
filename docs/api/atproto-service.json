@@ -39,10 +39,19 @@
       "atproto.FollowersPreview": {
         "description": "FollowersPreview says how many follow the account on Bluesky, before they are brought here.",
         "properties": {
-          "followers": {
-            "description": "How many accounts follow it on Bluesky.",
+          "counted": {
+            "description": "How many Bluesky counts. Its count takes in accounts it no longer lists, deactivated, deleted or suspended, and is often far more than its list (bsky-docs issue 215).",
             "format": "int64",
             "type": "integer"
+          },
+          "followers": {
+            "description": "How many accounts Bluesky lists as following it: the active ones, up to the most brought here in one go.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "more": {
+            "description": "Whether there are more than the most brought here in one go.",
+            "type": "boolean"
           },
           "most": {
             "description": "The most brought here in one go.",
@@ -52,6 +61,8 @@
         },
         "required": [
           "followers",
+          "more",
+          "counted",
           "most"
         ],
         "type": "object"

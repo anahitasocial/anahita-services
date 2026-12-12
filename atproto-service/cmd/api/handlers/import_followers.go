@@ -56,33 +56,62 @@ var followersLimit = ratelimit.Limit{Max: 3, Window: time.Hour}
 // FollowersPreview says how many follow the account on Bluesky, before
 // they are brought here.
 type FollowersPreview struct {
-	// How many accounts follow it on Bluesky.
+	// How many accounts Bluesky lists as following it: the active ones,
+	// up to the most brought here in one go.
 	Followers int `json:"followers"`
+	// Whether there are more than the most brought here in one go.
+	More bool `json:"more"`
+	// How many Bluesky counts. Its count takes in accounts it no longer
+	// lists, deactivated, deleted or suspended, and is often far more
+	// than its list (bsky-docs issue 215).
+	Counted int `json:"counted"`
 	// The most brought here in one go.
 	Most int `json:"most"`
 }
 
 // ImportFollowersPreview says what bringing them here would do: how many
 // follow the viewer's Bluesky account, or, with `profile_id`, a channel's
-// they look after.
+// they look after. The list is read for it, up to the most brought here,
+// since Bluesky's count says more than will come.
 func (h *Handlers) ImportFollowersPreview(c echo.Context) error {
 	account, err := h.followersOf(c)
 	if account == nil {
 		return err
 	}
 
-	ctx, cancel := context.WithTimeout(c.Request().Context(), 2*bsky.Timeout)
-	defer cancel()
-
-	profile, err := h.Bluesky.Profile(ctx, account.DID)
+	most := h.followersMost()
+	listed, err := h.listFollowers(c.Request().Context(), account.DID, nil, "", most+1)
 	if err != nil {
-		log.Printf("how many follow %s on Bluesky: %v", account.Handle, err)
+		log.Printf("who follows %s on Bluesky: %v", account.Handle, err)
 		return refuse(c, http.StatusBadGateway, errConnectFailed)
 	}
-	return c.JSON(http.StatusOK, FollowersPreview{
-		Followers: profile.FollowersCount,
-		Most:      h.followersMost(),
-	})
+	preview := FollowersPreview{Followers: min(len(listed), most), More: len(listed) > most, Most: most}
+	ctx, cancel := context.WithTimeout(c.Request().Context(), bsky.Timeout)
+	defer cancel()
+	if profile, err := h.Bluesky.Profile(ctx, account.DID); err == nil {
+		preview.Counted = profile.FollowersCount
+	}
+	return c.JSON(http.StatusOK, preview)
+}
+
+// listFollowers reads the accounts Bluesky lists as following one, from
+// a page read already, if any, up to `most` of them.
+func (h *Handlers) listFollowers(parent context.Context, did string, page []bsky.Profile, next string, most int) ([]bsky.Profile, error) {
+	listed := append([]bsky.Profile{}, page...)
+	read := page != nil
+	for len(listed) < most && (!read || next != "") {
+		ctx, cancel := context.WithTimeout(parent, 2*bsky.Timeout)
+		more, after, err := h.Bluesky.Followers(ctx, did, next)
+		cancel()
+		if err != nil {
+			return nil, err
+		}
+		listed, next, read = append(listed, more...), after, true
+	}
+	if len(listed) > most {
+		listed = listed[:most]
+	}
+	return listed, nil
 }
 
 // ImportFollowers makes whoever follows the account on Bluesky a follower
@@ -103,19 +132,16 @@ func (h *Handlers) ImportFollowers(c echo.Context) error {
 	ctx, cancel := context.WithTimeout(c.Request().Context(), 3*bsky.Timeout)
 	defer cancel()
 
-	// The first page is read now, to say whether there is anything to do,
-	// and the count, to say how far it has got.
+	// The first page is read now, to say whether Bluesky answers.
 	first, next, err := h.Bluesky.Followers(ctx, account.DID, "")
 	if err != nil {
 		log.Printf("who follows %s on Bluesky: %v", account.Handle, err)
 		return refuse(c, http.StatusBadGateway, errConnectFailed)
 	}
-	most, total := h.followersMost(), 0
-	if profile, err := h.Bluesky.Profile(ctx, account.DID); err == nil {
-		total = min(profile.FollowersCount, most)
-	}
-
-	run := h.beginImport(partFollowers, account.PersonID, viewer.ID, total)
+	// How many there are is known once the whole list is read, after the
+	// answer: Bluesky's count says more than it lists.
+	most := h.followersMost()
+	run := h.beginImport(partFollowers, account.PersonID, viewer.ID, 0)
 	h.later(func() { h.importFollowers(account, first, next, most, run) })
 	return c.JSON(http.StatusAccepted, ImportStarted{Started: true, Limit: most})
 }
@@ -147,8 +173,8 @@ func (h *Handlers) followersOf(c echo.Context) (*repositories.Account, error) {
 	return account, nil
 }
 
-// importFollowers makes each account of the list a follower here, page by
-// page, and no more than `most` of them.
+// importFollowers reads the list, no more than `most` of it, then makes
+// each account on it a follower here.
 func (h *Handlers) importFollowers(account *repositories.Account, page []bsky.Profile, next string, most int, run *importRun) {
 	followed, err := h.Nodes.Read(account.PersonID)
 	if err != nil || followed == nil || followed.ID == 0 {
@@ -156,37 +182,26 @@ func (h *Handlers) importFollowers(account *repositories.Account, page []bsky.Pr
 		return
 	}
 
-	done, added := 0, 0
-	for {
-		for i := range page {
-			if done >= most {
-				log.Printf("%d more of %s's followers on Bluesky follow here, of the first %d", added, account.Handle, done)
-				run.end()
-				return
+	listed, err := h.listFollowers(context.Background(), account.DID, page, next, most)
+	if err != nil {
+		log.Printf("who follows %s on Bluesky, further on: %v", account.Handle, err)
+		run.stop()
+		return
+	}
+	run.total(len(listed))
+
+	added := 0
+	for i := range listed {
+		now := h.importFollower(followed, &listed[i])
+		run.step(now)
+		if now {
+			added++
+			if h.Settle > 0 {
+				time.Sleep(followersPause)
 			}
-			done++
-			now := h.importFollower(followed, &page[i])
-			run.step(now)
-			if now {
-				added++
-				if h.Settle > 0 {
-					time.Sleep(followersPause)
-				}
-			}
-		}
-		if next == "" {
-			break
-		}
-		ctx, cancel := context.WithTimeout(context.Background(), 2*bsky.Timeout)
-		page, next, err = h.Bluesky.Followers(ctx, account.DID, next)
-		cancel()
-		if err != nil {
-			log.Printf("who follows %s on Bluesky, further on: %v", account.Handle, err)
-			run.stop()
-			return
 		}
 	}
-	log.Printf("%d more of %s's followers on Bluesky follow here, of %d", added, account.Handle, done)
+	log.Printf("%d more of %s's followers on Bluesky follow here, of %d", added, account.Handle, len(listed))
 	run.end()
 }
 
