@@ -538,6 +538,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
+| [Groups on the fediverse](plans/done/federated-groups.md) | row 73 | done 2026-12-11, released in v1.15.0: groups on other servers followed, their posts kept here and posted in from their page; a group here on the fediverse from its settings' Federated tab, posted in from both sides, repeating its posts and its admins' removals and bans; FEP-1b12 as written, tried against Pixelfed, Lemmy, Friendica and NodeBB, and real groups followed from banu.io |
 | [A profile's link card](plans/done/profile-cards.md) | row 172 | done 2026-12-06, released in v1.12.3: a profile shared as a link shows its cover, its photo and its handle |
 | [Mentions, finished](plans/done/mentions.md) | row 199 | done 2026-12-06: Bluesky handles named, links to pages, mentions on Bluesky, admins and hosts told |
 | [Verified domains](plans/done/verified-domains.md) | row 63 | done 2026-12-05: a domain proved by a TXT record for a person, a group or a channel, the mark beside the name, looked at daily and lapsed after a week, and a profile link on the fediverse |
@@ -581,7 +582,6 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [TLS to MySQL and RabbitMQ](plans/done/database-and-bus-tls.md) | row 194 | done 2026-12-05, released in v1.10.0: both encrypted by default outside development, the server checked and plain text refused; RabbitMQ 4.4, which agrees `X25519MLKEM768` |
 | [TLS to Valkey](plans/done/valkey-tls.md) | row 195 | done 2026-12-06, released in v1.11.0: on by default outside development, the installation's authority trusted beside the public ones; Garage left to the network between machines |
 | [HTTP Message Signatures](plans/done/http-message-signatures.md) | row 196 | done 2026-12-06, released in v1.12.1: RFC 9421 read with RSA, ECDSA, Ed25519 and ML-DSA-44 keys and sent after a 400 or 401; each profile publishes an ML-DSA-44 Multikey |
-| [Groups on the fediverse](plans/federated-groups.md) | row 73 | in progress: phases 1 to 5 built 2026-12-11, following a group on another server, its posts kept on it, and posting and replying in it from its page; a group here on the fediverse from its settings' Federated tab, posted in from both sides, repeating its posts and its admins' removals and bans; FEP-1b12 as written, checked against Pixelfed first; Bluesky when Communities have a lexicon |
 | [Events on other servers](plans/federated-events.md) | row 200 | planned 2026-12-06: an `Event` from its host, going and maybe both ways, calendar records on Bluesky |
 | [Auto-generated timelines](plans/done/generated-timelines.md) | row 203 | done 2026-12-09: a timeline gathered from a custom feed's terms between a start and an end; recording is row 206 |
 | [Narrowing a collection by its posts' tags](plans/done/collection-narrowing.md) | row 204 | done 2026-12-08: a post's hashtags, locations and mentions when a list asks for them (`include=tags`); the Narrow card on a collection's page, its own map, several tags chosen together |

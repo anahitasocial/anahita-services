@@ -124,7 +124,7 @@ is gathered at the end, [for planning](#not-built).
 | Follow hashtags | yes | And locations |
 | Lists | planned | Kept for later: [Lists of profiles](plans/lists.md), shared across Anahita servers and Bluesky (row 189). Custom feeds hold up to 100 chosen profiles until then ([Custom feeds](feeds.md)) |
 | Bookmarks | yes | Saved posts |
-| Join fediverse groups | in progress | Following a group on another server, its posts and comments kept here, and posting and replying in it from its page ([Federation](federation.md#following-a-group-on-another-server)); to be tried against Pixelfed, Lemmy and others, row 73's phase 6 ([Groups on the fediverse](plans/federated-groups.md)) |
+| Join fediverse groups | yes | Following a group on another server, its posts and comments kept here, and posting and replying in it from its page ([Federation](federation.md#following-a-group-on-another-server)); tried against Pixelfed, Lemmy, Friendica and NodeBB ([Groups on the fediverse](plans/done/federated-groups.md)) |
 | Host groups or communities | yes | [Groups](groups.md) |
 | Interact from another server | yes | Both ways: `/authorize_interaction` for people here, and + Follow and answering from one's own server for visitors ([Federation](federation.md#from-a-page-on-another-server)) |
 | Events | yes | [Events](events.md) |
@@ -182,7 +182,7 @@ is gathered at the end, [for planning](#not-built).
 | RFC 9421 HTTP signatures | yes | Read with RSA, ECDSA, Ed25519 and ML-DSA-44 keys; sent after a draft signature is refused ([Federation](federation.md#signing-keys-and-signed-requests)) |
 | Post-quantum keys (FEP-521a) | yes | Each profile publishes an ML-DSA-44 Multikey; others' are read |
 | Object integrity proofs | no | |
-| Group federation (FEP-1b12) | in progress | [Groups on the fediverse](plans/federated-groups.md) (row 73): groups on other servers are followed, their posts kept and posted in; a group here is on the fediverse when its admins turn it on, followed from elsewhere and repeating what its followers post, here and elsewhere, and what its admins remove and block, turned on under its settings' Federated tab; trying it against the others is phase 6 |
+| Group federation (FEP-1b12) | yes | [Groups on the fediverse](plans/done/federated-groups.md) (row 73): groups on other servers are followed, their posts kept and posted in; a group here is on the fediverse when its admins turn it on, followed from elsewhere and repeating what its followers post, here and elsewhere, and what its admins remove and block, turned on under its settings' Federated tab; tried against Pixelfed, Lemmy, Friendica and NodeBB |
 | Fetches missing replies | no | |
 | Diaspora protocol | no | |
 | Nomadic identity | no | |
@@ -224,13 +224,11 @@ Every **no** and **planned** above, gathered for planning.
 
 1. Direct messages: [Direct messages](plans/direct-messages.md)
 2. Translating posts: [Translation](plans/translation.md)
-3. Timelines, a kind of collection: [Collections and timelines](plans/done/collections.md)
-4. Joining fediverse groups: [Groups on the fediverse](plans/federated-groups.md)
-5. An official mobile app, Anahita Mobile
-6. Deleting old posts automatically: [Deleting old posts](plans/old-posts.md)
-7. Lists of profiles: [Lists](plans/lists.md)
-8. Podcast feeds: [Podcasts](plans/podcasts.md)
-9. Signing in with an organisation's accounts:
+3. An official mobile app, Anahita Mobile
+4. Deleting old posts automatically: [Deleting old posts](plans/old-posts.md)
+5. Lists of profiles: [Lists](plans/lists.md)
+6. Podcast feeds: [Podcasts](plans/podcasts.md)
+7. Signing in with an organisation's accounts:
    [Signing in with an organisation's accounts](plans/organisation-sign-in.md)
 
 **Decided against, or put off, with why:**

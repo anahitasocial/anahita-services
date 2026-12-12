@@ -5,7 +5,7 @@ planned on 2026-12-06, after Pixelfed and Lemmy began federating groups
 and the user cloned Friendica and NodeBB to compare: "Devise your cleanest
 architecture that fits within the existing Anahita graph architecture and
 existing groups and events implementations." Events are a plan of their
-own, [federated-events.md](federated-events.md) (row 200).
+own, [federated-events.md](../federated-events.md) (row 200).
 
 People here follow groups on other servers and post in them, and a group
 here is followed and posted in from other servers. A post in a group is
@@ -18,6 +18,10 @@ communities are the ones Anahita is likeliest to share a social graph with.
 
 ## Status
 
+**Done 2026-12-11**, released in anahita-services v1.15.0: every phase
+built, tried in the lab against four other servers, and real groups
+followed from banu.io.
+
 | # | What | Status |
 | --- | --- | --- |
 | 1 | Following a group on another server, and its posts kept here | ✅ |
@@ -25,14 +29,14 @@ communities are the ones Anahita is likeliest to share a social graph with.
 | 3 | A group here on the fediverse, its followers' posts repeated by it | ✅ |
 | 4 | Posts from elsewhere in a group here, and looking after them | ✅ |
 | 5 | The web app | ✅ |
-| 6 | Tried against Pixelfed first, then Lemmy, Friendica and NodeBB; the docs | ➡️ |
+| 6 | Tried against Pixelfed first, then Lemmy, Friendica and NodeBB; the docs | ✅ |
 
 **Phase 1 is built** (2026-12-11, rebuilt after the first attempt was rolled back): the API, with its tests. A group is read
 as a `Group` (`remote/actor.go`), kept as `node.actor.activitypub-service.group.v1`,
 found by `!name@server`, followed by the same `Follow`, and what it repeats is kept on
 it, written by its author (`cmd/api/handlers/groups_in.go`; the graph's
 `validateRemote` and `checkRemoteAuthor`). Its outbox is read when first followed.
-[Following a group on another server](../federation.md#following-a-group-on-another-server)
+[Following a group on another server](../../federation.md#following-a-group-on-another-server)
 says what is kept.
 
 **Different from the plan, in phase 1:**
@@ -60,7 +64,7 @@ posts in a group of another server (`canPostToRemoteGroup` in
 group as its `audience` and to its inbox (`groupOf` and `InGroup`, in
 activitypub-service's `notes.go` and `ap/note.go`), and so does a reply in
 its thread. Comments from elsewhere in a followed group's thread are kept.
-[Posting in a group on another server](../federation.md#posting-in-a-group-on-another-server)
+[Posting in a group on another server](../../federation.md#posting-in-a-group-on-another-server)
 says the rules. Not yet: phases 3 to 6.
 
 **Different from the plan, in phase 2:**
@@ -91,7 +95,7 @@ fediverse; it is a `Group` with its moderators and `postingRestrictedToMods`,
 found by WebFinger, and followed from elsewhere, as a request when it has
 rules, answered with `Accept` or `Reject` when its admins decide
 (`groups_here.go`, `groupAnswered`).
-[A group here on the fediverse](../federation.md#a-group-here-on-the-fediverse)
+[A group here on the fediverse](../../federation.md#a-group-here-on-the-fediverse)
 says how. A post in it by somebody on the fediverse goes out as their
 `Create`, and the group repeats it to its followers as an `Announce` of
 that `Create`; its `Update` and `Delete` the same way (`groupHereRepeats`).
@@ -172,26 +176,28 @@ the others, is next, after deployment.
 3. The web app's Admins card is left out when a profile names no admins,
    as a group of another server names none here.
 
-**Phase 6 is under way** (2026-12-11): tried in the federation lab against
+**Phase 6 is done** (2026-12-11): tried in the federation lab against
 Pixelfed's groups (its `newui` branch), which the lab now runs
-([Pixelfed and its groups](../federation-lab.md#pixelfed-and-its-groups)).
+([Pixelfed and its groups](../../federation-lab.md#pixelfed-and-its-groups)).
 Following a group there, its posts kept here, posting and replying both
 ways and an author's own deletion work; so do a group here followed from
 Pixelfed, its posts repeated, its admins' removal and their block. Then
 against Lemmy 0.19.21, the version real servers run
-([Lemmy and its communities](../federation-lab.md#lemmy-and-its-communities)):
+([Lemmy and its communities](../../federation-lab.md#lemmy-and-its-communities)):
 the same, both ways, and a moderator's removal of a post made here takes
 it away here (note 2). Then against Friendica 2026.05, the version real
 servers run
-([Friendica and its groups](../federation-lab.md#friendica-and-its-groups)):
+([Friendica and its groups](../../federation-lab.md#friendica-and-its-groups)):
 the same, both ways, once an author's deletion and a removal were read from
 the group's taken-back repeat (notes 6 and 7). Then against NodeBB 4.16.9
-([NodeBB and its categories](../federation-lab.md#nodebb-and-its-categories)):
+([NodeBB and its categories](../../federation-lab.md#nodebb-and-its-categories)):
 the same, both ways, once its topics, which are `Article`s, were kept
 (note 8); its admin's deletion of a topic made here takes it away here, by
 its taken-back repeat. What the lab left on the development stack was
-cleared and the lab emptied (note 9). Real groups from banu.io are next,
-after deployment.
+cleared and the lab emptied (note 9). Then from banu.io, on v1.15.0:
+real groups on Pixelfed and others followed and their posts kept (the
+user, 2026-12-11). Nothing was posted in them, so as not to trouble their
+people with tests; the lab tried that both ways.
 
 **Found, and put right, in phase 6:**
 
@@ -396,7 +402,7 @@ Proposed here, for the user to read.
    person's profile (the user, 2026-10-17), goes from a group as a `Page`
    with its title as `name`, the post Lemmy and the forums are made of.
 7. **A reply in a group's thread** goes as replies go
-   ([Replies](../federation.md#replies)), with `audience`, and the group
+   ([Replies](../../federation.md#replies)), with `audience`, and the group
    repeats it too, whoever wrote it. That is how Lemmy's comments reach
    its followers.
 8. **Following a group here from elsewhere** is a request when the group
@@ -479,7 +485,7 @@ its `meta`, for `postingRestrictedToMods` and for showing them.
 6. **Tried and written down.** The federation lab against Pixelfed's
    groups first (its `newui` branch until they are released), then Lemmy
    and, as far as they can be run, Friendica and NodeBB;
-   then [federation.md](../federation.md), [groups.md](../groups.md) and
+   then [federation.md](../../federation.md), [groups.md](../../groups.md) and
    the web app's docs.
 
 ## Not in this plan
@@ -497,11 +503,11 @@ its `meta`, for `postingRestrictedToMods` and for showing them.
 
 ## Documentation
 
-1. [federation.md](../federation.md): who is on the fediverse, what other
+1. [federation.md](../../federation.md): who is on the fediverse, what other
    servers are told, posts going out and coming in, a section of its own
    for groups, and "Groups and events are not on the fediverse yet" taken
    out.
-2. [groups.md](../groups.md), [permissions.md](../permissions.md#posting)
-   and [the-graph.md](../the-graph.md) (the new type, and what a post from
+2. [groups.md](../../groups.md), [permissions.md](../../permissions.md#posting)
+   and [the-graph.md](../../the-graph.md) (the new type, and what a post from
    elsewhere may be owned by).
 3. anahita-web: the roadmap, `docs/README.md` and the CHANGELOGs.

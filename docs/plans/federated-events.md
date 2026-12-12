@@ -1,7 +1,7 @@
 # Events on other servers (roadmap row 200)
 
 anahita-web roadmap row 200, split from row 73 by the user on 2026-12-06,
-planned beside [federated-groups.md](federated-groups.md): "Devise your
+planned beside [federated-groups.md](done/federated-groups.md): "Devise your
 cleanest architecture that fits within the existing Anahita graph
 architecture and existing groups and events implementations." What the
 active projects send is the baseline, and Anahita may do more (the user,
@@ -41,7 +41,7 @@ fediverse the same way.
 2. **Its host** is the group or the channel that hosts it
    (`edge.actor.host.v1`), or else the person who made it. A person and a
    channel can be on the fediverse and connect a Bluesky account; a group
-   can once [federated-groups.md](federated-groups.md) is built.
+   can once [federated-groups.md](done/federated-groups.md) is built.
 3. **Where it is held is not public.** The address and where to join online
    are shown only to whoever is going and whoever looks after it
    (`CanSeeOnlineURL`). A public venue can be tagged on it as a location.
