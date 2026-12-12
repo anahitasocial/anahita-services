@@ -153,6 +153,50 @@ func TestEventAnswers(t *testing.T) {
 	}
 }
 
+// Somebody on another server answers as anybody does, under their own
+// kind of profile, and is not among the people here told of a change.
+func TestEventAnswerFromElsewhere(t *testing.T) {
+	db := accessTestDB(t)
+	seedRepliesFixture(t, db)
+	repo := NewEventsRepo(db)
+	seedEvents(t, repo, 0)
+
+	const elsewhere = 950
+	if _, err := db.Exec(`INSERT INTO nodes (id,type,service,name,alias,access,enabled,created_at,updated_at) VALUES
+		(?,?,'activitypub-service','Naomi','naomi@social.example','public',1,NOW(),NOW())`,
+		elsewhere, constants.NodeActorActivityPubPersonEntityType); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Exec(`DELETE FROM nodes WHERE id = ?`, elsewhere) })
+
+	for _, person := range []int64{replyAlice, elsewhere} {
+		if got, err := repo.Rsvp(testEvent, person, constants.EventRsvpGoing); err != nil || got != constants.EventRsvpSaved {
+			t.Fatalf("person %d going: %q (err %v)", person, got, err)
+		}
+	}
+
+	var kind string
+	if err := db.QueryRow(`SELECT node_a_type FROM edges WHERE type = 'edge.actor.follow.v1' AND node_a_id = ? AND node_b_id = ?`,
+		elsewhere, testEvent).Scan(&kind); err != nil || kind != constants.NodeActorActivityPubPersonEntityType {
+		t.Errorf("the answer from elsewhere is from a %q (err %v)", kind, err)
+	}
+	if got := mustRead(t, repo, testEvent); got.GoingCount != 2 {
+		t.Errorf("%d going, want 2: an answer from elsewhere counts", got.GoingCount)
+	}
+	if told, err := repo.AttendeeIDs(testEvent, true); err != nil || len(told) != 1 || told[0] != replyAlice {
+		t.Errorf("told of a change: %v (err %v), want Alice alone", told, err)
+	}
+}
+
+func mustRead(t *testing.T, repo EventsRepoInterface, id int64) *EventDetails {
+	t.Helper()
+	events, err := repo.Read([]int64{id}, 0)
+	if err != nil || events[id] == nil {
+		t.Fatalf("read %d: %v", id, err)
+	}
+	return events[id]
+}
+
 // The last place is given once, however many ask for it in the same moment.
 func TestEventLastPlaceIsGivenOnce(t *testing.T) {
 	db := accessTestDB(t)

@@ -83,8 +83,8 @@ service's events, each with why ([Recommendations](recommendations.md)).
 
 ## Reminders and when it is over
 
-Everybody who answered is told when an event moves or is called off, and
-reminded the day before ([Notifications](notifications.md)). Thirty days
+Everybody here who answered is told when an event moves or is called off,
+and reminded the day before ([Notifications](notifications.md)). Thirty days
 after it ends it is archived, by the account sweeper
 ([Account lifecycle](account-lifecycle.md#the-sweeper)): kept, with
 everything posted on it, and closed to anything new.
@@ -92,8 +92,9 @@ everything posted on it, and closed to anything new.
 An event anybody may see goes to the fediverse with its host, the group or
 the channel that hosts it or else the person who made it, when the host is
 on the fediverse: as an `Event`, made, changed, called off and deleted
-([Events going out](federation.md#events-going-out)). Who is going, where it
-is held, where to join it online and what is posted on it stay here. It is
+([Events going out](federation.md#events-going-out)). People there answer it
+going or maybe, through the same rules as here. Who is going, where it is
+held, where to join it online and what is posted on it stay here. It is
 not on Bluesky yet (roadmap row 200).
 
 ## The API

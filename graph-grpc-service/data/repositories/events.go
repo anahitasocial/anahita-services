@@ -75,8 +75,8 @@ type EventsRepoInterface interface {
 	// how many there are: what is on, whoever hosts it.
 	BrowseOpen(viewer *entities.Viewer, filter entities.EventDiscoverFilter, limit uint64, offset uint64) ([]int64, uint64, error)
 
-	// AttendeeIDs returns who answered an event: everybody, or only the
-	// ones going. For telling them something.
+	// AttendeeIDs returns who here answered an event: everybody, or only
+	// the ones going. For telling them something.
 	AttendeeIDs(eventID int64, goingOnly bool) ([]int64, error)
 
 	// ClaimReminders returns the events that start within the time given
@@ -179,7 +179,10 @@ INSERT INTO edges (
   created_by,
   updated_at,
   modified_by
-) VALUES (?, ?, ?, ?, ?, ?, NOW(), ?, NOW(), ?)
+)
+SELECT ?, person.id, person.type, ?, ?, ?, NOW(), ?, NOW(), ?
+FROM nodes AS person
+WHERE person.id = ?
 ON DUPLICATE KEY UPDATE
   meta = VALUES(meta),
   updated_at = NOW(),
@@ -413,10 +416,10 @@ func (r *eventsRepo) Rsvp(eventID int64, personID int64, rsvp string) (string, e
 
 	if _, err = tx.ExecContext(ctx, upsertAnswer,
 		constants.EdgeFollowEntityType,
-		personID, constants.NodeActorPersonEntityType,
 		eventID, eventType,
 		meta,
 		personID, personID,
+		personID,
 	); err != nil {
 		return "", err
 	}
@@ -720,18 +723,21 @@ func (r *eventsRepo) BrowseHostedBy(groupID int64, viewer *entities.Viewer, filt
 	return ids, total, rows.Err()
 }
 
+// Only people here: somebody elsewhere hears of a change from the event
+// sent again to their server, and is reminded by it, or not.
 const selectAttendees = `
 SELECT edge.node_a_id
 FROM edges AS edge
 WHERE edge.type = ?
-  AND edge.node_b_id = ?`
+  AND edge.node_b_id = ?
+  AND edge.node_a_type = ?`
 
 const andGoing = `
   AND edge.meta = ?`
 
 func (r *eventsRepo) AttendeeIDs(eventID int64, goingOnly bool) ([]int64, error) {
 	query := selectAttendees
-	args := []any{constants.EdgeFollowEntityType, eventID}
+	args := []any{constants.EdgeFollowEntityType, eventID, constants.NodeActorPersonEntityType}
 	if goingOnly {
 		query += andGoing
 		args = append(args, constants.EventRsvpGoingMeta)

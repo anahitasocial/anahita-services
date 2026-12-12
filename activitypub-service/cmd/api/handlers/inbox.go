@@ -139,14 +139,22 @@ func (h *Handlers) Inbox(c echo.Context) error {
 			err = h.unliked(ctx, from, inner)
 		} else if inner != nil && inner.Type == "Announce" {
 			err = h.unannounced(from, inner)
+		} else if inner == nil || inner.Type == "Accept" || inner.Type == "TentativeAccept" {
+			// An answer to an event here taken back (events_answers.go).
+			_, err = h.eventAnswerUndone(from, inner, activity.ObjectID())
 		}
 	case "Like":
 		err = h.liked(ctx, from, &activity)
 	case "Announce":
 		err = h.announced(ctx, from, &activity)
-	case "Accept", "Reject":
-		// A quote of theirs answered (roadmap row 156), or a follow.
-		if h.isQuoteAnswer(&activity) {
+	case "Accept", "TentativeAccept", "Reject":
+		// An event here answered (roadmap row 200), a quote of theirs
+		// answered (roadmap row 156), or a follow.
+		if h.isEventAnswer(&activity) {
+			err = h.eventAnswered(ctx, from, &activity)
+		} else if activity.Type == "TentativeAccept" {
+			// Nothing else is answered maybe.
+		} else if h.isQuoteAnswer(&activity) {
 			err = h.quoteAnswered(ctx, from, &activity, activity.Type == "Accept")
 		} else {
 			err = h.answered(from, &activity, activity.Type == "Accept")

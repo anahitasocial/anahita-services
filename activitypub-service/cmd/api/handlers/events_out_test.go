@@ -17,9 +17,39 @@ const (
 	eventURL  = "https://api.example.org/ap/events/" + eventUUID
 )
 
-// fakeEventDetails is what only an event has, as the graph keeps it.
+// fakeEventDetails is what only an event has, as the graph keeps it, and
+// the answers to it, by who answered.
 type fakeEventDetails struct {
-	kept map[int64]*entities.EventDetails
+	kept    map[int64]*entities.EventDetails
+	answers map[int64]string
+}
+
+func (f *fakeEventDetails) Rsvp(eventID, personID int64, rsvp string) (string, error) {
+	if f.answers == nil {
+		f.answers = map[int64]string{}
+	}
+	details := f.kept[eventID]
+	if rsvp == "" {
+		delete(f.answers, personID)
+		return constants.EventRsvpSaved, nil
+	}
+	if details == nil {
+		return constants.EventRsvpMissing, nil
+	}
+	if details.CancelledAt != nil {
+		return constants.EventRsvpClosed, nil
+	}
+	going := uint32(0)
+	for who, answer := range f.answers {
+		if who != personID && answer == constants.EventRsvpGoing {
+			going++
+		}
+	}
+	if rsvp == constants.EventRsvpGoing && details.Capacity > 0 && going >= details.Capacity {
+		return constants.EventRsvpFull, nil
+	}
+	f.answers[personID] = rsvp
+	return constants.EventRsvpSaved, nil
 }
 
 func (f *fakeEventDetails) Read(ids []int64, _ int64) (map[int64]*entities.EventDetails, error) {

@@ -29,9 +29,11 @@ import (
 // where to join it online.
 
 // EventDetailsReader reads what only an event has: its zone, its host, and
-// whether it was called off.
+// whether it was called off; and records an answer to one from elsewhere
+// (events_answers.go).
 type EventDetailsReader interface {
 	Read(ids []int64, personID int64) (map[int64]*entities.EventDetails, error)
+	Rsvp(eventID int64, personID int64, rsvp string) (string, error)
 }
 
 func isEventHere(node *entities.AnahitaNode) bool {

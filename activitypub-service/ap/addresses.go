@@ -50,6 +50,16 @@ func (a Addresses) CollectionCreate(uuid string) string { return a.Collection(uu
 func (a Addresses) Event(uuid string) string       { return a.Site.EventID(uuid) }
 func (a Addresses) EventCreate(uuid string) string { return a.Event(uuid) + "/activity" }
 
+// EventUUIDOf is the uuid of an event here from its address, or "" when
+// the address is not one.
+func (a Addresses) EventUUIDOf(address string) string {
+	rest, ok := strings.CutPrefix(address, a.Site.EventID(""))
+	if !ok || rest == "" || strings.ContainsAny(rest, "/?#") {
+		return ""
+	}
+	return rest
+}
+
 // CollectionAnnouncement is the address of the post that tells timelines
 // of a collection (decision 55), and CollectionAnnouncementCreate that of
 // its being posted.

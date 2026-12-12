@@ -339,6 +339,11 @@ func (h *Handlers) followerRemoved(ctx context.Context, sourceID, targetID int64
 	if err != nil || person == nil || person.IsRemote() {
 		return err
 	}
+	// An answer to an event, which the inbox forgets before its edge goes:
+	// nobody here takes one away, and there is nothing to send.
+	if person.Type == constants.NodeActorEventEntityType {
+		return h.Follows.Delete(person.ID, follower.ID, repositories.FollowIn)
+	}
 	follow, err := h.Follows.Read(person.ID, follower.ID, repositories.FollowIn)
 	if err != nil || follow == nil {
 		return err

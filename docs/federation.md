@@ -1038,8 +1038,26 @@ Never sent: who is going, where it is held, and where to join it online.
 | Deleted, or closed to visitors | A `Delete` |
 | Archived | Nothing: what other servers have stays as it was |
 
-Going and maybe from the fediverse, and events from other servers, are the
-next phases of the same row.
+Somebody on another server answers it as Friendica does, to the event's
+address, and the answer is a follow of the event under the profile kept for
+them, made through the same rules as one here: the event goes out, it has
+not blocked them or their server, the places are given under the graph's
+lock, and nothing is taken once it is over or called off. Nothing is sent
+back.
+
+| They send | Here |
+| --- | --- |
+| `Accept` of the event | Going, or maybe when every place is taken |
+| `TentativeAccept` | Maybe |
+| `Reject`, or an `Undo` of an answer | The answer taken back, always |
+
+An event with rules takes no answer from elsewhere: nobody there can agree
+to them here. The answer's activity is kept in `activitypub_follows`, so an
+`Undo` naming it alone finds the event. Whoever looks after the event is
+told of somebody going, as of anybody; somebody elsewhere is not told here
+of a change or reminded, as their server has the event sent again.
+
+Events from other servers are the next phase of the same row.
 
 ## Quotes
 
