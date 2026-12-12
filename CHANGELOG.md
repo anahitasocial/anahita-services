@@ -50,6 +50,9 @@ Releases before v1.0.17 are described on GitHub, under
   takes another port than 443 with `FEDI_LAB_PORT`.
 - `GET /search/counts`: how many each tab of the search page finds, all
   five in one request.
+- `GET /feeds/discover?oid=`: one person's feeds, the web app's Feeds tab
+  on their profile; all of them for the person themselves
+  ([Custom feeds](docs/feeds.md#discover)).
 
 ### Changed
 

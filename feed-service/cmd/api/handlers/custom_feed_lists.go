@@ -24,6 +24,10 @@ type CustomFeedDiscoverRequest struct {
 	// those of the people they follow; or theirs alone. Not given, the
 	// feeds other people have shared, as Recommendations lists them.
 	Whose string `query:"whose" validate:"omitempty,oneof=everyone following mine"`
+	// One profile's feeds, the ones the viewer may see: its Feeds tab
+	// (anahita-web row 207). Its owner sees all of theirs. Not with
+	// `whose`.
+	OwnerID int64 `query:"oid" validate:"omitempty,gt=0,excluded_with=Whose"`
 }
 
 // The lists Discover makes, by whose feeds they are (anahita-web row 125).
@@ -91,6 +95,10 @@ func (h *customFeedHandler) Mine(c echo.Context) error {
 // themselves among them; `following`, the feeds of the people they follow;
 // `mine`, theirs, all of them. Never ranked: newest first.
 //
+// `oid` makes one profile's list, its Feeds tab (anahita-web row 207),
+// for anybody: the feeds of that profile the viewer may see, and all of
+// them for the profile's own person.
+//
 // The graph's list of nodes gates each feed by its own audience and its
 // owner's, for the viewer, as it does a post. The viewer's own private
 // feeds pass that gate, being theirs, and are taken out here. So a page can
@@ -132,6 +140,9 @@ func (h *customFeedHandler) Discover(c echo.Context) error {
 	case WhoseMine:
 		browse.OwnerIDs = []int64{viewer.ID}
 	}
+	if req.OwnerID > 0 {
+		browse.OwnerIDs = []int64{req.OwnerID}
+	}
 
 	found, err := h.Srv.GraphNodeGRPC.Browse(browse)
 	if err != nil {
@@ -153,7 +164,7 @@ func (h *customFeedHandler) Discover(c echo.Context) error {
 		// theirs.
 		own := signedIn && feed.OwnerID == viewer.ID
 		if feed.Access != constants.AnahitaAccessMyself ||
-			(own && (req.Whose == WhoseEveryone || req.Whose == WhoseMine)) {
+			(own && (req.Whose == WhoseEveryone || req.Whose == WhoseMine || req.OwnerID == viewer.ID)) {
 			shared = append(shared, feed)
 		}
 	}

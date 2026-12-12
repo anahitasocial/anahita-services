@@ -112,13 +112,15 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	feeds.GET("/discover", custom.Discover, r.setViewer).
 		Summary("Feeds people have shared").
 		Describe("The ones the viewer may see, the newest first and never ranked. Paged by how "+
-			"many came before, with no total. With `whose`, the Feeds page's list, for somebody "+
-			"signed in: `everyone`, the same with the viewer's own kept to themselves among them; "+
-			"`following`, the feeds of the people they follow; `mine`, theirs, all of them.").
+			"many came before, with no total. With `oid`, one profile's feeds, its Feeds tab, for "+
+			"anybody: the ones the viewer may see, and all of them for the profile's own person. "+
+			"With `whose`, not with `oid`, for somebody signed in: `everyone`, the same with the "+
+			"viewer's own kept to themselves among them; `following`, the feeds of the people they "+
+			"follow; `mine`, theirs, all of them.").
 		Viewer(apidoc.Anyone).
 		Takes(&handlers.CustomFeedDiscoverRequest{}).
 		Sends(http.StatusOK, handlers.DiscoverPage{}).
-		Refuses(http.StatusBadRequest, "`whose` is not everyone, following or mine").
+		Refuses(http.StatusBadRequest, "`whose` is not everyone, following or mine, or is given with `oid`").
 		Refuses(http.StatusUnauthorized, "`whose` asked for by somebody not signed in")
 
 	feeds.PUT("/pins", custom.SetPins, r.authorize).

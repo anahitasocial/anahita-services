@@ -181,9 +181,9 @@ A query that cannot finish in the time a query is given is answered `422` with `
 
 ## Keeping feeds on the home page
 
-`PUT /feeds/<id>/pin` adds a feed after the ones already there, and `DELETE` takes it off. `PUT /feeds/pins` with `{ "ids": [...] }` replaces the whole list in that order, which is how the tabs are reordered. `GET /feeds/pinned` returns them in order.
+`PUT /feeds/<id>/pin` adds a feed after the ones already there, and `DELETE` takes it off. `PUT /feeds/pins` with `{ "ids": [...] }` replaces the whole list in that order, which is how the tabs are reordered: in the web app, by Arrange your home, in the Feeds tab of one's own profile. `GET /feeds/pinned` returns them in order.
 
-A feed is put on its maker's home page when it is made, or copied, after the ones there. A person owns as many feeds as the home page holds, so there is room unless they keep other people's feeds there. With the home page full the feed is made all the same, and waits on the list of their feeds.
+A feed is put on its maker's home page when it is made, or copied, after the ones there. A person owns as many feeds as the home page holds, so there is room unless they keep other people's feeds there. With the home page full the feed is made all the same, and waits in the Feeds tab of their profile.
 
 Keeping somebody else's feed on your home page is how a feed is followed. There is no separate following of feeds. A feed that is deleted, or that its owner stops sharing, drops out of the list.
 
@@ -202,11 +202,13 @@ at its address and `.rss`, `/feeds/12-arts-design.rss`: what it shows a
 visitor ([Web shell](web-shell.md#rss-feeds)). One of what is near its
 reader has none.
 
-The web app's search finds shared feeds by their words. This endpoint lists them without any: the web app's **Feeds** page, and the **Feeds** tab of its Recommendations page.
+The web app's search finds shared feeds by their words. This endpoint lists them without any: the **Feeds** tab of a person's profile, and the **Feeds** tab of the Recommendations page.
 
 `GET /feeds/discover` lists the feeds people have shared, newest first: public ones, ones for anyone signed in, and ones for the followers of somebody the viewer follows. Each is gated for the viewer by its own audience and its owner's, as a post is. A feed kept to its owner is in nobody's list, its owner's included; the viewer's own shared feeds are in theirs, as everybody else sees them.
 
-With `whose`, for somebody signed in, it is the Feeds page's list (anahita-web roadmap row 125), never ranked:
+With `oid`, it is one person's feeds, their profile's Feeds tab (anahita-web roadmap row 207), for anybody, never ranked: the ones of theirs the viewer may see, and all of them, the ones kept to themselves too, for the person themselves.
+
+With `whose`, for somebody signed in, it is one of the lists the web app's Feeds page had, before a person's feeds were a tab of their profile (anahita-web roadmap row 125), kept for other clients, never ranked:
 
 | `whose` | Lists |
 | --- | --- |
@@ -214,7 +216,7 @@ With `whose`, for somebody signed in, it is the Feeds page's list (anahita-web r
 | `following` | The feeds of the people the viewer follows, as they may see them |
 | `mine` | The viewer's own, all of them |
 
-Not signed in, `whose` is refused (401). The feeds on the viewer's home page, in their order, are `GET /feeds/pinned`.
+Not signed in, `whose` is refused (401); `whose` and `oid` together are refused (400). The feeds on the viewer's home page, in their order, are `GET /feeds/pinned`.
 
 The list is of feeds, not of posts: opening or adding one shows its reader only what they could see anyway.
 

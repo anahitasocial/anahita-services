@@ -114,11 +114,25 @@ func (g *fakeGraph) Count(req *an_services.GraphNodeBrowseRequest) (uint64, erro
 	return uint64(len(g.owned(req))), nil
 }
 
-// Browse lists one person's feeds, or with no owner named every feed the
-// viewer may see, newest first, as the graph's gate would have it.
+// Browse lists one person's feeds, gated for the viewer when asked, or with
+// no owner named every feed the viewer may see, newest first, as the
+// graph's gate would have it.
 func (g *fakeGraph) Browse(req *an_services.GraphNodeBrowseRequest) ([]*entities.AnahitaNode, error) {
-	if len(req.OwnerIDs) > 0 {
+	if len(req.OwnerIDs) > 0 && !req.AccessCheck {
 		return g.owned(req), nil
+	}
+	if len(req.OwnerIDs) > 0 {
+		// Gated as the graph gates them, for the viewer.
+		var ids []int64
+		for _, node := range g.owned(req) {
+			ids = append(ids, node.ID)
+		}
+		visible, _ := g.FilterVisible(ids, req.Viewer)
+		var list []*entities.AnahitaNode
+		for _, id := range visible {
+			list = append(list, g.nodes[id])
+		}
+		return list, nil
 	}
 
 	var ids []int64
@@ -868,5 +882,44 @@ func TestDiscoverListsWhoseFeedsTheyAre(t *testing.T) {
 	}
 	if status, _ := f.callQuery(f.handler.Discover, person(testBob), "whose=nobody"); status != http.StatusBadRequest {
 		t.Errorf("an unknown whose: %d, want 400", status)
+	}
+}
+
+// One profile's Feeds tab (anahita-web row 207): that person's feeds the
+// viewer may see, and all of them for the person themselves; for a
+// visitor too. Not with `whose`.
+func TestDiscoverListsOneProfilesFeeds(t *testing.T) {
+	f := newFeedTest(t)
+	// Bob follows Alice.
+	f.graph.follows[testAlice] = []int64{testBob}
+
+	alicePublic := f.make(testAlice, `{"name":"Gardens","access":"public","definition":{"sources":{"following":true}}}`)
+	aliceFollowers := f.make(testAlice, `{"name":"For followers","access":"followers","definition":{"sources":{"following":true}}}`)
+	alicePrivate := f.make(testAlice, followingFeed)
+	f.make(testBob, `{"name":"Harbours","access":"public","definition":{"sources":{"following":true}}}`)
+
+	sorted := func(ids []int64) string {
+		sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+		return fmt.Sprint(ids)
+	}
+	alice := fmt.Sprintf("oid=%d", testAlice)
+	cases := []struct {
+		what   string
+		viewer int64
+		want   []int64
+	}{
+		{"Alice's own tab, all of hers", testAlice, []int64{alicePublic, aliceFollowers, alicePrivate}},
+		{"Bob, who follows her: what she shares with him", testBob, []int64{alicePublic, aliceFollowers}},
+		{"a visitor: what is public", 0, []int64{alicePublic}},
+	}
+	for _, c := range cases {
+		status, answer := f.callQuery(f.handler.Discover, person(c.viewer), alice)
+		if got := discovered(answer); status != http.StatusOK || sorted(got) != sorted(c.want) {
+			t.Errorf("%s: answered %d with %v, want %v", c.what, status, got, c.want)
+		}
+	}
+
+	if status, _ := f.callQuery(f.handler.Discover, person(testBob), alice+"&whose=mine"); status != http.StatusBadRequest {
+		t.Errorf("oid with whose: %d, want 400", status)
 	}
 }
