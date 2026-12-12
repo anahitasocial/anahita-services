@@ -15455,6 +15455,24 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "description": "The person whose list it is, with `filter`.",
+            "in": "query",
+            "name": "oid",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`administering`, with `oid`: only the groups or channels that person is an admin of. Left out, or anything else, every one the viewer may see.",
+            "in": "query",
+            "name": "filter",
+            "schema": {
+              "maxLength": 20,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -25177,6 +25195,24 @@
             "name": "explore",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "description": "The person whose list it is, with `filter`.",
+            "in": "query",
+            "name": "oid",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`administering`, with `oid`: only the groups or channels that person is an admin of. Left out, or anything else, every one the viewer may see.",
+            "in": "query",
+            "name": "filter",
+            "schema": {
+              "maxLength": 20,
+              "type": "string"
             }
           }
         ],

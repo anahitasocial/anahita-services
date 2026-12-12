@@ -83,8 +83,10 @@ type ActorCountRequest struct {
 	// As on ActorBrowseRequest. The two must agree.
 	Explore             bool   `protobuf:"varint,9,opt,name=explore,proto3" json:"explore,omitempty"`
 	ExploreMinFollowers uint32 `protobuf:"varint,10,opt,name=explore_min_followers,json=exploreMinFollowers,proto3" json:"explore_min_followers,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// As on ActorBrowseRequest. The two must agree.
+	AdministeredBy int64 `protobuf:"varint,11,opt,name=administered_by,json=administeredBy,proto3" json:"administered_by,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ActorCountRequest) Reset() {
@@ -187,6 +189,13 @@ func (x *ActorCountRequest) GetExploreMinFollowers() uint32 {
 	return 0
 }
 
+func (x *ActorCountRequest) GetAdministeredBy() int64 {
+	if x != nil {
+		return x.AdministeredBy
+	}
+	return 0
+}
+
 type ActorCountResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Total         uint64                 `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"`
@@ -259,8 +268,13 @@ type ActorBrowseRequest struct {
 	// their followers here are known (the user, 2026-11-30).
 	Explore             bool   `protobuf:"varint,13,opt,name=explore,proto3" json:"explore,omitempty"`
 	ExploreMinFollowers uint32 `protobuf:"varint,14,opt,name=explore_min_followers,json=exploreMinFollowers,proto3" json:"explore_min_followers,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Only those this person is an admin of: a person's Administering
+	// tab, and where Add to collection may put a post (the user,
+	// 2026-12-12). Every admin is shown on the profile they look after,
+	// so this tells nothing that is not told there.
+	AdministeredBy int64 `protobuf:"varint,15,opt,name=administered_by,json=administeredBy,proto3" json:"administered_by,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ActorBrowseRequest) Reset() {
@@ -387,6 +401,13 @@ func (x *ActorBrowseRequest) GetExplore() bool {
 func (x *ActorBrowseRequest) GetExploreMinFollowers() uint32 {
 	if x != nil {
 		return x.ExploreMinFollowers
+	}
+	return 0
+}
+
+func (x *ActorBrowseRequest) GetAdministeredBy() int64 {
+	if x != nil {
+		return x.AdministeredBy
 	}
 	return 0
 }
@@ -3218,7 +3239,7 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\n" +
 	"\x19proto/graphpb/actor.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x18proto/graphpb/node.proto\"-\n" +
 	"\x06Actors\x12#\n" +
-	"\x06actors\x18\x01 \x03(\v2\v.graph.NodeR\x06actors\"\xe2\x02\n" +
+	"\x06actors\x18\x01 \x03(\v2\v.graph.NodeR\x06actors\"\x8b\x03\n" +
 	"\x11ActorCountRequest\x12\x14\n" +
 	"\x05types\x18\x01 \x03(\tR\x05types\x12\x16\n" +
 	"\x06search\x18\x02 \x01(\tR\x06search\x12%\n" +
@@ -3232,9 +3253,10 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"unfollowed\x12\x18\n" +
 	"\aexplore\x18\t \x01(\bR\aexplore\x122\n" +
 	"\x15explore_min_followers\x18\n" +
-	" \x01(\rR\x13exploreMinFollowers\"*\n" +
+	" \x01(\rR\x13exploreMinFollowers\x12'\n" +
+	"\x0fadministered_by\x18\v \x01(\x03R\x0eadministeredBy\"*\n" +
 	"\x12ActorCountResponse\x12\x14\n" +
-	"\x05total\x18\x01 \x01(\x04R\x05total\"\xcb\x03\n" +
+	"\x05total\x18\x01 \x01(\x04R\x05total\"\xf4\x03\n" +
 	"\x12ActorBrowseRequest\x12\x14\n" +
 	"\x05types\x18\x01 \x03(\tR\x05types\x12\x1a\n" +
 	"\bordering\x18\x02 \x01(\tR\bordering\x12\x1c\n" +
@@ -3252,7 +3274,8 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"unfollowed\x18\f \x01(\bR\n" +
 	"unfollowed\x12\x18\n" +
 	"\aexplore\x18\r \x01(\bR\aexplore\x122\n" +
-	"\x15explore_min_followers\x18\x0e \x01(\rR\x13exploreMinFollowers\":\n" +
+	"\x15explore_min_followers\x18\x0e \x01(\rR\x13exploreMinFollowers\x12'\n" +
+	"\x0fadministered_by\x18\x0f \x01(\x03R\x0eadministeredBy\":\n" +
 	"\x13ActorBrowseResponse\x12#\n" +
 	"\x06actors\x18\x01 \x03(\v2\v.graph.NodeR\x06actors\"f\n" +
 	"\x10ActorReadRequest\x12\x0e\n" +

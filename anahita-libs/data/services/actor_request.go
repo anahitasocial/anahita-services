@@ -50,6 +50,8 @@ type ActorGRPCBrowseRequest struct {
 	// Also list the actors the viewer may not see but may ask to follow.
 	// They come back marked Restricted, with a name and a picture only.
 	IncludeAskable bool
+	// Only those this person is an admin of, when not 0.
+	AdministeredBy int64
 	Offset         uint64
 	Limit          uint64
 }

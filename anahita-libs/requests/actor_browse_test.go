@@ -27,3 +27,27 @@ func TestGraphOrderingLeavesTheFeaturedListToItsOwnOrder(t *testing.T) {
 		})
 	}
 }
+
+// A person's Administering tab lists what they look after, and nothing
+// else narrows it: the web app sent `filter` and `oid`, and they were not
+// read, so the tab listed every group and channel (the user, 2026-12-12).
+func TestAdministeringNarrowsToWhatAPersonLooksAfter(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		filter string
+		owner  int64
+		want   int64
+	}{
+		{"administering, with whose", FilterAdministering, 7, 7},
+		{"administering, nobody named", FilterAdministering, 0, 0},
+		{"following, not narrowed here", "following", 7, 0},
+		{"no filter", "", 7, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			req := &GroupBrowseRequest{Filter: tc.filter, OwnerID: tc.owner}
+			if got := req.AdministeredBy(); got != tc.want {
+				t.Errorf("AdministeredBy() = %d, want %d", got, tc.want)
+			}
+		})
+	}
+}

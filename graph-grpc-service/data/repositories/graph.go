@@ -353,6 +353,24 @@ func setNotFollowingQuery(query sq.SelectBuilder, actorID int64) sq.SelectBuilde
 	))
 }
 
+// setAdministeredByQuery keeps the actors a person is an admin of: a
+// person's Administering tab, and the places Add to collection offers (the
+// user, 2026-12-12). An admin edge runs from the admin (a) to what they look
+// after (b).
+func setAdministeredByQuery(query sq.SelectBuilder, personID int64) sq.SelectBuilder {
+	return query.Where(sq.Expr(administeredByCondition, constants.EdgeActorAdminEntityType, personID))
+}
+
+// administeredByCondition is setAdministeredByQuery's condition.
+const administeredByCondition = `
+EXISTS (
+  SELECT 1
+  FROM edges admin
+  WHERE admin.type = ?
+    AND admin.node_a_id = ?
+    AND admin.node_b_id = node.id
+)`
+
 // setUnfollowedQuery leaves out the viewer, whoever they follow or asked to
 // follow, whoever they muted, and every profile on a server they blocked
 // for themselves: Explore shows somebody signed in what they have not found

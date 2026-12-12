@@ -81,6 +81,37 @@ type ActorBrowseRequest struct {
 	IDs     []int64
 }
 
+// GroupBrowseRequest is a list of groups or channels: what any list of
+// profiles takes, and a person's Administering tab, which the web app asks
+// for with `oid` and `filter` (the user, 2026-12-12).
+type GroupBrowseRequest struct {
+	ActorBrowseRequest
+	// The person whose list it is, with `filter`.
+	OwnerID int64 `query:"oid" validate:"omitempty,numeric"`
+	// `administering`, with `oid`: only the groups or channels that person
+	// is an admin of. Left out, or anything else, every one the viewer may
+	// see.
+	Filter string `query:"filter" validate:"omitempty,max=20"`
+}
+
+// NewGroupBrowseRequest is a list of groups or channels as a handler
+// starts it, with a list of profiles' defaults.
+func NewGroupBrowseRequest() *GroupBrowseRequest {
+	return &GroupBrowseRequest{ActorBrowseRequest: *NewActorRequest().Browse}
+}
+
+// FilterAdministering is the Filter that lists what a person looks after.
+const FilterAdministering = "administering"
+
+// AdministeredBy is the person whose administered profiles alone are
+// asked for, or 0.
+func (r *GroupBrowseRequest) AdministeredBy() int64 {
+	if r.Filter != FilterAdministering || r.OwnerID <= 0 {
+		return 0
+	}
+	return r.OwnerID
+}
+
 // GraphOrdering is the ordering to ask the graph for.
 //
 // Ordering defaults to updated_at before the query string is bound, so by the

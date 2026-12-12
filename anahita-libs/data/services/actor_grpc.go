@@ -147,6 +147,7 @@ func (srv *ActorsGRPC) Count(req *ActorGRPCBrowseRequest, viewer *entities.Viewe
 		Explore:             req.Explore,
 		ExploreMinFollowers: req.ExploreMinFollowers,
 		IncludeAskable:      req.IncludeAskable,
+		AdministeredBy:      req.AdministeredBy,
 		Viewer: &graphpb.Viewer{
 			Id:         viewer.ID,
 			PersonType: viewer.PersonType,
@@ -184,6 +185,7 @@ func (srv *ActorsGRPC) Browse(req *ActorGRPCBrowseRequest, viewer *entities.View
 		Explore:             req.Explore,
 		ExploreMinFollowers: req.ExploreMinFollowers,
 		IncludeAskable:      req.IncludeAskable,
+		AdministeredBy:      req.AdministeredBy,
 		Viewer: &graphpb.Viewer{
 			Id:         viewer.ID,
 			PersonType: viewer.PersonType,

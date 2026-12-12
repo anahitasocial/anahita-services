@@ -7,6 +7,7 @@ import (
 	"actor/responses"
 
 	"anahita-libs/apidoc"
+	"anahita-libs/requests"
 	libs_responses "anahita-libs/responses"
 )
 
@@ -23,7 +24,7 @@ func (r *Routes) groupRoutes(api *apidoc.Router, s *shared) {
 		Summary("Groups").
 		Describe("Those the viewer may see. "+s.someOrLimited).
 		Viewer(apidoc.Anyone).
-		Takes(s.actorReq.Browse).
+		Takes(requests.NewGroupBrowseRequest()).
 		Sends(http.StatusOK, libs_responses.List[any]{}).
 		Refuses(http.StatusForbidden, "the viewer may not list groups")
 

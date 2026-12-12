@@ -305,7 +305,7 @@ renamed by `20261122000021`).
 
 | Endpoint | Who | What |
 | --- | --- | --- |
-| `GET /channels/`, `GET /channels/:id` | anybody who may see them | The channels, and one |
+| `GET /channels/`, `GET /channels/:id` | anybody who may see them | The channels, and one; with `?oid=<person>&filter=administering`, only those that person is an admin of |
 | `POST /channels/` | `CHANNELS_FROM` | A channel: `actor.ChannelNode` |
 | `PATCH /channels/:id` | its admins | Its name, description and link |
 | `PATCH /channels/:id/access`, `/graph-access`, `/features` | its admins | Who sees it and its follows; what it posts |

@@ -10,6 +10,15 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- `GET /groups/` and `GET /channels/` take `oid` and `filter=administering`:
+  only the groups or channels that person is an admin of. The web app's
+  Administering tab asked for this and got every one; Add to collection
+  uses it to offer the channels and groups somebody looks after.
+
 ## v1.16.1 Birth, 2026-12-12
 
 ### Fixed

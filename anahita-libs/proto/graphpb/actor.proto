@@ -28,6 +28,8 @@ message ActorCountRequest {
     // As on ActorBrowseRequest. The two must agree.
     bool explore = 9;
     uint32 explore_min_followers = 10;
+    // As on ActorBrowseRequest. The two must agree.
+    int64 administered_by = 11;
 }
 
 message ActorCountResponse {
@@ -61,6 +63,11 @@ message ActorBrowseRequest {
     // their followers here are known (the user, 2026-11-30).
     bool explore = 13;
     uint32 explore_min_followers = 14;
+    // Only those this person is an admin of: a person's Administering
+    // tab, and where Add to collection may put a post (the user,
+    // 2026-12-12). Every admin is shown on the profile they look after,
+    // so this tells nothing that is not told there.
+    int64 administered_by = 15;
 }
 
 message ActorBrowseResponse {

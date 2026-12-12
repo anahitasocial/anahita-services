@@ -126,6 +126,9 @@ func (r *nodesRepo) Browse(req *requests.NodeBrowseRequest) ([]*entities.Anahita
 	if req.Unfollowed && req.Viewer != nil {
 		query = setUnfollowedQuery(query, req.Viewer.ID)
 	}
+	if req.AdministeredBy > 0 {
+		query = setAdministeredByQuery(query, req.AdministeredBy)
+	}
 	if req.Explore {
 		query = setExploreProfilesQuery(query, req.ExploreMinFollowers)
 	}
@@ -257,6 +260,9 @@ func (r *nodesRepo) Count(req *requests.NodeCountRequest) (uint64, error) {
 	}
 	if req.Unfollowed && req.Viewer != nil {
 		query = setUnfollowedQuery(query, req.Viewer.ID)
+	}
+	if req.AdministeredBy > 0 {
+		query = setAdministeredByQuery(query, req.AdministeredBy)
 	}
 	if req.Explore {
 		query = setExploreProfilesQuery(query, req.ExploreMinFollowers)
