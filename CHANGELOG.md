@@ -33,6 +33,12 @@ Releases before v1.0.17 are described on GitHub, under
   connected Bluesky account as a calendar record, with a post leading to
   its page; an answer here by somebody with an account connected is written
   in theirs ([Events on Bluesky](docs/federation.md#events-on-bluesky)).
+- People on Bluesky answer an event written there from here, going or
+  maybe, from apps that write calendar records, through the same rules as
+  an answer here; heard on a second Jetstream connection, made once an
+  event has been written there
+  ([Answers from Bluesky](docs/federation.md#answers-from-bluesky)). A
+  migration adds `atproto_answers`.
 
 ## v1.15.1 Birth, 2026-12-11
 

@@ -1964,12 +1964,27 @@ CREATE TABLE IF NOT EXISTS atproto_actors (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE IF NOT EXISTS atproto_cursor (
-    -- Always 1: there is one listener, and one place it has got to.
+    -- Which listener: 1 for posts and the rest from the accounts followed
+    -- from here, 2 for answers to events here from every account.
     `id` tinyint unsigned NOT NULL,
     -- The time of the last thing dealt with, in microseconds.
     `time_us` bigint unsigned NOT NULL,
     `updated_at` datetime NOT NULL,
     PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- Which event each answer heard from Bluesky was to (roadmap row 200): an
+-- RSVP record taken away names nothing but itself.
+CREATE TABLE IF NOT EXISTS atproto_answers (
+    -- Who answered: the node of somebody on Bluesky.
+    `actor_id` bigint unsigned NOT NULL,
+    -- The name of the answer among their records.
+    `rkey` varchar(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    -- The event here it answers.
+    `event_id` bigint unsigned NOT NULL,
+    `created_at` datetime NOT NULL,
+    PRIMARY KEY (`actor_id`, `rkey`),
+    KEY `event_actor` (`event_id`, `actor_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- Which post each repost heard from Bluesky was of.

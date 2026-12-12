@@ -12,6 +12,10 @@ import (
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/event"
+	an_handlers "anahita-libs/handlers"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 const anasEventID = 90
@@ -21,6 +25,33 @@ const anasEventID = 90
 type fakeEvents struct {
 	kept    map[int64]*entities.EventDetails
 	answers map[int64]string
+	// Places for those going, none meaning as many as come, and whether
+	// the event has rules to agree to.
+	places int
+	rules  bool
+}
+
+func (f *fakeEvents) Rsvp(eventID, personID int64, rsvp string) (string, error) {
+	if f.rules && rsvp != "" {
+		return "", status.Error(codes.FailedPrecondition, an_handlers.RulesNotAgreed)
+	}
+	if rsvp == constants.EventRsvpGoing && f.places > 0 && f.answers[personID] != rsvp {
+		going := 0
+		for _, answer := range f.answers {
+			if answer == constants.EventRsvpGoing {
+				going++
+			}
+		}
+		if going >= f.places {
+			return constants.EventRsvpFull, nil
+		}
+	}
+	if rsvp == "" {
+		delete(f.answers, personID)
+	} else {
+		f.answers[personID] = rsvp
+	}
+	return constants.EventRsvpSaved, nil
 }
 
 func (f *fakeEvents) Read(ids []int64, personID int64) (map[int64]*entities.EventDetails, error) {

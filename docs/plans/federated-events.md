@@ -19,7 +19,7 @@ fediverse the same way.
 | 2 | Going and maybe from the fediverse | ✅ |
 | 3 | Events from the fediverse, and answering them from here | ✅ |
 | 4 | An event here on Bluesky, and answers from here written there | ✅ |
-| 5 | Going and maybe from Bluesky | ⬜ |
+| 5 | Going and maybe from Bluesky | ✅ |
 | 6 | The web app, tried against Friendica and Mastodon, and the docs | ⬜ |
 
 Phase 1 built 2026-12-12: `event.actor.saved.v1` from graph-grpc-service
@@ -52,6 +52,16 @@ answerer's `community.lexicon.calendar.rsvp`, kept in `atproto_sent` as
 event changes. No location is written: the lexicon's are for places, and
 the public venue tagged on an event is left for later. No sweep looks for
 what the bus lost.
+
+Phase 5 built 2026-12-12: a second Jetstream connection in atproto-service,
+for `community.lexicon.calendar.rsvp` from every account, made once
+`atproto_sent` holds an event, with its own lock and `atproto_cursor` row
+(id 2). An RSVP naming an event's record written from here is answered
+through graph-grpc-service's answer for the profile kept for its author,
+after `CanRsvp` and blocks, going when full being maybe; `#notgoing`, or
+the record deleted, takes it back. Which event each record answered is
+kept in `atproto_answers`. An event with rules takes none, as from the
+fediverse.
 
 ## Contents
 

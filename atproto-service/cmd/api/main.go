@@ -113,6 +113,7 @@ func main() {
 		}
 		env.Accounts = repositories.NewAccounts(db)
 		env.Sent = repositories.NewSent(db)
+		env.Answers = repositories.NewAnswers(db)
 		// Events, written as their hosts' calendar records (roadmap row
 		// 200).
 		env.Events = services.NewEventsGRPC(config)
@@ -156,7 +157,7 @@ func main() {
 	ctx := context.Background()
 
 	// What is posted on Bluesky by whoever is followed from here.
-	go listenToBluesky(ctx, db, &bsky.Stream{
+	go listenToBluesky(ctx, db, repositories.TakeTurn, &bsky.Stream{
 		URLs:      config.JetstreamURLs,
 		UserAgent: userAgent,
 		Wanted:    h.Wanted,
@@ -174,6 +175,44 @@ func main() {
 			}
 		},
 		Handle: h.Heard,
+	})
+
+	// Answers to events here, from every account on Bluesky (roadmap row
+	// 200): heard while an event was written there from here, which is
+	// asked again each minute.
+	answersChanged := make(chan struct{}, 1)
+	go func() {
+		ticker := time.NewTicker(time.Minute)
+		defer ticker.Stop()
+		for range ticker.C {
+			select {
+			case answersChanged <- struct{}{}:
+			default:
+			}
+		}
+	}()
+	go listenToBluesky(ctx, db, func(ctx context.Context, db *sql.DB) (*repositories.Turn, error) {
+		return repositories.TakeTurnOf(ctx, db, repositories.AnswersLock)
+	}, &bsky.Stream{
+		URLs:        config.JetstreamURLs,
+		UserAgent:   userAgent,
+		Wanted:      h.AnswersWanted,
+		Collections: []string{bsky.CalendarRsvpCollection},
+		Everyone:    true,
+		Changed:     answersChanged,
+		Cursor: func() int64 {
+			at, err := repositories.NewCursorOf(db, repositories.CursorAnswers).Read()
+			if err != nil {
+				log.Println("where the listener to answers was could not be read:", err)
+			}
+			return at
+		},
+		Save: func(at int64) {
+			if err := repositories.NewCursorOf(db, repositories.CursorAnswers).Save(at); err != nil {
+				log.Println("where the listener to answers is could not be kept:", err)
+			}
+		},
+		Handle: h.HeardAnswer,
 	})
 
 	// What waits to be written to Bluesky. Any number of copies may run:
@@ -260,7 +299,7 @@ func main() {
 // Only one copy listens: two would keep every post twice over, and each
 // would move the other's place in what has been said. The rest wait, and
 // one of them takes over when the one listening stops.
-func listenToBluesky(ctx context.Context, db *sql.DB, stream *bsky.Stream) {
+func listenToBluesky(ctx context.Context, db *sql.DB, takeTurn func(context.Context, *sql.DB) (*repositories.Turn, error), stream *bsky.Stream) {
 	const (
 		// How long is waited before asking for the turn again, and before
 		// listening again after a connection is lost.
@@ -270,7 +309,7 @@ func listenToBluesky(ctx context.Context, db *sql.DB, stream *bsky.Stream) {
 	)
 
 	for ctx.Err() == nil {
-		turn, err := repositories.TakeTurn(ctx, db)
+		turn, err := takeTurn(ctx, db)
 		if err != nil || turn == nil {
 			if err != nil {
 				log.Println("the listener's turn could not be asked for:", err)

@@ -233,6 +233,15 @@ func (f *fakeSent) IsOurs(did, kind, rkey string) (bool, error) {
 	return false, nil
 }
 
+func (f *fakeSent) AnyOf(kind string) (bool, error) {
+	for _, row := range f.rows {
+		if row.Kind == kind {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
 // fakeWriter is an account's server, and what Bluesky names posts by.
 type fakeWriter struct {
 	password string

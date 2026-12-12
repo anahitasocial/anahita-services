@@ -84,8 +84,16 @@ type Stream struct {
 	// Which of them the next turn is with.
 	next int
 	// Wanted is the accounts to hear of, asked at the start and whenever
-	// Changed says so.
+	// Changed says so. With Everyone, it says only whether to listen at
+	// all: nobody is nothing to listen for.
 	Wanted func() ([]string, error)
+	// Collections is the kinds of record to hear of; posts, reposts,
+	// profiles and postgates when none are named.
+	Collections []string
+	// Everyone is hearing of those records from every account, not only
+	// the ones wanted: answers to events here, by people nobody here
+	// follows (roadmap row 200).
+	Everyone bool
 	// Changed is sent on when who is wanted may have changed.
 	Changed <-chan struct{}
 	// Cursor is the time of the last thing dealt with, or 0 for none.
@@ -289,14 +297,18 @@ func (s *Stream) wanted() ([]string, error) {
 
 // tell says whose posts and profiles are wanted.
 func (s *Stream) tell(ctx context.Context, conn *websocket.Conn, wanted []string) error {
-	message := map[string]any{
-		"type": "options_update",
-		"payload": map[string]any{
-			"wantedCollections":   []string{PostCollection, RepostCollection, ProfileCollection, PostgateCollection},
-			"wantedDids":          wanted,
-			"maxMessageSizeBytes": maxMessage,
-		},
+	collections := s.Collections
+	if len(collections) == 0 {
+		collections = []string{PostCollection, RepostCollection, ProfileCollection, PostgateCollection}
 	}
+	payload := map[string]any{
+		"wantedCollections":   collections,
+		"maxMessageSizeBytes": maxMessage,
+	}
+	if !s.Everyone {
+		payload["wantedDids"] = wanted
+	}
+	message := map[string]any{"type": "options_update", "payload": payload}
 	raw, err := json.Marshal(message)
 	if err != nil {
 		return err

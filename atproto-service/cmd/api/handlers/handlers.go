@@ -70,6 +70,8 @@ type Env struct {
 	// called off, and what somebody answered (roadmap row 200). Without
 	// it no event is written.
 	Events EventsReader
+	// Which event each answer heard from Bluesky was to (events_in.go).
+	Answers repositories.AnswersInterface
 	// Posts that should have been written and were not: what the bus
 	// lost. Without it nothing is looked for.
 	Missed    repositories.MissedInterface

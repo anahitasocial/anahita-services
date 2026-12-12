@@ -33,6 +33,8 @@ import (
 // EventsReader reads what only an event has.
 type EventsReader interface {
 	Read(ids []int64, personID int64) (map[int64]*entities.EventDetails, error)
+	// Rsvp records an answer heard from Bluesky (events_in.go).
+	Rsvp(eventID int64, personID int64, rsvp string) (string, error)
 }
 
 // isEventProfile says whether a profile's bus event is an event's:

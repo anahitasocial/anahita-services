@@ -99,7 +99,9 @@ held, where to join it online and what is posted on it stay here. A host with a
 Bluesky account connected writes it there too, as a calendar record and a
 post leading to it, and an answer here by somebody with an account
 connected is written in theirs
-([Events on Bluesky](federation.md#events-on-bluesky)).
+([Events on Bluesky](federation.md#events-on-bluesky)). People on Bluesky
+answer it from apps that write calendar records, going or maybe, through
+the same rules ([Answers from Bluesky](federation.md#answers-from-bluesky)).
 
 An event of a server of the fediverse, sent by its organiser whom somebody
 here follows, is kept as an event of its own kind and listed with the

@@ -2122,6 +2122,14 @@ made.
    As on the fediverse ([What the bus lost](#what-the-bus-lost)), a like or
    a repost whose word was lost is not found again.
 
+A second connection hears answers to events written from here
+([Answers from Bluesky](#answers-from-bluesky)). It is told the RSVP
+collection alone, from every account, since whoever answers is seldom
+somebody followed here, and is made only once an event has been written
+to Bluesky. It takes turns and keeps its place as the first does, under a
+lock of its own (`anahita_atproto_answers`) and its own row of
+`atproto_cursor` (id 2; the first is id 1).
+
 ### Answering on Bluesky
 
 Somebody here who has a Bluesky account connects it in their settings,
@@ -2331,6 +2339,29 @@ account.
 | Archived | Nothing |
 | An answer changed, or taken back | The RSVP record written again, or taken away |
 
+#### Answers from Bluesky
+
+An RSVP record, `community.lexicon.calendar.rsvp`, made in any account and
+naming an event's record written from here, is an answer to the event, by
+the profile kept here for whoever made it (heard on a connection of its
+own: [Hearing what is posted](#hearing-what-is-posted)).
+
+| The record says | Here |
+| --- | --- |
+| `#going` | Going; maybe when every place is taken |
+| `#interested` | Maybe |
+| `#notgoing`, or the record taken away | The answer taken back |
+
+It goes through the same rules as an answer here: the event is still one
+that goes to Bluesky, its host has not blocked them, they may see it, and
+places are given under the graph's lock. An event with rules to agree to
+takes no answer from Bluesky, since they cannot be agreed to there. An
+RSVP to anything else is passed over, and so are records written from
+here, those of an account somebody here connected (whose answers here are
+their own) and those of a refused account. Which event each record
+answered is kept (`atproto_answers`), since a record taken away is heard as
+its name alone.
+
 What is heard on the bus is what is written: `event.actor.saved.v1`, the
 event's profile changed or gone, and `event.actor.rsvp.v1`. Nothing looks
 for a message the bus lost, and an event made before its host connected an
@@ -2360,7 +2391,7 @@ app.
 
 | What | Where |
 | --- | --- |
-| Bluesky | `atproto-service/`: `bsky/` (the reader, a post's words, Jetstream), `cmd/api/handlers/` (`lookup.go`, `posts.go`, `reposts.go`, `backfill.go`, `stream.go`, `events.go`, `own.go` (one's own Bluesky posts brought in), `import.go` (importing follows), `reactions.go` and `verify.go` (what people on Bluesky do in return, and what they took back), `media.go` and `retention.go` (pictures and posts removed after a while); writing: `settings.go`, `out.go` (what is written, and when), `out_write.go` (a record, as Bluesky takes it), `out_media.go` (its pictures, video and covers), `out_tokens.go`, `out_quotes.go`, `hidden.go` (hidden replies, by threadgate), `reports_out.go` (a report made from a person's own account), `bsky/session.go`, `bsky/outgoing.go`), tables `atproto_actors`, `atproto_cursor`, `atproto_reposts`, `atproto_accounts`, `atproto_sent`, `atproto_writes` |
+| Bluesky | `atproto-service/`: `bsky/` (the reader, a post's words, Jetstream), `cmd/api/handlers/` (`lookup.go`, `posts.go`, `reposts.go`, `backfill.go`, `stream.go`, `events.go`, `own.go` (one's own Bluesky posts brought in), `import.go` (importing follows), `reactions.go` and `verify.go` (what people on Bluesky do in return, and what they took back), `media.go` and `retention.go` (pictures and posts removed after a while); writing: `settings.go`, `out.go` (what is written, and when), `out_write.go` (a record, as Bluesky takes it), `out_media.go` (its pictures, video and covers), `out_tokens.go`, `out_quotes.go`, `events_out.go` and `events_in.go` (events, and answers to them), `hidden.go` (hidden replies, by threadgate), `reports_out.go` (a report made from a person's own account), `bsky/session.go`, `bsky/outgoing.go`), tables `atproto_actors`, `atproto_answers`, `atproto_cursor`, `atproto_reposts`, `atproto_accounts`, `atproto_sent`, `atproto_writes` |
 | What both protocols share | `anahita-libs/federation/`: pictures (`pictures.go`), removing and restoring them (`media.go`), cards (`cards.go`), refused servers (`blocks.go`), a post's words (`content.go`), where a quoted post is (`quoted.go`) |
 | The service | `activitypub-service/` |
 | Who is on the fediverse | `cmd/api/handlers/handlers.go`: `siteFederates`, `mayFederate`, `federating` |

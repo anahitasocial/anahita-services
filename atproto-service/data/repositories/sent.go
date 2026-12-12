@@ -59,6 +59,9 @@ type SentInterface interface {
 	// IsOurs says whether a record Bluesky tells of is one written from
 	// here.
 	IsOurs(did, kind, rkey string) (bool, error)
+	// AnyOf says whether anything of a kind was written: an event, whose
+	// answers are then listened for (roadmap row 200).
+	AnyOf(kind string) (bool, error)
 }
 
 type SentRecords struct {
@@ -182,4 +185,20 @@ func (repo *SentRecords) IsOurs(did, kind, rkey string) (bool, error) {
 	var ours bool
 	err := repo.db.QueryRowContext(ctx, isSent, did, rkey, kind).Scan(&ours)
 	return ours, err
+}
+
+const anySent = `
+SELECT EXISTS (
+    SELECT 1
+    FROM atproto_sent
+    WHERE kind = ?
+)`
+
+func (repo *SentRecords) AnyOf(kind string) (bool, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+
+	var written bool
+	err := repo.db.QueryRowContext(ctx, anySent, kind).Scan(&written)
+	return written, err
 }
