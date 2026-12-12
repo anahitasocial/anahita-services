@@ -7,6 +7,36 @@ testing and scaling up anahita". Planned the same day. Not started, and
 take tens of thousands, and no server is likely to pass several thousand
 people for a while; it is last in the roadmap's order.
 
+Two pieces were taken out of it and done on 2026-12-11, at the user's word,
+for the release after v1.14.0:
+
+| Item | From | Status |
+| --- | --- | --- |
+| The graph's check of who may see what, made shorter | [Phase 2](#phase-2-the-load-test), what the load test found | ✅ |
+| Two copies of graph-grpc-service, the gRPC services' calls spread over their copies | [Phase 3](#phase-3-more-than-one-copy-of-every-service) | ✅ |
+
+- **The check** (`FilterVisible`, `graph-grpc-service/data/repositories/nodes_visible.go`)
+   took most of MySQL's time in the [load test](../load-test.md#results):
+   about 12 ms, of which reading rows was under one; the rest was MySQL
+   parsing and planning its seventy subqueries, each `EXISTS` once for
+   every access level that asked it. The levels are now asked in one gate,
+   `levelGate` (`access.go`), with each relation asked as few times as it
+   can be, and the check no longer writes the post gate in twice: 36
+   subqueries. Measured on the development stack, reading the home feed
+   and the notifications as one person: 12.0 ms before, 4.5 ms after.
+   Old and new gave the same answers for 55 people, every gate, on a copy
+   of the development data with every access level given out at random;
+   a test keeps the count of subqueries from growing back.
+- **The copies.** The cluster's Service gave a gRPC client one address,
+   and its one connection went to one copy, whatever the number of copies.
+   The three gRPC services' Services are headless now, each client spreads
+   its calls over every copy, and each server closes a connection after
+   five minutes so that clients find copies started since
+   ([Running more than one copy of a service](../deploying.md#running-more-than-one-copy-of-a-service)).
+   Tried on a k3d cluster: through the old Service every call went to one
+   copy; through the headless one they split evenly, and a copy added
+   later had its share within five minutes, with no call failing.
+
 ## Contents
 
 1. [Why](#why)
@@ -50,9 +80,10 @@ Checked against the code on 2026-11-07.
 1. **The event bus allows one copy of a service.** Each service's queue is
    named by the server, not durable and exclusive
    (`anahita-libs/event/event.go`): a second copy would receive every event
-   again, and an event on its way is lost when a service restarts. Eleven
+   again, and an event on its way is lost when a service restarts. Eight
    services listen to it.
-2. **Every deployment is one copy** (`replicas: 1` throughout `k8s/base`).
+2. **Every deployment is one copy** (`replicas: 1` throughout `k8s/base`),
+   but graph-grpc-service, two since 2026-12-11.
 3. **The home feed is worked out when it is read,** joining who somebody
    follows with what they posted.
 4. **Search reads every row:** `LIKE '%…%'` on names, handles and the text

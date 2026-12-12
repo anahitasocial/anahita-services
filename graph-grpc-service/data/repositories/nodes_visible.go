@@ -87,8 +87,10 @@ func visibleQuery(ids []int64, viewer *entities.Viewer) sq.SelectBuilder {
 
 	return query.Where(sq.Or{
 		sq.And{isActor, actorAccessCondition(viewer)},
-		sq.And{isMedium, postAccessCondition(viewer)},
-		sq.And{isFeed, postAccessCondition(viewer)},
+		// One branch for both, so the gate is written into the query once:
+		// every EXISTS in it is planned on each run, and this check is made
+		// for nearly every list (roadmap row 141).
+		sq.And{sq.Or{isMedium, isFeed}, postAccessCondition(viewer)},
 		// Everything else is a tag, a hashtag or a place, and those have no
 		// audience: anybody may see one.
 		sq.And{sq.NotLike{"node.type": constants.NodeActorPrefixEntityType + "%"},

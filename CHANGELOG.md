@@ -66,6 +66,9 @@ Releases before v1.0.17 are described on GitHub, under
   full-text index, and no longer reads every post: a post that says
   `@rastin` is found by `rastin`
   ([Search](docs/search.md#what-is-found-at-all)).
+- The graph's check of who may see what, made for nearly every list, takes
+  about a third of the MySQL time it took: the same rules, asked in 36
+  subqueries rather than seventy.
 - graph-grpc-service runs two copies, and the calls to the three gRPC
   services are spread over every copy of each: their Services are headless,
   and each closes a connection after five minutes so that a copy started

@@ -139,7 +139,8 @@ for a moment while they arrived and followed one another; graph-grpc-service
 about a quarter of one; every other service less. The query that took most
 of MySQL's time is the graph's check of who may see each post, about 12 ms
 each time and 25,000 times: the place to look first in
-[row 141](plans/scaling.md).
+[row 141](plans/scaling.md). It was planning, not reading rows, and the
+check takes about 4.5 ms since 2026-12-11 (the plan says how).
 
 **Found and fixed:** following somebody already followed answered 500 (52
 times in the first run, when a person happened to pick the same one twice);

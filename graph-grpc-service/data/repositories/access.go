@@ -15,143 +15,119 @@ func SetAccessQuery(sb sq.SelectBuilder, viewer *entities.Viewer) sq.SelectBuild
 		return sb
 	}
 
-	vID := viewer.ID
-	follows := relViewerFollowsOwner(vID)
-	leaders := relOwnerFollowsViewer(vID)
-	mutual := sq.And{follows, leaders}
-	isAdmin := relViewerAdminsOwner(vID)
-	notBlocked := relNotBlockedEitherWay(vID, contentActorRefs("node")...)
-	relSelfOrAdminForOwner := relSelfOrAdminForOwner(vID)
-
 	// Hard deny if blocked either way
-	sb = sb.Where(notBlocked)
-
-	// --- OWNER gate ---
-	ownerGate := sq.Or{
-		sq.Expr("owner.access IS NULL"),
-		sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessPublic),
-	}
-
-	if vID != 0 {
-		ownerGate = append(ownerGate,
-			// registered
-			sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessRegistered),
-
-			// myself (person ⇒ self, non-person ⇒ admin)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessMyself),
-				relSelfOrAdminForOwner,
-			},
-
-			// followers (inclusive: follow/leader/mutual/admin)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessFollowers),
-				sq.Or{follows, leaders, mutual, isAdmin},
-			},
-
-			// leaders (inclusive: leader/mutual/admin)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessLeaders),
-				sq.Or{leaders, mutual, isAdmin},
-			},
-
-			// mutuals (inclusive: mutual/admin)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessMutuals),
-				sq.Or{mutual, isAdmin},
-			},
-
-			// admins
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessAdmins),
-				isAdmin,
-			},
-		)
-	}
-
-	// --- NODE gate ---
-	nodeGate := sq.Or{
-		sq.Expr("node.access IS NULL"),
-		sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessPublic),
-	}
-	if vID != 0 {
-		nodeGate = append(nodeGate,
-			// registered
-			sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessRegistered),
-
-			// myself (same rule as owner gate)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessMyself),
-				relSelfOrAdminForOwner,
-			},
-
-			// followers (inclusive)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessFollowers),
-				sq.Or{follows, leaders, mutual, isAdmin},
-			},
-
-			// leaders (inclusive)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessLeaders),
-				sq.Or{leaders, mutual, isAdmin},
-			},
-
-			// mutuals (inclusive)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessMutuals),
-				sq.Or{mutual, isAdmin},
-			},
-
-			// admins
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessAdmins),
-				isAdmin,
-			},
-		)
-	}
+	sb = sb.Where(relNotBlockedEitherWay(viewer.ID, contentActorRefs("node")...))
 
 	// A reply is judged by the post at the top of its thread, not by its own
 	// owner and audience (see postOrReply): a hashtag's or a location's page
 	// goes through here, and a reply that carried one was never shown on it.
 	// The gate that judged replies so had stopped being used, and this one
 	// had not been told (roadmap row 170).
-	return sb.Where(postOrReply(sq.And{ownerGate, nodeGate}, viewer))
+	return sb.Where(postOrReply(sq.And{
+		accessGate("owner.access", viewer),
+		accessGate("node.access", viewer),
+	}, viewer))
 }
 
-// relViewerAdminsOwner checks if the viewer is an admin of the owner.
-func relViewerAdminsOwner(viewerID int64) sq.Sqlizer {
+// levelGate admits the viewer to one access column, judged by the viewer's
+// relation to the profile aliased `subject`: `owner` for a post, which is
+// measured against the profile it is on, `node` for a profile, measured
+// against itself.
+//
+// The levels, and who passes each:
+//
+//	public, registered  anybody, anybody signed in
+//	myself              a person themselves; a group's or event's admins
+//	followers           who follows the subject, or whom it follows
+//	leaders             whom the subject follows
+//	mutuals             both at once
+//	admins              the subject's admins
+//
+// The subject's admins pass every level but public and registered, which
+// everybody passes already.
+//
+// Written so that each relation is asked as few times as it can be: follows
+// twice, followed by three times, admins once. Every EXISTS here is parsed
+// and planned on each run, and the gate is in a check that the graph makes
+// for nearly every list (roadmap row 141): written out level by level, as it
+// was, it asked fourteen times, and the planning, not the rows, was most of
+// the time MySQL spent on the check.
+func levelGate(column, subject string, viewer *entities.Viewer) sq.Sqlizer {
+	in := func(level string) sq.Sqlizer {
+		return sq.Expr("FIND_IN_SET(?, "+column+")", level)
+	}
+
+	gate := sq.Or{
+		sq.Expr(column + " IS NULL"),
+		in(constants.AnahitaAccessPublic),
+	}
+
+	vID := viewer.ID
+	if vID == 0 {
+		return gate
+	}
+
+	follows := relViewerFollows(subject, vID)
+	followedBy := relFollowsViewer(subject, vID)
+	person := sq.Like{subject + ".type": personTypePattern}
+
+	return append(gate,
+		in(constants.AnahitaAccessRegistered),
+		sq.And{in(constants.AnahitaAccessMyself), person, sq.Eq{subject + ".id": vID}},
+		sq.And{in(constants.AnahitaAccessFollowers), sq.Or{follows, followedBy}},
+		sq.And{in(constants.AnahitaAccessLeaders), followedBy},
+		sq.And{in(constants.AnahitaAccessMutuals), follows, followedBy},
+		sq.And{
+			sq.Or{
+				sq.And{in(constants.AnahitaAccessMyself), sq.NotLike{subject + ".type": personTypePattern}},
+				in(constants.AnahitaAccessFollowers),
+				in(constants.AnahitaAccessLeaders),
+				in(constants.AnahitaAccessMutuals),
+				in(constants.AnahitaAccessAdmins),
+			},
+			relViewerAdmins(subject, vID),
+		},
+	)
+}
+
+// personTypePattern matches a person's type, whatever its version. The
+// "myself" level means the person themselves only for a person; for a group
+// or an event, it means its admins.
+const personTypePattern = "node.actor.person-service.person.%"
+
+// relViewerAdmins is whether the viewer is an admin of the subject.
+func relViewerAdmins(subject string, viewerID int64) sq.Sqlizer {
 	return sq.Expr(`
         EXISTS (
           SELECT 1 FROM edges e
           WHERE e.type = ?
             AND e.node_a_id = ?
-            AND e.node_b_id = owner.id
+            AND e.node_b_id = `+subject+`.id
         )`,
 		constants.EdgeActorAdminEntityType, viewerID,
 	)
 }
 
-// relViewerFollowsOwner checks if the viewer follows the owner.
-func relViewerFollowsOwner(viewerID int64) sq.Sqlizer {
+// relViewerFollows is whether the viewer follows the subject.
+func relViewerFollows(subject string, viewerID int64) sq.Sqlizer {
 	return sq.Expr(`
         EXISTS (
           SELECT 1 FROM edges e
           WHERE e.type = ?
             AND e.node_a_id = ?
-            AND e.node_b_id = owner.id
+            AND e.node_b_id = `+subject+`.id
         )`,
 		constants.EdgeFollowEntityType, viewerID,
 	)
 }
 
-// relOwnerFollowsViewer checks if the owner follows the viewer.
-func relOwnerFollowsViewer(viewerID int64) sq.Sqlizer {
+// relFollowsViewer is whether the subject follows the viewer.
+func relFollowsViewer(subject string, viewerID int64) sq.Sqlizer {
 	return sq.Expr(`
         EXISTS (
           SELECT 1 FROM edges e
           WHERE e.type = ?
-            AND e.node_a_id = owner.id
+            AND e.node_a_id = `+subject+`.id
             AND e.node_b_id = ?
         )`,
 		constants.EdgeFollowEntityType, viewerID,
@@ -216,23 +192,4 @@ func relNotBlockedEitherWay(viewerID int64, actorRefs ...string) sq.Sqlizer {
 // contentActorRefs are the actors a content row is attributable to.
 func contentActorRefs(alias string) []string {
 	return []string{alias + ".id", alias + ".owner_id", alias + ".created_by"}
-}
-
-// relSelfOrAdminForOwner checks if the viewer is the owner itself or an admin of the owner.
-// If owner is a person: myself = (viewer is the owner)
-// Else (group/event/...): myself = (viewer admins the owner)
-func relSelfOrAdminForOwner(viewerID int64) sq.Sqlizer {
-	return sq.Expr(`
-        (
-          (owner.type LIKE 'node.actor.person-service.person.%' AND owner.id = ?)
-          OR
-          (owner.type NOT LIKE 'node.actor.person-service.person.%' AND EXISTS (
-              SELECT 1 FROM edges e
-              WHERE e.type = ?
-                AND e.node_a_id = ?
-                AND e.node_b_id = owner.id
-          ))
-        )`,
-		viewerID, constants.EdgeActorAdminEntityType, viewerID,
-	)
 }

@@ -264,3 +264,32 @@ func TestSearchAppliesTheBlockPredicateOnce(t *testing.T) {
 			"and once for a reply's root is all there should be", blockArgs)
 	}
 }
+
+// The check of who may see what is made for nearly every list, and MySQL
+// parses and plans every EXISTS in it on each run, whatever the rows. Written
+// out level by level, a gate asked fourteen times and the check of a few ids
+// held about seventy: planning them, not reading rows, was most of the 12 ms
+// the load test found it taking (roadmap row 141). The rules are the same
+// with fewer; these numbers are what they need, and a change that raises
+// them should be one that has to.
+func TestAccessChecksStayShort(t *testing.T) {
+	viewer := testViewer(1)
+
+	gate, _, err := levelGate("owner.access", "owner", viewer).ToSql()
+	if err != nil {
+		t.Fatalf("build: %v", err)
+	}
+	if got := strings.Count(gate, "EXISTS"); got > 6 {
+		t.Errorf("one access gate holds %d subqueries, want at most 6: follows "+
+			"twice, followed by three times, admins once", got)
+	}
+
+	visible, _, err := visibleQuery([]int64{1}, viewer).ToSql()
+	if err != nil {
+		t.Fatalf("build: %v", err)
+	}
+	if got := strings.Count(visible, "EXISTS"); got > 36 {
+		t.Errorf("the check of which ids are visible holds %d subqueries, want "+
+			"at most 36: is the post gate written into it twice again?", got)
+	}
+}

@@ -1,7 +1,6 @@
 package repositories
 
 import (
-	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/feeds"
 
@@ -30,18 +29,6 @@ func SetSearchAccessQuery(sb sq.SelectBuilder, viewer *entities.Viewer) sq.Selec
 	// the row itself, which is what the two names were reaching for.
 	notBlocked := relNotBlockedEitherWay(vID, contentActorRefs("node")...)
 
-	ownerFollows := relViewerFollows("owner", vID)
-	ownerLeads := relAliasFollowsViewer("owner", vID)
-	ownerMutual := sq.And{ownerFollows, ownerLeads}
-	ownerAdmin := relViewerAdmins("owner", vID)
-	ownerSelfAdm := relSelfOrAdmin("owner", vID)
-
-	nodeFollows := relViewerFollows("node", vID)
-	nodeLeads := relAliasFollowsViewer("node", vID)
-	nodeMutual := sq.And{nodeFollows, nodeLeads}
-	nodeAdmin := relViewerAdmins("node", vID)
-	nodeSelfAdm := relSelfOrAdmin("node", vID)
-
 	// Hard deny on blocks. ONCE — contentActorRefs already spans the row, its
 	// owner and its author, which is what "applied to both owner and node"
 	// was reaching for. Applying it twice put a byte-identical predicate in
@@ -49,89 +36,10 @@ func SetSearchAccessQuery(sb sq.SelectBuilder, viewer *entities.Viewer) sq.Selec
 	// under two names.
 	sb = sb.Where(notBlocked)
 
-	// ---- OWNER gate (coarse gate) ----
-	ownerGate := sq.Or{
-		sq.Expr("owner.access IS NULL"),
-		sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessPublic),
-	}
-	if vID != 0 {
-		ownerGate = append(ownerGate,
-			// registered
-			sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessRegistered),
-
-			// myself (person ⇒ self; non-person ⇒ admin)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessMyself),
-				ownerSelfAdm,
-			},
-
-			// followers (inclusive: follow/leader/mutual/admin)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessFollowers),
-				sq.Or{ownerFollows, ownerLeads, ownerMutual, ownerAdmin},
-			},
-
-			// leaders (inclusive)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessLeaders),
-				sq.Or{ownerLeads, ownerMutual, ownerAdmin},
-			},
-
-			// mutuals (inclusive)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessMutuals),
-				sq.Or{ownerMutual, ownerAdmin},
-			},
-
-			// admins
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, owner.access)", constants.AnahitaAccessAdmins),
-				ownerAdmin,
-			},
-		)
-	}
-
-	// ---- NODE gate (fine gate) ----
-	nodeGate := sq.Or{
-		sq.Expr("node.access IS NULL"),
-		sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessPublic),
-	}
-	if vID != 0 {
-		nodeGate = append(nodeGate,
-			// registered
-			sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessRegistered),
-
-			// myself (person ⇒ self; non-person ⇒ admin)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessMyself),
-				nodeSelfAdm,
-			},
-
-			// followers (inclusive)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessFollowers),
-				sq.Or{nodeFollows, nodeLeads, nodeMutual, nodeAdmin},
-			},
-
-			// leaders (inclusive)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessLeaders),
-				sq.Or{nodeLeads, nodeMutual, nodeAdmin},
-			},
-
-			// mutuals (inclusive)
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessMutuals),
-				sq.Or{nodeMutual, nodeAdmin},
-			},
-
-			// admins
-			sq.And{
-				sq.Expr("FIND_IN_SET(?, node.access)", constants.AnahitaAccessAdmins),
-				nodeAdmin,
-			},
-		)
-	}
+	// The owner's access measured against the owner, and the row's own
+	// against the row: right for a profile, which is its own owner here.
+	ownerGate := levelGate("owner.access", "owner", viewer)
+	nodeGate := levelGate("node.access", "node", viewer)
 
 	// A post is judged by its owner and its own audience. A reply has no
 	// audience of its own and is owned by its author, so it is judged by the
@@ -159,50 +67,4 @@ func SetSearchAccessQuery(sb sq.SelectBuilder, viewer *entities.Viewer) sq.Selec
 	})
 
 	return sb
-}
-
-func relViewerFollows(alias string, viewerID int64) sq.Sqlizer {
-	return sq.Expr(`
-        EXISTS (
-          SELECT 1 FROM edges e
-          WHERE e.type = ?
-            AND e.node_a_id = ?
-            AND e.node_b_id = `+alias+`.id
-        )`, constants.EdgeFollowEntityType, viewerID)
-}
-
-func relAliasFollowsViewer(alias string, viewerID int64) sq.Sqlizer {
-	return sq.Expr(`
-        EXISTS (
-          SELECT 1 FROM edges e
-          WHERE e.type = ?
-            AND e.node_a_id = `+alias+`.id
-            AND e.node_b_id = ?
-        )`, constants.EdgeFollowEntityType, viewerID)
-}
-
-func relViewerAdmins(alias string, viewerID int64) sq.Sqlizer {
-	return sq.Expr(`
-        EXISTS (
-          SELECT 1 FROM edges e
-          WHERE e.type = ?
-            AND e.node_a_id = ?
-            AND e.node_b_id = `+alias+`.id
-        )`, constants.EdgeActorAdminEntityType, viewerID)
-}
-
-// If alias is a person actor: myself ⇒ viewer == alias.id
-// Else (group/event/...): myself ⇒ viewer admins alias
-func relSelfOrAdmin(alias string, viewerID int64) sq.Sqlizer {
-	return sq.Expr(`
-        (
-          (`+alias+`.type LIKE 'node.actor.person-service.person.%' AND `+alias+`.id = ?)
-          OR
-          (`+alias+`.type NOT LIKE 'node.actor.person-service.person.%' AND EXISTS (
-              SELECT 1 FROM edges e
-              WHERE e.type = ?
-                AND e.node_a_id = ?
-                AND e.node_b_id = `+alias+`.id
-          ))
-        )`, viewerID, constants.EdgeActorAdminEntityType, viewerID)
 }

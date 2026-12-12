@@ -184,42 +184,7 @@ func mediumAccessCondition(viewer *entities.Viewer) sq.Sqlizer {
 // were written out twice — which is how the feed's copy came to check a
 // different column from this one.
 func accessGate(column string, viewer *entities.Viewer) sq.Sqlizer {
-	vID := viewer.ID
-	follows := relViewerFollowsOwner(vID)
-	leaders := relOwnerFollowsViewer(vID)
-	mutual := sq.And{follows, leaders}
-	isAdmin := relViewerAdminsOwner(vID)
-
-	in := func(level string) sq.Sqlizer {
-		return sq.Expr("FIND_IN_SET(?, "+column+")", level)
-	}
-
-	gate := sq.Or{
-		sq.Expr(column + " IS NULL"),
-		in(constants.AnahitaAccessPublic),
-	}
-	if vID == 0 {
-		return gate
-	}
-
-	return append(gate,
-		in(constants.AnahitaAccessRegistered),
-
-		// myself (person ⇒ self, non-person ⇒ admin)
-		sq.And{in(constants.AnahitaAccessMyself), relSelfOrAdminForOwner(vID)},
-
-		// followers (inclusive: follow/leader/mutual/admin)
-		sq.And{in(constants.AnahitaAccessFollowers), sq.Or{follows, leaders, mutual, isAdmin}},
-
-		// leaders (inclusive: leader/mutual/admin)
-		sq.And{in(constants.AnahitaAccessLeaders), sq.Or{leaders, mutual, isAdmin}},
-
-		// mutuals (inclusive: mutual/admin)
-		sq.And{in(constants.AnahitaAccessMutuals), sq.Or{mutual, isAdmin}},
-
-		// admins
-		sq.And{in(constants.AnahitaAccessAdmins), isAdmin},
-	)
+	return levelGate(column, "owner", viewer)
 }
 
 // notLeftByBlocked keeps out a post somebody left on a profile whose owner
