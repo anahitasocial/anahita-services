@@ -1646,7 +1646,11 @@
   "tags": [
     {
       "description": "Likes",
-      "name": "like-service"
+      "name": "like-service",
+      "x-federated": [
+        "fediverse",
+        "bluesky"
+      ]
     }
   ]
 }

@@ -1,5 +1,7 @@
 # Notifications
 
+Stays on this server.
+
 What people are told, in the app, about what others do: who is told what,
 who never is, how a notification goes when what it tells of goes, and how
 they are delivered. The plan they follow is

@@ -3214,7 +3214,11 @@
   "tags": [
     {
       "description": "Photo posts",
-      "name": "photo-service"
+      "name": "photo-service",
+      "x-federated": [
+        "fediverse",
+        "bluesky"
+      ]
     }
   ]
 }

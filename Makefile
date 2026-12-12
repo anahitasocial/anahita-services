@@ -941,6 +941,7 @@ schema_test:
 docs_check:
 	python3 scripts/check_docs_links.py
 	python3 scripts/check_docs_lists.py
+	python3 scripts/check_docs_federated.py
 
 test: schema_test docs_check
 	@echo "Checking legacy/upgrade.sql statement order..."

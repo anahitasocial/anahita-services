@@ -18,6 +18,11 @@ order to read them.
 | Call the services from your own, over gRPC | [Services over gRPC](grpc.md) |
 | Know what the licences allow | [Licensing](licensing.md) |
 
+Each page about a feature says first where what it describes goes: "On the
+fediverse and Bluesky", "On the fediverse; not on Bluesky" or "Stays on this
+server", and what differs within the page. So does each part of the
+[API reference](api/index.html).
+
 Changing Anahita's own code? Begin with [AGENTS.md](../AGENTS.md).
 
 ## Contents

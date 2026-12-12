@@ -21,6 +21,7 @@ nav ul { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-wra
 nav { padding-bottom: 16px; }
 .group { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .service .group { margin: 0; }
+.federated { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
 .service h2 { margin-top: 0; }
 nav li a { display: inline-block; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; }
 .count { color: var(--muted); font-size: 12px; }
@@ -106,6 +107,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <section id="profiles" class="service">
 <p class="group">Profiles</p>
 <h2>Profiles <code>actor-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>What every profile has, whatever its kind (<a href="../profiles.md">profiles.md</a>): who may see it and what may be posted on it, its admins, being turned off, archived, deleted and restored, being featured, and what its photos and videos start with about being downloaded. Each kind has these at its own address, <code>/people/</code>, <code>/groups/</code>, <code>/events/</code> or <code>/channels/</code>, and they are listed under each kind as every profile&#39;s. Here as well: which profile an alias is, of any kind.</p>
 <details class="route" id="getActorsByAlias" data-search="get /actors/{alias} what profile an alias is of any kind: what its own address begins with, and its id. the web app finds `/@ana` by it.
 
@@ -133,6 +135,7 @@ who may call it: anyone, signed in or not.">
 <section id="people" class="service">
 <p class="group">Profiles</p>
 <h2>People <code>actor-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>Somebody with an account, at their username (<a href="../people.md">people.md</a>): their own posts and replies, who may quote them, the photos and videos they are tagged in, and what they show of their reposts. A person is made by signing up (auth-service), not here.</p>
 <details class="route" id="getPeople" data-search="get /people/ people those the viewer may see. each a full profile, or, for one the viewer may only ask to follow, what a stranger is shown of it (`restricted`).
 
@@ -892,6 +895,7 @@ who may call it: somebody signed in, who has just proved who they are again.">
 <section id="groups" class="service">
 <p class="group">Profiles</p>
 <h2>Groups <code>actor-service</code></h2>
+<p class="federated">On the fediverse; not on Bluesky.</p>
 <p>Made by somebody signed in, looked after by its admins, and followed by people (<a href="../groups.md">groups.md</a>): its rules, agreed to before following it, and the events it hosts.</p>
 <details class="route" id="getGroups" data-search="get /groups/ groups those the viewer may see. each a full profile, or, for one the viewer may only ask to follow, what a stranger is shown of it (`restricted`).
 
@@ -1643,6 +1647,7 @@ who may call it: somebody signed in.">
 <section id="events" class="service">
 <p class="group">Profiles</p>
 <h2>Events <code>actor-service</code></h2>
+<p class="federated">Stays on this server.</p>
 <p>A group with a time and a place (<a href="../events.md">events.md</a>): going or maybe, who is going, a file for a calendar, calling it off, its rules, and what is on for everybody.</p>
 <details class="route" id="getEvents" data-search="get /events/ what is on every event still to come or on now that the viewer may see, whoever hosts it, not called off, soonest first.
 
@@ -2462,6 +2467,7 @@ who may call it: somebody signed in.">
 <section id="channels" class="service">
 <p class="group">Profiles</p>
 <h2>Channels <code>actor-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>A channel&#39;s feed as a profile (<a href="../channels.md">channels.md</a>), followed here and from the fediverse, and looked after by its admins. It is made by connecting the site, which proves its domain (syndication-service, <code>POST /channels/_connect</code>), so it has no route here to make one.</p>
 <details class="route" id="getChannels" data-search="get /channels/ channels those the viewer may see. each a full profile, or, for one the viewer may only ask to follow, what a stranger is shown of it (`restricted`).
 
@@ -3074,6 +3080,7 @@ who may call it: somebody signed in.">
 <section id="auth-service" class="service">
 <p class="group">Accounts and the graph</p>
 <h2>Accounts and signing in <code>auth-service</code></h2>
+<p class="federated">Stays on this server.</p>
 <p>Signing up, signing in and out, and the OAuth 2.0 and OpenID Connect server every app signs in through (<a href="../oauth.md">oauth.md</a>); what proves who somebody is (passwords, codes, passkeys, two-factor authentication) and changing it; invitations and the approval queue; and the installation&#39;s description of itself (NodeInfo).</p>
 <details class="route" id="getWellKnownJwksJson" data-search="get /.well-known/jwks.json the keys tokens are signed with the public halves, as a json web key set (rfc 7517): what every service checks a token&#39;s signature with.
 
@@ -5388,6 +5395,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <section id="socialgraph-service" class="service">
 <p class="group">Accounts and the graph</p>
 <h2>Following, blocking and muting <code>socialgraph-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>Who follows whom, asking to follow a profile that is not open to all, invitations to follow a group or an event, blocks, and mutes (<a href="../permissions.md">permissions.md</a>).</p>
 <details class="route" id="getSocialgraphInvites" data-search="get /socialgraph/invites/ the viewer&#39;s invitations to follow a group or an event.
 
@@ -6084,6 +6092,7 @@ who may call it: somebody signed in.">
 <section id="identity-image-service" class="service">
 <p class="group">Accounts and the graph</p>
 <h2>Profile and cover photos <code>identity-image-service</code></h2>
+<p class="federated">On the fediverse; not on Bluesky.</p>
 <p>A profile&#39;s photo, which stands for it, and the cover photo across the top of a profile or a post. The code calls the first an avatar.</p>
 <details class="route" id="postAvatarsByNodeId" data-search="post /avatars/{node_id}/ set the avatar of a profile replaces any there was, which is removed from storage. answers with each size of the new one, at addresses good for a short while.
 
@@ -6315,6 +6324,7 @@ who may call it: anyone, signed in or not.">
 <section id="notification-service" class="service">
 <p class="group">Accounts and the graph</p>
 <h2>Notifications <code>notification-service</code></h2>
+<p class="federated">Stays on this server.</p>
 <p>What the viewer is told of: who followed them, liked, replied to or reposted what they wrote, and the rest; and what they asked to be told about.</p>
 <details class="route" id="getNotifications" data-search="get /notifications/ the viewer&#39;s notifications the latest first, each with who did what to what, as they are now.
 
@@ -6512,6 +6522,7 @@ who may call it: somebody signed in, with a token that carries `notifications:wr
 <section id="recommendation-service" class="service">
 <p class="group">Accounts and the graph</p>
 <h2>Recommendations <code>recommendation-service</code></h2>
+<p class="federated">Stays on this server.</p>
 <p>Who the viewer might follow, with the reasons, worked out from the graph by rules and no model; and the viewer&#39;s own choices about it. Optional: an installation may not run it, or may run another service that answers these routes (<a href="../recommendations.md">recommendations.md</a>).</p>
 <details class="route" id="getRecommendationsActors" data-search="get /recommendations/actors who the viewer might follow people, groups and events, best first, each with why. nobody the viewer follows already, nobody on either side of a block with them, nobody they dismissed, and nobody who asked not to be suggested: the whole list is under who is never suggested in recommendations.md.
 
@@ -6664,6 +6675,7 @@ who may call it: somebody signed in.">
 <section id="import-export-service" class="service">
 <p class="group">Accounts and the graph</p>
 <h2>Data exports and imports <code>import-export-service</code></h2>
+<p class="federated">Stays on this server.</p>
 <p>A person&#39;s copy of their own data: asking for one, seeing how it is getting on, fetching it and giving it up (<a href="../data-export.md">data-export.md</a>); and bringing their lists in from a file (<a href="../imports.md">imports.md</a>). Optional: an installation may not run it.</p>
 <details class="route" id="getExports" data-search="get /exports the viewer&#39;s exports and how often they may ask, how long an archive is kept, and when they may next ask.
 
@@ -6887,6 +6899,7 @@ who may call it: somebody signed in.">
 <section id="text-service" class="service">
 <p class="group">Posts</p>
 <h2>Notes, articles and topics <code>text-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>Posts of words: notes (short, and every reply), articles and topics; threads of replies; quotes; and the posts a person saves.</p>
 <details class="route" id="getArticlesById" data-search="get /articles/{id} one article a reply is read by whoever may read the post at the top of its thread.
 
@@ -8399,6 +8412,7 @@ who may call it: anyone, signed in or not.">
 <section id="photo-service" class="service">
 <p class="group">Posts</p>
 <h2>Photo posts <code>photo-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>Posts of up to twenty pictures (PHOTO_MAX_FILES), each with what it shows, and replies with pictures (<a href="../photos.md">photos.md</a>).</p>
 <details class="route" id="getPhotosById" data-search="get /photos/{id} one photo post who may call it: anyone, signed in or not.">
 <summary><span class="method get">GET</span> <code class="path">/photos/{id}</code> <span class="summary">One photo post</span></summary>
@@ -8918,6 +8932,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <section id="video-service" class="service">
 <p class="group">Posts</p>
 <h2>Video and audio posts <code>video-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>Posts of a video, a GIF or an animated PNG, sent straight to storage in parts and made ready by a worker in several sizes; and replies with one. Audio posts too: a sound uploaded or recorded, made one M4A at an even loudness, with its cover, its waveform and a listening card for Bluesky, at <code>/audio/{id}</code> in the web app and <code>/videos/{id}</code> here (<a href="../audio.md">audio.md</a>). Optional: off until the installation turns video on (<code>AUDIO_UPLOADS</code> for sound).</p>
 <details class="route" id="getVideosElsewhereById" data-search="get /videos/elsewhere/{id} how a video from another server stands waiting or working while it is copied; ready, with `video`; failed, with why, when the post is to lead to its page instead; removed when there is no copy, and it is to be asked for again.
 
@@ -9549,6 +9564,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <section id="audio" class="service">
 <p class="group">Posts</p>
 <h2>Audio posts <code>video-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>A sound posted or recorded: one M4A at an even loudness, with its cover, its waveform and its listening card (<a href="../audio.md">audio.md</a>). It is begun, read, changed and deleted at the routes a video is, <code>/videos/...</code>; <code>GET /videos/{owner_id}/?type=audio</code> is a profile&#39;s audio posts, and <code>GET /videos/{id}/files/{name}</code> its <code>audio.m4a</code>, <code>cover.jpg</code>, <code>picture.jpg</code> and <code>card.jpg</code>. What is a sound&#39;s alone is here.</p>
 <details class="route" id="postVideosUploadsByIdCover" data-search="post /videos/uploads/{id}/cover a sound&#39;s cover, while it is sent a picture, jpeg, png, webp or gif, at most 15 mb, as the multipart field `cover`, before the upload is complete. the worker makes it the post&#39;s cover, in place of a picture the file carries, so it is there when the post first goes out.
 
@@ -9580,6 +9596,7 @@ who may call it: somebody signed in.">
 <section id="collections" class="service">
 <p class="group">Posts</p>
 <h2>Collections <code>curation-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>Posts of any kind, gathered and put in the order their editors choose.</p>
 <details class="route" id="getCollectionsForByPostId" data-search="get /collections/for/{post_id} which of a profile&#39;s collections hold a post the ids of the ones the viewer may see, of the viewer&#39;s own unless `owner_id` names another profile: what add to collection ticks.
 
@@ -10275,6 +10292,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <section id="timelines" class="service">
 <p class="group">Posts</p>
 <h2>Timelines <code>curation-service</code></h2>
+<p class="federated">On the fediverse; not on Bluesky.</p>
 <p>Posts of any kind, each with a date as precise as it is known (a year, a month, a day, or a day and a time) and a caption, read in the order of their dates, oldest first unless the timeline says <code>newest_first</code>. The same routes as a collection&#39;s, at <code>/timelines</code>; putting a post in takes its date and caption, and changes them for one in it already.</p>
 <details class="route" id="getTimelinesForByPostId" data-search="get /timelines/for/{post_id} which of a profile&#39;s timelines hold a post the ids of the ones the viewer may see, of the viewer&#39;s own unless `owner_id` names another profile: what add to timeline ticks.
 
@@ -11006,6 +11024,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <section id="like-service" class="service">
 <p class="group">Posts</p>
 <h2>Likes <code>like-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>Liking a post or a reply, and who has liked it.</p>
 <details class="route" id="getLikesByNodeId" data-search="get /likes/{node_id}/ who likes it the people who like a post or a reply that the viewer may see, each saying how they stand with the viewer. somebody its owner or author has blocked is left out (permissions.md).
 
@@ -11091,6 +11110,7 @@ who may call it: somebody signed in, with a token that carries `likes:write`.">
 <section id="link-preview-service" class="service">
 <p class="group">Posts</p>
 <h2>Link previews <code>link-preview-service</code></h2>
+<p class="federated">Stays on this server.</p>
 <p>The card of a link: what a page says of itself, read by this installation, with its picture kept here. Optional: an installation may not run it (<a href="../link-previews.md">link-previews.md</a>).</p>
 <details class="route" id="getInternalLinkPreviews" data-search="get /internal/link-previews the preview of a link, for another service **inside the installation only:** activitypub-service asks it for the card of a link in a post that came from another server. the gateway sends nobody from outside here.
 
@@ -11195,6 +11215,7 @@ who may call it: anyone, signed in or not.">
 <section id="hashtag-service" class="service">
 <p class="group">Posts</p>
 <h2>Hashtags <code>hashtag-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>The hashtags written in posts, and the posts each one is in.</p>
 <details class="route" id="getHashtags" data-search="get /hashtags/ hashtags who may call it: anyone, signed in or not.">
 <summary><span class="method get">GET</span> <code class="path">/hashtags/</code> <span class="summary">Hashtags</span></summary>
@@ -11440,6 +11461,7 @@ who may call it: anyone, signed in or not.">
 <section id="location-service" class="service">
 <p class="group">Posts</p>
 <h2>Locations <code>location-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>Locations posts can be tied to: placed on a map, or found from an address, and the posts tied to each.</p>
 <details class="route" id="getLocations" data-search="get /locations/ locations found by words, near a point, or the locations one post is tied to.
 
@@ -11717,6 +11739,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <section id="feed-service" class="service">
 <p class="group">Posts</p>
 <h2>Feeds <code>feed-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>The home feed and a profile&#39;s posts, custom feeds that a person makes and names (<a href="../feeds.md">feeds.md</a>), and reposts.</p>
 <details class="route" id="postFeeds" data-search="post /feeds/ make a custom feed who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method post">POST</span> <code class="path">/feeds/</code> <span class="summary">Make a custom feed</span></summary>
@@ -12182,6 +12205,7 @@ who may call it: somebody signed in.">
 <section id="search-service" class="service">
 <p class="group">Posts</p>
 <h2>Search <code>search-service</code></h2>
+<p class="federated">Stays on this server.</p>
 <p>Finding posts, profiles and custom feeds by their words.</p>
 <details class="route" id="getSearch" data-search="get /search/ search posts, profiles and custom feeds whose words match, of those the viewer may see. search applies a post&#39;s audience and its profile&#39;s, but not the exceptions that let a profile&#39;s owner and a post&#39;s author see their own (permissions.md), so it may not find one&#39;s own restricted posts. each person, group and event found says how it stands with the viewer, and each event when it is.
 
@@ -12283,6 +12307,7 @@ who may call it: somebody signed in.">
 <section id="activitypub-service" class="service">
 <p class="group">Fediverse and Bluesky</p>
 <h2>The fediverse <code>activitypub-service</code></h2>
+<p class="federated">On the fediverse; not on Bluesky.</p>
 <p>This installation on the fediverse, by ActivityPub: what other servers ask of it and send to it, a person&#39;s choice to be on it, finding somebody elsewhere, and the servers it refuses (<a href="../federation.md">federation.md</a>). Optional: an installation may not run it.</p>
 <details class="route" id="getWellKnownHostMeta" data-search="get /.well-known/host-meta where webfinger is an xrd document (rfc 6415), for servers that look for webfinger this way.
 
@@ -13127,6 +13152,7 @@ who may call it: anyone, signed in or not.">
 <section id="atproto-service" class="service">
 <p class="group">Fediverse and Bluesky</p>
 <h2>Bluesky <code>atproto-service</code></h2>
+<p class="federated">On Bluesky; not on the fediverse.</p>
 <p>Finding and following people on Bluesky, and a person&#39;s own Bluesky account connected, which what they do here is written as. Optional: an installation may not run it (<a href="../federation.md">federation.md</a>, Bluesky).</p>
 <details class="route" id="getAtprotoLookup" data-search="get /atproto/lookup find somebody on bluesky they are kept here, so that they can be followed as anybody is. thirty lookups in ten minutes.
 
@@ -13305,6 +13331,7 @@ who may call it: somebody signed in.">
 <section id="syndication-service" class="service">
 <p class="group">Fediverse and Bluesky</p>
 <h2>Channels <code>syndication-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>A channel&#39;s feed: a website&#39;s feed found, its domain proved, and the feed connected to a channel its admins look after, whose notes are then the feed&#39;s items (<a href="../channels.md">channels.md</a>). Who may connect one is CHANNELS_FROM, administrators unless the installation says otherwise.</p>
 <details class="route" id="postChannelsConnect" data-search="post /channels/_connect begin connecting a channel the site&#39;s feed is found: the address itself, or the feed the page names with `&lt;link rel=&#34;alternate&#34;&gt;`. it must be on the site&#39;s domain. the answer is the token, to be put in a txt record or a file.
 
@@ -13831,6 +13858,7 @@ who may call it: somebody signed in.">
 <section id="abuse-report-service" class="service">
 <p class="group">Run a server</p>
 <h2>Abuse reports <code>abuse-report-service</code></h2>
+<p class="federated">On the fediverse and Bluesky.</p>
 <p>Reporting a post, a reply or a profile, and the administrators&#39; queue of what was reported. Optional: an installation may not run it (<a href="../abuse-reports.md">abuse-reports.md</a>).</p>
 <details class="route" id="postAbuseReports" data-search="post /abuse-reports report something nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. a thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. twenty reports an hour at most. with `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server&#39;s (`rule_profile_id` 0, from `get /site`) or those of the group or event it is in, or is (its id). with `forward`, a post or a profile from another server on the fediverse is reported there too, by this server, as a `flag` with the reason in english and the reporter&#39;s words, never their name; one from bluesky, to bluesky&#39;s moderators from the reporter&#39;s own connected account, which they see (`forwarded_to` is then `bsky.app`).
 

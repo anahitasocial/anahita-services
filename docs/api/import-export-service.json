@@ -775,7 +775,8 @@
   "tags": [
     {
       "description": "Data exports and imports",
-      "name": "import-export-service"
+      "name": "import-export-service",
+      "x-federated": []
     }
   ]
 }

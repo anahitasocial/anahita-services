@@ -60,6 +60,10 @@ func Check(t T, e *echo.Echo, s *Service, file string) {
 		}
 	}
 
+	for _, name := range s.unsaid() {
+		t.Errorf("%s says nothing of the networks what it makes goes out to: give it Federates (apidoc.Fediverse, apidoc.Bluesky, or apidoc.Here for none)", name)
+	}
+
 	doc, err := s.Document(".")
 	if err != nil {
 		t.Fatalf("describing %s: %v", s.Name, err)

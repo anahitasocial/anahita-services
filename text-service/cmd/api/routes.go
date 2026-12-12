@@ -36,7 +36,7 @@ func NewRoutes(
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("text-service", "Notes, articles and topics",
 		"Posts of words: notes (short, and every reply), articles and topics; threads of replies; "+
-			"quotes; and the posts a person saves.")
+			"quotes; and the posts a person saves.").Federates(apidoc.Fediverse, apidoc.Bluesky)
 	api := doc.On(e)
 
 	// What is described the same way for each kind of post.

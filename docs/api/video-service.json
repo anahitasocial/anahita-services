@@ -3730,12 +3730,20 @@
   "tags": [
     {
       "description": "Video and audio posts",
-      "name": "video-service"
+      "name": "video-service",
+      "x-federated": [
+        "fediverse",
+        "bluesky"
+      ]
     },
     {
       "description": "Audio posts",
       "name": "audio",
       "x-about": "A sound posted or recorded: one M4A at an even loudness, with its cover, its waveform and its listening card (audio.md). It is begun, read, changed and deleted at the routes a video is, `/videos/...`; `GET /videos/{owner_id}/?type=audio` is a profile's audio posts, and `GET /videos/{id}/files/{name}` its `audio.m4a`, `cover.jpg`, `picture.jpg` and `card.jpg`. What is a sound's alone is here.",
+      "x-federated": [
+        "fediverse",
+        "bluesky"
+      ],
       "x-service": "video-service"
     }
   ]

@@ -36,7 +36,7 @@ func NewRoutes(
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("feed-service", "Feeds",
 		"The home feed and a profile's posts, custom feeds that a person makes and names "+
-			"(feeds.md), and reposts.")
+			"(feeds.md), and reposts.").Federates(apidoc.Fediverse, apidoc.Bluesky)
 	api := doc.On(e)
 
 	// definition is the refusal of a custom feed's definition, for every

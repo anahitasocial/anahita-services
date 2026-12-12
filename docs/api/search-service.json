@@ -1578,7 +1578,8 @@
   "tags": [
     {
       "description": "Search",
-      "name": "search-service"
+      "name": "search-service",
+      "x-federated": []
     }
   ]
 }

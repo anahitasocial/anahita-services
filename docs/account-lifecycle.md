@@ -2,6 +2,8 @@
 
 [Documentation](README.md) › Account lifecycle
 
+On the fediverse and Bluesky: what is deleted here is taken back from where it went.
+
 What can happen to a person's account or a group: disabling, archiving,
 deleting and purging. It covers who may do each, what each removes, and how a
 super administrator clears out accounts nobody uses.

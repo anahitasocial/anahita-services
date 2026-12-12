@@ -1,5 +1,7 @@
 # How things are found
 
+Stays on this server.
+
 There are seven ways somebody comes across a post or a profile on Anahita:
 their home page, a custom feed, search, a hashtag's or a location's posts,
 suggestions of whom to follow, what is trending, and the list of events

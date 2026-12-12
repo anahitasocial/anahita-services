@@ -13,8 +13,8 @@ import (
 // a route every kind has, explained once in a section of its own.
 func kinds(e *echo.Echo) *Service {
 	s := NewService("thing-service", "Things", "Things, for the tests.").
-		Section("all-things", "Things", "What every thing has.").
-		Section("gadgets", "Gadgets", "What only a gadget has.")
+		Section("all-things", "Things", "What every thing has.", Here).
+		Section("gadgets", "Gadgets", "What only a gadget has.", Bluesky, Fediverse)
 	api := s.On(e)
 	api.In("all-things").GET("/things/:alias", nothing).
 		Summary("Any thing").
@@ -53,6 +53,29 @@ func TestSectionsAreTagsOfTheirOwn(t *testing.T) {
 	if gadget["name"] != "gadgets" || gadget["description"] != "Gadgets" ||
 		gadget["x-service"] != "thing-service" || gadget["x-about"] != "What only a gadget has." {
 		t.Errorf("the gadgets' tag: %s", jsonOf(gadget))
+	}
+	// The networks in one order, whatever order they were said in; none
+	// for what stays here.
+	if got := jsonOf(gadget["x-federated"]); got != `["fediverse","bluesky"]` {
+		t.Errorf("the gadgets' networks: %s", got)
+	}
+	if got := jsonOf(tags[0].(map[string]any)["x-federated"]); got != `[]` {
+		t.Errorf("every thing's networks: %s, want none", got)
+	}
+}
+
+// What the reference says of each part's networks, in the words the docs
+// open their pages with.
+func TestFederatedWords(t *testing.T) {
+	for want, networks := range map[string][]Network{
+		"On the fediverse and Bluesky.":     {Bluesky, Fediverse},
+		"On the fediverse; not on Bluesky.": {Fediverse},
+		"On Bluesky; not on the fediverse.": {Bluesky},
+		"Stays on this server.":             {Here},
+	} {
+		if got := FederatedWords(Federated(networks)); got != want {
+			t.Errorf("%v: %q, want %q", networks, got, want)
+		}
 	}
 }
 

@@ -44,22 +44,22 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 				"featured, and what its photos and videos start with about being downloaded. Each "+
 				"kind has these at its own address, `/people/`, `/groups/`, `/events/` or "+
 				"`/channels/`, and they are listed under each kind as every profile's. Here as well: "+
-				"which profile an alias is, of any kind.").
+				"which profile an alias is, of any kind.", apidoc.Fediverse, apidoc.Bluesky).
 		Section("people", "People",
 			"Somebody with an account, at their username (people.md): their own posts and "+
 				"replies, who may quote them, the photos and videos they are tagged in, and what they "+
-				"show of their reposts. A person is made by signing up (auth-service), not here.").
+				"show of their reposts. A person is made by signing up (auth-service), not here.", apidoc.Fediverse, apidoc.Bluesky).
 		Section("groups", "Groups",
 			"Made by somebody signed in, looked after by its admins, and followed by people "+
-				"(groups.md): its rules, agreed to before following it, and the events it hosts.").
+				"(groups.md): its rules, agreed to before following it, and the events it hosts.", apidoc.Fediverse).
 		Section("events", "Events",
 			"A group with a time and a place (events.md): going or maybe, who is going, a file "+
-				"for a calendar, calling it off, its rules, and what is on for everybody.").
+				"for a calendar, calling it off, its rules, and what is on for everybody.", apidoc.Here).
 		Section("channels", "Channels",
 			"A channel's feed as a profile (channels.md), followed here and from the fediverse, "+
 				"and looked after by its admins. It is made by connecting the site, which proves its "+
 				"domain (syndication-service, `POST /channels/_connect`), so it has no route here to "+
-				"make one.")
+				"make one.", apidoc.Fediverse, apidoc.Bluesky)
 	api := doc.On(e)
 
 	// Each kind of profile keeps its own address, /people/, /groups/,

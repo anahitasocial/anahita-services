@@ -39,7 +39,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("import-export-service", "Data exports and imports",
 		"A person's copy of their own data: asking for one, seeing how it is getting on, fetching "+
 			"it and giving it up (data-export.md); and bringing their lists in from a file "+
-			"(imports.md). Optional: an installation may not run it.")
+			"(imports.md). Optional: an installation may not run it.").Federates(apidoc.Here)
 	api := doc.On(e)
 
 	// --- Exports ---

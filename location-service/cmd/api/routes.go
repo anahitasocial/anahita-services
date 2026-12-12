@@ -38,7 +38,7 @@ func NewRoutes(
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("location-service", "Locations",
 		"Locations posts can be tied to: placed on a map, or found from an address, and the posts "+
-			"tied to each.")
+			"tied to each.").Federates(apidoc.Fediverse, apidoc.Bluesky)
 	api := doc.On(e)
 
 	// The scopes the writes ask for: changing a location itself, and

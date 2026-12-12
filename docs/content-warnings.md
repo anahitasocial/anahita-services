@@ -2,6 +2,8 @@
 
 [Documentation](README.md) › Content warnings
 
+On the fediverse and Bluesky: a warning goes with its post.
+
 A post can carry a content warning: what it holds, said by its author, so
 that a reader sees the warning first and chooses whether to see the post.
 Nothing is removed for being sensitive; the reader is asked. This page covers

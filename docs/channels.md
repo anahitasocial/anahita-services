@@ -1,5 +1,7 @@
 # Channels
 
+On the fediverse and Bluesky, once its admins turn the fediverse on or connect its Bluesky account.
+
 A channel is a profile for an organization, a brand or a project that only
 it posts on. Its admins write as it: the channel is the author shown of
 everything on it, and its followers reply, like, repost and quote, and post

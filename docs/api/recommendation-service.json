@@ -1753,7 +1753,8 @@
   "tags": [
     {
       "description": "Recommendations",
-      "name": "recommendation-service"
+      "name": "recommendation-service",
+      "x-federated": []
     }
   ]
 }

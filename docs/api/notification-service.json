@@ -1984,7 +1984,8 @@
   "tags": [
     {
       "description": "Notifications",
-      "name": "notification-service"
+      "name": "notification-service",
+      "x-federated": []
     }
   ]
 }

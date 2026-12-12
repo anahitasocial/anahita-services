@@ -1347,7 +1347,11 @@
   "tags": [
     {
       "description": "Channels",
-      "name": "syndication-service"
+      "name": "syndication-service",
+      "x-federated": [
+        "fediverse",
+        "bluesky"
+      ]
     }
   ]
 }

@@ -1,5 +1,7 @@
 # Groups
 
+On the fediverse; not on Bluesky. A group is on the fediverse once one of its admins turns it on.
+
 A group is a profile made by somebody signed in, looked after by its admins,
 and followed by people: a class, a newsroom's desk, a reading group, a team.
 A group has **followers**, never members. What every profile has, a group

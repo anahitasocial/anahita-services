@@ -2,6 +2,8 @@
 
 [Documentation](README.md) › The language of a post
 
+On the fediverse and Bluesky: a post's language goes with it.
+
 Every post can say which language it is written in. This page covers what is
 stored, how it is chosen, and what uses it.
 

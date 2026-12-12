@@ -32,7 +32,7 @@ func NewRoutes(
 // the descriptions: docs/api/like-service.json is made of them.
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("like-service", "Likes",
-		"Liking a post or a reply, and who has liked it.")
+		"Liking a post or a reply, and who has liked it.").Federates(apidoc.Fediverse, apidoc.Bluesky)
 	api := doc.On(e)
 
 	// --- Likes ---

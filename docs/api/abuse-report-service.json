@@ -2367,7 +2367,11 @@
   "tags": [
     {
       "description": "Abuse reports",
-      "name": "abuse-report-service"
+      "name": "abuse-report-service",
+      "x-federated": [
+        "fediverse",
+        "bluesky"
+      ]
     }
   ]
 }

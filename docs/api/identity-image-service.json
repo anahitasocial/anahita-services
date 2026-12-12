@@ -684,7 +684,10 @@
   "tags": [
     {
       "description": "Profile and cover photos",
-      "name": "identity-image-service"
+      "name": "identity-image-service",
+      "x-federated": [
+        "fediverse"
+      ]
     }
   ]
 }

@@ -29,7 +29,7 @@ func NewRoutes(handler *handlers.Handlers, authorize echo.MiddlewareFunc) *Route
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("abuse-report-service", "Abuse reports",
 		"Reporting a post, a reply or a profile, and the administrators' queue of what was "+
-			"reported. Optional: an installation may not run it (abuse-reports.md).")
+			"reported. Optional: an installation may not run it (abuse-reports.md).").Federates(apidoc.Fediverse, apidoc.Bluesky)
 	api := doc.On(e)
 
 	// The scope each kind of route asks for: making a report is the

@@ -55,8 +55,71 @@ type Service struct {
 	Title       string
 	Description string
 
+	// The networks what its own routes make goes out to, for a service
+	// whose routes are not all in sections (Federates).
+	federates []Network
+
 	routes   []*Route
 	sections []Section
+}
+
+// Network is a network beyond this server: what a part of the API makes
+// goes out to it, or stays here. Every part says which, so that whoever
+// reads the reference knows at once (anahita-web docs/plans/roadmap.md,
+// the user, 2026-12-11).
+type Network string
+
+const (
+	// The fediverse: ActivityPub servers.
+	Fediverse Network = "fediverse"
+	// Bluesky: the AT Protocol, through the accounts people connect.
+	Bluesky Network = "bluesky"
+	// None: what it makes stays on this server. Said, not left out, so
+	// that a part nobody thought about is told apart from one that stays.
+	Here Network = "here"
+)
+
+// Federates says which networks what the service's own routes make goes
+// out to: apidoc.Here for none.
+func (s *Service) Federates(on ...Network) *Service {
+	s.federates = on
+	return s
+}
+
+// Federated is a part's networks as the reference writes them: the
+// networks in a fixed order, none for Here, nil when nothing was said.
+func Federated(on []Network) []string {
+	if len(on) == 0 {
+		return nil
+	}
+	networks := []string{}
+	for _, want := range []Network{Fediverse, Bluesky} {
+		for _, n := range on {
+			if n == want {
+				networks = append(networks, string(n))
+				break
+			}
+		}
+	}
+	return networks
+}
+
+// FederatedWords is what the reference says of a part's networks, in the
+// words every page of the docs opens with (docs/README.md).
+func FederatedWords(networks []string) string {
+	has := map[string]bool{}
+	for _, n := range networks {
+		has[n] = true
+	}
+	switch {
+	case has[string(Fediverse)] && has[string(Bluesky)]:
+		return "On the fediverse and Bluesky."
+	case has[string(Fediverse)]:
+		return "On the fediverse; not on Bluesky."
+	case has[string(Bluesky)]:
+		return "On Bluesky; not on the fediverse."
+	}
+	return "Stays on this server."
 }
 
 // Section is a part of a service's routes that is shown as its own: one kind
@@ -71,12 +134,15 @@ type Section struct {
 	// What it is called, and what is particular to it.
 	Title       string
 	Description string
+	// The networks what its routes make goes out to: Here for none.
+	Federates []Network
 }
 
 // Section adds a part of the service's routes, which a Router given it with
-// In puts its routes in.
-func (s *Service) Section(name, title, description string) *Service {
-	s.sections = append(s.sections, Section{Name: name, Title: title, Description: description})
+// In puts its routes in, and the networks what they make goes out to:
+// apidoc.Here for none.
+func (s *Service) Section(name, title, description string, on ...Network) *Service {
+	s.sections = append(s.sections, Section{Name: name, Title: title, Description: description, Federates: on})
 	return s
 }
 

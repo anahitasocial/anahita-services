@@ -35,7 +35,7 @@ func NewRoutes(
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("notification-service", "Notifications",
 		"What the viewer is told of: who followed them, liked, replied to or reposted what they "+
-			"wrote, and the rest; and what they asked to be told about.")
+			"wrote, and the rest; and what they asked to be told about.").Federates(apidoc.Here)
 	api := doc.On(e)
 
 	// The scopes the routes ask for: one to read the viewer's

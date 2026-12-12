@@ -1,5 +1,7 @@
 # Bring your lists in
 
+Stays on this server; the follows it makes go out as any follow does.
+
 Somebody arriving from Mastodon, Misskey or another Anahita brings who they
 follow, block and mute, and what they saved, in a file: another Anahita's
 download, or a single CSV of Mastodon's or Misskey's. The file is read at

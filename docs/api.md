@@ -291,6 +291,16 @@ its own address alike is marked `Shared("profiles")`, written `x-shared`, and
 the reference lists it under its kind after the kind's own, pointing to the
 section that explains it ([Profiles](profiles.md#the-api)).
 
+**Where it goes.** Every tag says which networks what its routes make goes
+out to, as `x-federated`: `["fediverse", "bluesky"]`, one of them, or `[]`
+for what stays on this server. It is said where the routes are described,
+`NewService(...).Federates(apidoc.Fediverse, apidoc.Bluesky)` for a
+service's own and as `Section`'s last arguments for a section, with
+`apidoc.Here` for none, and `make test` fails for a tag that says nothing.
+The reference's page says it under each heading in the words the docs open
+their pages with ("On the fediverse; not on Bluesky."), and so does
+anahita.io, with the networks' marks.
+
 **A shape for each kind.** A shape can be another one without what it never
 has, by a field that describes only, `` _ struct{} `json:"-" apidoc:"omit=event"` ``:
 a group is sent as `ActorNode`, and described as `actor.GroupNode`, which is

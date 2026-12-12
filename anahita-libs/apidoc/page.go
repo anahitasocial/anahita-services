@@ -42,6 +42,8 @@ type pageDoc struct {
 		// A section of a service: which, and what is particular to it.
 		Service string `json:"x-service"`
 		About   string `json:"x-about"`
+		// The networks what it makes goes out to; none, it stays here.
+		Federated []string `json:"x-federated"`
 	} `json:"tags"`
 	TagGroups []struct {
 		Name string   `json:"name"`
@@ -54,19 +56,19 @@ type pageDoc struct {
 }
 
 type pageOp struct {
-	OperationID string                `json:"operationId"`
-	Summary     string                `json:"summary"`
-	Description string                `json:"description"`
-	Tags        []string              `json:"tags"`
-	Viewer      string                `json:"x-viewer"`
-	StepUp      bool                  `json:"x-step-up"`
-	Internal    bool                  `json:"x-internal"`
-	Handler     string                `json:"x-handler"`
+	OperationID string   `json:"operationId"`
+	Summary     string   `json:"summary"`
+	Description string   `json:"description"`
+	Tags        []string `json:"tags"`
+	Viewer      string   `json:"x-viewer"`
+	StepUp      bool     `json:"x-step-up"`
+	Internal    bool     `json:"x-internal"`
+	Handler     string   `json:"x-handler"`
 	// The section that explains it, for a route every kind of thing in a
 	// service has.
-	Shared string `json:"x-shared"`
-	Security    []map[string][]string `json:"security"`
-	Parameters  []struct {
+	Shared     string                `json:"x-shared"`
+	Security   []map[string][]string `json:"security"`
+	Parameters []struct {
 		Name        string         `json:"name"`
 		In          string         `json:"in"`
 		Required    bool           `json:"required"`
@@ -149,8 +151,10 @@ func Page(dir, combined string) ([]byte, error) {
 	// The services under their groups' headings, in the contents and on the
 	// page.
 	title := map[string]string{}
+	federated := map[string]string{}
 	for _, tag := range all.Tags {
 		title[tag.Name] = tag.Description
+		federated[tag.Name] = FederatedWords(tag.Federated)
 	}
 	w("<nav aria-label=\"Services\">\n")
 	for _, g := range all.TagGroups {
@@ -164,8 +168,8 @@ func Page(dir, combined string) ([]byte, error) {
 
 	for _, g := range all.TagGroups {
 		for _, name := range g.Tags {
-			w("<section id=\"%s\" class=\"service\">\n<p class=\"group\">%s</p>\n<h2>%s <code>%s</code></h2>\n<p>%s</p>\n",
-				attr(name), html.EscapeString(g.Name), html.EscapeString(title[name]), html.EscapeString(service[name]), prose(about[name]))
+			w("<section id=\"%s\" class=\"service\">\n<p class=\"group\">%s</p>\n<h2>%s <code>%s</code></h2>\n<p class=\"federated\">%s</p>\n<p>%s</p>\n",
+				attr(name), html.EscapeString(g.Name), html.EscapeString(title[name]), html.EscapeString(service[name]), html.EscapeString(federated[name]), prose(about[name]))
 			shared := false
 			for _, r := range byService[name] {
 				if r.op.Shared != "" && !shared {
@@ -538,6 +542,7 @@ nav ul { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-wra
 nav { padding-bottom: 16px; }
 .group { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .service .group { margin: 0; }
+.federated { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
 .service h2 { margin-top: 0; }
 nav li a { display: inline-block; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; }
 .count { color: var(--muted); font-size: 12px; }

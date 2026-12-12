@@ -34,7 +34,7 @@ func NewRoutes(
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("identity-image-service", "Profile and cover photos",
 		"A profile's photo, which stands for it, and the cover photo across the top of a profile "+
-			"or a post. The code calls the first an avatar.")
+			"or a post. The code calls the first an avatar.").Federates(apidoc.Fediverse)
 	api := doc.On(e)
 
 	// --- Public addresses ---

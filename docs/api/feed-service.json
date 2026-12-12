@@ -2976,7 +2976,11 @@
   "tags": [
     {
       "description": "Feeds",
-      "name": "feed-service"
+      "name": "feed-service",
+      "x-federated": [
+        "fediverse",
+        "bluesky"
+      ]
     }
   ]
 }

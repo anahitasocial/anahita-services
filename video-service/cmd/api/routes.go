@@ -40,7 +40,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"uploaded or recorded, made one M4A at an even loudness, with its cover, its "+
 			"waveform and a listening card for Bluesky, at `/audio/{id}` in the web app and "+
 			"`/videos/{id}` here (audio.md). Optional: off until the installation "+
-			"turns video on (`AUDIO_UPLOADS` for sound).").
+			"turns video on (`AUDIO_UPLOADS` for sound).").Federates(apidoc.Fediverse, apidoc.Bluesky).
 		// A page of their own in the reference (the user, 2026-11-30): what
 		// is a sound's alone. Read, changed and deleted at the routes a
 		// video is.
@@ -49,7 +49,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 				"waveform and its listening card (audio.md). It is begun, read, changed and "+
 				"deleted at the routes a video is, `/videos/...`; `GET /videos/{owner_id}/?type=audio` "+
 				"is a profile's audio posts, and `GET /videos/{id}/files/{name}` its `audio.m4a`, "+
-				"`cover.jpg`, `picture.jpg` and `card.jpg`. What is a sound's alone is here.")
+				"`cover.jpg`, `picture.jpg` and `card.jpg`. What is a sound's alone is here.", apidoc.Fediverse, apidoc.Bluesky)
 	api := doc.On(e)
 
 	// write is the scope every route that changes a post asks for.

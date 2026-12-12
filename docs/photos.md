@@ -2,6 +2,8 @@
 
 [Documentation](README.md) › Photo posts
 
+On the fediverse and Bluesky.
+
 A photo post holds up to twenty images, or fewer where the installation
 says so. This page covers how they are uploaded,
 stored, changed and removed.

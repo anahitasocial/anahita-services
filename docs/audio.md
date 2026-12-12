@@ -1,5 +1,7 @@
 # Audio posts
 
+On the fediverse and Bluesky, where an audio post plays as a video.
+
 A sound is a post of its own kind, `node.medium.video-service.audio.v1`: a
 voice note, a song, a talk, a podcast episode. It has an audience, replies,
 likes and a place in feeds like any post, and a player of its own in the

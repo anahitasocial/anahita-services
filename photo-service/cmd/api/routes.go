@@ -36,7 +36,7 @@ func NewRoutes(
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("photo-service", "Photo posts",
 		"Posts of up to twenty pictures (PHOTO_MAX_FILES), each with what it shows, and replies "+
-			"with pictures (photos.md).")
+			"with pictures (photos.md).").Federates(apidoc.Fediverse, apidoc.Bluesky)
 	api := doc.On(e)
 
 	// write is the scope every route that changes a post asks for.

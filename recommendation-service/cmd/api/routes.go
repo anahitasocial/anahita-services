@@ -31,7 +31,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("recommendation-service", "Recommendations",
 		"Who the viewer might follow, with the reasons, worked out from the graph by rules and no "+
 			"model; and the viewer's own choices about it. Optional: an installation may not run it, "+
-			"or may run another service that answers these routes (recommendations.md).")
+			"or may run another service that answers these routes (recommendations.md).").Federates(apidoc.Here)
 	api := doc.On(e)
 
 	// --- Recommendations ---

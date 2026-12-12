@@ -36,7 +36,7 @@ func NewRoutes(
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("socialgraph-service", "Following, blocking and muting",
 		"Who follows whom, asking to follow a profile that is not open to all, invitations to "+
-			"follow a group or an event, blocks, and mutes (permissions.md).")
+			"follow a group or an event, blocks, and mutes (permissions.md).").Federates(apidoc.Fediverse, apidoc.Bluesky)
 	api := doc.On(e)
 
 	// sg holds what each route takes.

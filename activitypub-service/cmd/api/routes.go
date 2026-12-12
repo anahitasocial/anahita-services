@@ -35,7 +35,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("activitypub-service", "The fediverse",
 		"This installation on the fediverse, by ActivityPub: what other servers ask of it "+
 			"and send to it, a person's choice to be on it, finding somebody elsewhere, and the "+
-			"servers it refuses (federation.md). Optional: an installation may not run it.")
+			"servers it refuses (federation.md). Optional: an installation may not run it.").Federates(apidoc.Fediverse)
 	api := doc.On(e)
 
 	// What other servers ask of this installation, and send to it.

@@ -50,13 +50,13 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	// Each kind of collection at its own path, in a section of its own,
 	// served by the same handlers, each given its kind (decision 23).
 	doc.Section("collections", "Collections",
-		"Posts of any kind, gathered and put in the order their editors choose.").
+		"Posts of any kind, gathered and put in the order their editors choose.", apidoc.Fediverse, apidoc.Bluesky).
 		Section("timelines", "Timelines",
 			"Posts of any kind, each with a date as precise as it is known (a year, a month, a day, "+
 				"or a day and a time) and a caption, read in the order of their dates, oldest "+
 				"first unless the timeline says `newest_first`. The same routes as a collection's, "+
 				"at `/timelines`; putting a post in takes its date and caption, and changes them for "+
-				"one in it already.")
+				"one in it already.", apidoc.Fediverse)
 	r.kindRoutes(r.handler.Collection, constants.Collection, write, media, nil)(api.Group("collections").In("collections"))
 	r.kindRoutes(r.handler.Timeline, constants.Timeline, write, media, strings.NewReplacer(
 		"a collection", "a timeline", "Collections", "Timelines", "collections", "timelines",

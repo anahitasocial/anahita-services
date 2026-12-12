@@ -83,7 +83,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		"Signing up, signing in and out, and the OAuth 2.0 and OpenID Connect server every app "+
 			"signs in through (oauth.md); what proves who somebody is (passwords, codes, passkeys, "+
 			"two-factor authentication) and changing it; invitations and the approval queue; and the "+
-			"installation's description of itself (NodeInfo).")
+			"installation's description of itself (NodeInfo).").Federates(apidoc.Here)
 	api := doc.On(e)
 
 	// The pages' files, and whether an address or a name is taken.

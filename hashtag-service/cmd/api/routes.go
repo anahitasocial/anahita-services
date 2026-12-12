@@ -37,7 +37,7 @@ func NewRoutes(
 // the descriptions: docs/api/hashtag-service.json is made of them.
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("hashtag-service", "Hashtags",
-		"The hashtags written in posts, and the posts each one is in.")
+		"The hashtags written in posts, and the posts each one is in.").Federates(apidoc.Fediverse, apidoc.Bluesky)
 	api := doc.On(e)
 
 	// --- Browsing hashtags ---

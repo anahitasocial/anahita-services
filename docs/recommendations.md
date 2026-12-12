@@ -1,5 +1,7 @@
 # Recommendations
 
+Stays on this server.
+
 recommendation-service suggests people, groups, events and channels to follow. It uses no model: each suggestion is worked out from the graph as it stands, by rules written down here, and is sent with the reasons for it.
 
 Its routes are in the API reference: [recommendation-service](api/index.html#recommendation-service).

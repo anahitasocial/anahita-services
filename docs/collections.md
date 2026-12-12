@@ -1,5 +1,7 @@
 # Collections
 
+On the fediverse and Bluesky; timelines on the fediverse only.
+
 Posts gathered and put in order by somebody: a reading list, the best of
 a year, the posts of a project. A collection is a post of its own, with a
 title, a description and a cover, and holds up to 100 posts of any kind.

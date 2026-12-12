@@ -1,5 +1,7 @@
 # Events
 
+Stays on this server.
+
 An event is a group with a time and a place: an art performance, a block
 party, a meeting, a class. It is followed, posted on and looked after by its
 admins, whom the web app calls its **hosts**. What every profile has, an

@@ -34,7 +34,7 @@ func NewRoutes(
 // the descriptions: docs/api/search-service.json is made of them.
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("search-service", "Search",
-		"Finding posts, profiles and custom feeds by their words.")
+		"Finding posts, profiles and custom feeds by their words.").Federates(apidoc.Here)
 	api := doc.On(e)
 
 	// --- Search ---

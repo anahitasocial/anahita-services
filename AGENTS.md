@@ -186,6 +186,15 @@ check what is found against the code and the logs before acting on it.
 5. A list of more than three items is numbered, so that one can be pointed
    to ("item 4"); three or fewer are bullets. `make docs_check` names a list
    that is not, and `python3 scripts/check_docs_lists.py --fix` numbers it.
+6. A page about a feature says first where what it describes goes: the
+   first paragraph under its title opens with "On the fediverse and
+   Bluesky", "On the fediverse; not on Bluesky", "On Bluesky; not on the
+   fediverse" or "Stays on this server", and may go on to say what differs
+   within the page. anahita.io shows it with the networks' marks. Each part
+   of the API reference says the same (`Federates`, `apidoc.Here` for
+   none). `make docs_check` names a page that does not, and
+   `scripts/check_docs_federated.py` lists the pages that are not about a
+   feature (the user, 2026-12-11).
 
 ## Commits and branches
 

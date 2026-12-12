@@ -6845,7 +6845,11 @@
   "tags": [
     {
       "description": "Notes, articles and topics",
-      "name": "text-service"
+      "name": "text-service",
+      "x-federated": [
+        "fediverse",
+        "bluesky"
+      ]
     }
   ]
 }

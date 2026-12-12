@@ -1,5 +1,7 @@
 # Search
 
+Stays on this server.
+
 Search finds people, groups, events, posts and shared feeds by what they are
 called or what they say. This page is about the order results come in, and
 how an operator tunes it.

@@ -1,5 +1,7 @@
 # Videos
 
+On the fediverse and Bluesky.
+
 A video post is a post like any other: it has an audience, replies, likes,
 a place in feeds. What is different is how it gets there. A video is too
 big to be sent to the API, and nothing somebody uploads is ever shown as it

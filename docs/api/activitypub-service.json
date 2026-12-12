@@ -3263,7 +3263,10 @@
   "tags": [
     {
       "description": "The fediverse",
-      "name": "activitypub-service"
+      "name": "activitypub-service",
+      "x-federated": [
+        "fediverse"
+      ]
     }
   ]
 }

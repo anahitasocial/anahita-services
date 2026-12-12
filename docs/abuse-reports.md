@@ -2,6 +2,8 @@
 
 [Documentation](README.md) › Abuse reports
 
+On the fediverse and Bluesky, when whoever reports something from another server asks for its own server to be told.
+
 How people report something, how administrators deal with it, and how an
 installation sets the reasons people can choose from. It is all in
 abuse-report-service, under `/abuse-reports`.

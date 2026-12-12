@@ -26,7 +26,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("atproto-service", "Bluesky",
 		"Finding and following people on Bluesky, and a person's own Bluesky account connected, "+
 			"which what they do here is written as. Optional: an installation may not run it "+
-			"(federation.md, Bluesky).")
+			"(federation.md, Bluesky).").Federates(apidoc.Bluesky)
 	api := doc.On(e)
 
 	// --- Bluesky ---

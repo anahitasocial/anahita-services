@@ -21,7 +21,7 @@ func pass(next echo.HandlerFunc) echo.HandlerFunc { return next }
 
 // things is a small service, described as a real one is.
 func things(e *echo.Echo) *Service {
-	s := NewService("thing-service", "Things", "Things, for the tests.")
+	s := NewService("thing-service", "Things", "Things, for the tests.").Federates(Fediverse)
 	api := s.On(e)
 	g := api.Group("things", pass)
 	g.GET("/", nothing).
@@ -258,6 +258,13 @@ func TestTheChecks(t *testing.T) {
 	e.GET("/things/:alias/secret", nothing)
 	if f := check(e, s, file); len(f.errors) == 0 || !strings.Contains(strings.Join(f.errors, "\n"), "GET /things/:alias/secret is registered and not described") {
 		t.Errorf("an undescribed route: %v", f.errors)
+	}
+
+	// A part that says nothing of the networks.
+	silent := things(echo.New())
+	silent.federates = nil
+	if f := check(e, silent, file); !strings.Contains(strings.Join(f.errors, "\n"), "thing-service says nothing of the networks") {
+		t.Errorf("a part silent on the networks: %v", f.errors)
 	}
 
 	// A description that lacks what it must say.

@@ -26,7 +26,7 @@ func NewRoutes(handler *handlers.Handlers, authorize, setViewer echo.MiddlewareF
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("link-preview-service", "Link previews",
 		"The card of a link: what a page says of itself, read by this installation, with its "+
-			"picture kept here. Optional: an installation may not run it (link-previews.md).")
+			"picture kept here. Optional: an installation may not run it (link-previews.md).").Federates(apidoc.Here)
 	api := doc.On(e)
 
 	// --- Link previews ---

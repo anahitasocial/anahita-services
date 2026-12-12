@@ -10,6 +10,16 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- Each part of the API reference says where what its routes make goes:
+  `x-federated` on every tag, `["fediverse", "bluesky"]`, one of them, or
+  `[]` for what stays on this server, and the reference's page says it
+  under each heading. Each page of the docs about a feature opens by saying
+  the same ([The API](docs/api.md)).
+
 ## v1.15.0 Birth, 2026-12-11
 
 ### Added

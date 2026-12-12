@@ -2209,7 +2209,11 @@
   "tags": [
     {
       "description": "Locations",
-      "name": "location-service"
+      "name": "location-service",
+      "x-federated": [
+        "fediverse",
+        "bluesky"
+      ]
     }
   ]
 }

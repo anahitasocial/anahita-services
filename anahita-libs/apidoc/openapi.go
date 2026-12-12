@@ -93,26 +93,49 @@ func (s *Service) Document(dir string) ([]byte, error) {
 // tags are the service's own, or, where it has sections, one for each, which
 // says which service it is part of (x-service) and what is particular to it
 // (x-about); and the service's own as well when a route is in none.
+//
+// Each says too which networks what it makes goes out to (x-federated):
+// "fediverse", "bluesky", both, or none for what stays on this server.
 func (s *Service) tags() []any {
+	own := map[string]any{"name": s.Name, "description": s.Title}
+	if networks := Federated(s.federates); networks != nil {
+		own["x-federated"] = networks
+	}
 	if len(s.sections) == 0 {
-		return []any{map[string]any{"name": s.Name, "description": s.Title}}
+		return []any{own}
 	}
 	var tags []any
 	for _, route := range s.routes {
 		if route.section == "" {
-			tags = append(tags, map[string]any{"name": s.Name, "description": s.Title})
+			tags = append(tags, own)
 			break
 		}
 	}
 	for _, section := range s.sections {
-		tags = append(tags, map[string]any{
+		tag := map[string]any{
 			"name":        section.Name,
 			"description": section.Title,
 			"x-service":   s.Name,
 			"x-about":     section.Description,
-		})
+		}
+		if networks := Federated(section.Federates); networks != nil {
+			tag["x-federated"] = networks
+		}
+		tags = append(tags, tag)
 	}
 	return tags
+}
+
+// unsaid is every tag of the service that says nothing of the networks.
+func (s *Service) unsaid() []string {
+	var names []string
+	for _, tag := range s.tags() {
+		t := tag.(map[string]any)
+		if _, ok := t["x-federated"]; !ok {
+			names = append(names, t["name"].(string))
+		}
+	}
+	return names
 }
 
 func (s *Service) hasSection(name string) bool {

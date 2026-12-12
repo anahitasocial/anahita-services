@@ -1,5 +1,7 @@
 # Federation
 
+On the fediverse and Bluesky.
+
 How people here take part in the fediverse (the servers that speak
 ActivityPub) and in Bluesky (the AT Protocol), and what an installation
 has to do for that to happen.

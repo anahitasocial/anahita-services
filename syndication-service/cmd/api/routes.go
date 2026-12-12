@@ -30,7 +30,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("syndication-service", "Channels",
 		"A channel's feed: a website's feed found, its domain proved, and the feed connected to a "+
 			"channel its admins look after, whose notes are then the feed's items (channels.md). Who "+
-			"may connect one is CHANNELS_FROM, administrators unless the installation says otherwise.")
+			"may connect one is CHANNELS_FROM, administrators unless the installation says otherwise.").Federates(apidoc.Fediverse, apidoc.Bluesky)
 	api := doc.On(e)
 
 	// --- Connecting a channel ---

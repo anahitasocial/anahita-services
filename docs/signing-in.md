@@ -2,6 +2,8 @@
 
 [Documentation](README.md) › Signing in
 
+Stays on this server.
+
 The ways a person proves who they are, and the limits around them. Everything
 here is in auth-service, whose pages the web app sends people to.
 

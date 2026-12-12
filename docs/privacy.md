@@ -2,6 +2,8 @@
 
 [Documentation](README.md) › Privacy
 
+On the fediverse and Bluesky: only what is open to everybody goes out.
+
 Who can see what on an installation. There are three layers, and something is
 seen only by somebody who gets past all of them:
 

@@ -2,6 +2,8 @@
 
 [Documentation](README.md) › Registration and agreements
 
+Stays on this server.
+
 How people join an installation, how invitations and the approval queue work,
 how the Terms of Service and Privacy Policy are accepted, and how a new member
 is walked through filling in their profile.

@@ -2950,7 +2950,11 @@
   "tags": [
     {
       "description": "Following, blocking and muting",
-      "name": "socialgraph-service"
+      "name": "socialgraph-service",
+      "x-federated": [
+        "fediverse",
+        "bluesky"
+      ]
     }
   ]
 }

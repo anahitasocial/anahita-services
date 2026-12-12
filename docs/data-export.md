@@ -1,5 +1,7 @@
 # Download your data
 
+Stays on this server.
+
 Anybody can have a copy of what they have put here: everything they wrote,
 the pictures and videos they posted, who they follow and who follows them.
 They ask for it in their settings; a worker gathers it into one zip file;

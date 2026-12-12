@@ -2023,7 +2023,11 @@
   "tags": [
     {
       "description": "Hashtags",
-      "name": "hashtag-service"
+      "name": "hashtag-service",
+      "x-federated": [
+        "fediverse",
+        "bluesky"
+      ]
     }
   ]
 }

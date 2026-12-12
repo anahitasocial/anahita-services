@@ -8639,7 +8639,8 @@
   "tags": [
     {
       "description": "Accounts and signing in",
-      "name": "auth-service"
+      "name": "auth-service",
+      "x-federated": []
     }
   ]
 }

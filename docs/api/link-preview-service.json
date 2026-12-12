@@ -312,7 +312,8 @@
   "tags": [
     {
       "description": "Link previews",
-      "name": "link-preview-service"
+      "name": "link-preview-service",
+      "x-federated": []
     }
   ]
 }

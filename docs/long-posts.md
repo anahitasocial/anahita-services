@@ -1,5 +1,7 @@
 # Articles and topics
 
+On the fediverse and Bluesky; topics stay on this server.
+
 Articles and topics are long writing: up to 8,000 characters, where a note
 holds 500. Each is a post of its own, with a title, replies, and a place on
 the profile it was written on. Use an article for writing a reader will come

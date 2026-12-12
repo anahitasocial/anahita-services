@@ -1,5 +1,7 @@
 # Hashtags and locations
 
+On the fediverse and Bluesky, with the posts that carry them.
+
 How a post gets its hashtags and its locations, how many it can have, and the
 hashtags offered to somebody while they write.
 

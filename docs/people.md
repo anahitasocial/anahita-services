@@ -1,5 +1,7 @@
 # People
 
+On the fediverse and Bluesky: on the fediverse once a person turns it on, on Bluesky through the account they connect.
+
 A person is somebody with an account: a profile at their username, made when
 they sign up. What every profile has, a person has too
 ([Profiles](profiles.md)). This page is what only a person has, and where
