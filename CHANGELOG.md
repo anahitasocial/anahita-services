@@ -19,6 +19,11 @@ Releases before v1.0.17 are described on GitHub, under
   `[]` for what stays on this server, and the reference's page says it
   under each heading. Each page of the docs about a feature opens by saying
   the same ([The API](docs/api.md)).
+- A profile on another server that says no to a follow or a request from
+  here, before it ever said yes, is a notification to whoever followed
+  (`actor_follow_request_decline`). Until now the follow went without a
+  word, and the page still said Following until it was reloaded
+  ([Federation](docs/federation.md#following-somebody-on-another-server)).
 
 ## v1.15.0 Birth, 2026-12-11
 

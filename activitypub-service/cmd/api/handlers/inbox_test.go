@@ -328,6 +328,16 @@ type inboxWorld struct {
 	blocks    *fakeBlocks
 }
 
+// hearAnnounced keeps what the handlers publish on the bus.
+func (w *inboxWorld) hearAnnounced() *[]*event.EventPayload {
+	heard := &[]*event.EventPayload{}
+	w.h.Announce = func(payload *event.EventPayload, _ string) error {
+		*heard = append(*heard, payload)
+		return nil
+	}
+	return heard
+}
+
 func newInboxWorld() *inboxWorld {
 	w, fetcher, actors := lookupWorld()
 	iw := &inboxWorld{
@@ -731,8 +741,15 @@ func TestToldNoTheFollowHereIsTakenAway(t *testing.T) {
 	}
 	_ = w.h.HandleEvent(&event.EventPayload{Name: "edge.follow.socialgraph.added.v1", ObjectID: anaID, TargetID: alice.NodeID})
 	asked, _ := w.queue.sent[0].payload["id"].(string)
+	told := w.hearAnnounced()
 
 	w.fromAlice(`{"id":"https://mastodon.example/a/2","type":"Reject","actor":"` + aliceID + `","object":"` + asked + `"}`)
+
+	// Whoever followed is told she said no.
+	if len(*told) != 1 || (*told)[0].Name != "edge.follow-request.activitypub-service.declined.v1" ||
+		(*told)[0].ObjectID != anaID || (*told)[0].TargetID != alice.NodeID {
+		t.Errorf("announced %+v", *told)
+	}
 
 	if len(w.edges.log) != 1 || w.edges.log[0] != "delete follow ana>alice@mastodon.example" {
 		t.Errorf("edges %v", w.edges.log)
@@ -830,8 +847,13 @@ func TestToldNoTheRequestHereIsTakenAway(t *testing.T) {
 	_ = w.h.HandleEvent(&event.EventPayload{Name: "edge.follow-request.socialgraph.added.v1", ObjectID: anaID, TargetID: alice.NodeID})
 	asked, _ := w.queue.sent[0].payload["id"].(string)
 	w.relations.relation = &entities.ActorRelation{HasRequested: true}
+	told := w.hearAnnounced()
 
 	w.fromAlice(`{"id":"https://mastodon.example/a/4","type":"Reject","actor":"` + aliceID + `","object":"` + asked + `"}`)
+
+	if len(*told) != 1 || (*told)[0].ObjectID != anaID {
+		t.Errorf("announced %+v", *told)
+	}
 
 	if len(w.edges.log) != 1 || w.edges.log[0] != "delete request ana>alice@mastodon.example" {
 		t.Errorf("edges %v", w.edges.log)
@@ -916,5 +938,29 @@ func TestSomebodyHereBlocksSomebodyElsewhere(t *testing.T) {
 	quoted, _ := last.payload["object"].(map[string]any)
 	if last.payload["type"] != "Undo" || quoted["type"] != "Block" || quoted["id"] != blockID || quoted["object"] != aliceID {
 		t.Errorf("sent %+v", last)
+	}
+}
+
+// A follower dropped after being let in is not told: that is somebody
+// choosing whom to keep, not an answer to a question.
+func TestDroppedLaterIsNotTold(t *testing.T) {
+	w := newInboxWorld()
+	w.call(w.h.Lookup, http.MethodGet, "/activitypub/lookup?q=@alice@mastodon.example", "", anaID)
+	var alice *repositories.RemoteActor
+	for _, kept := range w.actors.kept {
+		alice = kept
+	}
+	_ = w.h.HandleEvent(&event.EventPayload{Name: "edge.follow.socialgraph.added.v1", ObjectID: anaID, TargetID: alice.NodeID})
+	asked, _ := w.queue.sent[0].payload["id"].(string)
+	w.fromAlice(`{"id":"https://mastodon.example/a/5","type":"Accept","actor":"` + aliceID + `","object":"` + asked + `"}`)
+	told := w.hearAnnounced()
+
+	w.fromAlice(`{"id":"https://mastodon.example/a/6","type":"Reject","actor":"` + aliceID + `","object":"` + asked + `"}`)
+
+	if kept, _ := w.follows.Read(anaID, alice.NodeID, repositories.FollowOut); kept != nil {
+		t.Error("the follow was still kept")
+	}
+	if len(*told) != 0 {
+		t.Errorf("announced %+v", *told)
 	}
 }

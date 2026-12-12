@@ -582,7 +582,7 @@ happened and asks the other server, with a signed `Follow`.
 | Then | What happens here |
 | --- | --- |
 | The other server says yes (`Accept`) | The follow stands. It is recorded as accepted |
-| It says no (`Reject`), then or later | The follow here is taken away |
+| It says no (`Reject`), then or later | The follow here is taken away. Said before any yes, whoever followed is told by a notification (`actor_follow_request_decline`); a follower dropped later is not |
 | The person here unfollows | The other server is sent an `Undo`, quoting the follow |
 
 **Somebody who approves their followers is asked, not followed** (anahita-web
@@ -596,7 +596,7 @@ refuse following them outright.
 | --- | --- |
 | The request is made | A request, not a follow: not counted among their followers. Their server is sent the same `Follow` as for anybody, recorded as pending |
 | They say yes (`Accept`) | The follow is recorded as accepted, then the graph's own accept turns the request into a follow: counted, and whoever asked is told by a notification. Their recent posts are fetched |
-| They say no (`Reject`) | The request is taken away |
+| They say no (`Reject`) | The request is taken away, and whoever asked is told by a notification (`actor_follow_request_decline`) |
 | The person here takes the request back | Their server is sent an `Undo`, quoting the `Follow` |
 
 Their server may say yes at once, to somebody it counts as a follower

@@ -84,6 +84,10 @@ const (
 	// EdgeFollowAdded (the follow is made). This one is for telling whoever
 	// asked.
 	EventFormatEdgeFollowRequestAccepted = "edge.follow-request.%s.accepted.v1"
+	// Declined: a profile on another server said no to a follow or a
+	// request from here, which is taken away. Only for telling whoever
+	// asked; the edge's going is published as Deleted.
+	EventFormatEdgeFollowRequestDeclined = "edge.follow-request.%s.declined.v1"
 
 	// Events, the kind people go to. In each the target is the event.
 	//

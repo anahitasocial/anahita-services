@@ -5,6 +5,7 @@ import (
 	"crypto/rsa"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -410,7 +411,39 @@ func (h *Handlers) answered(from *remote.Actor, activity *ap.Activity, yes bool)
 	remove := services.NewSocialgraphFollowRequest().Delete
 	remove.Source, remove.Target, remove.Viewer = follower, followed, viewer
 	remove.IsFollowRequest = asked
-	return h.FollowEdges.Delete(remove)
+	if err := h.FollowEdges.Delete(remove); err != nil {
+		return err
+	}
+	// Told no before they ever said yes: whoever followed is told, or they
+	// would go on thinking they follow. A follower dropped later is not.
+	if follow.State != repositories.FollowAccepted {
+		h.announceDeclined(follower, followed)
+	}
+	return nil
+}
+
+// announceDeclined says that a profile elsewhere said no to somebody here,
+// for notification-service to tell them. Not waited for, and not tried
+// again.
+func (h *Handlers) announceDeclined(follower, followed *entities.AnahitaNode) {
+	if h.Announce == nil {
+		return
+	}
+	name := fmt.Sprintf(event.EventFormatEdgeFollowRequestDeclined, "activitypub-service")
+	payload := &event.EventPayload{
+		Name:          name,
+		SourceService: "activitypub-service",
+		ObjectID:      follower.ID,
+		ObjectType:    follower.Type,
+		TargetID:      followed.ID,
+		TargetType:    followed.Type,
+		ViewerID:      follower.ID,
+	}
+	h.later(func() {
+		if err := h.Announce(payload, name); err != nil {
+			log.Printf("saying that %d declined %d: %v", followed.ID, follower.ID, err)
+		}
+	})
 }
 
 // The longest post that is kept. Longer ones are cut, and can be read whole

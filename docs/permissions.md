@@ -477,7 +477,7 @@ directly, where that is allowed, removes a request that was waiting.
 
 Whoever looks after the profile is told of a request (`actor_follow_request`),
 and that notification goes when the request is answered or taken back.
-Whoever asked is told when it is accepted (`actor_follow_request_accept`).
+Whoever asked is told when it is accepted (`actor_follow_request_accept`), and, for a profile on another server, when it says no (`actor_follow_request_decline`).
 
 ### What a stranger is shown of a private profile
 

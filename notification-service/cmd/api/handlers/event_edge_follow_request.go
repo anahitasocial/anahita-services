@@ -13,6 +13,9 @@ const (
 	// NotificationTypeActorFollowRequestAccept is a profile you asked to
 	// follow saying yes.
 	NotificationTypeActorFollowRequestAccept = "actor_follow_request_accept"
+	// NotificationTypeActorFollowRequestDecline is a profile on another
+	// server, followed or asked from here, saying no.
+	NotificationTypeActorFollowRequestDecline = "actor_follow_request_decline"
 )
 
 // eventFormatEdgeFollowRequestAdded tells whoever looks after the profile
@@ -129,6 +132,33 @@ func (h *eventHandler) eventFormatEdgeFollowRequestAccepted(payload *event.Event
 	}
 
 	_, err = h.add(n)
+
+	return err
+}
+
+// eventFormatEdgeFollowRequestDeclined tells whoever followed or asked that
+// a profile on another server said no, so that they are not left thinking
+// they follow it. Its subject and target are the profile; the event carries
+// both kinds, so nothing needs reading.
+func (h *eventHandler) eventFormatEdgeFollowRequestDeclined(payload *event.EventPayload) error {
+	if payload.ObjectID == 0 || payload.TargetID == 0 {
+		return nil
+	}
+
+	n := entities.NewNotification()
+	n.Type = NotificationTypeActorFollowRequestDecline
+	n.Service = payload.SourceService
+	n.Subject.ID = payload.TargetID
+	n.Subject.Type = payload.TargetType
+	n.Target.ID = payload.TargetID
+	n.Target.Type = payload.TargetType
+	n.RecipientID = payload.ObjectID
+
+	if err := n.Validate(); err != nil {
+		return err
+	}
+
+	_, err := h.add(n)
 
 	return err
 }

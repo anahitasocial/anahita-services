@@ -144,6 +144,8 @@ func (h *eventHandler) HandleEvents(payload *event.EventPayload) error {
 			err = h.eventFormatEdgeFollowRequestDeleted(payload)
 		} else if payload.Action() == event.ActionAccepted {
 			err = h.eventFormatEdgeFollowRequestAccepted(payload)
+		} else if payload.Action() == event.ActionDeclined {
+			err = h.eventFormatEdgeFollowRequestDeclined(payload)
 		}
 	}
 
