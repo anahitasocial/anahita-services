@@ -170,6 +170,23 @@ func (r *Routes) serverRoutes(api *apidoc.Router) {
 			"page in the web app, its `url`").
 		Refuses(http.StatusNotFound, "there is no such collection that went out")
 
+	ap_.GET("/events/:uuid", r.handler.Event, r.setViewer).
+		Summary("An event, as other servers see it").
+		Describe(server+"An `Event` made here, sent by its host, the group or the channel that "+
+			"hosts it or else the person who made it, while anybody may see it and the host is on the "+
+			"fediverse (roadmap row 200): its name, a first line saying when, then its description; "+
+			"`startTime`, `endTime`, its zone as `timezone`, `eventStatus`, a public venue tagged on it "+
+			"as `location`, its cover and its page. Never who is going, where it is held, or where to "+
+			"join it online.").
+		Viewer(apidoc.Anyone).
+		Media(activity).
+		Takes(&handlers.NoteRef{}).
+		Unbound().
+		Sends(http.StatusOK, ap.Event{}).
+		SendsNothing(http.StatusFound, "a browser, asking for text/html, is sent to the event's "+
+			"page in the web app, its `url`").
+		Refuses(http.StatusNotFound, "there is no such event that goes out")
+
 	ap_.GET("/collections/:uuid/announcement", r.handler.CollectionAnnouncement, r.setViewer).
 		Summary("The post that told timelines of a collection").
 		Describe(server+"A `Note` of a collection's title, description, cover and page, sent once "+

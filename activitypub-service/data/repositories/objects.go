@@ -18,8 +18,10 @@ type Object struct {
 	// For a repost: the address of what it reposted, so that undoing it
 	// can say what is undone.
 	Reposted string
-	// KindNote, KindRepost or KindCollection. Empty is a note.
+	// KindNote, KindRepost, KindCollection or KindEvent. Empty is a note.
 	Kind string
+	// For an event: what it last said, short (Printed).
+	Print string
 }
 
 // What was sent: a post or a reply, or a repost of one.
@@ -28,6 +30,8 @@ const (
 	KindRepost = "repost"
 	// A collection of posts, an OrderedCollection (roadmap row 66).
 	KindCollection = "collection"
+	// An event, the kind people go to, sent by its host (roadmap row 200).
+	KindEvent = "event"
 )
 
 // ObjectsInterface is the posts that went out.
@@ -44,6 +48,9 @@ type ObjectsInterface interface {
 	// Told records what of a post other servers now have: the post's own
 	// updated_at when they were sent it.
 	Told(nodeID int64, updatedAt time.Time) error
+	// Printed records what an event sent last said, short, as well as
+	// Told does (roadmap row 200).
+	Printed(nodeID int64, print string, updatedAt time.Time) error
 	// Count is how many of a person's posts went out.
 	Count(actorID int64) (int64, error)
 }
@@ -73,7 +80,7 @@ func (repo *Objects) Begin(object *Object) (bool, error) {
 }
 
 func kindOf(object *Object) string {
-	if object.Kind == KindRepost || object.Kind == KindCollection {
+	if object.Kind == KindRepost || object.Kind == KindCollection || object.Kind == KindEvent {
 		return object.Kind
 	}
 	return KindNote
@@ -92,8 +99,22 @@ func (repo *Objects) Told(nodeID int64, updatedAt time.Time) error {
 	return err
 }
 
+const printedObject = `
+UPDATE activitypub_objects
+SET told_print = ?,
+    told_updated_at = ?
+WHERE node_id = ?`
+
+func (repo *Objects) Printed(nodeID int64, print string, updatedAt time.Time) error {
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+
+	_, err := repo.db.ExecContext(ctx, printedObject, print, updatedAt.UTC(), nodeID)
+	return err
+}
+
 const readObject = `
-SELECT node_id, uuid, actor_id, kind, reply_inbox, reposted
+SELECT node_id, uuid, actor_id, kind, reply_inbox, reposted, told_print
 FROM activitypub_objects
 WHERE node_id = ?`
 
@@ -102,7 +123,7 @@ func (repo *Objects) Read(nodeID int64) (*Object, error) {
 	defer cancel()
 
 	object := &Object{}
-	err := repo.db.QueryRowContext(ctx, readObject, nodeID).Scan(&object.NodeID, &object.UUID, &object.ActorID, &object.Kind, &object.ReplyInbox, &object.Reposted)
+	err := repo.db.QueryRowContext(ctx, readObject, nodeID).Scan(&object.NodeID, &object.UUID, &object.ActorID, &object.Kind, &object.ReplyInbox, &object.Reposted, &object.Print)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

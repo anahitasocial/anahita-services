@@ -122,6 +122,12 @@ func (a Addresses) CollectionID(uuid string) string {
 	return a.API("/ap/collections/" + uuid)
 }
 
+// EventID is an event's ActivityPub id: it goes between servers as an
+// `Event` (roadmap row 200).
+func (a Addresses) EventID(uuid string) string {
+	return a.API("/ap/events/" + uuid)
+}
+
 // IsOurs says whether an address is one of this installation's, by its host.
 // For telling what was made here from what came from elsewhere.
 func (a Addresses) IsOurs(address string) bool {

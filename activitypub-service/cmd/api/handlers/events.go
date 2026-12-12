@@ -49,6 +49,8 @@ var EventTopics = []string{
 	"edge.tag.*.*.v1",
 	// A post put in a collection, or taken out (roadmap row 66).
 	"edge.item.*.*.v1",
+	// An event's details saved, or the event called off (roadmap row 200).
+	"event.*.saved.v1",
 }
 
 // HandleEvent is told of something that happened here.
@@ -100,8 +102,17 @@ func (h *Handlers) HandleEvent(payload *event.EventPayload) error {
 	// A person's profile edited, or their account disabled, archived,
 	// deleted, purged, or brought back. What decides is asked of the person
 	// as they are now.
+	case isEventName(payload.Name):
+		if eventChangedAction(payload.Action()) {
+			err = h.posted(ctx, payload.ObjectID)
+		}
 	case strings.HasPrefix(payload.Name, "node.actor.") && payload.Action() != event.ActionAdded:
 		err = h.profileChanged(ctx, payload.ObjectID)
+
+	// An event, the kind people go to, as it now is: its details saved,
+	// or called off (roadmap row 200).
+	case strings.HasPrefix(payload.Name, "event.") && payload.Action() == event.ActionSaved:
+		err = h.posted(ctx, payload.TargetID)
 
 	// A location added to a post, or taken off it, from its page: a post
 	// that went out goes again, with its locations as they are now.

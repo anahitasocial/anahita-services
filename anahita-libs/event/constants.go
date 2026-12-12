@@ -100,6 +100,11 @@ const (
 	EventFormatEventChanged   = "event.%s.changed.v1"
 	EventFormatEventCancelled = "event.%s.cancelled.v1"
 	EventFormatEventReminded  = "event.%s.reminded.v1"
+	// Saved: an event's own details (when, its zone, its places) written,
+	// or the event called off; the object and the target are the event.
+	// Once for each change, after the profile's own edit, for whatever
+	// tells other servers of the event as it now is (roadmap row 200).
+	EventFormatEventSaved = "event.%s.saved.v1"
 
 	// Invitations to follow an actor. In each: the object is the person
 	// invited, the target the actor, the owner whoever invited them, and

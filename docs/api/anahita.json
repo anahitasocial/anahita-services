@@ -3357,6 +3357,100 @@
         },
         "type": "object"
       },
+      "activitypub.Event": {
+        "description": "Event is an event made here, as other servers are sent it.",
+        "properties": {
+          "@context": {},
+          "attributedTo": {
+            "type": "string"
+          },
+          "audience": {
+            "description": "The group here that hosts it, when one does (FEP-1b12).",
+            "type": "string"
+          },
+          "cc": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "content": {
+            "description": "A first line saying when, or that it was called off, then its description: what a server that shows only words has to go by.",
+            "type": "string"
+          },
+          "endTime": {
+            "type": "string"
+          },
+          "eventStatus": {
+            "description": "schema.org's: EventScheduled, or EventCancelled once called off.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "image": {
+            "$ref": "#/components/schemas/activitypub.Image"
+          },
+          "location": {
+            "additionalProperties": {},
+            "description": "A public venue tagged on it, as a post's location goes. Never its address, nor where to join it online.",
+            "type": "object"
+          },
+          "name": {
+            "type": "string"
+          },
+          "published": {
+            "type": "string"
+          },
+          "startTime": {
+            "type": "string"
+          },
+          "tag": {
+            "items": {
+              "$ref": "#/components/schemas/activitypub.Tag"
+            },
+            "type": "array"
+          },
+          "timezone": {
+            "description": "The zone it was made in, as IANA names it, so that a calendar elsewhere can say its times as its host does.",
+            "type": "string"
+          },
+          "to": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "attributedTo",
+          "name",
+          "content",
+          "startTime",
+          "endTime",
+          "eventStatus",
+          "to",
+          "cc"
+        ],
+        "type": "object"
+      },
       "activitypub.Image": {
         "properties": {
           "mediaType": {
@@ -11988,6 +12082,53 @@
           "activitypub-service"
         ],
         "x-handler": "activitypub/cmd/api/handlers.(*Handlers).CollectionAnnouncement",
+        "x-viewer": "anyone"
+      }
+    },
+    "/ap/events/{uuid}": {
+      "get": {
+        "description": "For other servers, in ActivityStreams (https://www.w3.org/TR/activitystreams-vocabulary/). An `Event` made here, sent by its host, the group or the channel that hosts it or else the person who made it, while anybody may see it and the host is on the fediverse (roadmap row 200): its name, a first line saying when, then its description; `startTime`, `endTime`, its zone as `timezone`, `eventStatus`, a public venue tagged on it as `location`, its cover and its page. Never who is going, where it is held, or where to join it online.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getApEventsByUuid",
+        "parameters": [
+          {
+            "description": "The post's UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/activity+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/activitypub.Event"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "302": {
+            "description": "a browser, asking for text/html, is sent to the event's page in the web app, its `url`"
+          },
+          "404": {
+            "description": "there is no such event that goes out"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "An event, as other servers see it",
+        "tags": [
+          "activitypub-service"
+        ],
+        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).Event",
         "x-viewer": "anyone"
       }
     },
@@ -50969,8 +51110,10 @@
     {
       "description": "Events",
       "name": "events",
-      "x-about": "A group with a time and a place (events.md): going or maybe, who is going, a file for a calendar, calling it off, its rules, and what is on for everybody.",
-      "x-federated": [],
+      "x-about": "A group with a time and a place (events.md): going or maybe, who is going, a file for a calendar, calling it off, its rules, and what is on for everybody. One anybody may see goes to the fediverse with its host (roadmap row 200).",
+      "x-federated": [
+        "fediverse"
+      ],
       "x-service": "actor-service"
     },
     {

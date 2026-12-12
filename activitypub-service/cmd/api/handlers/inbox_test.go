@@ -170,7 +170,19 @@ func (f *fakeObjects) Begin(object *repositories.Object) (bool, error) {
 	f.kept[object.NodeID] = object
 	return true, nil
 }
-func (f *fakeObjects) Read(id int64) (*repositories.Object, error) { return f.kept[id], nil }
+func (f *fakeObjects) Read(id int64) (*repositories.Object, error) {
+	if kept, ok := f.kept[id]; ok {
+		copied := *kept
+		return &copied, nil
+	}
+	return nil, nil
+}
+func (f *fakeObjects) Printed(id int64, print string, at time.Time) error {
+	if kept, ok := f.kept[id]; ok {
+		kept.Print = print
+	}
+	return nil
+}
 func (f *fakeObjects) End(id int64) (bool, error) {
 	_, was := f.kept[id]
 	delete(f.kept, id)

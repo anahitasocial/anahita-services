@@ -1,6 +1,7 @@
 # Events
 
-Stays on this server.
+On the fediverse; not on Bluesky. An event goes out with its host; who is
+going, where it is held and what is posted on it stay here.
 
 An event is a group with a time and a place: an art performance, a block
 party, a meeting, a class. It is followed, posted on and looked after by its
@@ -88,8 +89,12 @@ after it ends it is archived, by the account sweeper
 ([Account lifecycle](account-lifecycle.md#the-sweeper)): kept, with
 everything posted on it, and closed to anything new.
 
-An event, and what is posted on it, stays here: it is not on the fediverse or
-Bluesky ([Federation](federation.md#groups-events-and-the-rest)).
+An event anybody may see goes to the fediverse with its host, the group or
+the channel that hosts it or else the person who made it, when the host is
+on the fediverse: as an `Event`, made, changed, called off and deleted
+([Events going out](federation.md#events-going-out)). Who is going, where it
+is held, where to join it online and what is posted on it stay here. It is
+not on Bluesky yet (roadmap row 200).
 
 ## The API
 

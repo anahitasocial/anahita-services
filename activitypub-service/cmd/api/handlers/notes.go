@@ -737,6 +737,11 @@ func (h *Handlers) tellOf(ctx context.Context, nodeID int64, retagged bool) erro
 	if err != nil || note == nil || note.ID == 0 {
 		return h.removed(ctx, nodeID)
 	}
+	// An event, the kind people go to, goes by its own rules (roadmap row
+	// 200): the bus and the sweep alike come here.
+	if note.Type == constants.NodeActorEventEntityType {
+		return h.tellOfEvent(ctx, note)
+	}
 
 	// What it answers is the note before it in a thread written in one go,
 	// and not told of yet: the notes of such a thread are heard of in no
@@ -865,6 +870,9 @@ func (h *Handlers) removed(ctx context.Context, nodeID int64) error {
 	}
 	if object.Kind == repositories.KindCollection {
 		return h.collectionRemoved(ctx, object, author)
+	}
+	if object.Kind == repositories.KindEvent {
+		return h.eventRemoved(ctx, object, author)
 	}
 	deletion := ap.NewDelete(h.addresses.Activity(newUUID()), h.addresses.Actor(author.UUID), h.addresses.Note(object.UUID))
 	if err := h.toReaders(ctx, author, object.ReplyInbox, deletion, "delete:"+object.UUID); err != nil {

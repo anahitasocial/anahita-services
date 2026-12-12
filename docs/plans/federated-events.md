@@ -15,12 +15,18 @@ fediverse the same way.
 
 | # | What | Status |
 | --- | --- | --- |
-| 1 | An event here on the fediverse, sent by its host | ⬜ |
+| 1 | An event here on the fediverse, sent by its host | ✅ |
 | 2 | Going and maybe from the fediverse | ⬜ |
 | 3 | Events from the fediverse, and answering them from here | ⬜ |
 | 4 | An event here on Bluesky, and answers from here written there | ⬜ |
 | 5 | Going and maybe from Bluesky | ⬜ |
 | 6 | The web app, tried against Friendica and Mastodon, and the docs | ⬜ |
+
+Phase 1 built 2026-12-12: `event.actor.saved.v1` from graph-grpc-service
+when an event's details are saved or it is called off; the `Event` at
+`/ap/events/<uuid>` and its `Create`, `Update` and `Delete` from the host;
+what was last sent kept short as `told_print`, so one change heard twice
+is sent once. Tried against other servers in phase 6.
 
 ## Contents
 

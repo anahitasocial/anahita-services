@@ -127,6 +127,9 @@ type Env struct {
 	// The photo posts of somebody from elsewhere, removed with their pictures
 	// when they are.
 	PhotoPostsOf func(ownerID int64) ([]int64, error)
+	// What only an event has (roadmap row 200). Nil in tests that are not
+	// of events: then no event goes out.
+	Events EventDetailsReader
 	// Who likes what, in the graph, as like-service keeps it.
 	Likes services.LikesGRPCInterface
 	// Reposts, in the graph, as feed-service keeps them.

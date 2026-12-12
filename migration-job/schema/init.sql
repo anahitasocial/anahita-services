@@ -1460,6 +1460,8 @@ CREATE TABLE IF NOT EXISTS activitypub_objects (
     `reposted` varchar(512) NOT NULL DEFAULT '',
     -- The post's own updated_at when other servers were last sent it.
     `told_updated_at` datetime DEFAULT NULL,
+    -- For an event: what it last said, short (roadmap row 200).
+    `told_print` varchar(32) NOT NULL DEFAULT '',
     `created_at` datetime NOT NULL,
     PRIMARY KEY (`node_id`),
     KEY `actor_id` (`actor_id`)

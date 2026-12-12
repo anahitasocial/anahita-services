@@ -10,6 +10,18 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- An event anybody may see goes to the fediverse with its host, the group
+  or the channel that hosts it or else the person who made it, when the
+  host is on the fediverse: an `Event` at `/ap/events/<uuid>` saying when
+  it is in its own zone, made, changed, called off and deleted. Who is
+  going, where it is held and where to join it online stay here
+  ([Events going out](docs/federation.md#events-going-out)). A migration
+  adds `told_print` to `activitypub_objects`.
+
 ## v1.15.1 Birth, 2026-12-11
 
 ### Added

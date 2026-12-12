@@ -36,6 +36,7 @@ const (
 	ActionReminded  = "reminded"
 	ActionDeclined  = "declined"
 	ActionRestored  = "restored"
+	ActionSaved     = "saved"
 )
 
 // Action is what the event says was done, read from its name once rather

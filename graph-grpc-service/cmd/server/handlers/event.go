@@ -79,6 +79,9 @@ func (h *eventGrpcHandler) Save(ctx context.Context, req *graphpb.EventSaveReque
 		return nil, err
 	}
 
+	// What it now is goes to other servers (roadmap row 200).
+	h.publish(event.EventFormatEventSaved, req.Details.NodeId, req.Details.NodeId, 0)
+
 	return &graphpb.EventSaveResponse{}, nil
 }
 
@@ -149,6 +152,7 @@ func (h *eventGrpcHandler) Cancel(ctx context.Context, req *graphpb.EventCancelR
 	// it off.
 	if changed {
 		h.tell(event.EventFormatEventCancelled, req.EventId, req.ViewerId, false)
+		h.publish(event.EventFormatEventSaved, req.EventId, req.EventId, req.ViewerId)
 	}
 
 	return &graphpb.EventCancelResponse{Changed: changed}, nil

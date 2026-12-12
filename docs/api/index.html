@@ -90,7 +90,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Fediverse and Bluesky</p>
 <ul>
-<li><a href="#activitypub-service">The fediverse</a> <span class="count">37</span></li>
+<li><a href="#activitypub-service">The fediverse</a> <span class="count">38</span></li>
 <li><a href="#atproto-service">Bluesky</a> <span class="count">7</span></li>
 <li><a href="#syndication-service">Channels</a> <span class="count">19</span></li>
 </ul>
@@ -100,7 +100,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">207</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">208</span></li>
 </ul>
 </nav>
 <main>
@@ -1647,8 +1647,8 @@ who may call it: somebody signed in.">
 <section id="events" class="service">
 <p class="group">Profiles</p>
 <h2>Events <code>actor-service</code></h2>
-<p class="federated">Stays on this server.</p>
-<p>A group with a time and a place (<a href="../events.md">events.md</a>): going or maybe, who is going, a file for a calendar, calling it off, its rules, and what is on for everybody.</p>
+<p class="federated">On the fediverse; not on Bluesky.</p>
+<p>A group with a time and a place (<a href="../events.md">events.md</a>): going or maybe, who is going, a file for a calendar, calling it off, its rules, and what is on for everybody. One anybody may see goes to the fediverse with its host (roadmap row 200).</p>
 <details class="route" id="getEvents" data-search="get /events/ what is on every event still to come or on now that the viewer may see, whoever hosts it, not called off, soonest first.
 
 who may call it: anyone, signed in or not.">
@@ -12870,6 +12870,29 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).CollectionAnnouncement</code></p>
 </details>
+<details class="route" id="getApEventsByUuid" data-search="get /ap/events/{uuid} an event, as other servers see it for other servers, in activitystreams (https://www.w3.org/tr/activitystreams-vocabulary/). an `event` made here, sent by its host, the group or the channel that hosts it or else the person who made it, while anybody may see it and the host is on the fediverse (roadmap row 200): its name, a first line saying when, then its description; `starttime`, `endtime`, its zone as `timezone`, `eventstatus`, a public venue tagged on it as `location`, its cover and its page. never who is going, where it is held, or where to join it online.
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/ap/events/{uuid}</code> <span class="summary">An event, as other servers see it</span></summary>
+<div class="description"><p>For other servers, in ActivityStreams (https://www.w3.org/TR/activitystreams-vocabulary/). An <code>Event</code> made here, sent by its host, the group or the channel that hosts it or else the person who made it, while anybody may see it and the host is on the fediverse (roadmap row 200): its name, a first line saying when, then its description; <code>startTime</code>, <code>endTime</code>, its zone as <code>timezone</code>, <code>eventStatus</code>, a public venue tagged on it as <code>location</code>, its cover and its page. Never who is going, where it is held, or where to join it online.</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>uuid</code> <span class="required">required</span></td><td>path</td><td>string</td><td>The post&#39;s UUID.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-activitypub.Event">activitypub.Event</a> <span class="media">application/activity+json</span></div></td></tr>
+<tr><td class="status s3">302</td><td>a browser, asking for text/html, is sent to the event&#39;s page in the web app, its <code>url</code></td></tr>
+<tr><td class="status s4">404</td><td>there is no such event that goes out</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).Event</code></p>
+</details>
 <details class="route" id="getApNotesByUuid" data-search="get /ap/notes/{uuid} a post, as other servers see it for other servers, in activitystreams (https://www.w3.org/tr/activitystreams-vocabulary/). a `note`, of somebody on the fediverse, open to everybody.
 
 who may call it: anyone, signed in or not.">
@@ -15289,6 +15312,34 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>sharedInbox</code></td><td>string</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-activitypub.Event" data-search="activitypub.event @context attributedto audience cc content endtime eventstatus id image location name published starttime tag timezone to type updated url">
+<h3>activitypub.Event</h3>
+<p>An event made here, as other servers are sent it.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>@context</code></td><td>anything</td><td></td></tr>
+<tr><td><code>attributedTo</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>audience</code></td><td>string</td><td>The group here that hosts it, when one does (FEP-1b12).</td></tr>
+<tr><td><code>cc</code> <span class="required">always</span></td><td>list of string or null</td><td></td></tr>
+<tr><td><code>content</code> <span class="required">always</span></td><td>string</td><td>A first line saying when, or that it was called off, then its description: what a server that shows only words has to go by.</td></tr>
+<tr><td><code>endTime</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>eventStatus</code> <span class="required">always</span></td><td>string</td><td>schema.org&#39;s: EventScheduled, or EventCancelled once called off.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>image</code></td><td><a href="#schema-activitypub.Image">activitypub.Image</a></td><td></td></tr>
+<tr><td><code>location</code></td><td>map of anything</td><td>A public venue tagged on it, as a post&#39;s location goes. Never its address, nor where to join it online.</td></tr>
+<tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>published</code></td><td>string</td><td></td></tr>
+<tr><td><code>startTime</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>tag</code></td><td>list of <a href="#schema-activitypub.Tag">activitypub.Tag</a></td><td></td></tr>
+<tr><td><code>timezone</code></td><td>string</td><td>The zone it was made in, as IANA names it, so that a calendar elsewhere can say its times as its host does.</td></tr>
+<tr><td><code>to</code> <span class="required">always</span></td><td>list of string or null</td><td></td></tr>
+<tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>updated</code></td><td>string</td><td></td></tr>
+<tr><td><code>url</code></td><td>string</td><td></td></tr>
 </tbody>
 </table>
 </div>

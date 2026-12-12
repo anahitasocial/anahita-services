@@ -11808,8 +11808,10 @@
     {
       "description": "Events",
       "name": "events",
-      "x-about": "A group with a time and a place (events.md): going or maybe, who is going, a file for a calendar, calling it off, its rules, and what is on for everybody.",
-      "x-federated": [],
+      "x-about": "A group with a time and a place (events.md): going or maybe, who is going, a file for a calendar, calling it off, its rules, and what is on for everybody. One anybody may see goes to the fediverse with its host (roadmap row 200).",
+      "x-federated": [
+        "fediverse"
+      ],
       "x-service": "actor-service"
     },
     {

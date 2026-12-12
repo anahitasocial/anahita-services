@@ -38,23 +38,24 @@ Bluesky account they already have. See [Bluesky](#bluesky).
 15. [Somebody who moved](#somebody-who-moved)
 16. [Moving one's own account](#moving-ones-own-account)
 17. [Posts going out](#posts-going-out)
-18. [Quotes](#quotes)
-19. [Posts coming in](#posts-coming-in)
-20. [What can be done with what came from elsewhere](#what-can-be-done-with-what-came-from-elsewhere)
-21. [The inbox](#the-inbox)
-22. [What is sent, and when it does not arrive](#what-is-sent-and-when-it-does-not-arrive)
-23. [Signing keys and signed requests](#signing-keys-and-signed-requests)
-24. [The API](#the-api)
-25. [Leaving, and what follows a person's changes](#leaving-and-what-follows-a-persons-changes)
-26. [Replies](#replies)
-27. [Likes and reposts](#likes-and-reposts)
-28. [Servers that are refused](#servers-that-are-refused)
-29. [Profiles that are refused](#profiles-that-are-refused)
-30. [Pictures that are removed](#pictures-that-are-removed)
-31. [Posts and people that are removed](#posts-and-people-that-are-removed)
-32. [Bluesky](#bluesky)
-33. [Where the code is](#where-the-code-is)
-34. [Further reading](#further-reading)
+18. [Events going out](#events-going-out)
+19. [Quotes](#quotes)
+20. [Posts coming in](#posts-coming-in)
+21. [What can be done with what came from elsewhere](#what-can-be-done-with-what-came-from-elsewhere)
+22. [The inbox](#the-inbox)
+23. [What is sent, and when it does not arrive](#what-is-sent-and-when-it-does-not-arrive)
+24. [Signing keys and signed requests](#signing-keys-and-signed-requests)
+25. [The API](#the-api)
+26. [Leaving, and what follows a person's changes](#leaving-and-what-follows-a-persons-changes)
+27. [Replies](#replies)
+28. [Likes and reposts](#likes-and-reposts)
+29. [Servers that are refused](#servers-that-are-refused)
+30. [Profiles that are refused](#profiles-that-are-refused)
+31. [Pictures that are removed](#pictures-that-are-removed)
+32. [Posts and people that are removed](#posts-and-people-that-are-removed)
+33. [Bluesky](#bluesky)
+34. [Where the code is](#where-the-code-is)
+35. [Further reading](#further-reading)
 
 ## What it is
 
@@ -157,8 +158,10 @@ domain, is written down for later (`docs/plans/atproto-server.md`).
 
 ### Groups, events and the rest
 
-What only Anahita has (events, topics, followers-only posts, likes and
-follows between people here, custom feeds) stays here, on either network.
+What only Anahita has (topics, followers-only posts, likes and follows
+between people here, custom feeds) stays here, on either network. An event
+goes to the fediverse with its host
+([Events going out](#events-going-out)), and not yet to Bluesky.
 A group is on the fediverse when its admins put it there
 ([A group here on the fediverse](#a-group-here-on-the-fediverse)), and not
 on Bluesky; a group on another server is followed here, as a person is
@@ -1004,6 +1007,39 @@ other finds the post in through `object`:
 a quoted post itself, which a quote names ([Quotes](#quotes));
 the card for a link. Somebody who starts following is sent what is posted
 from then on, and nothing from before.
+
+## Events going out
+
+An event, the kind people go to (roadmap row 200), goes to the fediverse
+with its **host**: the group or the channel that hosts it, or else the
+person who made it. There is no switch of its own. It goes when anybody may
+see it and its host is on the fediverse, and the host sends it, as an
+`Event` at `/ap/events/<uuid>`, to the host's followers' servers. One a
+group here hosts names the group as its `audience`.
+
+| It says | From the event |
+| --- | --- |
+| `name` | Its name |
+| `content` | A first line saying when, in its own zone ("Saturday 19 December 2026, 18:00 to 21:00, Europe/London"), then its description: Mastodon shows only the name and a link |
+| `startTime`, `endTime` | When, in UTC |
+| `timezone` | The zone it was made in |
+| `eventStatus` | `https://schema.org/EventScheduled`, or `EventCancelled` once called off |
+| `location`, and a `Place` in `tag` | A public venue tagged on it, as for a post |
+| `url`, `image` | Its page here, its cover photo |
+| `tag` | Its hashtags and the people its description names |
+
+Never sent: who is going, where it is held, and where to join it online.
+
+| Then | What is sent |
+| --- | --- |
+| Made | A `Create`, once its details are saved: graph-grpc-service says `event.actor.saved.v1` on the bus |
+| Changed | An `Update`, when what would be sent differs from what was: its details are heard of more than once for one change, and what was last sent is kept, short, as `told_print` in `activitypub_objects` |
+| Called off | An `Update` with `EventCancelled`, its first line saying so, as Friendica reads no status |
+| Deleted, or closed to visitors | A `Delete` |
+| Archived | Nothing: what other servers have stays as it was |
+
+Going and maybe from the fediverse, and events from other servers, are the
+next phases of the same row.
 
 ## Quotes
 

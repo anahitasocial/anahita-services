@@ -97,6 +97,7 @@ func main() {
 		Likes:       services.NewLikesGRPC(config),
 		Reposts:     services.NewRepostGRPC(config),
 		Relations:   services.NewSocialgraphGRPC(config),
+		Events:      services.NewEventsGRPC(config),
 		Edges:       services.NewGraphEdgeGRPC(config),
 		BlockEdges:  services.NewSocialgraphBlockGRPC(config),
 		MuteEdges:   services.NewSocialgraphMuteGRPC(config),

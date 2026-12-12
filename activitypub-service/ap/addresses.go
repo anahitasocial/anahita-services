@@ -46,6 +46,10 @@ func (a Addresses) NoteCreate(uuid string) string { return a.Note(uuid) + "/acti
 func (a Addresses) Collection(uuid string) string       { return a.Site.CollectionID(uuid) }
 func (a Addresses) CollectionCreate(uuid string) string { return a.Collection(uuid) + "/activity" }
 
+// An event made here, and the activity that made it (roadmap row 200).
+func (a Addresses) Event(uuid string) string       { return a.Site.EventID(uuid) }
+func (a Addresses) EventCreate(uuid string) string { return a.Event(uuid) + "/activity" }
+
 // CollectionAnnouncement is the address of the post that tells timelines
 // of a collection (decision 55), and CollectionAnnouncementCreate that of
 // its being posted.
