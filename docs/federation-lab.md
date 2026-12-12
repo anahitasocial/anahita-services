@@ -373,6 +373,15 @@ lab does.
 5. **What it says of a group's posts:** a group takes back its repeat
    (`Undo{Announce}`) when the author deletes the post, whose `Delete` goes
    to the group alone, and when a moderator removes it.
+6. **Events:** `POST /api/friendica/event_create` (`name`, `desc`,
+   `start_time`, `end_time`, `place`, `publish=1`; with `id` to change one)
+   makes an event that goes to its maker's followers, and
+   `POST /api/friendica/activity/attendyes` (`attendmaybe`, `attendno`),
+   with the `id` of the event's post, answers one, from there or from here.
+   An event from here is put in the calendar of whoever follows its host.
+7. **`event_delete` sends nothing:** it takes away the event but leaves its
+   post, which can then no longer be deleted, so an event deleted that way
+   stays on other servers.
 
 ## NodeBB and its categories
 

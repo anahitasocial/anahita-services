@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"time"
+
+	"anahita-libs/constants"
 )
 
 const (
@@ -54,7 +56,9 @@ type FollowsInterface interface {
 	// a follower of theirs, and the ones with somebody they follow.
 	KnownInboxes(localID int64) ([]string, error)
 	// DeleteAllFor forgets every follow somebody here is one end of, and
-	// DeleteAllWith every follow somebody elsewhere is.
+	// DeleteAllWith every follow somebody elsewhere is, with every answer
+	// to an event elsewhere they organise (roadmap row 200), which goes
+	// with them.
 	DeleteAllFor(localID int64) error
 	DeleteAllWith(remoteID int64) error
 	// Delete forgets it.
@@ -256,7 +260,13 @@ WHERE local_id = ?`
 
 	deleteFollowsWith = `
 DELETE FROM activitypub_follows
-WHERE remote_id = ?`
+WHERE remote_id = ?
+   OR remote_id IN (
+       SELECT node_b_id
+       FROM edges
+       WHERE type = ?
+         AND node_a_id = ?
+   )`
 )
 
 func (repo *Follows) DeleteAllFor(localID int64) error {
@@ -271,7 +281,7 @@ func (repo *Follows) DeleteAllWith(remoteID int64) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
-	_, err := repo.db.ExecContext(ctx, deleteFollowsWith, remoteID)
+	_, err := repo.db.ExecContext(ctx, deleteFollowsWith, remoteID, constants.EdgeActorHostEntityType, remoteID)
 	return err
 }
 

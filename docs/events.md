@@ -105,8 +105,9 @@ the same rules ([Answers from Bluesky](federation.md#answers-from-bluesky)).
 
 An event of a server of the fediverse, sent by its organiser whom somebody
 here follows, is kept as an event of its own kind and listed with the
-others; answering it is sent to its organiser
-([Events from other servers](federation.md#events-from-other-servers)).
+others; answering it is sent to its organiser. Its page here names its
+organiser as its host and leads to its page there, which says where it is
+held ([Events from other servers](federation.md#events-from-other-servers)).
 
 ## The API
 

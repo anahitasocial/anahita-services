@@ -1082,6 +1082,7 @@ admins, takes no posts and no invitations, and is not sent on.
 | --- | --- |
 | An `Update` | It is changed. Moved, or called off, whoever answered here is told, as for any event, and reminded the day before |
 | An `Update` no longer for everybody, or a `Delete` | It goes, with the answers to it |
+| Its organiser removed here: refused, or gone from their server | It goes with them, with the answers to it |
 
 **Answering it** is sent to its organiser, as Friendica reads it, by the
 person answering, when they are on the fediverse: going as `Accept` of the
@@ -1091,6 +1092,20 @@ answer saved or taken back, and the answer sent is kept in
 `activitypub_follows` (`out`, its `state` going or maybe), so that it is sent
 once and undone by name. An answer by somebody who is not on the fediverse
 stays here.
+
+**In the web app** it is an event like any, at `/events/<id>`, with its
+organiser as its host and its server under About, leading to its page
+there, which says where it is held. It has no tabs: nothing is posted on it
+here. A time with no zone is shown in the reader's own. Search engines are
+asked not to index its page here (web-shell), since its own server's page is
+the one to be found.
+
+Tried in the lab with Friendica 2026.05, both ways: an event from here in
+the calendar of whoever follows its host there, and answered going or
+maybe; one of Friendica's kept here, changed there, and answered from here
+([Friendica and its groups](federation-lab.md#friendica-and-its-groups)).
+Mastodon shows an `Event` as a post with its name and a link to its page,
+and answers none.
 
 ## Quotes
 

@@ -39,6 +39,12 @@ Releases before v1.0.17 are described on GitHub, under
   event has been written there
   ([Answers from Bluesky](docs/federation.md#answers-from-bluesky)). A
   migration adds `atproto_answers`.
+- web-shell asks search engines not to index the page here of an event
+  from another server, as for any profile from elsewhere: its own
+  server's page is the one to be found.
+- An event from the fediverse goes with its organiser when they are
+  removed here (refused, or gone from their server), with the answers to
+  it.
 
 ## v1.15.1 Birth, 2026-12-11
 

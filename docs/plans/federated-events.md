@@ -20,7 +20,8 @@ fediverse the same way.
 | 3 | Events from the fediverse, and answering them from here | ✅ |
 | 4 | An event here on Bluesky, and answers from here written there | ✅ |
 | 5 | Going and maybe from Bluesky | ✅ |
-| 6 | The web app, tried against Friendica and Mastodon, and the docs | ⬜ |
+| 6 | The web app, tried against Friendica and Mastodon, and the docs | ✅ |
+| 7 | Tried from banu.io after the release, Bluesky with it | ⬜ |
 
 Phase 1 built 2026-12-12: `event.actor.saved.v1` from graph-grpc-service
 when an event's details are saved or it is called off; the `Event` at
@@ -62,6 +63,21 @@ after `CanRsvp` and blocks, going when full being maybe; `#notgoing`, or
 the record deleted, takes it back. Which event each record answered is
 kept in `atproto_answers`. An event with rules takes none, as from the
 fediverse.
+
+Phase 6 done 2026-12-12: the web app shows an event from elsewhere as an
+event, with its organiser as its host, no tabs, and its server under About
+leading to its page there, which says where it is held; web-shell asks
+search engines not to index its page here. Tried in the lab with Friendica
+2026.05, both ways: an event from here in its follower's calendar, answered
+going and maybe; one of Friendica's kept, moved there (people here told),
+and answered from here. Found and fixed: an organiser removed here (refused)
+left their events behind, with no host. graph-grpc's `DeleteRemoteActor` now
+takes them first, and activitypub-service's `DeleteAllWith` the answers to
+them. Friendica's `event_delete` sends nothing, which is Friendica's own
+(federation-lab.md). Mastodon was read, not run: it shows an `Event` as a
+post with its name and a link. Bluesky (phases 4 and 5) is tried from
+banu.io after the release, at the user's word (2026-12-12), as groups were
+(row 73), and so is the fediverse beyond the lab.
 
 ## Contents
 

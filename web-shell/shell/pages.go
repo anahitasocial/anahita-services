@@ -124,6 +124,13 @@ func Resolve(reader Reader, path string) *Subject {
 		}
 		id, _ := strconv.ParseInt(found[2], 10, 64)
 		node, err := reader.Actor(id, actorTypes[found[1]])
+		if (err != nil || node == nil) && found[1] == "events" {
+			// An event from another server (roadmap row 200), at the same
+			// address: its own server's page is the one to be found.
+			if remote, _ := reader.Actor(id, constants.NodeActorActivityPubEventEntityType); remote != nil {
+				return &Subject{Tags: Tags{NoIndex: true}}
+			}
+		}
 		if err != nil {
 			return nil
 		}

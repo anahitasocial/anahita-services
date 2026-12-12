@@ -409,6 +409,18 @@ WHERE (post.owner_id = ? OR post.created_by = ?)
   AND post.uri IS NOT NULL
   AND answered.id IS NULL`
 
+	// The events of another server they organise (roadmap row 200), which
+	// go with them: nobody else here hosts one.
+	readRemoteActorEvents = `
+SELECT event.uri
+FROM edges AS host
+JOIN nodes AS event
+  ON event.id = host.node_b_id
+WHERE host.type = ?
+  AND host.node_a_id = ?
+  AND event.type = ?
+  AND event.uri IS NOT NULL`
+
 	// What keeps them here once they are removed: a post of theirs that
 	// was answered, or one made here in their group.
 	countRemoteActorKept = `
@@ -428,6 +440,9 @@ WHERE owner_id = ?
 // server that posts were made in here: they keep their node, with nothing
 // else, until nothing hangs from it, when the service that kept them asks
 // again (federation.LeftBehind).
+//
+// The events of another server they organise go first, each as its own
+// Delete takes it, with the answers to it.
 //
 // Only ever somebody who came from elsewhere: a person of another server,
 // found by the address they have there. Nothing made here has one.
@@ -468,6 +483,18 @@ func (r *nodesRepo) DeleteRemoteActor(uri string) (bool, []int64, error) {
 		return false, nil, err
 	}
 
+	organised, err := r.remoteActorEvents(ctx, id)
+	if err != nil {
+		return false, nil, err
+	}
+	for _, eventURI := range organised {
+		_, answered, err := r.DeleteRemoteActor(eventURI)
+		if err != nil {
+			return false, nil, err
+		}
+		neighbours = append(neighbours, answered...)
+	}
+
 	for _, statement := range []struct {
 		query string
 		args  []any
@@ -496,6 +523,26 @@ func (r *nodesRepo) DeleteRemoteActor(uri string) (bool, []int64, error) {
 	}
 
 	return true, neighbours, nil
+}
+
+// remoteActorEvents is the addresses of the events of another server that
+// somebody from elsewhere organises.
+func (r *nodesRepo) remoteActorEvents(ctx context.Context, id int64) ([]string, error) {
+	rows, err := r.db.QueryContext(ctx, readRemoteActorEvents,
+		constants.EdgeActorHostEntityType, id, constants.NodeActorActivityPubEventEntityType)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var uris []string
+	for rows.Next() {
+		var uri string
+		if err := rows.Scan(&uri); err != nil {
+			return nil, err
+		}
+		uris = append(uris, uri)
+	}
+	return uris, rows.Err()
 }
 
 // knownRemote finds the node already kept under a URI, and refuses when it

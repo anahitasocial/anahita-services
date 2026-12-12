@@ -301,7 +301,13 @@ func TestCopiesFromOtherServersAreNotIndexed(t *testing.T) {
 	remote.URI = "https://mastodon.example/statuses/1"
 	reader.media[20] = remote
 
-	for _, path := range []string{"/@ana@mastodon.example", "/notes/20"} {
+	// An event from another server, at an event's address here.
+	reader.actors[30] = &entities.AnahitaNode{
+		ID: 30, Type: constants.NodeActorActivityPubEventEntityType, Name: "Rocinante crew dinner",
+		Access: constants.AnahitaAccessPublic, Enabled: true, URI: "https://friendica.example/objects/1",
+	}
+
+	for _, path := range []string{"/@ana@mastodon.example", "/notes/20", "/events/30"} {
 		rec := get(s, path)
 		if rec.Header().Get("X-Robots-Tag") != "noindex" || !strings.Contains(rec.Body.String(), `name="robots"`) {
 			t.Errorf("%s, a copy from another server, may be indexed", path)

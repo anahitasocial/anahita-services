@@ -3,6 +3,7 @@ package repositories
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"testing"
 	"time"
 
@@ -749,5 +750,40 @@ func TestAnEventOfAnotherServer(t *testing.T) {
 	}
 	if mine, _, _ := events.BrowseFor(1, constants.EventListUpcoming, 20, 0); len(mine) != 0 {
 		t.Errorf("Ana's upcoming after its Delete: %v", mine)
+	}
+
+	// Its organiser removed (refused here, say): their events go with
+	// them, and Ana, who answered one, is among those to put right.
+	naomi, _, err := repo.UpsertRemote(&entities.AnahitaNode{
+		Type: constants.NodeActorActivityPubPersonEntityType, URI: "https://friendica.example/profile/naomi",
+		OriginDomain: "friendica.example", Name: "Naomi", Alias: "naomi@friendica.example",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	dinner, _, err := repo.UpsertRemote(sent(starts))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO edges (type,node_a_id,node_a_type,node_b_id,node_b_type,created_at,updated_at)
+		VALUES (?,?,?,?,?,NOW(),NOW())`, constants.EdgeActorHostEntityType, naomi.ID, naomi.Type, dinner.ID, dinner.Type); err != nil {
+		t.Fatal(err)
+	}
+	if err := events.Save(&EventDetails{NodeID: dinner.ID}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := events.Rsvp(dinner.ID, 1, constants.EventRsvpGoing); err != nil {
+		t.Fatal(err)
+	}
+	removed, neighbours, err := repo.DeleteRemoteActor(naomi.URI)
+	if err != nil || !removed {
+		t.Fatalf("removing the organiser: %v (%v)", removed, err)
+	}
+	var left int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM nodes WHERE id IN (?, ?)`, naomi.ID, dinner.ID).Scan(&left); err != nil || left != 0 {
+		t.Errorf("%d of the organiser and their event left (%v)", left, err)
+	}
+	if !slices.Contains(neighbours, int64(1)) {
+		t.Errorf("Ana is not among those to put right: %v", neighbours)
 	}
 }
