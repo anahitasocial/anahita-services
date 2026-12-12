@@ -56,7 +56,9 @@ title and its audience, as a **draft** (`draft`), holding that post
 (the user, 2026-12-07).
 
 1. **Seen by whoever made it alone,** as an article's draft is, and in no
-   list but their drafts (`GET /collections/:owner_id/?drafts=1`).
+   list but their drafts (`GET /collections/:owner_id/?drafts=1`). On a
+   channel too: it is the admin's who made it until it is published, then
+   the channel's ([Channels](channels.md#who-wrote-it)).
 2. **Posts go in and out of it** as in any collection; each is a citation
    from the moment it is put in, with who put it in.
 3. **Nobody is told and nothing is sent** while it is a draft: the

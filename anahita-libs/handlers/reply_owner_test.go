@@ -60,6 +60,44 @@ func TestAPostOnAChannelIsTheChannels(t *testing.T) {
 	}
 }
 
+// A draft made on a channel, a timeline, a collection, an article or a
+// topic, stays its writer's until it is published: a draft is seen by its
+// author alone, and made the channel's at once it was seen by nobody, the
+// admin who had just made it included (banu.io, 2026-12-12: a timeline made
+// on a channel answered 403 the moment its page opened).
+func TestAChannelsDraftIsItsWritersUntilPublished(t *testing.T) {
+	channel := entities.NewAnahitaNode()
+	channel.ID, channel.Type, channel.Access = 900, constants.NodeActorChannelEntityType, constants.AnahitaAccessPublic
+
+	draft := entities.NewAnahitaNode()
+	draft.OwnerID, draft.OwnerType, draft.Owner = 900, constants.NodeActorChannelEntityType, channel
+	draft.CreatedBy, draft.Access, draft.Draft = 7, constants.AnahitaAccessPublic, true
+	OwnPost(draft, 7)
+	if draft.CreatedBy != 7 || WrittenBy(draft.Meta) != 0 {
+		t.Fatalf("the draft was made the channel's: author %d, meta %s", draft.CreatedBy, draft.Meta)
+	}
+
+	admin := entities.NewViewer()
+	admin.ID, admin.Authenticated = 7, true
+	other := entities.NewViewer()
+	other.ID, other.Authenticated = 8, true
+	asAdmin := &entities.ActorRelation{HasAdmin: true}
+	perms := permissions.NewMediumPermissions()
+	if ok, err := perms.CanRead(&permissions.MediumAccessContext{Viewer: admin, Medium: draft, OwnerViewerRel: asAdmin}); !ok {
+		t.Errorf("the admin who made the draft may not read it: %v", err)
+	}
+	if ok, _ := perms.CanRead(&permissions.MediumAccessContext{Viewer: other, Medium: draft, OwnerViewerRel: asAdmin}); ok {
+		t.Error("another admin of the channel may read somebody else's draft")
+	}
+
+	// Published, it is the channel's, written by the admin.
+	draft.Draft = false
+	OwnPost(draft, 7)
+	if draft.CreatedBy != 900 || draft.ModifiedBy != 7 || WrittenBy(draft.Meta) != 7 {
+		t.Errorf("published, the post: author %d, changed by %d, meta %s", draft.CreatedBy, draft.ModifiedBy, draft.Meta)
+	}
+}
+
 func TestWhoWroteAChannelsPostIsShownToItsAdmins(t *testing.T) {
 	post := entities.NewAnahitaNode()
 	post.OwnerID, post.OwnerType = 900, constants.NodeActorChannelEntityType

@@ -52,6 +52,9 @@ func (h *CollectionHandler) Publish(c echo.Context) error {
 
 	collection.Draft = false
 	collection.ModifiedBy = viewer.ID
+	// On a channel, the channel's own from now, written by one of its
+	// admins: its writer's while it was a draft, so that they alone saw it.
+	an_handlers.OwnPost(collection, viewer.ID)
 	collection, err := h.Srv.MediaGRPC.Edit(collection, viewer)
 	if err != nil {
 		log.Println(err)

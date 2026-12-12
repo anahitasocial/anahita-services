@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"testing"
 
+	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/proto/graphpb"
 )
@@ -122,6 +123,44 @@ func TestAnEditCannotSetWhatIsSetOnce(t *testing.T) {
 	} {
 		if !reflect.ValueOf(got).IsZero() {
 			t.Errorf("%s = %v, but an edit must not be able to set it", name, got)
+		}
+	}
+}
+
+// A channel's draft is its writer's while it is written, and the channel's
+// once published: the one change of author an edit may make, and only to
+// the profile the post is on (banu.io, 2026-12-12).
+func TestAPublishedDraftGoesToItsChannelAlone(t *testing.T) {
+	onChannel := func() *entities.AnahitaNode {
+		node := entities.NewAnahitaNode()
+		node.OwnerID, node.OwnerType, node.CreatedBy = 900, constants.NodeActorChannelEntityType, 7
+		return node
+	}
+
+	if got := publishedAuthor(onChannel(), 900); got != 900 {
+		t.Errorf("a channel's draft published: author %d, not the channel", got)
+	}
+	for name, c := range map[string]struct {
+		node  func() *entities.AnahitaNode
+		asked int64
+	}{
+		"nobody asked":     {onChannel, 0},
+		"its writer still": {onChannel, 7},
+		"another profile":  {onChannel, 901},
+		"a person's own post": {func() *entities.AnahitaNode {
+			n := onChannel()
+			n.OwnerType = constants.NodeActorPersonEntityType
+			return n
+		}, 900},
+		"a group's post": {func() *entities.AnahitaNode {
+			n := onChannel()
+			n.OwnerType = constants.NodeActorGroupEntityType
+			return n
+		}, 900},
+		"a reply": {func() *entities.AnahitaNode { n := onChannel(); n.ParentID = 10; return n }, 900},
+	} {
+		if got := publishedAuthor(c.node(), c.asked); got != 0 {
+			t.Errorf("%s: the author changed to %d", name, got)
 		}
 	}
 }

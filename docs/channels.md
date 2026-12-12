@@ -95,6 +95,12 @@ owner and author are the channel, so it is shown and sent as the channel's,
 with its name and profile photo. Which admin wrote it is kept in its meta as
 `written_by` (`handlers.OwnPost`).
 
+A draft (an article, a topic, a collection or a timeline) is the exception
+until it is published: its author is the admin writing it, since a draft is
+seen by its author alone, and the channel's would be seen by nobody. Published
+(`POST /…/:id/publish`), it becomes the channel's, with `written_by` kept, and
+the graph changes its author then, the one change of author an edit may make.
+
 `written_by` is sent, as a short profile, to the channel's admins and to the
 server's administrators, on the post and on the replies made as the channel,
 in feeds, on its page and in its thread; the web app shows "Written by" and

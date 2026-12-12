@@ -198,7 +198,7 @@ func (h *mediumHandler) Edit(ctx context.Context, req *graphpb.MediumEditRequest
 
 	published := wasDraft && !node.Draft
 	if published {
-		if err := h.env.Repos.Nodes.Published(node.ID); err != nil {
+		if err := h.env.Repos.Nodes.Published(node.ID, publishedAuthor(node, req.Medium.GetCreatedBy())); err != nil {
 			return nil, err
 		}
 		if node, err = h.env.Repos.Nodes.Read(node.ID); err != nil {

@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 
+	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/proto/graphpb"
 )
@@ -85,4 +86,17 @@ func newMediumFromRequest(req *graphpb.Node) *entities.AnahitaNode {
 	}
 
 	return node
+}
+
+// publishedAuthor is who a draft just published is by from now, or 0 for
+// whoever wrote it still. A channel's draft is its writer's while it is
+// written, so that they alone see it, and the channel's once published
+// (handlers.OwnPost in anahita-libs): the one change of author an edit may
+// make, and only to the profile the post is on.
+func publishedAuthor(node *entities.AnahitaNode, asked int64) int64 {
+	if asked <= 0 || asked == node.CreatedBy || asked != node.OwnerID ||
+		node.OwnerType != constants.NodeActorChannelEntityType || node.ParentID > 0 {
+		return 0
+	}
+	return asked
 }

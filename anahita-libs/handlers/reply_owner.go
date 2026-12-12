@@ -69,8 +69,18 @@ func WrittenBy(meta json.RawMessage) int64 {
 // its admins write as it, so the channel is its author, shown and sent as
 // such, and the admin who wrote it is kept in its meta. A post anywhere
 // else, and a reply, are left as they are: a reply is OwnReply's.
+//
+// A draft stays its writer's until it is published: a draft is seen by its
+// author alone (permissions.MediumPermissions.CanRead, the graph's
+// draftCondition), so made the channel's it would be seen by nobody, not
+// even the admin writing it. Publishing calls this again, the draft
+// cleared, and the graph hands it to the channel then (graph-grpc-service,
+// mediumHandler.Edit).
 func OwnPost(post *entities.AnahitaNode, writerID int64) {
 	if post == nil || post.OwnerType != constants.NodeActorChannelEntityType || post.ParentID > 0 || post.OwnerID <= 0 {
+		return
+	}
+	if post.Draft {
 		return
 	}
 	post.CreatedBy = post.OwnerID

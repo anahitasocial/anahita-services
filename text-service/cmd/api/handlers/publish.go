@@ -56,6 +56,9 @@ func (h *mediumHandler) Publish(c echo.Context) error {
 
 	medium.Draft = false
 	medium.ModifiedBy = viewer.ID
+	// On a channel, the channel's own from now, written by one of its
+	// admins: its writer's while it was a draft, so that they alone saw it.
+	an_handlers.OwnPost(medium, viewer.ID)
 	if medium, err = h.Srv.MediaGRPC.Edit(medium, viewer); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)

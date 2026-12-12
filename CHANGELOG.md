@@ -10,6 +10,16 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+- A draft made on a channel by one of its admins, a timeline, a collection,
+  an article or a topic, could be seen by nobody, the admin who had just made
+  it included: it was the channel's from the start, and a draft is seen by
+  its author alone. It is now the admin's until it is published, then the
+  channel's, written by them.
+
 ## v1.16.0 Birth, 2026-12-12
 
 ### Added
