@@ -352,6 +352,6 @@ reference has each, from the code ([curation-service](api/index.html)).
 
 ## What is not built
 
-- Music albums, an audio post of many tracks, are roadmap row 205.
+- Audio albums, an audio post of many recordings, are roadmap row 205.
 - Recording a timeline as it happens, from a custom feed on a schedule, is
   roadmap row 206.

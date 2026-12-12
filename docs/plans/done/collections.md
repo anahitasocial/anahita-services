@@ -39,7 +39,7 @@ moved after they are published (decision 44).
 
 A list of one kind is a post, not a collection (decision 41): a photo post
 of up to twenty photos is an album, shown in more ways than one, and an
-audio post of many tracks will be a music album. Videos are gathered in a
+audio post of many recordings will be an audio album. Videos are gathered in a
 collection.
 
 ## Decided by the user
@@ -242,7 +242,7 @@ On 2026-12-07, in the evening, when the scope was narrowed:
     was too large to be seen whole on the screen (the user, 2026-12-07). The album kind
     that was built that day, its uploader and quiet photo posts were taken
     out before any release.
-42. **A music album is an audio post of many tracks,** as a photo post is
+42. **An audio album is an audio post of many recordings,** as a photo post is
     of many photos: a row of its own, later. No video album: twenty videos
     at once weigh too much on a server, and videos are gathered in a
     collection.
@@ -410,10 +410,12 @@ On 2026-12-08, evening, after the timeline was tried in the light box:
 
 On 2026-12-09:
 
-61. **A music album as a photo album is** (decision 42 made precise): an
-    audio post of up to 20 tracks, uploaded at once as a photo post's
-    photos are, shown as a list of its tracks with one player that plays
-    them in order or shuffled, as music players do. Row 205.
+61. **An audio album as a photo album is** (decision 42 made precise): an
+    audio post of up to 20 recordings, uploaded at once as a photo post's
+    photos are, with a cover image, shown as a list of its recordings with
+    one player that plays them in order or shuffled, as music players do.
+    Not only music: birdsong or a telescope's recordings too, so named
+    "audio album", not "music album" (the user, 2026-12-12). Row 205.
 62. **Receiving now, as part of this row:** collections and timelines
     from other servers are received (decision 48), not left for later.
 
@@ -685,7 +687,7 @@ timelines 2; Who can add 1.
 | 6. Receiving collections from other servers | ✅ | Done 2026-12-09 (decisions 48, 62): from another Anahita server and from Pixelfed, kept from their own servers, read-only, in the profile's tabs when some are kept ([Posts coming in](../../federation.md#posts-coming-in)); at most 100 posts each, as a collection here holds, not 200 |
 | 7. Timelines: dates as precise as known and captions, MUI's Timeline, newest first, sent as decision 47 says | ✅ | Done 2026-12-08 (decisions 27 to 29, 47, 56 to 58): `timeline.v1` at `/timelines/` with dates, captions, their order and newest first ([Timelines](../../collections.md#timelines)), sent to other servers as decision 47 says ([Posts going out](../../federation.md#posts-going-out)); in the web app, a Timelines tab, Add to timeline, a card's ⋮ with Edit (its date and caption together), Reset and Remove, the cards gliding to their new places, no Arrange, the page on MUI's Timeline (`@mui/lab`), small cards alternating on either side, Oldest first or Newest first on the page |
 | 8. Who can add: the profile's setting, Added by | ✅ | Decisions 26, 60 |
-| 9. Music albums, audio posts of many tracks | ➡️ | Row 205 (decision 42, made precise by 61) |
+| 9. Audio albums, audio posts of many recordings | ➡️ | Row 205 (decision 42, made precise by 61) |
 | 10. The docs and the changelogs of each, as each lands | ✅ | 2026-12-09 |
 
 Notes, 2026-12-07:
