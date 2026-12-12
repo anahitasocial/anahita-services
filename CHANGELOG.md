@@ -58,6 +58,11 @@ Releases before v1.0.17 are described on GitHub, under
 - atproto-service opens a second connection to Jetstream, for answers to
   events, once an event has been written to Bluesky from the server. It
   is told one kind of record alone, so it carries little.
+- An app that lists or reads events meets a profile of a new kind,
+  `node.actor.activitypub-service.event.v1`, in `/events/`, the viewer's
+  own lists and `/events/:id`: an event of the fediverse, which takes no
+  posts and has its organiser as its host (`event.host`). Anahita Web
+  v1.8.0 shows it.
 
 ## v1.15.1 Birth, 2026-12-11
 
