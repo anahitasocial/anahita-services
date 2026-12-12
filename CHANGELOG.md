@@ -10,7 +10,7 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
-## Embryo
+## v1.15.1 Birth, 2026-12-11
 
 ### Added
 
@@ -29,8 +29,9 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Added
 
-- A group on another server, a community on Lemmy or Pixelfed, a group
-  on Friendica or a category on NodeBB, looked up by `!name@server` and followed as a person is.
+- A group on another server, whatever its server calls it (a community,
+  a group, a category), looked up by `!name@server` and followed as a
+  person is.
   What it repeats is kept on it, written by its author, and its recent posts
   are read when it is first followed; what it takes back goes. Its handle, `name@server`, leads to it as a group, read at
   `GET /groups/:id` with nothing for anybody here to change or run.
@@ -54,9 +55,8 @@ Releases before v1.0.17 are described on GitHub, under
   servers as the group's moderators' removals and bans.
 - A post made here in a group on another server, or a reply here in one of
   its threads, that the group's moderators remove there is removed here
-  too, so that the group reads the same on both servers: as Lemmy and
-  Pixelfed say it, a repeated deletion, and as Friendica does, a repeat
-  taken back.
+  too, so that the group reads the same on both servers, whether its
+  server says so by repeating a deletion or by taking a repeat back.
 - The federation lab runs Pixelfed, with its groups, at `pixelfed.test`
   (`make fedi_lab_pixelfed`), Lemmy 0.19, with its communities, at
   `lemmy.test` (`make fedi_lab_lemmy`), Friendica 2026.05, with its
@@ -74,12 +74,12 @@ Releases before v1.0.17 are described on GitHub, under
 - The web app's host answers what other servers ask it under
   `/.well-known` (WebFinger, host-meta and NodeInfo) with the API's answer
   and a 200, not a redirect to the API, which not every server follows:
-  Pixelfed now finds a group here by its handle. A static host in front of
+  other servers now find a group here by its handle. A static host in front of
   the web app does the same ([Federation](docs/federation.md), step 5).
-- A search written as a handle, `@` and no space (`@rastin`,
-  `@amos@social.example`), looks among handles alone, through their
-  full-text index, and no longer reads every post: a post that says
-  `@rastin` is found by `rastin`
+- A search written as a handle, an at sign and no space, a name alone or
+  a name and its server, looks among handles alone, through their
+  full-text index, and no longer reads every post: a post that names
+  somebody is found by their name without the at sign
   ([Search](docs/search.md#what-is-found-at-all)).
 - The graph's check of who may see what, made for nearly every list, takes
   about a third of the MySQL time it took: the same rules, asked in 36
