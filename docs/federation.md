@@ -39,23 +39,24 @@ Bluesky account they already have. See [Bluesky](#bluesky).
 16. [Moving one's own account](#moving-ones-own-account)
 17. [Posts going out](#posts-going-out)
 18. [Events going out](#events-going-out)
-19. [Quotes](#quotes)
-20. [Posts coming in](#posts-coming-in)
-21. [What can be done with what came from elsewhere](#what-can-be-done-with-what-came-from-elsewhere)
-22. [The inbox](#the-inbox)
-23. [What is sent, and when it does not arrive](#what-is-sent-and-when-it-does-not-arrive)
-24. [Signing keys and signed requests](#signing-keys-and-signed-requests)
-25. [The API](#the-api)
-26. [Leaving, and what follows a person's changes](#leaving-and-what-follows-a-persons-changes)
-27. [Replies](#replies)
-28. [Likes and reposts](#likes-and-reposts)
-29. [Servers that are refused](#servers-that-are-refused)
-30. [Profiles that are refused](#profiles-that-are-refused)
-31. [Pictures that are removed](#pictures-that-are-removed)
-32. [Posts and people that are removed](#posts-and-people-that-are-removed)
-33. [Bluesky](#bluesky)
-34. [Where the code is](#where-the-code-is)
-35. [Further reading](#further-reading)
+19. [Events from other servers](#events-from-other-servers)
+20. [Quotes](#quotes)
+21. [Posts coming in](#posts-coming-in)
+22. [What can be done with what came from elsewhere](#what-can-be-done-with-what-came-from-elsewhere)
+23. [The inbox](#the-inbox)
+24. [What is sent, and when it does not arrive](#what-is-sent-and-when-it-does-not-arrive)
+25. [Signing keys and signed requests](#signing-keys-and-signed-requests)
+26. [The API](#the-api)
+27. [Leaving, and what follows a person's changes](#leaving-and-what-follows-a-persons-changes)
+28. [Replies](#replies)
+29. [Likes and reposts](#likes-and-reposts)
+30. [Servers that are refused](#servers-that-are-refused)
+31. [Profiles that are refused](#profiles-that-are-refused)
+32. [Pictures that are removed](#pictures-that-are-removed)
+33. [Posts and people that are removed](#posts-and-people-that-are-removed)
+34. [Bluesky](#bluesky)
+35. [Where the code is](#where-the-code-is)
+36. [Further reading](#further-reading)
 
 ## What it is
 
@@ -1057,7 +1058,38 @@ to them here. The answer's activity is kept in `activitypub_follows`, so an
 told of somebody going, as of anybody; somebody elsewhere is not told here
 of a change or reminded, as their server has the event sent again.
 
-Events from other servers are the next phase of the same row.
+## Events from other servers
+
+An `Event` sent by somebody elsewhere whom somebody here follows is kept as
+an event of its own kind, `node.actor.activitypub-service.event.v1`, hosted
+by them, its **organiser** (`edge.actor.host.v1`, from their profile). It
+must be theirs, at an address on their own server, and for everybody. It is
+listed, read and answered as an event here is (`/events/`, `/events/:id`,
+the person's own lists), and nothing else is done to it here: it has no
+admins, takes no posts and no invitations, and is not sent on.
+
+| It says | Kept as |
+| --- | --- |
+| `name`, `content` | Its name and its description |
+| `startTime`, `endTime` | When it is. One with no end is taken to end an hour after it starts |
+| `timezone` | Its zone, when IANA names it |
+| `eventStatus` `EventCancelled` | Called off |
+| `url` | Its page there, where it is read in full, with where it is held and how to join it as its organiser wrote them |
+| `image` | Its cover photo |
+
+| Then | Here |
+| --- | --- |
+| An `Update` | It is changed. Moved, or called off, whoever answered here is told, as for any event, and reminded the day before |
+| An `Update` no longer for everybody, or a `Delete` | It goes, with the answers to it |
+
+**Answering it** is sent to its organiser, as Friendica reads it, by the
+person answering, when they are on the fediverse: going as `Accept` of the
+event, maybe as `TentativeAccept`, and taken back as the `Undo` of the last
+one sent. graph-grpc-service says `event.actor.rsvp.v1` on the bus for each
+answer saved or taken back, and the answer sent is kept in
+`activitypub_follows` (`out`, its `state` going or maybe), so that it is sent
+once and undone by name. An answer by somebody who is not on the fediverse
+stays here.
 
 ## Quotes
 

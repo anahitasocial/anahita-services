@@ -1,7 +1,8 @@
 # Events
 
 On the fediverse; not on Bluesky. An event goes out with its host; who is
-going, where it is held and what is posted on it stay here.
+going, where it is held and what is posted on it stay here. Events of other
+servers are kept, listed and answered too.
 
 An event is a group with a time and a place: an art performance, a block
 party, a meeting, a class. It is followed, posted on and looked after by its
@@ -96,6 +97,11 @@ on the fediverse: as an `Event`, made, changed, called off and deleted
 going or maybe, through the same rules as here. Who is going, where it is
 held, where to join it online and what is posted on it stay here. It is
 not on Bluesky yet (roadmap row 200).
+
+An event of a server of the fediverse, sent by its organiser whom somebody
+here follows, is kept as an event of its own kind and listed with the
+others; answering it is sent to its organiser
+([Events from other servers](federation.md#events-from-other-servers)).
 
 ## The API
 

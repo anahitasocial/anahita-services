@@ -140,6 +140,7 @@ func (f *fakeNodes) UpsertRemote(node *entities.AnahitaNode) (*entities.AnahitaN
 			}
 			kept.Name, kept.Alias, kept.Body = node.Name, node.Alias, node.Body
 			kept.QuoteID, kept.Meta = node.QuoteID, node.Meta
+			kept.StartsAt, kept.EndsAt = node.StartsAt, node.EndsAt
 			if node.AvatarFilename != "" {
 				kept.AvatarFilename = node.AvatarFilename
 			}

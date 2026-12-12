@@ -51,6 +51,9 @@ var EventTopics = []string{
 	"edge.item.*.*.v1",
 	// An event's details saved, or the event called off (roadmap row 200).
 	"event.*.saved.v1",
+	// An answer to an event saved or taken back: one elsewhere's organiser
+	// is told (roadmap row 200).
+	"event.*.rsvp.v1",
 }
 
 // HandleEvent is told of something that happened here.
@@ -113,6 +116,8 @@ func (h *Handlers) HandleEvent(payload *event.EventPayload) error {
 	// or called off (roadmap row 200).
 	case strings.HasPrefix(payload.Name, "event.") && payload.Action() == event.ActionSaved:
 		err = h.posted(ctx, payload.TargetID)
+	case strings.HasPrefix(payload.Name, "event.") && payload.Action() == event.ActionRsvp:
+		err = h.localAnswered(ctx, payload.ObjectID, payload.TargetID)
 
 	// A location added to a post, or taken off it, from its page: a post
 	// that went out goes again, with its locations as they are now.
@@ -301,6 +306,10 @@ func (h *Handlers) localUnasked(ctx context.Context, sourceID, targetID int64) e
 // localUnfollowed is somebody here having stopped following somebody
 // elsewhere: the other server is told, by quoting the follow back.
 func (h *Handlers) localUnfollowed(ctx context.Context, sourceID, targetID int64) error {
+	// An answer to an event elsewhere, gone (events_in.go).
+	if event, err := h.Nodes.Read(targetID); err == nil && isEventElsewhere(event) {
+		return h.localAnswered(ctx, sourceID, targetID)
+	}
 	source, target, kept, err := h.across(sourceID, targetID)
 	if err != nil {
 		return err

@@ -22,6 +22,36 @@ const (
 type fakeEventDetails struct {
 	kept    map[int64]*entities.EventDetails
 	answers map[int64]string
+	// What was called off, and what whoever answered was told had moved.
+	cancelled, moved []int64
+}
+
+func (f *fakeEventDetails) Save(details *entities.EventDetails) error {
+	saved := *details
+	if was := f.kept[details.NodeID]; was != nil {
+		saved.CancelledAt = was.CancelledAt
+		if was.HostID > 0 {
+			saved.HostID = was.HostID
+		}
+	}
+	f.kept[details.NodeID] = &saved
+	return nil
+}
+
+func (f *fakeEventDetails) Cancel(eventID, _ int64) (bool, error) {
+	details := f.kept[eventID]
+	if details == nil || details.CancelledAt != nil {
+		return false, nil
+	}
+	now := time.Now()
+	details.CancelledAt = &now
+	f.cancelled = append(f.cancelled, eventID)
+	return true, nil
+}
+
+func (f *fakeEventDetails) AnnounceChange(eventID, _ int64) error {
+	f.moved = append(f.moved, eventID)
+	return nil
 }
 
 func (f *fakeEventDetails) Rsvp(eventID, personID int64, rsvp string) (string, error) {
@@ -52,11 +82,12 @@ func (f *fakeEventDetails) Rsvp(eventID, personID int64, rsvp string) (string, e
 	return constants.EventRsvpSaved, nil
 }
 
-func (f *fakeEventDetails) Read(ids []int64, _ int64) (map[int64]*entities.EventDetails, error) {
+func (f *fakeEventDetails) Read(ids []int64, personID int64) (map[int64]*entities.EventDetails, error) {
 	out := map[int64]*entities.EventDetails{}
 	for _, id := range ids {
 		if details, ok := f.kept[id]; ok {
 			copied := *details
+			copied.ViewerRsvp = f.answers[personID]
 			out[id] = &copied
 		}
 	}

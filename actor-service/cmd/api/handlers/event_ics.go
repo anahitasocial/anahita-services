@@ -164,7 +164,7 @@ func (h *eventHandler) ICS(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 
-	actor, err := h.Srv.ActorsGRPC.ReadOfType(req.ID, h.nodeType, viewer)
+	actor, err := h.readFromAnywhere(req.ID, viewer)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusNotFound)

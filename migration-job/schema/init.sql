@@ -1434,7 +1434,8 @@ CREATE TABLE IF NOT EXISTS activitypub_follows (
     -- What the follow is called between servers: the address of the Follow
     -- that asked for it.
     `activity_id` varchar(512) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-    -- 'pending' until it is accepted, then 'accepted'.
+    -- 'pending' until it is accepted, then 'accepted'. For an answer to an
+    -- event of another server, 'going' or 'maybe'.
     `state` varchar(16) NOT NULL DEFAULT 'pending',
     `created_at` datetime NOT NULL,
     `updated_at` datetime NOT NULL,

@@ -157,6 +157,7 @@ what it reposts.
 | | `node.actor.actor-service.event.v1` | An event, which people say they are going to; often hosted by a group |
 | | `node.actor.actor-service.channel.v1` | A channel: a profile its admins post on as it, which may read a website's feed ([Channels](channels.md)) |
 | | `node.actor.activitypub-service.person.v1` | Somebody on a server of the fediverse |
+| | `node.actor.activitypub-service.event.v1` | An event of a server of the fediverse, hosted by its organiser there ([Events from other servers](federation.md#events-from-other-servers)) |
 | | `node.actor.atproto-service.person.v1` | Somebody on Bluesky |
 | Media | `node.medium.text-service.note.v1` | A note: a short post, and the kind that arrives from another server |
 | | `node.medium.text-service.article.v1` | An article: long, with a title; what a website posts for each item of its feed |
@@ -204,7 +205,7 @@ There is one edge of a type between the same two nodes, never two
 | `edge.actor.moved.v1` | A profile from another server | The profile it moved to | Its person moved their account there (`Move`), and the new account names the old as its own; made by activitypub-service, turned round by a move back ([Federation](federation.md#somebody-who-moved)) |
 | `edge.actor.mute.v1` | A person | A person | Mutes it: would rather not see it in their lists. `ends_at` is when the mute ends, `NULL` until lifted; `meta` is `notifications` when its notifications are still wanted ([Permissions](permissions.md#mutes)) |
 | `edge.actor.admin.v1` | A person | A group or an event | Is one of its administrators |
-| `edge.actor.host.v1` | A group | An event | Hosts it; what puts it on the group's list of events |
+| `edge.actor.host.v1` | A group, or the organiser of an event of another server | An event | Hosts it; what puts it on the group's list of events |
 | `edge.actor.invite.v1` | A person | A profile | Was invited to follow it, by `created_by` |
 | `edge.base.voteup.v1` | A person | A post | Likes it |
 | `edge.base.bookmark.v1` | A person | A post | Saved it. Private: nobody else is told, the post's author included, and nothing is counted from it |

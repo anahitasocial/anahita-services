@@ -68,6 +68,9 @@ type Sent struct {
 	Type    string `json:"type"`
 	Actor   string `json:"actor"`
 	Object  any    `json:"object"`
+	// Who it is for, when it says: an answer to an event elsewhere names
+	// the organiser, as Friendica's do.
+	To []string `json:"to,omitempty"`
 }
 
 // Moved is a Move: `actor` here moved to `target`.

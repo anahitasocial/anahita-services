@@ -82,7 +82,7 @@ func SetEventDetails(events EventReader, nodes []*entities.AnahitaNode, viewer *
 
 	ids := []int64{}
 	for _, node := range nodes {
-		if node != nil && node.Type == constants.NodeActorEventEntityType {
+		if node != nil && constants.IsEventType(node.Type) {
 			ids = append(ids, node.ID)
 		}
 	}
@@ -102,7 +102,7 @@ func SetEventDetails(events EventReader, nodes []*entities.AnahitaNode, viewer *
 	}
 
 	for _, node := range nodes {
-		if node != nil && node.Type == constants.NodeActorEventEntityType {
+		if node != nil && constants.IsEventType(node.Type) {
 			node.Event = details[node.ID]
 			node.EventShowsOnlineURL = false
 		}

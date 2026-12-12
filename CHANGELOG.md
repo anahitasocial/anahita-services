@@ -25,6 +25,10 @@ Releases before v1.0.17 are described on GitHub, under
   sends it (`Accept`, `TentativeAccept`, `Reject`, `Undo`), through the same
   rules as an answer here: its places, whether it is over or called off,
   and blocks. Its hosts are told as of anybody going.
+- Events from the fediverse: one sent by somebody followed here is kept,
+  listed with the events here and answered from here, the answer sent to
+  its organiser; moved or called off there, whoever answered here is told
+  ([Events from other servers](docs/federation.md#events-from-other-servers)).
 
 ## v1.15.1 Birth, 2026-12-11
 

@@ -135,6 +135,9 @@ func (h *eventGrpcHandler) Rsvp(ctx context.Context, req *graphpb.EventRsvpReque
 		if req.Rsvp == constants.EventRsvpGoing {
 			h.publish(event.EventFormatEventAnswered, req.EventId, req.PersonId, req.PersonId)
 		}
+		// Any answer, or one taken back: for an event of another server,
+		// its organiser's server is told (roadmap row 200).
+		h.publish(event.EventFormatEventRsvp, req.EventId, req.PersonId, req.PersonId)
 	}
 
 	return &graphpb.EventRsvpResponse{Result: result}, nil

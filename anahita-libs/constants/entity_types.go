@@ -51,6 +51,10 @@ const (
 	// 73): followed like a person, and what it repeats is kept on it.
 	NodeActorActivityPubGroupEntityType = "node.actor.activitypub-service.group.v1"
 	NodeActorATProtoPersonEntityType    = "node.actor.atproto-service.person.v1"
+	// An event of another server, an `Event` on the fediverse (roadmap row
+	// 200): kept when somebody here follows its organiser, who hosts it,
+	// and answered as an event here is.
+	NodeActorActivityPubEventEntityType = "node.actor.activitypub-service.event.v1"
 	NodeBaseRepostType                  = "node.base.repost-service.repost.v1"
 	NodeBaseHashtagEntityType           = "node.tag.hashtag-service.hashtag.v1"
 	NodeBaseLocationEntityType          = "node.tag.location-service.location.v1"

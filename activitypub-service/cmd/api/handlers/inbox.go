@@ -171,12 +171,17 @@ func (h *Handlers) Inbox(c echo.Context) error {
 		} else if isCollectionObject(&activity) {
 			// A collection of theirs, or a timeline (collections_in.go).
 			err = h.receivedCollection(from, activity.ObjectID())
+		} else if ap.IsEventObject(&activity) {
+			// An event of theirs (events_in.go).
+			err = h.eventReceived(ctx, from, &activity)
 		} else {
 			err = h.received(ctx, from, &activity)
 		}
 	case "Create":
 		if isCollectionObject(&activity) {
 			err = h.receivedCollection(from, activity.ObjectID())
+		} else if ap.IsEventObject(&activity) {
+			err = h.eventReceived(ctx, from, &activity)
 		} else {
 			err = h.received(ctx, from, &activity)
 		}
@@ -707,6 +712,10 @@ func (h *Handlers) withdrawn(from *remote.Actor, activity *ap.Activity) error {
 	// everybody.
 	if gone == from.ID {
 		return h.forget(kept)
+	}
+	// An event of theirs (events_in.go).
+	if handled, err := h.eventWithdrawn(kept, gone); handled || err != nil {
+		return err
 	}
 	// A post of theirs that a group here repeated: the group repeats its
 	// going too (roadmap row 73, phase 4).

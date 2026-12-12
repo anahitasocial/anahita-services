@@ -742,6 +742,10 @@ func (h *Handlers) tellOf(ctx context.Context, nodeID int64, retagged bool) erro
 	if note.Type == constants.NodeActorEventEntityType {
 		return h.tellOfEvent(ctx, note)
 	}
+	// One of another server is its own server's to tell of.
+	if isEventElsewhere(note) {
+		return nil
+	}
 
 	// What it answers is the note before it in a thread written in one go,
 	// and not told of yet: the notes of such a thread are heard of in no

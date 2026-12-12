@@ -17,7 +17,7 @@ fediverse the same way.
 | --- | --- | --- |
 | 1 | An event here on the fediverse, sent by its host | ✅ |
 | 2 | Going and maybe from the fediverse | ✅ |
-| 3 | Events from the fediverse, and answering them from here | ⬜ |
+| 3 | Events from the fediverse, and answering them from here | ✅ |
 | 4 | An event here on Bluesky, and answers from here written there | ⬜ |
 | 5 | Going and maybe from Bluesky | ⬜ |
 | 6 | The web app, tried against Friendica and Mastodon, and the docs | ⬜ |
@@ -34,6 +34,15 @@ answer, after `CanRsvp`; the answer kept in `activitypub_follows` for an
 `Undo` by its address alone. The graph now records an answer under the
 answerer's own kind of profile, and tells only people here of a change or a
 reminder. An event with rules takes no answer from elsewhere.
+
+Phase 3 built 2026-12-12: `node.actor.activitypub-service.event.v1` among
+the graph's profiles from elsewhere, with its times and no handle, listed
+with the events here; read and answered at an event's address in
+actor-service and nothing more; kept from a followed organiser's `Create`
+and `Update`, gone with its `Delete`; answers from here sent on
+`event.actor.rsvp.v1`, kept in `activitypub_follows` with going or maybe as
+the state. Where it is held is not kept: its page there says. One with no
+end is taken to end an hour after it starts.
 
 ## Contents
 

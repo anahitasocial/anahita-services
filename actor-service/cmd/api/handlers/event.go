@@ -402,7 +402,7 @@ func (h *eventHandler) Rsvp(c echo.Context) error {
 		return c.NoContent(http.StatusForbidden)
 	}
 
-	actor, err := h.Srv.ActorsGRPC.ReadOfType(req.ID, h.nodeType, viewer)
+	actor, err := h.readFromAnywhere(req.ID, viewer)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusNotFound)
@@ -469,7 +469,7 @@ func (h *eventHandler) Unrsvp(c echo.Context) error {
 		return c.NoContent(http.StatusForbidden)
 	}
 
-	actor, err := h.Srv.ActorsGRPC.ReadOfType(req.ID, h.nodeType, viewer)
+	actor, err := h.readFromAnywhere(req.ID, viewer)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusNotFound)
@@ -521,7 +521,7 @@ func (h *eventHandler) Cancel(c echo.Context) error {
 
 // respond sends the event as it now is, the way reading it does.
 func (h *eventHandler) respond(c echo.Context, id int64, viewer *entities.Viewer, status int) error {
-	actor, err := h.Srv.ActorsGRPC.ReadOfType(id, h.nodeType, viewer)
+	actor, err := h.readFromAnywhere(id, viewer)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusNotFound)

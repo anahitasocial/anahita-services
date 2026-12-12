@@ -105,6 +105,10 @@ const (
 	// Once for each change, after the profile's own edit, for whatever
 	// tells other servers of the event as it now is (roadmap row 200).
 	EventFormatEventSaved = "event.%s.saved.v1"
+	// Rsvp: an answer saved or taken back, whatever it is; the object is
+	// whoever answered. For whatever tells another server of an answer to
+	// its event (roadmap row 200).
+	EventFormatEventRsvp = "event.%s.rsvp.v1"
 
 	// Invitations to follow an actor. In each: the object is the person
 	// invited, the target the actor, the owner whoever invited them, and

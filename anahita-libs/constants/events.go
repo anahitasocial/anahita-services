@@ -16,6 +16,15 @@ const (
 	EventRsvpMaybeMeta = `{"rsvp":"maybe"}`
 )
 
+// EventTypes is the kinds of event: one here, and one of another server
+// (roadmap row 200). Both are listed, read and answered alike.
+var EventTypes = []string{NodeActorEventEntityType, NodeActorActivityPubEventEntityType}
+
+// IsEventType says whether a type is an event's, here or elsewhere.
+func IsEventType(nodeType string) bool {
+	return nodeType == NodeActorEventEntityType || nodeType == NodeActorActivityPubEventEntityType
+}
+
 // What became of an answer.
 const (
 	// EventRsvpSaved: it is recorded, or taken back.

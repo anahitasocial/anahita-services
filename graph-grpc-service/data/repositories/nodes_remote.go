@@ -62,6 +62,7 @@ var (
 	ErrRemoteAuthor   = errors.New("a note in a group of another server is written by a person of another server")
 	ErrRemoteMismatch = errors.New("what is known by that address is something else")
 	ErrRemoteParent   = errors.New("a note from another server answers only a post that is here")
+	ErrRemoteEvent    = errors.New("an event from another server has a start, and an end that is not before it")
 )
 
 // remoteActorTypes is the kinds of person another server has, and the
@@ -70,6 +71,9 @@ var remoteActorTypes = []string{
 	constants.NodeActorActivityPubPersonEntityType,
 	constants.NodeActorActivityPubGroupEntityType,
 	constants.NodeActorATProtoPersonEntityType,
+	// An event of another server (roadmap row 200), hosted by its
+	// organiser: a profile, with no handle of its own.
+	constants.NodeActorActivityPubEventEntityType,
 }
 
 // remotePostTypes is the kinds of post kept from another server: a note,
@@ -557,6 +561,11 @@ func (r *nodesRepo) addRemote(ctx context.Context, node *entities.AnahitaNode) (
 		// (roadmap row 185 of anahita-web).
 		columns["discoverable"] = node.Discoverable
 	}
+	// When an event is, as its organiser's server says (roadmap row 200).
+	if node.Type == constants.NodeActorActivityPubEventEntityType {
+		columns["starts_at"] = node.StartsAt.UTC()
+		columns["ends_at"] = node.EndsAt.UTC()
+	}
 	if !IsRemoteActorType(node.Type) {
 		columns["owner_id"] = nullableID(node.OwnerID)
 		columns["owner_type"] = node.OwnerType
@@ -630,6 +639,11 @@ func (r *nodesRepo) editRemote(ctx context.Context, id int64, node *entities.Ana
 		// (roadmap row 185 of anahita-web).
 		columns["discoverable"] = node.Discoverable
 	}
+	// When an event is, which its organiser may change (roadmap row 200).
+	if node.Type == constants.NodeActorActivityPubEventEntityType {
+		columns["starts_at"] = node.StartsAt.UTC()
+		columns["ends_at"] = node.EndsAt.UTC()
+	}
 	// A warning added or taken off there is followed here; one a moderator
 	// here gave it stays, whatever its author's server says.
 	if !IsRemoteActorType(node.Type) {
@@ -681,6 +695,15 @@ func (r *nodesRepo) validateRemote(node *entities.AnahitaNode) error {
 	}
 
 	switch {
+	case node.Type == constants.NodeActorActivityPubEventEntityType:
+		// Known by its address alone, as an event here is by its id: two
+		// may well be called the same.
+		node.Alias = ""
+		node.OwnerID, node.OwnerType = 0, ""
+		if node.StartsAt.IsZero() || node.EndsAt.IsZero() || node.EndsAt.Before(node.StartsAt) {
+			return ErrRemoteEvent
+		}
+
 	case IsRemoteActorType(node.Type):
 		// alice@mastodon.social, alice.bsky.social: a name no username here
 		// can be, since those are letters, digits, hyphens and underscores.

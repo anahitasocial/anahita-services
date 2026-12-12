@@ -34,6 +34,11 @@ import (
 type EventDetailsReader interface {
 	Read(ids []int64, personID int64) (map[int64]*entities.EventDetails, error)
 	Rsvp(eventID int64, personID int64, rsvp string) (string, error)
+	// For an event of another server (events_in.go): its details kept, and
+	// whoever answered here told that it was called off or moved.
+	Save(details *entities.EventDetails) error
+	Cancel(eventID int64, viewerID int64) (bool, error)
+	AnnounceChange(eventID int64, viewerID int64) error
 }
 
 func isEventHere(node *entities.AnahitaNode) bool {

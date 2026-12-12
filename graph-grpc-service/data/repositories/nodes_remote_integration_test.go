@@ -677,3 +677,77 @@ func TestAGroupPostedInHereKeepsItsNodeWhenItGoes(t *testing.T) {
 		t.Errorf("cy and the emptied post: %d left", n)
 	}
 }
+
+// THE RULE THIS GUARDS (roadmap row 200, phase 3): an event of another
+// server is kept once, by its address, with when it is and no handle; its
+// changes of time follow it; it is listed where events are, answered as
+// one here is, and goes with its organiser's Delete.
+func TestAnEventOfAnotherServer(t *testing.T) {
+	t.Setenv("ENV", "prod")
+	t.Setenv("DOMAIN_NAME", "example.org")
+
+	db := accessTestDB(t)
+	for _, statement := range []string{
+		`DELETE FROM edges`,
+		`DELETE FROM events`,
+		`DELETE FROM nodes`,
+		`INSERT INTO nodes (id,type,service,name,alias,access,enabled,created_at,updated_at) VALUES
+			(1,'node.actor.person-service.person.v1','person-service','Ana','ana','public',1,NOW(),NOW())`,
+	} {
+		if _, err := db.Exec(statement); err != nil {
+			t.Fatalf("seed: %v\n%s", err, statement)
+		}
+	}
+	repo := NewNodesRepo(db)
+	events := NewEventsRepo(db)
+
+	starts := time.Now().UTC().Add(48 * time.Hour).Truncate(time.Second)
+	sent := func(starts time.Time) *entities.AnahitaNode {
+		return &entities.AnahitaNode{
+			Type:         constants.NodeActorActivityPubEventEntityType,
+			URI:          "https://friendica.example/objects/supper",
+			OriginDomain: "friendica.example",
+			Name:         "Winter supper",
+			Alias:        "supper@friendica.example",
+			StartsAt:     starts,
+			EndsAt:       starts.Add(3 * time.Hour),
+		}
+	}
+
+	kept, created, err := repo.UpsertRemote(sent(starts))
+	if err != nil || !created || kept.Alias != "" || !kept.IsRemote() || !kept.StartsAt.Equal(starts) || !kept.EndsAt.Equal(starts.Add(3*time.Hour)) {
+		t.Fatalf("keeping it: %+v (created %v, %v)", kept, created, err)
+	}
+	later := starts.Add(time.Hour)
+	again, created, err := repo.UpsertRemote(sent(later))
+	if err != nil || created || again.ID != kept.ID || !again.StartsAt.Equal(later) {
+		t.Errorf("moved: %+v (created %v, %v)", again, created, err)
+	}
+	ends := sent(starts)
+	ends.EndsAt = starts.Add(-time.Hour)
+	if _, _, err := repo.UpsertRemote(ends); !errors.Is(err, ErrRemoteEvent) {
+		t.Errorf("one that ends before it starts: %v", err)
+	}
+
+	if err := events.Save(&EventDetails{NodeID: kept.ID, TimezoneName: "Europe/Paris"}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := events.Rsvp(kept.ID, 1, constants.EventRsvpGoing); err != nil || got != constants.EventRsvpSaved {
+		t.Fatalf("answering it: %q (%v)", got, err)
+	}
+	open, _, err := events.BrowseOpen(replyViewer(0), entities.EventDiscoverFilter{}, 20, 0)
+	if err != nil || len(open) != 1 || open[0] != kept.ID {
+		t.Errorf("what is on: %v (%v)", open, err)
+	}
+	mine, _, err := events.BrowseFor(1, constants.EventListUpcoming, 20, 0)
+	if err != nil || len(mine) != 1 || mine[0] != kept.ID {
+		t.Errorf("Ana's upcoming: %v (%v)", mine, err)
+	}
+
+	if removed, _, err := repo.DeleteRemoteActor(kept.URI); err != nil || !removed {
+		t.Fatalf("its Delete: %v (%v)", removed, err)
+	}
+	if mine, _, _ := events.BrowseFor(1, constants.EventListUpcoming, 20, 0); len(mine) != 0 {
+		t.Errorf("Ana's upcoming after its Delete: %v", mine)
+	}
+}

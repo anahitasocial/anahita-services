@@ -442,9 +442,10 @@ func (r *eventsRepo) Cancel(eventID int64) (bool, error) {
 	return changed > 0, err
 }
 
-// What makes a node an event that is still there to be listed.
+// What makes a node an event that is still there to be listed: one here,
+// or one of another server (roadmap row 200).
 const eventIsListed = `
-  node.type = ?
+  node.type IN (?, ?)
   AND node.enabled = 1
   AND node.deleted_at IS NULL`
 
@@ -491,19 +492,19 @@ func (r *eventsRepo) BrowseFor(personID int64, filter string, limit uint64, offs
 	case constants.EventListUpcoming:
 		from = eventsByEdge + eventStillToCome
 		order = eventsSoonestFirst
-		args = []any{constants.EdgeFollowEntityType, personID, constants.NodeActorEventEntityType}
+		args = []any{constants.EdgeFollowEntityType, personID, constants.NodeActorEventEntityType, constants.NodeActorActivityPubEventEntityType}
 	case constants.EventListPast:
 		from = eventsByEdge + eventOver
 		order = eventsLatestFirst
-		args = []any{constants.EdgeFollowEntityType, personID, constants.NodeActorEventEntityType}
+		args = []any{constants.EdgeFollowEntityType, personID, constants.NodeActorEventEntityType, constants.NodeActorActivityPubEventEntityType}
 	case constants.EventListHosting:
 		from = eventsByEdge
 		order = eventsLatestFirst
-		args = []any{constants.EdgeActorAdminEntityType, personID, constants.NodeActorEventEntityType}
+		args = []any{constants.EdgeActorAdminEntityType, personID, constants.NodeActorEventEntityType, constants.NodeActorActivityPubEventEntityType}
 	case constants.EventListInvited:
 		from = eventsInvitedTo
 		order = eventsSoonestFirst
-		args = []any{constants.EdgeActorInviteEntityType, personID, constants.InviteMetaPending, constants.NodeActorEventEntityType}
+		args = []any{constants.EdgeActorInviteEntityType, personID, constants.InviteMetaPending, constants.NodeActorEventEntityType, constants.NodeActorActivityPubEventEntityType}
 	default:
 		return nil, 0, errors.New("no such list of events")
 	}
@@ -546,7 +547,8 @@ func (r *eventsRepo) BrowseOpen(viewer *entities.Viewer, filter entities.EventDi
 			From("nodes AS node").
 			Join("events AS event ON event.node_id = node.id").
 			Where(sq.Eq{
-				"node.type":    constants.NodeActorEventEntityType,
+				// Here and from other servers alike (roadmap row 200).
+				"node.type":    constants.EventTypes,
 				"node.enabled": true,
 			}).
 			Where("node.deleted_at IS NULL").

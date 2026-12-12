@@ -135,12 +135,7 @@ func (h *groupHandler) Read(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 
-	actor, err := h.Srv.ActorsGRPC.ReadOfType(req.ID, h.nodeType, viewer)
-	// A group of another server is read at a group's address too (roadmap
-	// row 73, phase 5).
-	if err != nil && h.nodeType == constants.NodeActorGroupType {
-		actor, err = h.Srv.ActorsGRPC.ReadOfType(req.ID, an_constants.NodeActorActivityPubGroupEntityType, viewer)
-	}
+	actor, err := h.readFromAnywhere(req.ID, viewer)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusNotFound)
@@ -840,4 +835,22 @@ func toldOfPosts(env *Env, viewer *entities.Viewer, actorID int64, follows bool)
 		return false
 	}
 	return told
+}
+
+// readFromAnywhere reads a profile of this handler's kind, here or of
+// another server, which is read at the same address and is read and
+// answered alone: a group (roadmap row 73, phase 5) or an event (roadmap
+// row 200). Nothing else is done to one from elsewhere here.
+func (h *groupHandler) readFromAnywhere(id int64, viewer *entities.Viewer) (*entities.AnahitaNode, error) {
+	actor, err := h.Srv.ActorsGRPC.ReadOfType(id, h.nodeType, viewer)
+	if err == nil {
+		return actor, nil
+	}
+	switch h.nodeType {
+	case constants.NodeActorGroupType:
+		return h.Srv.ActorsGRPC.ReadOfType(id, an_constants.NodeActorActivityPubGroupEntityType, viewer)
+	case an_constants.NodeActorEventEntityType:
+		return h.Srv.ActorsGRPC.ReadOfType(id, an_constants.NodeActorActivityPubEventEntityType, viewer)
+	}
+	return nil, err
 }
