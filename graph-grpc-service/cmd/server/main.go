@@ -89,12 +89,12 @@ func startGrpcServer(h *handlers.Handlers) error {
 	// Mutual TLS: only callers holding a certificate from this installation's
 	// authority are served. Refuses to start without certificates unless
 	// GRPC_TLS says otherwise.
-	transport, err := grpctls.ServerOption()
+	serverOptions, err := grpctls.ServerOptions()
 	if err != nil {
 		return err
 	}
 
-	s := grpc.NewServer(transport)
+	s := grpc.NewServer(serverOptions...)
 
 	graphpb.RegisterActorServiceServer(s, h.Actor)
 	graphpb.RegisterActorAdminServiceServer(s, h.ActorAdmin)

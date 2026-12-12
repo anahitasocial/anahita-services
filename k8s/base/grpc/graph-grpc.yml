@@ -4,7 +4,10 @@ kind: Deployment
 metadata:
   name: graph-grpc-service
 spec:
-  replicas: 1
+  # Two copies: every request of every service reads the graph, and one
+  # copy restarting takes nothing down. It listens to no events, so a
+  # second copy does nothing twice (anahita-services row 141).
+  replicas: 2
   selector:
     matchLabels:
       app: graph-grpc-service
@@ -158,9 +161,28 @@ kind: Service
 metadata:
   name: graph-grpc-service
 spec:
+  # Headless: its name answers with the address of every copy that is
+  # ready, not one address in front of them, so that a caller spreads its
+  # calls over all of them (round robin) rather than sending each one down
+  # the single connection it made to whichever copy it reached first. The
+  # server closes a connection after five minutes (anahita-libs/grpctls,
+  # ConnectionAge), and the caller then looks again and finds copies
+  # started since (anahita-services row 141).
+  clusterIP: None
   selector:
     app: graph-grpc-service
   ports:
     - name: grpc
       port: 50051
       targetPort: grpc
+---
+# An upgrade, or a node drained, takes one copy at a time.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: graph-grpc-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: graph-grpc-service

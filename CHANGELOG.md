@@ -66,6 +66,12 @@ Releases before v1.0.17 are described on GitHub, under
   full-text index, and no longer reads every post: a post that says
   `@rastin` is found by `rastin`
   ([Search](docs/search.md#what-is-found-at-all)).
+- graph-grpc-service runs two copies, and the calls to the three gRPC
+  services are spread over every copy of each: their Services are headless,
+  and each closes a connection after five minutes so that a copy started
+  since is found
+  ([Running more than one copy of a service](docs/deploying.md#running-more-than-one-copy-of-a-service)).
+  Upgrading needs a step by hand, below.
 
 ### Fixed
 
@@ -75,6 +81,22 @@ Releases before v1.0.17 are described on GitHub, under
   reads them faster, is given ten seconds, and the web app makes two.
   Handles are found through a full-text index, added when upgrading; the
   first one on the nodes table rebuilds it, for a few seconds.
+
+### Upgrading
+
+- A Service's cluster address cannot be changed, so the three gRPC
+  Services are deleted before the manifests are applied, and made again
+  headless by applying them. Calls to the three fail for the few seconds
+  between:
+
+  ```sh
+  kubectl --kubeconfig ~/.kube/<your-site>.yaml -n anahita delete service \
+    graph-grpc-service file-grpc-service mail-grpc-service
+  ```
+
+  Then apply as always. Applied without it, the rest is applied and the
+  three are refused (`spec.clusterIPs[0]: Invalid value: ["None"]: may not
+  change once set`), and stay as they were: delete them, and apply again.
 
 ## v1.14.0 Birth, 2026-12-09
 

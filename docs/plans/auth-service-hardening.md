@@ -351,7 +351,7 @@ A phase is finished only when these pages match the code. When a page is added, 
 
 - **Which service may call which.** Any certificate from the authority is accepted everywhere. Per-service certificates and an allow-list would be the next step.
 - **A real 60-day renewal** has not been waited for; the forced one stands in for it.
-- **Load balancing across graph-grpc replicas** still depends on the cluster's Service, which pins a long-lived gRPC connection to one pod. It matters only once graph-grpc runs several replicas.
+- ~~**Load balancing across graph-grpc replicas**~~ done 2026-12-11 (row 141): the gRPC Services are headless and each server closes a connection after five minutes, so clients spread their calls over every copy ([Running more than one copy of a service](../deploying.md#running-more-than-one-copy-of-a-service)).
 
 ## Status
 

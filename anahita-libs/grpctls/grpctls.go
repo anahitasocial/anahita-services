@@ -37,6 +37,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/keepalive"
 )
 
 const (
@@ -133,6 +134,37 @@ func ServerOption() (grpc.ServerOption, error) {
 	}
 
 	return grpc.Creds(credentials.NewTLS(s.serverConfig())), nil
+}
+
+// ConnectionAge is how long a caller keeps one connection to a gRPC server
+// before the server asks it to make another (`MaxConnectionAge`), and
+// ConnectionAgeGrace how long calls on the old one are given to finish.
+// A caller holds one connection to each copy of a service it found when it
+// last looked, and spreads its calls over them (round robin, anahita-libs
+// data/services/connections.go); a copy started after that is found only
+// when it looks again, which a connection closing makes it do. Without an
+// age a new copy of the graph would wait for calls until every caller
+// restarted (row 141).
+const (
+	ConnectionAge      = 5 * time.Minute
+	ConnectionAgeGrace = 30 * time.Second
+)
+
+// ServerOptions is what every gRPC server here is made with
+// (grpc.NewServer(opts...)): its transport, ServerOption's, and the age
+// after which a caller connects again and finds every copy of the service.
+func ServerOptions() ([]grpc.ServerOption, error) {
+	transport, err := ServerOption()
+	if err != nil {
+		return nil, err
+	}
+	return []grpc.ServerOption{
+		transport,
+		grpc.KeepaliveParams(keepalive.ServerParameters{
+			MaxConnectionAge:      ConnectionAge,
+			MaxConnectionAgeGrace: ConnectionAgeGrace,
+		}),
+	}, nil
 }
 
 // DialOption is passed to grpc.NewClient. With TLS on, the client presents

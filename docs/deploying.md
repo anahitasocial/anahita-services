@@ -605,7 +605,20 @@ Every Deployment starts with one replica. The services that only answer
 requests can be given more:
 
 export, feed, identity-image, like, link-preview, location, photo, search,
-socialgraph, syndication, text, video, web-shell, and the gateway.
+socialgraph, syndication, text, video, web-shell, the gateway, and the
+three gRPC services, file-grpc, graph-grpc and mail-grpc.
+
+graph-grpc-service runs two copies from the start, with a
+PodDisruptionBudget that keeps one up while the other is upgraded or its
+node drained: every other service asks it something on nearly every
+request. A gRPC client keeps one connection open, so a gRPC service's
+copies share the work only because its Service is headless
+(`clusterIP: None`): the cluster's DNS answers with every copy's address,
+and each client spreads its calls over all of them in turn (`round_robin`,
+`anahita-libs/data/services/connections.go`). Each gRPC server closes a
+connection after five minutes, gently, letting calls on it finish
+(`anahita-libs/grpctls`, `ServerOptions`), so that a client asks the DNS
+again and finds a copy started since.
 
 The three workers, import-export-worker, video-worker and syndication-worker, take their
 jobs from a table one at a time, so any number of copies share the work
@@ -617,7 +630,7 @@ posts sent to another server). Keep them at one until the event bus has
 durable queues:
 
 abuse-report, activitypub, actor, atproto, auth, hashtag, notification,
-recommendation, file-grpc, graph-grpc, mail-grpc.
+recommendation.
 
 An event is acknowledged as it arrives and is never delivered twice, even
 when its handler fails part way: what a handler wrote or sent is never
