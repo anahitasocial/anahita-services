@@ -55,7 +55,9 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Section("events", "Events",
 			"A group with a time and a place (events.md): going or maybe, who is going, a file "+
 				"for a calendar, calling it off, its rules, and what is on for everybody. One anybody "+
-				"may see goes to the fediverse with its host (roadmap row 200).", apidoc.Fediverse).
+				"may see goes to the fediverse and to Bluesky with its host, and is answered there; "+
+				"one of the fediverse is read and answered here at the same address (roadmap row 200).",
+			apidoc.Fediverse, apidoc.Bluesky).
 		Section("channels", "Channels",
 			"A channel's feed as a profile (channels.md), followed here and from the fediverse, "+
 				"and looked after by its admins. It is made by connecting the site, which proves its "+

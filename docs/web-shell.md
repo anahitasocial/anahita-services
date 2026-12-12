@@ -115,7 +115,7 @@ header `X-Robots-Tag: noindex`.
 | --- | --- |
 | A profile, at any of its addresses, and its tabs | The profile said no |
 | A post | Its author, or the profile it is on, said no |
-| A profile or a post from another server, `/@ana@social.example` | Always: its own server's page is the one to be found |
+| A profile or a post from another server, `/@ana@social.example`, or an event of another server at `/events/<id>` | Always: its own server's page is the one to be found |
 | Hashtags, locations, feeds and every other page | Never |
 
 1. **It hides nothing.** The page is described and shown as before; who

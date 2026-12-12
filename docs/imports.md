@@ -75,7 +75,7 @@ download (`GET /imports/:id/failed`):
 | Reason | Means |
 | --- | --- |
 | `not_found` | Nobody, or nothing, at that address |
-| `not_on_fediverse` | An event, or a group that is not on the fediverse, on another Anahita: it has no address, and is followed by hand there |
+| `not_on_fediverse` | An event, or a group that is not on the fediverse, on another Anahita: neither has a handle to be found by, and each is answered or followed by hand there |
 | `refused` | On a server, or an account, this server refuses |
 | `not_federating` | This server does not take part in that network |
 | `unreachable` | Their server could not be reached: importing the file again later may do |

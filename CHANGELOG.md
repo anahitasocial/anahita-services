@@ -46,6 +46,19 @@ Releases before v1.0.17 are described on GitHub, under
   removed here (refused, or gone from their server), with the answers to
   it.
 
+### Upgrading
+
+- Two migrations, run by the migration job as any are:
+  `activitypub_objects.told_print` and the table `atproto_answers`.
+  Nothing to set.
+- Deploy every service together, as `make apply` does: graph-grpc-service
+  says `event.actor.saved.v1` and `event.actor.rsvp.v1` on the bus, which
+  activitypub-service and atproto-service listen for, and actor-service
+  reads events from the fediverse at the address of an event here.
+- atproto-service opens a second connection to Jetstream, for answers to
+  events, once an event has been written to Bluesky from the server. It
+  is told one kind of record alone, so it carries little.
+
 ## v1.15.1 Birth, 2026-12-11
 
 ### Added

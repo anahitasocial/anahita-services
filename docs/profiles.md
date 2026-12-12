@@ -1,6 +1,6 @@
 # Profiles
 
-On the fediverse and Bluesky; groups on the fediverse only, and events stay on this server.
+On the fediverse and Bluesky; groups on the fediverse only.
 
 A profile is how an **actor** is shown: a person, a group, an event or a
 channel. Every actor has an id, a name and a description, and a place in the
