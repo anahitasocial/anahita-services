@@ -1,6 +1,6 @@
 # Events
 
-On the fediverse and on Bluesky. An event goes out with its host; who is
+On the fediverse and Bluesky. An event goes out with its host; who is
 going, where it is held and what is posted on it stay here. Events of other
 servers are kept, listed and answered too.
 
