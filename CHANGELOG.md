@@ -10,6 +10,13 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Changed
+
+- Similar profiles leave out the ones the viewer follows, or asked to
+  follow.
+
 ## v1.16.4 Birth, 2026-12-12
 
 ### Added

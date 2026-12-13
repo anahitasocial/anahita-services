@@ -218,7 +218,7 @@ func (h *similarHandler) SimilarProfiles(c echo.Context) error {
 
 	// All of them the viewer may see, for the total, then the page asked
 	// for.
-	all := h.forViewer(ranked, viewer, constants.SimilarMost)
+	all := h.notFollowed(h.forViewer(ranked, viewer, constants.SimilarMost), viewer)
 	resp.Total = len(all)
 	if req.Start >= len(all) {
 		return c.JSON(http.StatusOK, resp)
@@ -368,6 +368,34 @@ func (h *similarHandler) forViewer(ranked []scoring.Suggestion, viewer *entities
 		}
 	}
 	return kept
+}
+
+// notFollowed leaves out the profiles the viewer follows, or asked to
+// follow: a similar profile is one to find, and those are found already
+// (the user, 2026-12-13). Nothing is asked for a visitor. When the social
+// graph cannot say, all of them are kept: the Follow buttons beside them
+// say Following, which is better than no list.
+func (h *similarHandler) notFollowed(kept []scoring.Suggestion, viewer *entities.Viewer) []scoring.Suggestion {
+	if !signedIn(viewer) || len(kept) == 0 || h.Srv.SocialgraphGRPC == nil {
+		return kept
+	}
+	ids := make([]int64, 0, len(kept))
+	for _, each := range kept {
+		ids = append(ids, each.ActorID)
+	}
+	rels, err := h.Srv.SocialgraphGRPC.Browse(ids, viewer.ID)
+	if err != nil {
+		log.Println("similar: whom the viewer follows:", err)
+		return kept
+	}
+	left := make([]scoring.Suggestion, 0, len(kept))
+	for _, each := range kept {
+		if rel := rels[each.ActorID]; rel != nil && (rel.IsLeading || rel.HasRequested) {
+			continue
+		}
+		left = append(left, each)
+	}
+	return left
 }
 
 // readPosts reads the posts to send, each with its author.

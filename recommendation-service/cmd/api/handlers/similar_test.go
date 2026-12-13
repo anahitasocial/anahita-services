@@ -27,6 +27,8 @@ type fakeSimilar struct {
 	// Which of what is found are photo posts.
 	photos map[int64]bool
 	worked int
+	// Whom the viewer follows, and who follows them.
+	relations *fakeRelations
 }
 
 func (s *fakeSimilar) Node(id int64) (*repositories.Node, error) {
@@ -82,10 +84,13 @@ func newSimilarFixture(t *testing.T) (*fixture, *fakeSimilar) {
 		found:  map[string][]scoring.Hit{},
 		hidden: map[int64]bool{},
 		photos: map[int64]bool{},
+		// The viewer follows nobody, and nobody follows them, unless a
+		// test says.
+		relations: &fakeRelations{leads: map[int64]bool{}, follows: map[int64]bool{}},
 	}
 	f.handlers = NewHandlers(&Env{
 		Repos: &repositories.Repositories{Signals: f.signals, Preferences: f.prefs, Dismissals: f.dismiss, Similar: similar},
-		Srv:   &services.Services{GraphNodeGRPC: f.graph, ActorsGRPC: f.actors, SocialgraphGRPC: &fakeRelations{}},
+		Srv:   &services.Services{GraphNodeGRPC: f.graph, ActorsGRPC: f.actors, SocialgraphGRPC: similar.relations},
 	})
 	return f, similar
 }
@@ -203,26 +208,46 @@ func TestSimilarProfilesNeverTheViewer(t *testing.T) {
 	}
 }
 
-func TestSimilarProfilesSayWhomTheViewerFollows(t *testing.T) {
+func TestSimilarProfilesSayWhoFollowsTheViewer(t *testing.T) {
 	f, similar := newSimilarFixture(t)
 	similar.found[constants.ReasonCollectedWith] = []scoring.Hit{{ID: 7, Count: 2}}
+	similar.relations.follows[7] = true
 
-	leads := func(answer map[string]any) any {
+	follows := func(answer map[string]any) any {
 		items := answer["items"].([]any)
 		if len(items) != 1 {
 			t.Fatalf("items %v, want one", items)
 		}
-		return items[0].(map[string]any)["actor"].(map[string]any)["is_leading_viewer"]
+		return items[0].(map[string]any)["actor"].(map[string]any)["is_following_viewer"]
 	}
-	// Signed in: the fake social graph says the viewer follows each.
+	// Signed in: 7 follows the viewer, for + Follow back.
 	_, answer := f.call(f.handlers.Similar.SimilarProfiles, http.MethodGet, "/", person(1), "", "id", fmt.Sprint(aPerson))
-	if got := leads(answer); got != true {
-		t.Errorf("is_leading_viewer %v, want true", got)
+	if got := follows(answer); got != true {
+		t.Errorf("is_following_viewer %v, want true", got)
 	}
-	// A visitor follows nobody, and nothing is asked.
+	// Nothing is asked for a visitor.
 	_, answer = f.call(f.handlers.Similar.SimilarProfiles, http.MethodGet, "/", nil, "", "id", fmt.Sprint(aPerson))
-	if got := leads(answer); got != nil {
-		t.Errorf("is_leading_viewer %v for a visitor, want none", got)
+	if got := follows(answer); got != nil {
+		t.Errorf("is_following_viewer %v for a visitor, want none", got)
+	}
+}
+
+func TestSimilarProfilesLeaveOutWhomTheViewerFollows(t *testing.T) {
+	f, similar := newSimilarFixture(t)
+	similar.found[constants.ReasonCollectedWith] = []scoring.Hit{{ID: 7, Count: 3}, {ID: 8, Count: 2}}
+	similar.relations.leads[7] = true
+
+	_, answer := f.call(f.handlers.Similar.SimilarProfiles, http.MethodGet, "/", person(1), "", "id", fmt.Sprint(aPerson))
+	if got := related(answer, "actor_id"); got != "[8]" {
+		t.Errorf("similar %s, want 8 alone", got)
+	}
+	if total := answer["total"].(float64); total != 1 {
+		t.Errorf("total %v, want 1", total)
+	}
+	// A visitor follows nobody.
+	_, answer = f.call(f.handlers.Similar.SimilarProfiles, http.MethodGet, "/", nil, "", "id", fmt.Sprint(aPerson))
+	if got := related(answer, "actor_id"); got != "[7 8]" {
+		t.Errorf("similar %s for a visitor, want both", got)
 	}
 }
 

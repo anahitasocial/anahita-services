@@ -144,16 +144,23 @@ func (g *fakeGraph) BatchRead(req *an_services.GraphNodeBatchReadRequest) ([]*en
 	return list, nil
 }
 
-// fakeRelations says the viewer follows everybody asked about, and is
-// followed by nobody.
+// fakeRelations says the viewer follows everybody asked about, unless
+// `leads` says whom, and is followed by those in `follows`.
 type fakeRelations struct {
 	an_services.SocialgraphGRPCInterface
+	leads   map[int64]bool
+	follows map[int64]bool
 }
 
 func (r *fakeRelations) Browse(ids []int64, viewerID int64) (map[int64]*entities.ActorRelation, error) {
 	rels := map[int64]*entities.ActorRelation{}
 	for _, id := range ids {
-		rels[id] = &entities.ActorRelation{ActorAId: id, ActorBId: viewerID, IsLeading: true}
+		rels[id] = &entities.ActorRelation{
+			ActorAId:    id,
+			ActorBId:    viewerID,
+			IsLeading:   r.leads == nil || r.leads[id],
+			IsFollowing: r.follows[id],
+		}
 	}
 	return rels, nil
 }
