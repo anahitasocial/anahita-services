@@ -32,7 +32,10 @@ const somebody = `'node.actor.person-service.person.v1', 'node.actor.activitypub
 
 // A post that may be related to another: open, published, there, not a
 // reply, where it was posted there and in use, and neither its writer nor
-// where it was posted a person who chose not to be discovered.
+// where it was posted a person who chose not to be discovered. One NOT
+// EXISTS for each, each a lookup of one row: one for both, with
+// `xw.id IN (x.owner_id, x.created_by)`, was planned again as a range scan
+// for every post looked at, and took seconds on banu.io (2026-12-13).
 const relatedPost = `x.type LIKE 'node.medium.%'
   AND x.id <> ?
   AND x.access IN ('public', 'registered')
@@ -50,9 +53,16 @@ const relatedPost = `x.type LIKE 'node.medium.%'
   AND NOT EXISTS (
       SELECT 1
       FROM nodes AS xw
-      WHERE xw.id IN (x.owner_id, x.created_by)
+      WHERE xw.id = x.owner_id
         AND xw.type IN (` + somebody + `)
         AND xw.discoverable = 0
+  )
+  AND NOT EXISTS (
+      SELECT 1
+      FROM nodes AS xc
+      WHERE xc.id = x.created_by
+        AND xc.type IN (` + somebody + `)
+        AND xc.discoverable = 0
   )`
 
 // What cites: a collection or a timeline collects; an article cites.

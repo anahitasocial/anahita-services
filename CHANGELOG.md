@@ -10,6 +10,15 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+- Related posts no longer time out on a server with many posts: the
+  check that a post's writer and its profile chose to be discovered is
+  two lookups of one row each, not a scan planned again for every post
+  (seconds on banu.io, now milliseconds).
+
 ## v1.16.2 Birth, 2026-12-12
 
 ### Added
