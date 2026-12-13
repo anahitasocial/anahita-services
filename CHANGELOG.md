@@ -28,6 +28,14 @@ Releases before v1.0.17 are described on GitHub, under
   that what the viewer may see and has not muted or blocked. For visitors
   too; kept an hour for a post and a day for a profile
   ([Related posts and similar profiles](docs/recommendations.md#related-posts-and-similar-profiles)).
+- Each person's own weights for related posts: `related_weights`,
+  `default_related_weights` and `related_reasons` on
+  `GET /recommendations/preferences`, and `related_weights` and
+  `reset_related_weights` on `PUT`, for five of a related post's reasons.
+  A post's related posts are kept as found, once for everybody, and ranked
+  for each viewer by their weights, the service's own for a visitor.
+  Migration `20261213000003_related_weights`, run by the migration job
+  ([Each person's own weights](docs/recommendations.md#each-persons-own-weights)).
 - Word filters, each person's own: words and phrases that fold, blur or
   leave out the posts they read, in the places they choose (home and
   custom feeds, notifications, Explore and search, replies, profiles),

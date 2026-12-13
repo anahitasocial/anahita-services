@@ -33,7 +33,7 @@ func NewHandlers(env *Env) *Handlers {
 		Dismissals:  &dismissalsHandler{env},
 		Interests:   &interestsHandler{env},
 		Events:      &eventsHandler{env},
-		Similar:     &similarHandler{Env: env, kept: newKeptRanks()},
+		Similar:     newSimilarHandler(env),
 	}
 }
 

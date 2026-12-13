@@ -25,13 +25,27 @@ import (
 // Related posts and similar profiles (roadmap row 215 of anahita-web).
 //
 // What is found for a node is the same for everybody, so it is worked out
-// once and kept: an hour for a post, a day for a profile. For each viewer,
+// once and kept: an hour for a post, a day for a profile. A post's is kept
+// as found and ranked for each viewer by their own weights; a profile's is
+// kept ranked. For each viewer,
 // what the graph keeps from them (FilterVisible) and what they kept from
 // themselves (a mute, a block, a server refused) is then taken out.
 
 type similarHandler struct {
 	*Env
-	kept *keptRanks
+	// What was found for each post, before it is ranked: ranked for each
+	// viewer by their own weights (roadmap row 216 of anahita-web).
+	keptFound *kept[map[string][]scoring.Hit]
+	// Each profile's similar profiles, ranked: the same for everybody.
+	keptRanked *kept[[]scoring.Suggestion]
+}
+
+func newSimilarHandler(env *Env) *similarHandler {
+	return &similarHandler{
+		Env:        env,
+		keptFound:  newKept[map[string][]scoring.Hit](),
+		keptRanked: newKept[[]scoring.Suggestion](),
+	}
 }
 
 // SimilarRequest asks for what goes with one post or one profile.
@@ -112,17 +126,14 @@ func (h *similarHandler) RelatedPosts(c echo.Context) error {
 		return c.JSON(http.StatusOK, resp)
 	}
 
-	ranked, err := h.kept.get("post:"+strconv.FormatInt(id, 10), constants.RelatedKeptFor, func() ([]scoring.Suggestion, error) {
-		found, err := h.Repos.Similar.RelatedPosts(id)
-		if err != nil {
-			return nil, err
-		}
-		return strongest(scoring.RankBy(found, constants.RelatedOrder, constants.RelatedWeights), constants.RelatedMost), nil
+	found, err := h.keptFound.get("post:"+strconv.FormatInt(id, 10), constants.RelatedKeptFor, func() (map[string][]scoring.Hit, error) {
+		return h.Repos.Similar.RelatedPosts(id)
 	})
 	if err != nil {
 		log.Println("related posts:", err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	ranked := strongest(scoring.RankBy(found, constants.RelatedOrder, h.relatedWeights(viewer)), constants.RelatedMost)
 
 	// All of them the viewer may see, for the total, then the page asked
 	// for.
@@ -186,7 +197,7 @@ func (h *similarHandler) SimilarProfiles(c echo.Context) error {
 		return c.JSON(http.StatusOK, resp)
 	}
 
-	ranked, err := h.kept.get("profile:"+strconv.FormatInt(id, 10), constants.SimilarKeptFor, func() ([]scoring.Suggestion, error) {
+	ranked, err := h.keptRanked.get("profile:"+strconv.FormatInt(id, 10), constants.SimilarKeptFor, func() ([]scoring.Suggestion, error) {
 		found, err := h.Repos.Similar.SimilarProfiles(id, kind)
 		if err != nil {
 			return nil, err
@@ -246,6 +257,22 @@ func (h *similarHandler) target(c echo.Context, viewer *entities.Viewer) (*Simil
 // strongest is what scored enough to be sent, `most` of it kept, and
 // after it what only fills (by the same writer): none, rather than weak
 // ones alone.
+// relatedWeights is what a viewer's related posts are ranked by: their own
+// weights where they have set them (roadmap row 216 of anahita-web), the
+// service's own for a visitor and for anybody who has set none. Their
+// preferences that cannot be read are the service's own.
+func (h *similarHandler) relatedWeights(viewer *entities.Viewer) map[string]constants.Weight {
+	if !signedIn(viewer) || h.Repos.Preferences == nil {
+		return constants.RelatedWeights
+	}
+	prefs, err := h.Repos.Preferences.Read(viewer.ID)
+	if err != nil {
+		log.Println("related posts: preferences:", err)
+		return constants.RelatedWeights
+	}
+	return constants.RelatedWeightsFor(prefs.RelatedWeights)
+}
+
 func strongest(ranked []scoring.Suggestion, most int) []scoring.Suggestion {
 	kept := make([]scoring.Suggestion, 0, most)
 	fillers := []scoring.Suggestion{}
@@ -475,38 +502,39 @@ func (h *similarHandler) named(kept []scoring.Suggestion, viewer *entities.Viewe
 	return named
 }
 
-// keptRanks holds what was worked out for each node, until it is too old.
+// kept holds what was worked out for each node, until it is too old.
 // One process's own: each copy of the service works it out once for
 // itself.
-type keptRanks struct {
+type kept[T any] struct {
 	mu    sync.Mutex
-	ranks map[string]keptRank
+	ranks map[string]keptOne[T]
 	now   func() time.Time
 }
 
-type keptRank struct {
-	ranked []scoring.Suggestion
-	until  time.Time
+type keptOne[T any] struct {
+	value T
+	until time.Time
 }
 
-func newKeptRanks() *keptRanks {
-	return &keptRanks{ranks: map[string]keptRank{}, now: time.Now}
+func newKept[T any]() *kept[T] {
+	return &kept[T]{ranks: map[string]keptOne[T]{}, now: time.Now}
 }
 
 // get is what is kept for key, or what work gives, kept for `keptFor`.
-func (k *keptRanks) get(key string, keptFor time.Duration, work func() ([]scoring.Suggestion, error)) ([]scoring.Suggestion, error) {
+func (k *kept[T]) get(key string, keptFor time.Duration, work func() (T, error)) (T, error) {
 	now := k.now()
 
 	k.mu.Lock()
 	if each, ok := k.ranks[key]; ok && now.Before(each.until) {
 		k.mu.Unlock()
-		return each.ranked, nil
+		return each.value, nil
 	}
 	k.mu.Unlock()
 
 	ranked, err := work()
 	if err != nil {
-		return nil, err
+		var none T
+		return none, err
 	}
 
 	k.mu.Lock()
@@ -520,9 +548,9 @@ func (k *keptRanks) get(key string, keptFor time.Duration, work func() ([]scorin
 		// Still full: begin again, rather than keep track of which is
 		// oldest.
 		if len(k.ranks) >= constants.SimilarKeptMost {
-			k.ranks = map[string]keptRank{}
+			k.ranks = map[string]keptOne[T]{}
 		}
 	}
-	k.ranks[key] = keptRank{ranked: ranked, until: now.Add(keptFor)}
+	k.ranks[key] = keptOne[T]{value: ranked, until: now.Add(keptFor)}
 	return ranked, nil
 }

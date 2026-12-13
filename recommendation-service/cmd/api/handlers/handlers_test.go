@@ -496,3 +496,41 @@ func TestPeopleWhoHideWhomTheyFollowAreNotNamed(t *testing.T) {
 		t.Errorf("the reason still counts all three: %v", reason)
 	}
 }
+
+// The weights for related posts are kept apart from the suggestions': set,
+// refused when they are not one, and reset without touching the others
+// (roadmap row 216 of anahita-web).
+func TestRelatedWeightsAreTheirOwn(t *testing.T) {
+	f := newFixture(t)
+
+	_, prefs := f.call(f.handlers.Preferences.Read, http.MethodGet, "/", person(1), "")
+	if n := len(prefs["related_reasons"].([]any)); n != len(constants.RelatedWeighed) {
+		t.Fatalf("%d related reasons, want %d", n, len(constants.RelatedWeighed))
+	}
+
+	status, prefs := f.call(f.handlers.Preferences.Edit, http.MethodPut, "/", person(1),
+		`{"weights":{"popular":10},"related_weights":{"same_location":7}}`)
+	if status != http.StatusOK || prefs["related_weights"].(map[string]any)[constants.ReasonSameLocation] != float64(7) {
+		t.Fatalf("answered %d %v", status, prefs["related_weights"])
+	}
+
+	// The same author only breaks ties, and is not weighed; nor is a
+	// suggestion's reason, nor a number out of range.
+	for _, body := range []string{`{"related_weights":{"same_author":3}}`, `{"related_weights":{"popular":3}}`, `{"related_weights":{"same_location":11}}`} {
+		status, refused := f.call(f.handlers.Preferences.Edit, http.MethodPut, "/", person(1), body)
+		if status != http.StatusUnprocessableEntity || refused["error"] != "invalid_weight" {
+			t.Errorf("%s answered %d %v", body, status, refused)
+		}
+	}
+
+	_, prefs = f.call(f.handlers.Preferences.Edit, http.MethodPut, "/", person(1), `{"reset_related_weights":true}`)
+	if f.prefs.rows[1].RelatedWeights != nil {
+		t.Errorf("reset kept %v", f.prefs.rows[1].RelatedWeights)
+	}
+	if f.prefs.rows[1].Weights[constants.ReasonPopular] != 10 {
+		t.Errorf("resetting related posts' weights changed the suggestions': %v", f.prefs.rows[1].Weights)
+	}
+	if prefs["related_weights"].(map[string]any)[constants.ReasonSameLocation] != prefs["default_related_weights"].(map[string]any)[constants.ReasonSameLocation] {
+		t.Errorf("after reset, %v", prefs["related_weights"])
+	}
+}

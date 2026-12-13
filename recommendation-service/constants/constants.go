@@ -97,9 +97,15 @@ const MaxWeight = 10
 // with theirs in place of each they have set. What a reason may count for
 // at most keeps its proportion to what it counts for each time.
 func WeightsFor(own map[string]float64) map[string]Weight {
-	weights := make(map[string]Weight, len(Weights))
+	return weightsFrom(Weights, own)
+}
 
-	for reason, weight := range Weights {
+// weightsFrom is WeightsFor over any set of weights: suggestions', or
+// related posts' (RelatedWeightsFor).
+func weightsFrom(defaults map[string]Weight, own map[string]float64) map[string]Weight {
+	weights := make(map[string]Weight, len(defaults))
+
+	for reason, weight := range defaults {
 		each, set := own[reason]
 		if set && each >= 0 && each <= MaxWeight && weight.Each > 0 {
 			weight = Weight{Each: each, Most: each * weight.Most / weight.Each}

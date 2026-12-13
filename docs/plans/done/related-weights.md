@@ -6,14 +6,19 @@
 
 | Item | Done |
 | --- | --- |
-| 1. The service: related posts ranked with the viewer's own weights, what is found still kept for everybody | ⬜ |
-| 2. The preferences: the related posts' weights read, saved and reset | ⬜ |
-| 3. The web app: a Tune button in the Related posts header, opening the weights dialog with the related posts' reasons | ⬜ |
-| 4. Docs in both repositories | ⬜ |
+| 1. The service: related posts ranked with the viewer's own weights, what is found still kept for everybody | ✅ |
+| 2. The preferences: the related posts' weights read, saved and reset | ✅ |
+| 3. The web app: a Tune button in the Related posts header, opening the weights dialog with the related posts' reasons | ✅ |
+| 4. Docs in both repositories | ✅ |
+
+**Done 2026-12-13,** as designed, with these changes:
+
+1. Save stays off while every reason is Off, and the dialog's help says to keep one on: with none, no post would have related posts, and the card with the button that opens the dialog would be gone too.
+2. The cache is one type for both: a post's is kept as found, a profile's as ranked (`kept[T]` in `similar.go`).
 
 ## Why
 
-Asked for by the user on 2026-12-13: a ranked list is one a person can shape (product principle 2), and Related posts (row 215) was the one ranked list nobody could. Suggestions already have each person's weights ([Each person's own weights](../recommendations.md#each-persons-own-weights)), but their reasons are about people (followed by people you follow, you liked their posts) and say nothing about why two posts go together. Related posts get their own weights, for their own reasons.
+Asked for by the user on 2026-12-13: a ranked list is one a person can shape (product principle 2), and Related posts (row 215) was the one ranked list nobody could. Suggestions already have each person's weights ([Each person's own weights](../../recommendations.md#each-persons-own-weights)), but their reasons are about people (followed by people you follow, you liked their posts) and say nothing about why two posts go together. Related posts get their own weights, for their own reasons.
 
 ## Design
 

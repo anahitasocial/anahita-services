@@ -30,6 +30,9 @@ type Preferences struct {
 	// How much each reason counts for when choosing for them, by the
 	// reason's name, where they have set it. Nil for the service's own.
 	Weights map[string]float64 `json:"-"`
+	// The same for related posts (roadmap row 216 of anahita-web), by the
+	// reason two posts go together. Nil for the service's own.
+	RelatedWeights map[string]float64 `json:"-"`
 	// How lately somebody must have been here to be suggested to them, in
 	// days. Nothing is no limit.
 	ActiveWithinDays int `json:"active_within_days"`
@@ -54,15 +57,15 @@ func DefaultPreferences() *Preferences {
 }
 
 const preferencesRead = `
-SELECT suggest_people, suggest_groups, suggest_events, suggest_channels, use_activity, discoverable, weights
+SELECT suggest_people, suggest_groups, suggest_events, suggest_channels, use_activity, discoverable, weights, related_weights
 FROM recommendation_preferences
 WHERE person_id = ?`
 
 const preferencesWrite = `
 INSERT INTO recommendation_preferences
-    (person_id, suggest_people, suggest_groups, suggest_events, suggest_channels, use_activity, discoverable, weights, updated_at)
+    (person_id, suggest_people, suggest_groups, suggest_events, suggest_channels, use_activity, discoverable, weights, related_weights, updated_at)
 VALUES
-    (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON DUPLICATE KEY UPDATE
     suggest_people = VALUES(suggest_people),
     suggest_groups = VALUES(suggest_groups),
@@ -71,6 +74,7 @@ ON DUPLICATE KEY UPDATE
     use_activity = VALUES(use_activity),
     discoverable = VALUES(discoverable),
     weights = VALUES(weights),
+    related_weights = VALUES(related_weights),
     updated_at = VALUES(updated_at)`
 
 const preferencesForget = `
@@ -98,9 +102,9 @@ func (r *PreferencesRepo) Read(personID int64) (*Preferences, error) {
 	defer cancel()
 
 	prefs := &Preferences{}
-	var weights string
+	var weights, related string
 	err := r.db.QueryRowContext(ctx, preferencesRead, personID).
-		Scan(&prefs.SuggestPeople, &prefs.SuggestGroups, &prefs.SuggestEvents, &prefs.SuggestChannels, &prefs.UseActivity, &prefs.Discoverable, &weights)
+		Scan(&prefs.SuggestPeople, &prefs.SuggestGroups, &prefs.SuggestEvents, &prefs.SuggestChannels, &prefs.UseActivity, &prefs.Discoverable, &weights, &related)
 	if errors.Is(err, sql.ErrNoRows) {
 		return DefaultPreferences(), nil
 	}
@@ -121,6 +125,12 @@ func (r *PreferencesRepo) Read(personID int64) (*Preferences, error) {
 	}
 	if len(prefs.Weights) == 0 {
 		prefs.Weights = nil
+	}
+	if related != "" {
+		_ = json.Unmarshal([]byte(related), &prefs.RelatedWeights)
+	}
+	if len(prefs.RelatedWeights) == 0 {
+		prefs.RelatedWeights = nil
 	}
 
 	return prefs, nil
@@ -149,8 +159,17 @@ func (r *PreferencesRepo) Write(personID int64, prefs *Preferences) error {
 		weights = string(raw)
 	}
 
+	related := ""
+	if len(prefs.RelatedWeights) > 0 {
+		raw, err := json.Marshal(prefs.RelatedWeights)
+		if err != nil {
+			return err
+		}
+		related = string(raw)
+	}
+
 	_, err := r.db.ExecContext(ctx, preferencesWrite,
-		personID, prefs.SuggestPeople, prefs.SuggestGroups, prefs.SuggestEvents, prefs.SuggestChannels, prefs.UseActivity, prefs.Discoverable, weights, time.Now().UTC())
+		personID, prefs.SuggestPeople, prefs.SuggestGroups, prefs.SuggestEvents, prefs.SuggestChannels, prefs.UseActivity, prefs.Discoverable, weights, related, time.Now().UTC())
 
 	return err
 }

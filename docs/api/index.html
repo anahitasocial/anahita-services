@@ -6826,6 +6826,8 @@ who may call it: somebody signed in.">
 <tbody>
 <tr><td><code>active_within_days</code></td><td>integer</td><td>How lately somebody must have been here to be suggested, in days: one of constants.ActiveWithinChoices.</td></tr>
 <tr><td><code>discoverable</code></td><td>boolean</td><td>That they may be suggested to other people.</td></tr>
+<tr><td><code>related_weights</code></td><td>map of number</td><td>How much each reason two posts go together counts for in their related posts, by its name: one of constants.RelatedWeighed, 0 to constants.MaxWeight. The ones sent are set and the others left.</td></tr>
+<tr><td><code>reset_related_weights</code></td><td>boolean</td><td>Back to the service&#39;s own weights for related posts, before any sent with it. The suggestions&#39; weights are left as they are.</td></tr>
 <tr><td><code>reset_weights</code></td><td>boolean</td><td>Back to the service&#39;s own weights, and its own limit on how lately somebody was here. Before any sent with it.</td></tr>
 <tr><td><code>suggest_channels</code></td><td>boolean</td><td>To be suggested channels.</td></tr>
 <tr><td><code>suggest_events</code></td><td>boolean</td><td>To be suggested events.</td></tr>
@@ -17462,7 +17464,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-recommendation.PreferencesResponse" data-search="recommendation.preferencesresponse active_within_choices active_within_days active_within_default default_weights discoverable max_weight reasons suggest_channels suggest_events suggest_groups suggest_people use_activity weights">
+<div class="route schema" id="schema-recommendation.PreferencesResponse" data-search="recommendation.preferencesresponse active_within_choices active_within_days active_within_default default_related_weights default_weights discoverable max_weight reasons related_reasons related_weights suggest_channels suggest_events suggest_groups suggest_people use_activity weights">
 <h3>recommendation.PreferencesResponse</h3>
 <p>Somebody&#39;s choices as they are sent: with the weights they are ranked by, each reason there, and the service&#39;s own to go back to.</p>
 <table>
@@ -17471,10 +17473,13 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>active_within_choices</code> <span class="required">always</span></td><td>list of integer or null</td><td>What active_within_days may be, nearest first, and what it is for somebody who has not chosen.</td></tr>
 <tr><td><code>active_within_days</code> <span class="required">always</span></td><td>integer</td><td>How lately somebody must have been here to be suggested to them, in days. Nothing is no limit.</td></tr>
 <tr><td><code>active_within_default</code> <span class="required">always</span></td><td>integer</td><td>What active_within_days is for somebody who has not chosen.</td></tr>
+<tr><td><code>default_related_weights</code> <span class="required">always</span></td><td>map of number or null</td><td>The service&#39;s own weights for related posts.</td></tr>
 <tr><td><code>default_weights</code> <span class="required">always</span></td><td>map of number or null</td><td>The service&#39;s own weights.</td></tr>
 <tr><td><code>discoverable</code> <span class="required">always</span></td><td>boolean</td><td>That they may be suggested to other people.</td></tr>
 <tr><td><code>max_weight</code> <span class="required">always</span></td><td>number</td><td>The most a weight may be.</td></tr>
 <tr><td><code>reasons</code> <span class="required">always</span></td><td>list of string or null</td><td>The reasons, in the order to list them.</td></tr>
+<tr><td><code>related_reasons</code> <span class="required">always</span></td><td>list of string or null</td><td>The reasons for related posts they may weigh, in the order to list them.</td></tr>
+<tr><td><code>related_weights</code> <span class="required">always</span></td><td>map of number or null</td><td>What each reason two posts go together counts for in the viewer&#39;s related posts, by its name: those they may weigh.</td></tr>
 <tr><td><code>suggest_channels</code> <span class="required">always</span></td><td>boolean</td><td>To be suggested channels.</td></tr>
 <tr><td><code>suggest_events</code> <span class="required">always</span></td><td>boolean</td><td>To be suggested events.</td></tr>
 <tr><td><code>suggest_groups</code> <span class="required">always</span></td><td>boolean</td><td>To be suggested groups.</td></tr>

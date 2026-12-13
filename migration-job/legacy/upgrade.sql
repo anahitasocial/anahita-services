@@ -1524,6 +1524,9 @@ CREATE TABLE IF NOT EXISTS recommendation_preferences (
     -- How much each reason counts for when choosing for them, as JSON by the
     -- reason's name, where they have set it. Empty for the service's own.
     `weights` varchar(1000) NOT NULL DEFAULT '',
+    -- The same for related posts (roadmap row 216 of anahita-web): how much
+    -- each reason two posts go together counts for, for them.
+    `related_weights` varchar(1000) NOT NULL DEFAULT '',
     `updated_at` datetime NOT NULL,
     PRIMARY KEY (`person_id`),
     KEY `idx_recommendation_preferences_discoverable` (`discoverable`)

@@ -548,6 +548,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
+| [Each person's weights for related posts](plans/done/related-weights.md) | row 216 | done 2026-12-13: five of a related post's reasons weighed by each person in the weights dialog, from a Tune button on Related posts; what is found for a post kept once for everybody and ranked for each viewer |
 | [Related posts and similar profiles](plans/done/related.md) | row 215 | done 2026-12-13: related posts of any kind and similar profiles of their own kind, from the graph alone, collected or cited together, rare hashtags, the same location, admins in common; each with its reason, only what anybody may read, kept an hour or a day; liked or followed by the same people still to come |
 | [Word filters](plans/done/word-filters.md) | row 211 | done 2026-12-12: each person's filters by name, their words, five places, Warn, Blur or Hide, an end and single posts, as on Mastodon and Pixelfed; matched in `decoratePosts` and notifications, folded with the content warnings' fold, short pages read past in the web app |
 | [Events on other servers](plans/done/federated-events.md) | row 200 | done 2026-12-12, released in v1.16.0: an event here goes out with its host, an `Event` on the fediverse and a calendar record on Bluesky, answered going or maybe from both; events of the fediverse kept and answered from here; tried in the lab against Friendica |

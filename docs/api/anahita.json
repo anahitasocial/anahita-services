@@ -8318,6 +8318,16 @@
             "format": "int64",
             "type": "integer"
           },
+          "default_related_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "The service's own weights for related posts.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "default_weights": {
             "additionalProperties": {
               "type": "number"
@@ -8343,6 +8353,26 @@
             },
             "type": [
               "array",
+              "null"
+            ]
+          },
+          "related_reasons": {
+            "description": "The reasons for related posts they may weigh, in the order to list them.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "related_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "What each reason two posts go together counts for in the viewer's related posts, by its name: those they may weigh.",
+            "type": [
+              "object",
               "null"
             ]
           },
@@ -8390,7 +8420,10 @@
           "max_weight",
           "reasons",
           "active_within_choices",
-          "active_within_default"
+          "active_within_default",
+          "related_weights",
+          "default_related_weights",
+          "related_reasons"
         ],
         "type": "object"
       },
@@ -41224,6 +41257,17 @@
                   },
                   "discoverable": {
                     "description": "That they may be suggested to other people.",
+                    "type": "boolean"
+                  },
+                  "related_weights": {
+                    "additionalProperties": {
+                      "type": "number"
+                    },
+                    "description": "How much each reason two posts go together counts for in their related posts, by its name: one of constants.RelatedWeighed, 0 to constants.MaxWeight. The ones sent are set and the others left.",
+                    "type": "object"
+                  },
+                  "reset_related_weights": {
+                    "description": "Back to the service's own weights for related posts, before any sent with it. The suggestions' weights are left as they are.",
                     "type": "boolean"
                   },
                   "reset_weights": {

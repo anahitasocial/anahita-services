@@ -65,6 +65,34 @@ var RelatedWeights = map[string]Weight{
 	ReasonSameAuthor:        {Each: 0.5, Most: 0.5},
 }
 
+// The reasons two posts go together that each person may weigh for
+// themselves (roadmap row 216 of anahita-web), in the order to list them:
+// all but the same author, which only breaks ties.
+var RelatedWeighed = []string{
+	ReasonCollectedTogether,
+	ReasonCitedTogether,
+	ReasonCitesTheSame,
+	ReasonSharesHashtags,
+	ReasonSameLocation,
+}
+
+// IsRelatedWeighed says whether a reason is one a person may weigh.
+func IsRelatedWeighed(reason string) bool {
+	for _, each := range RelatedWeighed {
+		if each == reason {
+			return true
+		}
+	}
+	return false
+}
+
+// RelatedWeightsFor is the weights to rank somebody's related posts by: the
+// service's own, with theirs in place of each they have set, as WeightsFor
+// is for suggestions.
+func RelatedWeightsFor(own map[string]float64) map[string]Weight {
+	return weightsFrom(RelatedWeights, own)
+}
+
 var SimilarWeights = map[string]Weight{
 	ReasonCollectedWith:     {Each: 3, Most: 12},
 	ReasonCitedAlongside:    {Each: 3, Most: 12},

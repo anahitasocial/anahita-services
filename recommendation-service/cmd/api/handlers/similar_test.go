@@ -11,6 +11,7 @@ import (
 	"recommendation/scoring"
 
 	an_const "anahita-libs/constants"
+	"anahita-libs/data/entities"
 )
 
 // Related posts and similar profiles, over finds held in memory. What the
@@ -242,5 +243,38 @@ func TestRelatedPostsComeAPageAtATime(t *testing.T) {
 	}
 	if got := related(answer, "post_id"); got != "[36 37 38 39 40]" {
 		t.Errorf("the last page: %s", got)
+	}
+}
+
+// Each person ranks their related posts by their own weights (roadmap row
+// 216 of anahita-web); everybody else, and a visitor, by the service's,
+// and what is found is still worked out once.
+func TestRelatedPostsByTheViewersOwnWeights(t *testing.T) {
+	f, similar := newSimilarFixture(t)
+	similar.found[constants.ReasonCollectedTogether] = []scoring.Hit{{ID: 11, Count: 1}}
+	similar.found[constants.ReasonSharesHashtags] = []scoring.Hit{{ID: 12, Count: 3}}
+
+	_, answer := f.call(f.handlers.Similar.RelatedPosts, http.MethodGet, "/", person(1), "", "id", fmt.Sprint(aPost))
+	if got := related(answer, "post_id"); got != "[11 12]" {
+		t.Fatalf("related %s by the service's weights", got)
+	}
+
+	status, _ := f.call(f.handlers.Preferences.Edit, http.MethodPut, "/", person(1),
+		`{"related_weights":{"collected_together":0,"shares_hashtags":10}}`)
+	if status != http.StatusOK {
+		t.Fatalf("saving the weights answered %d", status)
+	}
+	_, answer = f.call(f.handlers.Similar.RelatedPosts, http.MethodGet, "/", person(1), "", "id", fmt.Sprint(aPost))
+	if got := related(answer, "post_id"); got != "[12]" {
+		t.Errorf("related %s by the viewer's weights, want the hashtags alone", got)
+	}
+	for _, viewer := range []*entities.Viewer{person(2), nil} {
+		_, answer = f.call(f.handlers.Similar.RelatedPosts, http.MethodGet, "/", viewer, "", "id", fmt.Sprint(aPost))
+		if got := related(answer, "post_id"); got != "[11 12]" {
+			t.Errorf("somebody else had %s", got)
+		}
+	}
+	if similar.worked != 1 {
+		t.Errorf("worked out %d times, want once", similar.worked)
 	}
 }

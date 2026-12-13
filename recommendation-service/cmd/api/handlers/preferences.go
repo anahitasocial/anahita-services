@@ -46,6 +46,13 @@ type PreferencesRequest struct {
 	// How lately somebody must have been here to be suggested, in days:
 	// one of constants.ActiveWithinChoices.
 	ActiveWithinDays *int `json:"active_within_days"`
+	// How much each reason two posts go together counts for in their
+	// related posts, by its name: one of constants.RelatedWeighed, 0 to
+	// constants.MaxWeight. The ones sent are set and the others left.
+	RelatedWeights map[string]float64 `json:"related_weights"`
+	// Back to the service's own weights for related posts, before any sent
+	// with it. The suggestions' weights are left as they are.
+	ResetRelatedWeights bool `json:"reset_related_weights"`
 }
 
 // PreferencesResponse is somebody's choices as they are sent: with the
@@ -66,6 +73,14 @@ type PreferencesResponse struct {
 	ActiveWithinChoices []int `json:"active_within_choices"`
 	// What active_within_days is for somebody who has not chosen.
 	ActiveWithinDefault int `json:"active_within_default"`
+	// What each reason two posts go together counts for in the viewer's
+	// related posts, by its name: those they may weigh.
+	RelatedWeights map[string]float64 `json:"related_weights"`
+	// The service's own weights for related posts.
+	DefaultRelatedWeights map[string]float64 `json:"default_related_weights"`
+	// The reasons for related posts they may weigh, in the order to list
+	// them.
+	RelatedReasons []string `json:"related_reasons"`
 }
 
 func respondPreferences(prefs *repositories.Preferences) *PreferencesResponse {
@@ -78,6 +93,10 @@ func respondPreferences(prefs *repositories.Preferences) *PreferencesResponse {
 
 		ActiveWithinChoices: constants.ActiveWithinChoices,
 		ActiveWithinDefault: constants.ActiveWithinDefault,
+
+		RelatedWeights:        map[string]float64{},
+		DefaultRelatedWeights: map[string]float64{},
+		RelatedReasons:        constants.RelatedWeighed,
 	}
 
 	for reason, weight := range constants.WeightsFor(prefs.Weights) {
@@ -85,6 +104,11 @@ func respondPreferences(prefs *repositories.Preferences) *PreferencesResponse {
 	}
 	for reason, weight := range constants.Weights {
 		resp.DefaultWeights[reason] = weight.Each
+	}
+	related := constants.RelatedWeightsFor(prefs.RelatedWeights)
+	for _, reason := range constants.RelatedWeighed {
+		resp.RelatedWeights[reason] = related[reason].Each
+		resp.DefaultRelatedWeights[reason] = constants.RelatedWeights[reason].Each
 	}
 
 	return resp
@@ -177,6 +201,21 @@ func apply(prefs *repositories.Preferences, req *PreferencesRequest) bool {
 			prefs.Weights = map[string]float64{}
 		}
 		prefs.Weights[reason] = each
+	}
+
+	if req.ResetRelatedWeights {
+		prefs.RelatedWeights = nil
+	}
+	for reason, each := range req.RelatedWeights {
+		if !constants.IsRelatedWeighed(reason) || each < 0 || each > constants.MaxWeight {
+			return false
+		}
+	}
+	for reason, each := range req.RelatedWeights {
+		if prefs.RelatedWeights == nil {
+			prefs.RelatedWeights = map[string]float64{}
+		}
+		prefs.RelatedWeights[reason] = each
 	}
 
 	return true

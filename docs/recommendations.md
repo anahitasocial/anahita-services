@@ -192,6 +192,13 @@ Somebody can set how much each reason counts for when choosing for them. It chan
 
 Kept as JSON in `recommendation_preferences.weights`, empty until set (migration `20261021000001_recommendation_weights`).
 
+Related posts have weights of their own, for their own reasons, kept apart from these (anahita-web roadmap row 216):
+
+1. `GET /recommendations/preferences` also sends `related_weights`, `default_related_weights` and `related_reasons`: five of a related post's reasons, `collected_together`, `cited_together`, `cites_the_same`, `shares_hashtags` and `same_location`. The same author is not weighed: it only fills.
+2. `PUT` takes `related_weights` as it takes `weights`, from 0 to 10, 0 leaving the reason out; `same_author`, a suggestion's reason or a number out of range is answered `422` with `invalid_weight`.
+3. `reset_related_weights: true` goes back to the service's own for related posts, and leaves the suggestions' weights as they are; `reset_weights` leaves these.
+4. They change only the order of the viewer's own related posts. What is found for a post is still kept once for everybody and ranked on each request (migration `20261213000003_related_weights`, `recommendation_preferences.related_weights`).
+
 ## Not interested
 
 A profile somebody turns down is not suggested to them again. It is theirs alone: whoever was turned down is not told, and nobody else can read the list. It can be taken back from the list.
@@ -219,7 +226,7 @@ What people did on purpose counts most: putting posts in one collection, citing 
 Related posts come a page at a time, best first: nine unless `limit` says otherwise (50 at most), from `start`, of a hundred at most, with the `total` the viewer may see, of every kind. `kind=photo` sends the photo posts alone, for the web app's grid of pictures beside a post, and `kind=other` every other kind, for the few rows under it; the order stays how related they are. Each comes with whether the viewer likes and reposted it, for the buttons under it in the web app. Six similar profiles are sent at most, best first. None that scored under 2 is sent: nothing rather than weak ones. The answer is shaped as suggestions are, with `related` naming what the reasons were found through, the ones the viewer may see. A related photo post comes with its pictures, signed, so that it can be shown as one.
 
 1. **The same for everybody.** What is found for a node is worked out when it is first asked for and kept, an hour for a post and a day for a profile, by each copy of the service for itself. So only what anybody may read, or anybody signed in, is ever found: posts open to them, published, not replies, where neither the writer nor the profile they are on is a person who chose not to be discovered; profiles open to them, there and in use, a person among them only when they chose to be discovered, have not asked to be left out of suggestions and confirmed their email, an event only while it is to come. From here and from other servers alike.
-2. **Then for each viewer.** What the graph keeps from them is taken out (FilterVisible), and what they kept from themselves: a mute while it lasts, a block either way, a server they refused, on the node or on whoever it belongs to. Never the viewer themselves.
+2. **Then for each viewer.** A post's related posts are ranked by the viewer's own weights for them, where they set some, and by the service's otherwise, a visitor's too ([Each person's own weights](#each-persons-own-weights)); a profile's similar profiles are kept ranked, the same for everybody. What the graph keeps from them is taken out (FilterVisible), and what they kept from themselves: a mute while it lasts, a block either way, a server they refused, on the node or on whoever it belongs to. Never the viewer themselves.
 3. **For a post or a profile kept to a few,** nothing: what it goes with would say something about it. One the viewer may not see is answered 404.
 4. **Nothing tracked:** only edges that are there already. No views, and no history of who looked at what.
 
@@ -246,5 +253,5 @@ Liked or followed by the same people, counted only when several did, is to come 
 
 1. **Locations somebody picks.** Only hashtags are offered in signing up and read from followed feeds; locations followed as feeds are not used yet.
 2. **Nearby.** Nothing uses where people are.
-3. **A cache for suggestions.** Each is worked out when it is asked for, which on the development data takes under a tenth of a second. Related posts and similar profiles are kept, being the same for everybody.
+3. **A cache for suggestions.** Each is worked out when it is asked for, which on the development data takes under a tenth of a second. What is found for related posts, and similar profiles ranked, are kept, being the same for everybody; related posts are ranked for each viewer from what is kept.
 4. **Suggested posts.** The same contract would take a second path for them.
