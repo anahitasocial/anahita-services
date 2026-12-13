@@ -219,13 +219,24 @@ func (srv *FilesGRPC) Presign(req *FilePresignRequest) (string, error) {
 
 // BatchPresign returns presigned urls for multiple files
 func (srv *FilesGRPC) BatchPresign(paths []string) ([]string, error) {
+	return srv.batchPresign(paths, false)
+}
+
+// BatchPresignPublic is BatchPresign for files anybody may see: the same
+// address for the hour, which a browser keeps.
+func (srv *FilesGRPC) BatchPresignPublic(paths []string) ([]string, error) {
+	return srv.batchPresign(paths, true)
+}
+
+func (srv *FilesGRPC) batchPresign(paths []string, public bool) ([]string, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return nil, err
 	}
 
 	res, err := client.BatchPresign(context.Background(), &filepb.BatchPresignRequest{
-		Paths: paths,
+		Paths:  paths,
+		Public: public,
 	})
 	if err != nil {
 		return nil, err

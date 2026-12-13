@@ -526,7 +526,11 @@ type PresignRequest struct {
 	Path  string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
 	// Given, the address is for keeping the file and not for showing it: a
 	// browser saves it, under this name.
-	DownloadName  string `protobuf:"bytes,2,opt,name=download_name,json=downloadName,proto3" json:"download_name,omitempty"`
+	DownloadName string `protobuf:"bytes,2,opt,name=download_name,json=downloadName,proto3" json:"download_name,omitempty"`
+	// Anybody may see the file: signed from the start of the hour, for two
+	// hours, so that every request in the hour gets the same address and a
+	// browser keeps the picture. Otherwise for fifteen minutes from now.
+	Public        bool `protobuf:"varint,3,opt,name=public,proto3" json:"public,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -575,6 +579,13 @@ func (x *PresignRequest) GetDownloadName() string {
 	return ""
 }
 
+func (x *PresignRequest) GetPublic() bool {
+	if x != nil {
+		return x.Public
+	}
+	return false
+}
+
 type PresignResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
@@ -620,8 +631,10 @@ func (x *PresignResponse) GetUrl() string {
 }
 
 type BatchPresignRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Paths         []string               `protobuf:"bytes,1,rep,name=paths,proto3" json:"paths,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Paths []string               `protobuf:"bytes,1,rep,name=paths,proto3" json:"paths,omitempty"`
+	// As in PresignRequest, for every path.
+	Public        bool `protobuf:"varint,2,opt,name=public,proto3" json:"public,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -661,6 +674,13 @@ func (x *BatchPresignRequest) GetPaths() []string {
 		return x.Paths
 	}
 	return nil
+}
+
+func (x *BatchPresignRequest) GetPublic() bool {
+	if x != nil {
+		return x.Public
+	}
+	return false
 }
 
 type BatchPresignResponse struct {
@@ -1597,14 +1617,16 @@ const file_proto_filepb_file_proto_rawDesc = "" +
 	"\rExistsRequest\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\"(\n" +
 	"\x0eExistsResponse\x12\x16\n" +
-	"\x06exists\x18\x01 \x01(\bR\x06exists\"I\n" +
+	"\x06exists\x18\x01 \x01(\bR\x06exists\"a\n" +
 	"\x0ePresignRequest\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12#\n" +
-	"\rdownload_name\x18\x02 \x01(\tR\fdownloadName\"#\n" +
+	"\rdownload_name\x18\x02 \x01(\tR\fdownloadName\x12\x16\n" +
+	"\x06public\x18\x03 \x01(\bR\x06public\"#\n" +
 	"\x0fPresignResponse\x12\x10\n" +
-	"\x03url\x18\x01 \x01(\tR\x03url\"+\n" +
+	"\x03url\x18\x01 \x01(\tR\x03url\"C\n" +
 	"\x13BatchPresignRequest\x12\x14\n" +
-	"\x05paths\x18\x01 \x03(\tR\x05paths\"*\n" +
+	"\x05paths\x18\x01 \x03(\tR\x05paths\x12\x16\n" +
+	"\x06public\x18\x02 \x01(\bR\x06public\"*\n" +
 	"\x14BatchPresignResponse\x12\x12\n" +
 	"\x04urls\x18\x01 \x03(\tR\x04urls\"(\n" +
 	"\x12UploadStartRequest\x12\x12\n" +

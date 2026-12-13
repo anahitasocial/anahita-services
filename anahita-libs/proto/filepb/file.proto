@@ -54,6 +54,10 @@ message PresignRequest {
     // Given, the address is for keeping the file and not for showing it: a
     // browser saves it, under this name.
     string download_name = 2;
+    // Anybody may see the file: signed from the start of the hour, for two
+    // hours, so that every request in the hour gets the same address and a
+    // browser keeps the picture. Otherwise for fifteen minutes from now.
+    bool public = 3;
 }
 
 message PresignResponse {
@@ -62,6 +66,8 @@ message PresignResponse {
 
 message BatchPresignRequest {
     repeated string paths = 1;
+    // As in PresignRequest, for every path.
+    bool public = 2;
 }
 
 message BatchPresignResponse {

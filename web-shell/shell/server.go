@@ -204,6 +204,9 @@ func (s *Server) file(w http.ResponseWriter, r *http.Request, clean string) bool
 	if strings.HasPrefix(clean, "/static/") {
 		// Named by what is in them: a changed file has another name.
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		if sendCompressed(w, r, name) {
+			return true
+		}
 	} else {
 		w.Header().Set("Cache-Control", "public, max-age=3600")
 	}

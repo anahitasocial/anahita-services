@@ -97,9 +97,12 @@ func (h *fileHandler) Presign(ctx context.Context, req *filepb.PresignRequest) (
 		url string
 		err error
 	)
-	if req.DownloadName != "" {
+	switch {
+	case req.DownloadName != "":
 		url, err = h.env.Services.Storage.PresignDownload(req.Path, req.DownloadName)
-	} else {
+	case req.Public:
+		url, err = h.env.Services.Storage.PresignPublic(req.Path)
+	default:
 		url, err = h.env.Services.Storage.Presign(req.Path)
 	}
 	if err != nil {
@@ -115,7 +118,15 @@ func (h *fileHandler) Presign(ctx context.Context, req *filepb.PresignRequest) (
 func (h *fileHandler) BatchPresign(ctx context.Context, req *filepb.BatchPresignRequest) (*filepb.BatchPresignResponse, error) {
 	log.Printf("Received BatchPresign request: %v", req.Paths)
 
-	urls, err := h.env.Services.Storage.BatchPresign(req.Paths)
+	var (
+		urls []string
+		err  error
+	)
+	if req.Public {
+		urls, err = h.env.Services.Storage.BatchPresignPublic(req.Paths)
+	} else {
+		urls, err = h.env.Services.Storage.BatchPresign(req.Paths)
+	}
 	if err != nil {
 		return nil, err
 	}

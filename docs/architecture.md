@@ -90,7 +90,8 @@ Backing services in `docker-compose.yml`:
 nginx maps public paths to services. The full map lives in
 `nginx/nginx.conf`, and the same gateway runs in docker-compose and on
 Kubernetes, where the Ingress sends everything to it
-(see [Deploying](deploying.md)):
+(see [Deploying](deploying.md)). It compresses answers of 1 KB or more
+(gzip) for a browser that takes it, JSON above all:
 
 | Path prefix | Service |
 | --- | --- |

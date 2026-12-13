@@ -31,7 +31,7 @@ is told apart by what they say they are.
 
 | Asked for | Sent |
 | --- | --- |
-| A file of the build (`/static/…`, `/manifest.json`, `/favicon.ico`, `/statics/…`) | The file. Those under `/static/` are named by their contents and may be kept for a year; the rest for an hour |
+| A file of the build (`/static/…`, `/manifest.json`, `/favicon.ico`, `/statics/…`) | The file. Those under `/static/` are named by their contents and may be kept for a year; the rest for an hour. Scripts and styles under `/static/` go compressed (gzip) to a browser that takes it, each compressed once and kept in memory (`shell/compress.go`) |
 | A file under `/static/` that is not there | `404`, and not the app: a missing script answered with a page fails in a way nobody can read |
 | `/_shell/image/<name>` | A redirect to a page's picture; see [Pictures](#pictures) |
 | An address ending in `.rss`, `/@ana.rss` | An RSS feed; see [RSS feeds](#rss-feeds) |

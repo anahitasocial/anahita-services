@@ -10,6 +10,21 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Changed
+
+- Answers from the API, and the web app's scripts and styles, are sent
+  compressed (gzip) to a browser that takes it: by the gateway's nginx, and
+  by web-shell for the files of the build. A profile's nine photos were
+  555 KB of JSON and its scripts 2.5 MB, each sent as it was.
+- Pictures anybody may see, of a public profile or a public post on one,
+  here or from another server, are signed from the start of the hour, for
+  two hours: every request in the hour gets the same address, so a browser
+  keeps the picture and the next page does not download it again. The rest
+  keep a 15-minute address, as before
+  ([Storage](docs/configuration.md#storage)).
+
 ## v1.16.6 Birth, 2026-12-13
 
 ### Upgrading

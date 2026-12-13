@@ -9,11 +9,13 @@ import (
 	"fmt"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
 	awsConfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
@@ -25,6 +27,14 @@ import (
 const (
 	// presignExpiry is how long a presigned URL can be opened for.
 	presignExpiry = 15 * time.Minute
+
+	// A file anybody may see is signed from the start of its window, for
+	// publicExpiry: every request in the window gets the same address, so
+	// that a browser keeps the picture and the next page does not fetch it
+	// again, and an address given at the window's end still opens for as
+	// long as the window lasts.
+	publicWindow = time.Hour
+	publicExpiry = 2 * time.Hour
 
 	// requestTimeout bounds one call to the store. Without it a store that
 	// stopped answering held the gRPC call, and whoever was waiting on it,
@@ -50,6 +60,10 @@ type StorageInterface interface {
 	// browser save it, under the name given, and not show it.
 	PresignDownload(path, name string) (string, error)
 	BatchPresign(paths []string) ([]string, error)
+	// PresignPublic and BatchPresignPublic are for files anybody may see:
+	// the same address for the hour (publicWindow).
+	PresignPublic(path string) (string, error)
+	BatchPresignPublic(paths []string) ([]string, error)
 
 	// Large files, sent to the store directly. See uploads.go.
 	UploadStart(path string) (string, error)
@@ -307,6 +321,63 @@ func (s *Storage) Presign(path string) (string, error) {
 	return s.presign(path, "")
 }
 
+// PresignPublic returns the hour's address of a file anybody may see.
+func (s *Storage) PresignPublic(path string) (string, error) {
+	ctx, cancel := requestContext()
+	defer cancel()
+
+	input := &s3.GetObjectInput{
+		Bucket: aws.String(s.config.Bucket),
+		Key:    aws.String(path),
+	}
+	if err := readerRules(path, input); err != nil {
+		return "", err
+	}
+
+	req, err := s.presigner.PresignGetObject(ctx, input, func(o *s3.PresignOptions) {
+		o.Expires = publicExpiry
+		o.Presigner = windowPresigner{inner: o.Presigner, window: publicWindow}
+	})
+	if err != nil {
+		return "", err
+	}
+	return req.URL, nil
+}
+
+// windowPresigner signs as at the start of the window the signing falls
+// in, so that one file gets one address for the whole window. Credentials
+// that run out first, as a role's do, shorten the address's life to theirs:
+// an address is no good once the keys that signed it are gone.
+type windowPresigner struct {
+	inner  s3.HTTPPresignerV4
+	window time.Duration
+}
+
+func (p windowPresigner) PresignHTTP(
+	ctx context.Context, creds aws.Credentials, r *http.Request,
+	payloadHash string, service string, region string, signingTime time.Time,
+	optFns ...func(*v4.SignerOptions),
+) (string, http.Header, error) {
+	start := signingTime.UTC().Truncate(p.window)
+
+	query := r.URL.Query()
+	seconds, err := strconv.Atoi(query.Get("X-Amz-Expires"))
+	if err == nil && creds.CanExpire && creds.Expires.Before(start.Add(time.Duration(seconds)*time.Second)) {
+		// The keys run out before the window's address would, and the next
+		// keys sign another address anyway: from now, for as long as these
+		// last.
+		start = signingTime
+		until := creds.Expires.Sub(signingTime)
+		if until < time.Second {
+			until = time.Second
+		}
+		query.Set("X-Amz-Expires", strconv.Itoa(int(until/time.Second)))
+		r.URL.RawQuery = query.Encode()
+	}
+
+	return p.inner.PresignHTTP(ctx, creds, r, payloadHash, service, region, start, optFns...)
+}
+
 // PresignDownload returns a URL that makes a browser save the file, under
 // this name, and not show it.
 func (s *Storage) PresignDownload(path, name string) (string, error) {
@@ -365,6 +436,15 @@ func (s *Storage) presign(path, downloadName string) (string, error) {
 // arithmetic with no request to the store, so the goroutines only spread it
 // over the available cores.
 func (s *Storage) BatchPresign(paths []string) ([]string, error) {
+	return s.batch(paths, s.Presign)
+}
+
+// BatchPresignPublic is BatchPresign for files anybody may see.
+func (s *Storage) BatchPresignPublic(paths []string) ([]string, error) {
+	return s.batch(paths, s.PresignPublic)
+}
+
+func (s *Storage) batch(paths []string, sign func(string) (string, error)) ([]string, error) {
 	results := make([]string, len(paths))
 	errs := make(chan error, len(paths))
 
@@ -374,7 +454,7 @@ func (s *Storage) BatchPresign(paths []string) ([]string, error) {
 		go func(i int, path string) {
 			defer wg.Done()
 
-			url, err := s.Presign(path)
+			url, err := sign(path)
 			if err != nil {
 				errs <- err
 				return

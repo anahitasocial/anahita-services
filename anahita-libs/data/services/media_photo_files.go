@@ -199,6 +199,7 @@ func BatchPresignPhotoFiles(srv FilesGRPCInterface, nodes []*entities.AnahitaNod
 
 	var paths []string
 	var places []place
+	var owners []any
 	for _, node := range nodes {
 		if node == nil {
 			continue
@@ -210,6 +211,7 @@ func BatchPresignPhotoFiles(srv FilesGRPCInterface, nodes []*entities.AnahitaNod
 				}
 				paths = append(paths, image.Url)
 				places = append(places, place{file, size})
+				owners = append(owners, node)
 			}
 		}
 	}
@@ -218,7 +220,7 @@ func BatchPresignPhotoFiles(srv FilesGRPCInterface, nodes []*entities.AnahitaNod
 		return
 	}
 
-	presigned, err := srv.BatchPresign(paths)
+	presigned, err := presignInOrder(srv, paths, publicFlags(paths, owners))
 	if err != nil {
 		log.Println(err)
 		return

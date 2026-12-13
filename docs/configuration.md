@@ -387,8 +387,18 @@ list, under its real type. An HTML page or an SVG named `photo.png` is refused.
 A store serves a file back with the type it was given, and a browser acts on
 that type, so this is what keeps an upload from running script.
 
-**Links expire.** Files are private. Each link handed to a browser is signed
-and valid for 15 minutes.
+**Links expire.** Files are private. Each link handed to a browser is signed:
+
+| A picture of | Signed | Valid for |
+| --- | --- | --- |
+| A public profile, or a public post on one, from here or from another server | From the start of the hour, the same link for every request in it, so that a browser keeps the picture | Two hours from the start of the hour: at least one more hour |
+| Anything else, a file to download, and a video's ranges | From now | 15 minutes |
+
+A picture counts as public only when what it belongs to says `public`, as
+read from the database; anything else, an access not read included, gets
+the short link. Credentials that run out sooner, as a role's on AWS do,
+shorten a link to their own life (`file-grpc-service`, `PresignPublic`; the
+sorting in `anahita-libs/data/services/presign_public.go`).
 
 ### Earlier AWS names
 
