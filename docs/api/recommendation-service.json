@@ -1436,7 +1436,7 @@
         "description": "SimilarProfilesResponse is the profiles similar to a profile, of its own kind.",
         "properties": {
           "items": {
-            "description": "Up to six, best first. Their reasons are `collected_with`, `cited_alongside`, `posts_about_the_same`, `same_admins` or `same_area` (recommendations.md).",
+            "description": "A page of them, best first: three unless asked otherwise. Their reasons are `collected_with`, `cited_alongside`, `posts_about_the_same`, `same_admins` or `same_area` (recommendations.md).",
             "items": {
               "$ref": "#/components/schemas/recommendation.SuggestionItem"
             },
@@ -1454,10 +1454,16 @@
               "array",
               "null"
             ]
+          },
+          "total": {
+            "description": "How many there are for the viewer, a hundred at most.",
+            "format": "int64",
+            "type": "integer"
           }
         },
         "required": [
           "items",
+          "total",
           "related"
         ],
         "type": "object"
@@ -1952,7 +1958,7 @@
             }
           },
           {
-            "description": "For related posts: how many to pass over, for the whole list.",
+            "description": "How many to pass over, for the whole list.",
             "in": "query",
             "name": "start",
             "schema": {
@@ -1962,7 +1968,7 @@
             }
           },
           {
-            "description": "For related posts: the most to send, up to 50; nine when left out.",
+            "description": "The most to send, up to 50; when left out, nine related posts, or three similar profiles.",
             "in": "query",
             "name": "limit",
             "schema": {
@@ -2037,7 +2043,7 @@
             }
           },
           {
-            "description": "For related posts: how many to pass over, for the whole list.",
+            "description": "How many to pass over, for the whole list.",
             "in": "query",
             "name": "start",
             "schema": {
@@ -2047,7 +2053,7 @@
             }
           },
           {
-            "description": "For related posts: the most to send, up to 50; nine when left out.",
+            "description": "The most to send, up to 50; when left out, nine related posts, or three similar profiles.",
             "in": "query",
             "name": "limit",
             "schema": {

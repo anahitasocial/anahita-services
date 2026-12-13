@@ -37,6 +37,7 @@ func seedSimilar(t *testing.T) *Similar {
 
 	for _, stmt := range []string{
 		`DELETE FROM recommendation_preferences`,
+		`DELETE FROM recommendation_dismissals`,
 		`DELETE FROM auth_accounts`,
 		`DELETE FROM edges`,
 		`DELETE FROM nodes`,
@@ -132,6 +133,25 @@ func TestSimilarGroupsShareTheirAdmins(t *testing.T) {
 	}
 	if got := fmt.Sprint(idsOf(found[constants.ReasonSameAdmins])); got != "[7]" {
 		t.Errorf("same admins: %s", got)
+	}
+}
+
+func TestWhatTheViewerTurnedDownIsHidden(t *testing.T) {
+	r := seedSimilar(t)
+	if _, err := r.db.Exec(`INSERT INTO recommendation_dismissals (person_id, actor_id, created_at) VALUES (1, 2, NOW())`); err != nil {
+		t.Fatal(err)
+	}
+
+	hidden, err := r.Hidden(1, []int64{2, 3})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !hidden[2] || hidden[3] {
+		t.Errorf("hidden %v, want 2 alone", hidden)
+	}
+	// Turned down by 1, not by 3.
+	if hidden, _ = r.Hidden(3, []int64{2}); hidden[2] {
+		t.Errorf("hidden from 3 too: %v", hidden)
 	}
 }
 

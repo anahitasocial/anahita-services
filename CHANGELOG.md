@@ -10,6 +10,22 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- Similar profiles say whether the viewer follows each and is followed
+  by it (`is_leading_viewer`, `is_following_viewer`), for a Follow
+  button beside each.
+- Similar profiles come a page at a time, three unless `limit` says
+  otherwise, from `start`, of a hundred at most, with their `total`.
+- A profile the viewer turned down is never a similar profile to them
+  either.
+
+### Changed
+
+- Similar profiles are three by default, not six.
+
 ## v1.16.3 Birth, 2026-12-12
 
 ### Fixed

@@ -130,13 +130,16 @@ const (
 // How many are sent at most, and what one must score to be sent at all:
 // none, rather than weak ones. A post's related posts come nine to a
 // page: of photos, the web app's grid of three rows of three (the user,
-// 2026-12-13). A profile's similar profiles are six.
+// 2026-12-13). A profile's similar profiles come three to a page, the
+// three on its card (the user, 2026-12-13).
 const (
 	RelatedLimit = 9
-	SimilarLimit = 6
-	// The whole list of a post's related posts, read a page at a time in
-	// a dialog (the user, 2026-12-13).
+	SimilarLimit = 3
+	// The whole list of a post's related posts, and of a profile's similar
+	// profiles, read a page at a time: in the light box, in a dialog (the
+	// user, 2026-12-13).
 	RelatedMost  = 100
+	SimilarMost  = 100
 	SimilarFloor = 2
 	// How many each signal brings, before they are ranked together.
 	SimilarCandidates = 100

@@ -6859,8 +6859,8 @@ who may call it: anyone, signed in or not.">
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s or the profile&#39;s id. At least 1.</td></tr>
-<tr><td><code>start</code></td><td>query</td><td>integer</td><td>For related posts: how many to pass over, for the whole list. At least 0.</td></tr>
-<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>For related posts: the most to send, up to 50; nine when left out. At least 1. At most 50.</td></tr>
+<tr><td><code>start</code></td><td>query</td><td>integer</td><td>How many to pass over, for the whole list. At least 0.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>The most to send, up to 50; when left out, nine related posts, or three similar profiles. At least 1. At most 50.</td></tr>
 <tr><td><code>kind</code></td><td>query</td><td>string</td><td>For related posts: <code>photo</code> for the photo posts among them alone, the web app&#39;s grid of pictures, or <code>other</code> for every kind but photos, the rows under it. Every kind when left out. One of <code>photo</code>, <code>other</code>.</td></tr>
 </tbody>
 </table>
@@ -6886,8 +6886,8 @@ who may call it: anyone, signed in or not.">
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s or the profile&#39;s id. At least 1.</td></tr>
-<tr><td><code>start</code></td><td>query</td><td>integer</td><td>For related posts: how many to pass over, for the whole list. At least 0.</td></tr>
-<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>For related posts: the most to send, up to 50; nine when left out. At least 1. At most 50.</td></tr>
+<tr><td><code>start</code></td><td>query</td><td>integer</td><td>How many to pass over, for the whole list. At least 0.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>The most to send, up to 50; when left out, nine related posts, or three similar profiles. At least 1. At most 50.</td></tr>
 <tr><td><code>kind</code></td><td>query</td><td>string</td><td>For related posts: <code>photo</code> for the photo posts among them alone, the web app&#39;s grid of pictures, or <code>other</code> for every kind but photos, the rows under it. Every kind when left out. One of <code>photo</code>, <code>other</code>.</td></tr>
 </tbody>
 </table>
@@ -17526,14 +17526,15 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-recommendation.SimilarProfilesResponse" data-search="recommendation.similarprofilesresponse items related">
+<div class="route schema" id="schema-recommendation.SimilarProfilesResponse" data-search="recommendation.similarprofilesresponse items related total">
 <h3>recommendation.SimilarProfilesResponse</h3>
 <p>The profiles similar to a profile, of its own kind.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>items</code> <span class="required">always</span></td><td>list of <a href="#schema-recommendation.SuggestionItem">recommendation.SuggestionItem</a> or null</td><td>Up to six, best first. Their reasons are <code>collected_with</code>, <code>cited_alongside</code>, <code>posts_about_the_same</code>, <code>same_admins</code> or <code>same_area</code> (<a href="../recommendations.md">recommendations.md</a>).</td></tr>
+<tr><td><code>items</code> <span class="required">always</span></td><td>list of <a href="#schema-recommendation.SuggestionItem">recommendation.SuggestionItem</a> or null</td><td>A page of them, best first: three unless asked otherwise. Their reasons are <code>collected_with</code>, <code>cited_alongside</code>, <code>posts_about_the_same</code>, <code>same_admins</code> or <code>same_area</code> (<a href="../recommendations.md">recommendations.md</a>).</td></tr>
 <tr><td><code>related</code> <span class="required">always</span></td><td>list of <a href="#schema-ActorBrief">ActorBrief</a> or null</td><td>What the reasons name, as for related posts.</td></tr>
+<tr><td><code>total</code> <span class="required">always</span></td><td>integer</td><td>How many there are for the viewer, a hundred at most.</td></tr>
 </tbody>
 </table>
 </div>

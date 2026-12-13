@@ -358,7 +358,9 @@ WHERE n.id = ?`
 
 // Which of these one viewer has kept from themselves: muted while the mute
 // lasts, blocked or blocked by, on a server they refused; the node, or
-// whoever it belongs to or was written by.
+// whoever it belongs to or was written by. And a profile they turned down
+// with its ✕, wherever it was suggested: on Recommendations, or as like
+// another profile (the user, 2026-12-13).
 const hiddenFrom = `
 SELECT n.id
 FROM nodes AS n
@@ -387,6 +389,12 @@ WHERE n.id IN ({{ids}})
           WHERE server.person_id = ?
             AND (SUBSTRING_INDEX(n.origin_domain, ':', 1) = server.domain
               OR SUBSTRING_INDEX(n.origin_domain, ':', 1) LIKE CONCAT('%.', server.domain))
+      )
+      OR EXISTS (
+          SELECT 1
+          FROM recommendation_dismissals AS dismissed
+          WHERE dismissed.person_id = ?
+            AND dismissed.actor_id = n.id
       )
   )`
 
@@ -602,13 +610,14 @@ func (r *Similar) Hidden(viewerID int64, ids []int64) (map[int64]bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
 	defer cancel()
 
-	args := make([]any, 0, len(ids)+6)
+	args := make([]any, 0, len(ids)+7)
 	for _, id := range ids {
 		args = append(args, id)
 	}
 	args = append(args,
 		an_const.EdgeMuteEntityType, viewerID,
 		an_const.EdgeBlockEntityType, viewerID, viewerID,
+		viewerID,
 		viewerID,
 	)
 	query := strings.Replace(hiddenFrom, "{{ids}}", strings.TrimSuffix(strings.Repeat("?,", len(ids)), ","), 1)

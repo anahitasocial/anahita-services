@@ -203,6 +203,50 @@ func TestSimilarProfilesNeverTheViewer(t *testing.T) {
 	}
 }
 
+func TestSimilarProfilesSayWhomTheViewerFollows(t *testing.T) {
+	f, similar := newSimilarFixture(t)
+	similar.found[constants.ReasonCollectedWith] = []scoring.Hit{{ID: 7, Count: 2}}
+
+	leads := func(answer map[string]any) any {
+		items := answer["items"].([]any)
+		if len(items) != 1 {
+			t.Fatalf("items %v, want one", items)
+		}
+		return items[0].(map[string]any)["actor"].(map[string]any)["is_leading_viewer"]
+	}
+	// Signed in: the fake social graph says the viewer follows each.
+	_, answer := f.call(f.handlers.Similar.SimilarProfiles, http.MethodGet, "/", person(1), "", "id", fmt.Sprint(aPerson))
+	if got := leads(answer); got != true {
+		t.Errorf("is_leading_viewer %v, want true", got)
+	}
+	// A visitor follows nobody, and nothing is asked.
+	_, answer = f.call(f.handlers.Similar.SimilarProfiles, http.MethodGet, "/", nil, "", "id", fmt.Sprint(aPerson))
+	if got := leads(answer); got != nil {
+		t.Errorf("is_leading_viewer %v for a visitor, want none", got)
+	}
+}
+
+func TestSimilarProfilesComeThreeAtATime(t *testing.T) {
+	f, similar := newSimilarFixture(t)
+	for id := int64(11); id <= 20; id++ {
+		similar.found[constants.ReasonCollectedWith] = append(similar.found[constants.ReasonCollectedWith], scoring.Hit{ID: id, Count: 3})
+	}
+
+	// Three on the card, and how many there are in all.
+	_, answer := f.call(f.handlers.Similar.SimilarProfiles, http.MethodGet, "/", nil, "", "id", fmt.Sprint(aPerson))
+	if got := related(answer, "actor_id"); got != "[11 12 13]" {
+		t.Errorf("similar %s, want the best three", got)
+	}
+	if total := answer["total"].(float64); total != 10 {
+		t.Errorf("total %v, want 10", total)
+	}
+	// The rest a page at a time, for the dialog.
+	_, answer = f.call(f.handlers.Similar.SimilarProfiles, http.MethodGet, "/?start=8&limit=5", nil, "", "id", fmt.Sprint(aPerson))
+	if got := related(answer, "actor_id"); got != "[19 20]" {
+		t.Errorf("similar %s, want the last two", got)
+	}
+}
+
 func TestThePhotosOrTheRestWhenAsked(t *testing.T) {
 	f, similar := newSimilarFixture(t)
 	similar.found[constants.ReasonCollectedTogether] = []scoring.Hit{

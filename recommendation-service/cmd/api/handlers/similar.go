@@ -52,9 +52,10 @@ func newSimilarHandler(env *Env) *similarHandler {
 type SimilarRequest struct {
 	// The post's or the profile's id.
 	ID int64 `param:"id" validate:"required,min=1"`
-	// For related posts: how many to pass over, for the whole list.
+	// How many to pass over, for the whole list.
 	Start int `query:"start" validate:"omitempty,min=0"`
-	// For related posts: the most to send, up to 50; nine when left out.
+	// The most to send, up to 50; when left out, nine related posts, or
+	// three similar profiles.
 	Limit int `query:"limit" validate:"omitempty,min=1,max=50"`
 	// For related posts: `photo` for the photo posts among them alone, the
 	// web app's grid of pictures, or `other` for every kind but photos,
@@ -91,10 +92,13 @@ type RelatedPostsResponse struct {
 // SimilarProfilesResponse is the profiles similar to a profile, of its own
 // kind.
 type SimilarProfilesResponse struct {
-	// Up to six, best first. Their reasons are `collected_with`,
-	// `cited_alongside`, `posts_about_the_same`, `same_admins` or
-	// `same_area` (recommendations.md).
+	// A page of them, best first: three unless asked otherwise. Their
+	// reasons are `collected_with`, `cited_alongside`,
+	// `posts_about_the_same`, `same_admins` or `same_area`
+	// (recommendations.md).
 	Items []*SuggestionItem `json:"items"`
+	// How many there are for the viewer, a hundred at most.
+	Total int `json:"total"`
 	// What the reasons name, as for related posts.
 	Related []*responses.ActorBrief `json:"related"`
 }
@@ -178,6 +182,9 @@ func (h *similarHandler) SimilarProfiles(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 	id := req.ID
+	if req.Limit == 0 {
+		req.Limit = constants.SimilarLimit
+	}
 
 	resp := &SimilarProfilesResponse{Items: []*SuggestionItem{}, Related: []*responses.ActorBrief{}}
 
@@ -202,24 +209,32 @@ func (h *similarHandler) SimilarProfiles(c echo.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		return strongest(scoring.RankBy(found, constants.SimilarOrder, constants.SimilarWeights), constants.SimilarLimit*3), nil
+		return strongest(scoring.RankBy(found, constants.SimilarOrder, constants.SimilarWeights), constants.SimilarMost), nil
 	})
 	if err != nil {
 		log.Println("similar profiles:", err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
 
-	kept := h.forViewer(ranked, viewer, constants.SimilarLimit)
-	if len(kept) == 0 {
+	// All of them the viewer may see, for the total, then the page asked
+	// for.
+	all := h.forViewer(ranked, viewer, constants.SimilarMost)
+	resp.Total = len(all)
+	if req.Start >= len(all) {
 		return c.JSON(http.StatusOK, resp)
 	}
+	kept := all[req.Start:min(req.Start+req.Limit, len(all))]
 
 	actors := (&actorsHandler{h.Env}).readActors(kept, viewer)
+	list := make([]*entities.AnahitaNode, 0, len(actors))
+	for _, actor := range actors {
+		list = append(list, actor)
+	}
+	// Each with its Follow button: whether the viewer follows it, and
+	// whether it follows the viewer, for + Follow back. Similar profiles
+	// may be ones the viewer follows already.
+	an_handlers.SetViewerRelations(h.Srv.SocialgraphGRPC, list, viewer)
 	if kind == constants.KindEvent {
-		list := make([]*entities.AnahitaNode, 0, len(actors))
-		for _, actor := range actors {
-			list = append(list, actor)
-		}
 		an_handlers.SetEventDetails(h.Srv.EventsGRPC, list, viewer)
 	}
 	nodeResp := &responses.NodeResponse{}
