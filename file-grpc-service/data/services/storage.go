@@ -346,8 +346,9 @@ func (s *Storage) PresignPublic(path string) (string, error) {
 
 // windowPresigner signs as at the start of the window the signing falls
 // in, so that one file gets one address for the whole window. Credentials
-// that run out first, as a role's do, shorten the address's life to theirs:
-// an address is no good once the keys that signed it are gone.
+// that run out first, as a role's do, end the address with them: an address
+// is no good once the keys that signed it are gone, and the next keys sign
+// another.
 type windowPresigner struct {
 	inner  s3.HTTPPresignerV4
 	window time.Duration
@@ -363,12 +364,13 @@ func (p windowPresigner) PresignHTTP(
 	query := r.URL.Query()
 	seconds, err := strconv.Atoi(query.Get("X-Amz-Expires"))
 	if err == nil && creds.CanExpire && creds.Expires.Before(start.Add(time.Duration(seconds)*time.Second)) {
-		// The keys run out before the window's address would, and the next
-		// keys sign another address anyway: from now, for as long as these
-		// last.
-		start = signingTime
-		until := creds.Expires.Sub(signingTime)
-		if until < time.Second {
+		// The keys run out first: still from the window's start, so that
+		// the address is the same while they last, and good until they go.
+		// On banu.io a role's keys have under two hours left most of the
+		// time.
+		until := creds.Expires.Sub(start)
+		if creds.Expires.Before(signingTime.Add(time.Second)) {
+			start = signingTime
 			until = time.Second
 		}
 		query.Set("X-Amz-Expires", strconv.Itoa(int(until/time.Second)))

@@ -10,6 +10,16 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+- A public picture's address is the same for the whole hour also when the
+  server's credentials run out within the two hours, as a role's on AWS
+  mostly do: it still counts from the hour's start, and ends with the
+  credentials. In v1.16.7 it was signed from the moment it was asked for,
+  a new address each time, as before.
+
 ## v1.16.7 Birth, 2026-12-13
 
 ### Changed

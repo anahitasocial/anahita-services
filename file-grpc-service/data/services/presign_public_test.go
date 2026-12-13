@@ -68,11 +68,14 @@ func TestPublicAddressLastsNoLongerThanItsKeys(t *testing.T) {
 
 	got := signAt(t, keys, now)
 
-	if !got.signedAt.Equal(now) {
-		t.Fatalf("signed at %v, want now (%v): keys that run out first sign their own address", got.signedAt, now)
+	if !got.signedAt.Equal(hour) {
+		t.Fatalf("signed at %v, want the hour's start (%v), the same address while the keys last", got.signedAt, hour)
 	}
-	if got.query.Get("X-Amz-Expires") != "2400" {
-		t.Fatalf("expires %q, want 2400, the keys' last 40 minutes", got.query.Get("X-Amz-Expires"))
+	if got.query.Get("X-Amz-Expires") != "4200" {
+		t.Fatalf("expires %q, want 4200: from the hour's start to when the keys run out", got.query.Get("X-Amz-Expires"))
+	}
+	if again := signAt(t, keys, now.Add(10*time.Minute)); !again.signedAt.Equal(hour) || again.query.Get("X-Amz-Expires") != "4200" {
+		t.Fatalf("ten minutes later signed at %v for %s", again.signedAt, again.query.Get("X-Amz-Expires"))
 	}
 
 	// Keys that outlast the address change nothing.
