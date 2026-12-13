@@ -2650,3 +2650,7 @@ SET SESSION innodb_ft_enable_stopword = OFF;
 ALTER TABLE nodes
     ADD FULLTEXT KEY `ft_alias` (`alias`) WITH PARSER ngram;
 SET SESSION innodb_ft_enable_stopword = ON;
+
+-- 20261213000004_edges_type_created_at: the edges of one type made since a
+-- time, newest first, which trending reads.
+CREATE INDEX idx_edges_type_created_at ON edges (type, created_at);

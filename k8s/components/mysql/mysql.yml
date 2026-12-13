@@ -23,6 +23,12 @@ spec:
           image: mysql:9.6
           args:
             - --group_concat_max_len=64000
+            # No index merge intersection: the planner joined the indexes of
+            # columns that are NULL on nearly every row (deleted_at,
+            # root_id, archived_at) and read the whole table, where one
+            # index would read a few rows (docs/deploying.md, MySQL's own
+            # settings).
+            - --optimizer_switch=index_merge_intersection=off
             # TLS only (mysql-tls.yml): a connection in plain text is
             # refused, whatever a client asks for.
             - --ssl-ca=/run/secrets/mysql/ca.crt

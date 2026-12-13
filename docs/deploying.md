@@ -438,6 +438,34 @@ patches:
         value: fast-ssd
 ~~~
 
+### MySQL's own settings
+
+The `mysql` component starts MySQL with two settings the services need. A
+MySQL of your own, RDS included, needs them too, in its configuration or
+its parameter group:
+
+| Setting | Why |
+| --- | --- |
+| `group_concat_max_len=64000` | Lists gathered in one column (a post's photos, a reason's profiles) are cut at 1,024 bytes otherwise |
+| `optimizer_switch=index_merge_intersection=off` | MySQL would otherwise join the indexes of columns that are NULL on nearly every row, as `deleted_at`, `root_id` and `archived_at` are, and read the whole table where one index reads a few rows |
+
+The second was found on banu.io on 2026-12-13, with the slow query log on:
+no query got slower without index merge intersection, and the
+slow ones together took less than half the time (1.76 s to 0.77 s); a
+profile's feed was twice as fast, and the count Explore asks for went from
+0.82 s to 6 ms. To look for slow queries on a server of your own, turn the
+log on for a day, then off again; it needs MySQL's root account, and lasts
+until MySQL restarts:
+
+~~~sh
+kubectl --kubeconfig ~/.kube/<your-site>.yaml -n anahita exec mysql-0 -- sh -c \
+  'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -e "SET GLOBAL slow_query_log=ON; SET GLOBAL long_query_time=0.1; SET GLOBAL log_queries_not_using_indexes=ON; SET GLOBAL log_throttle_queries_not_using_indexes=60;"'
+kubectl --kubeconfig ~/.kube/<your-site>.yaml -n anahita exec mysql-0 -- cat /var/lib/mysql/mysql-0-slow.log
+~~~
+
+`EXPLAIN ANALYZE` on a query from the log says which indexes it read and
+how many rows.
+
 ## On AWS
 
 [Deploying on EKS](deploying-eks.md) is an example of the whole of it, from
@@ -619,6 +647,15 @@ and each client spreads its calls over all of them in turn (`round_robin`,
 connection after five minutes, gently, letting calls on it finish
 (`anahita-libs/grpctls`, `ServerOptions`), so that a client asks the DNS
 again and finds a copy started since.
+
+More copies make a server faster only when its machine is busy. On one
+machine they share the same cores; and a request that waits on a slow
+query waits as long with ten copies as with one. Look first at
+`kubectl top nodes` and at the slow queries ([MySQL's own
+settings](#mysqls-own-settings)). MySQL itself runs as one copy: read
+replicas on the same machine would share its cores and memory, every write
+would still go to one of them, and a replica a moment behind would show
+somebody a page without the post they had just made.
 
 The three workers, import-export-worker, video-worker and syndication-worker, take their
 jobs from a table one at a time, so any number of copies share the work

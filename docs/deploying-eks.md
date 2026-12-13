@@ -126,7 +126,7 @@ and the nodes' security group `eksctl-anahita-cluster-ClusterSharedNodeSecurityG
    | Database | `anahita`, with its own user, which needs every right on it ([Database, Valkey and RabbitMQ](deploying.md#database-valkey-and-rabbitmq)) |
    | Backups | Automated, kept 7 days or more |
    | Character set | `utf8mb4`, the default |
-   | Parameter group | Its own, with `require_secure_transport` set to `1`, so that nothing reaches it in plain text |
+   | Parameter group | Its own, with `require_secure_transport` set to `1`, so that nothing reaches it in plain text, and the two settings the services need, `group_concat_max_len` at `64000` and `optimizer_switch` at `index_merge_intersection=off` ([MySQL's own settings](deploying.md#mysqls-own-settings)) |
 
 3. **ElastiCache:**
 

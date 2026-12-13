@@ -10,6 +10,27 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Upgrading
+
+- MySQL starts with `optimizer_switch=index_merge_intersection=off`, in
+  the `mysql` component. A MySQL of your own, RDS included, needs it too,
+  in its configuration or parameter group, as it needs
+  `group_concat_max_len` ([MySQL's own settings](docs/deploying.md#mysqls-own-settings)).
+- Migration `20261213000004_edges_type_created_at`, run by the migration
+  job, adds an index on the edges' type and date.
+
+### Fixed
+
+- Explore's Posts tab no longer reads every post to show twenty: a feed
+  of the whole server reads the posts newest first (0.93 s to 23 ms on
+  banu.io), and the count Explore asks for from 0.82 s to 6 ms.
+- Trending hashtags and locations read only the window's tags, not every
+  public post (0.31 s to 0.08 s on banu.io, before the new index).
+- A profile's feed and its count are about twice as fast, with MySQL
+  reading one index in place of three joined.
+
 ## v1.16.5 Birth, 2026-12-12
 
 ### Changed

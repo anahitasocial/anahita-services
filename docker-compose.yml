@@ -41,9 +41,12 @@ services:
       anahita-network:
         ipv4_address: 172.20.1.3
     # No binary log: nothing replicates from a development database, and the
-    # log would keep what was loaded and then changed or removed.
+    # log would keep what was loaded and then changed or removed. No index
+    # merge intersection, as on a server (docs/deploying.md, MySQL's own
+    # settings).
     command:
       --group_concat_max_len=64000
+      --optimizer_switch=index_merge_intersection=off
       --skip-log-bin
 
 # Valkey - sessions and rate limits, the open-source (BSD) Redis (roadmap

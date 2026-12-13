@@ -777,6 +777,9 @@ CREATE INDEX origin_domain    ON nodes (origin_domain);
 CREATE INDEX idx_edges_type_nodea_nodeb  ON edges (type, node_a_id, node_b_id);
 CREATE INDEX idx_edges_type_nodeb_nodea  ON edges (type, node_b_id, node_a_id);
 
+-- The edges of one type made since a time: what trending reads.
+CREATE INDEX idx_edges_type_created_at  ON edges (type, created_at);
+
 -- --------------------------------------------------------
 -- OAuth tables
 -- --------------------------------------------------------

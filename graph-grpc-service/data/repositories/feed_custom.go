@@ -137,6 +137,10 @@ const feedCustomNotFollowed = `NOT EXISTS (
 
 // Older than the cursor: written before it, or in the same second with a
 // smaller id.
+// The posts table, read newest first: a feed with nothing to match but
+// what its filters say.
+const feedCustomWholeServer = "nodes AS node FORCE INDEX (idx_nodes_created_at)"
+
 const feedCustomOlder = `(
 	node.created_at < ?
 	OR (node.created_at = ? AND node.id < ?)
@@ -152,6 +156,15 @@ func (repo *FeedCustomRepo) Browse(def *feeds.Definition, ownerID int64, before 
 
 	query := GetBaseSelectQuery().
 		Where(sq.Eq{"node.type": def.MediaEntityTypes()})
+
+	// A feed of the whole server, as Explore's Posts tab is, reads the
+	// posts newest first and stops at the page's end. Left to itself, the
+	// planner joined the indexes of every column that is NULL on almost
+	// every post, then filtered and sorted them all: 0.93 s on banu.io,
+	// 2026-12-13, and 23 ms this way, the same posts.
+	if matches, _ := feedCustomMatches(def, ownerID); len(matches) == 0 {
+		query = query.From(feedCustomWholeServer)
+	}
 
 	query = feedCustomMatching(query, def, ownerID)
 	query = feedCustomFilters(query, def)

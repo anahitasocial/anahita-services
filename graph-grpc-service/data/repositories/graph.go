@@ -592,7 +592,7 @@ func (r *graphRepo) Trending(req *graphpb.TrendingRequest, viewer *entities.View
 		Join("edges AS edge ON edge.node_a_id = node.id").
 		Join("nodes AS tagged ON tagged.id = edge.node_b_id").
 		LeftJoin("nodes AS tagged_owner ON tagged_owner.id = tagged.owner_id").
-		Where(sq.Expr(trendingUse, cutoff, cutoff)).
+		Where(sq.Expr(trendingUse, cutoff, cutoff, cutoff)).
 		Where("node.deleted_at IS NULL").
 		GroupBy("node.id").
 		OrderBy(
@@ -655,8 +655,17 @@ func trendingCutoff(window string) time.Time {
 // by when it was written, not when it came here, so that a profile's older
 // posts fetched when it is followed do not trend that day; and only what
 // anybody may see counts, so that what trends says nothing of what is kept
-// from view (the user, 2026-10-17). Takes the window's start twice.
-const trendingUse = `tagged.enabled = 1
+// from view (the user, 2026-10-17).
+//
+// The edge's own date comes first, though a post counts by when it was
+// written: a post's tag is never older than the post, so every use that
+// counts was tagged in the window too, and the index on the edges' type and
+// date then reads only the window's tags. Without it, the OR below hides
+// the window from the planner, which read every public post (0.31 s on
+// banu.io, 2026-12-13; 0.08 s with it). Takes the window's start three
+// times.
+const trendingUse = `edge.created_at > ?
+  AND tagged.enabled = 1
   AND tagged.deleted_at IS NULL
   AND tagged.access = 'public'
   AND (tagged_owner.id IS NULL OR tagged_owner.access IS NULL OR tagged_owner.access = 'public')
@@ -698,7 +707,7 @@ func (r *graphRepo) TrendingProfiles(req *graphpb.TrendingRequest, ids []int64) 
 		args = append(args, each)
 	}
 	cutoff := trendingCutoff(req.TimeWindow)
-	args = append(args, cutoff, cutoff)
+	args = append(args, cutoff, cutoff, cutoff)
 	query := strings.NewReplacer(
 		"{{ids}}", placeholders(len(ids)),
 		"{{types}}", placeholders(len(req.EdgeTypes)),
