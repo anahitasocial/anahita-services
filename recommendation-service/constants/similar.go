@@ -14,6 +14,13 @@ import "time"
 // of its own kind only: people for a person, groups for a group (the user,
 // 2026-12-12).
 
+// The kinds of related post that may be asked for alone: the photo posts,
+// or every other kind, to go under them (the user, 2026-12-13).
+const (
+	KindPhoto = "photo"
+	KindOther = "other"
+)
+
 // Why a post is related, as the answer names it.
 const (
 	// In the same collections or timelines. `ids` are those.
@@ -92,10 +99,16 @@ const (
 	CommonHashtagPosts = 500
 )
 
-// How many are sent, and what one must score to be sent at all: none,
-// rather than weak ones.
+// How many are sent at most, and what one must score to be sent at all:
+// none, rather than weak ones. A post's related posts come nine to a
+// page: of photos, the web app's grid of three rows of three (the user,
+// 2026-12-13). A profile's similar profiles are six.
 const (
+	RelatedLimit = 9
 	SimilarLimit = 6
+	// The whole list of a post's related posts, read a page at a time in
+	// a dialog (the user, 2026-12-13).
+	RelatedMost  = 100
 	SimilarFloor = 2
 	// How many each signal brings, before they are ranked together.
 	SimilarCandidates = 100

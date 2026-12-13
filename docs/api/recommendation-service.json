@@ -1367,7 +1367,7 @@
         "description": "RelatedPostsResponse is the posts related to a post.",
         "properties": {
           "items": {
-            "description": "Up to six, best first.",
+            "description": "A page of them, best first: nine unless asked otherwise.",
             "items": {
               "$ref": "#/components/schemas/recommendation.RelatedPostItem"
             },
@@ -1385,10 +1385,16 @@
               "array",
               "null"
             ]
+          },
+          "total": {
+            "description": "How many there are for the viewer, of every kind, a hundred at most.",
+            "format": "int64",
+            "type": "integer"
           }
         },
         "required": [
           "items",
+          "total",
           "related"
         ],
         "type": "object"
@@ -1887,7 +1893,7 @@
     },
     "/recommendations/related/posts/{id}": {
       "get": {
-        "description": "Up to six, of any kind, best first, each with why: in the same collections, cited by the same articles, citing the same posts, carrying the same hashtags (the rarer the more) or at the same location; then, only to fill, by the same writer. Only posts open to anybody, or to anybody signed in, by profiles that chose to be discovered, and of those the ones the viewer may see and has not muted or blocked. No penalty for age. Worked out once an hour for each post. Empty for a post that is not open to them (recommendations.md).\n\nWho may call it: anyone, signed in or not.",
+        "description": "A page of them, nine unless `limit` says otherwise, of a hundred at most, with the `total` the viewer may see; of any kind, or `kind=photo` for the photo posts alone, `kind=other` for the rest, best first, each with why: in the same collections, cited by the same articles, citing the same posts, carrying the same hashtags (the rarer the more) or at the same location; then, only to fill, by the same writer. Only posts open to anybody, or to anybody signed in, by profiles that chose to be discovered, and of those the ones the viewer may see and has not muted or blocked. No penalty for age. Worked out once an hour for each post. Empty for a post that is not open to them (recommendations.md).\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getRecommendationsRelatedPostsById",
         "parameters": [
           {
@@ -1899,6 +1905,39 @@
               "format": "int64",
               "minimum": 1,
               "type": "integer"
+            }
+          },
+          {
+            "description": "For related posts: how many to pass over, for the whole list.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "For related posts: the most to send, up to 50; nine when left out.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "For related posts: `photo` for the photo posts among them alone, the web app's grid of pictures, or `other` for every kind but photos, the rows under it. Every kind when left out.",
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "enum": [
+                "photo",
+                "other"
+              ],
+              "type": "string"
             }
           }
         ],
@@ -1951,6 +1990,39 @@
               "format": "int64",
               "minimum": 1,
               "type": "integer"
+            }
+          },
+          {
+            "description": "For related posts: how many to pass over, for the whole list.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "For related posts: the most to send, up to 50; nine when left out.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "For related posts: `photo` for the photo posts among them alone, the web app's grid of pictures, or `other` for every kind but photos, the rows under it. Every kind when left out.",
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "enum": [
+                "photo",
+                "other"
+              ],
+              "type": "string"
             }
           }
         ],

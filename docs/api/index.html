@@ -6846,17 +6846,20 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>recommendation/cmd/api/handlers.(*preferencesHandler).Edit</code></p>
 </details>
-<details class="route" id="getRecommendationsRelatedPostsById" data-search="get /recommendations/related/posts/{id} the posts related to a post up to six, of any kind, best first, each with why: in the same collections, cited by the same articles, citing the same posts, carrying the same hashtags (the rarer the more) or at the same location; then, only to fill, by the same writer. only posts open to anybody, or to anybody signed in, by profiles that chose to be discovered, and of those the ones the viewer may see and has not muted or blocked. no penalty for age. worked out once an hour for each post. empty for a post that is not open to them (recommendations.md).
+<details class="route" id="getRecommendationsRelatedPostsById" data-search="get /recommendations/related/posts/{id} the posts related to a post a page of them, nine unless `limit` says otherwise, of a hundred at most, with the `total` the viewer may see; of any kind, or `kind=photo` for the photo posts alone, `kind=other` for the rest, best first, each with why: in the same collections, cited by the same articles, citing the same posts, carrying the same hashtags (the rarer the more) or at the same location; then, only to fill, by the same writer. only posts open to anybody, or to anybody signed in, by profiles that chose to be discovered, and of those the ones the viewer may see and has not muted or blocked. no penalty for age. worked out once an hour for each post. empty for a post that is not open to them (recommendations.md).
 
 who may call it: anyone, signed in or not.">
 <summary><span class="method get">GET</span> <code class="path">/recommendations/related/posts/{id}</code> <span class="summary">The posts related to a post</span></summary>
-<div class="description"><p>Up to six, of any kind, best first, each with why: in the same collections, cited by the same articles, citing the same posts, carrying the same hashtags (the rarer the more) or at the same location; then, only to fill, by the same writer. Only posts open to anybody, or to anybody signed in, by profiles that chose to be discovered, and of those the ones the viewer may see and has not muted or blocked. No penalty for age. Worked out once an hour for each post. Empty for a post that is not open to them (<a href="../recommendations.md">recommendations.md</a>).</p></div>
+<div class="description"><p>A page of them, nine unless <code>limit</code> says otherwise, of a hundred at most, with the <code>total</code> the viewer may see; of any kind, or <code>kind=photo</code> for the photo posts alone, <code>kind=other</code> for the rest, best first, each with why: in the same collections, cited by the same articles, citing the same posts, carrying the same hashtags (the rarer the more) or at the same location; then, only to fill, by the same writer. Only posts open to anybody, or to anybody signed in, by profiles that chose to be discovered, and of those the ones the viewer may see and has not muted or blocked. No penalty for age. Worked out once an hour for each post. Empty for a post that is not open to them (<a href="../recommendations.md">recommendations.md</a>).</p></div>
 <p class="who"><strong>Who:</strong> anyone, signed in or not</p>
 <h4>Takes</h4>
 <table>
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s or the profile&#39;s id. At least 1.</td></tr>
+<tr><td><code>start</code></td><td>query</td><td>integer</td><td>For related posts: how many to pass over, for the whole list. At least 0.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>For related posts: the most to send, up to 50; nine when left out. At least 1. At most 50.</td></tr>
+<tr><td><code>kind</code></td><td>query</td><td>string</td><td>For related posts: <code>photo</code> for the photo posts among them alone, the web app&#39;s grid of pictures, or <code>other</code> for every kind but photos, the rows under it. Every kind when left out. One of <code>photo</code>, <code>other</code>.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -6881,6 +6884,9 @@ who may call it: anyone, signed in or not.">
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s or the profile&#39;s id. At least 1.</td></tr>
+<tr><td><code>start</code></td><td>query</td><td>integer</td><td>For related posts: how many to pass over, for the whole list. At least 0.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>For related posts: the most to send, up to 50; nine when left out. At least 1. At most 50.</td></tr>
+<tr><td><code>kind</code></td><td>query</td><td>string</td><td>For related posts: <code>photo</code> for the photo posts among them alone, the web app&#39;s grid of pictures, or <code>other</code> for every kind but photos, the rows under it. Every kind when left out. One of <code>photo</code>, <code>other</code>.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -17503,14 +17509,15 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-recommendation.RelatedPostsResponse" data-search="recommendation.relatedpostsresponse items related">
+<div class="route schema" id="schema-recommendation.RelatedPostsResponse" data-search="recommendation.relatedpostsresponse items related total">
 <h3>recommendation.RelatedPostsResponse</h3>
 <p>The posts related to a post.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>items</code> <span class="required">always</span></td><td>list of <a href="#schema-recommendation.RelatedPostItem">recommendation.RelatedPostItem</a> or null</td><td>Up to six, best first.</td></tr>
+<tr><td><code>items</code> <span class="required">always</span></td><td>list of <a href="#schema-recommendation.RelatedPostItem">recommendation.RelatedPostItem</a> or null</td><td>A page of them, best first: nine unless asked otherwise.</td></tr>
 <tr><td><code>related</code> <span class="required">always</span></td><td>list of <a href="#schema-ActorBrief">ActorBrief</a> or null</td><td>What the reasons name, for saying them in words: the collections, the articles, the hashtags, the locations. The ones the viewer may see.</td></tr>
+<tr><td><code>total</code> <span class="required">always</span></td><td>integer</td><td>How many there are for the viewer, of every kind, a hundred at most.</td></tr>
 </tbody>
 </table>
 </div>

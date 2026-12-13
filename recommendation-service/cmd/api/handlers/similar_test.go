@@ -9,6 +9,8 @@ import (
 	"recommendation/data/repositories"
 	"recommendation/data/services"
 	"recommendation/scoring"
+
+	an_const "anahita-libs/constants"
 )
 
 // Related posts and similar profiles, over finds held in memory. What the
@@ -21,6 +23,8 @@ type fakeSimilar struct {
 	found map[string][]scoring.Hit
 	// Kept from the viewer by the viewer: muted, blocked.
 	hidden map[int64]bool
+	// Which of what is found are photo posts.
+	photos map[int64]bool
 	worked int
 }
 
@@ -41,6 +45,17 @@ func (s *fakeSimilar) SimilarProfiles(actorID int64, kind string) (map[string][]
 	return s.found, nil
 }
 
+func (s *fakeSimilar) TypesOf(ids []int64) (map[int64]string, error) {
+	types := map[int64]string{}
+	for _, id := range ids {
+		types[id] = notedType
+		if s.photos[id] {
+			types[id] = an_const.NodeMediumPhotoEntityType
+		}
+	}
+	return types, nil
+}
+
 func (s *fakeSimilar) Hidden(viewerID int64, ids []int64) (map[int64]bool, error) {
 	return s.hidden, nil
 }
@@ -49,6 +64,7 @@ const (
 	aPost     = 500
 	aPerson   = 600
 	aPrivate  = 501
+	aPhoto    = 502
 	notOurs   = 999
 	notedType = "node.medium.text-service.note.v1"
 )
@@ -59,10 +75,12 @@ func newSimilarFixture(t *testing.T) (*fixture, *fakeSimilar) {
 		nodes: map[int64]*repositories.Node{
 			aPost:    {Type: notedType, Open: true},
 			aPrivate: {Type: notedType, Open: false},
+			aPhoto:   {Type: an_const.NodeMediumPhotoEntityType, Open: true},
 			aPerson:  {Type: constants.PersonType, Open: true},
 		},
 		found:  map[string][]scoring.Hit{},
 		hidden: map[int64]bool{},
+		photos: map[int64]bool{},
 	}
 	f.handlers = NewHandlers(&Env{
 		Repos: &repositories.Repositories{Signals: f.signals, Preferences: f.prefs, Dismissals: f.dismiss, Similar: similar},
@@ -124,15 +142,15 @@ func TestTheSameWriterOnlyFills(t *testing.T) {
 	}
 }
 
-func TestAtMostSixAreSent(t *testing.T) {
+func TestAtMostNineAreSentUnlessAsked(t *testing.T) {
 	f, similar := newSimilarFixture(t)
-	for id := int64(11); id <= 20; id++ {
+	for id := int64(11); id <= 30; id++ {
 		similar.found[constants.ReasonCollectedTogether] = append(similar.found[constants.ReasonCollectedTogether], scoring.Hit{ID: id, Count: 1})
 	}
 
 	_, answer := f.call(f.handlers.Similar.RelatedPosts, http.MethodGet, "/", nil, "", "id", fmt.Sprint(aPost))
-	if n := len(answer["items"].([]any)); n != constants.SimilarLimit {
-		t.Errorf("sent %d, want %d", n, constants.SimilarLimit)
+	if n := len(answer["items"].([]any)); n != constants.RelatedLimit {
+		t.Errorf("sent %d, want %d", n, constants.RelatedLimit)
 	}
 }
 
@@ -181,5 +199,48 @@ func TestSimilarProfilesNeverTheViewer(t *testing.T) {
 	_, answer := f.call(f.handlers.Similar.SimilarProfiles, http.MethodGet, "/", person(1), "", "id", fmt.Sprint(aPerson))
 	if got := related(answer, "actor_id"); got != "[7]" {
 		t.Errorf("similar %s, want [7]", got)
+	}
+}
+
+func TestThePhotosOrTheRestWhenAsked(t *testing.T) {
+	f, similar := newSimilarFixture(t)
+	similar.found[constants.ReasonCollectedTogether] = []scoring.Hit{
+		{ID: 11, Count: 3}, {ID: 12, Count: 2}, {ID: 13, Count: 1},
+	}
+	similar.photos[13] = true
+
+	_, answer := f.call(f.handlers.Similar.RelatedPosts, http.MethodGet, "/?kind=photo", nil, "", "id", fmt.Sprint(aPhoto))
+	if got := related(answer, "post_id"); got != "[13]" {
+		t.Errorf("related %s, want the photo alone", got)
+	}
+	// The total is of every kind, for the whole list.
+	if total := answer["total"].(float64); total != 3 {
+		t.Errorf("total %v, want 3", total)
+	}
+	// Or every other kind, for the rows under the photos.
+	_, answer = f.call(f.handlers.Similar.RelatedPosts, http.MethodGet, "/?kind=other", nil, "", "id", fmt.Sprint(aPhoto))
+	if got := related(answer, "post_id"); got != "[11 12]" {
+		t.Errorf("related %s, want every kind but photos", got)
+	}
+	// Otherwise by how related they are, whatever their kind.
+	_, answer = f.call(f.handlers.Similar.RelatedPosts, http.MethodGet, "/", nil, "", "id", fmt.Sprint(aPhoto))
+	if got := related(answer, "post_id"); got != "[11 12 13]" {
+		t.Errorf("related %s, want the best first", got)
+	}
+}
+
+func TestRelatedPostsComeAPageAtATime(t *testing.T) {
+	f, similar := newSimilarFixture(t)
+	for id := int64(11); id <= 40; id++ {
+		similar.found[constants.ReasonCollectedTogether] = append(similar.found[constants.ReasonCollectedTogether], scoring.Hit{ID: id, Count: 1})
+	}
+	f.graph.hidden[11] = true
+
+	_, answer := f.call(f.handlers.Similar.RelatedPosts, http.MethodGet, "/?start=24&limit=10", nil, "", "id", fmt.Sprint(aPost))
+	if total := answer["total"].(float64); total != 29 {
+		t.Errorf("total %v, want the 29 the viewer may see", total)
+	}
+	if got := related(answer, "post_id"); got != "[36 37 38 39 40]" {
+		t.Errorf("the last page: %s", got)
 	}
 }

@@ -435,6 +435,8 @@ type SimilarInterface interface {
 	SimilarProfiles(actorID int64, kind string) (map[string][]scoring.Hit, error)
 	// Hidden is which of these the viewer has kept from themselves.
 	Hidden(viewerID int64, ids []int64) (map[int64]bool, error)
+	// TypesOf is the type of each of these nodes.
+	TypesOf(ids []int64) (map[int64]string, error)
 }
 
 type Similar struct {
@@ -500,7 +502,7 @@ func (r *Similar) RelatedPosts(postID int64) (map[string][]scoring.Hit, error) {
 		{constants.ReasonSameLocation, relatedThroughLocations,
 			[]any{location, postID, location, postID, limit}},
 		{constants.ReasonSameAuthor, relatedByTheSameAuthor,
-			[]any{postID, postID, constants.SimilarLimit}},
+			[]any{postID, postID, constants.RelatedLimit}},
 	}
 
 	found := map[string][]scoring.Hit{}
@@ -615,4 +617,39 @@ func (r *Similar) Hidden(viewerID int64, ids []int64) (map[int64]bool, error) {
 		hidden[id] = true
 	}
 	return hidden, rows.Err()
+}
+
+func (r *Similar) TypesOf(ids []int64) (map[int64]string, error) {
+	types := map[int64]string{}
+	if len(ids) == 0 {
+		return types, nil
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
+	defer cancel()
+
+	args := make([]any, 0, len(ids))
+	for _, id := range ids {
+		args = append(args, id)
+	}
+	query := "SELECT n.id, n.type FROM nodes AS n WHERE n.id IN (" +
+		strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",") + ")"
+
+	rows, err := r.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var (
+			id       int64
+			nodeType string
+		)
+		if err := rows.Scan(&id, &nodeType); err != nil {
+			return nil, err
+		}
+		types[id] = nodeType
+	}
+	return types, rows.Err()
 }

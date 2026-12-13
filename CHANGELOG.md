@@ -15,8 +15,11 @@ Releases before v1.0.17 are described on GitHub, under
 ### Added
 
 - Related posts and similar profiles, worked out from the graph with no
-  model: `GET /recommendations/related/posts/:id`, up to six posts of any
-  kind found with a post, in the same collections, cited by the same
+  model: `GET /recommendations/related/posts/:id`, posts of any kind
+  found with a post, a page at a time (nine unless `limit` says, a
+  hundred in all, with their `total`; `kind=photo` or `kind=other` for
+  one side alone), with whether the viewer likes and reposted each, in
+  the same collections, cited by the same
   articles, citing the same posts, with the same rare hashtags or at the
   same location; and `GET /recommendations/similar/profiles/:id`, up to
   six of a profile's own kind, through their posts collected or cited

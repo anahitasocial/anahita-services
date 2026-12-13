@@ -29,7 +29,7 @@ A suggestion needs somebody signed in: it is made to a person, about that person
 | --- | --- |
 | `GET /recommendations/actors?kind=&context=&limit=` | Who the viewer might follow, best first |
 | `GET /recommendations/interests?limit=` | Hashtags to offer somebody who has just joined, the most used first (see below). `limit` up to 40, 20 by default |
-| `GET /recommendations/related/posts/:id` | Up to six posts related to a post, of any kind, each with why |
+| `GET /recommendations/related/posts/:id` | The posts related to a post, of any kind, a page at a time, each with why |
 | `GET /recommendations/similar/profiles/:id` | Up to six profiles similar to a profile, of its own kind, each with why |
 | `GET /recommendations/preferences` | What the viewer has chosen about suggestions |
 | `PUT /recommendations/preferences` | Changes any of those choices. One not sent is left as it was |
@@ -216,7 +216,7 @@ What people did on purpose counts most: putting posts in one collection, citing 
 | `same_admins` | groups, events, channels | they have admins, or an event hosts, in common | 3 | 6 |
 | `same_area` | profiles | they, or their posts, are at the same locations; `ids` are those | 1 | 3 |
 
-Six are sent at most, best first, and none that scored under 2: nothing rather than weak ones. The answer is shaped as suggestions are, with `related` naming what the reasons were found through, the ones the viewer may see.
+Related posts come a page at a time, best first: nine unless `limit` says otherwise (50 at most), from `start`, of a hundred at most, with the `total` the viewer may see, of every kind. `kind=photo` sends the photo posts alone, for the web app's grid of pictures beside a post, and `kind=other` every other kind, for the few rows under it; the order stays how related they are. Each comes with whether the viewer likes and reposted it, for the buttons under it in the web app. Six similar profiles are sent at most, best first. None that scored under 2 is sent: nothing rather than weak ones. The answer is shaped as suggestions are, with `related` naming what the reasons were found through, the ones the viewer may see. A related photo post comes with its pictures, signed, so that it can be shown as one.
 
 1. **The same for everybody.** What is found for a node is worked out when it is first asked for and kept, an hour for a post and a day for a profile, by each copy of the service for itself. So only what anybody may read, or anybody signed in, is ever found: posts open to them, published, not replies, where neither the writer nor the profile they are on is a person who chose not to be discovered; profiles open to them, there and in use, a person among them only when they chose to be discovered, have not asked to be left out of suggestions and confirmed their email, an event only while it is to come. From here and from other servers alike.
 2. **Then for each viewer.** What the graph keeps from them is taken out (FilterVisible), and what they kept from themselves: a mute while it lasts, a block either way, a server they refused, on the node or on whoever it belongs to. Never the viewer themselves.

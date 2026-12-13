@@ -38,6 +38,14 @@ type similarHandler struct {
 type SimilarRequest struct {
 	// The post's or the profile's id.
 	ID int64 `param:"id" validate:"required,min=1"`
+	// For related posts: how many to pass over, for the whole list.
+	Start int `query:"start" validate:"omitempty,min=0"`
+	// For related posts: the most to send, up to 50; nine when left out.
+	Limit int `query:"limit" validate:"omitempty,min=1,max=50"`
+	// For related posts: `photo` for the photo posts among them alone, the
+	// web app's grid of pictures, or `other` for every kind but photos,
+	// the rows under it. Every kind when left out.
+	Kind string `query:"kind" validate:"omitempty,oneof=photo other"`
 }
 
 // RelatedPostItem is one related post, and why.
@@ -56,8 +64,10 @@ type RelatedPostItem struct {
 
 // RelatedPostsResponse is the posts related to a post.
 type RelatedPostsResponse struct {
-	// Up to six, best first.
+	// A page of them, best first: nine unless asked otherwise.
 	Items []*RelatedPostItem `json:"items"`
+	// How many there are for the viewer, of every kind, a hundred at most.
+	Total int `json:"total"`
 	// What the reasons name, for saying them in words: the collections,
 	// the articles, the hashtags, the locations. The ones the viewer may
 	// see.
@@ -78,9 +88,13 @@ type SimilarProfilesResponse struct {
 // RelatedPosts returns the posts related to a post.
 func (h *similarHandler) RelatedPosts(c echo.Context) error {
 	viewer := getViewer(c)
-	id, ok := h.target(c, viewer)
+	req, ok := h.target(c, viewer)
 	if !ok {
 		return c.NoContent(http.StatusNotFound)
+	}
+	id := req.ID
+	if req.Limit == 0 {
+		req.Limit = constants.RelatedLimit
 	}
 
 	resp := &RelatedPostsResponse{Items: []*RelatedPostItem{}, Related: []*responses.ActorBrief{}}
@@ -103,19 +117,30 @@ func (h *similarHandler) RelatedPosts(c echo.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		return strongest(scoring.RankBy(found, constants.RelatedOrder, constants.RelatedWeights)), nil
+		return strongest(scoring.RankBy(found, constants.RelatedOrder, constants.RelatedWeights), constants.RelatedMost), nil
 	})
 	if err != nil {
 		log.Println("related posts:", err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
 
-	kept := h.forViewer(ranked, viewer)
-	if len(kept) == 0 {
+	// All of them the viewer may see, for the total, then the page asked
+	// for.
+	all := h.forViewer(ranked, viewer, constants.RelatedMost)
+	resp.Total = len(all)
+	if req.Kind != "" {
+		if all, err = h.ofKind(all, req.Kind == constants.KindPhoto); err != nil {
+			log.Println("related posts:", err)
+			return c.NoContent(http.StatusInternalServerError)
+		}
+	}
+	if req.Start >= len(all) {
 		return c.JSON(http.StatusOK, resp)
 	}
+	kept := all[req.Start:min(req.Start+req.Limit, len(all))]
 
 	posts := h.readPosts(kept, viewer)
+	h.markViewerState(posts, viewer)
 	nodeResp := &responses.NodeResponse{}
 	for _, each := range kept {
 		post, ok := posts[each.ActorID]
@@ -137,10 +162,11 @@ func (h *similarHandler) RelatedPosts(c echo.Context) error {
 // SimilarProfiles returns the profiles similar to a profile, of its kind.
 func (h *similarHandler) SimilarProfiles(c echo.Context) error {
 	viewer := getViewer(c)
-	id, ok := h.target(c, viewer)
+	req, ok := h.target(c, viewer)
 	if !ok {
 		return c.NoContent(http.StatusNotFound)
 	}
+	id := req.ID
 
 	resp := &SimilarProfilesResponse{Items: []*SuggestionItem{}, Related: []*responses.ActorBrief{}}
 
@@ -165,14 +191,14 @@ func (h *similarHandler) SimilarProfiles(c echo.Context) error {
 		if err != nil {
 			return nil, err
 		}
-		return strongest(scoring.RankBy(found, constants.SimilarOrder, constants.SimilarWeights)), nil
+		return strongest(scoring.RankBy(found, constants.SimilarOrder, constants.SimilarWeights), constants.SimilarLimit*3), nil
 	})
 	if err != nil {
 		log.Println("similar profiles:", err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
 
-	kept := h.forViewer(ranked, viewer)
+	kept := h.forViewer(ranked, viewer, constants.SimilarLimit)
 	if len(kept) == 0 {
 		return c.JSON(http.StatusOK, resp)
 	}
@@ -203,25 +229,24 @@ func (h *similarHandler) SimilarProfiles(c echo.Context) error {
 	return c.JSON(http.StatusOK, resp)
 }
 
-// target is the id asked about, when the viewer may see it.
-func (h *similarHandler) target(c echo.Context, viewer *entities.Viewer) (int64, bool) {
+// target is what is asked, when the viewer may see the node it is about.
+func (h *similarHandler) target(c echo.Context, viewer *entities.Viewer) (*SimilarRequest, bool) {
 	req := &SimilarRequest{}
 	if err := c.Bind(req); err != nil || c.Validate(req) != nil {
-		return 0, false
+		return nil, false
 	}
 	visible, err := h.Srv.GraphNodeGRPC.FilterVisible([]int64{req.ID}, viewer)
 	if err != nil {
 		log.Println("similar: visibility:", err)
-		return 0, false
+		return nil, false
 	}
-	return req.ID, len(visible) == 1 && visible[0] == req.ID
+	return req, len(visible) == 1 && visible[0] == req.ID
 }
 
-// strongest is what scored enough to be sent, at most the few kept, and
+// strongest is what scored enough to be sent, `most` of it kept, and
 // after it what only fills (by the same writer): none, rather than weak
 // ones alone.
-func strongest(ranked []scoring.Suggestion) []scoring.Suggestion {
-	most := constants.SimilarLimit * 3
+func strongest(ranked []scoring.Suggestion, most int) []scoring.Suggestion {
 	kept := make([]scoring.Suggestion, 0, most)
 	fillers := []scoring.Suggestion{}
 	for _, each := range ranked {
@@ -246,9 +271,30 @@ func strongest(ranked []scoring.Suggestion) []scoring.Suggestion {
 	return kept
 }
 
+// ofKind is the photo posts among them, or every other, in their order:
+// beside a post, the web app shows the photos as a grid of pictures, and a
+// few of the rest as rows under it (the user, 2026-12-13).
+func (h *similarHandler) ofKind(ranked []scoring.Suggestion, photos bool) ([]scoring.Suggestion, error) {
+	ids := make([]int64, 0, len(ranked))
+	for _, each := range ranked {
+		ids = append(ids, each.ActorID)
+	}
+	types, err := h.Repos.Similar.TypesOf(ids)
+	if err != nil {
+		return nil, err
+	}
+	kept := []scoring.Suggestion{}
+	for _, each := range ranked {
+		if (types[each.ActorID] == an_const.NodeMediumPhotoEntityType) == photos {
+			kept = append(kept, each)
+		}
+	}
+	return kept, nil
+}
+
 // forViewer is the best few of what was found that this viewer may see and
-// has not kept from themselves; never the viewer.
-func (h *similarHandler) forViewer(ranked []scoring.Suggestion, viewer *entities.Viewer) []scoring.Suggestion {
+// has not kept from themselves, `limit` at most; never the viewer.
+func (h *similarHandler) forViewer(ranked []scoring.Suggestion, viewer *entities.Viewer, limit int) []scoring.Suggestion {
 	kept := []scoring.Suggestion{}
 	if len(ranked) == 0 {
 		return kept
@@ -275,7 +321,7 @@ func (h *similarHandler) forViewer(ranked []scoring.Suggestion, viewer *entities
 	}
 
 	for _, each := range ranked {
-		if seen[each.ActorID] && !hidden[each.ActorID] && len(kept) < constants.SimilarLimit {
+		if seen[each.ActorID] && !hidden[each.ActorID] && len(kept) < limit {
 			kept = append(kept, each)
 		}
 	}
@@ -308,19 +354,79 @@ func (h *similarHandler) readPosts(kept []scoring.Suggestion, viewer *entities.V
 		}
 	}
 	if len(authorIDs) == 0 {
+		h.withPostPictures(list)
 		return posts
 	}
 
 	authors, err := h.Srv.GraphNodeGRPC.BatchRead(&services.GraphNodeBatchReadRequest{IDs: authorIDs, Viewer: viewer})
 	if err != nil {
 		log.Println("related posts: reading their authors:", err)
+		h.withPostPictures(list)
 		return posts
 	}
 	byID := h.withPictures(authors)
 	for _, post := range posts {
 		post.Author = byID[writerOf(post)]
 	}
+	h.withPostPictures(list)
 	return posts
+}
+
+// markViewerState says which of the posts the viewer likes and reposted,
+// for the buttons under them, as a feed says (the user, 2026-12-13: See
+// all steps through them in the web app's light box). Said to the viewer alone; a visitor is told
+// nothing. A failure leaves it unsaid and is logged.
+func (h *similarHandler) markViewerState(posts map[int64]*entities.AnahitaNode, viewer *entities.Viewer) {
+	if viewer == nil || viewer.ID <= 0 || len(posts) == 0 {
+		return
+	}
+	ids := make([]int64, 0, len(posts))
+	for id := range posts {
+		ids = append(ids, id)
+	}
+	if h.Srv.LikesGRPC != nil {
+		liked, err := h.Srv.LikesGRPC.IsLikedMany(viewer.ID, ids)
+		if err != nil {
+			log.Println("related posts: what the viewer likes:", err)
+		}
+		for id, yes := range liked {
+			if post := posts[id]; post != nil {
+				post.IsLikedByViewer = yes
+			}
+		}
+	}
+	if h.Srv.RepostGRPC != nil {
+		reposted, err := h.Srv.RepostGRPC.IsRepostedMany(viewer.ID, ids)
+		if err != nil {
+			log.Println("related posts: what the viewer reposted:", err)
+		}
+		for id, yes := range reposted {
+			if post := posts[id]; post != nil {
+				post.IsRepostedByViewer = yes
+			}
+		}
+	}
+}
+
+// withPostPictures signs the addresses of the posts' own pictures, every
+// one of a photo post's, so that related photos can be shown as pictures.
+func (h *similarHandler) withPostPictures(list []*entities.AnahitaNode) {
+	if h.Srv.FilesGRPC == nil {
+		return
+	}
+	portraits := []entities.AnahitaNodePortraitInterface{}
+	for _, post := range list {
+		if post != nil && post.Filename != "" {
+			portraits = append(portraits, post)
+		}
+	}
+	if len(portraits) > 0 {
+		services.BatchPresignPortrait(h.Srv.FilesGRPC, portraits)
+	}
+	if h.Srv.MediaGRPC != nil {
+		services.AttachPhotoFiles(h.Srv.MediaGRPC, list)
+	}
+	services.BatchPresignPhotoFiles(h.Srv.FilesGRPC, list)
 }
 
 // writerOf is who wrote a post: its writer, or where it was posted.

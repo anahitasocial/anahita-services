@@ -103,7 +103,8 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	related.GET("/related/posts/:id", r.handler.Similar.RelatedPosts).
 		Summary("The posts related to a post").
-		Describe("Up to six, of any kind, best first, each with why: in the same collections, "+
+		Describe("A page of them, nine unless `limit` says otherwise, of a hundred at most, "+
+			"with the `total` the viewer may see; of any kind, or `kind=photo` for the photo posts alone, `kind=other` for the rest, best first, each with why: in the same collections, "+
 			"cited by the same articles, citing the same posts, carrying the same hashtags (the "+
 			"rarer the more) or at the same location; then, only to fill, by the same writer. "+
 			"Only posts open to anybody, or to anybody signed in, by profiles that chose to be "+
