@@ -25,6 +25,7 @@ func NewRepositories(db *sql.DB) *Repositories {
 		Quotes:             NewQuotesRepo(db),
 		Citations:          NewCitationsRepo(db),
 		ContentPreferences: NewContentPreferencesRepo(db),
+		WordFilters:        NewWordFiltersRepo(db),
 		Pins:               NewPinsRepo(db),
 		Bookmarks:          NewBookmarksRepo(db),
 		Reposts:            NewRepostsRepo(db),
@@ -60,6 +61,7 @@ type Repositories struct {
 	Quotes             QuotesRepoInterface
 	Citations          CitationsRepoInterface
 	ContentPreferences ContentPreferencesRepoInterface
+	WordFilters        WordFiltersRepoInterface
 	Pins               PinsRepoInterface
 	Bookmarks          BookmarksRepoInterface
 	Reposts            RepostsRepoInterface

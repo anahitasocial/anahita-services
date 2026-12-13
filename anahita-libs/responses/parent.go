@@ -25,6 +25,7 @@ func NewParent(node *entities.AnahitaNode) *Parent {
 		CreatedAt:          createdAtOrNil(node),
 		IsLikedByViewer:    node.IsLikedByViewer,
 		IsSavedByViewer:    node.IsSavedByViewer,
+		Filtered:           node.Filtered,
 		IsRepostedByViewer: node.IsRepostedByViewer,
 	}
 
@@ -105,6 +106,11 @@ type Parent struct {
 	// Whether the viewer has saved it. Sent to them alone, like the rest
 	// of what is said here about the viewer.
 	IsSavedByViewer bool `json:"is_saved_by_viewer,omitempty"`
+	// The viewer's word filters it matches where it is read, each with the
+	// words of it the post has: folded, its pictures blurred, or, for
+	// Hide, left out before it is sent (roadmap row 211 of anahita-web).
+	// Sent to the viewer alone.
+	Filtered []entities.FilterMatch `json:"filtered,omitempty"`
 	// Whether the viewer has reposted it.
 	IsRepostedByViewer bool `json:"is_reposted_by_viewer,omitempty"`
 	// What the viewer may do with it.

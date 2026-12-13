@@ -93,6 +93,9 @@ type GraphBrowseConnectionNodesRequest struct {
 	OrderingDir string `validate:"max=4,omitempty,oneof=asc desc"`
 	Viewer      *entities.Viewer
 	AccessCheck bool
+	// Where the posts are read, for the viewer's word filters
+	// (entities.FilterPlaces); "" for none.
+	Place string
 }
 
 type GraphBrowseOrderedByDegreeRequest struct {

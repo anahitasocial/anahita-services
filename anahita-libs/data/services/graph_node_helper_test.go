@@ -173,6 +173,13 @@ func TestEveryFieldCrossesBothWays(t *testing.T) {
 			v.SetUint(7)
 		case reflect.Float32, reflect.Float64:
 			v.SetFloat(1.5)
+		case reflect.Slice:
+			switch field.Type {
+			case reflect.TypeOf([]*graphpb.FilterMatch{}):
+				v.Set(reflect.ValueOf([]*graphpb.FilterMatch{{Id: 1, Name: "Spoilers", Action: "warn", Words: []string{"finale"}}}))
+			default:
+				t.Fatalf("%s: a kind of field this test does not fill (%s)", field.Name, field.Type)
+			}
 		case reflect.Pointer:
 			switch field.Type {
 			case reflect.TypeOf(when):

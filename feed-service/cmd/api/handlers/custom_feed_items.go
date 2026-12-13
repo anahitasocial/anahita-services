@@ -101,7 +101,7 @@ func (h *customFeedHandler) Items(c echo.Context) error {
 	}
 
 	// "Whoever I follow" is whoever the feed's owner follows.
-	return h.page(c, def, feed.OwnerID, before, req.Limit, viewer)
+	return h.page(c, def, feed.OwnerID, before, req.Limit, viewer, entities.FilterPlaceHome)
 }
 
 // Explore returns a page of Explore's Posts tab (anahita-web roadmap row
@@ -130,7 +130,7 @@ func (h *customFeedHandler) Explore(c echo.Context) error {
 		minReactions = h.Config.ExplorePostsMinReactions
 	}
 
-	return h.page(c, feeds.Explore(minReactions), viewer.ID, before, req.Limit, viewer)
+	return h.page(c, feeds.Explore(minReactions), viewer.ID, before, req.Limit, viewer, entities.FilterPlacePublic)
 }
 
 // Preview returns the first page of a feed that has not been saved, so that
@@ -156,10 +156,10 @@ func (h *customFeedHandler) Preview(c echo.Context) error {
 		return refuseFeed(c, http.StatusUnprocessableEntity, reason)
 	}
 
-	return h.page(c, def, viewer.ID, feeds.Cursor{}, feeds.PageSize, viewer)
+	return h.page(c, def, viewer.ID, feeds.Cursor{}, feeds.PageSize, viewer, entities.FilterPlaceHome)
 }
 
-func (h *customFeedHandler) page(c echo.Context, def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer) error {
+func (h *customFeedHandler) page(c echo.Context, def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer, place string) error {
 	if limit == 0 || limit > feeds.MaxPage {
 		limit = feeds.PageSize
 	}
@@ -168,7 +168,7 @@ func (h *customFeedHandler) page(c echo.Context, def *feeds.Definition, ownerID 
 	resp.Pagination.Limit = limit
 
 	// One more than the page, to know whether there is another.
-	nodes, err := h.Srv.FeedCustomGRPC.Browse(def, ownerID, before, limit+1, viewer)
+	nodes, err := h.Srv.FeedCustomGRPC.Browse(def, ownerID, before, limit+1, viewer, place)
 	if err != nil {
 		if errors.Is(err, services.ErrFeedTooBroad) {
 			return refuseFeed(c, http.StatusUnprocessableEntity, string(feeds.RefusedTooBroad))

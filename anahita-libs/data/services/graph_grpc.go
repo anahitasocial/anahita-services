@@ -140,6 +140,7 @@ func (srv *GraphGRPC) BrowseConnectionNodes(req *GraphBrowseConnectionNodesReque
 			Username:   req.Viewer.Username,
 		},
 		AccessCheck: req.AccessCheck,
+		Place:       req.Place,
 	})
 	if err != nil {
 		return []*entities.AnahitaNode{}, 0, err

@@ -64,6 +64,11 @@ type NodeItem struct {
 	// Whether the viewer has saved it. Sent to them alone, like the rest
 	// of what is said here about the viewer.
 	IsSavedByViewer bool `json:"is_saved_by_viewer,omitempty"`
+	// The viewer's word filters it matches where it is read, each with the
+	// words of it the post has: folded, its pictures blurred, or, for
+	// Hide, left out before it is sent (roadmap row 211 of anahita-web).
+	// Sent to the viewer alone.
+	Filtered []entities.FilterMatch `json:"filtered,omitempty"`
 	// How many have reposted it.
 	RepostCount int64 `json:"repost_count,omitempty"`
 	// How many replies are under it. A post in a feed said nothing of
@@ -171,6 +176,7 @@ func (r *NodeResponse) MapNodeItem(node *entities.AnahitaNode) *NodeItem {
 		LikesCount:           node.LikesCount,
 		IsLikedByViewer:      node.IsLikedByViewer,
 		IsSavedByViewer:      node.IsSavedByViewer,
+		Filtered:             node.Filtered,
 		RepostCount:          node.RepostCount,
 		CommentCount:         node.CommentCount,
 		IsRepostedByViewer:   node.IsRepostedByViewer,
@@ -253,6 +259,11 @@ func (r *NodeResponse) MapNodeItems(nodes []*entities.AnahitaNode) []*NodeItem {
 
 	results := make([]*NodeItem, 0, len(nodes))
 	for _, node := range nodes {
+		// Hidden by one of the viewer's word filters (roadmap row 211 of
+		// anahita-web): counted in the page, and not sent.
+		if entities.HiddenByFilter(node) {
+			continue
+		}
 		results = append(results, r.MapNodeItem(node))
 	}
 	return results

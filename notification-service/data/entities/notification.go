@@ -39,7 +39,10 @@ type Notification struct {
 	Others []*entities.AnahitaNode
 	// How many more did it than are named: the group less those shown.
 	OthersCount int
-	CreatedAt   time.Time
+	// The reader's word filters that the post it is about matches (roadmap
+	// row 211 of anahita-web): worked out when it is read, never stored.
+	Filtered  []entities.FilterMatch
+	CreatedAt time.Time
 	UpdatedAt   time.Time
 	IsRead      bool
 }

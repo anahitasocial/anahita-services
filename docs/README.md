@@ -390,7 +390,16 @@ five, under Profiles.
    8. [On the fediverse and Bluesky](content-warnings.md#on-the-fediverse-and-bluesky)
    9. [Where the code is](content-warnings.md#where-the-code-is)
    10. [What is not built](content-warnings.md#what-is-not-built)
-9. [Custom feeds](feeds.md) — feeds people build: what one is made of, who sees it, and what they see in it
+9. [Word filters](word-filters.md) — words and phrases each person keeps that fold, blur or hide the posts they read: where they apply, how a post is matched, and what the web app does
+   1. [A filter](word-filters.md#a-filter)
+   2. [Where a filter applies](word-filters.md#where-a-filter-applies)
+   3. [How a post is matched](word-filters.md#how-a-post-is-matched)
+   4. [What each action does](word-filters.md#what-each-action-does)
+   5. [Stored, and read](word-filters.md#stored-and-read)
+   6. [What the web app does](word-filters.md#what-the-web-app-does)
+   7. [Where the code is](word-filters.md#where-the-code-is)
+   8. [What is not built](word-filters.md#what-is-not-built)
+10. [Custom feeds](feeds.md) — feeds people build: what one is made of, who sees it, and what they see in it
    1. [The home page](feeds.md#the-home-page)
    2. [A feed is a node](feeds.md#a-feed-is-a-node)
    3. [The definition](feeds.md#the-definition)
@@ -403,7 +412,7 @@ five, under Profiles.
    10. [Endpoints](feeds.md#endpoints)
    11. [Where the code is](feeds.md#where-the-code-is)
    12. [What is not built](feeds.md#what-is-not-built)
-10. [Search](search.md) — the order results come in, old and useful counting as much as new, and how an operator tunes it
+11. [Search](search.md) — the order results come in, old and useful counting as much as new, and how an operator tunes it
    1. [Two orders](search.md#two-orders)
    2. [Most relevant](search.md#most-relevant)
    3. [Old and useful counts as much as new](search.md#old-and-useful-counts-as-much-as-new)
@@ -413,7 +422,7 @@ five, under Profiles.
    7. [Where the code is](search.md#where-the-code-is)
    8. [What is not built](search.md#what-is-not-built)
 
-11. [Articles and topics](long-posts.md) — long writing: up to 8,000 characters, each a post of its own, with drafts
+12. [Articles and topics](long-posts.md) — long writing: up to 8,000 characters, each a post of its own, with drafts
 ### Fediverse and Bluesky
 
 1. [Federation](federation.md) — taking part in the fediverse and in Bluesky: turning it on, who is on the fediverse, what they are called and what is told about them, reading Bluesky and writing to it as a connected account, and who owns what
@@ -538,6 +547,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
+| [Word filters](plans/done/word-filters.md) | row 211 | done 2026-12-12: each person's filters by name, their words, five places, Warn, Blur or Hide, an end and single posts, as on Mastodon and Pixelfed; matched in `decoratePosts` and notifications, folded with the content warnings' fold, short pages read past in the web app |
 | [Events on other servers](plans/done/federated-events.md) | row 200 | done 2026-12-12, released in v1.16.0: an event here goes out with its host, an `Event` on the fediverse and a calendar record on Bluesky, answered going or maybe from both; events of the fediverse kept and answered from here; tried in the lab against Friendica |
 | [Groups on the fediverse](plans/done/federated-groups.md) | row 73 | done 2026-12-11, released in v1.15.0: groups on other servers followed, their posts kept here and posted in from their page; a group here on the fediverse from its settings' Federated tab, posted in from both sides, repeating its posts and its admins' removals and bans; FEP-1b12 as written, tried against Pixelfed, Lemmy, Friendica and NodeBB, and real groups followed from banu.io |
 | [A profile's link card](plans/done/profile-cards.md) | row 172 | done 2026-12-06, released in v1.12.3: a profile shared as a link shows its cover, its photo and its handle |
@@ -607,7 +617,6 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Muting profiles](plans/done/muting.md) | 133 | done 2026-11-08: a mute hides somebody's posts, reposts and replies from the person who muted, everywhere but their own profile, and their notifications by a tick; for a day, a week, a month or until unmuted; nobody told, nothing sent; Mute in a person's menu and on what they posted, Settings › Privacy › Muted |
 | [Asking to follow on the fediverse](plans/done/remote-follow-requests.md) | 130 | done 2026-11-07: following a profile elsewhere that approves its followers is a request, "Request to follow" then "Requested", until their server accepts; tried against mastodon.world |
 | [Content Credentials](plans/content-credentials.md) | 131 | planned 2026-11-07: C2PA manifests checked on upload by a small `credentials-service` with the C2PA project's own library; a mark where one checks out, nothing where there is none |
-| [Word filters](plans/word-filters.md) | 211 | planned 2026-12-12: as much as Mastodon and Pixelfed, each person's filters by name, their words, five places, Warn, Blur or Hide, an end and single posts; matched in `decoratePosts` and notifications, folded with the content warnings' fold |
 | [Deleting one's old posts](plans/old-posts.md) | 132 | planned 2026-11-07: each person's own choice, off for everybody, with what is kept; run in the hourly sweeper |
 | [Testing and scaling Anahita](plans/scaling.md) | 141 | planned 2026-11-07: metrics, a load test of 100,000 and 300,000 people, durable shared queues, a writer and readers, search on an index; feeds written ahead and caches only if the test calls for them |
 | [Imports, and moving a WordPress blog](plans/imports.md) | 142 | phase 1 built 2026-11-08, imports in import-export-service; the WordPress plugin and the redirect script later; planned 2026-11-07: imports in import-export-service, no new service, asking the owning services; a WordPress plugin that sends chosen posts with their dates, sent nowhere, then gives an index.php that redirects |

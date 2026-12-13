@@ -262,6 +262,38 @@
         ],
         "type": "object"
       },
+      "FilterMatch": {
+        "description": "FilterMatch is a filter that matched a post: said with the post, to the person whose filter it is alone.",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "words": {
+            "description": "The words of it the post has; none when the post was added to it.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "action",
+          "words"
+        ],
+        "type": "object"
+      },
       "Image": {
         "description": "Image is one size of a picture.",
         "properties": {
@@ -451,6 +483,13 @@
             "description": "The images of a photo post, in order. The first is the one portrait_urls shows.",
             "items": {
               "$ref": "#/components/schemas/PhotoFile"
+            },
+            "type": "array"
+          },
+          "filtered": {
+            "description": "The viewer's word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.",
+            "items": {
+              "$ref": "#/components/schemas/FilterMatch"
             },
             "type": "array"
           },
@@ -701,6 +740,13 @@
             "description": "The images of a photo post, in order. The first is the one portrait_urls shows.",
             "items": {
               "$ref": "#/components/schemas/PhotoFile"
+            },
+            "type": "array"
+          },
+          "filtered": {
+            "description": "The viewer's word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.",
+            "items": {
+              "$ref": "#/components/schemas/FilterMatch"
             },
             "type": "array"
           },
@@ -1082,6 +1128,13 @@
             "description": "The pictures of a photo post, in order.",
             "items": {
               "$ref": "#/components/schemas/PhotoFile"
+            },
+            "type": "array"
+          },
+          "filtered": {
+            "description": "The viewer's word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.",
+            "items": {
+              "$ref": "#/components/schemas/FilterMatch"
             },
             "type": "array"
           },

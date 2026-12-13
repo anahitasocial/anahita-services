@@ -1,10 +1,12 @@
 # Word filters (roadmap row 211)
 
 Raised by the user on 2026-12-12 from FediDB's list of features ("Word
-filters", answered "no" in [features.md](../features.md)), and settled the
+filters", answered "no" in [features.md](../../features.md)), and settled the
 same day: at least what the fediverse's best-known servers offer, since an
 organisation choosing a platform looks for it, even if few use it. Planned
-the same day. Not built.
+the same day, and built the same day, services and web. What is built is
+described in [Word filters](../../word-filters.md); where it differs from
+this plan is said in [Status](#status).
 
 ## Contents
 
@@ -25,12 +27,28 @@ the same day. Not built.
 
 | Item | Status |
 | --- | --- |
-| 1. Storage, the API and its limits | ⬜ |
-| 2. Matching, in `anahita-libs`, with its tests | ⬜ |
-| 3. Marking and hiding in graph-grpc's `decoratePosts`, and in notifications | ⬜ |
-| 4. The Word filters card and its dialog | ⬜ |
-| 5. Warn, blur and hide in feeds, threads, profiles and notifications | ⬜ |
-| 6. Filter this post, in a post's menu | ⬜ |
+| 1. Storage, the API and its limits | ✅ |
+| 2. Matching, in `anahita-libs`, with its tests | ✅ |
+| 3. Marking and hiding in graph-grpc's `decoratePosts`, and in notifications | ✅ |
+| 4. The Word filters card and its dialog | ✅ |
+| 5. Warn, blur and hide in feeds, threads, profiles and notifications | ✅ |
+| 6. Filter this post, in a post's menu | ✅ |
+
+Done 2026-12-12. Where the work went otherwise than planned:
+
+1. **One row a person,** the filters as JSON in `word_filters`, as content
+   choices are kept, not three tables: they are always read and written
+   whole, and a person has twenty at most.
+2. **The routes are under the person,** `/people/:id/word-filters`, with
+   no Read of one filter: Browse gives them all. A filter can be added
+   with a post (`post_id`), which is how Filter this post makes a new one.
+3. **No rate limit of their own,** and **not in the data download,** as
+   content choices are not; both wait until somebody asks.
+4. **Trending** is not a place: there is no trending list of posts.
+5. **In the web app,** Delete is beside each filter in the list, not in
+   its dialog (interface rule 14), and each word is a row with a Whole
+   word box rather than a chip with a menu. A notification names a
+   post a Warn filter matches rather than folding its row.
 
 ## What is settled
 
@@ -215,7 +233,7 @@ About four sessions in all, services and web.
 
 ## Documentation
 
-1. anahita-services: [features.md](../features.md) ("Word filters" to
+1. anahita-services: [features.md](../../features.md) ("Word filters" to
    "yes", and FediDB told, one request at a time), a page on filters in
    `docs/`, the API reference, `CHANGELOG.md`.
 2. anahita-web: `docs/architecture.md` (Settings › Content), the user

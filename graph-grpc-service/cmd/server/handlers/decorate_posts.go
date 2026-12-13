@@ -3,10 +3,12 @@ package handlers
 import (
 	"log"
 	"strings"
+	"time"
 
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/site"
+	"anahita-libs/wordfilters"
 )
 
 // includes is what a list of posts carries beyond what it always does,
@@ -15,6 +17,10 @@ type includes struct {
 	// Tags: each post's hashtags, locations and mentions (include=tags;
 	// roadmap row 204 of anahita-web).
 	Tags bool
+	// Place: where the list is read, for the viewer's word filters
+	// (entities.FilterPlaces; roadmap row 211 of anahita-web). None for a
+	// list no filter applies to: a post's own page, Saved, a collection.
+	Place string
 }
 
 // decoratePosts finishes a list of posts for the viewer, the one step every
@@ -25,6 +31,11 @@ type includes struct {
 //     nothing.
 //  2. Each post's tags, only when include asks for them, read once for
 //     the whole list, never once a post.
+//  3. The viewer's word filters each post matches, where the list is read
+//     (include.Place): marked, and a post one hides kept in the list, so
+//     that its pages are counted as read, to be left out when the answer
+//     is written (entities.HiddenByFilter). The viewer's own posts are
+//     never filtered.
 //
 // A repost is finished through the post it reposts (its Parent), which is
 // what is shown. Profiles and tags in the same list are left as they are. A failure
@@ -42,6 +53,51 @@ func decoratePosts(env *Env, viewerID int64, nodes []*entities.AnahitaNode, incl
 
 	if include.Tags {
 		readTags(env, posts)
+	}
+
+	markFiltered(env, viewerID, posts, include.Place)
+}
+
+// markFiltered gives each post the viewer's word filters it matches in a
+// place: their filters read once, and the pictures' descriptions of the
+// whole list in one query, only when a filter applies there.
+func markFiltered(env *Env, viewerID int64, posts []*entities.AnahitaNode, place string) {
+	if viewerID <= 0 || place == "" || len(posts) == 0 || env.Repos.WordFilters == nil {
+		return
+	}
+	filters, err := env.Repos.WordFilters.Read(viewerID)
+	if err != nil {
+		log.Printf("reading the word filters of %d failed: %v", viewerID, err)
+		return
+	}
+	set := wordfilters.For(filters, place, time.Now())
+	if set == nil {
+		return
+	}
+
+	others := make([]*entities.AnahitaNode, 0, len(posts))
+	for _, post := range posts {
+		if post.CreatedBy != viewerID && post.OwnerID != viewerID {
+			others = append(others, post)
+		}
+	}
+	if len(others) == 0 {
+		return
+	}
+
+	described := map[int64][]string{}
+	if files, err := env.Repos.PhotoFiles.Browse(extractNodeIDs(others)); err != nil {
+		log.Printf("reading the descriptions of %d posts' pictures failed: %v", len(others), err)
+	} else {
+		for _, file := range files {
+			if file.AltText != "" {
+				described[file.NodeID] = append(described[file.NodeID], file.AltText)
+			}
+		}
+	}
+
+	for _, post := range others {
+		post.Filtered = set.Match(post.ID, wordfilters.Text(post, described[post.ID]))
 	}
 }
 
@@ -159,4 +215,12 @@ func mentionedHandles(text, domain string) []string {
 	}
 
 	return entities.UniqueString(handles)
+}
+
+// filterPlace is a place a request names, or none for one that is not.
+func filterPlace(place string) string {
+	if entities.IsFilterPlace(place) {
+		return place
+	}
+	return ""
 }

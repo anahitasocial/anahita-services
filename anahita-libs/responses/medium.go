@@ -90,6 +90,11 @@ type MediumNodeItem struct {
 	// Whether the viewer has saved it. Sent to them alone, like the rest
 	// of what is said here about the viewer.
 	IsSavedByViewer bool `json:"is_saved_by_viewer,omitempty"`
+	// The viewer's word filters it matches where it is read, each with the
+	// words of it the post has: folded, its pictures blurred, or, for
+	// Hide, left out before it is sent (roadmap row 211 of anahita-web).
+	// Sent to the viewer alone.
+	Filtered []entities.FilterMatch `json:"filtered,omitempty"`
 	// Whether the viewer has reposted it.
 	IsRepostedByViewer bool `json:"is_reposted_by_viewer"`
 	// Whether the viewer asked to be told of its replies (Follow post,
@@ -285,6 +290,11 @@ type MediumNode struct {
 	// Whether the viewer has saved it. Sent to them alone, like the rest
 	// of what is said here about the viewer.
 	IsSavedByViewer bool `json:"is_saved_by_viewer,omitempty"`
+	// The viewer's word filters it matches where it is read, each with the
+	// words of it the post has: folded, its pictures blurred, or, for
+	// Hide, left out before it is sent (roadmap row 211 of anahita-web).
+	// Sent to the viewer alone.
+	Filtered []entities.FilterMatch `json:"filtered,omitempty"`
 	// Whether the viewer has reposted it.
 	IsRepostedByViewer bool `json:"is_reposted_by_viewer"`
 	// Whether the viewer asked to be told of its replies (Follow post,
@@ -360,6 +370,7 @@ func (r *MediumNodeResponse) MapMediumNodeItem(node *entities.AnahitaNode) *Medi
 		IsLikedByViewer:      node.IsLikedByViewer,
 		IsSubscribedByViewer: node.IsSubscribedByViewer,
 		IsSavedByViewer:      node.IsSavedByViewer,
+		Filtered:             node.Filtered,
 		RepostCount:          node.RepostCount,
 		IsRepostedByViewer:   node.IsRepostedByViewer,
 		CommentCount:         node.CommentCount,
@@ -488,6 +499,7 @@ func (r *MediumNodeResponse) MapMediumNode(node *entities.AnahitaNode) *MediumNo
 		IsLikedByViewer:      node.IsLikedByViewer,
 		IsSubscribedByViewer: node.IsSubscribedByViewer,
 		IsSavedByViewer:      node.IsSavedByViewer,
+		Filtered:             node.Filtered,
 		RepostCount:          node.RepostCount,
 		IsRepostedByViewer:   node.IsRepostedByViewer,
 		CommentCount:         node.CommentCount,
@@ -543,6 +555,11 @@ func (r *MediumNodeResponse) MapMediumNodeItems(nodes []*entities.AnahitaNode) [
 
 	results := make([]*MediumNodeItem, 0, len(nodes))
 	for _, node := range nodes {
+		// Hidden by one of the viewer's word filters (roadmap row 211 of
+		// anahita-web): counted in the page, and not sent.
+		if entities.HiddenByFilter(node) {
+			continue
+		}
 		results = append(results, r.MapMediumNodeItem(node))
 	}
 	return results

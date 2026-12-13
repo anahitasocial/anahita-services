@@ -22,6 +22,10 @@ message FeedCustomBrowseRequest {
     int64 before_id = 4;
     uint64 limit = 5;
     Viewer viewer = 6;
+    // Where it is read, for the viewer's word filters: "home" for a feed,
+    // "public" for Explore, "" for none, as when a collection is gathered
+    // from it (roadmap row 211 of anahita-web).
+    string place = 7;
 }
 
 message FeedCustomBrowseResponse {

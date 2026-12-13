@@ -44,6 +44,8 @@ const (
 	ActorService_AgreeRules_FullMethodName             = "/graph.ActorService/AgreeRules"
 	ActorService_ReadContentPreferences_FullMethodName = "/graph.ActorService/ReadContentPreferences"
 	ActorService_SaveContentPreferences_FullMethodName = "/graph.ActorService/SaveContentPreferences"
+	ActorService_ReadWordFilters_FullMethodName        = "/graph.ActorService/ReadWordFilters"
+	ActorService_SaveWordFilters_FullMethodName        = "/graph.ActorService/SaveWordFilters"
 	ActorService_Ping_FullMethodName                   = "/graph.ActorService/Ping"
 )
 
@@ -96,6 +98,8 @@ type ActorServiceClient interface {
 	// change is the caller's to ask.
 	ReadContentPreferences(ctx context.Context, in *ContentPreferencesReadRequest, opts ...grpc.CallOption) (*ContentPreferences, error)
 	SaveContentPreferences(ctx context.Context, in *ContentPreferencesSaveRequest, opts ...grpc.CallOption) (*ContentPreferences, error)
+	ReadWordFilters(ctx context.Context, in *WordFiltersReadRequest, opts ...grpc.CallOption) (*WordFilters, error)
+	SaveWordFilters(ctx context.Context, in *WordFiltersSaveRequest, opts ...grpc.CallOption) (*WordFilters, error)
 	Ping(ctx context.Context, in *ActorPingRequest, opts ...grpc.CallOption) (*ActorPingResponse, error)
 }
 
@@ -357,6 +361,26 @@ func (c *actorServiceClient) SaveContentPreferences(ctx context.Context, in *Con
 	return out, nil
 }
 
+func (c *actorServiceClient) ReadWordFilters(ctx context.Context, in *WordFiltersReadRequest, opts ...grpc.CallOption) (*WordFilters, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WordFilters)
+	err := c.cc.Invoke(ctx, ActorService_ReadWordFilters_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *actorServiceClient) SaveWordFilters(ctx context.Context, in *WordFiltersSaveRequest, opts ...grpc.CallOption) (*WordFilters, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WordFilters)
+	err := c.cc.Invoke(ctx, ActorService_SaveWordFilters_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *actorServiceClient) Ping(ctx context.Context, in *ActorPingRequest, opts ...grpc.CallOption) (*ActorPingResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ActorPingResponse)
@@ -416,6 +440,8 @@ type ActorServiceServer interface {
 	// change is the caller's to ask.
 	ReadContentPreferences(context.Context, *ContentPreferencesReadRequest) (*ContentPreferences, error)
 	SaveContentPreferences(context.Context, *ContentPreferencesSaveRequest) (*ContentPreferences, error)
+	ReadWordFilters(context.Context, *WordFiltersReadRequest) (*WordFilters, error)
+	SaveWordFilters(context.Context, *WordFiltersSaveRequest) (*WordFilters, error)
 	Ping(context.Context, *ActorPingRequest) (*ActorPingResponse, error)
 	mustEmbedUnimplementedActorServiceServer()
 }
@@ -501,6 +527,12 @@ func (UnimplementedActorServiceServer) ReadContentPreferences(context.Context, *
 }
 func (UnimplementedActorServiceServer) SaveContentPreferences(context.Context, *ContentPreferencesSaveRequest) (*ContentPreferences, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SaveContentPreferences not implemented")
+}
+func (UnimplementedActorServiceServer) ReadWordFilters(context.Context, *WordFiltersReadRequest) (*WordFilters, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReadWordFilters not implemented")
+}
+func (UnimplementedActorServiceServer) SaveWordFilters(context.Context, *WordFiltersSaveRequest) (*WordFilters, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SaveWordFilters not implemented")
 }
 func (UnimplementedActorServiceServer) Ping(context.Context, *ActorPingRequest) (*ActorPingResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Ping not implemented")
@@ -976,6 +1008,42 @@ func _ActorService_SaveContentPreferences_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ActorService_ReadWordFilters_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WordFiltersReadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActorServiceServer).ReadWordFilters(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActorService_ReadWordFilters_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActorServiceServer).ReadWordFilters(ctx, req.(*WordFiltersReadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ActorService_SaveWordFilters_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WordFiltersSaveRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActorServiceServer).SaveWordFilters(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActorService_SaveWordFilters_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActorServiceServer).SaveWordFilters(ctx, req.(*WordFiltersSaveRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ActorService_Ping_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ActorPingRequest)
 	if err := dec(in); err != nil {
@@ -1100,6 +1168,14 @@ var ActorService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SaveContentPreferences",
 			Handler:    _ActorService_SaveContentPreferences_Handler,
+		},
+		{
+			MethodName: "ReadWordFilters",
+			Handler:    _ActorService_ReadWordFilters_Handler,
+		},
+		{
+			MethodName: "SaveWordFilters",
+			Handler:    _ActorService_SaveWordFilters_Handler,
 		},
 		{
 			MethodName: "Ping",

@@ -123,7 +123,7 @@ func (h *CollectionHandler) gather(req *GenerateRequest, viewer *entities.Viewer
 	before := feeds.Cursor{CreatedAt: end.UTC(), ID: math.MaxInt64}
 	found := []*entities.AnahitaNode{}
 	for {
-		page, err := h.Srv.FeedCustomGRPC.Browse(def, viewer.ID, before, gatherPage, viewer)
+		page, err := h.Srv.FeedCustomGRPC.Browse(def, viewer.ID, before, gatherPage, viewer, "")
 		if err != nil {
 			if errors.Is(err, services.ErrFeedTooBroad) {
 				return refuse(string(feeds.RefusedTooBroad), "too much to look through: the terms are to be narrowed")

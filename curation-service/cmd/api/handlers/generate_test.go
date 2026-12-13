@@ -20,7 +20,7 @@ type fakeFeed struct {
 }
 
 func (f *fakeFeed) Browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64,
-	viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+	viewer *entities.Viewer, place string) ([]*entities.AnahitaNode, error) {
 	f.reads++
 	page := []*entities.AnahitaNode{}
 	for _, post := range f.posts {

@@ -65,6 +65,10 @@ func collectRelationNodeIDs(items []*entities.Notification) []int64 {
 		if item.Target != nil {
 			ids = append(ids, item.Target.ID)
 		}
+		// The reply itself, whose words the reader's word filters match.
+		if item.CommentID > 0 {
+			ids = append(ids, item.CommentID)
+		}
 	}
 
 	return ids

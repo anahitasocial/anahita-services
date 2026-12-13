@@ -86,6 +86,7 @@ func (h *videoHandler) Browse(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 
+	gReq.Place = entities.ListPlace(gReq.OwnerID)
 	nodes, err := h.Srv.MediaGRPC.Browse(gReq, viewer)
 	if err != nil {
 		log.Println(err)

@@ -98,7 +98,7 @@ func (h *mediumHandler) Browse(ctx context.Context, req *graphpb.MediumBrowseReq
 		node.IsSubscribedByViewer = subscriptionMap[node.ID].IsSubscribed
 	}
 
-	decoratePosts(h.env, viewer.ID, nodes, includes{})
+	decoratePosts(h.env, viewer.ID, nodes, includes{Place: filterPlace(req.GetPlace())})
 
 	return &graphpb.MediumBrowseResponse{
 		Media: services.NodesToGrpc(nodes),

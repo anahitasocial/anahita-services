@@ -114,6 +114,13 @@ func (h *notificationHandler) Browse(c echo.Context) error {
 		}
 	}
 
+	// The reader's word filters: one a Hide filter matches goes, as from
+	// the count; the rest say what matched.
+	notifications, hidden := h.filterWords(notifications, nodeIndex, viewer)
+	if hidden > 0 && resp.Pagination.Total >= uint64(hidden) {
+		resp.Pagination.Total -= uint64(hidden)
+	}
+
 	batchPresignPaths(h.Env, notifications)
 
 	notificationsResp := &responses.NotificationResponse{}

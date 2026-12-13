@@ -247,6 +247,10 @@ type AnahitaNode struct {
 	// asked for (include=tags); nil when not read.
 	Tags *PostTags
 
+	// The viewer's word filters this post matches where it is read
+	// (roadmap row 211 of anahita-web); nil when none does.
+	Filtered []FilterMatch
+
 	// Parsed Fields
 	Mentions []string
 	Hashtags []string

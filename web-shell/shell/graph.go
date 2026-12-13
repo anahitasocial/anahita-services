@@ -23,7 +23,7 @@ func (g *GraphReader) CustomPosts(def *feeds.Definition, ownerID int64, limit ui
 	if g.FeedCustom == nil {
 		return nil, nil
 	}
-	return g.FeedCustom.Browse(def, ownerID, feeds.Cursor{}, limit, entities.NewViewer())
+	return g.FeedCustom.Browse(def, ownerID, feeds.Cursor{}, limit, entities.NewViewer(), "")
 }
 
 // Location reads a location as it is kept: a location is the site's, and

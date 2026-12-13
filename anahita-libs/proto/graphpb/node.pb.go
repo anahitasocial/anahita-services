@@ -195,7 +195,10 @@ type Node struct {
 	// A post's hashtags, locations and mentions, read only when asked for
 	// (include=tags; roadmap row 204 of anahita-web). Absent when not read,
 	// so that "not read" is told apart from "none".
-	Tags          *PostTags `protobuf:"bytes,111,opt,name=tags,proto3" json:"tags,omitempty"`
+	Tags *PostTags `protobuf:"bytes,111,opt,name=tags,proto3" json:"tags,omitempty"`
+	// The viewer's word filters this post matches, in the place it is read
+	// (roadmap row 211 of anahita-web); none for a post no filter matches.
+	Filtered      []*FilterMatch `protobuf:"bytes,112,rep,name=filtered,proto3" json:"filtered,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -881,6 +884,83 @@ func (x *Node) GetTags() *PostTags {
 	return nil
 }
 
+func (x *Node) GetFiltered() []*FilterMatch {
+	if x != nil {
+		return x.Filtered
+	}
+	return nil
+}
+
+// One of the viewer's word filters that a post matches: the words of it
+// the post has, none when the post was added to it.
+type FilterMatch struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Action        string                 `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`
+	Words         []string               `protobuf:"bytes,4,rep,name=words,proto3" json:"words,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FilterMatch) Reset() {
+	*x = FilterMatch{}
+	mi := &file_proto_graphpb_node_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FilterMatch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FilterMatch) ProtoMessage() {}
+
+func (x *FilterMatch) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_graphpb_node_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FilterMatch.ProtoReflect.Descriptor instead.
+func (*FilterMatch) Descriptor() ([]byte, []int) {
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *FilterMatch) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *FilterMatch) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *FilterMatch) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *FilterMatch) GetWords() []string {
+	if x != nil {
+		return x.Words
+	}
+	return nil
+}
+
 // The tags of one post: what it is tagged with, and who it mentions.
 type PostTags struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -893,7 +973,7 @@ type PostTags struct {
 
 func (x *PostTags) Reset() {
 	*x = PostTags{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[1]
+	mi := &file_proto_graphpb_node_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -905,7 +985,7 @@ func (x *PostTags) String() string {
 func (*PostTags) ProtoMessage() {}
 
 func (x *PostTags) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[1]
+	mi := &file_proto_graphpb_node_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -918,7 +998,7 @@ func (x *PostTags) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PostTags.ProtoReflect.Descriptor instead.
 func (*PostTags) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{1}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *PostTags) GetHashtags() []*PostTag {
@@ -957,7 +1037,7 @@ type PostTag struct {
 
 func (x *PostTag) Reset() {
 	*x = PostTag{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[2]
+	mi := &file_proto_graphpb_node_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -969,7 +1049,7 @@ func (x *PostTag) String() string {
 func (*PostTag) ProtoMessage() {}
 
 func (x *PostTag) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[2]
+	mi := &file_proto_graphpb_node_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -982,7 +1062,7 @@ func (x *PostTag) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PostTag.ProtoReflect.Descriptor instead.
 func (*PostTag) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{2}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *PostTag) GetId() int64 {
@@ -1029,7 +1109,7 @@ type Nodes struct {
 
 func (x *Nodes) Reset() {
 	*x = Nodes{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[3]
+	mi := &file_proto_graphpb_node_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1041,7 +1121,7 @@ func (x *Nodes) String() string {
 func (*Nodes) ProtoMessage() {}
 
 func (x *Nodes) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[3]
+	mi := &file_proto_graphpb_node_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1054,7 +1134,7 @@ func (x *Nodes) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Nodes.ProtoReflect.Descriptor instead.
 func (*Nodes) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{3}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Nodes) GetNodes() []*Node {
@@ -1088,7 +1168,7 @@ type NodeBrowseRequest struct {
 
 func (x *NodeBrowseRequest) Reset() {
 	*x = NodeBrowseRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[4]
+	mi := &file_proto_graphpb_node_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1100,7 +1180,7 @@ func (x *NodeBrowseRequest) String() string {
 func (*NodeBrowseRequest) ProtoMessage() {}
 
 func (x *NodeBrowseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[4]
+	mi := &file_proto_graphpb_node_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1113,7 +1193,7 @@ func (x *NodeBrowseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeBrowseRequest.ProtoReflect.Descriptor instead.
 func (*NodeBrowseRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{4}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *NodeBrowseRequest) GetTypes() []string {
@@ -1223,7 +1303,7 @@ type NodeBrowseResponse struct {
 
 func (x *NodeBrowseResponse) Reset() {
 	*x = NodeBrowseResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[5]
+	mi := &file_proto_graphpb_node_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1235,7 +1315,7 @@ func (x *NodeBrowseResponse) String() string {
 func (*NodeBrowseResponse) ProtoMessage() {}
 
 func (x *NodeBrowseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[5]
+	mi := &file_proto_graphpb_node_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1248,7 +1328,7 @@ func (x *NodeBrowseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeBrowseResponse.ProtoReflect.Descriptor instead.
 func (*NodeBrowseResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{5}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *NodeBrowseResponse) GetNodes() []*Node {
@@ -1267,7 +1347,7 @@ type NodeReadRequest struct {
 
 func (x *NodeReadRequest) Reset() {
 	*x = NodeReadRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[6]
+	mi := &file_proto_graphpb_node_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1279,7 +1359,7 @@ func (x *NodeReadRequest) String() string {
 func (*NodeReadRequest) ProtoMessage() {}
 
 func (x *NodeReadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[6]
+	mi := &file_proto_graphpb_node_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1292,7 +1372,7 @@ func (x *NodeReadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeReadRequest.ProtoReflect.Descriptor instead.
 func (*NodeReadRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{6}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *NodeReadRequest) GetId() int64 {
@@ -1311,7 +1391,7 @@ type NodeReadResponse struct {
 
 func (x *NodeReadResponse) Reset() {
 	*x = NodeReadResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[7]
+	mi := &file_proto_graphpb_node_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1323,7 +1403,7 @@ func (x *NodeReadResponse) String() string {
 func (*NodeReadResponse) ProtoMessage() {}
 
 func (x *NodeReadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[7]
+	mi := &file_proto_graphpb_node_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1336,7 +1416,7 @@ func (x *NodeReadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeReadResponse.ProtoReflect.Descriptor instead.
 func (*NodeReadResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{7}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *NodeReadResponse) GetNode() *Node {
@@ -1356,7 +1436,7 @@ type NodeReadByAliasRequest struct {
 
 func (x *NodeReadByAliasRequest) Reset() {
 	*x = NodeReadByAliasRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[8]
+	mi := &file_proto_graphpb_node_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1368,7 +1448,7 @@ func (x *NodeReadByAliasRequest) String() string {
 func (*NodeReadByAliasRequest) ProtoMessage() {}
 
 func (x *NodeReadByAliasRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[8]
+	mi := &file_proto_graphpb_node_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1381,7 +1461,7 @@ func (x *NodeReadByAliasRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeReadByAliasRequest.ProtoReflect.Descriptor instead.
 func (*NodeReadByAliasRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{8}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *NodeReadByAliasRequest) GetAlias() string {
@@ -1407,7 +1487,7 @@ type NodeReadByAliasResponse struct {
 
 func (x *NodeReadByAliasResponse) Reset() {
 	*x = NodeReadByAliasResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[9]
+	mi := &file_proto_graphpb_node_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1419,7 +1499,7 @@ func (x *NodeReadByAliasResponse) String() string {
 func (*NodeReadByAliasResponse) ProtoMessage() {}
 
 func (x *NodeReadByAliasResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[9]
+	mi := &file_proto_graphpb_node_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1432,7 +1512,7 @@ func (x *NodeReadByAliasResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeReadByAliasResponse.ProtoReflect.Descriptor instead.
 func (*NodeReadByAliasResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{9}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *NodeReadByAliasResponse) GetNode() *Node {
@@ -1453,7 +1533,7 @@ type NodeReadByUUIDRequest struct {
 
 func (x *NodeReadByUUIDRequest) Reset() {
 	*x = NodeReadByUUIDRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[10]
+	mi := &file_proto_graphpb_node_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1465,7 +1545,7 @@ func (x *NodeReadByUUIDRequest) String() string {
 func (*NodeReadByUUIDRequest) ProtoMessage() {}
 
 func (x *NodeReadByUUIDRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[10]
+	mi := &file_proto_graphpb_node_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1478,7 +1558,7 @@ func (x *NodeReadByUUIDRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeReadByUUIDRequest.ProtoReflect.Descriptor instead.
 func (*NodeReadByUUIDRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{10}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *NodeReadByUUIDRequest) GetUuid() string {
@@ -1497,7 +1577,7 @@ type NodeReadByUUIDResponse struct {
 
 func (x *NodeReadByUUIDResponse) Reset() {
 	*x = NodeReadByUUIDResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[11]
+	mi := &file_proto_graphpb_node_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1509,7 +1589,7 @@ func (x *NodeReadByUUIDResponse) String() string {
 func (*NodeReadByUUIDResponse) ProtoMessage() {}
 
 func (x *NodeReadByUUIDResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[11]
+	mi := &file_proto_graphpb_node_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1522,7 +1602,7 @@ func (x *NodeReadByUUIDResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeReadByUUIDResponse.ProtoReflect.Descriptor instead.
 func (*NodeReadByUUIDResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{11}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *NodeReadByUUIDResponse) GetNode() *Node {
@@ -1542,7 +1622,7 @@ type NodeReadByURIRequest struct {
 
 func (x *NodeReadByURIRequest) Reset() {
 	*x = NodeReadByURIRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[12]
+	mi := &file_proto_graphpb_node_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1554,7 +1634,7 @@ func (x *NodeReadByURIRequest) String() string {
 func (*NodeReadByURIRequest) ProtoMessage() {}
 
 func (x *NodeReadByURIRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[12]
+	mi := &file_proto_graphpb_node_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1567,7 +1647,7 @@ func (x *NodeReadByURIRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeReadByURIRequest.ProtoReflect.Descriptor instead.
 func (*NodeReadByURIRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{12}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *NodeReadByURIRequest) GetUri() string {
@@ -1586,7 +1666,7 @@ type NodeReadByURIResponse struct {
 
 func (x *NodeReadByURIResponse) Reset() {
 	*x = NodeReadByURIResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[13]
+	mi := &file_proto_graphpb_node_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1598,7 +1678,7 @@ func (x *NodeReadByURIResponse) String() string {
 func (*NodeReadByURIResponse) ProtoMessage() {}
 
 func (x *NodeReadByURIResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[13]
+	mi := &file_proto_graphpb_node_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1611,7 +1691,7 @@ func (x *NodeReadByURIResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeReadByURIResponse.ProtoReflect.Descriptor instead.
 func (*NodeReadByURIResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{13}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *NodeReadByURIResponse) GetNode() *Node {
@@ -1633,7 +1713,7 @@ type NodeUpsertRemoteRequest struct {
 
 func (x *NodeUpsertRemoteRequest) Reset() {
 	*x = NodeUpsertRemoteRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[14]
+	mi := &file_proto_graphpb_node_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1645,7 +1725,7 @@ func (x *NodeUpsertRemoteRequest) String() string {
 func (*NodeUpsertRemoteRequest) ProtoMessage() {}
 
 func (x *NodeUpsertRemoteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[14]
+	mi := &file_proto_graphpb_node_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1658,7 +1738,7 @@ func (x *NodeUpsertRemoteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeUpsertRemoteRequest.ProtoReflect.Descriptor instead.
 func (*NodeUpsertRemoteRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{14}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *NodeUpsertRemoteRequest) GetNode() *Node {
@@ -1678,7 +1758,7 @@ type NodeUpsertRemoteResponse struct {
 
 func (x *NodeUpsertRemoteResponse) Reset() {
 	*x = NodeUpsertRemoteResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[15]
+	mi := &file_proto_graphpb_node_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1690,7 +1770,7 @@ func (x *NodeUpsertRemoteResponse) String() string {
 func (*NodeUpsertRemoteResponse) ProtoMessage() {}
 
 func (x *NodeUpsertRemoteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[15]
+	mi := &file_proto_graphpb_node_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1703,7 +1783,7 @@ func (x *NodeUpsertRemoteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeUpsertRemoteResponse.ProtoReflect.Descriptor instead.
 func (*NodeUpsertRemoteResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{15}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *NodeUpsertRemoteResponse) GetNode() *Node {
@@ -1733,7 +1813,7 @@ type NodeDeleteRemoteRequest struct {
 
 func (x *NodeDeleteRemoteRequest) Reset() {
 	*x = NodeDeleteRemoteRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[16]
+	mi := &file_proto_graphpb_node_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1745,7 +1825,7 @@ func (x *NodeDeleteRemoteRequest) String() string {
 func (*NodeDeleteRemoteRequest) ProtoMessage() {}
 
 func (x *NodeDeleteRemoteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[16]
+	mi := &file_proto_graphpb_node_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1758,7 +1838,7 @@ func (x *NodeDeleteRemoteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeDeleteRemoteRequest.ProtoReflect.Descriptor instead.
 func (*NodeDeleteRemoteRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{16}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *NodeDeleteRemoteRequest) GetUri() string {
@@ -1784,7 +1864,7 @@ type NodeDeleteRemoteResponse struct {
 
 func (x *NodeDeleteRemoteResponse) Reset() {
 	*x = NodeDeleteRemoteResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[17]
+	mi := &file_proto_graphpb_node_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1796,7 +1876,7 @@ func (x *NodeDeleteRemoteResponse) String() string {
 func (*NodeDeleteRemoteResponse) ProtoMessage() {}
 
 func (x *NodeDeleteRemoteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[17]
+	mi := &file_proto_graphpb_node_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1809,7 +1889,7 @@ func (x *NodeDeleteRemoteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeDeleteRemoteResponse.ProtoReflect.Descriptor instead.
 func (*NodeDeleteRemoteResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{17}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *NodeDeleteRemoteResponse) GetDeleted() bool {
@@ -1830,7 +1910,7 @@ type NodeDeleteRemoteActorRequest struct {
 
 func (x *NodeDeleteRemoteActorRequest) Reset() {
 	*x = NodeDeleteRemoteActorRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[18]
+	mi := &file_proto_graphpb_node_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1842,7 +1922,7 @@ func (x *NodeDeleteRemoteActorRequest) String() string {
 func (*NodeDeleteRemoteActorRequest) ProtoMessage() {}
 
 func (x *NodeDeleteRemoteActorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[18]
+	mi := &file_proto_graphpb_node_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1855,7 +1935,7 @@ func (x *NodeDeleteRemoteActorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeDeleteRemoteActorRequest.ProtoReflect.Descriptor instead.
 func (*NodeDeleteRemoteActorRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{18}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *NodeDeleteRemoteActorRequest) GetUri() string {
@@ -1874,7 +1954,7 @@ type NodeDeleteRemoteActorResponse struct {
 
 func (x *NodeDeleteRemoteActorResponse) Reset() {
 	*x = NodeDeleteRemoteActorResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[19]
+	mi := &file_proto_graphpb_node_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1886,7 +1966,7 @@ func (x *NodeDeleteRemoteActorResponse) String() string {
 func (*NodeDeleteRemoteActorResponse) ProtoMessage() {}
 
 func (x *NodeDeleteRemoteActorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[19]
+	mi := &file_proto_graphpb_node_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1899,7 +1979,7 @@ func (x *NodeDeleteRemoteActorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeDeleteRemoteActorResponse.ProtoReflect.Descriptor instead.
 func (*NodeDeleteRemoteActorResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{19}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *NodeDeleteRemoteActorResponse) GetDeleted() bool {
@@ -1918,7 +1998,7 @@ type NodeEditRequest struct {
 
 func (x *NodeEditRequest) Reset() {
 	*x = NodeEditRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[20]
+	mi := &file_proto_graphpb_node_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1930,7 +2010,7 @@ func (x *NodeEditRequest) String() string {
 func (*NodeEditRequest) ProtoMessage() {}
 
 func (x *NodeEditRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[20]
+	mi := &file_proto_graphpb_node_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1943,7 +2023,7 @@ func (x *NodeEditRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeEditRequest.ProtoReflect.Descriptor instead.
 func (*NodeEditRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{20}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *NodeEditRequest) GetNode() *Node {
@@ -1962,7 +2042,7 @@ type NodeEditResponse struct {
 
 func (x *NodeEditResponse) Reset() {
 	*x = NodeEditResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[21]
+	mi := &file_proto_graphpb_node_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1974,7 +2054,7 @@ func (x *NodeEditResponse) String() string {
 func (*NodeEditResponse) ProtoMessage() {}
 
 func (x *NodeEditResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[21]
+	mi := &file_proto_graphpb_node_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1987,7 +2067,7 @@ func (x *NodeEditResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeEditResponse.ProtoReflect.Descriptor instead.
 func (*NodeEditResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{21}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *NodeEditResponse) GetNode() *Node {
@@ -2006,7 +2086,7 @@ type NodeAddRequest struct {
 
 func (x *NodeAddRequest) Reset() {
 	*x = NodeAddRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[22]
+	mi := &file_proto_graphpb_node_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2018,7 +2098,7 @@ func (x *NodeAddRequest) String() string {
 func (*NodeAddRequest) ProtoMessage() {}
 
 func (x *NodeAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[22]
+	mi := &file_proto_graphpb_node_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2031,7 +2111,7 @@ func (x *NodeAddRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeAddRequest.ProtoReflect.Descriptor instead.
 func (*NodeAddRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{22}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *NodeAddRequest) GetNode() *Node {
@@ -2050,7 +2130,7 @@ type NodeAddResponse struct {
 
 func (x *NodeAddResponse) Reset() {
 	*x = NodeAddResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[23]
+	mi := &file_proto_graphpb_node_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2062,7 +2142,7 @@ func (x *NodeAddResponse) String() string {
 func (*NodeAddResponse) ProtoMessage() {}
 
 func (x *NodeAddResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[23]
+	mi := &file_proto_graphpb_node_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2075,7 +2155,7 @@ func (x *NodeAddResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeAddResponse.ProtoReflect.Descriptor instead.
 func (*NodeAddResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{23}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *NodeAddResponse) GetNode() *Node {
@@ -2094,7 +2174,7 @@ type NodeDeleteRequest struct {
 
 func (x *NodeDeleteRequest) Reset() {
 	*x = NodeDeleteRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[24]
+	mi := &file_proto_graphpb_node_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2106,7 +2186,7 @@ func (x *NodeDeleteRequest) String() string {
 func (*NodeDeleteRequest) ProtoMessage() {}
 
 func (x *NodeDeleteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[24]
+	mi := &file_proto_graphpb_node_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2119,7 +2199,7 @@ func (x *NodeDeleteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeDeleteRequest.ProtoReflect.Descriptor instead.
 func (*NodeDeleteRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{24}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *NodeDeleteRequest) GetId() int64 {
@@ -2138,7 +2218,7 @@ type NodeDeleteResponse struct {
 
 func (x *NodeDeleteResponse) Reset() {
 	*x = NodeDeleteResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[25]
+	mi := &file_proto_graphpb_node_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2150,7 +2230,7 @@ func (x *NodeDeleteResponse) String() string {
 func (*NodeDeleteResponse) ProtoMessage() {}
 
 func (x *NodeDeleteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[25]
+	mi := &file_proto_graphpb_node_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2163,7 +2243,7 @@ func (x *NodeDeleteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeDeleteResponse.ProtoReflect.Descriptor instead.
 func (*NodeDeleteResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{25}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *NodeDeleteResponse) GetSuccess() bool {
@@ -2187,7 +2267,7 @@ type NodeClearFileRequest struct {
 
 func (x *NodeClearFileRequest) Reset() {
 	*x = NodeClearFileRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[26]
+	mi := &file_proto_graphpb_node_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2199,7 +2279,7 @@ func (x *NodeClearFileRequest) String() string {
 func (*NodeClearFileRequest) ProtoMessage() {}
 
 func (x *NodeClearFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[26]
+	mi := &file_proto_graphpb_node_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2212,7 +2292,7 @@ func (x *NodeClearFileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeClearFileRequest.ProtoReflect.Descriptor instead.
 func (*NodeClearFileRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{26}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *NodeClearFileRequest) GetId() int64 {
@@ -2245,7 +2325,7 @@ type NodeClearFileResponse struct {
 
 func (x *NodeClearFileResponse) Reset() {
 	*x = NodeClearFileResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[27]
+	mi := &file_proto_graphpb_node_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2257,7 +2337,7 @@ func (x *NodeClearFileResponse) String() string {
 func (*NodeClearFileResponse) ProtoMessage() {}
 
 func (x *NodeClearFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[27]
+	mi := &file_proto_graphpb_node_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2270,7 +2350,7 @@ func (x *NodeClearFileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeClearFileResponse.ProtoReflect.Descriptor instead.
 func (*NodeClearFileResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{27}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *NodeClearFileResponse) GetSuccess() bool {
@@ -2297,7 +2377,7 @@ type NodeCountRequest struct {
 
 func (x *NodeCountRequest) Reset() {
 	*x = NodeCountRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[28]
+	mi := &file_proto_graphpb_node_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2309,7 +2389,7 @@ func (x *NodeCountRequest) String() string {
 func (*NodeCountRequest) ProtoMessage() {}
 
 func (x *NodeCountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[28]
+	mi := &file_proto_graphpb_node_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2322,7 +2402,7 @@ func (x *NodeCountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeCountRequest.ProtoReflect.Descriptor instead.
 func (*NodeCountRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{28}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *NodeCountRequest) GetTypes() []string {
@@ -2397,7 +2477,7 @@ type NodeCountResponse struct {
 
 func (x *NodeCountResponse) Reset() {
 	*x = NodeCountResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[29]
+	mi := &file_proto_graphpb_node_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2409,7 +2489,7 @@ func (x *NodeCountResponse) String() string {
 func (*NodeCountResponse) ProtoMessage() {}
 
 func (x *NodeCountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[29]
+	mi := &file_proto_graphpb_node_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2422,7 +2502,7 @@ func (x *NodeCountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeCountResponse.ProtoReflect.Descriptor instead.
 func (*NodeCountResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{29}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *NodeCountResponse) GetTotal() uint64 {
@@ -2442,7 +2522,7 @@ type NodeFilterVisibleRequest struct {
 
 func (x *NodeFilterVisibleRequest) Reset() {
 	*x = NodeFilterVisibleRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[30]
+	mi := &file_proto_graphpb_node_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2454,7 +2534,7 @@ func (x *NodeFilterVisibleRequest) String() string {
 func (*NodeFilterVisibleRequest) ProtoMessage() {}
 
 func (x *NodeFilterVisibleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[30]
+	mi := &file_proto_graphpb_node_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2467,7 +2547,7 @@ func (x *NodeFilterVisibleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeFilterVisibleRequest.ProtoReflect.Descriptor instead.
 func (*NodeFilterVisibleRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{30}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *NodeFilterVisibleRequest) GetIds() []int64 {
@@ -2494,7 +2574,7 @@ type NodeFilterVisibleResponse struct {
 
 func (x *NodeFilterVisibleResponse) Reset() {
 	*x = NodeFilterVisibleResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[31]
+	mi := &file_proto_graphpb_node_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2506,7 +2586,7 @@ func (x *NodeFilterVisibleResponse) String() string {
 func (*NodeFilterVisibleResponse) ProtoMessage() {}
 
 func (x *NodeFilterVisibleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[31]
+	mi := &file_proto_graphpb_node_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2519,7 +2599,7 @@ func (x *NodeFilterVisibleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeFilterVisibleResponse.ProtoReflect.Descriptor instead.
 func (*NodeFilterVisibleResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{31}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *NodeFilterVisibleResponse) GetIds() []int64 {
@@ -2540,7 +2620,7 @@ type NodeBatchReadRequest struct {
 
 func (x *NodeBatchReadRequest) Reset() {
 	*x = NodeBatchReadRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[32]
+	mi := &file_proto_graphpb_node_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2552,7 +2632,7 @@ func (x *NodeBatchReadRequest) String() string {
 func (*NodeBatchReadRequest) ProtoMessage() {}
 
 func (x *NodeBatchReadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[32]
+	mi := &file_proto_graphpb_node_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2565,7 +2645,7 @@ func (x *NodeBatchReadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeBatchReadRequest.ProtoReflect.Descriptor instead.
 func (*NodeBatchReadRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{32}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *NodeBatchReadRequest) GetIds() []int64 {
@@ -2598,7 +2678,7 @@ type NodeBatchReadResponse struct {
 
 func (x *NodeBatchReadResponse) Reset() {
 	*x = NodeBatchReadResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[33]
+	mi := &file_proto_graphpb_node_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2610,7 +2690,7 @@ func (x *NodeBatchReadResponse) String() string {
 func (*NodeBatchReadResponse) ProtoMessage() {}
 
 func (x *NodeBatchReadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[33]
+	mi := &file_proto_graphpb_node_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2623,7 +2703,7 @@ func (x *NodeBatchReadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeBatchReadResponse.ProtoReflect.Descriptor instead.
 func (*NodeBatchReadResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{33}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *NodeBatchReadResponse) GetNodes() []*Node {
@@ -2645,7 +2725,7 @@ type NodeBatchReadByAliasesRequest struct {
 
 func (x *NodeBatchReadByAliasesRequest) Reset() {
 	*x = NodeBatchReadByAliasesRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[34]
+	mi := &file_proto_graphpb_node_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2657,7 +2737,7 @@ func (x *NodeBatchReadByAliasesRequest) String() string {
 func (*NodeBatchReadByAliasesRequest) ProtoMessage() {}
 
 func (x *NodeBatchReadByAliasesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[34]
+	mi := &file_proto_graphpb_node_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2670,7 +2750,7 @@ func (x *NodeBatchReadByAliasesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeBatchReadByAliasesRequest.ProtoReflect.Descriptor instead.
 func (*NodeBatchReadByAliasesRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{34}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *NodeBatchReadByAliasesRequest) GetAliases() []string {
@@ -2710,7 +2790,7 @@ type NodeBatchReadByAliasesResponse struct {
 
 func (x *NodeBatchReadByAliasesResponse) Reset() {
 	*x = NodeBatchReadByAliasesResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[35]
+	mi := &file_proto_graphpb_node_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2722,7 +2802,7 @@ func (x *NodeBatchReadByAliasesResponse) String() string {
 func (*NodeBatchReadByAliasesResponse) ProtoMessage() {}
 
 func (x *NodeBatchReadByAliasesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[35]
+	mi := &file_proto_graphpb_node_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2735,7 +2815,7 @@ func (x *NodeBatchReadByAliasesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeBatchReadByAliasesResponse.ProtoReflect.Descriptor instead.
 func (*NodeBatchReadByAliasesResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{35}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *NodeBatchReadByAliasesResponse) GetNodes() []*Node {
@@ -2755,7 +2835,7 @@ type NodeBatchEditRequest struct {
 
 func (x *NodeBatchEditRequest) Reset() {
 	*x = NodeBatchEditRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[36]
+	mi := &file_proto_graphpb_node_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2767,7 +2847,7 @@ func (x *NodeBatchEditRequest) String() string {
 func (*NodeBatchEditRequest) ProtoMessage() {}
 
 func (x *NodeBatchEditRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[36]
+	mi := &file_proto_graphpb_node_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2780,7 +2860,7 @@ func (x *NodeBatchEditRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeBatchEditRequest.ProtoReflect.Descriptor instead.
 func (*NodeBatchEditRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{36}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *NodeBatchEditRequest) GetNodes() []*Node {
@@ -2806,7 +2886,7 @@ type NodeBatchEditResponse struct {
 
 func (x *NodeBatchEditResponse) Reset() {
 	*x = NodeBatchEditResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[37]
+	mi := &file_proto_graphpb_node_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2818,7 +2898,7 @@ func (x *NodeBatchEditResponse) String() string {
 func (*NodeBatchEditResponse) ProtoMessage() {}
 
 func (x *NodeBatchEditResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[37]
+	mi := &file_proto_graphpb_node_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2831,7 +2911,7 @@ func (x *NodeBatchEditResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeBatchEditResponse.ProtoReflect.Descriptor instead.
 func (*NodeBatchEditResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{37}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *NodeBatchEditResponse) GetNodes() []*Node {
@@ -2851,7 +2931,7 @@ type NodeBatchAddRequest struct {
 
 func (x *NodeBatchAddRequest) Reset() {
 	*x = NodeBatchAddRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[38]
+	mi := &file_proto_graphpb_node_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2863,7 +2943,7 @@ func (x *NodeBatchAddRequest) String() string {
 func (*NodeBatchAddRequest) ProtoMessage() {}
 
 func (x *NodeBatchAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[38]
+	mi := &file_proto_graphpb_node_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2876,7 +2956,7 @@ func (x *NodeBatchAddRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeBatchAddRequest.ProtoReflect.Descriptor instead.
 func (*NodeBatchAddRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{38}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *NodeBatchAddRequest) GetNodes() []*Node {
@@ -2902,7 +2982,7 @@ type NodeBatchAddResponse struct {
 
 func (x *NodeBatchAddResponse) Reset() {
 	*x = NodeBatchAddResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[39]
+	mi := &file_proto_graphpb_node_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2914,7 +2994,7 @@ func (x *NodeBatchAddResponse) String() string {
 func (*NodeBatchAddResponse) ProtoMessage() {}
 
 func (x *NodeBatchAddResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[39]
+	mi := &file_proto_graphpb_node_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2927,7 +3007,7 @@ func (x *NodeBatchAddResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeBatchAddResponse.ProtoReflect.Descriptor instead.
 func (*NodeBatchAddResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{39}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *NodeBatchAddResponse) GetNodes() []*Node {
@@ -2946,7 +3026,7 @@ type NodeBatchDeleteRequest struct {
 
 func (x *NodeBatchDeleteRequest) Reset() {
 	*x = NodeBatchDeleteRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[40]
+	mi := &file_proto_graphpb_node_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2958,7 +3038,7 @@ func (x *NodeBatchDeleteRequest) String() string {
 func (*NodeBatchDeleteRequest) ProtoMessage() {}
 
 func (x *NodeBatchDeleteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[40]
+	mi := &file_proto_graphpb_node_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2971,7 +3051,7 @@ func (x *NodeBatchDeleteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeBatchDeleteRequest.ProtoReflect.Descriptor instead.
 func (*NodeBatchDeleteRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{40}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *NodeBatchDeleteRequest) GetIds() []int64 {
@@ -2990,7 +3070,7 @@ type NodeBatchDeleteResponse struct {
 
 func (x *NodeBatchDeleteResponse) Reset() {
 	*x = NodeBatchDeleteResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[41]
+	mi := &file_proto_graphpb_node_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3002,7 +3082,7 @@ func (x *NodeBatchDeleteResponse) String() string {
 func (*NodeBatchDeleteResponse) ProtoMessage() {}
 
 func (x *NodeBatchDeleteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[41]
+	mi := &file_proto_graphpb_node_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3015,7 +3095,7 @@ func (x *NodeBatchDeleteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeBatchDeleteResponse.ProtoReflect.Descriptor instead.
 func (*NodeBatchDeleteResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{41}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *NodeBatchDeleteResponse) GetSuccess() bool {
@@ -3042,7 +3122,7 @@ type BrowseMutualConnectionsRequest struct {
 
 func (x *BrowseMutualConnectionsRequest) Reset() {
 	*x = BrowseMutualConnectionsRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[42]
+	mi := &file_proto_graphpb_node_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3054,7 +3134,7 @@ func (x *BrowseMutualConnectionsRequest) String() string {
 func (*BrowseMutualConnectionsRequest) ProtoMessage() {}
 
 func (x *BrowseMutualConnectionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[42]
+	mi := &file_proto_graphpb_node_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3067,7 +3147,7 @@ func (x *BrowseMutualConnectionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BrowseMutualConnectionsRequest.ProtoReflect.Descriptor instead.
 func (*BrowseMutualConnectionsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{42}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *BrowseMutualConnectionsRequest) GetNodeAId() int64 {
@@ -3142,7 +3222,7 @@ type BrowseMutualConnectionsResponse struct {
 
 func (x *BrowseMutualConnectionsResponse) Reset() {
 	*x = BrowseMutualConnectionsResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[43]
+	mi := &file_proto_graphpb_node_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3154,7 +3234,7 @@ func (x *BrowseMutualConnectionsResponse) String() string {
 func (*BrowseMutualConnectionsResponse) ProtoMessage() {}
 
 func (x *BrowseMutualConnectionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[43]
+	mi := &file_proto_graphpb_node_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3167,7 +3247,7 @@ func (x *BrowseMutualConnectionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BrowseMutualConnectionsResponse.ProtoReflect.Descriptor instead.
 func (*BrowseMutualConnectionsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{43}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *BrowseMutualConnectionsResponse) GetNodes() []*Node {
@@ -3189,7 +3269,7 @@ type CountConnectionsRequest struct {
 
 func (x *CountConnectionsRequest) Reset() {
 	*x = CountConnectionsRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[44]
+	mi := &file_proto_graphpb_node_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3201,7 +3281,7 @@ func (x *CountConnectionsRequest) String() string {
 func (*CountConnectionsRequest) ProtoMessage() {}
 
 func (x *CountConnectionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[44]
+	mi := &file_proto_graphpb_node_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3214,7 +3294,7 @@ func (x *CountConnectionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CountConnectionsRequest.ProtoReflect.Descriptor instead.
 func (*CountConnectionsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{44}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *CountConnectionsRequest) GetNodeId() int64 {
@@ -3254,7 +3334,7 @@ type CountConnectionsResponse struct {
 
 func (x *CountConnectionsResponse) Reset() {
 	*x = CountConnectionsResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[45]
+	mi := &file_proto_graphpb_node_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3266,7 +3346,7 @@ func (x *CountConnectionsResponse) String() string {
 func (*CountConnectionsResponse) ProtoMessage() {}
 
 func (x *CountConnectionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[45]
+	mi := &file_proto_graphpb_node_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3279,7 +3359,7 @@ func (x *CountConnectionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CountConnectionsResponse.ProtoReflect.Descriptor instead.
 func (*CountConnectionsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{45}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *CountConnectionsResponse) GetTotal() uint64 {
@@ -3300,7 +3380,7 @@ type ReadConnectionStatsRequest struct {
 
 func (x *ReadConnectionStatsRequest) Reset() {
 	*x = ReadConnectionStatsRequest{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[46]
+	mi := &file_proto_graphpb_node_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3312,7 +3392,7 @@ func (x *ReadConnectionStatsRequest) String() string {
 func (*ReadConnectionStatsRequest) ProtoMessage() {}
 
 func (x *ReadConnectionStatsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[46]
+	mi := &file_proto_graphpb_node_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3325,7 +3405,7 @@ func (x *ReadConnectionStatsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadConnectionStatsRequest.ProtoReflect.Descriptor instead.
 func (*ReadConnectionStatsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{46}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *ReadConnectionStatsRequest) GetNodeId() int64 {
@@ -3364,7 +3444,7 @@ type ReadConnectionStatsResponse struct {
 
 func (x *ReadConnectionStatsResponse) Reset() {
 	*x = ReadConnectionStatsResponse{}
-	mi := &file_proto_graphpb_node_proto_msgTypes[47]
+	mi := &file_proto_graphpb_node_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3376,7 +3456,7 @@ func (x *ReadConnectionStatsResponse) String() string {
 func (*ReadConnectionStatsResponse) ProtoMessage() {}
 
 func (x *ReadConnectionStatsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_node_proto_msgTypes[47]
+	mi := &file_proto_graphpb_node_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3389,7 +3469,7 @@ func (x *ReadConnectionStatsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadConnectionStatsResponse.ProtoReflect.Descriptor instead.
 func (*ReadConnectionStatsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{47}
+	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *ReadConnectionStatsResponse) GetFollowerCount() uint64 {
@@ -3445,7 +3525,7 @@ var File_proto_graphpb_node_proto protoreflect.FileDescriptor
 
 const file_proto_graphpb_node_proto_rawDesc = "" +
 	"\n" +
-	"\x18proto/graphpb/node.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdd\x1b\n" +
+	"\x18proto/graphpb/node.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8d\x1c\n" +
 	"\x04Node\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x18\n" +
@@ -3559,8 +3639,14 @@ const file_proto_graphpb_node_proto_rawDesc = "" +
 	"\x0ecamera_details\x18k \x01(\bR\rcameraDetails\x12,\n" +
 	"\x12avatar_focal_point\x18m \x01(\tR\x10avatarFocalPoint\x12*\n" +
 	"\x11cover_focal_point\x18n \x01(\tR\x0fcoverFocalPoint\x12#\n" +
-	"\x04tags\x18o \x01(\v2\x0f.graph.PostTagsR\x04tagsJ\x04\b\t\x10\n" +
-	"J\x04\b\x1e\x10\x1fJ\x04\b\f\x10\rJ\x04\b\x12\x10\x13J\x04\b\x17\x10\x18J\x04\b/\x103J\x04\b5\x106J\x04\b@\x10AJ\x04\bB\x10CJ\x04\bD\x10HJ\x04\bI\x10JR\aexcerpt\"\x90\x01\n" +
+	"\x04tags\x18o \x01(\v2\x0f.graph.PostTagsR\x04tags\x12.\n" +
+	"\bfiltered\x18p \x03(\v2\x12.graph.FilterMatchR\bfilteredJ\x04\b\t\x10\n" +
+	"J\x04\b\x1e\x10\x1fJ\x04\b\f\x10\rJ\x04\b\x12\x10\x13J\x04\b\x17\x10\x18J\x04\b/\x103J\x04\b5\x106J\x04\b@\x10AJ\x04\bB\x10CJ\x04\bD\x10HJ\x04\bI\x10JR\aexcerpt\"_\n" +
+	"\vFilterMatch\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
+	"\x06action\x18\x03 \x01(\tR\x06action\x12\x14\n" +
+	"\x05words\x18\x04 \x03(\tR\x05words\"\x90\x01\n" +
 	"\bPostTags\x12*\n" +
 	"\bhashtags\x18\x01 \x03(\v2\x0e.graph.PostTagR\bhashtags\x12,\n" +
 	"\tlocations\x18\x02 \x03(\v2\x0e.graph.PostTagR\tlocations\x12*\n" +
@@ -3757,154 +3843,156 @@ func file_proto_graphpb_node_proto_rawDescGZIP() []byte {
 	return file_proto_graphpb_node_proto_rawDescData
 }
 
-var file_proto_graphpb_node_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
+var file_proto_graphpb_node_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_proto_graphpb_node_proto_goTypes = []any{
 	(*Node)(nil),                            // 0: graph.Node
-	(*PostTags)(nil),                        // 1: graph.PostTags
-	(*PostTag)(nil),                         // 2: graph.PostTag
-	(*Nodes)(nil),                           // 3: graph.Nodes
-	(*NodeBrowseRequest)(nil),               // 4: graph.NodeBrowseRequest
-	(*NodeBrowseResponse)(nil),              // 5: graph.NodeBrowseResponse
-	(*NodeReadRequest)(nil),                 // 6: graph.NodeReadRequest
-	(*NodeReadResponse)(nil),                // 7: graph.NodeReadResponse
-	(*NodeReadByAliasRequest)(nil),          // 8: graph.NodeReadByAliasRequest
-	(*NodeReadByAliasResponse)(nil),         // 9: graph.NodeReadByAliasResponse
-	(*NodeReadByUUIDRequest)(nil),           // 10: graph.NodeReadByUUIDRequest
-	(*NodeReadByUUIDResponse)(nil),          // 11: graph.NodeReadByUUIDResponse
-	(*NodeReadByURIRequest)(nil),            // 12: graph.NodeReadByURIRequest
-	(*NodeReadByURIResponse)(nil),           // 13: graph.NodeReadByURIResponse
-	(*NodeUpsertRemoteRequest)(nil),         // 14: graph.NodeUpsertRemoteRequest
-	(*NodeUpsertRemoteResponse)(nil),        // 15: graph.NodeUpsertRemoteResponse
-	(*NodeDeleteRemoteRequest)(nil),         // 16: graph.NodeDeleteRemoteRequest
-	(*NodeDeleteRemoteResponse)(nil),        // 17: graph.NodeDeleteRemoteResponse
-	(*NodeDeleteRemoteActorRequest)(nil),    // 18: graph.NodeDeleteRemoteActorRequest
-	(*NodeDeleteRemoteActorResponse)(nil),   // 19: graph.NodeDeleteRemoteActorResponse
-	(*NodeEditRequest)(nil),                 // 20: graph.NodeEditRequest
-	(*NodeEditResponse)(nil),                // 21: graph.NodeEditResponse
-	(*NodeAddRequest)(nil),                  // 22: graph.NodeAddRequest
-	(*NodeAddResponse)(nil),                 // 23: graph.NodeAddResponse
-	(*NodeDeleteRequest)(nil),               // 24: graph.NodeDeleteRequest
-	(*NodeDeleteResponse)(nil),              // 25: graph.NodeDeleteResponse
-	(*NodeClearFileRequest)(nil),            // 26: graph.NodeClearFileRequest
-	(*NodeClearFileResponse)(nil),           // 27: graph.NodeClearFileResponse
-	(*NodeCountRequest)(nil),                // 28: graph.NodeCountRequest
-	(*NodeCountResponse)(nil),               // 29: graph.NodeCountResponse
-	(*NodeFilterVisibleRequest)(nil),        // 30: graph.NodeFilterVisibleRequest
-	(*NodeFilterVisibleResponse)(nil),       // 31: graph.NodeFilterVisibleResponse
-	(*NodeBatchReadRequest)(nil),            // 32: graph.NodeBatchReadRequest
-	(*NodeBatchReadResponse)(nil),           // 33: graph.NodeBatchReadResponse
-	(*NodeBatchReadByAliasesRequest)(nil),   // 34: graph.NodeBatchReadByAliasesRequest
-	(*NodeBatchReadByAliasesResponse)(nil),  // 35: graph.NodeBatchReadByAliasesResponse
-	(*NodeBatchEditRequest)(nil),            // 36: graph.NodeBatchEditRequest
-	(*NodeBatchEditResponse)(nil),           // 37: graph.NodeBatchEditResponse
-	(*NodeBatchAddRequest)(nil),             // 38: graph.NodeBatchAddRequest
-	(*NodeBatchAddResponse)(nil),            // 39: graph.NodeBatchAddResponse
-	(*NodeBatchDeleteRequest)(nil),          // 40: graph.NodeBatchDeleteRequest
-	(*NodeBatchDeleteResponse)(nil),         // 41: graph.NodeBatchDeleteResponse
-	(*BrowseMutualConnectionsRequest)(nil),  // 42: graph.BrowseMutualConnectionsRequest
-	(*BrowseMutualConnectionsResponse)(nil), // 43: graph.BrowseMutualConnectionsResponse
-	(*CountConnectionsRequest)(nil),         // 44: graph.CountConnectionsRequest
-	(*CountConnectionsResponse)(nil),        // 45: graph.CountConnectionsResponse
-	(*ReadConnectionStatsRequest)(nil),      // 46: graph.ReadConnectionStatsRequest
-	(*ReadConnectionStatsResponse)(nil),     // 47: graph.ReadConnectionStatsResponse
-	(*timestamppb.Timestamp)(nil),           // 48: google.protobuf.Timestamp
-	(*NodeFeature)(nil),                     // 49: graph.NodeFeature
-	(*Viewer)(nil),                          // 50: graph.Viewer
+	(*FilterMatch)(nil),                     // 1: graph.FilterMatch
+	(*PostTags)(nil),                        // 2: graph.PostTags
+	(*PostTag)(nil),                         // 3: graph.PostTag
+	(*Nodes)(nil),                           // 4: graph.Nodes
+	(*NodeBrowseRequest)(nil),               // 5: graph.NodeBrowseRequest
+	(*NodeBrowseResponse)(nil),              // 6: graph.NodeBrowseResponse
+	(*NodeReadRequest)(nil),                 // 7: graph.NodeReadRequest
+	(*NodeReadResponse)(nil),                // 8: graph.NodeReadResponse
+	(*NodeReadByAliasRequest)(nil),          // 9: graph.NodeReadByAliasRequest
+	(*NodeReadByAliasResponse)(nil),         // 10: graph.NodeReadByAliasResponse
+	(*NodeReadByUUIDRequest)(nil),           // 11: graph.NodeReadByUUIDRequest
+	(*NodeReadByUUIDResponse)(nil),          // 12: graph.NodeReadByUUIDResponse
+	(*NodeReadByURIRequest)(nil),            // 13: graph.NodeReadByURIRequest
+	(*NodeReadByURIResponse)(nil),           // 14: graph.NodeReadByURIResponse
+	(*NodeUpsertRemoteRequest)(nil),         // 15: graph.NodeUpsertRemoteRequest
+	(*NodeUpsertRemoteResponse)(nil),        // 16: graph.NodeUpsertRemoteResponse
+	(*NodeDeleteRemoteRequest)(nil),         // 17: graph.NodeDeleteRemoteRequest
+	(*NodeDeleteRemoteResponse)(nil),        // 18: graph.NodeDeleteRemoteResponse
+	(*NodeDeleteRemoteActorRequest)(nil),    // 19: graph.NodeDeleteRemoteActorRequest
+	(*NodeDeleteRemoteActorResponse)(nil),   // 20: graph.NodeDeleteRemoteActorResponse
+	(*NodeEditRequest)(nil),                 // 21: graph.NodeEditRequest
+	(*NodeEditResponse)(nil),                // 22: graph.NodeEditResponse
+	(*NodeAddRequest)(nil),                  // 23: graph.NodeAddRequest
+	(*NodeAddResponse)(nil),                 // 24: graph.NodeAddResponse
+	(*NodeDeleteRequest)(nil),               // 25: graph.NodeDeleteRequest
+	(*NodeDeleteResponse)(nil),              // 26: graph.NodeDeleteResponse
+	(*NodeClearFileRequest)(nil),            // 27: graph.NodeClearFileRequest
+	(*NodeClearFileResponse)(nil),           // 28: graph.NodeClearFileResponse
+	(*NodeCountRequest)(nil),                // 29: graph.NodeCountRequest
+	(*NodeCountResponse)(nil),               // 30: graph.NodeCountResponse
+	(*NodeFilterVisibleRequest)(nil),        // 31: graph.NodeFilterVisibleRequest
+	(*NodeFilterVisibleResponse)(nil),       // 32: graph.NodeFilterVisibleResponse
+	(*NodeBatchReadRequest)(nil),            // 33: graph.NodeBatchReadRequest
+	(*NodeBatchReadResponse)(nil),           // 34: graph.NodeBatchReadResponse
+	(*NodeBatchReadByAliasesRequest)(nil),   // 35: graph.NodeBatchReadByAliasesRequest
+	(*NodeBatchReadByAliasesResponse)(nil),  // 36: graph.NodeBatchReadByAliasesResponse
+	(*NodeBatchEditRequest)(nil),            // 37: graph.NodeBatchEditRequest
+	(*NodeBatchEditResponse)(nil),           // 38: graph.NodeBatchEditResponse
+	(*NodeBatchAddRequest)(nil),             // 39: graph.NodeBatchAddRequest
+	(*NodeBatchAddResponse)(nil),            // 40: graph.NodeBatchAddResponse
+	(*NodeBatchDeleteRequest)(nil),          // 41: graph.NodeBatchDeleteRequest
+	(*NodeBatchDeleteResponse)(nil),         // 42: graph.NodeBatchDeleteResponse
+	(*BrowseMutualConnectionsRequest)(nil),  // 43: graph.BrowseMutualConnectionsRequest
+	(*BrowseMutualConnectionsResponse)(nil), // 44: graph.BrowseMutualConnectionsResponse
+	(*CountConnectionsRequest)(nil),         // 45: graph.CountConnectionsRequest
+	(*CountConnectionsResponse)(nil),        // 46: graph.CountConnectionsResponse
+	(*ReadConnectionStatsRequest)(nil),      // 47: graph.ReadConnectionStatsRequest
+	(*ReadConnectionStatsResponse)(nil),     // 48: graph.ReadConnectionStatsResponse
+	(*timestamppb.Timestamp)(nil),           // 49: google.protobuf.Timestamp
+	(*NodeFeature)(nil),                     // 50: graph.NodeFeature
+	(*Viewer)(nil),                          // 51: graph.Viewer
 }
 var file_proto_graphpb_node_proto_depIdxs = []int32{
-	48, // 0: graph.Node.created_at:type_name -> google.protobuf.Timestamp
-	48, // 1: graph.Node.updated_at:type_name -> google.protobuf.Timestamp
-	49, // 2: graph.Node.features:type_name -> graph.NodeFeature
+	49, // 0: graph.Node.created_at:type_name -> google.protobuf.Timestamp
+	49, // 1: graph.Node.updated_at:type_name -> google.protobuf.Timestamp
+	50, // 2: graph.Node.features:type_name -> graph.NodeFeature
 	0,  // 3: graph.Node.owner:type_name -> graph.Node
 	0,  // 4: graph.Node.parent:type_name -> graph.Node
 	0,  // 5: graph.Node.author:type_name -> graph.Node
 	0,  // 6: graph.Node.editor:type_name -> graph.Node
-	48, // 7: graph.Node.starts_at:type_name -> google.protobuf.Timestamp
-	48, // 8: graph.Node.ends_at:type_name -> google.protobuf.Timestamp
-	48, // 9: graph.Node.deleted_at:type_name -> google.protobuf.Timestamp
-	48, // 10: graph.Node.last_visited_at:type_name -> google.protobuf.Timestamp
-	48, // 11: graph.Node.featured_at:type_name -> google.protobuf.Timestamp
+	49, // 7: graph.Node.starts_at:type_name -> google.protobuf.Timestamp
+	49, // 8: graph.Node.ends_at:type_name -> google.protobuf.Timestamp
+	49, // 9: graph.Node.deleted_at:type_name -> google.protobuf.Timestamp
+	49, // 10: graph.Node.last_visited_at:type_name -> google.protobuf.Timestamp
+	49, // 11: graph.Node.featured_at:type_name -> google.protobuf.Timestamp
 	0,  // 12: graph.Node.thread_next:type_name -> graph.Node
-	1,  // 13: graph.Node.tags:type_name -> graph.PostTags
-	2,  // 14: graph.PostTags.hashtags:type_name -> graph.PostTag
-	2,  // 15: graph.PostTags.locations:type_name -> graph.PostTag
-	2,  // 16: graph.PostTags.mentions:type_name -> graph.PostTag
-	0,  // 17: graph.Nodes.nodes:type_name -> graph.Node
-	50, // 18: graph.NodeBrowseRequest.viewer:type_name -> graph.Viewer
-	0,  // 19: graph.NodeBrowseResponse.nodes:type_name -> graph.Node
-	0,  // 20: graph.NodeReadResponse.node:type_name -> graph.Node
-	0,  // 21: graph.NodeReadByAliasResponse.node:type_name -> graph.Node
-	0,  // 22: graph.NodeReadByUUIDResponse.node:type_name -> graph.Node
-	0,  // 23: graph.NodeReadByURIResponse.node:type_name -> graph.Node
-	0,  // 24: graph.NodeUpsertRemoteRequest.node:type_name -> graph.Node
-	0,  // 25: graph.NodeUpsertRemoteResponse.node:type_name -> graph.Node
-	0,  // 26: graph.NodeEditRequest.node:type_name -> graph.Node
-	0,  // 27: graph.NodeEditResponse.node:type_name -> graph.Node
-	0,  // 28: graph.NodeAddRequest.node:type_name -> graph.Node
-	0,  // 29: graph.NodeAddResponse.node:type_name -> graph.Node
-	50, // 30: graph.NodeCountRequest.viewer:type_name -> graph.Viewer
-	50, // 31: graph.NodeFilterVisibleRequest.viewer:type_name -> graph.Viewer
-	0,  // 32: graph.NodeBatchReadResponse.nodes:type_name -> graph.Node
-	0,  // 33: graph.NodeBatchReadByAliasesResponse.nodes:type_name -> graph.Node
-	0,  // 34: graph.NodeBatchEditRequest.nodes:type_name -> graph.Node
-	50, // 35: graph.NodeBatchEditRequest.viewer:type_name -> graph.Viewer
-	0,  // 36: graph.NodeBatchEditResponse.nodes:type_name -> graph.Node
-	0,  // 37: graph.NodeBatchAddRequest.nodes:type_name -> graph.Node
-	50, // 38: graph.NodeBatchAddRequest.viewer:type_name -> graph.Viewer
-	0,  // 39: graph.NodeBatchAddResponse.nodes:type_name -> graph.Node
-	50, // 40: graph.BrowseMutualConnectionsRequest.viewer:type_name -> graph.Viewer
-	0,  // 41: graph.BrowseMutualConnectionsResponse.nodes:type_name -> graph.Node
-	50, // 42: graph.CountConnectionsRequest.viewer:type_name -> graph.Viewer
-	50, // 43: graph.ReadConnectionStatsRequest.viewer:type_name -> graph.Viewer
-	4,  // 44: graph.NodeService.Browse:input_type -> graph.NodeBrowseRequest
-	6,  // 45: graph.NodeService.Read:input_type -> graph.NodeReadRequest
-	8,  // 46: graph.NodeService.ReadByAlias:input_type -> graph.NodeReadByAliasRequest
-	10, // 47: graph.NodeService.ReadByUUID:input_type -> graph.NodeReadByUUIDRequest
-	12, // 48: graph.NodeService.ReadByURI:input_type -> graph.NodeReadByURIRequest
-	14, // 49: graph.NodeService.UpsertRemote:input_type -> graph.NodeUpsertRemoteRequest
-	16, // 50: graph.NodeService.DeleteRemote:input_type -> graph.NodeDeleteRemoteRequest
-	18, // 51: graph.NodeService.DeleteRemoteActor:input_type -> graph.NodeDeleteRemoteActorRequest
-	20, // 52: graph.NodeService.Edit:input_type -> graph.NodeEditRequest
-	22, // 53: graph.NodeService.Add:input_type -> graph.NodeAddRequest
-	24, // 54: graph.NodeService.Delete:input_type -> graph.NodeDeleteRequest
-	26, // 55: graph.NodeService.ClearFile:input_type -> graph.NodeClearFileRequest
-	28, // 56: graph.NodeService.Count:input_type -> graph.NodeCountRequest
-	30, // 57: graph.NodeService.FilterVisible:input_type -> graph.NodeFilterVisibleRequest
-	32, // 58: graph.NodeService.BatchRead:input_type -> graph.NodeBatchReadRequest
-	34, // 59: graph.NodeService.BatchReadByAliases:input_type -> graph.NodeBatchReadByAliasesRequest
-	36, // 60: graph.NodeService.BatchEdit:input_type -> graph.NodeBatchEditRequest
-	38, // 61: graph.NodeService.BatchAdd:input_type -> graph.NodeBatchAddRequest
-	40, // 62: graph.NodeService.BatchDelete:input_type -> graph.NodeBatchDeleteRequest
-	42, // 63: graph.NodeService.BrowseMutualConnections:input_type -> graph.BrowseMutualConnectionsRequest
-	44, // 64: graph.NodeService.CountConnections:input_type -> graph.CountConnectionsRequest
-	46, // 65: graph.NodeService.ReadConnectionStats:input_type -> graph.ReadConnectionStatsRequest
-	5,  // 66: graph.NodeService.Browse:output_type -> graph.NodeBrowseResponse
-	7,  // 67: graph.NodeService.Read:output_type -> graph.NodeReadResponse
-	9,  // 68: graph.NodeService.ReadByAlias:output_type -> graph.NodeReadByAliasResponse
-	11, // 69: graph.NodeService.ReadByUUID:output_type -> graph.NodeReadByUUIDResponse
-	13, // 70: graph.NodeService.ReadByURI:output_type -> graph.NodeReadByURIResponse
-	15, // 71: graph.NodeService.UpsertRemote:output_type -> graph.NodeUpsertRemoteResponse
-	17, // 72: graph.NodeService.DeleteRemote:output_type -> graph.NodeDeleteRemoteResponse
-	19, // 73: graph.NodeService.DeleteRemoteActor:output_type -> graph.NodeDeleteRemoteActorResponse
-	21, // 74: graph.NodeService.Edit:output_type -> graph.NodeEditResponse
-	23, // 75: graph.NodeService.Add:output_type -> graph.NodeAddResponse
-	25, // 76: graph.NodeService.Delete:output_type -> graph.NodeDeleteResponse
-	27, // 77: graph.NodeService.ClearFile:output_type -> graph.NodeClearFileResponse
-	29, // 78: graph.NodeService.Count:output_type -> graph.NodeCountResponse
-	31, // 79: graph.NodeService.FilterVisible:output_type -> graph.NodeFilterVisibleResponse
-	33, // 80: graph.NodeService.BatchRead:output_type -> graph.NodeBatchReadResponse
-	35, // 81: graph.NodeService.BatchReadByAliases:output_type -> graph.NodeBatchReadByAliasesResponse
-	37, // 82: graph.NodeService.BatchEdit:output_type -> graph.NodeBatchEditResponse
-	39, // 83: graph.NodeService.BatchAdd:output_type -> graph.NodeBatchAddResponse
-	41, // 84: graph.NodeService.BatchDelete:output_type -> graph.NodeBatchDeleteResponse
-	43, // 85: graph.NodeService.BrowseMutualConnections:output_type -> graph.BrowseMutualConnectionsResponse
-	45, // 86: graph.NodeService.CountConnections:output_type -> graph.CountConnectionsResponse
-	47, // 87: graph.NodeService.ReadConnectionStats:output_type -> graph.ReadConnectionStatsResponse
-	66, // [66:88] is the sub-list for method output_type
-	44, // [44:66] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	2,  // 13: graph.Node.tags:type_name -> graph.PostTags
+	1,  // 14: graph.Node.filtered:type_name -> graph.FilterMatch
+	3,  // 15: graph.PostTags.hashtags:type_name -> graph.PostTag
+	3,  // 16: graph.PostTags.locations:type_name -> graph.PostTag
+	3,  // 17: graph.PostTags.mentions:type_name -> graph.PostTag
+	0,  // 18: graph.Nodes.nodes:type_name -> graph.Node
+	51, // 19: graph.NodeBrowseRequest.viewer:type_name -> graph.Viewer
+	0,  // 20: graph.NodeBrowseResponse.nodes:type_name -> graph.Node
+	0,  // 21: graph.NodeReadResponse.node:type_name -> graph.Node
+	0,  // 22: graph.NodeReadByAliasResponse.node:type_name -> graph.Node
+	0,  // 23: graph.NodeReadByUUIDResponse.node:type_name -> graph.Node
+	0,  // 24: graph.NodeReadByURIResponse.node:type_name -> graph.Node
+	0,  // 25: graph.NodeUpsertRemoteRequest.node:type_name -> graph.Node
+	0,  // 26: graph.NodeUpsertRemoteResponse.node:type_name -> graph.Node
+	0,  // 27: graph.NodeEditRequest.node:type_name -> graph.Node
+	0,  // 28: graph.NodeEditResponse.node:type_name -> graph.Node
+	0,  // 29: graph.NodeAddRequest.node:type_name -> graph.Node
+	0,  // 30: graph.NodeAddResponse.node:type_name -> graph.Node
+	51, // 31: graph.NodeCountRequest.viewer:type_name -> graph.Viewer
+	51, // 32: graph.NodeFilterVisibleRequest.viewer:type_name -> graph.Viewer
+	0,  // 33: graph.NodeBatchReadResponse.nodes:type_name -> graph.Node
+	0,  // 34: graph.NodeBatchReadByAliasesResponse.nodes:type_name -> graph.Node
+	0,  // 35: graph.NodeBatchEditRequest.nodes:type_name -> graph.Node
+	51, // 36: graph.NodeBatchEditRequest.viewer:type_name -> graph.Viewer
+	0,  // 37: graph.NodeBatchEditResponse.nodes:type_name -> graph.Node
+	0,  // 38: graph.NodeBatchAddRequest.nodes:type_name -> graph.Node
+	51, // 39: graph.NodeBatchAddRequest.viewer:type_name -> graph.Viewer
+	0,  // 40: graph.NodeBatchAddResponse.nodes:type_name -> graph.Node
+	51, // 41: graph.BrowseMutualConnectionsRequest.viewer:type_name -> graph.Viewer
+	0,  // 42: graph.BrowseMutualConnectionsResponse.nodes:type_name -> graph.Node
+	51, // 43: graph.CountConnectionsRequest.viewer:type_name -> graph.Viewer
+	51, // 44: graph.ReadConnectionStatsRequest.viewer:type_name -> graph.Viewer
+	5,  // 45: graph.NodeService.Browse:input_type -> graph.NodeBrowseRequest
+	7,  // 46: graph.NodeService.Read:input_type -> graph.NodeReadRequest
+	9,  // 47: graph.NodeService.ReadByAlias:input_type -> graph.NodeReadByAliasRequest
+	11, // 48: graph.NodeService.ReadByUUID:input_type -> graph.NodeReadByUUIDRequest
+	13, // 49: graph.NodeService.ReadByURI:input_type -> graph.NodeReadByURIRequest
+	15, // 50: graph.NodeService.UpsertRemote:input_type -> graph.NodeUpsertRemoteRequest
+	17, // 51: graph.NodeService.DeleteRemote:input_type -> graph.NodeDeleteRemoteRequest
+	19, // 52: graph.NodeService.DeleteRemoteActor:input_type -> graph.NodeDeleteRemoteActorRequest
+	21, // 53: graph.NodeService.Edit:input_type -> graph.NodeEditRequest
+	23, // 54: graph.NodeService.Add:input_type -> graph.NodeAddRequest
+	25, // 55: graph.NodeService.Delete:input_type -> graph.NodeDeleteRequest
+	27, // 56: graph.NodeService.ClearFile:input_type -> graph.NodeClearFileRequest
+	29, // 57: graph.NodeService.Count:input_type -> graph.NodeCountRequest
+	31, // 58: graph.NodeService.FilterVisible:input_type -> graph.NodeFilterVisibleRequest
+	33, // 59: graph.NodeService.BatchRead:input_type -> graph.NodeBatchReadRequest
+	35, // 60: graph.NodeService.BatchReadByAliases:input_type -> graph.NodeBatchReadByAliasesRequest
+	37, // 61: graph.NodeService.BatchEdit:input_type -> graph.NodeBatchEditRequest
+	39, // 62: graph.NodeService.BatchAdd:input_type -> graph.NodeBatchAddRequest
+	41, // 63: graph.NodeService.BatchDelete:input_type -> graph.NodeBatchDeleteRequest
+	43, // 64: graph.NodeService.BrowseMutualConnections:input_type -> graph.BrowseMutualConnectionsRequest
+	45, // 65: graph.NodeService.CountConnections:input_type -> graph.CountConnectionsRequest
+	47, // 66: graph.NodeService.ReadConnectionStats:input_type -> graph.ReadConnectionStatsRequest
+	6,  // 67: graph.NodeService.Browse:output_type -> graph.NodeBrowseResponse
+	8,  // 68: graph.NodeService.Read:output_type -> graph.NodeReadResponse
+	10, // 69: graph.NodeService.ReadByAlias:output_type -> graph.NodeReadByAliasResponse
+	12, // 70: graph.NodeService.ReadByUUID:output_type -> graph.NodeReadByUUIDResponse
+	14, // 71: graph.NodeService.ReadByURI:output_type -> graph.NodeReadByURIResponse
+	16, // 72: graph.NodeService.UpsertRemote:output_type -> graph.NodeUpsertRemoteResponse
+	18, // 73: graph.NodeService.DeleteRemote:output_type -> graph.NodeDeleteRemoteResponse
+	20, // 74: graph.NodeService.DeleteRemoteActor:output_type -> graph.NodeDeleteRemoteActorResponse
+	22, // 75: graph.NodeService.Edit:output_type -> graph.NodeEditResponse
+	24, // 76: graph.NodeService.Add:output_type -> graph.NodeAddResponse
+	26, // 77: graph.NodeService.Delete:output_type -> graph.NodeDeleteResponse
+	28, // 78: graph.NodeService.ClearFile:output_type -> graph.NodeClearFileResponse
+	30, // 79: graph.NodeService.Count:output_type -> graph.NodeCountResponse
+	32, // 80: graph.NodeService.FilterVisible:output_type -> graph.NodeFilterVisibleResponse
+	34, // 81: graph.NodeService.BatchRead:output_type -> graph.NodeBatchReadResponse
+	36, // 82: graph.NodeService.BatchReadByAliases:output_type -> graph.NodeBatchReadByAliasesResponse
+	38, // 83: graph.NodeService.BatchEdit:output_type -> graph.NodeBatchEditResponse
+	40, // 84: graph.NodeService.BatchAdd:output_type -> graph.NodeBatchAddResponse
+	42, // 85: graph.NodeService.BatchDelete:output_type -> graph.NodeBatchDeleteResponse
+	44, // 86: graph.NodeService.BrowseMutualConnections:output_type -> graph.BrowseMutualConnectionsResponse
+	46, // 87: graph.NodeService.CountConnections:output_type -> graph.CountConnectionsResponse
+	48, // 88: graph.NodeService.ReadConnectionStats:output_type -> graph.ReadConnectionStatsResponse
+	67, // [67:89] is the sub-list for method output_type
+	45, // [45:67] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_proto_graphpb_node_proto_init() }
@@ -3919,7 +4007,7 @@ func file_proto_graphpb_node_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_graphpb_node_proto_rawDesc), len(file_proto_graphpb_node_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   48,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

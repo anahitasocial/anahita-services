@@ -168,6 +168,7 @@ func (srv *MediaGRPC) Browse(req *MediaGRPCBrowseRequest, viewer *entities.Viewe
 		IncludeReplies: req.IncludeReplies,
 		Library:        req.Library,
 		Drafts:         req.Drafts,
+		Place:          req.Place,
 		Viewer: &graphpb.Viewer{
 			Id:         viewer.ID,
 			PersonType: viewer.PersonType,

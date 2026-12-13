@@ -7,6 +7,7 @@ import (
 	"actor/responses"
 
 	"anahita-libs/apidoc"
+	"anahita-libs/data/entities"
 	"anahita-libs/requests"
 	libs_responses "anahita-libs/responses"
 )
@@ -152,6 +153,70 @@ func (r *Routes) peopleRoutes(api *apidoc.Router, s *shared) {
 		Sends(http.StatusBadRequest, libs_responses.Refusal{},
 			"`content_preference_invalid`, or not well formed").
 		Refuses(http.StatusForbidden, "they are not the viewer's own")
+
+	// --- Word filters (roadmap row 211 of anahita-web) ---
+	people.GET("/:id/word-filters", r.handler.Person.BrowseWordFilters, r.authorize).
+		Summary("A person's word filters").
+		Describe("Words and phrases that fold, blur or hide the posts they read, in the places they choose, "+
+			"until they end; in the order they were made. The viewer's own alone. "+
+			"Each post a filter matches is sent with `filtered`, the filters and the words of each it has; "+
+			"one a Hide filter matches is left out.").
+		Viewer(apidoc.SignedIn).
+		Takes(&requests.PersonWordFiltersRequest{}).
+		Sends(http.StatusOK, responses.WordFilters{}).
+		Refuses(http.StatusForbidden, "they are not the viewer's own")
+
+	people.POST("/:id/word-filters", r.handler.Person.AddWordFilter, r.authorize).
+		Summary("Add a word filter").
+		Describe("Twenty at most, each with up to ten words or phrases of 2 to 40 characters. "+
+			"Left out, it applies in every place and warns. Given `post_id`, it starts with that post and needs no word.").
+		Viewer(apidoc.SignedIn).
+		Takes(&requests.PersonEditWordFilterRequest{}).
+		Sends(http.StatusCreated, entities.WordFilter{}).
+		Sends(http.StatusBadRequest, libs_responses.Refusal{},
+			"`word_filter_invalid`, said in its description; `word_filters_full`; or not well formed").
+		Refuses(http.StatusForbidden, "they are not the viewer's own")
+
+	people.PATCH("/:id/word-filters/:filter_id", r.handler.Person.EditWordFilter, r.authorize).
+		Summary("Change a word filter").
+		Describe("What is left out stays as it was; words given replace the ones it had.").
+		Viewer(apidoc.SignedIn).
+		Takes(&requests.PersonEditWordFilterRequest{}).
+		Sends(http.StatusOK, entities.WordFilter{}).
+		Sends(http.StatusBadRequest, libs_responses.Refusal{},
+			"`word_filter_invalid`, said in its description, or not well formed").
+		Refuses(http.StatusForbidden, "they are not the viewer's own").
+		Refuses(http.StatusNotFound, "they have no such filter")
+
+	people.DELETE("/:id/word-filters/:filter_id", r.handler.Person.DeleteWordFilter, r.authorize).
+		Summary("Delete a word filter").
+		Viewer(apidoc.SignedIn).
+		Takes(&requests.PersonWordFilterRequest{}).
+		Sends(http.StatusNoContent, nil).
+		Refuses(http.StatusForbidden, "they are not the viewer's own").
+		Refuses(http.StatusNotFound, "they have no such filter")
+
+	people.POST("/:id/word-filters/:filter_id/posts", r.handler.Person.AddWordFilterPost, r.authorize).
+		Summary("Add a post to a word filter").
+		Describe("The filter then matches it whatever it says: Filter this post, in a post's menu. "+
+			"Ten posts in a filter at most.").
+		Viewer(apidoc.SignedIn).
+		Takes(&requests.PersonWordFilterPostRequest{}).
+		Sends(http.StatusOK, entities.WordFilter{}).
+		Sends(http.StatusBadRequest, libs_responses.Refusal{},
+			"`word_filter_invalid`, `word_filters_full`, or not well formed").
+		Refuses(http.StatusForbidden, "they are not the viewer's own").
+		Refuses(http.StatusNotFound, "they have no such filter")
+
+	people.DELETE("/:id/word-filters/:filter_id/posts/:post_id", r.handler.Person.DeleteWordFilterPost, r.authorize).
+		Summary("Take a post out of a word filter").
+		Viewer(apidoc.SignedIn).
+		Takes(&requests.PersonWordFilterPostRequest{}).
+		Sends(http.StatusOK, entities.WordFilter{}).
+		Sends(http.StatusBadRequest, libs_responses.Refusal{},
+			"`word_filter_invalid`: the filter would be left with nothing in it").
+		Refuses(http.StatusForbidden, "they are not the viewer's own").
+		Refuses(http.StatusNotFound, "they have no such filter")
 
 	people.PATCH("/:id/download-default", r.handler.Person.EditDownloadDefault, r.authorize).
 		With(s.downloads(responses.PersonNode{}))

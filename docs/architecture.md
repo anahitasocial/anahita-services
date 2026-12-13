@@ -277,6 +277,12 @@ decorate_posts.go`), so that no list is finished differently from another:
    on the route; `include_tags` in graph-grpc): its hashtags, locations and
    the profiles its text names. Read once for the whole list, never once a
    post; see [Hashtags and locations](hashtags.md#a-posts-tags-in-a-list).
+3. **The viewer's word filters,** where the list is read (`includes.Place`,
+   or `place` on the gRPC request): each post marked with the filters it
+   matches, its pictures' descriptions read once for the whole list, the
+   viewer's own posts never; a post one hides kept in the list, so that its
+   pages are counted as read, and left out when the answer is written; see
+   [Word filters](word-filters.md#what-each-action-does).
 
 A repost is finished through the post it reposts, which is what is shown;
 profiles and tags in the same list are left as they are. A failure leaves

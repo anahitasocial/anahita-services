@@ -59,7 +59,7 @@ func (h *feedCustomHandler) Browse(ctx context.Context, req *graphpb.FeedCustomB
 		return nil, err
 	}
 
-	decoratePosts(h.env, viewer.ID, results, includes{})
+	decoratePosts(h.env, viewer.ID, results, includes{Place: filterPlace(req.GetPlace())})
 	markThreads(h.env, results)
 
 	return &graphpb.FeedCustomBrowseResponse{

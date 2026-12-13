@@ -89,7 +89,7 @@ func (h *mediumHandler) Thread(ctx context.Context, req *graphpb.MediumThreadReq
 		return nil, err
 	}
 
-	decoratePosts(h.env, viewer.ID, replies, includes{})
+	decoratePosts(h.env, viewer.ID, replies, includes{Place: entities.FilterPlaceThreads})
 
 	return &graphpb.MediumThreadResponse{
 		Replies:   services.NodesToGrpc(replies),
@@ -212,7 +212,7 @@ func (h *mediumHandler) BrowseQuotes(ctx context.Context, req *graphpb.QuotesBro
 		return nil, err
 	}
 
-	decoratePosts(h.env, viewer.ID, quotes, includes{})
+	decoratePosts(h.env, viewer.ID, quotes, includes{Place: entities.FilterPlaceThreads})
 
 	return &graphpb.QuotesBrowseResponse{Quotes: services.NodesToGrpc(quotes)}, nil
 }

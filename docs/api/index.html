@@ -59,7 +59,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <p class="group">Profiles</p>
 <ul>
 <li><a href="#profiles">Profiles</a> <span class="count">1</span></li>
-<li><a href="#people">People</a> <span class="count">26</span></li>
+<li><a href="#people">People</a> <span class="count">32</span></li>
 <li><a href="#groups">Groups</a> <span class="count">26</span></li>
 <li><a href="#events">Events</a> <span class="count">28</span></li>
 <li><a href="#channels">Channels</a> <span class="count">21</span></li>
@@ -100,7 +100,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">211</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">216</span></li>
 </ul>
 </nav>
 <main>
@@ -500,6 +500,177 @@ who may call it: somebody signed in.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>actor/cmd/api/handlers.(*personHandler).DeleteTag</code></p>
+</details>
+<details class="route" id="getPeopleByIdWordFilters" data-search="get /people/{id}/word-filters a person&#39;s word filters words and phrases that fold, blur or hide the posts they read, in the places they choose, until they end; in the order they were made. the viewer&#39;s own alone. each post a filter matches is sent with `filtered`, the filters and the words of each it has; one a hide filter matches is left out.
+
+who may call it: somebody signed in.">
+<summary><span class="method get">GET</span> <code class="path">/people/{id}/word-filters</code> <span class="summary">A person&#39;s word filters</span></summary>
+<div class="description"><p>Words and phrases that fold, blur or hide the posts they read, in the places they choose, until they end; in the order they were made. The viewer&#39;s own alone. Each post a filter matches is sent with <code>filtered</code>, the filters and the words of each it has; one a Hide filter matches is left out.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The person&#39;s id: the viewer&#39;s own.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-actor.WordFilters">actor.WordFilters</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>they are not the viewer&#39;s own</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>actor/cmd/api/handlers.(*personHandler).BrowseWordFilters</code></p>
+</details>
+<details class="route" id="postPeopleByIdWordFilters" data-search="post /people/{id}/word-filters add a word filter twenty at most, each with up to ten words or phrases of 2 to 40 characters. left out, it applies in every place and warns. given `post_id`, it starts with that post and needs no word.
+
+who may call it: somebody signed in.">
+<summary><span class="method post">POST</span> <code class="path">/people/{id}/word-filters</code> <span class="summary">Add a word filter</span></summary>
+<div class="description"><p>Twenty at most, each with up to ten words or phrases of 2 to 40 characters. Left out, it applies in every place and warns. Given <code>post_id</code>, it starts with that post and needs no word.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The person&#39;s id: the viewer&#39;s own.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>action</code></td><td>string</td><td>What it does: <code>warn</code>, <code>blur</code> or <code>hide</code>.</td></tr>
+<tr><td><code>ends_in</code></td><td>integer</td><td>How long from now it lasts, in seconds: 1800, 3600, 21600, 43200, 86400 or 604800; 0 for never.</td></tr>
+<tr><td><code>name</code></td><td>string</td><td>What it is called, up to 100 characters.</td></tr>
+<tr><td><code>places</code></td><td>list of string</td><td>Where it applies: <code>home</code>, <code>notifications</code>, <code>public</code>, <code>threads</code>, <code>profiles</code>.</td></tr>
+<tr><td><code>post_id</code></td><td>integer</td><td>A post the new filter matches whatever it says, when one is added from the post&#39;s menu; left out of a change.</td></tr>
+<tr><td><code>words</code></td><td>list of <a href="#schema-FilterWordRequest">FilterWordRequest</a></td><td>Its words and phrases, 10 at most; given, they replace the ones it had.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-WordFilter">WordFilter</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>word_filter_invalid</code>, said in its description; <code>word_filters_full</code>; or not well formed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>they are not the viewer&#39;s own</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>actor/cmd/api/handlers.(*personHandler).AddWordFilter</code></p>
+</details>
+<details class="route" id="patchPeopleByIdWordFiltersByFilterId" data-search="patch /people/{id}/word-filters/{filter_id} change a word filter what is left out stays as it was; words given replace the ones it had.
+
+who may call it: somebody signed in.">
+<summary><span class="method patch">PATCH</span> <code class="path">/people/{id}/word-filters/{filter_id}</code> <span class="summary">Change a word filter</span></summary>
+<div class="description"><p>What is left out stays as it was; words given replace the ones it had.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The person&#39;s id: the viewer&#39;s own.</td></tr>
+<tr><td><code>filter_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The filter&#39;s id, when one is changed.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>action</code></td><td>string</td><td>What it does: <code>warn</code>, <code>blur</code> or <code>hide</code>.</td></tr>
+<tr><td><code>ends_in</code></td><td>integer</td><td>How long from now it lasts, in seconds: 1800, 3600, 21600, 43200, 86400 or 604800; 0 for never.</td></tr>
+<tr><td><code>name</code></td><td>string</td><td>What it is called, up to 100 characters.</td></tr>
+<tr><td><code>places</code></td><td>list of string</td><td>Where it applies: <code>home</code>, <code>notifications</code>, <code>public</code>, <code>threads</code>, <code>profiles</code>.</td></tr>
+<tr><td><code>post_id</code></td><td>integer</td><td>A post the new filter matches whatever it says, when one is added from the post&#39;s menu; left out of a change.</td></tr>
+<tr><td><code>words</code></td><td>list of <a href="#schema-FilterWordRequest">FilterWordRequest</a></td><td>Its words and phrases, 10 at most; given, they replace the ones it had.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-WordFilter">WordFilter</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>word_filter_invalid</code>, said in its description, or not well formed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>they are not the viewer&#39;s own</td></tr>
+<tr><td class="status s4">404</td><td>they have no such filter</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>actor/cmd/api/handlers.(*personHandler).EditWordFilter</code></p>
+</details>
+<details class="route" id="deletePeopleByIdWordFiltersByFilterId" data-search="delete /people/{id}/word-filters/{filter_id} delete a word filter who may call it: somebody signed in.">
+<summary><span class="method delete">DELETE</span> <code class="path">/people/{id}/word-filters/{filter_id}</code> <span class="summary">Delete a word filter</span></summary>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The person&#39;s id: the viewer&#39;s own.</td></tr>
+<tr><td><code>filter_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The filter&#39;s id among theirs.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>No Content</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>they are not the viewer&#39;s own</td></tr>
+<tr><td class="status s4">404</td><td>they have no such filter</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>actor/cmd/api/handlers.(*personHandler).DeleteWordFilter</code></p>
+</details>
+<details class="route" id="postPeopleByIdWordFiltersByFilterIdPosts" data-search="post /people/{id}/word-filters/{filter_id}/posts add a post to a word filter the filter then matches it whatever it says: filter this post, in a post&#39;s menu. ten posts in a filter at most.
+
+who may call it: somebody signed in.">
+<summary><span class="method post">POST</span> <code class="path">/people/{id}/word-filters/{filter_id}/posts</code> <span class="summary">Add a post to a word filter</span></summary>
+<div class="description"><p>The filter then matches it whatever it says: Filter this post, in a post&#39;s menu. Ten posts in a filter at most.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The person&#39;s id: the viewer&#39;s own.</td></tr>
+<tr><td><code>filter_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The filter&#39;s id among theirs.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-WordFilter">WordFilter</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>word_filter_invalid</code>, <code>word_filters_full</code>, or not well formed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>they are not the viewer&#39;s own</td></tr>
+<tr><td class="status s4">404</td><td>they have no such filter</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>actor/cmd/api/handlers.(*personHandler).AddWordFilterPost</code></p>
+</details>
+<details class="route" id="deletePeopleByIdWordFiltersByFilterIdPostsByPostId" data-search="delete /people/{id}/word-filters/{filter_id}/posts/{post_id} take a post out of a word filter who may call it: somebody signed in.">
+<summary><span class="method delete">DELETE</span> <code class="path">/people/{id}/word-filters/{filter_id}/posts/{post_id}</code> <span class="summary">Take a post out of a word filter</span></summary>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The person&#39;s id: the viewer&#39;s own.</td></tr>
+<tr><td><code>filter_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The filter&#39;s id among theirs.</td></tr>
+<tr><td><code>post_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post, in the path when one is taken out, in the body when one is added.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-WordFilter">WordFilter</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>word_filter_invalid</code>: the filter would be left with nothing in it<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>they are not the viewer&#39;s own</td></tr>
+<tr><td class="status s4">404</td><td>they have no such filter</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>actor/cmd/api/handlers.(*personHandler).DeleteWordFilterPost</code></p>
 </details>
 <details class="route" id="getPeopleByUsername" data-search="get /people/{username} one person by their username. to somebody they are not open to, but who may ask to follow them, what a stranger is shown of them.
 
@@ -14501,6 +14672,41 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
+<div class="route schema" id="schema-FilterMatch" data-search="filtermatch action id name words">
+<h3>FilterMatch</h3>
+<p>A filter that matched a post: said with the post, to the person whose filter it is alone.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>action</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>words</code> <span class="required">always</span></td><td>list of string or null</td><td>The words of it the post has; none when the post was added to it.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-FilterWord" data-search="filterword text whole_word">
+<h3>FilterWord</h3>
+<p>One word or phrase of a filter.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>text</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>whole_word</code> <span class="required">always</span></td><td>boolean</td><td>Matched as a whole word, with no letter or digit just before or after it; otherwise anywhere, inside other words too.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-FilterWordRequest" data-search="filterwordrequest text whole_word">
+<h3>FilterWordRequest</h3>
+<p>One word or phrase of a filter.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>text</code> <span class="required">always</span></td><td>string</td><td>2 to 40 characters.</td></tr>
+<tr><td><code>whole_word</code> <span class="required">always</span></td><td>boolean</td><td>Matched only standing alone, with no letter or digit just before or after it; otherwise inside other words too.</td></tr>
+</tbody>
+</table>
+</div>
 <div class="route schema" id="schema-Image" data-search="image focal_point size url">
 <h3>Image</h3>
 <p>One size of a picture.</p>
@@ -14573,7 +14779,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-MediumNode" data-search="mediumnode access added_by alias allow_download audio author authorized citation_count comment_count comment_status content cover_urls created_at dated deleted draft editor enabled files hidden id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer item_count language library_only likes_count link_preview link_previews media_elsewhere media_removed mimetype newest_first origin_domain owner parent_id pinned portrait_urls quote quote_count quote_id quote_policy reply_access repost_count root root_id title type updated_at uri video view_count warning written_by">
+<div class="route schema" id="schema-MediumNode" data-search="mediumnode access added_by alias allow_download audio author authorized citation_count comment_count comment_status content cover_urls created_at dated deleted draft editor enabled files filtered hidden id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer item_count language library_only likes_count link_preview link_previews media_elsewhere media_removed mimetype newest_first origin_domain owner parent_id pinned portrait_urls quote quote_count quote_id quote_policy reply_access repost_count root root_id title type updated_at uri video view_count warning written_by">
 <h3>MediumNode</h3>
 <p>A post or a reply, read on its own or answered with after a change.</p>
 <table>
@@ -14598,6 +14804,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>editor</code></td><td><a href="#schema-Editor">Editor</a></td><td>Who changed it last. Never on a channel&#39;s post, which its admins change as the channel.</td></tr>
 <tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is shown: false when it has been disabled.</td></tr>
 <tr><td><code>files</code></td><td>list of <a href="#schema-PhotoFile">PhotoFile</a></td><td>The images of a photo post, in order. The first is the one portrait_urls shows.</td></tr>
+<tr><td><code>filtered</code></td><td>list of <a href="#schema-FilterMatch">FilterMatch</a></td><td>The viewer&#39;s word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.</td></tr>
 <tr><td><code>hidden</code></td><td>boolean</td><td>On a reply: hidden from its thread. Sent only to somebody who may show it again.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
 <tr><td><code>is_liked_by_viewer</code> <span class="required">always</span></td><td>boolean</td><td>Whether the viewer likes it.</td></tr>
@@ -14638,7 +14845,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-MediumNodeItem" data-search="mediumnodeitem access added_by alias audio author authorized comment_count content cover_urls created_at dated deleted draft files hashtags hidden id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer item_count language library_only likes_count link_preview link_previews locations media_elsewhere media_removed mentions mimetype newest_first origin_domain owner parent_id portrait_urls quote quote_count quote_id repost_count root_id title type uri video warning written_by">
+<div class="route schema" id="schema-MediumNodeItem" data-search="mediumnodeitem access added_by alias audio author authorized comment_count content cover_urls created_at dated deleted draft files filtered hashtags hidden id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer item_count language library_only likes_count link_preview link_previews locations media_elsewhere media_removed mentions mimetype newest_first origin_domain owner parent_id portrait_urls quote quote_count quote_id repost_count root_id title type uri video warning written_by">
 <h3>MediumNodeItem</h3>
 <p>A post or a reply in a list.</p>
 <table>
@@ -14658,6 +14865,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>deleted</code></td><td>boolean</td><td>On a reply: removed, and kept as an empty placeholder because other replies hang from it. It carries no text and no author.</td></tr>
 <tr><td><code>draft</code></td><td>boolean</td><td>That it is a draft, seen by its author alone: in a list, their own drafts (<code>?drafts=1</code>).</td></tr>
 <tr><td><code>files</code></td><td>list of <a href="#schema-PhotoFile">PhotoFile</a></td><td>The images of a photo post, in order. The first is the one portrait_urls shows.</td></tr>
+<tr><td><code>filtered</code></td><td>list of <a href="#schema-FilterMatch">FilterMatch</a></td><td>The viewer&#39;s word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.</td></tr>
 <tr><td><code>hashtags</code></td><td>list of <a href="#schema-PostHashtag">PostHashtag</a></td><td>Its hashtags, in the order it was tagged. Only when asked for (<code>include=tags</code>), and then an empty list for a post with none.</td></tr>
 <tr><td><code>hidden</code></td><td>boolean</td><td>On a reply: hidden from its thread. Sent only to somebody who may show it again.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
@@ -14756,7 +14964,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-NodeItem" data-search="nodeitem access alias audio author authorized avatar_urls body comment_count content cover_urls created_at editor event feed files follower_count id is_admined_by_viewer is_blocked_by_viewer is_following_viewer is_leading_viewer is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer language likes_count link_preview media_removed mimetype name origin_domain owner parent pinned portrait_urls quote quote_count quote_id repost_count root root_id thread thread_next title type uri verified video warning written_by">
+<div class="route schema" id="schema-NodeItem" data-search="nodeitem access alias audio author authorized avatar_urls body comment_count content cover_urls created_at editor event feed files filtered follower_count id is_admined_by_viewer is_blocked_by_viewer is_following_viewer is_leading_viewer is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer is_subscribed_by_viewer language likes_count link_preview media_removed mimetype name origin_domain owner parent pinned portrait_urls quote quote_count quote_id repost_count root root_id thread thread_next title type uri verified video warning written_by">
 <h3>NodeItem</h3>
 <p>A post, a reply, a profile or anything else there is, as a list or a read sends it: what it is not is left out.</p>
 <table>
@@ -14777,6 +14985,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>event</code></td><td><a href="#schema-Event">Event</a></td><td>On an event: when it is and how many are going. Left out on anything else, and where whoever sent the node did not attach it.</td></tr>
 <tr><td><code>feed</code></td><td><a href="#schema-FeedBrief">FeedBrief</a></td><td>On a custom feed: its picture and what it shows. Left out on anything else.</td></tr>
 <tr><td><code>files</code></td><td>list of <a href="#schema-PhotoFile">PhotoFile</a></td><td>The images of a photo post, in order. The first is the one portrait_urls shows.</td></tr>
+<tr><td><code>filtered</code></td><td>list of <a href="#schema-FilterMatch">FilterMatch</a></td><td>The viewer&#39;s word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.</td></tr>
 <tr><td><code>follower_count</code></td><td>integer</td><td>How many follow it, on a profile.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
 <tr><td><code>is_admined_by_viewer</code></td><td>boolean</td><td>On a profile: whether the viewer is one of its administrators.</td></tr>
@@ -14846,7 +15055,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-Parent" data-search="parent access alias audio author authorized body content cover_urls created_at files id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer link_preview name owner portrait_urls title type video warning">
+<div class="route schema" id="schema-Parent" data-search="parent access alias audio author authorized body content cover_urls created_at files filtered id is_liked_by_viewer is_reposted_by_viewer is_saved_by_viewer link_preview name owner portrait_urls title type video warning">
 <h3>Parent</h3>
 <p>A post another one hangs from: what a reply answers, what a repost reposts, or the post at the top of a thread.</p>
 <table>
@@ -14862,6 +15071,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>cover_urls</code></td><td>map of <a href="#schema-Image">Image</a></td><td>A profile&#39;s cover picture, in each size there is.</td></tr>
 <tr><td><code>created_at</code></td><td>time</td><td>When it was written, so that a reposted post can be shown as itself.</td></tr>
 <tr><td><code>files</code></td><td>list of <a href="#schema-PhotoFile">PhotoFile</a></td><td>The pictures of a photo post, in order.</td></tr>
+<tr><td><code>filtered</code></td><td>list of <a href="#schema-FilterMatch">FilterMatch</a></td><td>The viewer&#39;s word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
 <tr><td><code>is_liked_by_viewer</code></td><td>boolean</td><td>Whether the viewer likes it.</td></tr>
 <tr><td><code>is_reposted_by_viewer</code></td><td>boolean</td><td>Whether the viewer has reposted it.</td></tr>
@@ -15133,6 +15343,22 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>by_moderator</code></td><td>boolean</td><td>That a moderator gave it, which its author may then not take off.</td></tr>
 <tr><td><code>kind</code> <span class="required">always</span></td><td>string</td><td>Its kind: &#34;adult&#34;, &#34;suggestive&#34;, &#34;graphic&#34;, &#34;nudity&#34;, &#34;other&#34; or &#34;ai&#34; (Made with AI).</td></tr>
 <tr><td><code>text</code></td><td>string</td><td>An Other warning&#39;s words, as its author wrote them. Left out for the other kinds, which are said in the reader&#39;s own language.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-WordFilter" data-search="wordfilter action ends_at id name places posts words">
+<h3>WordFilter</h3>
+<p>One filter.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>action</code> <span class="required">always</span></td><td>string</td><td>What it does: one of FilterActions.</td></tr>
+<tr><td><code>ends_at</code></td><td>time</td><td>When it ends, or nil for never. An ended filter is kept, and matches nothing until it is started again.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its number among its owner&#39;s filters, given when it is added.</td></tr>
+<tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td>What it is called, and what a folded post says: &#34;Filtered: &lt;name&gt;&#34;.</td></tr>
+<tr><td><code>places</code> <span class="required">always</span></td><td>list of string or null</td><td>Where it applies: one or more of FilterPlaces.</td></tr>
+<tr><td><code>posts</code> <span class="required">always</span></td><td>list of integer or null</td><td>Posts added to it one by one, which it matches whatever they say.</td></tr>
+<tr><td><code>words</code> <span class="required">always</span></td><td>list of <a href="#schema-FilterWord">FilterWord</a> or null</td><td>The words and phrases it matches.</td></tr>
 </tbody>
 </table>
 </div>
@@ -16045,6 +16271,16 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>pending</code> <span class="required">always</span></td><td>boolean</td><td>Waiting for their approval: shown only to them and the post&#39;s author.</td></tr>
 <tr><td><code>person</code> <span class="required">always</span></td><td>one of <a href="#schema-NodeItem">NodeItem</a>, null</td><td>Who.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-actor.WordFilters" data-search="actor.wordfilters filters">
+<h3>actor.WordFilters</h3>
+<p>A person&#39;s word filters (roadmap row 211 of anahita-web), in the order they were made.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>filters</code> <span class="required">always</span></td><td>list of <a href="#schema-WordFilter">WordFilter</a> or null</td><td></td></tr>
 </tbody>
 </table>
 </div>
@@ -17033,7 +17269,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-notification.NotificationItem" data-search="notification.notificationitem actions comment_id created_at id ids is_read object others others_count service subject target type updated_at">
+<div class="route schema" id="schema-notification.NotificationItem" data-search="notification.notificationitem actions comment_id created_at filtered id ids is_read object others others_count service subject target type updated_at">
 <h3>notification.NotificationItem</h3>
 <p>Something the viewer is told of.</p>
 <table>
@@ -17042,6 +17278,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>actions</code></td><td>list of string</td><td>What the viewer can do from it, now: <code>answer_request</code> (accept or decline a request to follow that is still waiting), <code>follow</code> (they do not follow whoever did it), <code>reply</code>. Left out when nothing.</td></tr>
 <tr><td><code>comment_id</code></td><td>integer</td><td>The reply or the repost that holds what was done, where it is not the object: the reply to answer, for a reply.</td></tr>
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was made.</td></tr>
+<tr><td><code>filtered</code></td><td>list of <a href="#schema-FilterMatch">FilterMatch</a></td><td>The reader&#39;s word filters that the post it is about matches, each with the words of it the post has: folded, or its pictures blurred. One a Hide filter matches is not sent (roadmap row 211 of anahita-web).</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
 <tr><td><code>ids</code></td><td>list of integer</td><td>Grouped with it (likes of one post, reposts of one post, follows of one profile): every notification&#39;s id, this one&#39;s first. Reading or deleting it is reading or deleting them all.</td></tr>
 <tr><td><code>is_read</code> <span class="required">always</span></td><td>boolean</td><td>Whether the viewer has read it.</td></tr>

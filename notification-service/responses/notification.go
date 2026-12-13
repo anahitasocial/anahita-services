@@ -76,6 +76,11 @@ type NotificationItem struct {
 	// The reply or the repost that holds what was done, where it is not the
 	// object: the reply to answer, for a reply.
 	CommentID int64 `json:"comment_id,omitempty"`
+	// The reader's word filters that the post it is about matches, each
+	// with the words of it the post has: folded, or its pictures blurred.
+	// One a Hide filter matches is not sent (roadmap row 211 of
+	// anahita-web).
+	Filtered []an_entities.FilterMatch `json:"filtered,omitempty"`
 	// When it was made.
 	CreatedAt time.Time `json:"created_at"`
 	// When it last changed: when it was read, for one.
@@ -127,6 +132,7 @@ func (r *NotificationResponse) MapNotificationItem(item *entities.Notification) 
 		Object:      r.MapObject(item.Object),
 		Target:      r.MapTarget(item.Target),
 		CommentID:   item.CommentID,
+		Filtered:    item.Filtered,
 		CreatedAt:   item.CreatedAt,
 		UpdatedAt:   item.UpdatedAt,
 		IsRead:      item.IsRead,

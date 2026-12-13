@@ -49,7 +49,7 @@ func (h *feedActorHandler) Browse(ctx context.Context, req *graphpb.FeedActorBro
 		return nil, err
 	}
 
-	decoratePosts(h.env, viewer.ID, results, includes{})
+	decoratePosts(h.env, viewer.ID, results, includes{Place: entities.FilterPlaceProfiles})
 	markThreads(h.env, results)
 
 	return &graphpb.FeedActorBrowseResponse{

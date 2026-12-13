@@ -570,6 +570,12 @@ DELETE FROM content_preferences
 WHERE person_id = ?
 LIMIT ?`
 
+	// Their word filters (roadmap row 211 of anahita-web).
+	const deletePersonWordFilters = `
+DELETE FROM word_filters
+WHERE person_id = ?
+LIMIT ?`
+
 	// The servers they blocked for themselves (roadmap row 152).
 	const deleteServerBlocks = `
 DELETE FROM person_domain_blocks
@@ -579,6 +585,7 @@ LIMIT ?`
 	for _, query := range []string{
 		deleteSearchPreferences,
 		deleteContentPreferences,
+		deletePersonWordFilters,
 		deleteServerBlocks,
 		deleteEdgesFromActor,
 		deleteEdgesToActor,

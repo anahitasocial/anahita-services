@@ -265,7 +265,11 @@ type BrowseConnectionNodesRequest struct {
 	NotFollowing int64 `protobuf:"varint,16,opt,name=not_following,json=notFollowing,proto3" json:"not_following,omitempty"`
 	// Only the ones of this kind: people with an account here, who are the
 	// only ones an invitation reaches.
-	NodeType      string `protobuf:"bytes,17,opt,name=node_type,json=nodeType,proto3" json:"node_type,omitempty"`
+	NodeType string `protobuf:"bytes,17,opt,name=node_type,json=nodeType,proto3" json:"node_type,omitempty"`
+	// Where the posts are read, for the viewer's word filters: "public"
+	// for a hashtag's or a location's posts, "" for none (roadmap row 211
+	// of anahita-web).
+	Place         string `protobuf:"bytes,18,opt,name=place,proto3" json:"place,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -415,6 +419,13 @@ func (x *BrowseConnectionNodesRequest) GetNotFollowing() int64 {
 func (x *BrowseConnectionNodesRequest) GetNodeType() string {
 	if x != nil {
 		return x.NodeType
+	}
+	return ""
+}
+
+func (x *BrowseConnectionNodesRequest) GetPlace() string {
+	if x != nil {
+		return x.Place
 	}
 	return ""
 }
@@ -1478,7 +1489,7 @@ const file_proto_graphpb_graph_proto_rawDesc = "" +
 	"\tnode_type\x18\x0f \x01(\tR\bnodeType\"S\n" +
 	"\x18BrowseNeighboursResponse\x12!\n" +
 	"\x05nodes\x18\x01 \x03(\v2\v.graph.NodeR\x05nodes\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x04R\x05total\"\x95\x04\n" +
+	"\x05total\x18\x02 \x01(\x04R\x05total\"\xab\x04\n" +
 	"\x1cBrowseConnectionNodesRequest\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\x03R\x06nodeId\x12\x1b\n" +
 	"\tedge_type\x18\x02 \x01(\tR\bedgeType\x12\x1c\n" +
@@ -1498,7 +1509,8 @@ const file_proto_graphpb_graph_proto_rawDesc = "" +
 	"\tedge_meta\x18\x0e \x01(\tR\bedgeMeta\x12\"\n" +
 	"\redge_meta_not\x18\x0f \x01(\tR\vedgeMetaNot\x12#\n" +
 	"\rnot_following\x18\x10 \x01(\x03R\fnotFollowing\x12\x1b\n" +
-	"\tnode_type\x18\x11 \x01(\tR\bnodeType\"X\n" +
+	"\tnode_type\x18\x11 \x01(\tR\bnodeType\x12\x14\n" +
+	"\x05place\x18\x12 \x01(\tR\x05place\"X\n" +
 	"\x1dBrowseConnectionNodesResponse\x12!\n" +
 	"\x05nodes\x18\x01 \x03(\v2\v.graph.NodeR\x05nodes\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x04R\x05total\"\x93\x02\n" +

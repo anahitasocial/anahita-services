@@ -477,6 +477,38 @@ message ContentPreferencesSaveRequest {
     map<string, string> choices = 2;
 }
 
+// A person's word filters (roadmap row 211 of anahita-web): what each is
+// called, its words, where it applies, what it does, when it ends (Unix
+// seconds, 0 for never) and the posts added to it.
+message WordFilterWord {
+    string text = 1;
+    bool whole_word = 2;
+}
+
+message WordFilter {
+    int64 id = 1;
+    string name = 2;
+    repeated WordFilterWord words = 3;
+    repeated string places = 4;
+    string action = 5;
+    int64 ends_at = 6;
+    repeated int64 posts = 7;
+}
+
+message WordFilters {
+    repeated WordFilter filters = 1;
+}
+
+message WordFiltersReadRequest {
+    int64 person_id = 1;
+}
+
+// Replaces their filters with these.
+message WordFiltersSaveRequest {
+    int64 person_id = 1;
+    repeated WordFilter filters = 2;
+}
+
 service ActorService {
     rpc Count(ActorCountRequest) returns (ActorCountResponse) {}
     rpc Browse(ActorBrowseRequest) returns (ActorBrowseResponse) {}
@@ -523,5 +555,7 @@ service ActorService {
     // change is the caller's to ask.
     rpc ReadContentPreferences(ContentPreferencesReadRequest) returns (ContentPreferences) {}
     rpc SaveContentPreferences(ContentPreferencesSaveRequest) returns (ContentPreferences) {}
+    rpc ReadWordFilters(WordFiltersReadRequest) returns (WordFilters) {}
+    rpc SaveWordFilters(WordFiltersSaveRequest) returns (WordFilters) {}
     rpc Ping(ActorPingRequest) returns (ActorPingResponse) {}
 }

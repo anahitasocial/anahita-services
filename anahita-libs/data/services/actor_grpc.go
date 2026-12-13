@@ -76,6 +76,8 @@ type ActorsGRPCInterface interface {
 	// they have not chosen. Whose they may read or change is the caller's to ask.
 	ReadContentPreferences(personID int64) (map[string]string, error)
 	SaveContentPreferences(personID int64, choices map[string]string) (map[string]string, error)
+	ReadWordFilters(personID int64) ([]entities.WordFilter, error)
+	SaveWordFilters(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error)
 
 	// ReadPurgeBatch reports how far a RequestPurge has got. A batch id
 	// nobody was given comes back with a total of zero.
@@ -787,4 +789,40 @@ func (srv *ActorsGRPC) SaveContentPreferences(personID int64, choices map[string
 		return nil, err
 	}
 	return resp.GetChoices(), nil
+}
+
+// ReadWordFilters is a person's word filters (roadmap row 211 of
+// anahita-web), in the order they were made.
+func (srv *ActorsGRPC) ReadWordFilters(personID int64) ([]entities.WordFilter, error) {
+	client, err := srv.getClient()
+	if err != nil {
+		return nil, err
+	}
+	if client == nil {
+		return nil, errors.New("the graph service is not configured")
+	}
+	resp, err := client.ReadWordFilters(context.Background(), &graphpb.WordFiltersReadRequest{PersonId: personID})
+	if err != nil {
+		return nil, err
+	}
+	return WordFiltersFromGrpc(resp.GetFilters()), nil
+}
+
+// SaveWordFilters replaces a person's word filters with these.
+func (srv *ActorsGRPC) SaveWordFilters(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error) {
+	client, err := srv.getClient()
+	if err != nil {
+		return nil, err
+	}
+	if client == nil {
+		return nil, errors.New("the graph service is not configured")
+	}
+	resp, err := client.SaveWordFilters(context.Background(), &graphpb.WordFiltersSaveRequest{
+		PersonId: personID,
+		Filters:  WordFiltersToGrpc(filters),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return WordFiltersFromGrpc(resp.GetFilters()), nil
 }

@@ -75,3 +75,23 @@ func TestAThreadWithNothingHiddenIsUnchanged(t *testing.T) {
 		t.Errorf("an empty thread came back as %v", got)
 	}
 }
+
+// A reply one of the viewer's word filters hides goes with everything
+// under it; one a filter only warns of stays (roadmap row 211 of
+// anahita-web).
+func TestAReplyAFilterHidesGoesWithEverythingUnderIt(t *testing.T) {
+	hide := []entities.FilterMatch{{ID: 1, Name: "Spoilers", Action: entities.FilterActionHide}}
+	warn := []entities.FilterMatch{{ID: 2, Name: "Gossip", Action: entities.FilterActionWarn}}
+	thread := []*entities.AnahitaNode{
+		reply(10, 1, false),
+		reply(11, 1, false),
+		reply(12, 11, false),
+		reply(13, 12, false),
+		reply(14, 10, false),
+	}
+	thread[1].Filtered = hide
+	thread[4].Filtered = warn
+	if got := idsOf(WithoutFiltered(thread)); !equal(got, 10, 14) {
+		t.Errorf("kept %v, want 10 and 14", got)
+	}
+}

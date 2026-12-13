@@ -89,6 +89,7 @@ func (h *mediumHandler) Thread(c echo.Context) error {
 	looksAfter := permissions.LooksAfterThread(thread)
 	total := len(replies)
 	replies = services.VisibleInThread(replies, looksAfter)
+	replies = services.WithoutFiltered(replies)
 
 	hidden := 0
 	for _, reply := range replies {

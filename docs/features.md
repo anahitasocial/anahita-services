@@ -138,7 +138,7 @@ is gathered at the end, [for planning](#not-built).
 | Block accounts | yes | |
 | Mute accounts | yes | For a day, a week, a month or until lifted, with their notifications or without ([Permissions](permissions.md#mutes)) |
 | Block whole servers (personal) | yes | Nothing from the server, or one under it, is shown; follows with people there end both ways ([Permissions](permissions.md#blocking-a-server)) |
-| Word filters | planned | Each person's own, as on Mastodon and Pixelfed: words, where they apply, Warn, Blur or Hide, an end: [Word filters](plans/word-filters.md) (row 211) |
+| Word filters | yes | Each person's own, as on Mastodon and Pixelfed: words, where they apply, Warn, Blur or Hide, an end, and single posts ([Word filters](word-filters.md)) |
 | Hide follower and following lists | yes | Who may see them, never wider than the profile; the counts stay ([Permissions](permissions.md#who-sees-a-profiles-followers-and-whom-it-follows)) |
 | Choose whether posts are searchable | yes | Whether other servers may find them ([Federation](federation.md)) |
 | Hide from search engines | yes | Each profile's choice, off for people who sign up: its pages ask search engines not to index them ([Web shell](web-shell.md#search-engines)) |
@@ -230,7 +230,6 @@ Every **no** and **planned** above, gathered for planning.
 6. Podcast feeds: [Podcasts](plans/podcasts.md)
 7. Signing in with an organisation's accounts:
    [Signing in with an organisation's accounts](plans/organisation-sign-in.md)
-8. Word filters: [Word filters](plans/word-filters.md)
 
 **Decided against, or put off, with why:**
 

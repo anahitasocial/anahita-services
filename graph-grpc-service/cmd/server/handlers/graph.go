@@ -58,7 +58,7 @@ func (h *graphHandler) BrowseConnectionNodes(ctx context.Context, req *graphpb.B
 	if err != nil {
 		return &graphpb.BrowseConnectionNodesResponse{}, err
 	}
-	decoratePosts(h.env, viewer.ID, result, includes{})
+	decoratePosts(h.env, viewer.ID, result, includes{Place: filterPlace(req.GetPlace())})
 
 	return &graphpb.BrowseConnectionNodesResponse{
 		Nodes: services.NodesToGrpc(result),

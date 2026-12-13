@@ -51,6 +51,10 @@ message MediumBrowseRequest {
 
     // The viewer's own drafts, which no other list holds, and none else.
     bool drafts = 12;
+    // Where the posts are read, for the viewer's word filters: "profiles"
+    // for a profile's, "public" for everybody's, "" for none (roadmap row
+    // 211 of anahita-web).
+    string place = 13;
 }
 
 message MediumBrowseResponse {

@@ -36,4 +36,7 @@ type MediaGRPCBrowseRequest struct {
 	Library bool `validate:"omitempty"`
 	// The viewer's own drafts on this profile.
 	Drafts bool `validate:"omitempty"`
+	// Where the posts are read, for the viewer's word filters
+	// (entities.ListPlace); "" for none.
+	Place string
 }

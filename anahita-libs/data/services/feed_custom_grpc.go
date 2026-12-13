@@ -24,7 +24,7 @@ type FeedCustomGRPCConfigInterface interface {
 type FeedCustomGRPCInterface interface {
 	// Browse returns a page of the feed def describes, owned by ownerID,
 	// older than the cursor, as viewer may see it.
-	Browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
+	Browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer, place string) ([]*entities.AnahitaNode, error)
 }
 
 func NewFeedCustomGRPC(config FeedCustomGRPCConfigInterface) FeedCustomGRPCInterface {
@@ -47,7 +47,7 @@ func (srv *FeedCustomGRPC) getClient() (graphpb.FeedCustomServiceClient, error) 
 	return graphpb.NewFeedCustomServiceClient(conn), nil
 }
 
-func (srv *FeedCustomGRPC) Browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+func (srv *FeedCustomGRPC) Browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer, place string) ([]*entities.AnahitaNode, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return nil, err
@@ -57,6 +57,7 @@ func (srv *FeedCustomGRPC) Browse(def *feeds.Definition, ownerID int64, before f
 		Definition: string(def.JSON()),
 		OwnerId:    ownerID,
 		Limit:      limit,
+		Place:      place,
 		Viewer: &graphpb.Viewer{
 			Id:         viewer.ID,
 			PersonType: viewer.PersonType,

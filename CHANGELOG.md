@@ -14,6 +14,15 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Added
 
+- Word filters, each person's own: words and phrases that fold, blur or
+  leave out the posts they read, in the places they choose (home and
+  custom feeds, notifications, Explore and search, replies, profiles),
+  until they end; and single posts, whatever they say. Twenty filters of
+  ten words at most. `GET` and `POST /people/:id/word-filters`, `PATCH`
+  and `DELETE /people/:id/word-filters/:filter_id`, and its `posts`; every
+  post a filter matches is sent with `filtered`, and one a Hide filter
+  matches is left out ([Word filters](docs/word-filters.md)). A new table,
+  `word_filters`, made by the migration job.
 - `GET /groups/` and `GET /channels/` take `oid` and `filter=administering`:
   only the groups or channels that person is an admin of. The web app's
   Administering tab asked for this and got every one; Add to collection

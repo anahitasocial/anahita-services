@@ -787,6 +787,73 @@
         ],
         "type": "object"
       },
+      "FilterMatch": {
+        "description": "FilterMatch is a filter that matched a post: said with the post, to the person whose filter it is alone.",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "words": {
+            "description": "The words of it the post has; none when the post was added to it.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "action",
+          "words"
+        ],
+        "type": "object"
+      },
+      "FilterWord": {
+        "description": "FilterWord is one word or phrase of a filter.",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "whole_word": {
+            "description": "Matched as a whole word, with no letter or digit just before or after it; otherwise anywhere, inside other words too.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text",
+          "whole_word"
+        ],
+        "type": "object"
+      },
+      "FilterWordRequest": {
+        "description": "FilterWordRequest is one word or phrase of a filter.",
+        "properties": {
+          "text": {
+            "description": "2 to 40 characters.",
+            "type": "string"
+          },
+          "whole_word": {
+            "description": "Matched only standing alone, with no letter or digit just before or after it; otherwise inside other words too.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text",
+          "whole_word"
+        ],
+        "type": "object"
+      },
       "Image": {
         "description": "Image is one size of a picture.",
         "properties": {
@@ -1046,6 +1113,13 @@
             },
             "type": "array"
           },
+          "filtered": {
+            "description": "The viewer's word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.",
+            "items": {
+              "$ref": "#/components/schemas/FilterMatch"
+            },
+            "type": "array"
+          },
           "hidden": {
             "description": "On a reply: hidden from its thread. Sent only to somebody who may show it again.",
             "type": "boolean"
@@ -1293,6 +1367,13 @@
             "description": "The images of a photo post, in order. The first is the one portrait_urls shows.",
             "items": {
               "$ref": "#/components/schemas/PhotoFile"
+            },
+            "type": "array"
+          },
+          "filtered": {
+            "description": "The viewer's word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.",
+            "items": {
+              "$ref": "#/components/schemas/FilterMatch"
             },
             "type": "array"
           },
@@ -1713,6 +1794,13 @@
             },
             "type": "array"
           },
+          "filtered": {
+            "description": "The viewer's word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.",
+            "items": {
+              "$ref": "#/components/schemas/FilterMatch"
+            },
+            "type": "array"
+          },
           "follower_count": {
             "description": "How many follow it, on a profile.",
             "format": "int64",
@@ -1999,6 +2087,13 @@
             "description": "The pictures of a photo post, in order.",
             "items": {
               "$ref": "#/components/schemas/PhotoFile"
+            },
+            "type": "array"
+          },
+          "filtered": {
+            "description": "The viewer's word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.",
+            "items": {
+              "$ref": "#/components/schemas/FilterMatch"
             },
             "type": "array"
           },
@@ -2666,6 +2761,69 @@
         },
         "required": [
           "kind"
+        ],
+        "type": "object"
+      },
+      "WordFilter": {
+        "description": "WordFilter is one filter.",
+        "properties": {
+          "action": {
+            "description": "What it does: one of FilterActions.",
+            "type": "string"
+          },
+          "ends_at": {
+            "description": "When it ends, or nil for never. An ended filter is kept, and matches nothing until it is started again.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its number among its owner's filters, given when it is added.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "What it is called, and what a folded post says: \"Filtered: <name>\".",
+            "type": "string"
+          },
+          "places": {
+            "description": "Where it applies: one or more of FilterPlaces.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "posts": {
+            "description": "Posts added to it one by one, which it matches whatever they say.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "words": {
+            "description": "The words and phrases it matches.",
+            "items": {
+              "$ref": "#/components/schemas/FilterWord"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "words",
+          "places",
+          "action",
+          "posts"
         ],
         "type": "object"
       },
@@ -5239,6 +5397,24 @@
         ],
         "type": "object"
       },
+      "actor.WordFilters": {
+        "description": "WordFilters is a person's word filters (roadmap row 211 of anahita-web), in the order they were made.",
+        "properties": {
+          "filters": {
+            "items": {
+              "$ref": "#/components/schemas/WordFilter"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "filters"
+        ],
+        "type": "object"
+      },
       "atproto.FollowersPreview": {
         "description": "FollowersPreview says how many follow the account on Bluesky, before they are brought here.",
         "properties": {
@@ -7755,6 +7931,13 @@
             "description": "When it was made.",
             "format": "date-time",
             "type": "string"
+          },
+          "filtered": {
+            "description": "The reader's word filters that the post it is about matches, each with the words of it the post has: folded, or its pictures blurred. One a Hide filter matches is not sent (roadmap row 211 of anahita-web).",
+            "items": {
+              "$ref": "#/components/schemas/FilterMatch"
+            },
+            "type": "array"
           },
           "id": {
             "description": "Its id.",
@@ -38017,6 +38200,473 @@
           "people"
         ],
         "x-handler": "actor/cmd/api/handlers.(*personHandler).ApproveTag",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/people/{id}/word-filters": {
+      "get": {
+        "description": "Words and phrases that fold, blur or hide the posts they read, in the places they choose, until they end; in the order they were made. The viewer's own alone. Each post a filter matches is sent with `filtered`, the filters and the words of each it has; one a Hide filter matches is left out.\n\nWho may call it: somebody signed in.",
+        "operationId": "getPeopleByIdWordFilters",
+        "parameters": [
+          {
+            "description": "The person's id: the viewer's own.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/actor.WordFilters"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "they are not the viewer's own"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A person's word filters",
+        "tags": [
+          "people"
+        ],
+        "x-handler": "actor/cmd/api/handlers.(*personHandler).BrowseWordFilters",
+        "x-viewer": "signed_in"
+      },
+      "post": {
+        "description": "Twenty at most, each with up to ten words or phrases of 2 to 40 characters. Left out, it applies in every place and warns. Given `post_id`, it starts with that post and needs no word.\n\nWho may call it: somebody signed in.",
+        "operationId": "postPeopleByIdWordFilters",
+        "parameters": [
+          {
+            "description": "The person's id: the viewer's own.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "action": {
+                    "description": "What it does: `warn`, `blur` or `hide`.",
+                    "type": "string"
+                  },
+                  "ends_in": {
+                    "description": "How long from now it lasts, in seconds: 1800, 3600, 21600, 43200, 86400 or 604800; 0 for never.",
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "name": {
+                    "description": "What it is called, up to 100 characters.",
+                    "type": "string"
+                  },
+                  "places": {
+                    "description": "Where it applies: `home`, `notifications`, `public`, `threads`, `profiles`.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "post_id": {
+                    "description": "A post the new filter matches whatever it says, when one is added from the post's menu; left out of a change.",
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "words": {
+                    "description": "Its words and phrases, 10 at most; given, they replace the ones it had.",
+                    "items": {
+                      "$ref": "#/components/schemas/FilterWordRequest"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordFilter"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`word_filter_invalid`, said in its description; `word_filters_full`; or not well formed"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "they are not the viewer's own"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a word filter",
+        "tags": [
+          "people"
+        ],
+        "x-handler": "actor/cmd/api/handlers.(*personHandler).AddWordFilter",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/people/{id}/word-filters/{filter_id}": {
+      "delete": {
+        "description": "Who may call it: somebody signed in.",
+        "operationId": "deletePeopleByIdWordFiltersByFilterId",
+        "parameters": [
+          {
+            "description": "The person's id: the viewer's own.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The filter's id among theirs.",
+            "in": "path",
+            "name": "filter_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "they are not the viewer's own"
+          },
+          "404": {
+            "description": "they have no such filter"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a word filter",
+        "tags": [
+          "people"
+        ],
+        "x-handler": "actor/cmd/api/handlers.(*personHandler).DeleteWordFilter",
+        "x-viewer": "signed_in"
+      },
+      "patch": {
+        "description": "What is left out stays as it was; words given replace the ones it had.\n\nWho may call it: somebody signed in.",
+        "operationId": "patchPeopleByIdWordFiltersByFilterId",
+        "parameters": [
+          {
+            "description": "The person's id: the viewer's own.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The filter's id, when one is changed.",
+            "in": "path",
+            "name": "filter_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "action": {
+                    "description": "What it does: `warn`, `blur` or `hide`.",
+                    "type": "string"
+                  },
+                  "ends_in": {
+                    "description": "How long from now it lasts, in seconds: 1800, 3600, 21600, 43200, 86400 or 604800; 0 for never.",
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "name": {
+                    "description": "What it is called, up to 100 characters.",
+                    "type": "string"
+                  },
+                  "places": {
+                    "description": "Where it applies: `home`, `notifications`, `public`, `threads`, `profiles`.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "post_id": {
+                    "description": "A post the new filter matches whatever it says, when one is added from the post's menu; left out of a change.",
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "words": {
+                    "description": "Its words and phrases, 10 at most; given, they replace the ones it had.",
+                    "items": {
+                      "$ref": "#/components/schemas/FilterWordRequest"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordFilter"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`word_filter_invalid`, said in its description, or not well formed"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "they are not the viewer's own"
+          },
+          "404": {
+            "description": "they have no such filter"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a word filter",
+        "tags": [
+          "people"
+        ],
+        "x-handler": "actor/cmd/api/handlers.(*personHandler).EditWordFilter",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/people/{id}/word-filters/{filter_id}/posts": {
+      "post": {
+        "description": "The filter then matches it whatever it says: Filter this post, in a post's menu. Ten posts in a filter at most.\n\nWho may call it: somebody signed in.",
+        "operationId": "postPeopleByIdWordFiltersByFilterIdPosts",
+        "parameters": [
+          {
+            "description": "The person's id: the viewer's own.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The filter's id among theirs.",
+            "in": "path",
+            "name": "filter_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordFilter"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`word_filter_invalid`, `word_filters_full`, or not well formed"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "they are not the viewer's own"
+          },
+          "404": {
+            "description": "they have no such filter"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a post to a word filter",
+        "tags": [
+          "people"
+        ],
+        "x-handler": "actor/cmd/api/handlers.(*personHandler).AddWordFilterPost",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/people/{id}/word-filters/{filter_id}/posts/{post_id}": {
+      "delete": {
+        "description": "Who may call it: somebody signed in.",
+        "operationId": "deletePeopleByIdWordFiltersByFilterIdPostsByPostId",
+        "parameters": [
+          {
+            "description": "The person's id: the viewer's own.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The filter's id among theirs.",
+            "in": "path",
+            "name": "filter_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The post, in the path when one is taken out, in the body when one is added.",
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordFilter"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`word_filter_invalid`: the filter would be left with nothing in it"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "they are not the viewer's own"
+          },
+          "404": {
+            "description": "they have no such filter"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take a post out of a word filter",
+        "tags": [
+          "people"
+        ],
+        "x-handler": "actor/cmd/api/handlers.(*personHandler).DeleteWordFilterPost",
         "x-viewer": "signed_in"
       }
     },

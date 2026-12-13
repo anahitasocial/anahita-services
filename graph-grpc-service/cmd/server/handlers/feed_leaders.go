@@ -30,7 +30,7 @@ func (h *feedLeadersHandler) Browse(ctx context.Context, req *graphpb.FeedLeader
 		return nil, err
 	}
 
-	decoratePosts(h.env, viewer.ID, results, includes{})
+	decoratePosts(h.env, viewer.ID, results, includes{Place: entities.FilterPlaceHome})
 	markThreads(h.env, results)
 
 	return &graphpb.FeedLeadersBrowseResponse{

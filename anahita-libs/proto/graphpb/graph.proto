@@ -67,6 +67,10 @@ message BrowseConnectionNodesRequest {
     // Only the ones of this kind: people with an account here, who are the
     // only ones an invitation reaches.
     string node_type = 17;
+    // Where the posts are read, for the viewer's word filters: "public"
+    // for a hashtag's or a location's posts, "" for none (roadmap row 211
+    // of anahita-web).
+    string place = 18;
 }
 
 message BrowseConnectionNodesResponse {

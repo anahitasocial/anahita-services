@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"anahita-libs/constants"
+	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
 	an_mw "anahita-libs/middleware"
 	"anahita-libs/permissions"
@@ -60,6 +61,7 @@ func TaggedWith(c echo.Context, r TagReaders, edgeType string) error {
 	graphReq.OrderingDir = req.OrderingDir
 	graphReq.Viewer = viewer
 	graphReq.AccessCheck = true
+	graphReq.Place = entities.FilterPlacePublic
 	nodes, total, err := r.Graph.BrowseConnectionNodes(graphReq)
 	if err != nil {
 		log.Println(err)

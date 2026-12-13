@@ -259,6 +259,7 @@ func grpcToGraphNode(m *graphpb.Node) *entities.AnahitaNode {
 	}
 
 	n.Tags = postTagsFromGrpc(m.Tags)
+	n.Filtered = filterMatchesFromGrpc(m.Filtered)
 
 	return n
 }
@@ -410,6 +411,7 @@ func NodeToGrpc(node *entities.AnahitaNode) *graphpb.Node {
 	}
 
 	grpcNode.Tags = PostTagsToGrpc(node.Tags)
+	grpcNode.Filtered = FilterMatchesToGrpc(node.Filtered)
 
 	return grpcNode
 }

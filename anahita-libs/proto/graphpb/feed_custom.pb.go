@@ -33,10 +33,14 @@ type FeedCustomBrowseRequest struct {
 	OwnerId int64 `protobuf:"varint,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
 	// The last post of the page before: its time, in seconds, and its id.
 	// Both 0 for the first page.
-	BeforeTime    int64   `protobuf:"varint,3,opt,name=before_time,json=beforeTime,proto3" json:"before_time,omitempty"`
-	BeforeId      int64   `protobuf:"varint,4,opt,name=before_id,json=beforeId,proto3" json:"before_id,omitempty"`
-	Limit         uint64  `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"`
-	Viewer        *Viewer `protobuf:"bytes,6,opt,name=viewer,proto3" json:"viewer,omitempty"`
+	BeforeTime int64   `protobuf:"varint,3,opt,name=before_time,json=beforeTime,proto3" json:"before_time,omitempty"`
+	BeforeId   int64   `protobuf:"varint,4,opt,name=before_id,json=beforeId,proto3" json:"before_id,omitempty"`
+	Limit      uint64  `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"`
+	Viewer     *Viewer `protobuf:"bytes,6,opt,name=viewer,proto3" json:"viewer,omitempty"`
+	// Where it is read, for the viewer's word filters: "home" for a feed,
+	// "public" for Explore, "" for none, as when a collection is gathered
+	// from it (roadmap row 211 of anahita-web).
+	Place         string `protobuf:"bytes,7,opt,name=place,proto3" json:"place,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -113,6 +117,13 @@ func (x *FeedCustomBrowseRequest) GetViewer() *Viewer {
 	return nil
 }
 
+func (x *FeedCustomBrowseRequest) GetPlace() string {
+	if x != nil {
+		return x.Place
+	}
+	return ""
+}
+
 type FeedCustomBrowseResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Nodes         []*Node                `protobuf:"bytes,1,rep,name=nodes,proto3" json:"nodes,omitempty"`
@@ -161,7 +172,7 @@ var File_proto_graphpb_feed_custom_proto protoreflect.FileDescriptor
 
 const file_proto_graphpb_feed_custom_proto_rawDesc = "" +
 	"\n" +
-	"\x1fproto/graphpb/feed_custom.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x18proto/graphpb/node.proto\"\xcf\x01\n" +
+	"\x1fproto/graphpb/feed_custom.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x18proto/graphpb/node.proto\"\xe5\x01\n" +
 	"\x17FeedCustomBrowseRequest\x12\x1e\n" +
 	"\n" +
 	"definition\x18\x01 \x01(\tR\n" +
@@ -171,7 +182,8 @@ const file_proto_graphpb_feed_custom_proto_rawDesc = "" +
 	"beforeTime\x12\x1b\n" +
 	"\tbefore_id\x18\x04 \x01(\x03R\bbeforeId\x12\x14\n" +
 	"\x05limit\x18\x05 \x01(\x04R\x05limit\x12%\n" +
-	"\x06viewer\x18\x06 \x01(\v2\r.graph.ViewerR\x06viewer\"=\n" +
+	"\x06viewer\x18\x06 \x01(\v2\r.graph.ViewerR\x06viewer\x12\x14\n" +
+	"\x05place\x18\a \x01(\tR\x05place\"=\n" +
 	"\x18FeedCustomBrowseResponse\x12!\n" +
 	"\x05nodes\x18\x01 \x03(\v2\v.graph.NodeR\x05nodes2^\n" +
 	"\x11FeedCustomService\x12I\n" +

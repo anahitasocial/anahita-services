@@ -220,3 +220,20 @@ func VisibleInThread(replies []*entities.AnahitaNode, seesHidden bool) []*entiti
 
 	return visible
 }
+
+// WithoutFiltered leaves out of a thread the replies one of the viewer's
+// word filters hides, and what answers them, as a hidden reply's branch
+// goes (roadmap row 211 of anahita-web). Replies come oldest first, so
+// that each one's parent comes before it.
+func WithoutFiltered(replies []*entities.AnahitaNode) []*entities.AnahitaNode {
+	gone := map[int64]bool{}
+	kept := make([]*entities.AnahitaNode, 0, len(replies))
+	for _, reply := range replies {
+		if entities.HiddenByFilter(reply) || gone[reply.ParentID] {
+			gone[reply.ID] = true
+			continue
+		}
+		kept = append(kept, reply)
+	}
+	return kept
+}

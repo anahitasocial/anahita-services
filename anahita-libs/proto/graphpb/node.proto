@@ -217,6 +217,19 @@ message Node {
     // (include=tags; roadmap row 204 of anahita-web). Absent when not read,
     // so that "not read" is told apart from "none".
     PostTags tags = 111;
+
+    // The viewer's word filters this post matches, in the place it is read
+    // (roadmap row 211 of anahita-web); none for a post no filter matches.
+    repeated FilterMatch filtered = 112;
+}
+
+// One of the viewer's word filters that a post matches: the words of it
+// the post has, none when the post was added to it.
+message FilterMatch {
+    int64 id = 1;
+    string name = 2;
+    string action = 3;
+    repeated string words = 4;
 }
 
 // The tags of one post: what it is tagged with, and who it mentions.

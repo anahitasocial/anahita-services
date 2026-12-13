@@ -230,7 +230,11 @@ type MediumBrowseRequest struct {
 	// for, with what is in the library only, which no other list holds.
 	Library bool `protobuf:"varint,11,opt,name=library,proto3" json:"library,omitempty"`
 	// The viewer's own drafts, which no other list holds, and none else.
-	Drafts        bool `protobuf:"varint,12,opt,name=drafts,proto3" json:"drafts,omitempty"`
+	Drafts bool `protobuf:"varint,12,opt,name=drafts,proto3" json:"drafts,omitempty"`
+	// Where the posts are read, for the viewer's word filters: "profiles"
+	// for a profile's, "public" for everybody's, "" for none (roadmap row
+	// 211 of anahita-web).
+	Place         string `protobuf:"bytes,13,opt,name=place,proto3" json:"place,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -347,6 +351,13 @@ func (x *MediumBrowseRequest) GetDrafts() bool {
 		return x.Drafts
 	}
 	return false
+}
+
+func (x *MediumBrowseRequest) GetPlace() string {
+	if x != nil {
+		return x.Place
+	}
+	return ""
 }
 
 type MediumBrowseResponse struct {
@@ -2765,7 +2776,7 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\alibrary\x18\a \x01(\bR\alibrary\x12\x16\n" +
 	"\x06drafts\x18\b \x01(\bR\x06drafts\"+\n" +
 	"\x13MediumCountResponse\x12\x14\n" +
-	"\x05total\x18\x01 \x01(\x04R\x05total\"\xeb\x02\n" +
+	"\x05total\x18\x01 \x01(\x04R\x05total\"\x81\x03\n" +
 	"\x13MediumBrowseRequest\x12\x14\n" +
 	"\x05types\x18\x01 \x03(\tR\x05types\x12\x19\n" +
 	"\bowner_id\x18\x02 \x01(\x03R\aownerId\x12\x1a\n" +
@@ -2779,7 +2790,8 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\x0finclude_replies\x18\n" +
 	" \x01(\bR\x0eincludeReplies\x12\x18\n" +
 	"\alibrary\x18\v \x01(\bR\alibrary\x12\x16\n" +
-	"\x06drafts\x18\f \x01(\bR\x06drafts\"9\n" +
+	"\x06drafts\x18\f \x01(\bR\x06drafts\x12\x14\n" +
+	"\x05place\x18\r \x01(\tR\x05place\"9\n" +
 	"\x14MediumBrowseResponse\x12!\n" +
 	"\x05media\x18\x01 \x03(\v2\v.graph.NodeR\x05media\"J\n" +
 	"\x11MediumReadRequest\x12\x0e\n" +

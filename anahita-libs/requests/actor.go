@@ -296,3 +296,64 @@ type PersonEditContentPreferencesRequest struct {
 	// `show`, `warn` or `hide`. A kind left out stays as it was.
 	Choices map[string]string `json:"choices" validate:"required"`
 }
+
+// PersonWordFiltersRequest names whose word filters are read: the viewer's
+// own (roadmap row 211 of anahita-web).
+type PersonWordFiltersRequest struct {
+	// The person's id: the viewer's own.
+	ID int64 `param:"id" validate:"required,numeric"`
+}
+
+// PersonWordFilterRequest names one of a person's word filters.
+type PersonWordFilterRequest struct {
+	// The person's id: the viewer's own.
+	ID int64 `param:"id" validate:"required,numeric"`
+	// The filter's id among theirs.
+	FilterID int64 `param:"filter_id" validate:"required,numeric"`
+}
+
+// FilterWordRequest is one word or phrase of a filter.
+type FilterWordRequest struct {
+	// 2 to 40 characters.
+	Text string `json:"text"`
+	// Matched only standing alone, with no letter or digit just before or
+	// after it; otherwise inside other words too.
+	WholeWord bool `json:"whole_word"`
+}
+
+// PersonEditWordFilterRequest adds a word filter, or changes one: what is
+// left out of a change stays as it was.
+type PersonEditWordFilterRequest struct {
+	// The person's id: the viewer's own.
+	ID int64 `param:"id" validate:"required,numeric"`
+	// The filter's id, when one is changed.
+	FilterID int64 `param:"filter_id"`
+	// What it is called, up to 100 characters.
+	Name *string `json:"name"`
+	// Its words and phrases, 10 at most; given, they replace the ones it
+	// had.
+	Words *[]FilterWordRequest `json:"words"`
+	// Where it applies: `home`, `notifications`, `public`, `threads`,
+	// `profiles`.
+	Places *[]string `json:"places"`
+	// What it does: `warn`, `blur` or `hide`.
+	Action *string `json:"action"`
+	// How long from now it lasts, in seconds: 1800, 3600, 21600, 43200,
+	// 86400 or 604800; 0 for never.
+	EndsIn *int64 `json:"ends_in"`
+	// A post the new filter matches whatever it says, when one is added
+	// from the post's menu; left out of a change.
+	PostID int64 `json:"post_id"`
+}
+
+// PersonWordFilterPostRequest adds a post to a word filter, or takes one
+// out.
+type PersonWordFilterPostRequest struct {
+	// The person's id: the viewer's own.
+	ID int64 `param:"id" validate:"required,numeric"`
+	// The filter's id among theirs.
+	FilterID int64 `param:"filter_id" validate:"required,numeric"`
+	// The post, in the path when one is taken out, in the body when one is
+	// added.
+	PostID int64 `param:"post_id" json:"post_id"`
+}
