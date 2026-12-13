@@ -28,7 +28,7 @@ type Handlers struct {
 
 func NewHandlers(env *Env) *Handlers {
 	return &Handlers{
-		Actors:      &actorsHandler{env},
+		Actors:      newActorsHandler(env),
 		Preferences: &preferencesHandler{env},
 		Dismissals:  &dismissalsHandler{env},
 		Interests:   &interestsHandler{env},

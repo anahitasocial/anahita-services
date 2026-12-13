@@ -326,33 +326,36 @@ LIMIT ?`
 // Their public posts carry hashtags the viewer has used or liked. With
 // which hashtags. Only public posts are looked at: the hashtags come back
 // as the reason, and a reason must not say what is in a post the viewer
-// could not read.
+// could not read. The viewer's hashtags are gathered once, first: asked
+// as `IN (...)` beside each candidate post, they were gathered again for
+// every one, a second on banu.io (2026-12-13).
 const signalSharedInterest = `
+WITH interests AS (
+    SELECT DISTINCT interest.node_a_id AS id
+    FROM edges AS interest
+    JOIN nodes AS mine ON mine.id = interest.node_b_id
+    WHERE interest.type = ?
+      AND mine.created_at > ?
+      AND (
+          mine.created_by = ?
+          OR EXISTS (
+              SELECT 1
+              FROM edges AS liked
+              WHERE liked.type = ?
+                AND liked.node_a_id = ?
+                AND liked.node_b_id = mine.id
+          )
+      )
+)
 SELECT c.id, COUNT(DISTINCT theirs.node_a_id), GROUP_CONCAT(DISTINCT theirs.node_a_id ORDER BY theirs.node_a_id)
-FROM edges AS theirs
+FROM interests
+JOIN edges AS theirs ON theirs.node_a_id = interests.id
 JOIN nodes AS post ON post.id = theirs.node_b_id
 JOIN nodes AS c ON c.id = post.owner_id
 WHERE theirs.type = ?
   AND post.created_at > ?
   AND post.access = 'public'
   AND post.deleted_at IS NULL
-  AND theirs.node_a_id IN (
-      SELECT interest.node_a_id
-      FROM edges AS interest
-      JOIN nodes AS mine ON mine.id = interest.node_b_id
-      WHERE interest.type = ?
-        AND mine.created_at > ?
-        AND (
-            mine.created_by = ?
-            OR EXISTS (
-                SELECT 1
-                FROM edges AS liked
-                WHERE liked.type = ?
-                  AND liked.node_a_id = ?
-                  AND liked.node_b_id = mine.id
-            )
-        )
-  )
   AND {{eligible}}
 GROUP BY c.id
 ORDER BY 2 DESC, c.id
@@ -626,9 +629,9 @@ func (r *Signals) Find(viewerID int64, kind string, useActivity, onlyColdStart b
 			query:  signalSharedInterest,
 			args: with([]any{
 				an_const.EdgeTagHashtagType, now.Add(-constants.InterestWindow),
-				an_const.EdgeTagHashtagType, now.Add(-constants.InterestWindow),
 				viewerID,
 				an_const.EdgeBaseLikeEntityType, viewerID,
+				an_const.EdgeTagHashtagType, now.Add(-constants.InterestWindow),
 			}, limit),
 			needsActivity: true,
 		},

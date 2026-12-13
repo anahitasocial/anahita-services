@@ -225,7 +225,7 @@ func (h *similarHandler) SimilarProfiles(c echo.Context) error {
 	}
 	kept := all[req.Start:min(req.Start+req.Limit, len(all))]
 
-	actors := (&actorsHandler{h.Env}).readActors(kept, viewer)
+	actors := (&actorsHandler{Env: h.Env}).readActors(kept, viewer)
 	list := make([]*entities.AnahitaNode, 0, len(actors))
 	for _, actor := range actors {
 		list = append(list, actor)
@@ -371,21 +371,21 @@ func (h *similarHandler) forViewer(ranked []scoring.Suggestion, viewer *entities
 }
 
 // notFollowed leaves out the profiles the viewer follows, or asked to
-// follow: a similar profile is one to find, and those are found already
-// (the user, 2026-12-13). Nothing is asked for a visitor. When the social
+// follow: a similar profile or a suggestion is one to find, and those are
+// found already (the user, 2026-12-13). Nothing is asked for a visitor. When the social
 // graph cannot say, all of them are kept: the Follow buttons beside them
 // say Following, which is better than no list.
-func (h *similarHandler) notFollowed(kept []scoring.Suggestion, viewer *entities.Viewer) []scoring.Suggestion {
-	if !signedIn(viewer) || len(kept) == 0 || h.Srv.SocialgraphGRPC == nil {
+func (env *Env) notFollowed(kept []scoring.Suggestion, viewer *entities.Viewer) []scoring.Suggestion {
+	if !signedIn(viewer) || len(kept) == 0 || env.Srv.SocialgraphGRPC == nil {
 		return kept
 	}
 	ids := make([]int64, 0, len(kept))
 	for _, each := range kept {
 		ids = append(ids, each.ActorID)
 	}
-	rels, err := h.Srv.SocialgraphGRPC.Browse(ids, viewer.ID)
+	rels, err := env.Srv.SocialgraphGRPC.Browse(ids, viewer.ID)
 	if err != nil {
-		log.Println("similar: whom the viewer follows:", err)
+		log.Println("recommendations: whom the viewer follows:", err)
 		return kept
 	}
 	left := make([]scoring.Suggestion, 0, len(kept))
@@ -552,6 +552,8 @@ type kept[T any] struct {
 	mu    sync.Mutex
 	ranks map[string]keptOne[T]
 	now   func() time.Time
+	// The most kept at once; past it, the oldest go.
+	most int
 }
 
 type keptOne[T any] struct {
@@ -560,7 +562,11 @@ type keptOne[T any] struct {
 }
 
 func newKept[T any]() *kept[T] {
-	return &kept[T]{ranks: map[string]keptOne[T]{}, now: time.Now}
+	return newKeptAtMost[T](constants.SimilarKeptMost)
+}
+
+func newKeptAtMost[T any](most int) *kept[T] {
+	return &kept[T]{ranks: map[string]keptOne[T]{}, now: time.Now, most: most}
 }
 
 // get is what is kept for key, or what work gives, kept for `keptFor`.
@@ -582,7 +588,7 @@ func (k *kept[T]) get(key string, keptFor time.Duration, work func() (T, error))
 
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	if len(k.ranks) >= constants.SimilarKeptMost {
+	if len(k.ranks) >= k.most {
 		for key, each := range k.ranks {
 			if !now.Before(each.until) {
 				delete(k.ranks, key)
@@ -590,7 +596,7 @@ func (k *kept[T]) get(key string, keptFor time.Duration, work func() (T, error))
 		}
 		// Still full: begin again, rather than keep track of which is
 		// oldest.
-		if len(k.ranks) >= constants.SimilarKeptMost {
+		if len(k.ranks) >= k.most {
 			k.ranks = map[string]keptOne[T]{}
 		}
 	}

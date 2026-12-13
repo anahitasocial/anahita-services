@@ -165,6 +165,8 @@ Whatever the reason, a profile is left out when it is:
 
 All but the last are one clause every signal's query ends with (`eligibleCandidate`). The last is the graph's rule and is asked of the graph: the best hundred of what was found are put to `FilterVisible`, and only what it returns is sent. So is everything in `related`.
 
+What the signals found for a viewer, and when each was last active, is kept for ten minutes (`SuggestionsKeptFor`), for Home asks on every visit and working it out takes a second or more on a server of some size (banu.io, 2026-12-13): one copy for each viewer, kind, Home or onboarding, and whether what they do is used. It is ranked again on each asking, by the viewer's weights as they are and the days they chose, so a change to either counts at once. So that nothing the viewer does waits for it, whom they followed or asked to follow since (the social graph's `Browse`), and what they muted, blocked, turned down or whose server they refused (the same check as related posts'), is taken out on each asking too. Related posts and similar profiles are kept as well ([below](#related-posts-and-similar-profiles)).
+
 ## What each person chooses
 
 `GET` and `PUT /recommendations/preferences`:
@@ -253,5 +255,4 @@ Liked or followed by the same people, counted only when several did, is to come 
 
 1. **Locations somebody picks.** Only hashtags are offered in signing up and read from followed feeds; locations followed as feeds are not used yet.
 2. **Nearby.** Nothing uses where people are.
-3. **A cache for suggestions.** Each is worked out when it is asked for, which on the development data takes under a tenth of a second. What is found for related posts, and similar profiles ranked, are kept, being the same for everybody; related posts are ranked for each viewer from what is kept.
-4. **Suggested posts.** The same contract would take a second path for them.
+3. **Suggested posts.** The same contract would take a second path for them.

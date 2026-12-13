@@ -182,3 +182,14 @@ const (
 	MaxLimit     = 50
 	GateSize     = 100
 )
+
+// How long what the signals found for one viewer is kept, and when each
+// was last active: Home asks for it on every visit, and working it out
+// takes a second or more on a server of some size (banu.io, 2026-12-13).
+// Ranked again on each asking, by the viewer's weights as they are, and
+// whom they followed, muted, blocked or turned down since is taken out
+// then too.
+const (
+	SuggestionsKeptFor  = 10 * time.Minute
+	SuggestionsKeptMost = 5000
+)

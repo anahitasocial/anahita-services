@@ -16,6 +16,15 @@ Releases before v1.0.17 are described on GitHub, under
 
 - Similar profiles leave out the ones the viewer follows, or asked to
   follow.
+- Who to follow is kept for each person for ten minutes, ranked again
+  on each visit: Home no longer works it out every time, which took a
+  second or more on banu.io. A follow, a mute, a block or a Remove since
+  counts at once.
+
+### Fixed
+
+- Who to follow's shared hashtags gather the viewer's hashtags once, not
+  again for every post looked at (0.85 s to 0.54 s on banu.io).
 
 ## v1.16.4 Birth, 2026-12-12
 

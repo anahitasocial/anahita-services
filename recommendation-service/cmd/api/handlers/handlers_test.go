@@ -188,24 +188,27 @@ type fixture struct {
 	graph    *fakeGraph
 	actors   *fakeActors
 	dismiss  *fakeDismissals
+	// Whom the viewer follows: nobody, unless a test says.
+	relations *fakeRelations
 }
 
 func newFixture(t *testing.T) *fixture {
 	t.Helper()
 
 	f := &fixture{
-		t:       t,
-		echo:    echo.New(),
-		signals: &fakeSignals{found: map[string][]scoring.Hit{}},
-		prefs:   &fakePreferences{rows: map[int64]*repositories.Preferences{}},
-		graph:   &fakeGraph{hidden: map[int64]bool{}},
-		actors:  &fakeActors{},
-		dismiss: &fakeDismissals{rows: map[int64][]int64{}},
+		t:         t,
+		echo:      echo.New(),
+		signals:   &fakeSignals{found: map[string][]scoring.Hit{}},
+		prefs:     &fakePreferences{rows: map[int64]*repositories.Preferences{}},
+		graph:     &fakeGraph{hidden: map[int64]bool{}},
+		actors:    &fakeActors{},
+		dismiss:   &fakeDismissals{rows: map[int64][]int64{}},
+		relations: &fakeRelations{leads: map[int64]bool{}, follows: map[int64]bool{}},
 	}
 	f.echo.Validator = validators.NewRequestValidator(validator.New())
 	f.handlers = NewHandlers(&Env{
 		Repos: &repositories.Repositories{Signals: f.signals, Preferences: f.prefs, Dismissals: f.dismiss},
-		Srv:   &services.Services{GraphNodeGRPC: f.graph, ActorsGRPC: f.actors, SocialgraphGRPC: &fakeRelations{}},
+		Srv:   &services.Services{GraphNodeGRPC: f.graph, ActorsGRPC: f.actors, SocialgraphGRPC: f.relations},
 	})
 
 	return f
@@ -486,6 +489,7 @@ func TestPeopleWhoHideWhomTheyFollowAreNotNamed(t *testing.T) {
 	// 2 shows whom it follows to nobody else; 8 to its followers, which the
 	// viewer is; 3 never chose.
 	f.graph.graphAccess = map[int64]string{2: "admins", 8: "followers"}
+	f.relations.leads[8] = true
 
 	status, answer := f.call(f.handlers.Actors.Browse, http.MethodGet, "/?limit=5", person(1), "")
 	if status != http.StatusOK {
@@ -539,5 +543,33 @@ func TestRelatedWeightsAreTheirOwn(t *testing.T) {
 	}
 	if prefs["related_weights"].(map[string]any)[constants.ReasonSameLocation] != prefs["default_related_weights"].(map[string]any)[constants.ReasonSameLocation] {
 		t.Errorf("after reset, %v", prefs["related_weights"])
+	}
+}
+
+// What the signals found is kept for a while, for Home asks on every visit;
+// whom the viewer follows since is taken out all the same (banu.io,
+// 2026-12-13).
+func TestSuggestionsAreKeptButFollowsCountAtOnce(t *testing.T) {
+	f := newFixture(t)
+	f.signals.found = map[string][]scoring.Hit{
+		constants.ReasonFollowedByLeaders: {{ID: 4, Count: 3}, {ID: 5, Count: 2}},
+	}
+
+	_, answer := f.call(f.handlers.Actors.Browse, http.MethodGet, "/?limit=5", person(1), "")
+	if got := suggested(answer); got != "[4 5]" {
+		t.Fatalf("suggested %s, want [4 5]", got)
+	}
+	f.relations.leads[4] = true
+	_, answer = f.call(f.handlers.Actors.Browse, http.MethodGet, "/?limit=5", person(1), "")
+	if got := suggested(answer); got != "[5]" {
+		t.Errorf("suggested %s once 4 is followed, want [5]", got)
+	}
+	if f.signals.asked != 1 {
+		t.Errorf("the signals were asked %d times, want once", f.signals.asked)
+	}
+	// Another viewer has their own.
+	f.call(f.handlers.Actors.Browse, http.MethodGet, "/?limit=5", person(2), "")
+	if f.signals.asked != 2 {
+		t.Errorf("the signals were asked %d times, want twice", f.signals.asked)
 	}
 }

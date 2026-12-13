@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"time"
@@ -20,9 +21,11 @@ import (
 // Suggestions of who to follow.
 //
 // What is found, and why, is worked out here from the graph as it stands:
-// who follows whom, who was invited by whom, what was liked. No model, and
-// nothing kept from one asking to the next. Every suggestion is sent with
-// the reasons for it.
+// who follows whom, who was invited by whom, what was liked. No model.
+// What the signals found for a viewer is kept for a few minutes
+// (SuggestionsKeptFor), for Home asks on every visit; it is ranked again
+// each time, and what the viewer has done since is taken out then. Every
+// suggestion is sent with the reasons for it.
 //
 // Two things are not decided here. Who may be SUGGESTED is the signals' one
 // clause, in data/repositories. Who the viewer may SEE is the graph's rule,
@@ -31,6 +34,19 @@ import (
 
 type actorsHandler struct {
 	*Env
+	// What the signals found for a viewer, and when each was last active.
+	keptSignals *kept[signalsFound]
+}
+
+// signalsFound is what is kept for one viewer: what the signals found,
+// and when each of them was last active.
+type signalsFound struct {
+	found  map[string][]scoring.Hit
+	active map[int64]time.Time
+}
+
+func newActorsHandler(env *Env) *actorsHandler {
+	return &actorsHandler{Env: env, keptSignals: newKeptAtMost[signalsFound](constants.SuggestionsKeptMost)}
 }
 
 // ActorsRequest asks who the viewer might follow.
@@ -104,18 +120,19 @@ func (h *actorsHandler) Browse(c echo.Context) error {
 	}
 
 	now := time.Now().UTC()
+	onboarding := req.Context == constants.ContextOnboarding
 
-	found, err := h.Repos.Signals.Find(viewer.ID, req.Kind, prefs.UseActivity, req.Context == constants.ContextOnboarding, now)
+	signals, err := h.signalsFor(viewer.ID, req.Kind, prefs.UseActivity, onboarding, now)
 	if err != nil {
 		log.Println("recommendations: signals:", err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-
+	found := signals.found
 	candidates := candidateIDs(found)
-	active, err := h.Repos.Signals.LastActive(candidates)
-	if err != nil {
-		log.Println("recommendations: last active:", err)
-		return c.NoContent(http.StatusInternalServerError)
+	// A copy: what is kept is not changed.
+	active := make(map[int64]time.Time, len(signals.active))
+	for id, at := range signals.active {
+		active[id] = at
 	}
 
 	// An event that is still to come is as alive as anything is, however
@@ -138,6 +155,9 @@ func (h *actorsHandler) Browse(c echo.Context) error {
 	if len(ranked) > constants.GateSize {
 		ranked = ranked[:constants.GateSize]
 	}
+	// What the viewer did since it was found: followed, asked to follow,
+	// muted, blocked, refused a server, turned one down.
+	ranked = h.notFollowed(h.notHidden(ranked, viewer), viewer)
 	if len(ranked) == 0 {
 		return c.JSON(http.StatusOK, resp)
 	}
@@ -192,6 +212,53 @@ func (h *actorsHandler) Browse(c echo.Context) error {
 	resp.Related = h.readRelated(resp.Items, viewer)
 
 	return c.JSON(http.StatusOK, resp)
+}
+
+// signalsFor is what the signals find for a viewer, and when each was last
+// active: kept for a few minutes, the same for each kind, on Home or in
+// onboarding, and with or without what the viewer does.
+func (h *actorsHandler) signalsFor(viewerID int64, kind string, useActivity, onboarding bool, now time.Time) (signalsFound, error) {
+	work := func() (signalsFound, error) {
+		found, err := h.Repos.Signals.Find(viewerID, kind, useActivity, onboarding, now)
+		if err != nil {
+			return signalsFound{}, err
+		}
+		active, err := h.Repos.Signals.LastActive(candidateIDs(found))
+		if err != nil {
+			return signalsFound{}, err
+		}
+		return signalsFound{found: found, active: active}, nil
+	}
+	if h.keptSignals == nil {
+		return work()
+	}
+	key := fmt.Sprintf("%d:%s:%t:%t", viewerID, kind, useActivity, onboarding)
+	return h.keptSignals.get(key, constants.SuggestionsKeptFor, work)
+}
+
+// notHidden leaves out what the viewer kept from themselves since it was
+// found: a mute, a block, a refused server, one turned down. When it
+// cannot be said, all are kept: the signals left them out when found.
+func (h *actorsHandler) notHidden(ranked []scoring.Suggestion, viewer *entities.Viewer) []scoring.Suggestion {
+	if len(ranked) == 0 || h.Repos.Similar == nil {
+		return ranked
+	}
+	ids := make([]int64, 0, len(ranked))
+	for _, each := range ranked {
+		ids = append(ids, each.ActorID)
+	}
+	hidden, err := h.Repos.Similar.Hidden(viewer.ID, ids)
+	if err != nil {
+		log.Println("recommendations: what the viewer keeps from themselves:", err)
+		return ranked
+	}
+	left := make([]scoring.Suggestion, 0, len(ranked))
+	for _, each := range ranked {
+		if !hidden[each.ActorID] {
+			left = append(left, each)
+		}
+	}
+	return left
 }
 
 // candidateIDs is everybody any signal found, once each.
