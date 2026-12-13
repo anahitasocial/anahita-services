@@ -1,4 +1,4 @@
-# Related posts and profiles (roadmap row 215)
+# Related posts and similar profiles (roadmap row 215)
 
 *Planned 2026-12-12. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md) for order and dependencies.*
 
@@ -6,11 +6,21 @@
 
 | Item | Done |
 | --- | --- |
-| 1. Related posts, from collections, citations and hashtags | ⬜ |
-| 2. Related profiles, from who follows them, citations, hashtags and collections | ⬜ |
-| 3. The web app: Related under a post and on a profile | ⬜ |
+| 1. Related posts, from collections, citations, hashtags and locations | ✅ |
+| 2. Similar profiles, from collections, citations, hashtags, admins and locations | ✅ |
+| 3. The web app: Related posts beside a post, Similar people, groups, events or channels on a profile | ✅ |
 | 4. Liked or followed by the same people, once 1 to 3 have been tried | ⬜ |
-| 5. Docs in both repositories | ⬜ |
+| 5. Docs in both repositories | ✅ |
+
+**Done 2026-12-13,** items 1, 2, 3 and 5, as designed, with these changes:
+
+1. **Names** (the user, 2026-12-12): a post's are **Related posts**, of any kind, since posts are found together by what people did with them, not by looking alike; a profile's are **Similar** people, groups, events or channels, of its own kind only, never mixed. The paths are `GET /recommendations/related/posts/:id` and `GET /recommendations/similar/profiles/:id`.
+2. **Open, not only public:** what anybody signed in may read counts too, since a server set to members only has nothing more open. A visitor is still sent only what the graph lets them see.
+3. **Discoverable is a person's choice alone:** groups, events and channels make none, so they are found while they are open; a post is left out when its writer, or the person it is on, chose not to be discovered.
+4. **In the web app,** rows as Cited by has them, in a card: Related posts beside a post, under Cited by, and not on a collection's page, whose posts are its own; Similar on a profile, after its other cards, three of them on a mobile, above its posts. The same writer gives no reason line: the row shows who wrote it.
+5. **Kept in each copy of the service,** an hour for a post and a day for a profile, at most 5,000 of each kind of answer.
+
+Item 4 waits until these have been tried.
 
 ## Context
 
@@ -18,7 +28,7 @@ Asked for by the user on 2026-12-12: related or similar items from the
 graph, for posts and for profiles alike. Two nodes are related when the
 same edges lead to both. No model and nothing learned: the recommendation
 service already suggests profiles this way, from follows, likes,
-citations, hashtags and photos ([Recommendations](../recommendations.md)),
+citations, hashtags and photos ([Recommendations](../../recommendations.md)),
 for one viewer. Related items are the same kind of work about one node,
 the same for everybody who may see it.
 

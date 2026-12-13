@@ -14,6 +14,17 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Added
 
+- Related posts and similar profiles, worked out from the graph with no
+  model: `GET /recommendations/related/posts/:id`, up to six posts of any
+  kind found with a post, in the same collections, cited by the same
+  articles, citing the same posts, with the same rare hashtags or at the
+  same location; and `GET /recommendations/similar/profiles/:id`, up to
+  six of a profile's own kind, through their posts collected or cited
+  together, the hashtags they post with, admins in common or the same
+  locations. Each with its reasons, only what anybody may read, and of
+  that what the viewer may see and has not muted or blocked. For visitors
+  too; kept an hour for a post and a day for a profile
+  ([Related posts and similar profiles](docs/recommendations.md#related-posts-and-similar-profiles)).
 - Word filters, each person's own: words and phrases that fold, blur or
   leave out the posts they read, in the places they choose (home and
   custom feeds, notifications, Explore and search, replies, profiles),

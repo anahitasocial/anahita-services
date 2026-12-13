@@ -8421,6 +8421,108 @@
         ],
         "type": "object"
       },
+      "recommendation.RelatedPostItem": {
+        "description": "RelatedPostItem is one related post, and why.",
+        "properties": {
+          "post": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeItem"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The post, with its author."
+          },
+          "post_id": {
+            "description": "The post's id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "reasons": {
+            "description": "Why, the one that counted most first: `collected_together`, `cited_together`, `cites_the_same`, `shares_hashtags`, `same_location` or `same_author` (recommendations.md).",
+            "items": {
+              "$ref": "#/components/schemas/recommendation.Reason"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "score": {
+            "description": "What it scored: higher is better.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "post_id",
+          "score",
+          "reasons",
+          "post"
+        ],
+        "type": "object"
+      },
+      "recommendation.RelatedPostsResponse": {
+        "description": "RelatedPostsResponse is the posts related to a post.",
+        "properties": {
+          "items": {
+            "description": "Up to six, best first.",
+            "items": {
+              "$ref": "#/components/schemas/recommendation.RelatedPostItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "related": {
+            "description": "What the reasons name, for saying them in words: the collections, the articles, the hashtags, the locations. The ones the viewer may see.",
+            "items": {
+              "$ref": "#/components/schemas/ActorBrief"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "related"
+        ],
+        "type": "object"
+      },
+      "recommendation.SimilarProfilesResponse": {
+        "description": "SimilarProfilesResponse is the profiles similar to a profile, of its own kind.",
+        "properties": {
+          "items": {
+            "description": "Up to six, best first. Their reasons are `collected_with`, `cited_alongside`, `posts_about_the_same`, `same_admins` or `same_area` (recommendations.md).",
+            "items": {
+              "$ref": "#/components/schemas/recommendation.SuggestionItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "related": {
+            "description": "What the reasons name, as for related posts.",
+            "items": {
+              "$ref": "#/components/schemas/ActorBrief"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "related"
+        ],
+        "type": "object"
+      },
       "recommendation.SuggestionItem": {
         "description": "SuggestionItem is one suggestion as it is sent: the profile, and why.",
         "properties": {
@@ -41195,6 +41297,110 @@
         ],
         "x-handler": "recommendation/cmd/api/handlers.(*preferencesHandler).Edit",
         "x-viewer": "signed_in"
+      }
+    },
+    "/recommendations/related/posts/{id}": {
+      "get": {
+        "description": "Up to six, of any kind, best first, each with why: in the same collections, cited by the same articles, citing the same posts, carrying the same hashtags (the rarer the more) or at the same location; then, only to fill, by the same writer. Only posts open to anybody, or to anybody signed in, by profiles that chose to be discovered, and of those the ones the viewer may see and has not muted or blocked. No penalty for age. Worked out once an hour for each post. Empty for a post that is not open to them (recommendations.md).\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getRecommendationsRelatedPostsById",
+        "parameters": [
+          {
+            "description": "The post's or the profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/recommendation.RelatedPostsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "the installation is in preview and the viewer is not signed in"
+          },
+          "404": {
+            "description": "there is no such post that the viewer may see"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The posts related to a post",
+        "tags": [
+          "recommendation-service"
+        ],
+        "x-handler": "recommendation/cmd/api/handlers.(*similarHandler).RelatedPosts",
+        "x-viewer": "anyone"
+      }
+    },
+    "/recommendations/similar/profiles/{id}": {
+      "get": {
+        "description": "Up to six of its own kind, people for a person, groups for a group, events still to come for an event, channels for a channel, here and on other servers, best first, each with why: posts of both in the same collections or cited by the same articles, posting with the same hashtags, admins in common, or the same locations. Only profiles open to anybody, or to anybody signed in, that chose to be discovered, and of those the ones the viewer may see and has not muted or blocked; never the viewer. Worked out once a day for each profile (recommendations.md).\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getRecommendationsSimilarProfilesById",
+        "parameters": [
+          {
+            "description": "The post's or the profile's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/recommendation.SimilarProfilesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "the installation is in preview and the viewer is not signed in"
+          },
+          "404": {
+            "description": "there is no such profile that the viewer may see"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The profiles similar to a profile",
+        "tags": [
+          "recommendation-service"
+        ],
+        "x-handler": "recommendation/cmd/api/handlers.(*similarHandler).SimilarProfiles",
+        "x-viewer": "anyone"
       }
     },
     "/reposts/{parent_id}/": {

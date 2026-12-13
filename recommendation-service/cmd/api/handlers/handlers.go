@@ -23,6 +23,7 @@ type Handlers struct {
 	Dismissals  *dismissalsHandler
 	Interests   *interestsHandler
 	Events      *eventsHandler
+	Similar     *similarHandler
 }
 
 func NewHandlers(env *Env) *Handlers {
@@ -32,6 +33,7 @@ func NewHandlers(env *Env) *Handlers {
 		Dismissals:  &dismissalsHandler{env},
 		Interests:   &interestsHandler{env},
 		Events:      &eventsHandler{env},
+		Similar:     &similarHandler{Env: env, kept: newKeptRanks()},
 	}
 }
 

@@ -2,7 +2,7 @@
 
 Stays on this server.
 
-recommendation-service suggests people, groups, events and channels to follow. It uses no model: each suggestion is worked out from the graph as it stands, by rules written down here, and is sent with the reasons for it.
+recommendation-service suggests people, groups, events and channels to follow, and finds the posts related to a post and the profiles similar to a profile. It uses no model: each is worked out from the graph as it stands, by rules written down here, and is sent with the reasons for it.
 
 Its routes are in the API reference: [recommendation-service](api/index.html#recommendation-service).
 
@@ -16,18 +16,21 @@ It is optional. An installation that does not want suggestions leaves the servic
 4. [What each person chooses](#what-each-person-chooses)
 5. [Each person's own weights](#each-persons-own-weights)
 6. [Not interested](#not-interested)
-7. [Running it, and not running it](#running-it-and-not-running-it)
-8. [Where the code is](#where-the-code-is)
-9. [What is not built](#what-is-not-built)
+7. [Related posts and similar profiles](#related-posts-and-similar-profiles)
+8. [Running it, and not running it](#running-it-and-not-running-it)
+9. [Where the code is](#where-the-code-is)
+10. [What is not built](#what-is-not-built)
 
 ## The contract
 
-Every path needs somebody signed in: a suggestion is made to a person, about that person.
+A suggestion needs somebody signed in: it is made to a person, about that person. Related posts and similar profiles are the same for everybody, and are for whoever may read the server; a preview leaves them out ([below](#related-posts-and-similar-profiles)).
 
 | Endpoint | What |
 | --- | --- |
 | `GET /recommendations/actors?kind=&context=&limit=` | Who the viewer might follow, best first |
 | `GET /recommendations/interests?limit=` | Hashtags to offer somebody who has just joined, the most used first (see below). `limit` up to 40, 20 by default |
+| `GET /recommendations/related/posts/:id` | Up to six posts related to a post, of any kind, each with why |
+| `GET /recommendations/similar/profiles/:id` | Up to six profiles similar to a profile, of its own kind, each with why |
 | `GET /recommendations/preferences` | What the viewer has chosen about suggestions |
 | `PUT /recommendations/preferences` | Changes any of those choices. One not sent is left as it was |
 | `GET /recommendations/dismissals` | The profiles the viewer said they were not interested in |
@@ -193,6 +196,35 @@ Kept as JSON in `recommendation_preferences.weights`, empty until set (migration
 
 A profile somebody turns down is not suggested to them again. It is theirs alone: whoever was turned down is not told, and nobody else can read the list. It can be taken back from the list.
 
+## Related posts and similar profiles
+
+Two nodes go together when the same edges lead to both (anahita-web roadmap row 215). A post's are **related posts**, of any kind: an article and a photo can belong together without looking alike. A profile's are **similar** people, groups, events or channels, of its own kind only.
+
+What people did on purpose counts most: putting posts in one collection, citing them in one article. Then tagging alike, and being in the same place. There is no penalty for age: a post from 2019 that five people collected relates better than yesterday's.
+
+| Reason | For | Found when | Each | Most |
+| --- | --- | --- | --- | --- |
+| `collected_together` | posts | both are in the same collections or timelines; `ids` are those | 4 | 12 |
+| `cited_together` | posts | both are cited by the same articles; `ids` are those | 4 | 12 |
+| `cites_the_same` | posts | both cite the same posts | 2 | 8 |
+| `shares_hashtags` | posts | they carry the same hashtags, a rare one (on 20 posts or fewer) twice, one on more than 500 not at all; `ids`, the rarest first | 1 | 6 |
+| `same_location` | posts | they are at the same locations; `ids` are those | 2 | 4 |
+| `same_author` | posts | the same writer: only to fill, after what is related for a reason, and never alone | 0.5 | 0.5 |
+| `collected_with` | profiles | posts of both are in the same collections or timelines, made by somebody else; `ids` are those | 3 | 12 |
+| `cited_alongside` | profiles | posts of both are cited by the same articles; `ids` are those | 3 | 12 |
+| `posts_about_the_same` | profiles | they post with the same hashtags, counted as above; `ids` are those | 1 | 8 |
+| `same_admins` | groups, events, channels | they have admins, or an event hosts, in common | 3 | 6 |
+| `same_area` | profiles | they, or their posts, are at the same locations; `ids` are those | 1 | 3 |
+
+Six are sent at most, best first, and none that scored under 2: nothing rather than weak ones. The answer is shaped as suggestions are, with `related` naming what the reasons were found through, the ones the viewer may see.
+
+1. **The same for everybody.** What is found for a node is worked out when it is first asked for and kept, an hour for a post and a day for a profile, by each copy of the service for itself. So only what anybody may read, or anybody signed in, is ever found: posts open to them, published, not replies, where neither the writer nor the profile they are on is a person who chose not to be discovered; profiles open to them, there and in use, a person among them only when they chose to be discovered, have not asked to be left out of suggestions and confirmed their email, an event only while it is to come. From here and from other servers alike.
+2. **Then for each viewer.** What the graph keeps from them is taken out (FilterVisible), and what they kept from themselves: a mute while it lasts, a block either way, a server they refused, on the node or on whoever it belongs to. Never the viewer themselves.
+3. **For a post or a profile kept to a few,** nothing: what it goes with would say something about it. One the viewer may not see is answered 404.
+4. **Nothing tracked:** only edges that are there already. No views, and no history of who looked at what.
+
+Liked or followed by the same people, counted only when several did, is to come once these have been tried ([plan](plans/done/related.md)).
+
 ## Running it, and not running it
 
 1. It reads the installation's database for its signals and writes two tables of its own, `recommendation_preferences` and `recommendation_dismissals` (migration `20261020000001_recommendations`).
@@ -204,13 +236,15 @@ A profile somebody turns down is not suggested to them again. It is theirs alone
 
 ## Where the code is
 
-- `recommendation-service/data/repositories/signals.go`: the queries, one a reason, and the clause that keeps each to profiles that may be suggested. Tested against a real database in `signals_integration_test.go`.
-- `recommendation-service/scoring`: the ranking. It reads nothing, so the same finds give the same answer.
-- `recommendation-service/cmd/api/handlers`: the endpoints.
+1. `recommendation-service/data/repositories/signals.go`: the queries, one a reason, and the clause that keeps each to profiles that may be suggested. Tested against a real database in `signals_integration_test.go`.
+2. `recommendation-service/data/repositories/similar.go`: related posts and similar profiles, and what a viewer kept from themselves. Tested against a real database in `similar_integration_test.go`.
+3. `recommendation-service/constants/similar.go`: their reasons, weights and limits, and how long what is found is kept.
+4. `recommendation-service/scoring`: the ranking. It reads nothing, so the same finds give the same answer.
+5. `recommendation-service/cmd/api/handlers`: the endpoints.
 
 ## What is not built
 
 1. **Locations somebody picks.** Only hashtags are offered in signing up and read from followed feeds; locations followed as feeds are not used yet.
 2. **Nearby.** Nothing uses where people are.
-3. **A cache.** Each answer is worked out when it is asked for, which on the development data takes under a tenth of a second.
+3. **A cache for suggestions.** Each is worked out when it is asked for, which on the development data takes under a tenth of a second. Related posts and similar profiles are kept, being the same for everybody.
 4. **Suggested posts.** The same contract would take a second path for them.

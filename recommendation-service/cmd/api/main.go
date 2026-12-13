@@ -30,7 +30,7 @@ func main() {
 
 	// Who asks, from the token: authorize refuses a request with none,
 	// setViewer lets it through.
-	authorize, _ := server.SignIn(config)
+	authorize, setViewer := server.SignIn(config)
 
 	hEnv := &handlers.Env{
 		Config: config,
@@ -49,7 +49,7 @@ func main() {
 		}
 	}()
 
-	NewRoutes(h, authorize).Init(e)
+	NewRoutes(h, authorize, setViewer).Init(e)
 
 	// Served until told to stop, then stopped gracefully.
 	server.Run(e)

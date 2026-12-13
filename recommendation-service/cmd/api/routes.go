@@ -7,6 +7,7 @@ import (
 	"recommendation/data/repositories"
 
 	"anahita-libs/apidoc"
+	an_mw "anahita-libs/middleware"
 	"anahita-libs/responses"
 
 	"github.com/labstack/echo/v4"
@@ -15,14 +16,16 @@ import (
 type Routes struct {
 	handler   *handlers.Handlers
 	authorize echo.MiddlewareFunc
+	setViewer echo.MiddlewareFunc
 }
 
-func NewRoutes(handler *handlers.Handlers, authorize echo.MiddlewareFunc) *Routes {
-	return &Routes{handler: handler, authorize: authorize}
+func NewRoutes(handler *handlers.Handlers, authorize, setViewer echo.MiddlewareFunc) *Routes {
+	return &Routes{handler: handler, authorize: authorize, setViewer: setViewer}
 }
 
-// Init registers the routes. Every one needs somebody signed in: a
-// suggestion is made to a person, about that person.
+// Init registers the routes. A suggestion needs somebody signed in: it is
+// made to a person, about that person. What goes with a post or a profile
+// is the same for everybody, and is for whoever may read the server.
 //
 // These paths are the contract. An installation that wants its suggestions
 // chosen another way runs another service that answers them. See
@@ -30,7 +33,8 @@ func NewRoutes(handler *handlers.Handlers, authorize echo.MiddlewareFunc) *Route
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("recommendation-service", "Recommendations",
 		"Who the viewer might follow, with the reasons, worked out from the graph by rules and no "+
-			"model; and the viewer's own choices about it. Optional: an installation may not run it, "+
+			"model; and the viewer's own choices about it. The posts related to a post, and the "+
+			"profiles similar to a profile, the same way. Optional: an installation may not run it, "+
 			"or may run another service that answers these routes (recommendations.md).").Federates(apidoc.Here)
 	api := doc.On(e)
 
@@ -90,6 +94,44 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Viewer(apidoc.SignedIn).
 		Takes(&handlers.DismissalRemoveRequest{}).
 		SendsNothing(http.StatusNoContent, "done")
+
+	// --- Related posts and similar profiles ---
+	// For anybody who may read the server: what goes with a post or a
+	// profile is the same for everybody. Left out of a preview, as the
+	// lists of who follows whom are.
+	related := api.Group("recommendations", r.setViewer, an_mw.MembersInPreview())
+
+	related.GET("/related/posts/:id", r.handler.Similar.RelatedPosts).
+		Summary("The posts related to a post").
+		Describe("Up to six, of any kind, best first, each with why: in the same collections, "+
+			"cited by the same articles, citing the same posts, carrying the same hashtags (the "+
+			"rarer the more) or at the same location; then, only to fill, by the same writer. "+
+			"Only posts open to anybody, or to anybody signed in, by profiles that chose to be "+
+			"discovered, and of those the ones the viewer may see and has not muted or blocked. "+
+			"No penalty for age. Worked out once an hour for each post. Empty for a post that "+
+			"is not open to them (recommendations.md).").
+		Viewer(apidoc.Anyone).
+		Takes(&handlers.SimilarRequest{}).
+		Sends(http.StatusOK, handlers.RelatedPostsResponse{}).
+		Refuses(http.StatusUnauthorized,
+			"the installation is in preview and the viewer is not signed in").
+		Refuses(http.StatusNotFound, "there is no such post that the viewer may see")
+
+	related.GET("/similar/profiles/:id", r.handler.Similar.SimilarProfiles).
+		Summary("The profiles similar to a profile").
+		Describe("Up to six of its own kind, people for a person, groups for a group, events "+
+			"still to come for an event, channels for a channel, here and on other servers, best "+
+			"first, each with why: posts of both in the same collections or cited by the same "+
+			"articles, posting with the same hashtags, admins in common, or the same locations. "+
+			"Only profiles open to anybody, or to anybody signed in, that chose to be "+
+			"discovered, and of those the ones the viewer may see and has not muted or blocked; "+
+			"never the viewer. Worked out once a day for each profile (recommendations.md).").
+		Viewer(apidoc.Anyone).
+		Takes(&handlers.SimilarRequest{}).
+		Sends(http.StatusOK, handlers.SimilarProfilesResponse{}).
+		Refuses(http.StatusUnauthorized,
+			"the installation is in preview and the viewer is not signed in").
+		Refuses(http.StatusNotFound, "there is no such profile that the viewer may see")
 
 	return doc
 }

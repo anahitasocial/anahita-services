@@ -70,7 +70,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
-<li><a href="#recommendation-service">Recommendations</a> <span class="count">7</span></li>
+<li><a href="#recommendation-service">Recommendations</a> <span class="count">9</span></li>
 <li><a href="#import-export-service">Data exports and imports</a> <span class="count">10</span></li>
 </ul>
 <p class="group">Posts</p>
@@ -100,7 +100,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">216</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">219</span></li>
 </ul>
 </nav>
 <main>
@@ -6698,7 +6698,7 @@ who may call it: somebody signed in, with a token that carries `notifications:wr
 <p class="group">Accounts and the graph</p>
 <h2>Recommendations <code>recommendation-service</code></h2>
 <p class="federated">Stays on this server.</p>
-<p>Who the viewer might follow, with the reasons, worked out from the graph by rules and no model; and the viewer&#39;s own choices about it. Optional: an installation may not run it, or may run another service that answers these routes (<a href="../recommendations.md">recommendations.md</a>).</p>
+<p>Who the viewer might follow, with the reasons, worked out from the graph by rules and no model; and the viewer&#39;s own choices about it. The posts related to a post, and the profiles similar to a profile, the same way. Optional: an installation may not run it, or may run another service that answers these routes (<a href="../recommendations.md">recommendations.md</a>).</p>
 <details class="route" id="getRecommendationsActors" data-search="get /recommendations/actors who the viewer might follow people, groups and events, best first, each with why. nobody the viewer follows already, nobody on either side of a block with them, nobody they dismissed, and nobody who asked not to be suggested: the whole list is under who is never suggested in recommendations.md.
 
 who may call it: somebody signed in.">
@@ -6845,6 +6845,54 @@ who may call it: somebody signed in.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>recommendation/cmd/api/handlers.(*preferencesHandler).Edit</code></p>
+</details>
+<details class="route" id="getRecommendationsRelatedPostsById" data-search="get /recommendations/related/posts/{id} the posts related to a post up to six, of any kind, best first, each with why: in the same collections, cited by the same articles, citing the same posts, carrying the same hashtags (the rarer the more) or at the same location; then, only to fill, by the same writer. only posts open to anybody, or to anybody signed in, by profiles that chose to be discovered, and of those the ones the viewer may see and has not muted or blocked. no penalty for age. worked out once an hour for each post. empty for a post that is not open to them (recommendations.md).
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/recommendations/related/posts/{id}</code> <span class="summary">The posts related to a post</span></summary>
+<div class="description"><p>Up to six, of any kind, best first, each with why: in the same collections, cited by the same articles, citing the same posts, carrying the same hashtags (the rarer the more) or at the same location; then, only to fill, by the same writer. Only posts open to anybody, or to anybody signed in, by profiles that chose to be discovered, and of those the ones the viewer may see and has not muted or blocked. No penalty for age. Worked out once an hour for each post. Empty for a post that is not open to them (<a href="../recommendations.md">recommendations.md</a>).</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s or the profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-recommendation.RelatedPostsResponse">recommendation.RelatedPostsResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>the installation is in preview and the viewer is not signed in</td></tr>
+<tr><td class="status s4">404</td><td>there is no such post that the viewer may see</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>recommendation/cmd/api/handlers.(*similarHandler).RelatedPosts</code></p>
+</details>
+<details class="route" id="getRecommendationsSimilarProfilesById" data-search="get /recommendations/similar/profiles/{id} the profiles similar to a profile up to six of its own kind, people for a person, groups for a group, events still to come for an event, channels for a channel, here and on other servers, best first, each with why: posts of both in the same collections or cited by the same articles, posting with the same hashtags, admins in common, or the same locations. only profiles open to anybody, or to anybody signed in, that chose to be discovered, and of those the ones the viewer may see and has not muted or blocked; never the viewer. worked out once a day for each profile (recommendations.md).
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/recommendations/similar/profiles/{id}</code> <span class="summary">The profiles similar to a profile</span></summary>
+<div class="description"><p>Up to six of its own kind, people for a person, groups for a group, events still to come for an event, channels for a channel, here and on other servers, best first, each with why: posts of both in the same collections or cited by the same articles, posting with the same hashtags, admins in common, or the same locations. Only profiles open to anybody, or to anybody signed in, that chose to be discovered, and of those the ones the viewer may see and has not muted or blocked; never the viewer. Worked out once a day for each profile (<a href="../recommendations.md">recommendations.md</a>).</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s or the profile&#39;s id. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-recommendation.SimilarProfilesResponse">recommendation.SimilarProfilesResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>the installation is in preview and the viewer is not signed in</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile that the viewer may see</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>recommendation/cmd/api/handlers.(*similarHandler).SimilarProfiles</code></p>
 </details>
 </section>
 <section id="import-export-service" class="service">
@@ -17439,6 +17487,41 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>count</code> <span class="required">always</span></td><td>integer</td><td>How strongly.</td></tr>
 <tr><td><code>ids</code></td><td>list of integer</td><td>Up to three of what it was found through: the people or the hashtags, named in the answer&#39;s <code>related</code>.</td></tr>
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>Which reason: <code>follows_you</code>, <code>followed_by_leaders</code>, <code>cited_by_leaders</code>, <code>inviter</code>, <code>hosted_by_leader</code>, <code>shared_interest</code>, <code>you_engaged</code>, <code>cited</code>, <code>popular</code> or <code>featured</code> (<a href="../recommendations.md">recommendations.md</a>).</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-recommendation.RelatedPostItem" data-search="recommendation.relatedpostitem post post_id reasons score">
+<h3>recommendation.RelatedPostItem</h3>
+<p>One related post, and why.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>post</code> <span class="required">always</span></td><td>one of <a href="#schema-NodeItem">NodeItem</a>, null</td><td>The post, with its author.</td></tr>
+<tr><td><code>post_id</code> <span class="required">always</span></td><td>integer</td><td>The post&#39;s id.</td></tr>
+<tr><td><code>reasons</code> <span class="required">always</span></td><td>list of <a href="#schema-recommendation.Reason">recommendation.Reason</a> or null</td><td>Why, the one that counted most first: <code>collected_together</code>, <code>cited_together</code>, <code>cites_the_same</code>, <code>shares_hashtags</code>, <code>same_location</code> or <code>same_author</code> (<a href="../recommendations.md">recommendations.md</a>).</td></tr>
+<tr><td><code>score</code> <span class="required">always</span></td><td>number</td><td>What it scored: higher is better.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-recommendation.RelatedPostsResponse" data-search="recommendation.relatedpostsresponse items related">
+<h3>recommendation.RelatedPostsResponse</h3>
+<p>The posts related to a post.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>items</code> <span class="required">always</span></td><td>list of <a href="#schema-recommendation.RelatedPostItem">recommendation.RelatedPostItem</a> or null</td><td>Up to six, best first.</td></tr>
+<tr><td><code>related</code> <span class="required">always</span></td><td>list of <a href="#schema-ActorBrief">ActorBrief</a> or null</td><td>What the reasons name, for saying them in words: the collections, the articles, the hashtags, the locations. The ones the viewer may see.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-recommendation.SimilarProfilesResponse" data-search="recommendation.similarprofilesresponse items related">
+<h3>recommendation.SimilarProfilesResponse</h3>
+<p>The profiles similar to a profile, of its own kind.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>items</code> <span class="required">always</span></td><td>list of <a href="#schema-recommendation.SuggestionItem">recommendation.SuggestionItem</a> or null</td><td>Up to six, best first. Their reasons are <code>collected_with</code>, <code>cited_alongside</code>, <code>posts_about_the_same</code>, <code>same_admins</code> or <code>same_area</code> (<a href="../recommendations.md">recommendations.md</a>).</td></tr>
+<tr><td><code>related</code> <span class="required">always</span></td><td>list of <a href="#schema-ActorBrief">ActorBrief</a> or null</td><td>What the reasons name, as for related posts.</td></tr>
 </tbody>
 </table>
 </div>

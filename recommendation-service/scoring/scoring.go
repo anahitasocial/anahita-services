@@ -47,9 +47,25 @@ type Suggestion struct {
 // posted to. A profile with no date is taken as dormant. `weights` is how
 // much each reason counts for: the service's own, or the viewer's.
 func Rank(found map[string][]Hit, lastActive map[int64]time.Time, now time.Time, weights map[string]constants.Weight) []Suggestion {
+	byActor := gather(found, constants.ReasonOrder, weights)
+	for _, suggestion := range byActor {
+		suggestion.Score *= activity(lastActive[suggestion.ActorID], now)
+	}
+	return ordered(byActor)
+}
+
+// RankBy puts what was found in order by these reasons alone, in `order`,
+// with nothing for how lately it was alive: related posts and similar
+// profiles, where old and useful counts as much as new.
+func RankBy(found map[string][]Hit, order []string, weights map[string]constants.Weight) []Suggestion {
+	return ordered(gather(found, order, weights))
+}
+
+// gather adds up what each reason gives each node found.
+func gather(found map[string][]Hit, order []string, weights map[string]constants.Weight) map[int64]*Suggestion {
 	byActor := map[int64]*Suggestion{}
 
-	for _, reason := range constants.ReasonOrder {
+	for _, reason := range order {
 		weight := weights[reason]
 		// Set to nothing, a reason is not one.
 		if weight.Each <= 0 {
@@ -87,9 +103,14 @@ func Rank(found map[string][]Hit, lastActive map[int64]time.Time, now time.Time,
 		}
 	}
 
+	return byActor
+}
+
+// ordered is the best first, each with the reason that counted most
+// leading, and none that scored nothing.
+func ordered(byActor map[int64]*Suggestion) []Suggestion {
 	ranked := make([]Suggestion, 0, len(byActor))
 	for _, suggestion := range byActor {
-		suggestion.Score *= activity(lastActive[suggestion.ActorID], now)
 		if suggestion.Score <= 0 {
 			continue
 		}
