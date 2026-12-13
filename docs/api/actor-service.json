@@ -3127,13 +3127,14 @@
             }
           },
           {
-            "description": "People only: those with an account here, `local`, or the profiles from the fediverse and Bluesky this server has met, `remote`; either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
+            "description": "People and groups: those here, `local`, those from other servers, `remote`, or both in one list, `all`, those here first (the user, 2026-12-12). People either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web); a group from another server only when somebody here follows it. Left out, only those here, as before.",
             "in": "query",
             "name": "from",
             "schema": {
               "enum": [
                 "local",
-                "remote"
+                "remote",
+                "all"
               ],
               "type": "string"
             }
@@ -3164,7 +3165,7 @@
             }
           },
           {
-            "description": "`administering`, with `oid`: only the groups or channels that person is an admin of. Left out, or anything else, every one the viewer may see.",
+            "description": "`administering`, with `oid`: only the groups or channels that person is an admin of. `following`, with `oid` the viewer's own: only the ones they follow. Left out, or anything else, every one the viewer may see.",
             "in": "query",
             "name": "filter",
             "schema": {
@@ -5439,13 +5440,14 @@
             }
           },
           {
-            "description": "People only: those with an account here, `local`, or the profiles from the fediverse and Bluesky this server has met, `remote`; either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
+            "description": "People and groups: those here, `local`, those from other servers, `remote`, or both in one list, `all`, those here first (the user, 2026-12-12). People either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web); a group from another server only when somebody here follows it. Left out, only those here, as before.",
             "in": "query",
             "name": "from",
             "schema": {
               "enum": [
                 "local",
-                "remote"
+                "remote",
+                "all"
               ],
               "type": "string"
             }
@@ -7727,13 +7729,14 @@
             }
           },
           {
-            "description": "People only: those with an account here, `local`, or the profiles from the fediverse and Bluesky this server has met, `remote`; either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
+            "description": "People and groups: those here, `local`, those from other servers, `remote`, or both in one list, `all`, those here first (the user, 2026-12-12). People either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web); a group from another server only when somebody here follows it. Left out, only those here, as before.",
             "in": "query",
             "name": "from",
             "schema": {
               "enum": [
                 "local",
-                "remote"
+                "remote",
+                "all"
               ],
               "type": "string"
             }
@@ -7764,7 +7767,7 @@
             }
           },
           {
-            "description": "`administering`, with `oid`: only the groups or channels that person is an admin of. Left out, or anything else, every one the viewer may see.",
+            "description": "`administering`, with `oid`: only the groups or channels that person is an admin of. `following`, with `oid` the viewer's own: only the ones they follow. Left out, or anything else, every one the viewer may see.",
             "in": "query",
             "name": "filter",
             "schema": {
@@ -9918,13 +9921,14 @@
             }
           },
           {
-            "description": "People only: those with an account here, `local`, or the profiles from the fediverse and Bluesky this server has met, `remote`; either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web). Left out, everybody here, as before.",
+            "description": "People and groups: those here, `local`, those from other servers, `remote`, or both in one list, `all`, those here first (the user, 2026-12-12). People either way only those that chose to be discovered, or on Bluesky did not ask to be hidden from visitors (roadmap row 185 of anahita-web); a group from another server only when somebody here follows it. Left out, only those here, as before.",
             "in": "query",
             "name": "from",
             "schema": {
               "enum": [
                 "local",
-                "remote"
+                "remote",
+                "all"
               ],
               "type": "string"
             }

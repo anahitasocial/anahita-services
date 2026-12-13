@@ -498,8 +498,8 @@ A person's choices go in their actor (`ap/actor.go`), read from
 `activitypub_accounts`.
 
 **Here, too** (roadmap row 185 of anahita-web): `discoverable` lists a
-profile on the server's own Explore page and People page, in their Local
-and Remote tabs. It is kept on the profile itself, `nodes.discoverable`:
+profile on the server's own Explore page and People page, one list of
+people here and from other servers, those here first. It is kept on the profile itself, `nodes.discoverable`:
 a person's own choice, written there by the same setting
 (`SetDiscoverable`); and for somebody on another server, what their server
 sends in their actor, kept each time it is read. A profile read before this

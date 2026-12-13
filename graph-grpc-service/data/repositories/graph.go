@@ -310,7 +310,9 @@ func setNeighbourSearchQuery(query sq.SelectBuilder, search string) sq.SelectBui
 	})
 }
 
-// setFollowedByQuery keeps the neighbours that one actor follows.
+// setFollowedByQuery keeps the neighbours that one actor follows. Asked of
+// a list of actors, it gives a person's Following tab, here and on other
+// servers alike (the user, 2026-12-12).
 //
 // Asked of a profile's followers, it gives who that actor and the profile
 // have in common: the people the actor follows who follow the profile. It is
@@ -370,6 +372,45 @@ EXISTS (
     AND admin.node_a_id = ?
     AND admin.node_b_id = node.id
 )`
+
+// setFollowedHereIfRemoteQuery keeps every actor of this server, and one
+// from another server only when somebody here follows it: the list of
+// groups, where those from elsewhere are the ones people here chose (the
+// user, 2026-12-12).
+func setFollowedHereIfRemoteQuery(query sq.SelectBuilder) sq.SelectBuilder {
+	return query.Where(sq.Expr(followedHereIfRemoteCondition, constants.EdgeFollowEntityType))
+}
+
+// followedHereIfRemoteCondition is setFollowedHereIfRemoteQuery's
+// condition.
+const followedHereIfRemoteCondition = `
+(
+  COALESCE(node.uri, '') = ''
+  OR EXISTS (
+    SELECT 1
+    FROM edges followed_here
+    WHERE followed_here.type = ?
+      AND followed_here.node_b_id = node.id
+  )
+)`
+
+// localFirst orders the actors of this server before those from others.
+const localFirst = "(COALESCE(node.uri, '') <> '') ASC"
+
+// mixesLocalAndRemote says whether a list asks for actors of this server
+// and of others together: a type from the ActivityPub or the AT Protocol
+// service is one from another server.
+func mixesLocalAndRemote(types []string) bool {
+	local, remote := false, false
+	for _, each := range types {
+		if strings.Contains(each, ".activitypub-service.") || strings.Contains(each, ".atproto-service.") {
+			remote = true
+		} else {
+			local = true
+		}
+	}
+	return local && remote
+}
 
 // setUnfollowedQuery leaves out the viewer, whoever they follow or asked to
 // follow, whoever they muted, and every profile on a server they blocked

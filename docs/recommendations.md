@@ -118,7 +118,7 @@ never left out, whatever the reader's `active_within_days`, since its next
 post may come tomorrow. Websites were suggested from 2026-10-28 (anahita-web
 roadmap row 111), and channels are as they were.
 
-### People on other servers
+### Profiles on other servers
 
 Somebody on Bluesky or on a server of the fediverse who is kept here is a
 person like any other to whoever is asking who to follow, and is suggested
@@ -138,6 +138,12 @@ people, with their whole handle (`alice.bsky.social`,
    away again, since the other server could not find out who was asking.
 4. **How lately they were active** is what was kept of them here: the last
    post of theirs that arrived.
+
+A group or an event on a server of the fediverse is suggested the same
+way, among the groups or the events, with its whole handle: only the ones
+kept here, since somebody here follows the group or the event's
+organiser, and only to a person who is on the fediverse themselves, who
+alone can follow or answer it (the user, 2026-12-12).
 
 ## Who is never suggested
 

@@ -52,8 +52,12 @@ type ActorGRPCBrowseRequest struct {
 	IncludeAskable bool
 	// Only those this person is an admin of, when not 0.
 	AdministeredBy int64
-	Offset         uint64
-	Limit          uint64
+	// Only those this person follows, when not 0.
+	FollowedBy int64
+	// One from another server only when somebody here follows it.
+	FollowedHereIfRemote bool
+	Offset               uint64
+	Limit                uint64
 }
 
 type ActorGRPCBatchReadRequest struct {

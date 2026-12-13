@@ -70,6 +70,11 @@ type NodeBrowseRequest struct {
 	Unfollowed bool
 	// Actors only: those this person is an admin of, when not 0.
 	AdministeredBy int64
+	// Actors only: those this person follows, when not 0.
+	FollowedBy int64
+	// Actors only: one from another server only when somebody here
+	// follows it.
+	FollowedHereIfRemote bool
 	// Only those filled in, as Explore lists them: a profile photo, and a
 	// bio or a cover photo; and, for a profile here, at least
 	// ExploreMinFollowers followers. One from another server needs no
@@ -141,6 +146,11 @@ type NodeCountRequest struct {
 	Unfollowed bool
 	// Actors only: those this person is an admin of, when not 0.
 	AdministeredBy int64
+	// Actors only: those this person follows, when not 0.
+	FollowedBy int64
+	// Actors only: one from another server only when somebody here
+	// follows it.
+	FollowedHereIfRemote bool
 	// Only those filled in, as Explore lists them: a profile photo, and a
 	// bio or a cover photo; and, for a profile here, at least
 	// ExploreMinFollowers followers. One from another server needs no

@@ -129,6 +129,12 @@ func (r *nodesRepo) Browse(req *requests.NodeBrowseRequest) ([]*entities.Anahita
 	if req.AdministeredBy > 0 {
 		query = setAdministeredByQuery(query, req.AdministeredBy)
 	}
+	if req.FollowedBy > 0 {
+		query = setFollowedByQuery(query, req.FollowedBy)
+	}
+	if req.FollowedHereIfRemote {
+		query = setFollowedHereIfRemoteQuery(query)
+	}
 	if req.Explore {
 		query = setExploreProfilesQuery(query, req.ExploreMinFollowers)
 	}
@@ -145,6 +151,14 @@ func (r *nodesRepo) Browse(req *requests.NodeBrowseRequest) ([]*entities.Anahita
 	// the first page and on no other.
 	if len(req.OwnerIDs) == 1 && req.NearbyLatitude == 0 && req.NearbyLongitude == 0 {
 		query = query.OrderBy("node.pinned DESC", "node.pinned_at DESC")
+	}
+
+	// A list of profiles from here and from other servers together puts
+	// those here first, so that the people and groups of this server are
+	// not lost among the many it has met elsewhere (the user, 2026-12-12).
+	// The order asked for runs within each.
+	if mixesLocalAndRemote(req.Types) && !req.Featured && req.NearbyLatitude == 0 && req.NearbyLongitude == 0 {
+		query = query.OrderBy(localFirst)
 	}
 
 	if req.Ordering != "" && req.NearbyLatitude == 0 && req.NearbyLongitude == 0 {
@@ -263,6 +277,12 @@ func (r *nodesRepo) Count(req *requests.NodeCountRequest) (uint64, error) {
 	}
 	if req.AdministeredBy > 0 {
 		query = setAdministeredByQuery(query, req.AdministeredBy)
+	}
+	if req.FollowedBy > 0 {
+		query = setFollowedByQuery(query, req.FollowedBy)
+	}
+	if req.FollowedHereIfRemote {
+		query = setFollowedHereIfRemoteQuery(query)
 	}
 	if req.Explore {
 		query = setExploreProfilesQuery(query, req.ExploreMinFollowers)

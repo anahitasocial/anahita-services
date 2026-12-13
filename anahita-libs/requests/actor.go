@@ -64,12 +64,13 @@ type ActorBrowseRequest struct {
 	// new member to follow. Ordered most recently featured first unless the
 	// caller asks for an ordering; see the browse handlers.
 	Featured bool `query:"featured" validate:"omitempty"`
-	// People only: those with an account here, `local`, or the profiles
-	// from the fediverse and Bluesky this server has met, `remote`; either
-	// way only those that chose to be discovered, or on Bluesky did not
-	// ask to be hidden from visitors (roadmap row 185 of anahita-web).
-	// Left out, everybody here, as before.
-	From string `query:"from" validate:"omitempty,oneof=local remote"`
+	// People and groups: those here, `local`, those from other servers,
+	// `remote`, or both in one list, `all`, those here first (the user,
+	// 2026-12-12). People either way only those that chose to be
+	// discovered, or on Bluesky did not ask to be hidden from visitors
+	// (roadmap row 185 of anahita-web); a group from another server only
+	// when somebody here follows it. Left out, only those here, as before.
+	From string `query:"from" validate:"omitempty,oneof=local remote all"`
 	// Not the viewer, nor whoever they follow, asked to follow or muted, nor
 	// anybody on a server they blocked for themselves, for Explore (the
 	// user, 2026-11-30). Nothing for a visitor.
@@ -82,15 +83,16 @@ type ActorBrowseRequest struct {
 }
 
 // GroupBrowseRequest is a list of groups or channels: what any list of
-// profiles takes, and a person's Administering tab, which the web app asks
-// for with `oid` and `filter` (the user, 2026-12-12).
+// profiles takes, and a person's Administering and Following tabs, which
+// the web app asks for with `oid` and `filter` (the user, 2026-12-12).
 type GroupBrowseRequest struct {
 	ActorBrowseRequest
 	// The person whose list it is, with `filter`.
 	OwnerID int64 `query:"oid" validate:"omitempty,numeric"`
 	// `administering`, with `oid`: only the groups or channels that person
-	// is an admin of. Left out, or anything else, every one the viewer may
-	// see.
+	// is an admin of. `following`, with `oid` the viewer's own: only the
+	// ones they follow. Left out, or anything else, every one the viewer
+	// may see.
 	Filter string `query:"filter" validate:"omitempty,max=20"`
 }
 
@@ -102,6 +104,19 @@ func NewGroupBrowseRequest() *GroupBrowseRequest {
 
 // FilterAdministering is the Filter that lists what a person looks after.
 const FilterAdministering = "administering"
+
+// FilterFollowing is the Filter that lists what the viewer follows.
+const FilterFollowing = "following"
+
+// FollowedBy is the person whose followed profiles alone are asked for,
+// or 0: the viewer's own, and nobody else's, since who somebody follows is
+// theirs to show on their profile.
+func (r *GroupBrowseRequest) FollowedBy(viewerID int64) int64 {
+	if r.Filter != FilterFollowing || r.OwnerID <= 0 || r.OwnerID != viewerID {
+		return 0
+	}
+	return r.OwnerID
+}
 
 // AdministeredBy is the person whose administered profiles alone are
 // asked for, or 0.

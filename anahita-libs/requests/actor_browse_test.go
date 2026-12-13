@@ -51,3 +51,29 @@ func TestAdministeringNarrowsToWhatAPersonLooksAfter(t *testing.T) {
 		})
 	}
 }
+
+// A person's Following tab is theirs alone: asked with somebody else's id,
+// it is every group the viewer may see, as if no filter were sent.
+func TestFollowedByIsTheViewersOwn(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		filter string
+		owner  int64
+		viewer int64
+		want   int64
+	}{
+		{"their own", FilterFollowing, 7, 7, 7},
+		{"somebody else's", FilterFollowing, 8, 7, 0},
+		{"a visitor", FilterFollowing, 7, 0, 0},
+		{"another filter", FilterAdministering, 7, 7, 0},
+		{"no owner", FilterFollowing, 0, 0, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			req := &GroupBrowseRequest{OwnerID: tc.owner, Filter: tc.filter}
+
+			if got := req.FollowedBy(tc.viewer); got != tc.want {
+				t.Errorf("FollowedBy(%d) = %d, want %d", tc.viewer, got, tc.want)
+			}
+		})
+	}
+}

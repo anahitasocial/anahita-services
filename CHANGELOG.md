@@ -27,6 +27,15 @@ Releases before v1.0.17 are described on GitHub, under
   only the groups or channels that person is an admin of. The web app's
   Administering tab asked for this and got every one; Add to collection
   uses it to offer the channels and groups somebody looks after.
+- `GET /people/` and `GET /groups/` take `from=all`: those here and those
+  from other servers in one list, those here first. For groups, those
+  from elsewhere are the ones somebody here follows; `from=remote` lists
+  only those. `GET /groups/` takes `filter=following` with the viewer's
+  own `oid`: the groups they follow, here and elsewhere. The web app's
+  Following tab asked for this and got every group.
+- Recommendations suggest groups and events on the fediverse that are
+  kept here, as they suggest people there: only to a person who is on the
+  fediverse themselves.
 - Your followers on Bluesky, brought here: `GET` and `POST
   /atproto/settings/import-followers`, for a person's connected account or
   a channel's. Each becomes a follower here, as they are there, checked

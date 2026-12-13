@@ -59,7 +59,8 @@ func (h *personHandler) Browse(c echo.Context) error {
 
 	gReq.Types = []string{constants.NodeActorPersonEntityType}
 	// Explore and the People page (roadmap row 185 of anahita-web): people
-	// here, or profiles from other servers, that chose to be discovered:
+	// here, profiles from other servers, or both, that chose to be
+	// discovered:
 	// from the fediverse by its own `discoverable`, from Bluesky unless
 	// they asked not to be shown to people who are not signed in.
 	switch req.From {
@@ -67,6 +68,15 @@ func (h *personHandler) Browse(c echo.Context) error {
 		gReq.Discoverable = true
 	case "remote":
 		gReq.Types = []string{
+			constants.NodeActorActivityPubPersonEntityType,
+			constants.NodeActorATProtoPersonEntityType,
+		}
+		gReq.Discoverable = true
+	case "all":
+		// One list, those here first (the user, 2026-12-12): each from
+		// another server says so in its handle.
+		gReq.Types = []string{
+			constants.NodeActorPersonEntityType,
 			constants.NodeActorActivityPubPersonEntityType,
 			constants.NodeActorATProtoPersonEntityType,
 		}

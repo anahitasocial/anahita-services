@@ -54,6 +54,8 @@ func (h *actorHandler) Count(ctx context.Context, req *graphpb.ActorCountRequest
 	rReq.ExploreMinFollowers = req.ExploreMinFollowers
 	rReq.IncludeAskable = req.IncludeAskable
 	rReq.AdministeredBy = req.AdministeredBy
+	rReq.FollowedBy = req.FollowedBy
+	rReq.FollowedHereIfRemote = req.FollowedHereIfRemote
 
 	total, err := h.env.Repos.Nodes.Count(rReq)
 	if err != nil {
@@ -91,6 +93,8 @@ func (h *actorHandler) Browse(ctx context.Context, req *graphpb.ActorBrowseReque
 	rReq.ExploreMinFollowers = req.ExploreMinFollowers
 	rReq.IncludeAskable = req.IncludeAskable
 	rReq.AdministeredBy = req.AdministeredBy
+	rReq.FollowedBy = req.FollowedBy
+	rReq.FollowedHereIfRemote = req.FollowedHereIfRemote
 
 	actors, err := h.env.Repos.Nodes.Browse(rReq)
 	if err != nil {

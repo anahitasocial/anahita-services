@@ -48,7 +48,13 @@ and what it repeats is kept on it
 
 ## The API
 
-Under `/groups/`: listing groups (`unfollowed=1` leaves out those the
+Under `/groups/`: listing groups (`from=all` lists the groups here and
+the groups on other servers that somebody here follows in one list,
+those here first, as the web app's Groups page and Explore ask;
+`from=remote` only those from elsewhere, and with no `from` only those
+here, as before; `filter=following` with `oid` the viewer's own lists
+the ones they follow, and `filter=administering` with `oid` the ones a
+person is an admin of; `unfollowed=1` leaves out those the
 viewer follows, asked to follow or muted, and those on a server they
 blocked, as Explore asks, and as `/channels/` takes
 too; `explore=1` keeps those filled in, as Explore lists them, as for

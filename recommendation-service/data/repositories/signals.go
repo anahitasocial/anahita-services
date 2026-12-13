@@ -31,7 +31,7 @@ import (
 // out of suggestions, and, for a person, has confirmed their email address.
 //
 // {{kind}} is one more condition that depends on the kind asked for, and
-// {{elsewhere}} is who else counts as that kind: see peopleElsewhere.
+// {{elsewhere}} is who else counts as that kind: see elsewhereFor.
 const eligibleCandidate = `(c.type = ?{{elsewhere}})
   AND c.id <> ?
   AND c.enabled = 1
@@ -102,25 +102,57 @@ const eligibleEvent = `AND c.ends_at > NOW()
 // follow: somebody on Bluesky, or on a server of the fediverse, who is
 // kept here because somebody here follows them or they did something
 // here. Only the ones kept here can be suggested; this installation knows
-// of nobody else.
+// of nobody else. A group or an event from the fediverse is suggested the
+// same way, kept here because somebody here follows it or its organiser
+// (the user, 2026-12-12).
 //
 // Somebody on Bluesky can be followed by anybody here. Somebody on the
-// fediverse can be followed only by a person who is on the fediverse
-// themselves, since the other server has to be able to find out who is
-// asking: to anybody else they are not suggested, as a follow of them
-// would be taken away again.
-const peopleElsewhere = `
-      OR c.type = '` + an_const.NodeActorATProtoPersonEntityType + `'
-      OR (
-          c.type = '` + an_const.NodeActorActivityPubPersonEntityType + `'
-          AND EXISTS (
+// fediverse, or a group or an event there, can be followed or answered
+// only by a person who is on the fediverse themselves, since the other
+// server has to be able to find out who is asking: to anybody else they
+// are not suggested, as a follow of them would be taken away again.
+const onTheFediverse = `EXISTS (
               SELECT 1
               FROM activitypub_accounts AS me
               WHERE me.person_id = {{viewer}}
                 AND me.enabled = 1
-          )
+          )`
+
+const peopleElsewhere = `
+      OR c.type = '` + an_const.NodeActorATProtoPersonEntityType + `'
+      OR (
+          c.type = '` + an_const.NodeActorActivityPubPersonEntityType + `'
+          AND ` + onTheFediverse + `
       )
   `
+
+const groupsElsewhere = `
+      OR (
+          c.type = '` + an_const.NodeActorActivityPubGroupEntityType + `'
+          AND ` + onTheFediverse + `
+      )
+  `
+
+const eventsElsewhere = `
+      OR (
+          c.type = '` + an_const.NodeActorActivityPubEventEntityType + `'
+          AND ` + onTheFediverse + `
+      )
+  `
+
+// elsewhereFor is who else counts as one kind: those of it on other
+// servers. Channels are this server's own.
+func elsewhereFor(kind string) string {
+	switch kind {
+	case constants.KindPerson:
+		return peopleElsewhere
+	case constants.KindGroup:
+		return groupsElsewhere
+	case constants.KindEvent:
+		return eventsElsewhere
+	}
+	return ""
+}
 
 // eligibleFor is the clause for one kind, for one viewer.
 func eligibleFor(kind string, viewerID int64) string {
@@ -128,10 +160,7 @@ func eligibleFor(kind string, viewerID int64) string {
 	if kind == constants.KindEvent {
 		extra = eligibleEvent
 	}
-	elsewhere := ""
-	if kind == constants.KindPerson {
-		elsewhere = strings.Replace(peopleElsewhere, "{{viewer}}", strconv.FormatInt(viewerID, 10), 1)
-	}
+	elsewhere := strings.Replace(elsewhereFor(kind), "{{viewer}}", strconv.FormatInt(viewerID, 10), 1)
 
 	clause := strings.Replace(eligibleCandidate, "{{kind}}", extra, 1)
 	return strings.Replace(clause, "{{elsewhere}}", elsewhere, 1)

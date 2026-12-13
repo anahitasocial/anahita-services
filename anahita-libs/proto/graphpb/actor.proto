@@ -30,6 +30,10 @@ message ActorCountRequest {
     uint32 explore_min_followers = 10;
     // As on ActorBrowseRequest. The two must agree.
     int64 administered_by = 11;
+    // As on ActorBrowseRequest. The two must agree.
+    int64 followed_by = 12;
+    // As on ActorBrowseRequest. The two must agree.
+    bool followed_here_if_remote = 13;
 }
 
 message ActorCountResponse {
@@ -68,6 +72,13 @@ message ActorBrowseRequest {
     // 2026-12-12). Every admin is shown on the profile they look after,
     // so this tells nothing that is not told there.
     int64 administered_by = 15;
+    // Only those this person follows: a person's Following tab of groups,
+    // here and on other servers alike (the user, 2026-12-12).
+    int64 followed_by = 16;
+    // One from another server only when somebody here follows it: the
+    // list of groups, where those from elsewhere are the ones people here
+    // chose (the user, 2026-12-12).
+    bool followed_here_if_remote = 17;
 }
 
 message ActorBrowseResponse {

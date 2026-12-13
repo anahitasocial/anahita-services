@@ -40,9 +40,11 @@ account has thirty days to come back by signing in
 ## The API
 
 Under `/people/`: listing people and reading one (`GET /people/`,
-`GET /people/:username`; `GET /people/?from=local|remote` for those that
-chose to be discovered, people here or profiles from the fediverse and
-Bluesky this server has met, as Explore lists them: see
+`GET /people/:username`; `GET /people/?from=all` for those that chose to
+be discovered, people here and profiles from the fediverse and Bluesky
+this server has met in one list, those here first, as Explore and the
+People page list them, or `from=local` or `from=remote` for one of the
+two: see
 [Listed and found](federation.md#listed-and-found); with `unfollowed=1`, as
 Explore asks for somebody signed in, not the viewer, nor whoever they
 follow, asked to follow or muted, nor anybody on a server they blocked for

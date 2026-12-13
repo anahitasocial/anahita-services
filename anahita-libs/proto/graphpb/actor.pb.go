@@ -85,8 +85,12 @@ type ActorCountRequest struct {
 	ExploreMinFollowers uint32 `protobuf:"varint,10,opt,name=explore_min_followers,json=exploreMinFollowers,proto3" json:"explore_min_followers,omitempty"`
 	// As on ActorBrowseRequest. The two must agree.
 	AdministeredBy int64 `protobuf:"varint,11,opt,name=administered_by,json=administeredBy,proto3" json:"administered_by,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// As on ActorBrowseRequest. The two must agree.
+	FollowedBy int64 `protobuf:"varint,12,opt,name=followed_by,json=followedBy,proto3" json:"followed_by,omitempty"`
+	// As on ActorBrowseRequest. The two must agree.
+	FollowedHereIfRemote bool `protobuf:"varint,13,opt,name=followed_here_if_remote,json=followedHereIfRemote,proto3" json:"followed_here_if_remote,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *ActorCountRequest) Reset() {
@@ -196,6 +200,20 @@ func (x *ActorCountRequest) GetAdministeredBy() int64 {
 	return 0
 }
 
+func (x *ActorCountRequest) GetFollowedBy() int64 {
+	if x != nil {
+		return x.FollowedBy
+	}
+	return 0
+}
+
+func (x *ActorCountRequest) GetFollowedHereIfRemote() bool {
+	if x != nil {
+		return x.FollowedHereIfRemote
+	}
+	return false
+}
+
 type ActorCountResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Total         uint64                 `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"`
@@ -273,8 +291,15 @@ type ActorBrowseRequest struct {
 	// 2026-12-12). Every admin is shown on the profile they look after,
 	// so this tells nothing that is not told there.
 	AdministeredBy int64 `protobuf:"varint,15,opt,name=administered_by,json=administeredBy,proto3" json:"administered_by,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Only those this person follows: a person's Following tab of groups,
+	// here and on other servers alike (the user, 2026-12-12).
+	FollowedBy int64 `protobuf:"varint,16,opt,name=followed_by,json=followedBy,proto3" json:"followed_by,omitempty"`
+	// One from another server only when somebody here follows it: the
+	// list of groups, where those from elsewhere are the ones people here
+	// chose (the user, 2026-12-12).
+	FollowedHereIfRemote bool `protobuf:"varint,17,opt,name=followed_here_if_remote,json=followedHereIfRemote,proto3" json:"followed_here_if_remote,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *ActorBrowseRequest) Reset() {
@@ -410,6 +435,20 @@ func (x *ActorBrowseRequest) GetAdministeredBy() int64 {
 		return x.AdministeredBy
 	}
 	return 0
+}
+
+func (x *ActorBrowseRequest) GetFollowedBy() int64 {
+	if x != nil {
+		return x.FollowedBy
+	}
+	return 0
+}
+
+func (x *ActorBrowseRequest) GetFollowedHereIfRemote() bool {
+	if x != nil {
+		return x.FollowedHereIfRemote
+	}
+	return false
 }
 
 type ActorBrowseResponse struct {
@@ -3527,7 +3566,7 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\n" +
 	"\x19proto/graphpb/actor.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x18proto/graphpb/node.proto\"-\n" +
 	"\x06Actors\x12#\n" +
-	"\x06actors\x18\x01 \x03(\v2\v.graph.NodeR\x06actors\"\x8b\x03\n" +
+	"\x06actors\x18\x01 \x03(\v2\v.graph.NodeR\x06actors\"\xe3\x03\n" +
 	"\x11ActorCountRequest\x12\x14\n" +
 	"\x05types\x18\x01 \x03(\tR\x05types\x12\x16\n" +
 	"\x06search\x18\x02 \x01(\tR\x06search\x12%\n" +
@@ -3542,9 +3581,12 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\aexplore\x18\t \x01(\bR\aexplore\x122\n" +
 	"\x15explore_min_followers\x18\n" +
 	" \x01(\rR\x13exploreMinFollowers\x12'\n" +
-	"\x0fadministered_by\x18\v \x01(\x03R\x0eadministeredBy\"*\n" +
+	"\x0fadministered_by\x18\v \x01(\x03R\x0eadministeredBy\x12\x1f\n" +
+	"\vfollowed_by\x18\f \x01(\x03R\n" +
+	"followedBy\x125\n" +
+	"\x17followed_here_if_remote\x18\r \x01(\bR\x14followedHereIfRemote\"*\n" +
 	"\x12ActorCountResponse\x12\x14\n" +
-	"\x05total\x18\x01 \x01(\x04R\x05total\"\xf4\x03\n" +
+	"\x05total\x18\x01 \x01(\x04R\x05total\"\xcc\x04\n" +
 	"\x12ActorBrowseRequest\x12\x14\n" +
 	"\x05types\x18\x01 \x03(\tR\x05types\x12\x1a\n" +
 	"\bordering\x18\x02 \x01(\tR\bordering\x12\x1c\n" +
@@ -3563,7 +3605,10 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"unfollowed\x12\x18\n" +
 	"\aexplore\x18\r \x01(\bR\aexplore\x122\n" +
 	"\x15explore_min_followers\x18\x0e \x01(\rR\x13exploreMinFollowers\x12'\n" +
-	"\x0fadministered_by\x18\x0f \x01(\x03R\x0eadministeredBy\":\n" +
+	"\x0fadministered_by\x18\x0f \x01(\x03R\x0eadministeredBy\x12\x1f\n" +
+	"\vfollowed_by\x18\x10 \x01(\x03R\n" +
+	"followedBy\x125\n" +
+	"\x17followed_here_if_remote\x18\x11 \x01(\bR\x14followedHereIfRemote\":\n" +
 	"\x13ActorBrowseResponse\x12#\n" +
 	"\x06actors\x18\x01 \x03(\v2\v.graph.NodeR\x06actors\"f\n" +
 	"\x10ActorReadRequest\x12\x0e\n" +

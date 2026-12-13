@@ -42,6 +42,29 @@ func NewGroupHandler(env *Env) *groupHandler {
 }
 
 // Browse returns a list of group
+// remoteTypes are the types a group, a channel or an event of this
+// server's kind has on other servers. Only groups have one.
+var remoteTypes = map[string]string{
+	constants.NodeActorGroupType: an_constants.NodeActorActivityPubGroupEntityType,
+}
+
+// typesFrom is what a list asks for: those here, those from other servers
+// or both (requests.ActorBrowseRequest.From). A kind with no counterpart
+// elsewhere is listed as it is here, whatever is asked.
+func (h *groupHandler) typesFrom(from string) []string {
+	remote, ok := remoteTypes[h.nodeType]
+	if !ok {
+		return []string{h.nodeType}
+	}
+	switch from {
+	case "remote":
+		return []string{remote}
+	case "all":
+		return []string{h.nodeType, remote}
+	}
+	return []string{h.nodeType}
+}
+
 func (h *groupHandler) Browse(c echo.Context) error {
 	var (
 		err    error
@@ -64,7 +87,10 @@ func (h *groupHandler) Browse(c echo.Context) error {
 	resp.Pagination.Limit = req.Limit
 	resp.Pagination.Offset = req.Offset
 
-	gReq.Types = []string{h.nodeType}
+	gReq.Types = h.typesFrom(req.From)
+	// Those from other servers are the ones somebody here follows: what
+	// people here chose, not every group this server has heard of.
+	gReq.FollowedHereIfRemote = len(gReq.Types) > 1 || gReq.Types[0] != h.nodeType
 	gReq.Offset = req.Offset
 	gReq.Limit = req.Limit
 	gReq.Search = req.Search
@@ -80,6 +106,9 @@ func (h *groupHandler) Browse(c echo.Context) error {
 	// (the user, 2026-12-12). It was sent and not read, so the tab listed
 	// them all.
 	gReq.AdministeredBy = req.AdministeredBy()
+	// Their Following tab: what they follow, here and elsewhere alike
+	// (the user, 2026-12-12). It was sent and not read either.
+	gReq.FollowedBy = req.FollowedBy(viewer.ID)
 	gReq.Ordering = req.GraphOrdering(c.QueryParam("ordering") != "")
 	if err := c.Validate(gReq); err != nil {
 		log.Println(err)
