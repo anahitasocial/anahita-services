@@ -547,6 +547,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
+| [Related posts and profiles](plans/related.md) | row 215 | planned 2026-12-12: related from the graph, collected or cited together, rare hashtags, the same location; for posts and profiles; each with its reason, public and discoverable only |
 | [Word filters](plans/done/word-filters.md) | row 211 | done 2026-12-12: each person's filters by name, their words, five places, Warn, Blur or Hide, an end and single posts, as on Mastodon and Pixelfed; matched in `decoratePosts` and notifications, folded with the content warnings' fold, short pages read past in the web app |
 | [Events on other servers](plans/done/federated-events.md) | row 200 | done 2026-12-12, released in v1.16.0: an event here goes out with its host, an `Event` on the fediverse and a calendar record on Bluesky, answered going or maybe from both; events of the fediverse kept and answered from here; tried in the lab against Friendica |
 | [Groups on the fediverse](plans/done/federated-groups.md) | row 73 | done 2026-12-11, released in v1.15.0: groups on other servers followed, their posts kept here and posted in from their page; a group here on the fediverse from its settings' Federated tab, posted in from both sides, repeating its posts and its admins' removals and bans; FEP-1b12 as written, tried against Pixelfed, Lemmy, Friendica and NodeBB, and real groups followed from banu.io |
