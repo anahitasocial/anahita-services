@@ -35,53 +35,9 @@ func PresignAvatar(srv FilesGRPCInterface, item entities.AnahitaNodeAvatarInterf
 
 // BatchPresignAvatar pre-signs the avatar URLs for a batch of items
 func BatchPresignAvatar(srv FilesGRPCInterface, items []entities.AnahitaNodeAvatarInterface) {
-	var paths []string
-	var owners []any
-	var itemAvatarMap = make(map[string][]struct {
-		item   entities.AnahitaNodeAvatarInterface
-		size   string
-		avatar entities.AnahitaNodeImage
-	})
-
-	// Collect all paths and track which items they belong to
-	for _, item := range items {
-		avatars, err := item.GetAvatars()
-		if err != nil {
-			log.Println(err)
-			continue
-		}
-
-		for size, avatar := range avatars {
-			if avatar.Url != "" {
-				paths = append(paths, avatar.Url)
-				owners = append(owners, item)
-				itemAvatarMap[avatar.Url] = append(itemAvatarMap[avatar.Url], struct {
-					item   entities.AnahitaNodeAvatarInterface
-					size   string
-					avatar entities.AnahitaNodeImage
-				}{item, size, avatar})
-			}
-		}
-	}
-
-	// Batch presign all paths
-	presignedUrls, err := presignInOrder(srv, paths, publicFlags(paths, owners))
-	if err != nil {
-		log.Println(err)
-		return
-	}
-
-	// Update items with presigned URLs
-	for i, path := range paths {
-		if i < len(presignedUrls) {
-			for _, mapping := range itemAvatarMap[path] {
-				mapping.avatar.Url = presignedUrls[i]
-				if err := mapping.item.SetAvatar(mapping.avatar, mapping.size); err != nil {
-					log.Println("Error setting avatar:", err)
-				}
-			}
-		}
-	}
+	var s Signing
+	s.Avatars(items)
+	s.Sign(srv)
 }
 
 // PresignCover pre-signs the cover URLs
@@ -114,109 +70,21 @@ func PresignCover(srv FilesGRPCInterface, item entities.AnahitaNodeCoverInterfac
 
 // BatchPresignCover pre-signs the cover URLs for a batch of items
 func BatchPresignCover(srv FilesGRPCInterface, items []entities.AnahitaNodeCoverInterface) {
-	var paths []string
-	var owners []any
-	var itemCoverMap = make(map[string][]struct {
-		item  entities.AnahitaNodeCoverInterface
-		size  string
-		cover entities.AnahitaNodeImage
-	})
-
-	// Collect all paths and track which items they belong to
-	for _, item := range items {
-		covers, err := item.GetCovers()
-		if err != nil {
-			log.Println(err)
-			continue
-		}
-
-		for size, cover := range covers {
-			if cover.Url != "" {
-				paths = append(paths, cover.Url)
-				owners = append(owners, item)
-				itemCoverMap[cover.Url] = append(itemCoverMap[cover.Url], struct {
-					item  entities.AnahitaNodeCoverInterface
-					size  string
-					cover entities.AnahitaNodeImage
-				}{item, size, cover})
-			}
-		}
-	}
-
-	// Batch presign all paths
-	presignedUrls, err := presignInOrder(srv, paths, publicFlags(paths, owners))
-	if err != nil {
-		log.Println(err)
-		return
-	}
-
-	// Update items with presigned URLs
-	for i, path := range paths {
-		if i < len(presignedUrls) {
-			for _, mapping := range itemCoverMap[path] {
-				mapping.cover.Url = presignedUrls[i]
-				if err := mapping.item.SetCover(mapping.cover, mapping.size); err != nil {
-					log.Println("Error setting cover:", err)
-				}
-			}
-		}
-	}
+	var s Signing
+	s.Covers(items)
+	s.Sign(srv)
 }
 
 // BatchPresignPortrait pre-signs the portrait URLs for a batch of items
 func BatchPresignPortrait(srv FilesGRPCInterface, items []entities.AnahitaNodePortraitInterface) {
-	var paths []string
-	var owners []any
-	var itemPortraitMap = make(map[string][]struct {
-		item     entities.AnahitaNodePortraitInterface
-		size     string
-		portrait entities.AnahitaNodeImage
-	})
-
-	// Collect all paths and track which items they belong to
-	for _, item := range items {
-		portraits, err := item.GetPortraits()
-		if err != nil {
-			log.Println(err)
-			continue
-		}
-
-		for size, portrait := range portraits {
-			if portrait.Url != "" {
-				paths = append(paths, portrait.Url)
-				owners = append(owners, item)
-				itemPortraitMap[portrait.Url] = append(itemPortraitMap[portrait.Url], struct {
-					item     entities.AnahitaNodePortraitInterface
-					size     string
-					portrait entities.AnahitaNodeImage
-				}{item, size, portrait})
-			}
-		}
-	}
-
-	// Batch presign all paths
-	presignedUrls, err := presignInOrder(srv, paths, publicFlags(paths, owners))
-	if err != nil {
-		log.Println(err)
-		return
-	}
-
-	// Update items with presigned URLs
-	for i, path := range paths {
-		if i < len(presignedUrls) {
-			for _, mapping := range itemPortraitMap[path] {
-				mapping.portrait.Url = presignedUrls[i]
-				if err := mapping.item.SetPortrait(mapping.portrait, mapping.size); err != nil {
-					log.Println("Error setting portrait:", err)
-				}
-			}
-		}
-	}
+	var s Signing
+	s.Portraits(items)
+	s.Sign(srv)
 }
 
 // BatchPresignNodes signs, for each node in a list, its avatar if it is an
 // actor, its portrait if it is a medium, its cover, and its owner's and
-// author's avatars. Nil entries are skipped. A service whose lists hold more
+// author's avatars, all in one Signing. Nil entries are skipped. A service whose lists hold more
 // (a post's parent, notifications, photo files) signs those itself.
 func BatchPresignNodes(srv FilesGRPCInterface, items []*entities.AnahitaNode) {
 	var avatarNodes []entities.AnahitaNodeAvatarInterface
@@ -245,19 +113,12 @@ func BatchPresignNodes(srv FilesGRPCInterface, items []*entities.AnahitaNode) {
 		}
 	}
 
-	if len(avatarNodes) > 0 {
-		BatchPresignAvatar(srv, avatarNodes)
-	}
-	if len(ownerAvatarNodes) > 0 {
-		BatchPresignAvatar(srv, ownerAvatarNodes)
-	}
-	if len(authorAvatarNodes) > 0 {
-		BatchPresignAvatar(srv, authorAvatarNodes)
-	}
-	if len(coverNodes) > 0 {
-		BatchPresignCover(srv, coverNodes)
-	}
-	if len(portraitNodes) > 0 {
-		BatchPresignPortrait(srv, portraitNodes)
-	}
+	// One kind after another, as before, but signed together.
+	var s Signing
+	s.Avatars(avatarNodes)
+	s.Avatars(ownerAvatarNodes)
+	s.Avatars(authorAvatarNodes)
+	s.Covers(coverNodes)
+	s.Portraits(portraitNodes)
+	s.Sign(srv)
 }

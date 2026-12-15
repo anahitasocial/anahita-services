@@ -192,46 +192,7 @@ func AttachPhotoFiles(media PhotoFilesBrowser, nodes []*entities.AnahitaNode) {
 // BatchPresignPhotoFiles turns the stored paths of every image of these
 // nodes into addresses a browser can load, with one call for all of them.
 func BatchPresignPhotoFiles(srv FilesGRPCInterface, nodes []*entities.AnahitaNode) {
-	type place struct {
-		file *entities.PhotoFile
-		size string
-	}
-
-	var paths []string
-	var places []place
-	var owners []any
-	for _, node := range nodes {
-		if node == nil {
-			continue
-		}
-		for _, file := range node.Files {
-			for size, image := range file.Portrait {
-				if image.Url == "" {
-					continue
-				}
-				paths = append(paths, image.Url)
-				places = append(places, place{file, size})
-				owners = append(owners, node)
-			}
-		}
-	}
-
-	if len(paths) == 0 {
-		return
-	}
-
-	presigned, err := presignInOrder(srv, paths, publicFlags(paths, owners))
-	if err != nil {
-		log.Println(err)
-		return
-	}
-
-	for i, at := range places {
-		if i >= len(presigned) {
-			break
-		}
-		image := at.file.Portrait[at.size]
-		image.Url = presigned[i]
-		at.file.Portrait[at.size] = image
-	}
+	var s Signing
+	s.PhotoFiles(nodes)
+	s.Sign(srv)
 }

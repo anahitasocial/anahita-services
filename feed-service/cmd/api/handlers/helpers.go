@@ -62,30 +62,17 @@ func batchPresignPaths(env *Env, items []*an_entities.AnahitaNode) {
 		photos = append(photos, item, item.Parent)
 	}
 	services.AttachPhotoFiles(env.Srv.MediaGRPC, photos)
-	services.BatchPresignPhotoFiles(env.Srv.FilesGRPC, photos)
 
-	if len(authorAvatarNodes) > 0 {
-		services.BatchPresignAvatar(env.Srv.FilesGRPC, authorAvatarNodes)
-	}
-	if len(ownerAvatarNodes) > 0 {
-		services.BatchPresignAvatar(env.Srv.FilesGRPC, ownerAvatarNodes)
-	}
-	if len(portraitNodes) > 0 {
-		services.BatchPresignPortrait(env.Srv.FilesGRPC, portraitNodes)
-	}
-	if len(coverNodes) > 0 {
-		services.BatchPresignCover(env.Srv.FilesGRPC, coverNodes)
-	}
-	if len(parentPortraitNodes) > 0 {
-		services.BatchPresignPortrait(env.Srv.FilesGRPC, parentPortraitNodes)
-	}
-	if len(parentCoverNodes) > 0 {
-		services.BatchPresignCover(env.Srv.FilesGRPC, parentCoverNodes)
-	}
-	if len(parentOwnerAvatarNodes) > 0 {
-		services.BatchPresignAvatar(env.Srv.FilesGRPC, parentOwnerAvatarNodes)
-	}
-	if len(parentAuthorAvatarNodes) > 0 {
-		services.BatchPresignAvatar(env.Srv.FilesGRPC, parentAuthorAvatarNodes)
-	}
+	// Every picture of the page, signed together.
+	var signing services.Signing
+	signing.PhotoFiles(photos)
+	signing.Avatars(authorAvatarNodes)
+	signing.Avatars(ownerAvatarNodes)
+	signing.Portraits(portraitNodes)
+	signing.Covers(coverNodes)
+	signing.Portraits(parentPortraitNodes)
+	signing.Covers(parentCoverNodes)
+	signing.Avatars(parentOwnerAvatarNodes)
+	signing.Avatars(parentAuthorAvatarNodes)
+	signing.Sign(env.Srv.FilesGRPC)
 }
