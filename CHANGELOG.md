@@ -20,6 +20,13 @@ Releases before v1.0.17 are described on GitHub, under
   filter saved before is read as applying to Feeds wherever it named
   either, so one made for Home now covers Explore and search too.
 
+### Fixed
+
+- A name with an underscore in a post from another server, written as
+  text (@muntazer_zaidi), is kept whole, and so linked whole: it was kept
+  as @muntazer\_zaidi, and only @muntazer was linked. Posts kept before
+  keep it until they are unguarded by hand (see the release's steps).
+
 ## v1.16.8 Birth, 2026-12-13
 
 ### Fixed

@@ -154,16 +154,20 @@ func toMarkdown(clean string) string {
 		return strings.TrimSpace(html.UnescapeString(bluemonday.StrictPolicy().Sanitize(clean)))
 	}
 
-	// The converter guards an underscore, which in a hashtag is a letter
-	// like any other: #soil_2026, not #soil\_2026.
-	converted = guardedHashtag.ReplaceAllStringFunc(converted, func(tag string) string {
-		return strings.ReplaceAll(tag, `\_`, "_")
+	// The converter guards an underscore, which in a hashtag or a name is
+	// a letter like any other: #soil_2026, not #soil\_2026, and
+	// @muntazer_zaidi, which guarded was read as @muntazer and linked so
+	// (banu.io, 2026-12-14).
+	converted = guardedName.ReplaceAllStringFunc(converted, func(name string) string {
+		return strings.ReplaceAll(name, `\_`, "_")
 	})
 
 	return strings.TrimSpace(converted)
 }
 
-var guardedHashtag = regexp.MustCompile(`(?:^|\s)#(?:\w|\\_)+`)
+// A hashtag or a name as the converter leaves it, its underscores guarded:
+// the letters of entities.HashtagRegexPattern and entities.MentionRegexPattern.
+var guardedName = regexp.MustCompile(`(?:^|\s)[#@](?:[\w-]|\\_)+`)
 
 // A hashtag as it is written, and nothing else: the same letters as
 // entities.HashtagRegexPattern, so that what is unlinked is what is then

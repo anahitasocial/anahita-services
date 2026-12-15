@@ -148,6 +148,17 @@ func TestToMarkdown(t *testing.T) {
 			`<p><a href="https://example.com/a/long/address" target="_blank" rel="nofollow noopener"><span class="invisible">https://</span><span class="ellipsis">example.com/a/lo</span><span class="invisible">ng/address</span></a></p>`,
 			"[https://example.com/a/long/address](https://example.com/a/long/address)",
 		},
+		// THE RULE THIS GUARDS: an underscore in a name written as text is
+		// part of it, unguarded, so the whole name is linked here
+		// (banu.io, 2026-12-14).
+		"a name with an underscore, as text": {
+			`<p>journalist @muntazer_zaidi threw his shoes, and @a_b_c@social.example too</p>`,
+			"journalist @muntazer_zaidi threw his shoes, and @a_b_c@social.example too",
+		},
+		"an underscore anywhere else is still guarded": {
+			`<p>snake_case and mail@a_b.example</p>`,
+			`snake\_case and mail@a\_b.example`,
+		},
 		"a list": {
 			"<ul><li>one</li><li>two</li></ul>",
 			"- one\n- two",
