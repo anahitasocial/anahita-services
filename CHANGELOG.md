@@ -10,6 +10,13 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Changed
+
+- A profile's feed counts its posts and reads its page at the same time,
+  not one after the other: on banu.io each took about 40 ms.
+
 ## v1.17.1 Birth, 2026-12-15
 
 ### Changed
