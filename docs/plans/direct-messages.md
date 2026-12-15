@@ -64,7 +64,7 @@ FediDB compares software by 128 questions, in eleven groups: accounts and
 profiles, posting, media, video and audio, interactions, privacy and
 safety, moderation, discovery, federation and protocols, apps and the API,
 and running a server (https://fedidb.com/software/features). The user and
-Claude answer each for Anahita, from the code and not from memory:
+Claude Code answer each for Anahita, from the code and not from memory:
 
 1. **A page of the docs, `docs/features.md`,** with every question, yes, no
    or in part, and the page that says so. It is what FediDB is told, and
@@ -123,7 +123,7 @@ Claude answer each for Anahita, from the code and not from memory:
 ## Phases
 
 1. **Found:** banu.io submitted, Anahita known to FediDB as a software,
-   `setting-up.md` saying how. Mostly the user's, and an hour of Claude's.
+   `setting-up.md` saying how. Mostly the user's, and an hour of Claude Code's.
 2. **The feature list:** `docs/features.md`, the 128 answered, each "no"
    weighed. A session. **Done 2026-11-03:** [Features](../features.md), and
    the answers entered on FediDB.

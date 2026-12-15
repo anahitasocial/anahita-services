@@ -70,7 +70,7 @@ On 2026-12-05:
 
 ## Proposed
 
-Claude's, on 2026-12-05.
+Claude Code's, on 2026-12-05.
 
 ### Sending to the fediverse
 

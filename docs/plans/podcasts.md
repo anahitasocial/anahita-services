@@ -51,11 +51,11 @@ now we're just brainstorming"):
 | A kind of profile of its own | A podcast, as an event is one, in actor-service with a table of its details: `/podcasts/…`, its own page, settings, list, and kind of actor on the fediverse. Every service that knows the kinds of profile learns a fifth: the graph and permissions, search, federation, downloads and purging, administration, the web app's pages and menu, and its name in five languages | 3 to 4 sessions |
 
 Castopod, the fediverse's own podcast software, makes each show an actor
-of its own. Claude suggested the middle way.
+of its own. Claude Code suggested the middle way.
 
 ## Proposed
 
-Claude's, on 2026-12-01, for the user to confirm when it is begun,
+Claude Code's, on 2026-12-01, for the user to confirm when it is begun,
 written for a channel; the same for a kind of profile of its own, but
 for where it is kept and shown.
 

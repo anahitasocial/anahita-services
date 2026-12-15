@@ -72,7 +72,7 @@ On 2026-12-05, when it was begun:
 
 ## Proposed
 
-Claude's, on 2026-11-30; confirmed by the user on 2026-12-05.
+Claude Code's, on 2026-11-30; confirmed by the user on 2026-12-05.
 
 ### What stops most
 

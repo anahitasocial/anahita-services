@@ -26,7 +26,7 @@ On 2026-11-30:
 
 ## Proposed
 
-Claude's, on 2026-11-30, for when it is begun:
+Claude Code's, on 2026-11-30, for when it is begun:
 
 1. **A list is a node,** as a feed is, of a purpose: **curation**, to read,
    or **moderation**, to mute; its profiles are edges, up to about 5,000.

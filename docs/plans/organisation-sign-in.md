@@ -86,7 +86,7 @@ On 2026-11-30:
 
 ## Proposed
 
-Claude's, on 2026-11-30, for the user to confirm when it is begun.
+Claude Code's, on 2026-11-30, for the user to confirm when it is begun.
 
 ### For every kind
 
