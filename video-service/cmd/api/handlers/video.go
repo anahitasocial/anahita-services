@@ -295,7 +295,7 @@ func (h *videoHandler) onAfterFetched(c echo.Context, item *entities.AnahitaNode
 		return nil
 	}
 
-	mediumAccessCtx, err := h.getMediumAccessContext(item, viewer)
+	mediumAccessCtx, err := handlers.RequestAccessContext(c, h.Srv.SocialgraphGRPC, item, viewer)
 	if err != nil {
 		return err
 	}

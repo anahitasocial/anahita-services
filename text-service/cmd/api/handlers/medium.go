@@ -172,7 +172,7 @@ func (h *mediumHandler) onAfterFetchedWith(c echo.Context, item *entities.Anahit
 
 	mediumAccessCtx := known
 	if mediumAccessCtx == nil {
-		if mediumAccessCtx, err = h.getMediumAccessContext(item, viewer); err != nil {
+		if mediumAccessCtx, err = an_handlers.RequestAccessContext(c, h.Srv.SocialgraphGRPC, item, viewer); err != nil {
 			return err
 		}
 	}

@@ -10,6 +10,14 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Changed
+
+- Lists of photos, videos, posts and collections are faster for somebody
+  signed in: who they are to each owner and author is asked once a list,
+  not once a post.
+
 ## v1.17.0 Birth, 2026-12-15
 
 ### Upgrading

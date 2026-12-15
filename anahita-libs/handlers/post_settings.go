@@ -51,6 +51,48 @@ func AccessContext(socialgraph services.SocialgraphGRPCInterface, post *entities
 	return ctx, nil
 }
 
+// requestRelationsKey is where one request keeps who its viewer is to the
+// profiles it has asked about.
+const requestRelationsKey = "anahita.post_settings.relations"
+
+// RequestAccessContext is AccessContext for one post of a list: who the
+// viewer is to each owner and author is asked of socialgraph-service once
+// a request, not once a post. A profile's photos have one owner, and the
+// list asked the same question for each of them (banu.io's speed plan,
+// item 9).
+func RequestAccessContext(c echo.Context, socialgraph services.SocialgraphGRPCInterface, post *entities.AnahitaNode, viewer *entities.Viewer) (*permissions.MediumAccessContext, error) {
+	known, _ := c.Get(requestRelationsKey).(map[int64]*entities.ActorRelation)
+	if known == nil {
+		known = map[int64]*entities.ActorRelation{}
+		c.Set(requestRelationsKey, known)
+	}
+
+	ids := []int64{post.GetOwnerID(), post.GetAuthorID()}
+	missing := make([]int64, 0, len(ids))
+	for _, id := range ids {
+		if _, ok := known[id]; !ok && (len(missing) == 0 || missing[0] != id) {
+			missing = append(missing, id)
+		}
+	}
+	if len(missing) > 0 {
+		relationships, err := socialgraph.Browse(missing, viewer.ID)
+		if err != nil {
+			return nil, err
+		}
+		// None is an answer too: asked again, it would be none again.
+		for _, id := range missing {
+			known[id] = relationships[id]
+		}
+	}
+
+	return &permissions.MediumAccessContext{
+		Viewer:          viewer,
+		Medium:          post,
+		OwnerViewerRel:  known[post.GetOwnerID()],
+		AuthorViewerRel: known[post.GetAuthorID()],
+	}, nil
+}
+
 // replyFollowsItsThread is the answer to a setting asked of a reply, which
 // has none of its own: it follows the post at the top of its thread, and a
 // reply is not quoted.

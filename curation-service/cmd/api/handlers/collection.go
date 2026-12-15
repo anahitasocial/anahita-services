@@ -426,7 +426,7 @@ func (h *CollectionHandler) editableCollection(id int64, viewer *entities.Viewer
 // onAfterFetched says what the viewer may do with a collection.
 func (h *CollectionHandler) onAfterFetched(c echo.Context, item *entities.AnahitaNode) error {
 	viewer := getViewer(c)
-	mediumAccessCtx, err := h.getMediumAccessContext(item, viewer)
+	mediumAccessCtx, err := an_handlers.RequestAccessContext(c, h.Srv.SocialgraphGRPC, item, viewer)
 	if err != nil {
 		return err
 	}

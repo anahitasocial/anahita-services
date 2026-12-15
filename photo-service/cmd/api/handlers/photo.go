@@ -553,7 +553,7 @@ func (h *photoHandler) onAfterFetched(c echo.Context, item *entities.AnahitaNode
 		return nil
 	}
 
-	mediumAccessCtx, err := h.getMediumAccessContext(item, viewer)
+	mediumAccessCtx, err := an_handlers.RequestAccessContext(c, h.Srv.SocialgraphGRPC, item, viewer)
 	if err != nil {
 		return err
 	}
