@@ -14,7 +14,7 @@ var now = time.Date(2026, 12, 13, 9, 0, 0, 0, time.UTC)
 func filter(id int64, action string, words ...entities.FilterWord) entities.WordFilter {
 	return entities.WordFilter{
 		ID: id, Name: "Filter", Action: action, Words: words,
-		Places: []string{entities.FilterPlaceHome}, Posts: []int64{},
+		Places: []string{entities.FilterPlaceFeeds}, Posts: []int64{},
 	}
 }
 
@@ -33,8 +33,8 @@ func matched(set *Set, text string) []string {
 // whole word only standing alone, in any script; case does not count, and
 // accents do.
 func TestWordsAndWholeWords(t *testing.T) {
-	anywhere := For([]entities.WordFilter{filter(1, entities.FilterActionWarn, word("cat"))}, entities.FilterPlaceHome, now)
-	alone := For([]entities.WordFilter{filter(1, entities.FilterActionWarn, whole("cat"))}, entities.FilterPlaceHome, now)
+	anywhere := For([]entities.WordFilter{filter(1, entities.FilterActionWarn, word("cat"))}, entities.FilterPlaceFeeds, now)
+	alone := For([]entities.WordFilter{filter(1, entities.FilterActionWarn, whole("cat"))}, entities.FilterPlaceFeeds, now)
 
 	cases := []struct {
 		text            string
@@ -57,7 +57,7 @@ func TestWordsAndWholeWords(t *testing.T) {
 	}
 
 	// Letters of any script count as letters.
-	russian := For([]entities.WordFilter{filter(1, entities.FilterActionWarn, whole("кот"))}, entities.FilterPlaceHome, now)
+	russian := For([]entities.WordFilter{filter(1, entities.FilterActionWarn, whole("кот"))}, entities.FilterPlaceFeeds, now)
 	if len(russian.Match(1, "Кот дома")) == 0 || len(russian.Match(1, "котёнок")) != 0 {
 		t.Error("a whole word in Cyrillic")
 	}
@@ -65,7 +65,7 @@ func TestWordsAndWholeWords(t *testing.T) {
 	if len(anywhere.Match(1, "")) != 0 {
 		t.Error("nothing matched an empty text")
 	}
-	accent := For([]entities.WordFilter{filter(1, entities.FilterActionWarn, whole("resume"))}, entities.FilterPlaceHome, now)
+	accent := For([]entities.WordFilter{filter(1, entities.FilterActionWarn, whole("resume"))}, entities.FilterPlaceFeeds, now)
 	if len(accent.Match(1, "my résumé")) != 0 || len(accent.Match(1, "Resume play")) == 0 {
 		t.Error("accents")
 	}
@@ -74,7 +74,7 @@ func TestWordsAndWholeWords(t *testing.T) {
 // THE RULE THIS GUARDS: a word that starts or ends with a sign is found as
 // written at that end, and signs in a word are not read as a pattern.
 func TestSignsAndPhrases(t *testing.T) {
-	set := For([]entities.WordFilter{filter(1, entities.FilterActionWarn, whole("#spoilers"), whole("C++"), whole("the expanse"), word("a.b"))}, entities.FilterPlaceHome, now)
+	set := For([]entities.WordFilter{filter(1, entities.FilterActionWarn, whole("#spoilers"), whole("C++"), whole("the expanse"), word("a.b"))}, entities.FilterPlaceFeeds, now)
 	cases := map[string]string{
 		"no#spoilers here":           "#spoilers",
 		"learning C++ today":         "C++",
@@ -106,7 +106,7 @@ func TestPlacesEndsPostsAndHide(t *testing.T) {
 	elsewhere := filter(5, entities.FilterActionHide, word("ceres"))
 	elsewhere.Places = []string{entities.FilterPlaceThreads}
 
-	set := For([]entities.WordFilter{warn, hide, gone, posts, elsewhere}, entities.FilterPlaceHome, now)
+	set := For([]entities.WordFilter{warn, hide, gone, posts, elsewhere}, entities.FilterPlaceFeeds, now)
 	found := set.Match(42, "From Ceres to Tycho")
 	if len(found) != 3 || found[0].ID != 1 || found[1].ID != 2 || found[2].ID != 4 {
 		t.Fatalf("matched %+v", found)
@@ -117,7 +117,7 @@ func TestPlacesEndsPostsAndHide(t *testing.T) {
 	if !Hides(found) || Hides(found[:1]) {
 		t.Error("hide wins, and only hide hides")
 	}
-	if For([]entities.WordFilter{gone}, entities.FilterPlaceHome, now) != nil {
+	if For([]entities.WordFilter{gone}, entities.FilterPlaceFeeds, now) != nil {
 		t.Error("an ended filter still applies")
 	}
 	if For([]entities.WordFilter{warn}, entities.FilterPlaceNotifications, now) != nil {
@@ -133,7 +133,7 @@ func TestPlacesEndsPostsAndHide(t *testing.T) {
 // read, and its title, warning, link preview and pictures' descriptions
 // are read with its body.
 func TestWhatOfAPostIsRead(t *testing.T) {
-	set := For([]entities.WordFilter{filter(1, entities.FilterActionWarn, word("ceres"))}, entities.FilterPlaceHome, now)
+	set := For([]entities.WordFilter{filter(1, entities.FilterActionWarn, word("ceres"))}, entities.FilterPlaceFeeds, now)
 	if len(set.Match(1, strings.Repeat("é", entities.FilterTextLongest)+"ceres")) != 0 {
 		t.Error("read past 2,500 characters")
 	}
@@ -151,12 +151,26 @@ func TestWhatOfAPostIsRead(t *testing.T) {
 	}
 }
 
+// THE RULE THIS GUARDS: a filter saved before Feeds, which names home or
+// public, is read as naming Feeds, once.
+func TestFormerPlacesAreFeeds(t *testing.T) {
+	got := entities.CleanFilterPlaces([]string{"home", "notifications", "public", "threads"})
+	want := []string{entities.FilterPlaceFeeds, entities.FilterPlaceNotifications, entities.FilterPlaceThreads}
+	if strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Errorf("cleaned %v, want %v", got, want)
+	}
+	f := &entities.WordFilter{Name: "A", Action: "hide", Words: []entities.FilterWord{{Text: "ab"}}, Places: []string{"public"}}
+	if wrong := entities.CleanWordFilter(f); wrong != "" || len(f.Places) != 1 || f.Places[0] != entities.FilterPlaceFeeds {
+		t.Errorf("former place: %q %v", wrong, f.Places)
+	}
+}
+
 // THE RULE THIS GUARDS: what a request gives is trimmed and checked, with
 // Pixelfed's limits.
 func TestCleanWordFilter(t *testing.T) {
 	f := &entities.WordFilter{Name: "  Spoilers ", Action: "hide",
 		Words:  []entities.FilterWord{{Text: " the   expanse "}, {Text: "The Expanse"}},
-		Places: []string{"home", "home", "threads"}}
+		Places: []string{"feeds", "feeds", "threads"}}
 	if wrong := entities.CleanWordFilter(f); wrong != "" {
 		t.Fatal(wrong)
 	}
@@ -165,20 +179,20 @@ func TestCleanWordFilter(t *testing.T) {
 	}
 
 	wrongs := []entities.WordFilter{
-		{Name: "", Action: "hide", Words: []entities.FilterWord{{Text: "ab"}}, Places: []string{"home"}},
-		{Name: "A", Action: "fold", Words: []entities.FilterWord{{Text: "ab"}}, Places: []string{"home"}},
-		{Name: "A", Action: "hide", Words: []entities.FilterWord{{Text: "a"}}, Places: []string{"home"}},
-		{Name: "A", Action: "hide", Words: []entities.FilterWord{{Text: strings.Repeat("a", 41)}}, Places: []string{"home"}},
+		{Name: "", Action: "hide", Words: []entities.FilterWord{{Text: "ab"}}, Places: []string{"feeds"}},
+		{Name: "A", Action: "fold", Words: []entities.FilterWord{{Text: "ab"}}, Places: []string{"feeds"}},
+		{Name: "A", Action: "hide", Words: []entities.FilterWord{{Text: "a"}}, Places: []string{"feeds"}},
+		{Name: "A", Action: "hide", Words: []entities.FilterWord{{Text: strings.Repeat("a", 41)}}, Places: []string{"feeds"}},
 		{Name: "A", Action: "hide", Words: []entities.FilterWord{{Text: "ab"}}, Places: []string{}},
-		{Name: "A", Action: "hide", Words: []entities.FilterWord{{Text: "ab"}}, Places: []string{"feeds"}},
-		{Name: "A", Action: "hide", Places: []string{"home"}},
+		{Name: "A", Action: "hide", Words: []entities.FilterWord{{Text: "ab"}}, Places: []string{"inbox"}},
+		{Name: "A", Action: "hide", Places: []string{"feeds"}},
 	}
 	for i := range wrongs {
 		if entities.CleanWordFilter(&wrongs[i]) == "" {
 			t.Errorf("%d taken: %+v", i, wrongs[i])
 		}
 	}
-	many := &entities.WordFilter{Name: "A", Action: "hide", Places: []string{"home"}}
+	many := &entities.WordFilter{Name: "A", Action: "hide", Places: []string{"feeds"}}
 	for i := 0; i < 11; i++ {
 		many.Words = append(many.Words, entities.FilterWord{Text: strings.Repeat("a", 2+i)})
 	}

@@ -66,7 +66,7 @@ func (h *searchHandler) Browse(ctx context.Context, req *graphpb.SearchBrowseReq
 	if err != nil {
 		return nil, err
 	}
-	decoratePosts(h.env, viewer.ID, nodes, includes{Place: entities.FilterPlacePublic})
+	decoratePosts(h.env, viewer.ID, nodes, includes{Place: entities.FilterPlaceFeeds})
 
 	return &graphpb.SearchBrowseResponse{
 		Nodes: services.NodesToGrpc(nodes),

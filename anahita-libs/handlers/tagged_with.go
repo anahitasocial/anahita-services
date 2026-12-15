@@ -61,7 +61,7 @@ func TaggedWith(c echo.Context, r TagReaders, edgeType string) error {
 	graphReq.OrderingDir = req.OrderingDir
 	graphReq.Viewer = viewer
 	graphReq.AccessCheck = true
-	graphReq.Place = entities.FilterPlacePublic
+	graphReq.Place = entities.FilterPlaceFeeds
 	nodes, total, err := r.Graph.BrowseConnectionNodes(graphReq)
 	if err != nil {
 		log.Println(err)

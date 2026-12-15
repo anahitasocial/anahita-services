@@ -15,12 +15,11 @@ import (
 
 // Where a filter applies.
 const (
-	// The home feed and custom feeds.
-	FilterPlaceHome = "home"
+	// Every feed: Following, custom feeds, Explore, hashtag and location
+	// pages, search and trending.
+	FilterPlaceFeeds = "feeds"
 	// The post a notification is about.
 	FilterPlaceNotifications = "notifications"
-	// Explore, hashtag and location pages, search and trending.
-	FilterPlacePublic = "public"
 	// The replies under a post.
 	FilterPlaceThreads = "threads"
 	// The posts on a profile's page.
@@ -29,9 +28,8 @@ const (
 
 // FilterPlaces are the places, in the order the card lists them.
 var FilterPlaces = []string{
-	FilterPlaceHome,
+	FilterPlaceFeeds,
 	FilterPlaceNotifications,
-	FilterPlacePublic,
 	FilterPlaceThreads,
 	FilterPlaceProfiles,
 }
@@ -126,6 +124,30 @@ func IsFilterPlace(place string) bool {
 	return slices.Contains(FilterPlaces, place)
 }
 
+// formerPlaces are the two places Feeds took the place of on 2026-12-14:
+// the home feed and custom feeds, and Explore and search. A filter saved
+// before then still names them; it is read as naming Feeds, and saved so
+// the next time it changes.
+var formerPlaces = map[string]string{
+	"home":   FilterPlaceFeeds,
+	"public": FilterPlaceFeeds,
+}
+
+// CleanFilterPlaces is places as they are named now, each once, in the
+// order given.
+func CleanFilterPlaces(places []string) []string {
+	cleaned := make([]string, 0, len(places))
+	for _, place := range places {
+		if now, ok := formerPlaces[place]; ok {
+			place = now
+		}
+		if !slices.Contains(cleaned, place) {
+			cleaned = append(cleaned, place)
+		}
+	}
+	return cleaned
+}
+
 // IsFilterAction says whether action is one of the actions.
 func IsFilterAction(action string) bool {
 	return slices.Contains(FilterActions, action)
@@ -166,16 +188,12 @@ func CleanWordFilter(f *WordFilter) string {
 		return "a filter holds 10 words or phrases at most"
 	}
 
-	places := make([]string, 0, len(f.Places))
+	f.Places = CleanFilterPlaces(f.Places)
 	for _, place := range f.Places {
 		if !IsFilterPlace(place) {
-			return "each place is home, notifications, public, threads or profiles"
-		}
-		if !slices.Contains(places, place) {
-			places = append(places, place)
+			return "each place is feeds, notifications, threads or profiles"
 		}
 	}
-	f.Places = places
 	if len(f.Places) == 0 {
 		return "a filter applies in one place at least"
 	}
@@ -218,5 +236,5 @@ func ListPlace(ownerID int64) string {
 	if ownerID > 0 {
 		return FilterPlaceProfiles
 	}
-	return FilterPlacePublic
+	return FilterPlaceFeeds
 }

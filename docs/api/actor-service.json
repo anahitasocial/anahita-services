@@ -11815,7 +11815,7 @@
                     "type": "string"
                   },
                   "places": {
-                    "description": "Where it applies: `home`, `notifications`, `public`, `threads`, `profiles`.",
+                    "description": "Where it applies: `feeds`, `notifications`, `threads`, `profiles`.",
                     "items": {
                       "type": "string"
                     },
@@ -11980,7 +11980,7 @@
                     "type": "string"
                   },
                   "places": {
-                    "description": "Where it applies: `home`, `notifications`, `public`, `threads`, `profiles`.",
+                    "description": "Where it applies: `feeds`, `notifications`, `threads`, `profiles`.",
                     "items": {
                       "type": "string"
                     },

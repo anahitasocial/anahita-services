@@ -32,7 +32,7 @@ The plan was [Word filters](plans/done/word-filters.md) (roadmap row 211).
 | `id` | Its number among its owner's filters, one more than the highest |
 | `name` | Up to 100 characters; a folded post says "Filtered: <name>" |
 | `words` | Up to 10, each `{ text, whole_word }`, 2 to 40 characters |
-| `places` | One or more of `home`, `notifications`, `public`, `threads`, `profiles`; all five when left out |
+| `places` | One or more of `feeds`, `notifications`, `threads`, `profiles`; all four when left out |
 | `action` | `warn` (when left out), `blur` or `hide` |
 | `ends_at` | When it ends, or none for never; asked for as `ends_in`, in seconds: 1800, 3600, 21600, 43200, 86400 or 604800, 0 for never |
 | `posts` | Up to 10 posts added one by one, matched whatever they say |
@@ -47,11 +47,15 @@ filter is kept, matches nothing, and can be started again with a new
 
 | Place | Lists |
 | --- | --- |
-| `home` | the home feed, `GET /feeds/leaders/`; custom feeds, `GET /feeds/:id/items` and `POST /feeds/preview` |
+| `feeds` | every feed: the home feed, `GET /feeds/leaders/`; custom feeds, `GET /feeds/:id/items` and `POST /feeds/preview`; Explore's Posts, `GET /feeds/explore/items`; a hashtag's and a location's posts; search; a kind of post from everybody (`GET /photos/` and the like) |
 | `notifications` | `GET /notifications/`: the post a notification is about, the reply itself for a reply |
-| `public` | Explore's Posts, `GET /feeds/explore/items`; a hashtag's and a location's posts; search; a kind of post from everybody (`GET /photos/` and the like) |
 | `threads` | the replies under a post, `GET /notes/:id/thread`, and a post's quotes |
 | `profiles` | a profile's posts, `GET /feeds/actor/:id/`, and its photos, videos, notes, topics and articles |
+
+Until 2026-12-14 feeds were two places, `home` (the home feed and custom
+feeds) and `public` (the rest). A filter saved before then is read as
+naming `feeds`, and saved so when it next changes; a request that names
+either is taken as naming `feeds`.
 
 Never filtered: the viewer's own posts, and posts on their own profile; a
 post read on its own page; Saved; collections and timelines, which are made
@@ -78,7 +82,7 @@ by hand; a collection gathered from a feed.
 | `action` | The answer | The web app |
 | --- | --- | --- |
 | `warn` | the post, with `filtered` | folds it to one line, "Filtered: <name>", which opens it |
-| `blur` | the post, with `filtered` | blurs its photos and videos, with View |
+| `blur` | the post, with `filtered` | blurs its photos and videos, with View; a post with none, its link preview |
 | `hide` | left out | nothing |
 
 Each post a filter matches is sent with `filtered`, to the viewer alone:
@@ -126,7 +130,8 @@ Each is the viewer's own alone (`403` otherwise).
    not), places, action and end.
 2. **In a list:** a post a Warn filter matches folds as a post with a
    content warning folds (`HiddenLine`); one a Blur filter matches has its
-   pictures blurred (`WarningCover`). A page left less than half full by
+   pictures blurred (`WarningCover`), or with none, its link preview, its
+   words shown as they are. A page left less than half full by
    hidden posts, with more after it, is followed by the next at once; the
    posts hidden are counted as read (`useBrowse`).
 3. **Filter this post** ("Filter", in the menu of a post or a reply) adds

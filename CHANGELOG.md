@@ -10,6 +10,16 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Changed
+
+- A word filter's places are Feeds, Notifications, Replies and Profiles:
+  Feeds is every feed, Following, custom feeds, Explore, hashtags,
+  locations and search, which were two places, `home` and `public`. A
+  filter saved before is read as applying to Feeds wherever it named
+  either, so one made for Home now covers Explore and search too.
+
 ## v1.16.8 Birth, 2026-12-13
 
 ### Fixed

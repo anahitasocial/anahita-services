@@ -101,7 +101,7 @@ func (h *customFeedHandler) Items(c echo.Context) error {
 	}
 
 	// "Whoever I follow" is whoever the feed's owner follows.
-	return h.page(c, def, feed.OwnerID, before, req.Limit, viewer, entities.FilterPlaceHome)
+	return h.page(c, def, feed.OwnerID, before, req.Limit, viewer, entities.FilterPlaceFeeds)
 }
 
 // Explore returns a page of Explore's Posts tab (anahita-web roadmap row
@@ -130,7 +130,7 @@ func (h *customFeedHandler) Explore(c echo.Context) error {
 		minReactions = h.Config.ExplorePostsMinReactions
 	}
 
-	return h.page(c, feeds.Explore(minReactions), viewer.ID, before, req.Limit, viewer, entities.FilterPlacePublic)
+	return h.page(c, feeds.Explore(minReactions), viewer.ID, before, req.Limit, viewer, entities.FilterPlaceFeeds)
 }
 
 // Preview returns the first page of a feed that has not been saved, so that
@@ -156,7 +156,7 @@ func (h *customFeedHandler) Preview(c echo.Context) error {
 		return refuseFeed(c, http.StatusUnprocessableEntity, reason)
 	}
 
-	return h.page(c, def, viewer.ID, feeds.Cursor{}, feeds.PageSize, viewer, entities.FilterPlaceHome)
+	return h.page(c, def, viewer.ID, feeds.Cursor{}, feeds.PageSize, viewer, entities.FilterPlaceFeeds)
 }
 
 func (h *customFeedHandler) page(c echo.Context, def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer, place string) error {

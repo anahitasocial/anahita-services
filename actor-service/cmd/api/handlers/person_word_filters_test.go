@@ -122,13 +122,13 @@ func TestAWordFilterIsAddedChangedAndDeleted(t *testing.T) {
 	}
 	made := entities.WordFilter{}
 	_ = json.Unmarshal(rec.Body.Bytes(), &made)
-	if made.ID != 1 || made.Action != entities.FilterActionWarn || len(made.Places) != 5 || made.EndsAt != nil || !made.Words[0].WholeWord {
+	if made.ID != 1 || made.Action != entities.FilterActionWarn || len(made.Places) != len(entities.FilterPlaces) || made.EndsAt != nil || !made.Words[0].WholeWord {
 		t.Errorf("made %+v", made)
 	}
 
 	// Changed: what is named changes, and the rest stays.
 	rec = wordFilters(t, fake, filterCall{method: http.MethodPatch, path: "/people/7/word-filters/1",
-		body: `{"action":"hide","places":["home","threads"],"ends_in":86400}`, params: []string{"filter_id"}, values: []string{"1"}, viewerID: 7})
+		body: `{"action":"hide","places":["feeds","threads"],"ends_in":86400}`, params: []string{"filter_id"}, values: []string{"1"}, viewerID: 7})
 	changed := entities.WordFilter{}
 	_ = json.Unmarshal(rec.Body.Bytes(), &changed)
 	if rec.Code != http.StatusOK || changed.Action != "hide" || len(changed.Places) != 2 || changed.Name != "Spoilers" ||
@@ -175,7 +175,7 @@ func TestWhatIsWrongWithAWordFilterIsRefused(t *testing.T) {
 		`{"words":[{"text":"finale"}]}`,
 		`{"name":"A","words":[{"text":"x"}]}`,
 		`{"name":"A","words":[{"text":"finale"}],"action":"fold"}`,
-		`{"name":"A","words":[{"text":"finale"}],"places":["feeds"]}`,
+		`{"name":"A","words":[{"text":"finale"}],"places":["inbox"]}`,
 		`{"name":"A","words":[{"text":"finale"}],"ends_in":60}`,
 		`{"name":"A"}`,
 	} {

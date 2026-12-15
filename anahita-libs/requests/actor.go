@@ -348,8 +348,7 @@ type PersonEditWordFilterRequest struct {
 	// Its words and phrases, 10 at most; given, they replace the ones it
 	// had.
 	Words *[]FilterWordRequest `json:"words"`
-	// Where it applies: `home`, `notifications`, `public`, `threads`,
-	// `profiles`.
+	// Where it applies: `feeds`, `notifications`, `threads`, `profiles`.
 	Places *[]string `json:"places"`
 	// What it does: `warn`, `blur` or `hide`.
 	Action *string `json:"action"`

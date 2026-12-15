@@ -93,7 +93,7 @@ func (h *locationHandler) Browse(c echo.Context) error {
 		gReq.Ordering = req.Ordering
 		gReq.Viewer = viewer
 		gReq.AccessCheck = false
-		gReq.Place = entities.FilterPlacePublic
+		gReq.Place = entities.FilterPlaceFeeds
 		nodes, total, err = h.Srv.GraphGRPC.BrowseConnectionNodes(gReq)
 		if err != nil {
 			log.Println(err)

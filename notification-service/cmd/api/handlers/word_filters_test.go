@@ -46,7 +46,7 @@ func TestWordFiltersOnNotifications(t *testing.T) {
 		{ID: 1, Name: "Spoilers", Action: "hide", Places: []string{"notifications"}, Words: []an_entities.FilterWord{{Text: "finale"}}, Posts: []int64{}},
 		{ID: 2, Name: "Gossip", Action: "warn", Places: []string{"notifications"}, Words: []an_entities.FilterWord{{Text: "gossip"}}, Posts: []int64{}},
 		{ID: 3, Name: "Science", Action: "warn", Places: []string{"notifications"}, Words: []an_entities.FilterWord{{Text: "protomolecule"}}, Posts: []int64{}},
-		{ID: 4, Name: "Elsewhere", Action: "hide", Places: []string{"home"}, Words: []an_entities.FilterWord{{Text: "tycho"}}, Posts: []int64{}},
+		{ID: 4, Name: "Elsewhere", Action: "hide", Places: []string{"feeds"}, Words: []an_entities.FilterWord{{Text: "tycho"}}, Posts: []int64{}},
 	}
 	h := &notificationHandler{Env: &Env{Srv: &services.Services{ActorsGRPC: &filteringActors{filters: filters}}}}
 

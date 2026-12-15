@@ -40,9 +40,9 @@ func (f *fakeDescriptions) Browse(nodeIDs []int64) ([]*entities.PhotoFile, error
 func TestPostsAreMarkedWithTheViewersFilters(t *testing.T) {
 	const amos = 5
 	repo := &fakeWordFilterRepo{filters: []entities.WordFilter{
-		{ID: 1, Name: "Spoilers", Action: entities.FilterActionHide, Places: []string{entities.FilterPlaceHome},
+		{ID: 1, Name: "Spoilers", Action: entities.FilterActionHide, Places: []string{entities.FilterPlaceFeeds},
 			Words: []entities.FilterWord{{Text: "finale"}}, Posts: []int64{}},
-		{ID: 2, Name: "Cats", Action: entities.FilterActionBlur, Places: []string{entities.FilterPlaceHome},
+		{ID: 2, Name: "Cats", Action: entities.FilterActionBlur, Places: []string{entities.FilterPlaceFeeds},
 			Words: []entities.FilterWord{{Text: "cat", WholeWord: true}}, Posts: []int64{}},
 	}}
 	env := &Env{Repos: &repositories.Repositories{
@@ -64,7 +64,7 @@ func TestPostsAreMarkedWithTheViewersFilters(t *testing.T) {
 	repost.ID, repost.Type, repost.Parent = 14, constants.NodeBaseRepostType, reposted
 
 	list := []*entities.AnahitaNode{spoiler, pictured, own, repost}
-	markFiltered(env, amos, shownPosts(list), entities.FilterPlaceHome)
+	markFiltered(env, amos, shownPosts(list), entities.FilterPlaceFeeds)
 
 	if len(spoiler.Filtered) != 1 || spoiler.Filtered[0].Action != entities.FilterActionHide || !entities.HiddenByFilter(spoiler) {
 		t.Errorf("the spoiler: %+v", spoiler.Filtered)
@@ -84,7 +84,7 @@ func TestPostsAreMarkedWithTheViewersFilters(t *testing.T) {
 
 	fresh := post(20, 2, "The finale")
 	markFiltered(env, amos, []*entities.AnahitaNode{fresh}, "")
-	markFiltered(env, 0, []*entities.AnahitaNode{fresh}, entities.FilterPlaceHome)
+	markFiltered(env, 0, []*entities.AnahitaNode{fresh}, entities.FilterPlaceFeeds)
 	markFiltered(env, amos, []*entities.AnahitaNode{fresh}, entities.FilterPlaceThreads)
 	if fresh.Filtered != nil {
 		t.Errorf("marked where no filter applies: %+v", fresh.Filtered)

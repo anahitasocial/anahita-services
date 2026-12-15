@@ -66,6 +66,10 @@ func (repo *wordFiltersRepo) Read(personID int64) ([]entities.WordFilter, error)
 			return nil, err
 		}
 	}
+	// A filter saved before Feeds names the places it took the place of.
+	for i := range filters {
+		filters[i].Places = entities.CleanFilterPlaces(filters[i].Places)
+	}
 	return filters, nil
 }
 
