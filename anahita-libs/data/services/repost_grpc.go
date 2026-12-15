@@ -134,6 +134,12 @@ func (srv *RepostGRPC) Add(req *RepostAddRequest) (*entities.AnahitaNode, error)
 		ParentId: req.ParentID,
 		Service:  req.Service,
 		Access:   req.Access,
+		CreatedAt: func() int64 {
+			if req.CreatedAt.IsZero() {
+				return 0
+			}
+			return req.CreatedAt.Unix()
+		}(),
 		Viewer: &graphpb.Viewer{
 			Id:         req.Viewer.ID,
 			PersonType: req.Viewer.PersonType,

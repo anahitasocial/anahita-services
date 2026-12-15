@@ -16,6 +16,9 @@ type Activity struct {
 	Target json.RawMessage `json:"target,omitempty"`
 	// What came of it: in an Accept of a QuoteRequest, the stamp.
 	Result json.RawMessage `json:"result,omitempty"`
+	// When it was done, when said: a repost read from an outbox is dated by
+	// it (roadmap row 218).
+	Published string `json:"published,omitempty"`
 	// The whole of it, as it was sent: what a group here repeats of it
 	// (roadmap row 73, phase 4). Never read from the JSON itself.
 	Raw json.RawMessage `json:"-"`

@@ -10,6 +10,7 @@ import (
 
 	"activitypub/data/repositories"
 
+	"anahita-libs/constants"
 	"anahita-libs/event"
 	"anahita-libs/federation"
 )
@@ -326,12 +327,17 @@ func TestTheRecentPostsOfSomebodyNewlyFollowed(t *testing.T) {
 			note("2", `,"inReplyTo":"https://other.example/n/1"`) + `,` +
 			`{"id":"x","type":"Announce","actor":"` + aliceID + `","object":"https://other.example/n/2"},` +
 			`{"id":"y","type":"Create","actor":"` + aliceID + `","object":"` + aliceID + `/statuses/3"},` +
+			// A boost of her own, dated: read from where it is, and kept as
+			// a repost of that date (roadmap row 218).
+			`{"id":"z","type":"Announce","actor":"` + aliceID + `","published":"2026-08-30T09:00:00Z","object":"` + aliceID + `/statuses/77"},` +
 			strings.Replace(note("4", ""), `"actor":"`+aliceID+`"`, `"actor":"https://mastodon.example/users/bob"`, 1) + `,` +
 			`"https://mastodon.example/just-an-address"` +
 			`]}`,
 		// One given only by its address is fetched.
-		aliceID + "/statuses/3": `{"id":"` + aliceID + `/statuses/3","type":"Note","attributedTo":"` + aliceID + `","content":"<p>Post 3</p>","to":"https://www.w3.org/ns/activitystreams#Public"}`,
+		aliceID + "/statuses/3":  `{"id":"` + aliceID + `/statuses/3","type":"Note","attributedTo":"` + aliceID + `","content":"<p>Post 3</p>","to":"https://www.w3.org/ns/activitystreams#Public"}`,
+		aliceID + "/statuses/77": `{"id":"` + aliceID + `/statuses/77","type":"Note","attributedTo":"` + aliceID + `","content":"<p>Post 77</p>","to":"https://www.w3.org/ns/activitystreams#Public"}`,
 	}
+	reposts := w.withReposts()
 
 	// Following her reads them.
 	if err := w.h.HandleEvent(&event.EventPayload{Name: "edge.follow.socialgraph.added.v1", ObjectID: anaID, TargetID: alice.NodeID}); err != nil {
@@ -340,14 +346,22 @@ func TestTheRecentPostsOfSomebodyNewlyFollowed(t *testing.T) {
 
 	var kept []string
 	for _, node := range w.nodes.people {
-		if node.OwnerID == alice.NodeID {
+		if node.OwnerID == alice.NodeID && node.Type != constants.NodeBaseRepostType {
 			kept = append(kept, node.Body)
 		}
 	}
-	// Her own public posts, and not the reply, the boost, or the one that
-	// says it is somebody else's.
-	if strings.Join(kept, ", ") != "Post 1, Post 3" {
+	// Her own public posts and what she boosted with a date, and not the
+	// reply, the boost with none, or the one that says it is somebody
+	// else's.
+	if strings.Join(kept, ", ") != "Post 1, Post 3, Post 77" {
 		t.Errorf("kept %v", kept)
+	}
+	boosted := w.keptAt(aliceID + "/statuses/77")
+	if boosted == nil || len(reposts.kept) != 1 {
+		t.Fatalf("reposts %v", reposts.kept)
+	}
+	if at := reposts.dates[reposts.key(alice.NodeID, boosted.ID)]; !at.Equal(time.Date(2026, 8, 30, 9, 0, 0, 0, time.UTC)) {
+		t.Errorf("the repost is dated %v", at)
 	}
 
 	// A list that leads to another server is not followed there.

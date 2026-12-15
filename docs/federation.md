@@ -611,7 +611,8 @@ What their server says of them is read again when they change it and tell
 their followers' servers (`Update`), and, for everybody else, when their
 profile is opened here and what was kept is more than an hour old
 (`POST /activitypub/people/:id/refresh`, which the web app asks): nobody has
-to know to look them up again.
+to know to look them up again. The same request reads the latest posts of
+somebody nobody here follows ([Posts coming in](#posts-coming-in)).
 
 - **Only somebody who is on the fediverse can follow across it.** The other
   server has to be able to find out who is asking. A follow of somebody
@@ -1288,7 +1289,30 @@ empty profile here until they next post. When somebody is first followed,
 their most recent public notes, up to twenty, are read once from the list
 their server keeps (`backfill.go`), each held to the same rule as a note
 that is sent. Only ever from their own server, and in no more than
-twenty-five requests whatever it answers.
+twenty-five requests whatever it answers. What they reposted there, up to
+ten of their `Announce`s, is kept as a repost sent now is
+([Likes and reposts](#likes-and-reposts)), the note read from its own server
+within the same twenty-five requests, and dated when they reposted it
+(`published`), so that it takes its place in their followers' feeds by then
+and not at the top; one with no date is left (roadmap row 218).
+
+**Before they are followed.** Somebody signed in opening the profile of a person on the fediverse whom
+nobody here follows has the web app ask
+`POST /activitypub/people/:id/refresh`, and their three latest posts are
+read from their outbox's first page (`refresh.go`, `backfill.go`), so that
+they can be judged before they are followed without going to their
+server (roadmap row 218):
+
+1. Their own public notes, not replies, not reposts, by the rule a note
+   sent is held to, kept without its author being followed.
+2. Once a day for a profile at most, whoever opens it, and thirty times in
+   ten minutes for one person; in eight requests at most.
+3. Not for a group, nor from a server or an account that is refused.
+4. The answer waits five seconds at most, `{ refreshed, kept, done }`, and
+   the reading goes on when it is not done.
+5. Cleared as anything of somebody nobody follows is, after
+   `REMOTE_UNFOLLOWED_DAYS` ([Posts and people that are
+   removed](#posts-and-people-that-are-removed)).
 
 **Their collections and timelines** (roadmap row 66;
 [Collections](collections.md#on-other-servers)) are kept by the rule a
@@ -2123,7 +2147,23 @@ It is kept the way a post from the fediverse is:
    not to be shown plainly keeps no picture, and only the line.
 
 When somebody is first followed, their twenty most recent posts are read,
-with their answers to themselves, once, so that their profile here is not empty until they next post. A post
+with their answers to themselves, once, so that their profile here is not empty until they next post. What they reposted
+among them, up to ten (`app.bsky.feed.defs#reasonRepost`), is kept as a
+repost heard now is, dated when Bluesky saw it, so that it takes its place
+in their followers' feeds by then and not at the top; a post pinned out of
+its place is left (roadmap row 218).
+
+**Before they are followed:** somebody signed in opening the profile of
+somebody on Bluesky whom nobody here follows has the web app ask
+`POST /atproto/people/:id/refresh` (`people.go`), and their three latest
+posts are read from the public reader in one request
+(`app.bsky.feed.getAuthorFeed`): their own, no reply and no repost, none
+of somebody who asks not to be shown to people who are not signed in.
+Once a day for a profile, thirty times in ten minutes for one person,
+cleared after `REMOTE_UNFOLLOWED_DAYS` as on the fediverse ([Posts coming
+in](#posts-coming-in)).
+
+A post
 taken away on Bluesky goes from here, with what was stored of it. An
 account that is closed goes too, with everything of theirs; one that is
 only put away for a while is left as it is.
@@ -2457,7 +2497,7 @@ app.
 
 | What | Where |
 | --- | --- |
-| Bluesky | `atproto-service/`: `bsky/` (the reader, a post's words, Jetstream), `cmd/api/handlers/` (`lookup.go`, `posts.go`, `reposts.go`, `threads.go` (a thread read whole when it is opened), `backfill.go`, `stream.go`, `events.go`, `own.go` (one's own Bluesky posts brought in), `import.go` (importing follows), `reactions.go` and `verify.go` (what people on Bluesky do in return, and what they took back), `media.go` and `retention.go` (pictures and posts removed after a while); writing: `settings.go`, `out.go` (what is written, and when), `out_write.go` (a record, as Bluesky takes it), `out_media.go` (its pictures, video and covers), `out_tokens.go`, `out_quotes.go`, `events_out.go` and `events_in.go` (events, and answers to them), `hidden.go` (hidden replies, by threadgate), `reports_out.go` (a report made from a person's own account), `bsky/session.go`, `bsky/outgoing.go`), tables `atproto_actors`, `atproto_answers`, `atproto_cursor`, `atproto_reposts`, `atproto_accounts`, `atproto_sent`, `atproto_writes` |
+| Bluesky | `atproto-service/`: `bsky/` (the reader, a post's words, Jetstream), `cmd/api/handlers/` (`lookup.go`, `posts.go`, `reposts.go`, `threads.go` (a thread read whole when it is opened), `backfill.go` and `people.go` (the latest posts of somebody not followed), `stream.go`, `events.go`, `own.go` (one's own Bluesky posts brought in), `import.go` (importing follows), `reactions.go` and `verify.go` (what people on Bluesky do in return, and what they took back), `media.go` and `retention.go` (pictures and posts removed after a while); writing: `settings.go`, `out.go` (what is written, and when), `out_write.go` (a record, as Bluesky takes it), `out_media.go` (its pictures, video and covers), `out_tokens.go`, `out_quotes.go`, `events_out.go` and `events_in.go` (events, and answers to them), `hidden.go` (hidden replies, by threadgate), `reports_out.go` (a report made from a person's own account), `bsky/session.go`, `bsky/outgoing.go`), tables `atproto_actors`, `atproto_answers`, `atproto_cursor`, `atproto_reposts`, `atproto_accounts`, `atproto_sent`, `atproto_writes` |
 | What both protocols share | `anahita-libs/federation/`: pictures (`pictures.go`), removing and restoring them (`media.go`), cards (`cards.go`), refused servers (`blocks.go`), a post's words (`content.go`), where a quoted post is (`quoted.go`) |
 | The service | `activitypub-service/` |
 | Who is on the fediverse | `cmd/api/handlers/handlers.go`: `siteFederates`, `mayFederate`, `federating` |

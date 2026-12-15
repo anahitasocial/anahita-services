@@ -7,6 +7,7 @@ import (
 	"anahita-libs/proto/graphpb"
 	"context"
 	"graph/requests"
+	"time"
 )
 
 type repostHandler struct {
@@ -115,6 +116,11 @@ func (h *repostHandler) Add(ctx context.Context, req *graphpb.RepostAddRequest) 
 	node.Enabled = true
 	node.CreatedBy = viewer.ID
 	node.ModifiedBy = viewer.ID
+	// A repost made elsewhere before it was read here keeps its own date
+	// (roadmap row 218); a later one, or none, is now (addedAt).
+	if req.CreatedAt > 0 {
+		node.CreatedAt = time.Unix(req.CreatedAt, 0).UTC()
+	}
 	node, err = h.env.Repos.Nodes.Add(node)
 	if err != nil {
 		return nil, err

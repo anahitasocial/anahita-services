@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"regexp"
 	"strings"
+	"time"
 )
 
 // Profile is who an account is, as the network's reader tells it.
@@ -50,13 +51,42 @@ type FeedItem struct {
 	Post struct {
 		URI    string `json:"uri"`
 		Author struct {
-			DID string `json:"did"`
+			DID    string         `json:"did"`
+			Labels []ProfileLabel `json:"labels"`
 		} `json:"author"`
 		Record json.RawMessage `json:"record"`
 	} `json:"post"`
 	// Why it is in the list when it is not the account's own post: a
 	// repost of somebody else's, or one pinned. Empty for its own.
 	Reason json.RawMessage `json:"reason"`
+}
+
+// HasReason is whether it is in the list for a reason: not the account's
+// own post at its own place.
+func (i *FeedItem) HasReason() bool {
+	return len(i.Reason) > 0 && string(i.Reason) != "null"
+}
+
+// Reposted is, for a repost, the address of the repost's own record and
+// when it was seen: ok false for anything else, a post pinned out of its
+// place among them.
+func (i *FeedItem) Reposted() (record string, at time.Time, ok bool) {
+	if !i.HasReason() {
+		return "", time.Time{}, false
+	}
+	var reason struct {
+		Type      string `json:"$type"`
+		URI       string `json:"uri"`
+		IndexedAt string `json:"indexedAt"`
+	}
+	if json.Unmarshal(i.Reason, &reason) != nil || reason.Type != "app.bsky.feed.defs#reasonRepost" || reason.URI == "" {
+		return "", time.Time{}, false
+	}
+	at, err := time.Parse(time.RFC3339, reason.IndexedAt)
+	if err != nil {
+		return "", time.Time{}, false
+	}
+	return reason.URI, at, true
 }
 
 // Post is a post as its author wrote it: the record, not what a reader

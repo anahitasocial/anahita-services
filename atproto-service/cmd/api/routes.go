@@ -56,6 +56,21 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusBadGateway, responses.Refusal{},
 			"`lookup_failed`: Bluesky could not be asked")
 
+	atproto.POST("/people/:id/refresh", r.handler.RefreshPerson).
+		Summary("Read the latest posts of somebody on Bluesky").
+		Describe("For somebody nobody here follows: their three latest posts, their own, no "+
+			"reply and no repost, read from Bluesky's public reader and kept; not for somebody "+
+			"who asks not to be shown to people who are not signed in. Asked by the web app when "+
+			"their profile is opened. Once a day for a profile, and thirty times in ten minutes "+
+			"for one person. Waits five seconds at most: `kept` is how many posts were kept, and "+
+			"`done` is false when the reading goes on. A failure there leaves what was kept, and "+
+			"says nothing.").
+		Viewer(apidoc.SignedIn).
+		Takes(&handlers.PersonRequest{}).
+		Sends(http.StatusOK, handlers.PersonRefreshed{}).
+		Sends(http.StatusNotFound, responses.Refusal{}, "`profile_not_kept`: nobody from "+
+			"Bluesky is kept under that id")
+
 	atproto.POST("/threads/:id/refresh", r.handler.RefreshThread).
 		Summary("Read a thread's replies from Bluesky").
 		Describe("For a post from Bluesky, or a reply in its thread: everybody's replies, ten "+

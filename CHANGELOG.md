@@ -22,6 +22,15 @@ Releases before v1.0.17 are described on GitHub, under
   or the replies of people nobody here follows
   (`POST /activitypub/threads/:id/refresh`,
   `POST /atproto/threads/:id/refresh`).
+- Opening the profile of somebody on another server whom nobody here
+  follows reads their three latest posts, on the fediverse and on
+  Bluesky, so that they can be judged before they are followed: their
+  own, no reply and no repost, once a day for a profile
+  (`POST /activitypub/people/:id/refresh` answers `kept` and `done` too;
+  `POST /atproto/people/:id/refresh` is new).
+- What somebody on another server reposted is read with their recent
+  posts when they are first followed, up to ten, dated when they
+  reposted it, so that it takes its place in their followers' feeds.
 
 ### Changed
 

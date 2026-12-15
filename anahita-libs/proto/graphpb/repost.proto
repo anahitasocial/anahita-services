@@ -48,6 +48,10 @@ message RepostAddRequest {
     string service = 5;
     string access = 6;
     Viewer viewer = 7;
+    // When it was made, in seconds since 1970, for a repost made elsewhere
+    // before it was read here (roadmap row 218); now when 0, or when later
+    // than now.
+    int64 created_at = 8;
 }
 
 message RepostAddResponse {

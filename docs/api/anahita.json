@@ -4111,15 +4111,26 @@
         "type": "object"
       },
       "activitypub.Refreshed": {
-        "description": "Refreshed is whether somebody's profile was read again from their server.",
+        "description": "Refreshed is whether somebody's profile was read again from their server, and what was kept of their latest posts.",
         "properties": {
+          "done": {
+            "description": "Whether the reading of their posts is over. When it is not, it goes on, and what it keeps is there to be read in a few seconds.",
+            "type": "boolean"
+          },
+          "kept": {
+            "description": "How many of their latest posts were kept, for somebody nobody here follows: their posts are to be read again here when any was.",
+            "format": "int64",
+            "type": "integer"
+          },
           "refreshed": {
             "description": "True when it was, so that what was shown is to be read again here.",
             "type": "boolean"
           }
         },
         "required": [
-          "refreshed"
+          "refreshed",
+          "kept",
+          "done"
         ],
         "type": "object"
       },
@@ -5577,6 +5588,25 @@
         "required": [
           "started",
           "limit"
+        ],
+        "type": "object"
+      },
+      "atproto.PersonRefreshed": {
+        "description": "PersonRefreshed is what came of reading somebody's latest posts.",
+        "properties": {
+          "done": {
+            "description": "Whether the reading is over. When it is not, it goes on, and what it keeps is there to be read in a few seconds.",
+            "type": "boolean"
+          },
+          "kept": {
+            "description": "How many of their posts were kept: their posts are to be read again here when any was.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kept",
+          "done"
         ],
         "type": "object"
       },
@@ -11497,7 +11527,7 @@
     },
     "/activitypub/people/{id}/refresh": {
       "post": {
-        "description": "When what was kept of them is more than an hour old: whether they approve their followers, their name, their words, their pictures. Asked by the web app when their profile is opened; `refreshed` says whether to read the profile again. A failure there leaves what was kept, and says nothing.\n\nWho may call it: somebody signed in.",
+        "description": "When what was kept of them is more than an hour old: whether they approve their followers, their name, their words, their pictures. Asked by the web app when their profile is opened; `refreshed` says whether to read the profile again. For a person nobody here follows, their three latest posts are read too, their own and public, no reply and no repost: once a day for a profile, and thirty times in ten minutes for one person. That waits five seconds at most: `kept` is how many posts were kept, and when `done` is false the reading goes on. A failure there leaves what was kept, and says nothing.\n\nWho may call it: somebody signed in.",
         "operationId": "postActivitypubPeopleByIdRefresh",
         "parameters": [
           {
@@ -11551,7 +11581,7 @@
             "bearer": []
           }
         ],
-        "summary": "Read somebody on another server again",
+        "summary": "Read somebody on another server again, and their latest posts",
         "tags": [
           "activitypub-service"
         ],
@@ -14696,6 +14726,63 @@
           "atproto-service"
         ],
         "x-handler": "atproto/cmd/api/handlers.(*Handlers).Lookup",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/atproto/people/{id}/refresh": {
+      "post": {
+        "description": "For somebody nobody here follows: their three latest posts, their own, no reply and no repost, read from Bluesky's public reader and kept; not for somebody who asks not to be shown to people who are not signed in. Asked by the web app when their profile is opened. Once a day for a profile, and thirty times in ten minutes for one person. Waits five seconds at most: `kept` is how many posts were kept, and `done` is false when the reading goes on. A failure there leaves what was kept, and says nothing.\n\nWho may call it: somebody signed in.",
+        "operationId": "postAtprotoPeopleByIdRefresh",
+        "parameters": [
+          {
+            "description": "Their id here.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/atproto.PersonRefreshed"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`profile_not_kept`: nobody from Bluesky is kept under that id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the latest posts of somebody on Bluesky",
+        "tags": [
+          "atproto-service"
+        ],
+        "x-handler": "atproto/cmd/api/handlers.(*Handlers).RefreshPerson",
         "x-viewer": "signed_in"
       }
     },

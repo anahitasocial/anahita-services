@@ -32,11 +32,15 @@ func (r *Routes) remoteRoutes(activitypub *apidoc.Router) {
 		Sends(http.StatusBadGateway, responses.Refusal{}, "`lookup_failed`")
 
 	activitypub.POST("/people/:id/refresh", r.handler.RefreshPerson).
-		Summary("Read somebody on another server again").
+		Summary("Read somebody on another server again, and their latest posts").
 		Describe("When what was kept of them is more than an hour old: whether they approve their "+
 			"followers, their name, their words, their pictures. Asked by the web app when their "+
-			"profile is opened; `refreshed` says whether to read the profile again. A failure "+
-			"there leaves what was kept, and says nothing.").
+			"profile is opened; `refreshed` says whether to read the profile again. For a person "+
+			"nobody here follows, their three latest posts are read too, their own and public, "+
+			"no reply and no repost: once a day for a profile, and thirty times in ten minutes "+
+			"for one person. That waits five seconds at most: `kept` is how many posts were kept, "+
+			"and when `done` is false the reading goes on. A failure there leaves what was kept, "+
+			"and says nothing.").
 		Viewer(apidoc.SignedIn).
 		Takes(&handlers.RefreshPersonRequest{}).
 		Unbound().

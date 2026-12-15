@@ -319,6 +319,8 @@ type fakeReposts struct {
 	services.RepostGRPCInterface
 	made  map[string]bool
 	names map[string]int64
+	// When each was made, as asked: zero for now.
+	dates map[string]time.Time
 }
 
 func (f *fakeReposts) IsReposted(actorID, nodeID int64) (bool, error) {
@@ -327,6 +329,10 @@ func (f *fakeReposts) IsReposted(actorID, nodeID int64) (bool, error) {
 
 func (f *fakeReposts) Add(req *services.RepostAddRequest) (*entities.AnahitaNode, error) {
 	f.made[fmt.Sprint(req.OwnerID, ">", req.ParentID)] = true
+	if f.dates == nil {
+		f.dates = map[string]time.Time{}
+	}
+	f.dates[fmt.Sprint(req.OwnerID, ">", req.ParentID)] = req.CreatedAt
 	return &entities.AnahitaNode{ID: 9000 + req.ParentID}, nil
 }
 
@@ -870,12 +876,18 @@ func TestWhatWasPostedBeforeTheyWereFollowed(t *testing.T) {
 	alice := w.alice(true)
 
 	// Newest first, as the reader gives it: with something of Bob's that
-	// Alice reposted, and a reply the reader let through.
+	// Alice reposted, a post of Bob's pinned out of its place, one whose
+	// repost the reader does not say, and a reply the reader let through.
 	reply := feedItem(aliceDID, "3l3reply", "A reply", "")
 	reply.Post.Record = json.RawMessage(`{"text":"A reply","reply":{"root":{"uri":"at://x"}}}`)
+	bobs := bsky.PostURI(bobDID, "3l3bob")
+	w.bluesky.profiles[bobDID] = &bsky.Profile{DID: bobDID, Handle: "bob.bsky.social", DisplayName: "Bob"}
+	w.bluesky.posts[bobs] = aPost(t, `{"text":"Bob's"}`)
 	w.bluesky.feeds[aliceDID] = []bsky.FeedItem{
 		feedItem(aliceDID, "3l3c", "Third", ""),
-		feedItem(bobDID, "3l3bob", "Bob's", `{"$type":"app.bsky.feed.defs#reasonRepost"}`),
+		feedItem(bobDID, "3l3bob", "Bob's", `{"$type":"app.bsky.feed.defs#reasonRepost","uri":"at://`+aliceDID+`/app.bsky.feed.repost/3l3rp","indexedAt":"2026-10-01T08:00:00.000Z"}`),
+		feedItem(bobDID, "3l3pin", "Pinned", `{"$type":"app.bsky.feed.defs#reasonPin"}`),
+		feedItem(bobDID, "3l3old", "Unsaid", `{"$type":"app.bsky.feed.defs#reasonRepost"}`),
 		reply,
 		feedItem(aliceDID, "3l3b", "Second", ""),
 		feedItem(aliceDID, "3l3a", "First", ""),
@@ -884,20 +896,36 @@ func TestWhatWasPostedBeforeTheyWereFollowed(t *testing.T) {
 	w.h.backfill(alice)
 
 	var bodies []string
-	for _, node := range w.nodes.kept[1:] {
-		bodies = append(bodies, node.Body)
+	for _, node := range w.nodes.kept {
+		if node.OwnerID == alice.NodeID {
+			bodies = append(bodies, node.Body)
+		}
 	}
 	// Kept oldest first, and only what is theirs.
 	if got := strings.Join(bodies, ","); got != "First,Second,Third" {
 		t.Errorf("kept %q", got)
 	}
 
+	// What she reposted, with Bob, as a repost of when she made it, that
+	// can be taken back (roadmap row 218).
+	reposted := w.keptAt(bobs)
+	if reposted == nil || len(w.reposts.made) != 1 || w.reposts.names[fmt.Sprint(alice.NodeID, "/3l3rp")] != reposted.ID {
+		t.Fatalf("reposts %v, records %v", w.reposts.made, w.reposts.names)
+	}
+	if at := w.reposts.dates[fmt.Sprint(alice.NodeID, ">", reposted.ID)]; !at.Equal(time.Date(2026, 10, 1, 8, 0, 0, 0, time.UTC)) {
+		t.Errorf("the repost is dated %v", at)
+	}
+	if w.keptAt(bsky.PostURI(bobDID, "3l3pin")) != nil {
+		t.Error("a pinned post of somebody else's was kept")
+	}
+	all := len(w.nodes.kept)
+
 	// Once: asked again, nothing is read.
 	w.bluesky.feeds[aliceDID] = append(w.bluesky.feeds[aliceDID], feedItem(aliceDID, "3l3z", "Later", ""))
 	w.h.backfill(alice)
 	w.h.CatchUp()
-	if len(w.nodes.kept) != 4 {
-		t.Errorf("%d kept after a second reading", len(w.nodes.kept))
+	if len(w.nodes.kept) != all {
+		t.Errorf("%d kept after a second reading, %d before", len(w.nodes.kept), all)
 	}
 }
 

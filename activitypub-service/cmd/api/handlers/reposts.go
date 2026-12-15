@@ -160,7 +160,7 @@ func (h *Handlers) announced(ctx context.Context, from *remote.Actor, activity *
 		if relation != nil && relation.IsBlocking {
 			return nil
 		}
-		return h.keepRepost(reposter, note, true)
+		return h.keepRepost(reposter, note, true, time.Time{})
 	}
 
 	// Something from elsewhere: kept only when somebody here follows
@@ -193,7 +193,7 @@ func (h *Handlers) announced(ctx context.Context, from *remote.Actor, activity *
 			return err
 		}
 	}
-	return h.keepRepost(reposter, note, false)
+	return h.keepRepost(reposter, note, false, time.Time{})
 }
 
 // repeatedInItsGroup is a group of another server repeating a post made
@@ -283,7 +283,7 @@ func (h *Handlers) unannounced(from *remote.Actor, inner *ap.Activity) error {
 
 // keepRepost records a repost by somebody elsewhere, once, and says so on
 // the bus when its author is somebody here to be told.
-func (h *Handlers) keepRepost(reposter, note *entities.AnahitaNode, tell bool) error {
+func (h *Handlers) keepRepost(reposter, note *entities.AnahitaNode, tell bool, at time.Time) error {
 	has, err := h.Reposts.IsReposted(reposter.ID, note.ID)
 	if err != nil || has {
 		return err
@@ -293,6 +293,7 @@ func (h *Handlers) keepRepost(reposter, note *entities.AnahitaNode, tell bool) e
 	viewer.ID = reposter.ID
 	repost, err := h.Reposts.Add(&services.RepostAddRequest{
 		OwnerID: reposter.ID, ParentID: note.ID, Service: repostService, Access: note.Access, Viewer: viewer,
+		CreatedAt: at,
 	})
 	if err != nil || repost == nil || !tell || h.Announce == nil {
 		return err

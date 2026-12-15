@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log"
+	"time"
 
 	"atproto/bsky"
 	"atproto/data/repositories"
@@ -39,7 +40,13 @@ func (h *Handlers) reposted(ctx context.Context, kept *repositories.RemoteActor,
 	if json.Unmarshal(record, repost) != nil {
 		return nil
 	}
-	uri := repost.Subject.URI
+	return h.keepRepost(ctx, kept, rkey, repost.Subject.URI, time.Time{})
+}
+
+// keepRepost keeps somebody's repost of the post at `uri`, its record
+// `rkey`, made `at` (now when zero), reading the post from Bluesky when it
+// is not here.
+func (h *Handlers) keepRepost(ctx context.Context, kept *repositories.RemoteActor, rkey, uri string, at time.Time) error {
 	if _, _, ok := bsky.ParsePostURI(uri); !ok {
 		return nil
 	}
@@ -63,6 +70,7 @@ func (h *Handlers) reposted(ctx context.Context, kept *repositories.RemoteActor,
 		viewer.ID = kept.NodeID
 		_, err = h.Reposts.Add(&services.RepostAddRequest{
 			OwnerID: kept.NodeID, ParentID: post.ID, Service: repostService, Access: post.Access, Viewer: viewer,
+			CreatedAt: at,
 		})
 		if err != nil {
 			return err

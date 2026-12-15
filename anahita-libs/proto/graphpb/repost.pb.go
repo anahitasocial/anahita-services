@@ -374,12 +374,16 @@ func (x *RepostReadResponse) GetRepost() *Node {
 }
 
 type RepostAddRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	OwnerId       int64                  `protobuf:"varint,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
-	ParentId      int64                  `protobuf:"varint,3,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
-	Service       string                 `protobuf:"bytes,5,opt,name=service,proto3" json:"service,omitempty"`
-	Access        string                 `protobuf:"bytes,6,opt,name=access,proto3" json:"access,omitempty"`
-	Viewer        *Viewer                `protobuf:"bytes,7,opt,name=viewer,proto3" json:"viewer,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	OwnerId  int64                  `protobuf:"varint,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	ParentId int64                  `protobuf:"varint,3,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
+	Service  string                 `protobuf:"bytes,5,opt,name=service,proto3" json:"service,omitempty"`
+	Access   string                 `protobuf:"bytes,6,opt,name=access,proto3" json:"access,omitempty"`
+	Viewer   *Viewer                `protobuf:"bytes,7,opt,name=viewer,proto3" json:"viewer,omitempty"`
+	// When it was made, in seconds since 1970, for a repost made elsewhere
+	// before it was read here (roadmap row 218); now when 0, or when later
+	// than now.
+	CreatedAt     int64 `protobuf:"varint,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -447,6 +451,13 @@ func (x *RepostAddRequest) GetViewer() *Viewer {
 		return x.Viewer
 	}
 	return nil
+}
+
+func (x *RepostAddRequest) GetCreatedAt() int64 {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return 0
 }
 
 type RepostAddResponse struct {
@@ -904,13 +915,15 @@ const file_proto_graphpb_repost_proto_rawDesc = "" +
 	"\tparent_id\x18\x01 \x01(\x03R\bparentId\x12\x1b\n" +
 	"\tauthor_id\x18\x02 \x01(\x03R\bauthorId\"9\n" +
 	"\x12RepostReadResponse\x12#\n" +
-	"\x06repost\x18\x01 \x01(\v2\v.graph.NodeR\x06repost\"\xa3\x01\n" +
+	"\x06repost\x18\x01 \x01(\v2\v.graph.NodeR\x06repost\"\xc2\x01\n" +
 	"\x10RepostAddRequest\x12\x19\n" +
 	"\bowner_id\x18\x01 \x01(\x03R\aownerId\x12\x1b\n" +
 	"\tparent_id\x18\x03 \x01(\x03R\bparentId\x12\x18\n" +
 	"\aservice\x18\x05 \x01(\tR\aservice\x12\x16\n" +
 	"\x06access\x18\x06 \x01(\tR\x06access\x12%\n" +
-	"\x06viewer\x18\a \x01(\v2\r.graph.ViewerR\x06viewer\"8\n" +
+	"\x06viewer\x18\a \x01(\v2\r.graph.ViewerR\x06viewer\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\b \x01(\x03R\tcreatedAt\"8\n" +
 	"\x11RepostAddResponse\x12#\n" +
 	"\x06repost\x18\x01 \x01(\v2\v.graph.NodeR\x06repost\"O\n" +
 	"\x13RepostDeleteRequest\x12\x1b\n" +

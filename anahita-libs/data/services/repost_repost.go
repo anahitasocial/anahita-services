@@ -3,6 +3,7 @@ package services
 import (
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
+	"time"
 )
 
 type RepostRequest struct {
@@ -64,6 +65,10 @@ type RepostAddRequest struct {
 	Service  string `query:"service" validate:"required,oneof=anahita facebook twitter linkedin pinterest tumblr"`
 	Access   string `query:"access" validate:"omitempty,oneof=public private friends only_me"`
 	Viewer   *entities.Viewer
+	// When it was made, for a repost made elsewhere before it was read here
+	// (roadmap row 218): it takes its place in the feeds by then, not as new.
+	// Now when left zero.
+	CreatedAt time.Time
 }
 
 type RepostDeleteRequest struct {

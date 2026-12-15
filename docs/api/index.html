@@ -91,7 +91,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <p class="group">Fediverse and Bluesky</p>
 <ul>
 <li><a href="#activitypub-service">The fediverse</a> <span class="count">39</span></li>
-<li><a href="#atproto-service">Bluesky</a> <span class="count">11</span></li>
+<li><a href="#atproto-service">Bluesky</a> <span class="count">12</span></li>
 <li><a href="#syndication-service">Channels</a> <span class="count">19</span></li>
 </ul>
 <p class="group">Run a server</p>
@@ -100,7 +100,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">221</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">222</span></li>
 </ul>
 </nav>
 <main>
@@ -12863,11 +12863,11 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).ComeBack</code></p>
 </details>
-<details class="route" id="postActivitypubPeopleByIdRefresh" data-search="post /activitypub/people/{id}/refresh read somebody on another server again when what was kept of them is more than an hour old: whether they approve their followers, their name, their words, their pictures. asked by the web app when their profile is opened; `refreshed` says whether to read the profile again. a failure there leaves what was kept, and says nothing.
+<details class="route" id="postActivitypubPeopleByIdRefresh" data-search="post /activitypub/people/{id}/refresh read somebody on another server again, and their latest posts when what was kept of them is more than an hour old: whether they approve their followers, their name, their words, their pictures. asked by the web app when their profile is opened; `refreshed` says whether to read the profile again. for a person nobody here follows, their three latest posts are read too, their own and public, no reply and no repost: once a day for a profile, and thirty times in ten minutes for one person. that waits five seconds at most: `kept` is how many posts were kept, and when `done` is false the reading goes on. a failure there leaves what was kept, and says nothing.
 
 who may call it: somebody signed in.">
-<summary><span class="method post">POST</span> <code class="path">/activitypub/people/{id}/refresh</code> <span class="summary">Read somebody on another server again</span></summary>
-<div class="description"><p>When what was kept of them is more than an hour old: whether they approve their followers, their name, their words, their pictures. Asked by the web app when their profile is opened; <code>refreshed</code> says whether to read the profile again. A failure there leaves what was kept, and says nothing.</p></div>
+<summary><span class="method post">POST</span> <code class="path">/activitypub/people/{id}/refresh</code> <span class="summary">Read somebody on another server again, and their latest posts</span></summary>
+<div class="description"><p>When what was kept of them is more than an hour old: whether they approve their followers, their name, their words, their pictures. Asked by the web app when their profile is opened; <code>refreshed</code> says whether to read the profile again. For a person nobody here follows, their three latest posts are read too, their own and public, no reply and no repost: once a day for a profile, and thirty times in ten minutes for one person. That waits five seconds at most: <code>kept</code> is how many posts were kept, and when <code>done</code> is false the reading goes on. A failure there leaves what was kept, and says nothing.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in</p>
 <h4>Takes</h4>
 <table>
@@ -13457,6 +13457,30 @@ who may call it: somebody signed in.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>atproto/cmd/api/handlers.(*Handlers).Lookup</code></p>
+</details>
+<details class="route" id="postAtprotoPeopleByIdRefresh" data-search="post /atproto/people/{id}/refresh read the latest posts of somebody on bluesky for somebody nobody here follows: their three latest posts, their own, no reply and no repost, read from bluesky&#39;s public reader and kept; not for somebody who asks not to be shown to people who are not signed in. asked by the web app when their profile is opened. once a day for a profile, and thirty times in ten minutes for one person. waits five seconds at most: `kept` is how many posts were kept, and `done` is false when the reading goes on. a failure there leaves what was kept, and says nothing.
+
+who may call it: somebody signed in.">
+<summary><span class="method post">POST</span> <code class="path">/atproto/people/{id}/refresh</code> <span class="summary">Read the latest posts of somebody on Bluesky</span></summary>
+<div class="description"><p>For somebody nobody here follows: their three latest posts, their own, no reply and no repost, read from Bluesky&#39;s public reader and kept; not for somebody who asks not to be shown to people who are not signed in. Asked by the web app when their profile is opened. Once a day for a profile, and thirty times in ten minutes for one person. Waits five seconds at most: <code>kept</code> is how many posts were kept, and <code>done</code> is false when the reading goes on. A failure there leaves what was kept, and says nothing.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>Their id here.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-atproto.PersonRefreshed">atproto.PersonRefreshed</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">404</td><td><code>profile_not_kept</code>: nobody from Bluesky is kept under that id<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>atproto/cmd/api/handlers.(*Handlers).RefreshPerson</code></p>
 </details>
 <details class="route" id="postAtprotoPostsByIdPictures" data-search="post /atproto/posts/{id}/pictures copy a post&#39;s pictures here again the pictures of a post from bluesky that has been left alone a while are removed from storage, and the post says so (`media_removed`). asked here, they are read again from bluesky and copied as they were. for anybody signed in who may see the post.
 
@@ -15977,12 +16001,14 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-activitypub.Refreshed" data-search="activitypub.refreshed refreshed">
+<div class="route schema" id="schema-activitypub.Refreshed" data-search="activitypub.refreshed done kept refreshed">
 <h3>activitypub.Refreshed</h3>
-<p>Whether somebody&#39;s profile was read again from their server.</p>
+<p>Whether somebody&#39;s profile was read again from their server, and what was kept of their latest posts.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
+<tr><td><code>done</code> <span class="required">always</span></td><td>boolean</td><td>Whether the reading of their posts is over. When it is not, it goes on, and what it keeps is there to be read in a few seconds.</td></tr>
+<tr><td><code>kept</code> <span class="required">always</span></td><td>integer</td><td>How many of their latest posts were kept, for somebody nobody here follows: their posts are to be read again here when any was.</td></tr>
 <tr><td><code>refreshed</code> <span class="required">always</span></td><td>boolean</td><td>True when it was, so that what was shown is to be read again here.</td></tr>
 </tbody>
 </table>
@@ -16458,6 +16484,17 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>limit</code> <span class="required">always</span></td><td>integer</td><td>How many will be followed.</td></tr>
 <tr><td><code>started</code> <span class="required">always</span></td><td>boolean</td><td>Always true.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-atproto.PersonRefreshed" data-search="atproto.personrefreshed done kept">
+<h3>atproto.PersonRefreshed</h3>
+<p>What came of reading somebody&#39;s latest posts.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>done</code> <span class="required">always</span></td><td>boolean</td><td>Whether the reading is over. When it is not, it goes on, and what it keeps is there to be read in a few seconds.</td></tr>
+<tr><td><code>kept</code> <span class="required">always</span></td><td>integer</td><td>How many of their posts were kept: their posts are to be read again here when any was.</td></tr>
 </tbody>
 </table>
 </div>

@@ -993,15 +993,26 @@
         "type": "object"
       },
       "activitypub.Refreshed": {
-        "description": "Refreshed is whether somebody's profile was read again from their server.",
+        "description": "Refreshed is whether somebody's profile was read again from their server, and what was kept of their latest posts.",
         "properties": {
+          "done": {
+            "description": "Whether the reading of their posts is over. When it is not, it goes on, and what it keeps is there to be read in a few seconds.",
+            "type": "boolean"
+          },
+          "kept": {
+            "description": "How many of their latest posts were kept, for somebody nobody here follows: their posts are to be read again here when any was.",
+            "format": "int64",
+            "type": "integer"
+          },
           "refreshed": {
             "description": "True when it was, so that what was shown is to be read again here.",
             "type": "boolean"
           }
         },
         "required": [
-          "refreshed"
+          "refreshed",
+          "kept",
+          "done"
         ],
         "type": "object"
       },
@@ -2178,7 +2189,7 @@
     },
     "/activitypub/people/{id}/refresh": {
       "post": {
-        "description": "When what was kept of them is more than an hour old: whether they approve their followers, their name, their words, their pictures. Asked by the web app when their profile is opened; `refreshed` says whether to read the profile again. A failure there leaves what was kept, and says nothing.\n\nWho may call it: somebody signed in.",
+        "description": "When what was kept of them is more than an hour old: whether they approve their followers, their name, their words, their pictures. Asked by the web app when their profile is opened; `refreshed` says whether to read the profile again. For a person nobody here follows, their three latest posts are read too, their own and public, no reply and no repost: once a day for a profile, and thirty times in ten minutes for one person. That waits five seconds at most: `kept` is how many posts were kept, and when `done` is false the reading goes on. A failure there leaves what was kept, and says nothing.\n\nWho may call it: somebody signed in.",
         "operationId": "postActivitypubPeopleByIdRefresh",
         "parameters": [
           {
@@ -2232,7 +2243,7 @@
             "bearer": []
           }
         ],
-        "summary": "Read somebody on another server again",
+        "summary": "Read somebody on another server again, and their latest posts",
         "tags": [
           "activitypub-service"
         ],

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"activitypub/data/repositories"
 
@@ -19,6 +20,8 @@ type fakeReposts struct {
 	services.RepostGRPCInterface
 	nodes *fakeNodes
 	kept  map[string]int64
+	// When each was made, as asked: zero for now.
+	dates map[string]time.Time
 }
 
 func (f *fakeReposts) key(author, parent int64) string { return fmt.Sprintf("%d>%d", author, parent) }
@@ -30,6 +33,10 @@ func (f *fakeReposts) Add(req *services.RepostAddRequest) (*entities.AnahitaNode
 	repost.OwnerID, repost.CreatedBy, repost.ParentID = req.OwnerID, req.OwnerID, req.ParentID
 	repost.Enabled = true
 	f.kept[f.key(req.OwnerID, req.ParentID)] = repost.ID
+	if f.dates == nil {
+		f.dates = map[string]time.Time{}
+	}
+	f.dates[f.key(req.OwnerID, req.ParentID)] = req.CreatedAt
 	f.nodes.people = append(f.nodes.people, repost)
 	copied := *repost
 	return &copied, nil
