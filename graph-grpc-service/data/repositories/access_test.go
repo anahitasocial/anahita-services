@@ -293,3 +293,24 @@ func TestAccessChecksStayShort(t *testing.T) {
 			"at most 36: is the post gate written into it twice again?", got)
 	}
 }
+
+// THE RULE THIS GUARDS (banu.io's speed plan, item 9): a visitor is nobody
+// to block or be blocked by, so their lists do not look for blocks; somebody
+// signed in still has both ways looked for.
+func TestAVisitorIsNotCheckedForBlocks(t *testing.T) {
+	visitor, args, err := relNotBlockedEitherWay(0, contentActorRefs("node")...).ToSql()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(visitor, "edges") || len(args) != 0 {
+		t.Errorf("a visitor is checked for blocks: %s %v", visitor, args)
+	}
+
+	member, args, err := relNotBlockedEitherWay(5, contentActorRefs("node")...).ToSql()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(member, "NOT EXISTS") || len(args) != 3 || args[1] != int64(5) || args[2] != int64(5) {
+		t.Errorf("somebody signed in is not checked both ways: %s %v", member, args)
+	}
+}

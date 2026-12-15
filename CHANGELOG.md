@@ -18,6 +18,9 @@ Releases before v1.0.17 are described on GitHub, under
   profile has a second time, about 40 ms on banu.io, for a total nothing
   showed. Like the home feed, it answers `pagination.has_more`, and a
   `total` of 0.
+- Lists read by a visitor no longer look for blocks: nobody can block a
+  visitor or be blocked by one, and the check took about half the time of
+  a profile's feed query for a visitor on banu.io.
 
 ## v1.17.1 Birth, 2026-12-15
 

@@ -165,7 +165,15 @@ func relFollowsViewer(subject string, viewerID int64) sq.Sqlizer {
 // equality — indexed by uc_edge on (type, node_a_id, ...) one way and by the
 // node_b_id index the other — so it probes the viewer's own block list, which
 // is small, rather than scanning edges per row.
+//
+// A visitor (viewer 0) is nobody to block or be blocked by: no block names
+// id 0, so the check is left out, where it cost one probe of the block
+// list for each row and each actor (about 5,000 for a profile's feed of
+// 1,629 posts on banu.io, half of the query; its speed plan, item 9).
 func relNotBlockedEitherWay(viewerID int64, actorRefs ...string) sq.Sqlizer {
+	if viewerID <= 0 {
+		return sq.Expr("1 = 1")
+	}
 	if len(actorRefs) == 0 {
 		actorRefs = []string{"node.id"}
 	}
