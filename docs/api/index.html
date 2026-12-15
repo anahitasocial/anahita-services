@@ -90,8 +90,8 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Fediverse and Bluesky</p>
 <ul>
-<li><a href="#activitypub-service">The fediverse</a> <span class="count">38</span></li>
-<li><a href="#atproto-service">Bluesky</a> <span class="count">10</span></li>
+<li><a href="#activitypub-service">The fediverse</a> <span class="count">39</span></li>
+<li><a href="#atproto-service">Bluesky</a> <span class="count">11</span></li>
 <li><a href="#syndication-service">Channels</a> <span class="count">19</span></li>
 </ul>
 <p class="group">Run a server</p>
@@ -100,7 +100,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">219</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">221</span></li>
 </ul>
 </nav>
 <main>
@@ -13039,6 +13039,30 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).EditSettings</code></p>
 </details>
+<details class="route" id="postActivitypubThreadsByIdRefresh" data-search="post /activitypub/threads/{id}/refresh read a thread&#39;s replies from its server for a post from the fediverse, or a reply in its thread: everybody&#39;s public replies, read from where the thread began (its `replies` collection, then each reply&#39;s) and kept, with whoever wrote them. asked by the web app when such a thread is opened. once every fifteen minutes for a thread, and thirty times in ten minutes for one person; at most 200 replies. waits ten seconds at most: `kept` is how many replies were kept that were not here, and `done` is false when the reading goes on. a failure there leaves what was kept, and says nothing.
+
+who may call it: somebody signed in.">
+<summary><span class="method post">POST</span> <code class="path">/activitypub/threads/{id}/refresh</code> <span class="summary">Read a thread&#39;s replies from its server</span></summary>
+<div class="description"><p>For a post from the fediverse, or a reply in its thread: everybody&#39;s public replies, read from where the thread began (its <code>replies</code> collection, then each reply&#39;s) and kept, with whoever wrote them. Asked by the web app when such a thread is opened. Once every fifteen minutes for a thread, and thirty times in ten minutes for one person; at most 200 replies. Waits ten seconds at most: <code>kept</code> is how many replies were kept that were not here, and <code>done</code> is false when the reading goes on. A failure there leaves what was kept, and says nothing.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id here, or a reply&#39;s.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-activitypub.ThreadRefreshed">activitypub.ThreadRefreshed</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">404</td><td><code>thread_not_kept</code>: there is no post from the fediverse the viewer may see under that id, open to everybody<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">409</td><td>the installation is not on the fediverse: <code>site_private</code> or <code>site_unreachable</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).RefreshThread</code></p>
+</details>
 <details class="route" id="getApActor" data-search="get /ap/actor the installation itself for other servers, in activitystreams (https://www.w3.org/tr/activitystreams-vocabulary/). the actor that signs what the installation asks of other servers.
 
 who may call it: anyone, signed in or not.">
@@ -13660,6 +13684,30 @@ who may call it: somebody signed in.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>atproto/cmd/api/handlers.(*Handlers).ImportProgressOf</code></p>
+</details>
+<details class="route" id="postAtprotoThreadsByIdRefresh" data-search="post /atproto/threads/{id}/refresh read a thread&#39;s replies from bluesky for a post from bluesky, or a reply in its thread: everybody&#39;s replies, ten levels deep, read from bluesky&#39;s public reader and kept, with whoever wrote them; not those of somebody who asks not to be shown to people who are not signed in. asked by the web app when such a thread is opened. once every fifteen minutes for a thread, and thirty times in ten minutes for one person; at most 200 replies. waits ten seconds at most: `kept` is how many replies were kept that were not here, and `done` is false when the reading goes on. a failure there leaves what was kept, and says nothing.
+
+who may call it: somebody signed in.">
+<summary><span class="method post">POST</span> <code class="path">/atproto/threads/{id}/refresh</code> <span class="summary">Read a thread&#39;s replies from Bluesky</span></summary>
+<div class="description"><p>For a post from Bluesky, or a reply in its thread: everybody&#39;s replies, ten levels deep, read from Bluesky&#39;s public reader and kept, with whoever wrote them; not those of somebody who asks not to be shown to people who are not signed in. Asked by the web app when such a thread is opened. Once every fifteen minutes for a thread, and thirty times in ten minutes for one person; at most 200 replies. Waits ten seconds at most: <code>kept</code> is how many replies were kept that were not here, and <code>done</code> is false when the reading goes on. A failure there leaves what was kept, and says nothing.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id here, or a reply&#39;s.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-atproto.ThreadRefreshed">atproto.ThreadRefreshed</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">404</td><td><code>thread_not_kept</code>: there is no post from Bluesky the viewer may see under that id<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>atproto/cmd/api/handlers.(*Handlers).RefreshThread</code></p>
 </details>
 </section>
 <section id="syndication-service" class="service">
@@ -16028,6 +16076,17 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
+<div class="route schema" id="schema-activitypub.ThreadRefreshed" data-search="activitypub.threadrefreshed done kept">
+<h3>activitypub.ThreadRefreshed</h3>
+<p>What came of reading a thread.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>done</code> <span class="required">always</span></td><td>boolean</td><td>Whether the reading is over. When it is not, it goes on, and what it keeps is there to be read in a few seconds.</td></tr>
+<tr><td><code>kept</code> <span class="required">always</span></td><td>integer</td><td>How many replies were kept that were not here.</td></tr>
+</tbody>
+</table>
+</div>
 <div class="route schema" id="schema-actor.ChannelNode" data-search="actor.channelnode access administrators alias allow_download allow_follow_request archived_at author authorized avatar_urls body camera_details cover_urls created_at deleted_at editor enabled featured_at features follower_count graph_access id is_admined_by_viewer is_blocked_by_viewer is_follow_requested_by_viewer is_following_viewer is_invited is_leading_viewer is_muted_by_viewer is_subscribed_by_viewer leader_count moved_to mute_ends_at mute_hides_notifications name origin_domain permissions search_engines show_reposts_on_profile type updated_at uri verified verified_domain website_url">
 <h3>actor.ChannelNode</h3>
 <p>A channel, as it is sent: a profile its admins post on as it, which may read a website&#39;s feed.</p>
@@ -16430,6 +16489,17 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>connected</code> <span class="required">always</span></td><td>boolean</td><td>Whether an account is connected.</td></tr>
 <tr><td><code>did</code> <span class="required">always</span></td><td>string</td><td>Its lasting name on Bluesky.</td></tr>
 <tr><td><code>handle</code> <span class="required">always</span></td><td>string</td><td>Its handle.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-atproto.ThreadRefreshed" data-search="atproto.threadrefreshed done kept">
+<h3>atproto.ThreadRefreshed</h3>
+<p>What came of reading a thread.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>done</code> <span class="required">always</span></td><td>boolean</td><td>Whether the reading is over. When it is not, it goes on, and what it keeps is there to be read in a few seconds.</td></tr>
+<tr><td><code>kept</code> <span class="required">always</span></td><td>integer</td><td>How many replies were kept that were not here.</td></tr>
 </tbody>
 </table>
 </div>

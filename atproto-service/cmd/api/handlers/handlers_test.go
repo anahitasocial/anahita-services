@@ -230,8 +230,20 @@ type fakeBluesky struct {
 	// Who an account follows, a page at a time: "did|" then "did|next".
 	following map[string][]bsky.Profile
 	followers map[string][]bsky.Profile
-	asked     []string
-	err       error
+	// The replies under a post, as getPostThread gives them.
+	threads map[string]*bsky.ThreadPost
+	asked   []string
+	err     error
+}
+
+func (f *fakeBluesky) Thread(_ context.Context, uri string, depth int) (*bsky.ThreadPost, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	if thread := f.threads[uri]; thread != nil {
+		return thread, nil
+	}
+	return nil, bsky.ErrNobody
 }
 
 func (f *fakeBluesky) Profile(_ context.Context, actor string) (*bsky.Profile, error) {
@@ -244,6 +256,20 @@ func (f *fakeBluesky) Profile(_ context.Context, actor string) (*bsky.Profile, e
 		return &c, nil
 	}
 	return nil, bsky.ErrNobody
+}
+
+func (f *fakeBluesky) Profiles(_ context.Context, dids []string) ([]bsky.Profile, error) {
+	f.asked = append(f.asked, "profiles:"+strings.Join(dids, ","))
+	if f.err != nil {
+		return nil, f.err
+	}
+	var found []bsky.Profile
+	for _, did := range dids {
+		if profile := f.profiles[did]; profile != nil {
+			found = append(found, *profile)
+		}
+	}
+	return found, nil
 }
 
 func (f *fakeBluesky) Following(_ context.Context, did, cursor string) ([]bsky.Profile, string, error) {

@@ -78,6 +78,23 @@ func (c *Client) Profile(ctx context.Context, actor string) (*Profile, error) {
 	return profile, nil
 }
 
+// ProfilesAtOnce is the most accounts getProfiles reads in one request.
+const ProfilesAtOnce = 25
+
+// Profiles reads who several accounts are, by their DIDs, up to
+// ProfilesAtOnce of them in one request. One that is not there is left
+// out.
+func (c *Client) Profiles(ctx context.Context, dids []string) ([]Profile, error) {
+	if len(dids) > ProfilesAtOnce {
+		dids = dids[:ProfilesAtOnce]
+	}
+	var page struct {
+		Profiles []Profile `json:"profiles"`
+	}
+	err := c.xrpc(ctx, "app.bsky.actor.getProfiles", url.Values{"actors": dids}, &page)
+	return page.Profiles, err
+}
+
 // AuthorFeed reads what an account posted lately, newest first: its own
 // posts, and its answers to itself, which is how a long thing is said in
 // several posts.
@@ -239,6 +256,50 @@ func (c *Client) PostAt(ctx context.Context, uri string) (*Post, error) {
 	return nil, ErrNobody
 }
 
+// The most a thread's answer may weigh: replies under replies, each with
+// whoever wrote it, are much more than a page of posts.
+const maxThread = 8 << 20
+
+// ThreadPost is a post in a thread as the public reader gives it, with the
+// replies to it, and theirs. A reply that is gone, or that Bluesky will
+// not show, is there only by its type.
+type ThreadPost struct {
+	Type string `json:"$type"`
+	Post struct {
+		URI    string `json:"uri"`
+		Author struct {
+			DID    string         `json:"did"`
+			Handle string         `json:"handle"`
+			Labels []ProfileLabel `json:"labels"`
+		} `json:"author"`
+		Record json.RawMessage `json:"record"`
+	} `json:"post"`
+	Replies []ThreadPost `json:"replies"`
+}
+
+// ThreadViewPost is the type of a post that is there to be read.
+const ThreadViewPost = "app.bsky.feed.defs#threadViewPost"
+
+// Thread reads the replies under a post, `depth` levels of them, without
+// what it answers. ErrNobody when it is not there.
+func (c *Client) Thread(ctx context.Context, uri string, depth int) (*ThreadPost, error) {
+	var page struct {
+		Thread ThreadPost `json:"thread"`
+	}
+	err := c.xrpcUpTo(ctx, "app.bsky.feed.getPostThread", url.Values{
+		"uri":          {uri},
+		"depth":        {strconv.Itoa(depth)},
+		"parentHeight": {"0"},
+	}, &page, maxThread)
+	if err != nil {
+		return nil, err
+	}
+	if page.Thread.Type != ThreadViewPost || page.Thread.Post.URI != uri {
+		return nil, ErrNobody
+	}
+	return &page.Thread, nil
+}
+
 // What Bluesky says when it will not answer.
 type xrpcError struct {
 	Error   string `json:"error"`
@@ -246,6 +307,11 @@ type xrpcError struct {
 }
 
 func (c *Client) xrpc(ctx context.Context, method string, query url.Values, into any) error {
+	return c.xrpcUpTo(ctx, method, query, into, maxAnswer)
+}
+
+// xrpcUpTo is xrpc for an answer that may weigh up to `most` bytes.
+func (c *Client) xrpcUpTo(ctx context.Context, method string, query url.Values, into any, most int) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.appView+"/xrpc/"+method+"?"+query.Encode(), nil)
 	if err != nil {
 		return err
@@ -259,12 +325,12 @@ func (c *Client) xrpc(ctx context.Context, method string, query url.Values, into
 	}
 	defer resp.Body.Close()
 
-	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxAnswer+1))
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, int64(most)+1))
 	if err != nil {
 		return err
 	}
-	if len(raw) > maxAnswer {
-		return fmt.Errorf("%w: more than %d bytes", ErrUnreadable, maxAnswer)
+	if len(raw) > most {
+		return fmt.Errorf("%w: more than %d bytes", ErrUnreadable, most)
 	}
 
 	if resp.StatusCode == http.StatusBadRequest {

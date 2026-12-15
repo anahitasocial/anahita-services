@@ -1215,6 +1215,25 @@
           "name"
         ],
         "type": "object"
+      },
+      "activitypub.ThreadRefreshed": {
+        "description": "ThreadRefreshed is what came of reading a thread.",
+        "properties": {
+          "done": {
+            "description": "Whether the reading is over. When it is not, it goes on, and what it keeps is there to be read in a few seconds.",
+            "type": "boolean"
+          },
+          "kept": {
+            "description": "How many replies were kept that were not here.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kept",
+          "done"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -2652,6 +2671,70 @@
           "activitypub-service"
         ],
         "x-handler": "activitypub/cmd/api/handlers.(*Handlers).EditSettings",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/activitypub/threads/{id}/refresh": {
+      "post": {
+        "description": "For a post from the fediverse, or a reply in its thread: everybody's public replies, read from where the thread began (its `replies` collection, then each reply's) and kept, with whoever wrote them. Asked by the web app when such a thread is opened. Once every fifteen minutes for a thread, and thirty times in ten minutes for one person; at most 200 replies. Waits ten seconds at most: `kept` is how many replies were kept that were not here, and `done` is false when the reading goes on. A failure there leaves what was kept, and says nothing.\n\nWho may call it: somebody signed in.",
+        "operationId": "postActivitypubThreadsByIdRefresh",
+        "parameters": [
+          {
+            "description": "The post's id here, or a reply's.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/activitypub.ThreadRefreshed"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`thread_not_kept`: there is no post from the fediverse the viewer may see under that id, open to everybody"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "the installation is not on the fediverse: `site_private` or `site_unreachable`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a thread's replies from its server",
+        "tags": [
+          "activitypub-service"
+        ],
+        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).RefreshThread",
         "x-viewer": "signed_in"
       }
     },

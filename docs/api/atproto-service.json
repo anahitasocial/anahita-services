@@ -262,6 +262,25 @@
           "broken"
         ],
         "type": "object"
+      },
+      "atproto.ThreadRefreshed": {
+        "description": "ThreadRefreshed is what came of reading a thread.",
+        "properties": {
+          "done": {
+            "description": "Whether the reading is over. When it is not, it goes on, and what it keeps is there to be read in a few seconds.",
+            "type": "boolean"
+          },
+          "kept": {
+            "description": "How many replies were kept that were not here.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kept",
+          "done"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -1078,6 +1097,63 @@
           "atproto-service"
         ],
         "x-handler": "atproto/cmd/api/handlers.(*Handlers).ImportProgressOf",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/atproto/threads/{id}/refresh": {
+      "post": {
+        "description": "For a post from Bluesky, or a reply in its thread: everybody's replies, ten levels deep, read from Bluesky's public reader and kept, with whoever wrote them; not those of somebody who asks not to be shown to people who are not signed in. Asked by the web app when such a thread is opened. Once every fifteen minutes for a thread, and thirty times in ten minutes for one person; at most 200 replies. Waits ten seconds at most: `kept` is how many replies were kept that were not here, and `done` is false when the reading goes on. A failure there leaves what was kept, and says nothing.\n\nWho may call it: somebody signed in.",
+        "operationId": "postAtprotoThreadsByIdRefresh",
+        "parameters": [
+          {
+            "description": "The post's id here, or a reply's.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/atproto.ThreadRefreshed"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`thread_not_kept`: there is no post from Bluesky the viewer may see under that id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a thread's replies from Bluesky",
+        "tags": [
+          "atproto-service"
+        ],
+        "x-handler": "atproto/cmd/api/handlers.(*Handlers).RefreshThread",
         "x-viewer": "signed_in"
       }
     }

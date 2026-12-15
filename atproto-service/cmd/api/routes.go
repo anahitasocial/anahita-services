@@ -56,6 +56,22 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusBadGateway, responses.Refusal{},
 			"`lookup_failed`: Bluesky could not be asked")
 
+	atproto.POST("/threads/:id/refresh", r.handler.RefreshThread).
+		Summary("Read a thread's replies from Bluesky").
+		Describe("For a post from Bluesky, or a reply in its thread: everybody's replies, ten "+
+			"levels deep, read from Bluesky's public reader and kept, with whoever wrote them; "+
+			"not those of somebody who asks not to be shown to people who are not signed in. "+
+			"Asked by the web app when such a thread is opened. Once every fifteen minutes for a "+
+			"thread, and thirty times in ten minutes for one person; at most 200 replies. Waits "+
+			"ten seconds at most: `kept` is how many replies were kept that were not here, and "+
+			"`done` is false when the reading goes on. A failure there leaves what was kept, and "+
+			"says nothing.").
+		Viewer(apidoc.SignedIn).
+		Takes(&handlers.ThreadRequest{}).
+		Sends(http.StatusOK, handlers.ThreadRefreshed{}).
+		Sends(http.StatusNotFound, responses.Refusal{}, "`thread_not_kept`: there is no post "+
+			"from Bluesky the viewer may see under that id")
+
 	atproto.POST("/posts/:id/pictures", r.handler.RestorePictures).
 		Summary("Copy a post's pictures here again").
 		Describe("The pictures of a post from Bluesky that has been left alone a while are "+

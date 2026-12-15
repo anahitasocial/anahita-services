@@ -37,10 +37,12 @@ import (
 // Bluesky is the network's public reader.
 type Bluesky interface {
 	Profile(ctx context.Context, actor string) (*bsky.Profile, error)
+	Profiles(ctx context.Context, dids []string) ([]bsky.Profile, error)
 	AuthorFeed(ctx context.Context, did string, limit int) ([]bsky.FeedItem, error)
 	PostAt(ctx context.Context, uri string) (*bsky.Post, error)
 	Following(ctx context.Context, did, cursor string) ([]bsky.Profile, string, error)
 	Followers(ctx context.Context, did, cursor string) ([]bsky.Profile, string, error)
+	Thread(ctx context.Context, uri string, depth int) (*bsky.ThreadPost, error)
 }
 
 // Refused is the servers this installation will have nothing to do with.

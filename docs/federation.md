@@ -1407,7 +1407,32 @@ may see the root and nobody more: the graph gives it its root and takes no
 word from outside for which thread it is in. Whoever it answers here is
 notified, as for a reply written here (notification-service hears the
 event for a note kept from elsewhere). A reply to something not known here
-is dropped; the rest of a thread is not fetched from its server.
+is dropped.
+
+**A thread that began elsewhere, read whole** (roadmap row 217). A post
+that came through a repost arrives alone: its author's other parts, and
+the replies of people nobody here follows, stay on their servers. So when
+somebody signed in opens such a thread, the web app asks
+`POST /activitypub/threads/:id/refresh` (`threads.go`), by the post or a
+reply in it, and its replies are read from where it began:
+
+1. the post's `replies` collection, as Mastodon and others give it, page
+   by page, then each kept reply's own in turn, twenty levels at most;
+2. each reply from its own server, signed, and kept when it is a `Note`
+   open to everybody, its writer's own, at an address on their server, and
+   answers the post whose collection listed it; its writer is looked up
+   and kept;
+3. never from a server or a profile that is refused, which is not asked;
+4. once every fifteen minutes for a thread, as Mastodon does, and thirty
+   times in ten minutes for one person; at most 200 replies and 400
+   requests a thread. The answer waits ten seconds: `kept`, how many
+   replies were kept that were not here, and `done`, whether the reading
+   is over; what is not done goes on for a minute at most.
+
+Everybody's public replies, as the thread reads on its own server, and
+only when it is opened, never for threads nobody looks at (the user,
+2026-12-14). A reply sent here later by somebody nobody follows is still
+not kept: it is read when the thread is next opened.
 
 Taken away where it was written, it is taken away here, the thread is
 counted again (one that people here have answered is emptied and kept, as a
@@ -2065,7 +2090,8 @@ post is for.
   it: somebody followed saying a long thing in several posts, or answering
   somebody else who is followed. A reply to something that is not kept
   here is left, since it would stand without what it answers. Replies by
-  people nobody here follows are not heard at all.
+  people nobody here follows are not heard as they are written: they are
+  read when the thread is opened, below.
 - **A repost by somebody followed is kept as their repost,** and is in
   the feed as anybody's repost is. What was reposted is usually by
   somebody nobody here follows: it is read from Bluesky, with whoever
@@ -2101,6 +2127,17 @@ with their answers to themselves, once, so that their profile here is not empty 
 taken away on Bluesky goes from here, with what was stored of it. An
 account that is closed goes too, with everything of theirs; one that is
 only put away for a while is left as it is.
+
+**A thread, read whole when it is opened** (roadmap row 217), as on the
+fediverse ([Replies](#coming-in)): somebody signed in opening a thread
+from Bluesky has the web app ask `POST /atproto/threads/:id/refresh`
+(`threads.go`), and its replies, everybody's, ten levels deep, are read
+from the public reader in one request (`app.bsky.feed.getPostThread`),
+each kept under what it answers with whoever wrote it, read once. Left
+out: a reply by somebody who asks not to be shown to people who are not
+signed in (`!no-unauthenticated`), somebody refused, and what Bluesky
+says is gone or blocked. The same limits as on the fediverse: once every
+fifteen minutes for a thread, at most 200 replies, and 100 profiles read.
 
 ### Hearing what is posted
 
@@ -2409,7 +2446,7 @@ another ([Abuse reports](abuse-reports.md#telling-its-own-server)).
 
 Likes given on Bluesky to
 posts that came from there are not read, nor how many a post has; replies
-by people nobody here follows are not read; videos are led to, not kept; a reply
+by people nobody here follows are read only when their thread is opened; videos are led to, not kept; a reply
 hidden in Bluesky's app is not hidden here.
 The list of [servers that are refused](#servers-that-are-refused) is read
 by this service and still edited through `activitypub-service`, so an
@@ -2420,7 +2457,7 @@ app.
 
 | What | Where |
 | --- | --- |
-| Bluesky | `atproto-service/`: `bsky/` (the reader, a post's words, Jetstream), `cmd/api/handlers/` (`lookup.go`, `posts.go`, `reposts.go`, `backfill.go`, `stream.go`, `events.go`, `own.go` (one's own Bluesky posts brought in), `import.go` (importing follows), `reactions.go` and `verify.go` (what people on Bluesky do in return, and what they took back), `media.go` and `retention.go` (pictures and posts removed after a while); writing: `settings.go`, `out.go` (what is written, and when), `out_write.go` (a record, as Bluesky takes it), `out_media.go` (its pictures, video and covers), `out_tokens.go`, `out_quotes.go`, `events_out.go` and `events_in.go` (events, and answers to them), `hidden.go` (hidden replies, by threadgate), `reports_out.go` (a report made from a person's own account), `bsky/session.go`, `bsky/outgoing.go`), tables `atproto_actors`, `atproto_answers`, `atproto_cursor`, `atproto_reposts`, `atproto_accounts`, `atproto_sent`, `atproto_writes` |
+| Bluesky | `atproto-service/`: `bsky/` (the reader, a post's words, Jetstream), `cmd/api/handlers/` (`lookup.go`, `posts.go`, `reposts.go`, `threads.go` (a thread read whole when it is opened), `backfill.go`, `stream.go`, `events.go`, `own.go` (one's own Bluesky posts brought in), `import.go` (importing follows), `reactions.go` and `verify.go` (what people on Bluesky do in return, and what they took back), `media.go` and `retention.go` (pictures and posts removed after a while); writing: `settings.go`, `out.go` (what is written, and when), `out_write.go` (a record, as Bluesky takes it), `out_media.go` (its pictures, video and covers), `out_tokens.go`, `out_quotes.go`, `events_out.go` and `events_in.go` (events, and answers to them), `hidden.go` (hidden replies, by threadgate), `reports_out.go` (a report made from a person's own account), `bsky/session.go`, `bsky/outgoing.go`), tables `atproto_actors`, `atproto_answers`, `atproto_cursor`, `atproto_reposts`, `atproto_accounts`, `atproto_sent`, `atproto_writes` |
 | What both protocols share | `anahita-libs/federation/`: pictures (`pictures.go`), removing and restoring them (`media.go`), cards (`cards.go`), refused servers (`blocks.go`), a post's words (`content.go`), where a quoted post is (`quoted.go`) |
 | The service | `activitypub-service/` |
 | Who is on the fediverse | `cmd/api/handlers/handlers.go`: `siteFederates`, `mayFederate`, `federating` |
@@ -2433,7 +2470,7 @@ app.
 | Reading from other servers | `fetch/`, over `anahita-libs/safehttp` |
 | Who somebody elsewhere is, and what is believed of it | `remote/` |
 | What the bus lost | `cmd/api/handlers/sweep.go`, `data/repositories/missed.go` |
-| Replies | `cmd/api/handlers/replies_in.go`, `notes.go` (`answers`) |
+| Replies | `cmd/api/handlers/replies_in.go`, `notes.go` (`answers`), `threads.go` (a thread read whole when it is opened) |
 | Likes and reposts | `cmd/api/handlers/likes.go`, `reposts.go` |
 | Pictures and cards of posts from elsewhere | `cmd/api/handlers/pictures.go`, `cards.go`, over `anahita-libs/federation` |
 | Looking somebody up | `cmd/api/handlers/lookup.go`, table `activitypub_actors` |

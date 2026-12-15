@@ -452,6 +452,9 @@ type ReceivedNote struct {
 	// Who may quote it, by its author's say (FEP-044f): read for whether
 	// Quote is offered here (roadmap row 162).
 	InteractionPolicy json.RawMessage `json:"interactionPolicy"`
+	// The replies to it, as its server lists them: an address, or a
+	// collection given whole (roadmap row 217).
+	Replies json.RawMessage `json:"replies"`
 	// Read because another post quotes it: what it quotes in turn is not
 	// read, only found among what is kept already.
 	ForAQuote bool `json:"-"`

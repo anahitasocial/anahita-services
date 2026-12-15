@@ -46,6 +46,24 @@ func (r *Routes) remoteRoutes(activitypub *apidoc.Router) {
 		Sends(http.StatusConflict, responses.Refusal{}, "the installation is not on the "+
 			"fediverse: `site_private` or `site_unreachable`")
 
+	activitypub.POST("/threads/:id/refresh", r.handler.RefreshThread).
+		Summary("Read a thread's replies from its server").
+		Describe("For a post from the fediverse, or a reply in its thread: everybody's public "+
+			"replies, read from where the thread began (its `replies` collection, then each "+
+			"reply's) and kept, with whoever wrote them. Asked by the web app when such a thread "+
+			"is opened. Once every fifteen minutes for a thread, and thirty times in ten minutes "+
+			"for one person; at most 200 replies. Waits ten seconds at most: `kept` is how many "+
+			"replies were kept that were not here, and `done` is false when the reading goes on. "+
+			"A failure there leaves what was kept, and says nothing.").
+		Viewer(apidoc.SignedIn).
+		Takes(&handlers.ThreadRequest{}).
+		Unbound().
+		Sends(http.StatusOK, handlers.ThreadRefreshed{}).
+		Sends(http.StatusNotFound, responses.Refusal{}, "`thread_not_kept`: there is no post "+
+			"from the fediverse the viewer may see under that id, open to everybody").
+		Sends(http.StatusConflict, responses.Refusal{}, "the installation is not on the "+
+			"fediverse: `site_private` or `site_unreachable`")
+
 	activitypub.POST("/posts/:id/pictures", r.handler.RestorePictures).
 		Summary("Copy a post's pictures here again").
 		Describe("The pictures of a post from another server that has been left alone a while are "+

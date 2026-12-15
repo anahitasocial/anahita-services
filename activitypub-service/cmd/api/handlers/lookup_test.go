@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"testing"
 
 	"activitypub/data/repositories"
@@ -32,6 +33,8 @@ const aliceID = "https://mastodon.example/users/alice"
 
 // Another server: answers WebFinger for alice, and describes her.
 type fakeFetcher struct {
+	// Asked from several readers at once, as a thread's replies are.
+	mu    sync.Mutex
 	asked []string
 	gone  bool
 	kind  string
@@ -50,6 +53,8 @@ func (f *fakeFetcher) nameOrAlice() string {
 }
 
 func (f *fakeFetcher) JSON(_ context.Context, address string, into any) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	f.asked = append(f.asked, address)
 	asked, _ := url.Parse(address)
 	if asked.Host != "mastodon.example" || asked.Query().Get("resource") != "acct:alice@mastodon.example" {
@@ -59,6 +64,8 @@ func (f *fakeFetcher) JSON(_ context.Context, address string, into any) (string,
 }
 
 func (f *fakeFetcher) Object(_ context.Context, address string, into any) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	f.asked = append(f.asked, address)
 	if page, ok := f.pages[address]; ok {
 		return address, json.Unmarshal([]byte(page), into)

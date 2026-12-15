@@ -12,6 +12,17 @@ Releases before v1.0.17 are described on GitHub, under
 
 ## Embryo
 
+### Added
+
+- A thread that began on another server is read whole when somebody
+  opens it: its public replies, everybody's, are read from where it
+  began, on the fediverse and on Bluesky, with whoever wrote them, at most
+  once every fifteen minutes and 200 replies a thread. A post that came
+  through a repost came alone before, without its author's other parts
+  or the replies of people nobody here follows
+  (`POST /activitypub/threads/:id/refresh`,
+  `POST /atproto/threads/:id/refresh`).
+
 ### Changed
 
 - A word filter's places are Feeds, Notifications, Replies and Profiles:
