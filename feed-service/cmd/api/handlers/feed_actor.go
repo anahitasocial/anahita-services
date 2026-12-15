@@ -33,6 +33,7 @@ func (h *feedActorHandler) Browse(c echo.Context) error {
 		gnCountReq  = services.NewFeedActorRequest().Count
 		gnBrowseReq = services.NewFeedActorRequest().Browse
 		viewer      = getViewer(c)
+		steps       = an_handlers.TimeSteps("actor feed")
 	)
 
 	if ok, err := h.Perms.Feeds.CanBrowse(viewer); !ok {
@@ -81,6 +82,7 @@ func (h *feedActorHandler) Browse(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 	includeReposts := actor.ShowRepostsOnProfile || actor.IsRemote()
+	steps.Step("actor")
 
 	gnCountReq.ActorID = req.ActorID
 	gnCountReq.Filter = req.Filter
@@ -91,6 +93,7 @@ func (h *feedActorHandler) Browse(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	steps.Step("count")
 
 	gnBrowseReq.ActorID = req.ActorID
 	gnBrowseReq.Filter = req.Filter
@@ -103,8 +106,10 @@ func (h *feedActorHandler) Browse(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	steps.Step("browse")
 
 	if len(nodes) == 0 {
+		steps.Done(c)
 		return c.JSON(http.StatusOK, resp)
 	}
 
@@ -113,16 +118,21 @@ func (h *feedActorHandler) Browse(c echo.Context) error {
 	if quoted := an_handlers.SetQuotes(h.Srv.MediaGRPC, h.Srv.GraphNodeGRPC, nodes, viewer); len(quoted) > 0 {
 		batchPresignPaths(h.Env, quoted)
 	}
+	steps.Step("quotes")
 
 	batchPresignPaths(h.Env, nodes)
+	steps.Step("presign")
 	if req.Filter == constants.FeedFilterReplies {
 		setReplyFeedFlags(h.Env, nodes, viewer)
 	} else {
 		setFeedFlags(h.Env, nodes, viewer)
 	}
+	steps.Step("flags")
 
 	nodeResp := &responses.NodeResponse{}
 	resp.Data = nodeResp.MapNodeItems(nodes)
+	steps.Step("map")
+	steps.Done(c)
 
 	return c.JSON(http.StatusOK, resp)
 }

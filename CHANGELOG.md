@@ -17,6 +17,8 @@ Releases before v1.0.17 are described on GitHub, under
 - Lists of photos, videos, posts and collections are faster for somebody
   signed in: who they are to each owner and author is asked once a list,
   not once a post.
+- A profile's feed says how long each of its steps took, in a
+  `Server-Timing` header, and logs them when it took 0.2 s or longer.
 
 ## v1.17.0 Birth, 2026-12-15
 
