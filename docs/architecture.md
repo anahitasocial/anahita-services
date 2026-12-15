@@ -482,7 +482,7 @@ which is under Apache 2.0 so that services of others' own can make them
 | `feeds` | What a custom feed is made of, and the rules a definition keeps |
 | `linkpreviews` | What a link's preview is, and the copy of one a note keeps |
 | `videos` | What a video post is: its files and where they are |
-| `data` | Connecting to MySQL (`Open`, with a service's own pool), and the entities and the clients of the gRPC services (`data/entities`, `data/services`, with `BatchPresignNodes` for a list's pictures) |
+| `data` | Connecting to MySQL (`Open`, with a service's own pool), and the entities and the clients of the gRPC services (`data/entities`, `data/services`, with `BatchPresignNodes` for a list's pictures, and `Signing` to sign a whole page's together, in one call for those anybody may see and one for the rest) |
 | `requests`, `responses`, `validators` | Request/response shapes and validation |
 | `permissions` | Who may do what to which node, the rules every service applies |
 | `handlers` | The HTTP handlers several services share, such as threads, a post's language, and its settings (`post_settings.go`: who may see it, reply to it and quote it, its content warning and its pin), the same for every kind of post |

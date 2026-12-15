@@ -466,6 +466,18 @@ kubectl --kubeconfig ~/.kube/<your-site>.yaml -n anahita exec mysql-0 -- cat /va
 `EXPLAIN ANALYZE` on a query from the log says which indexes it read and
 how many rows.
 
+A profile's feed says how long each of its steps took, in a
+`Server-Timing` header that a browser's network panel and `curl -i` show:
+reading the profile (`actor`), counting its posts (`count`), reading the
+page (`browse`), the posts it quotes (`quotes`), signing its pictures
+(`presign`), what the viewer may do with each post (`flags`), and making
+the answer (`map`). One that took 0.2 s or longer logs the same, as
+`slow actor feed`:
+
+~~~sh
+kubectl --kubeconfig ~/.kube/<your-site>.yaml -n anahita logs deployment/feed-service | grep 'slow actor feed'
+~~~
+
 ## On AWS
 
 [Deploying on EKS](deploying-eks.md) is an example of the whole of it, from
