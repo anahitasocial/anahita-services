@@ -12,6 +12,25 @@ Releases before v1.0.17 are described on GitHub, under
 
 ## Embryo
 
+### Upgrading
+
+- Deploy graph-grpc-service with activitypub-service and atproto-service:
+  a repost read when somebody is first followed is dated by the graph,
+  and an older graph dates it now.
+- Posts and bios kept from other servers before this release keep
+  `@name\_x` where a name has an underscore. Unguard them, after a backup,
+  running the `UPDATE` until the count is 0, one underscore a name a pass:
+
+  ```sql
+  SELECT COUNT(*) FROM nodes WHERE origin_domain <> '' AND body REGEXP '(^|[[:space:]])@[A-Za-z0-9_-]*\\\\_';
+  UPDATE nodes SET body = REGEXP_REPLACE(body, '(^|[[:space:]])(@[A-Za-z0-9_-]*)\\\\_', '$1$2_') WHERE origin_domain <> '' AND body REGEXP '(^|[[:space:]])@[A-Za-z0-9_-]*\\\\_';
+  ```
+
+- Profiles from other servers that copying their photo took off Explore
+  come back as they are read again: on the fediverse when the profile is
+  opened and what was kept is an hour old, on Bluesky when it is looked
+  up.
+
 ### Added
 
 - A thread that began on another server is read whole when somebody
