@@ -468,7 +468,7 @@ how many rows.
 
 A profile's feed says how long each of its steps took, in a
 `Server-Timing` header that a browser's network panel and `curl -i` show:
-reading the profile (`actor`), counting its posts (`count`), reading the
+reading the profile (`actor`), reading the
 page (`browse`), the posts it quotes (`quotes`), signing its pictures
 (`presign`), what the viewer may do with each post (`flags`), and making
 the answer (`map`). One that took 0.2 s or longer logs the same, as

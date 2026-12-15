@@ -14,8 +14,10 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Changed
 
-- A profile's feed counts its posts and reads its page at the same time,
-  not one after the other: on banu.io each took about 40 ms.
+- A profile's feed is no longer counted: counting read every post the
+  profile has a second time, about 40 ms on banu.io, for a total nothing
+  showed. Like the home feed, it answers `pagination.has_more`, and a
+  `total` of 0.
 
 ## v1.17.1 Birth, 2026-12-15
 

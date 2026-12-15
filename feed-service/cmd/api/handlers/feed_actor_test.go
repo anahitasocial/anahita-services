@@ -1,11 +1,11 @@
 package handlers
 
 import (
+	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
-	"time"
 
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
@@ -31,57 +31,74 @@ func (oneProfile) Read(id int64, viewer *entities.Viewer) (*entities.AnahitaNode
 	return n, nil
 }
 
-// meetingFeed answers only once counting and reading have both begun: asked
-// one after the other, each gives up waiting for the other and says so.
-type meetingFeed struct {
+// postsOf is a profile with so many posts, and a graph that must not be
+// asked to count them.
+type postsOf struct {
 	an_services.FeedActorGRPCInterface
-	counting, reading chan struct{}
-	alone             chan string
+	t       *testing.T
+	posts   int
+	limited uint64
 }
 
-func (f *meetingFeed) Count(*an_services.FeedActorCountRequest, *entities.Viewer) (uint64, error) {
-	close(f.counting)
-	select {
-	case <-f.reading:
-	case <-time.After(time.Second):
-		f.alone <- "count"
-	}
-	return 3, nil
+func (f *postsOf) Count(*an_services.FeedActorCountRequest, *entities.Viewer) (uint64, error) {
+	f.t.Error("a profile's posts were counted")
+	return 0, nil
 }
 
-func (f *meetingFeed) Browse(*an_services.FeedActorBrowseRequest, *entities.Viewer) ([]*entities.AnahitaNode, error) {
-	close(f.reading)
-	select {
-	case <-f.counting:
-	case <-time.After(time.Second):
-		f.alone <- "browse"
+func (f *postsOf) Browse(req *an_services.FeedActorBrowseRequest, _ *entities.Viewer) ([]*entities.AnahitaNode, error) {
+	f.limited = req.Limit
+	var nodes []*entities.AnahitaNode
+	for i := int(req.Offset); i < f.posts && uint64(len(nodes)) < req.Limit; i++ {
+		n := entities.NewAnahitaNode()
+		n.ID = int64(100 + i)
+		n.Type = "something.else"
+		nodes = append(nodes, n)
 	}
-	return nil, nil
+	return nodes, nil
 }
 
-// THE RULE THIS GUARDS (banu.io's speed plan, item 9): a profile's feed
-// counts its posts and reads its page at the same time, not one after the
-// other; each took about 40 ms there.
-func TestAProfilesFeedCountsAndReadsAtOnce(t *testing.T) {
-	feed := &meetingFeed{counting: make(chan struct{}), reading: make(chan struct{}), alone: make(chan string, 2)}
-	srv := &services.Services{ActorsGRPC: oneProfile{}, FeedActorGRPC: feed}
-	cfg := &config.Config{DefaultsPath: "../../../../feed-defaults"}
-	h := NewFeedActorHandler(&Env{Config: cfg, Srv: srv, Perms: permissions.NewPermissions(&permissions.Env{Config: cfg, Srv: srv})})
-
-	e := echo.New()
-	e.Validator = validators.NewRequestValidator(validator.New())
-	e.GET("/feeds/actor/:actor_id/", h.Browse)
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/feeds/actor/7/", nil))
-
-	close(feed.alone)
-	for step := range feed.alone {
-		t.Errorf("%s waited alone: the two ran one after the other", step)
+// THE RULE THIS GUARDS (banu.io's speed plan, item 9): a profile's feed is
+// not counted, as the home feed is not. It reads one post more than the
+// page, and says whether there is another page.
+func TestAProfilesFeedSaysWhetherThereIsMore(t *testing.T) {
+	cases := []struct {
+		posts, start int
+		page         int
+		more         bool
+	}{
+		{posts: 25, start: 0, page: 20, more: true},
+		{posts: 25, start: 20, page: 5, more: false},
+		{posts: 20, start: 0, page: 20, more: false},
+		{posts: 0, start: 0, page: 0, more: false},
 	}
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"total":3`) {
-		t.Errorf("%d %s", rec.Code, rec.Body.String())
-	}
-	if timing := rec.Header().Get("Server-Timing"); !strings.Contains(timing, "count;") || !strings.Contains(timing, "browse;") {
-		t.Errorf("Server-Timing %q", timing)
+	for _, c := range cases {
+		feed := &postsOf{t: t, posts: c.posts}
+		srv := &services.Services{ActorsGRPC: oneProfile{}, FeedActorGRPC: feed, FilesGRPC: signingFiles{}}
+		cfg := &config.Config{DefaultsPath: "../../../../feed-defaults"}
+		h := NewFeedActorHandler(&Env{Config: cfg, Srv: srv, Perms: permissions.NewPermissions(&permissions.Env{Config: cfg, Srv: srv})})
+
+		e := echo.New()
+		e.Validator = validators.NewRequestValidator(validator.New())
+		e.GET("/feeds/actor/:actor_id/", h.Browse)
+		rec := httptest.NewRecorder()
+		e.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, fmt.Sprintf("/feeds/actor/7/?start=%d&limit=20", c.start), nil))
+
+		var got struct {
+			Data       []json.RawMessage `json:"data"`
+			Pagination struct {
+				Total   uint64 `json:"total"`
+				HasMore *bool  `json:"has_more"`
+			} `json:"pagination"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || rec.Code != http.StatusOK {
+			t.Fatalf("%d %s", rec.Code, rec.Body.String())
+		}
+		if feed.limited != 21 {
+			t.Errorf("%d posts from %d: asked the graph for %d, want 21", c.posts, c.start, feed.limited)
+		}
+		if len(got.Data) != c.page || got.Pagination.HasMore == nil || *got.Pagination.HasMore != c.more || got.Pagination.Total != 0 {
+			t.Errorf("%d posts from %d: %d sent, has_more %v, total %d; want %d, %v, 0",
+				c.posts, c.start, len(got.Data), got.Pagination.HasMore, got.Pagination.Total, c.page, c.more)
+		}
 	}
 }

@@ -43,18 +43,6 @@ func (s *Steps) Step(name string) {
 	s.last = now
 }
 
-// Took records a step that ran alongside others, timed by whoever ran it.
-// Together, they end where Mark is called: their times add up to more than
-// the time they took, which says they ran at once.
-func (s *Steps) Took(name string, took time.Duration) {
-	s.took = append(s.took, step{name: name, took: took})
-}
-
-// Mark starts the next step now, after steps recorded with Took.
-func (s *Steps) Mark() {
-	s.last = time.Now()
-}
-
 // Done sets the Server-Timing header, before the answer is written.
 func (s *Steps) Done(c echo.Context) {
 	total := time.Since(s.start)

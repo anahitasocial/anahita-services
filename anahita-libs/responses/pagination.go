@@ -10,7 +10,7 @@ type Pagination struct {
 	// says `has_more` instead.
 	Total uint64 `json:"total"`
 	// Whether there is a page after this one, for a list not counted (the
-	// home feed): set only there, and left out of the others.
+	// home feed, a profile's): set only there, and left out of the others.
 	HasMore *bool `json:"has_more,omitempty"`
 }
 

@@ -105,8 +105,8 @@ reading all of it: `GET /feeds/<id>/items` takes `cursor` instead of `start`,
 and answers with `pagination.next_cursor` and `pagination.has_more`, and no
 total ([feeds.md](feeds.md)). **The home feed** (`GET /feeds/leaders/`) is
 paged by `start`, as other lists are, but is not counted either: it answers
-with `pagination.has_more` and a `total` of 0. A profile's is paged by
-`start`, with its total.
+with `pagination.has_more` and a `total` of 0. **A profile's**
+(`GET /feeds/actor/<id>/`) is paged and answered the same way.
 
 ## Lengths
 

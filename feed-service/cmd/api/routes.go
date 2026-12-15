@@ -72,7 +72,8 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	feeds.GET("/actor/:actor_id/", r.handler.FeedActor.Browse, r.setViewer).
 		Summary("A profile's posts, replies or reposts").
 		Describe("The ones the viewer may see, its pin first among its posts. What a person liked "+
-			"(`liked`) is sent to that person alone, the latest liked first.").
+			"(`liked`) is sent to that person alone, the latest liked first. Not counted: "+
+			"`pagination.has_more` says whether there is a page after this one, and `total` is 0.").
 		Viewer(apidoc.Anyone).
 		Takes(requests.NewFeedActorRequest().Browse).
 		Sends(http.StatusOK, responses.List[*responses.NodeItem]{}).

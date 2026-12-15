@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"anahita-libs/constants"
-	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/policy"
@@ -12,8 +11,6 @@ import (
 	"feed/requests"
 	"log"
 	"net/http"
-	"sync"
-	"time"
 
 	"github.com/labstack/echo/v4"
 )
@@ -33,7 +30,6 @@ func (h *feedActorHandler) Browse(c echo.Context) error {
 	var (
 		err         error
 		req         = requests.NewFeedActorRequest().Browse
-		gnCountReq  = services.NewFeedActorRequest().Count
 		gnBrowseReq = services.NewFeedActorRequest().Browse
 		viewer      = getViewer(c)
 		steps       = an_handlers.TimeSteps("actor feed")
@@ -87,48 +83,28 @@ func (h *feedActorHandler) Browse(c echo.Context) error {
 	includeReposts := actor.ShowRepostsOnProfile || actor.IsRemote()
 	steps.Step("actor")
 
-	gnCountReq.ActorID = req.ActorID
-	gnCountReq.Filter = req.Filter
-	gnCountReq.IncludeReposts = includeReposts
-	gnCountReq.MediumEntityTypes = feedDefaults.MediaEntityTypes
-
+	// Not counted: counting a profile's posts is reading all of them a
+	// second time, every access rule on every post (on banu.io, 1,629 posts
+	// and about 40 ms for the count alone; its speed plan, item 9), for a
+	// total nothing shows. One more than the page is asked for instead,
+	// which says whether there is a page after it, as the home feed's does.
 	gnBrowseReq.ActorID = req.ActorID
 	gnBrowseReq.Filter = req.Filter
 	gnBrowseReq.IncludeReposts = includeReposts
-	gnBrowseReq.Limit = req.Limit
+	gnBrowseReq.Limit = req.Limit + 1
 	gnBrowseReq.Offset = req.Offset
 	gnBrowseReq.MediumEntityTypes = feedDefaults.MediaEntityTypes
-
-	// Counting the posts and reading the page do not wait for each other:
-	// on banu.io each took about 40 ms, one after the other (its speed
-	// plan, item 9).
-	var (
-		nodes               []*entities.AnahitaNode
-		countErr, readErr   error
-		countTook, readTook time.Duration
-		wg                  sync.WaitGroup
-	)
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		start := time.Now()
-		resp.Pagination.Total, countErr = h.Srv.FeedActorGRPC.Count(gnCountReq, viewer)
-		countTook = time.Since(start)
-	}()
-	start := time.Now()
-	nodes, readErr = h.Srv.FeedActorGRPC.Browse(gnBrowseReq, viewer)
-	readTook = time.Since(start)
-	wg.Wait()
-	steps.Took("count", countTook)
-	steps.Took("browse", readTook)
-	steps.Mark()
-
-	for _, err := range []error{countErr, readErr} {
-		if err != nil {
-			log.Println(err)
-			return c.NoContent(http.StatusInternalServerError)
-		}
+	nodes, err := h.Srv.FeedActorGRPC.Browse(gnBrowseReq, viewer)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
 	}
+	more := uint64(len(nodes)) > req.Limit
+	if more {
+		nodes = nodes[:req.Limit]
+	}
+	resp.Pagination.HasMore = &more
+	steps.Step("browse")
 
 	if len(nodes) == 0 {
 		steps.Done(c)
