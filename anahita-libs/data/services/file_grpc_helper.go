@@ -83,8 +83,8 @@ func BatchPresignPortrait(srv FilesGRPCInterface, items []entities.AnahitaNodePo
 }
 
 // BatchPresignNodes signs, for each node in a list, its avatar if it is an
-// actor, its portrait if it is a medium, its cover, and its owner's and
-// author's avatars, all in one Signing. Nil entries are skipped. A service whose lists hold more
+// actor, its portrait if it is a medium, its cover, and its owner's,
+// author's and editor's avatars, all in one Signing. Nil entries are skipped. A service whose lists hold more
 // (a post's parent, notifications, photo files) signs those itself.
 func BatchPresignNodes(srv FilesGRPCInterface, items []*entities.AnahitaNode) {
 	var avatarNodes []entities.AnahitaNodeAvatarInterface
@@ -92,6 +92,7 @@ func BatchPresignNodes(srv FilesGRPCInterface, items []*entities.AnahitaNode) {
 	var portraitNodes []entities.AnahitaNodePortraitInterface
 	var ownerAvatarNodes []entities.AnahitaNodeAvatarInterface
 	var authorAvatarNodes []entities.AnahitaNodeAvatarInterface
+	var editorAvatarNodes []entities.AnahitaNodeAvatarInterface
 	for _, item := range items {
 		if item == nil {
 			continue
@@ -111,6 +112,9 @@ func BatchPresignNodes(srv FilesGRPCInterface, items []*entities.AnahitaNode) {
 		if item.Author != nil {
 			authorAvatarNodes = append(authorAvatarNodes, item.Author)
 		}
+		if item.Editor != nil && item.Editor.ID > 0 {
+			editorAvatarNodes = append(editorAvatarNodes, item.Editor)
+		}
 	}
 
 	// One kind after another, as before, but signed together.
@@ -118,6 +122,7 @@ func BatchPresignNodes(srv FilesGRPCInterface, items []*entities.AnahitaNode) {
 	s.Avatars(avatarNodes)
 	s.Avatars(ownerAvatarNodes)
 	s.Avatars(authorAvatarNodes)
+	s.Avatars(editorAvatarNodes)
 	s.Covers(coverNodes)
 	s.Portraits(portraitNodes)
 	s.Sign(srv)

@@ -23,6 +23,12 @@ Releases before v1.0.17 are described on GitHub, under
 - A profile's feed says how long each of its steps took, in a
   `Server-Timing` header, and logs them when it took 0.2 s or longer.
 
+### Fixed
+
+- The profile photos of whoever last edited a post (`editor`), and the
+  pictures of the next note of a thread a feed shows (`thread_next`), are
+  sent as addresses that load, not as bare paths.
+
 ## v1.17.0 Birth, 2026-12-15
 
 ### Upgrading
