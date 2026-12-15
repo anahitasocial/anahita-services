@@ -33,6 +33,9 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Fixed
 
+- A profile from another server stays on Explore's Remote tab after its
+  profile photo or cover photo is copied here: copying one wrote it back
+  as not wanting to be discovered, and an event's dates as none.
 - A name with an underscore in a post from another server, written as
   text (@muntazer_zaidi), is kept whole, and so linked whole: it was kept
   as @muntazer\_zaidi, and only @muntazer was linked. Posts kept before

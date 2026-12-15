@@ -31,10 +31,14 @@ func TestAPictureNamedKeepsTheProfileLocked(t *testing.T) {
 	kept.URI, kept.OriginDomain = "https://beige.party/users/medea", "beige.party"
 	kept.Name, kept.Alias, kept.Body, kept.WebsiteURL = "Medea", "medea@beige.party", "Words", "https://beige.party/@medea"
 	kept.AllowFollowRequest = true
+	kept.Discoverable = true
 
 	update := profileAsKept(kept)
 	if !update.AllowFollowRequest {
 		t.Error("the lock was dropped")
+	}
+	if !update.Discoverable {
+		t.Error("it was taken off Explore")
 	}
 	if update.URI != kept.URI || update.Alias != kept.Alias || update.Name != kept.Name || update.Body != kept.Body {
 		t.Errorf("not as kept: %+v", update)

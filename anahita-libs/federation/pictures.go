@@ -247,12 +247,17 @@ func (k *Keeper) copyPicture(nodeID int64, address string, which picture) {
 // it again with a picture named: everything an upsert writes, so that
 // nothing is written back as empty. Whether they approve their followers
 // among it: left out, it was saved as no, and a profile that asks to be
-// asked showed + Follow (roadmap row 130).
+// asked showed + Follow (roadmap row 130). So whether they chose to be
+// discovered (roadmap row 185 of anahita-web), left out a profile left
+// Explore when its picture was copied, and when an event is (row 200).
 func profileAsKept(node *entities.AnahitaNode) *entities.AnahitaNode {
 	update := entities.NewAnahitaNode()
 	update.Type, update.URI, update.OriginDomain = node.Type, node.URI, node.OriginDomain
 	update.Name, update.Alias, update.Body, update.WebsiteURL = node.Name, node.Alias, node.Body, node.WebsiteURL
+	update.Meta, update.Language = node.Meta, node.Language
 	update.AllowFollowRequest = node.AllowFollowRequest
+	update.Discoverable = node.Discoverable
+	update.StartsAt, update.EndsAt = node.StartsAt, node.EndsAt
 	return update
 }
 
