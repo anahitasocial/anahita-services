@@ -3,8 +3,16 @@
 
 # anahita-services
 
-Anahita as a microservices architecture — the Go rewrite of the Anahita
-social networking platform.
+[Anahita](https://www.anahita.io) is a federated social networking platform
+& framework that connects to the fediverse and Bluesky. It is bilingual,
+fluent in both ActivityPub and the AT Protocol, and delivers a seamless social
+networking experience across both networks, with consent built in: each
+person chooses whether their profile federates. Its architecture is a graph of
+nodes and edges, implemented as Go microservices for building social networks
+of every kind, with recipes to get you started.
+
+This repository holds those services: the Go rewrite of the Anahita social
+networking platform.
 
 The project is a Go workspace (`go.work`, Go 1.27) of loosely coupled
 services plus one shared library. Everything is fronted by nginx, which is
