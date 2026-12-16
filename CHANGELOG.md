@@ -12,6 +12,13 @@ Releases before v1.0.17 are described on GitHub, under
 
 ## Embryo
 
+### Upgrading
+
+- Migration `20261216000001_nodes_owner_pinned_created`, run by the
+  migration job, replaces the `nodes` index `owner_pinned` with
+  `owner_pinned_created`, on a profile's id, whether a post is pinned,
+  when, and when it was made.
+
 ### Added
 
 - A hashtag's posts are asked for by its name too:
