@@ -226,6 +226,8 @@ CREATE TABLE nodes (
   KEY `type_enabled` (`type`,`enabled`),
   KEY `type_updated_at` (`type`,`updated_at`),
   KEY `type_created_at` (`type`,`created_at`),
+  -- A hashtag by its name, a profile by its handle.
+  KEY `type_alias` (`type`,`alias`),
   -- Search finds a handle by any part of it, as LIKE '%...%' would, without
   -- reading every node (roadmap row 73's release, 2026-12-11).
   FULLTEXT KEY `ft_alias` (`alias`) WITH PARSER ngram

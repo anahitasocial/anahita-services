@@ -2661,3 +2661,9 @@ CREATE INDEX idx_edges_type_created_at ON edges (type, created_at);
 ALTER TABLE nodes
     DROP INDEX owner_pinned,
     ADD INDEX owner_pinned_created (owner_id, pinned, pinned_at, created_at);
+
+-- 20261216000002_nodes_type_alias: a node found by its alias and its type,
+-- a hashtag by its name or a profile by its handle, without reading every
+-- node of the type.
+ALTER TABLE nodes
+    ADD INDEX type_alias (type, alias);

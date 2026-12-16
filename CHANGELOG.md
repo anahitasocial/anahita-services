@@ -10,6 +10,20 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Upgrading
+
+- Migration `20261216000002_nodes_type_alias`, run by the migration job,
+  adds the `nodes` index `type_alias`, on a node's type and alias.
+
+### Changed
+
+- A hashtag is found by its name, and a profile by its handle, from an
+  index, where every hashtag, or every profile of its kind, was read to
+  find one: 20 ms for a hashtag on banu.io, which has 5,087, and more
+  with every one from another server.
+
 ## v1.17.3 Birth, 2026-12-15
 
 ### Upgrading
