@@ -2168,6 +2168,19 @@ taken away on Bluesky goes from here, with what was stored of it. An
 account that is closed goes too, with everything of theirs; one that is
 only put away for a while is left as it is.
 
+**A post changed on Bluesky** (roadmap row 219) is changed here as
+Bluesky allows a change: once, in its first five minutes, and only in its
+words, their languages, where its links, mentions and hashtags fall in
+them, its pictures' alt text, and labels added, never taken off (Bluesky's
+own rule, `post-edit.ts` in its AppView). The server that holds an account
+writes whatever it is given, so a change is checked here again, against
+what was kept of the post when it first came: a fingerprint of the rest of
+it, its labels, and whether it was changed already (`bluesky_edit` in the
+post's `meta`; `bsky/edit.go`, `cmd/api/handlers/edits.go`). A change
+Bluesky would not show leaves the post as it is, as Bluesky still shows
+it, and so does any change to a post kept before this was built. A moderator's
+warning here stays, as on the fediverse.
+
 **A thread, read whole when it is opened** (roadmap row 217), as on the
 fediverse ([Replies](#coming-in)): somebody signed in opening a thread
 from Bluesky has the web app ask `POST /atproto/threads/:id/refresh`
@@ -2327,10 +2340,15 @@ and whoever asked is told when it ends.
    [Quotes](#quotes)). Whether a post from Bluesky may be quoted here is its
    postgate's say, read as it changes; a quote of it its author takes it
    out of on Bluesky is taken out here too.
-   A post or a reply that is changed here afterwards
-   is not changed there: Bluesky has no changing a post, and taking it down
-   to post it again would lose its likes, reposts and replies. Other servers
-   on the fediverse are sent the change.
+   A post or a reply changed here in its first five minutes on Bluesky,
+   for the first time, is written again there under its name, as it is
+   now, when only what Bluesky lets change has changed: its words, their
+   languages, its pictures' alt text, and a warning given, never taken
+   off (roadmap row 219; `edits.go`,
+   `atproto_sent.edited_at`). Later, a second time, or anything else, and
+   it stays there as it was: taking it down to post it again would lose its
+   likes, reposts and replies. Other servers on the fediverse are sent every
+   change.
 6. **Following.** Somebody connected who follows an account on Bluesky from
    here follows it there too, as their account: it is the only kind of
    follow Bluesky has, so whoever is followed is told and sees them among
@@ -2401,7 +2419,9 @@ and whoever asked is told when it ends.
     with its pictures and the card of its link. It is a post like any they
     wrote here: it is given its hashtags, and goes to the fediverse if they
     are on it. It is not sent back to Bluesky; a like or an answer given to
-    it here reaches it there; deleted there, it goes from here. Only from
+    it here reaches it there; changed there as Bluesky allows, once in its
+    first five minutes (roadmap row 219), it is changed here, and the
+    fediverse is sent the change; deleted there, it goes from here. Only from
     when the account was connected. A reply comes too when what it answers
     is here, and sits under it: the rest of a thread posted there, or an
     answer to a post from Bluesky that is kept here. One that answers
@@ -2497,7 +2517,7 @@ app.
 
 | What | Where |
 | --- | --- |
-| Bluesky | `atproto-service/`: `bsky/` (the reader, a post's words, Jetstream), `cmd/api/handlers/` (`lookup.go`, `posts.go`, `reposts.go`, `threads.go` (a thread read whole when it is opened), `backfill.go` and `people.go` (the latest posts of somebody not followed), `stream.go`, `events.go`, `own.go` (one's own Bluesky posts brought in), `import.go` (importing follows), `reactions.go` and `verify.go` (what people on Bluesky do in return, and what they took back), `media.go` and `retention.go` (pictures and posts removed after a while); writing: `settings.go`, `out.go` (what is written, and when), `out_write.go` (a record, as Bluesky takes it), `out_media.go` (its pictures, video and covers), `out_tokens.go`, `out_quotes.go`, `events_out.go` and `events_in.go` (events, and answers to them), `hidden.go` (hidden replies, by threadgate), `reports_out.go` (a report made from a person's own account), `bsky/session.go`, `bsky/outgoing.go`), tables `atproto_actors`, `atproto_answers`, `atproto_cursor`, `atproto_reposts`, `atproto_accounts`, `atproto_sent`, `atproto_writes` |
+| Bluesky | `atproto-service/`: `bsky/` (the reader, a post's words, Jetstream), `cmd/api/handlers/` (`lookup.go`, `posts.go`, `reposts.go`, `threads.go` (a thread read whole when it is opened), `backfill.go` and `people.go` (the latest posts of somebody not followed), `stream.go`, `events.go`, `own.go` (one's own Bluesky posts brought in), `edits.go` and `bsky/edit.go` (a post changed there or here, as Bluesky allows), `import.go` (importing follows), `reactions.go` and `verify.go` (what people on Bluesky do in return, and what they took back), `media.go` and `retention.go` (pictures and posts removed after a while); writing: `settings.go`, `out.go` (what is written, and when), `out_write.go` (a record, as Bluesky takes it), `out_media.go` (its pictures, video and covers), `out_tokens.go`, `out_quotes.go`, `events_out.go` and `events_in.go` (events, and answers to them), `hidden.go` (hidden replies, by threadgate), `reports_out.go` (a report made from a person's own account), `bsky/session.go`, `bsky/outgoing.go`), tables `atproto_actors`, `atproto_answers`, `atproto_cursor`, `atproto_reposts`, `atproto_accounts`, `atproto_sent`, `atproto_writes` |
 | What both protocols share | `anahita-libs/federation/`: pictures (`pictures.go`), removing and restoring them (`media.go`), cards (`cards.go`), refused servers (`blocks.go`), a post's words (`content.go`), where a quoted post is (`quoted.go`) |
 | The service | `activitypub-service/` |
 | Who is on the fediverse | `cmd/api/handlers/handlers.go`: `siteFederates`, `mayFederate`, `federating` |

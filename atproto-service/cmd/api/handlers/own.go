@@ -79,9 +79,13 @@ func (h *Handlers) ownPosted(account *repositories.Account, rkey string, post *b
 	if h.Media == nil || !bsky.ValidRkey(rkey) || post == nil {
 		return nil
 	}
-	// Written from here, or kept already.
+	// Written from here, or kept already: one kept from there may have
+	// been changed there (roadmap row 219).
 	if known, err := h.Sent.ReadByName(account.DID, repositories.SentPost, rkey); err != nil || known != nil {
-		return err
+		if err != nil {
+			return err
+		}
+		return h.ownChanged(account, known, rkey, post)
 	}
 	var parentID int64
 	if post.IsReply() {
@@ -115,15 +119,7 @@ func (h *Handlers) ownPosted(account *repositories.Account, rkey string, post *b
 		}
 	}
 
-	body := federation.PostToMarkdown(post.HTML())
-	if quoted := post.Quoted(); quoted != "" {
-		if body != "" {
-			body += "\n\n"
-		}
-		body += "↪ [bsky.app](" + quoted + ")"
-	}
-	words := federation.CutRunes(body, postMax)
-	body = withVideoLink(words, post, account.DID, rkey)
+	words, body := ownWords(account, rkey, post)
 	if body == "" && len(pictures) == 0 {
 		return nil
 	}
@@ -149,6 +145,8 @@ func (h *Handlers) ownPosted(account *repositories.Account, rkey string, post *b
 	// Marked as having come from Bluesky before it is made: that it was
 	// made is said at once, and whoever hears it must not send it back.
 	node.Meta = markOwn(federation.CardMeta(h.Cards, words, post.Link()), bsky.PostURI(account.DID, rkey))
+	// What a change to it there is checked against.
+	node.Meta = withEditMark(node.Meta, markOf(editMark{}, post, false))
 
 	made, err := h.Media.Add(node, viewer)
 	if err != nil || made == nil || made.ID == 0 {
@@ -164,6 +162,46 @@ func (h *Handlers) ownPosted(account *repositories.Account, rkey string, post *b
 		h.later(func() { h.Keeper.CopyPostPictures(made, pictures) })
 	}
 	return nil
+}
+
+// ownWords are a post of somebody's own account as words here: its words
+// alone, cut to what a post may be, and with what it quotes and a line to
+// its video.
+func ownWords(account *repositories.Account, rkey string, post *bsky.Post) (words, body string) {
+	body = federation.PostToMarkdown(post.HTML())
+	if quoted := post.Quoted(); quoted != "" {
+		if body != "" {
+			body += "\n\n"
+		}
+		body += "↪ [bsky.app](" + quoted + ")"
+	}
+	words = federation.CutRunes(body, postMax)
+	return words, withVideoLink(words, post, account.DID, rkey)
+}
+
+// ownChanged is a post of somebody's own account, kept here from
+// Bluesky, heard of again: changed there, it is changed here, as Bluesky
+// allows a change (edits.go), and from here goes wherever it went. One
+// written from here is this installation's own, and is left.
+func (h *Handlers) ownChanged(account *repositories.Account, known *repositories.Sent, rkey string, post *bsky.Post) error {
+	kept, err := h.Nodes.Read(known.LocalID)
+	if err != nil || kept == nil || kept.ID == 0 || !markedOwn(kept.Meta) || kept.CreatedBy != account.PersonID {
+		return err
+	}
+	_, body := ownWords(account, rkey, post)
+	if oneLineEnd(body) == oneLineEnd(kept.Body) {
+		return nil
+	}
+	was := editMarkOf(kept.Meta)
+	if !editTaken(was, kept.CreatedAt, post, h.now()) {
+		return nil
+	}
+	kept.Body = body
+	kept.Meta = withEditMark(kept.Meta, markOf(was, post, true))
+	viewer := entities.NewViewer()
+	viewer.ID = account.PersonID
+	_, err = h.Media.Edit(kept, viewer)
+	return err
 }
 
 // ownAnswered is the post here that a reply of somebody's own account

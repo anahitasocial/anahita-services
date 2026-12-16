@@ -130,10 +130,17 @@ func (h *Handlers) begin(ctx context.Context, account *repositories.Account, kin
 		Kind: kind, PersonID: account.PersonID, LocalID: localID, DID: account.DID, RKey: bsky.NewTID(),
 	}
 	begun, err := h.Sent.Begin(sent)
-	if err != nil || !begun {
-		// Written already, or being written: another copy of this
-		// service heard it first, or it is a reply that was changed.
+	if err != nil {
 		return err
+	}
+	if !begun {
+		// Written already, or being written: another copy of this
+		// service heard it first, or it is a post that was changed, which
+		// is changed there too while Bluesky allows it (edits.go).
+		if kind == repositories.SentPost {
+			return h.changedHere(ctx, account, localID, subject, nodeID)
+		}
+		return nil
 	}
 	return h.enqueue(ctx, account.PersonID, &write{
 		Op: "create", Collection: collections[kind], RKey: sent.RKey, Subject: subject, NodeID: nodeID,

@@ -52,6 +52,9 @@ func (h *Handlers) Write(ctx context.Context, delivery federation.Delivery) erro
 		if w.Op == "gate" {
 			return h.writeGate(ctx, account, token, w)
 		}
+		if w.Op == "edit" {
+			return h.writeEdit(ctx, account, token, w)
+		}
 		// A follow the account has already is not made a second time,
 		// and is not this installation's to take back.
 		if w.Collection == bsky.FollowCollection {

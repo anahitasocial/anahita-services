@@ -222,8 +222,10 @@ Bluesky's labels are its four kinds, one for one: `adult` is `porn`,
 Bluesky has, and a post with one goes there without a warning.
 
 A warning given or changed after a post was sent goes to the fediverse as
-an `Update`. Bluesky has no changing a post: there, a post keeps the
-warning it was sent with.
+an `Update`. Bluesky lets a post's labels be added to, not taken off, in
+its first five minutes, once: a warning given here then is given there
+too; one taken off or changed, or given later, leaves the post there with
+the warning it was sent with ([Federation](federation.md#answering-on-bluesky)).
 
 **From other servers** (built on 2026-11-15), a post comes with its
 warning, and its pictures, GIF, video or sound are kept behind it, as a

@@ -40,6 +40,10 @@ type Sent struct {
 	LocalID int64
 	DID     string
 	RKey    string
+	// When it was written, and when a post written was changed there:
+	// once, in its first five minutes, as Bluesky allows (roadmap row 219).
+	CreatedAt time.Time
+	EditedAt  *time.Time
 }
 
 type SentInterface interface {
@@ -59,6 +63,8 @@ type SentInterface interface {
 	// IsOurs says whether a record Bluesky tells of is one written from
 	// here.
 	IsOurs(did, kind, rkey string) (bool, error)
+	// MarkEdited remembers that a post written was changed there.
+	MarkEdited(id int64) error
 	// AnyOf says whether anything of a kind was written: an event, whose
 	// answers are then listened for (roadmap row 200).
 	AnyOf(kind string) (bool, error)
@@ -90,7 +96,7 @@ func (repo *SentRecords) Begin(sent *Sent) (bool, error) {
 }
 
 const readSent = `
-SELECT id, kind, person_id, local_id, did, rkey
+SELECT id, kind, person_id, local_id, did, rkey, created_at, edited_at
 FROM atproto_sent
 WHERE kind = ?
   AND local_id = ?
@@ -104,11 +110,24 @@ func (repo *SentRecords) Read(kind string, localID, personID int64) (*Sent, erro
 
 	sent := &Sent{}
 	err := repo.db.QueryRowContext(ctx, readSent, kind, localID, personID, personID).
-		Scan(&sent.ID, &sent.Kind, &sent.PersonID, &sent.LocalID, &sent.DID, &sent.RKey)
+		Scan(&sent.ID, &sent.Kind, &sent.PersonID, &sent.LocalID, &sent.DID, &sent.RKey, &sent.CreatedAt, &sent.EditedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
 	return sent, err
+}
+
+const markSentEdited = `
+UPDATE atproto_sent
+SET edited_at = ?
+WHERE id = ?`
+
+func (repo *SentRecords) MarkEdited(id int64) error {
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+
+	_, err := repo.db.ExecContext(ctx, markSentEdited, time.Now().UTC(), id)
+	return err
 }
 
 const deleteSent = `
@@ -136,7 +155,7 @@ func (repo *SentRecords) DeleteAllOf(personID int64) error {
 }
 
 const readSentByName = `
-SELECT id, kind, person_id, local_id, did, rkey
+SELECT id, kind, person_id, local_id, did, rkey, created_at, edited_at
 FROM atproto_sent
 WHERE did = ?
   AND rkey = ?
@@ -148,7 +167,7 @@ func (repo *SentRecords) ReadByName(did, kind, rkey string) (*Sent, error) {
 
 	sent := &Sent{}
 	err := repo.db.QueryRowContext(ctx, readSentByName, did, rkey, kind).
-		Scan(&sent.ID, &sent.Kind, &sent.PersonID, &sent.LocalID, &sent.DID, &sent.RKey)
+		Scan(&sent.ID, &sent.Kind, &sent.PersonID, &sent.LocalID, &sent.DID, &sent.RKey, &sent.CreatedAt, &sent.EditedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

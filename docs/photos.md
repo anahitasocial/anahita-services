@@ -213,8 +213,10 @@ by whoever may edit the post.
 upload; anything else is refused with `files_fixed` (422). A description
 left out is cleared; a focal point left out is kept. Left out altogether,
 the images stay as they are. Saved, the post is edited, so that other servers
-on the fediverse are sent an `Update` with the new descriptions; Bluesky has
-no changing a post, and keeps what it was sent. The rule is
+on the fediverse are sent an `Update` with the new descriptions; Bluesky is
+sent them too when the post went there less than five minutes before and
+was not changed there yet, as Bluesky allows a change, and otherwise keeps
+what it was sent ([Federation](federation.md#answering-on-bluesky)). The rule is
 `photos.DescribeFiles` (`anahita-libs/photos/plan.go`).
 
 ## Camera details

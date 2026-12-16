@@ -181,6 +181,16 @@ func (f *fakeSent) Read(kind string, localID, personID int64) (*repositories.Sen
 	return nil, nil
 }
 
+func (f *fakeSent) MarkEdited(id int64) error {
+	for _, row := range f.rows {
+		if row.ID == id {
+			at := time.Now().UTC()
+			row.EditedAt = &at
+		}
+	}
+	return nil
+}
+
 func (f *fakeSent) Delete(id int64) error {
 	var left []*repositories.Sent
 	for _, row := range f.rows {
@@ -1231,6 +1241,17 @@ func (f *fakeMedia) Add(medium *entities.AnahitaNode, _ *entities.Viewer) (*enti
 	made.ID = 1000 + f.nodes.nextID
 	f.nodes.kept = append(f.nodes.kept, &made)
 	c := made
+	return &c, nil
+}
+
+func (f *fakeMedia) Edit(medium *entities.AnahitaNode, _ *entities.Viewer) (*entities.AnahitaNode, error) {
+	for i, node := range f.nodes.kept {
+		if node.ID == medium.ID {
+			c := *medium
+			f.nodes.kept[i] = &c
+		}
+	}
+	c := *medium
 	return &c, nil
 }
 

@@ -10,6 +10,30 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Upgrading
+
+- Migration `20261216000003_atproto_sent_edited_at`, run by the migration
+  job, adds `edited_at` to `atproto_sent`: when a post written to Bluesky
+  from here was changed there.
+
+### Added
+
+- A post changed here in its first five minutes on Bluesky is changed
+  there too, once, as Bluesky now allows: its words, their languages, its
+  pictures' alt text, or a warning given. Later, or anything else, and it
+  stays there as it was.
+- A person's own post, made on Bluesky and brought here, changed there as
+  Bluesky allows, is changed here, and the fediverse is sent the change.
+
+### Changed
+
+- A post from Bluesky is changed here only as Bluesky allows a change:
+  once, in its first five minutes, its words, languages, labels added and
+  alt text. A change Bluesky would not show, or to a post kept before this
+  release, leaves it here as Bluesky still shows it.
+
 ## v1.17.4 Birth, 2026-12-15
 
 ### Upgrading

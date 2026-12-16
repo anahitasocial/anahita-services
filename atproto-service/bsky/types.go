@@ -104,6 +104,8 @@ type Post struct {
 			Val string `json:"val"`
 		} `json:"values"`
 	} `json:"labels"`
+	// The record as it came, for what of it may not change (edit.go).
+	raw json.RawMessage
 }
 
 // Facet says what a stretch of a post's words is: a link, somebody's

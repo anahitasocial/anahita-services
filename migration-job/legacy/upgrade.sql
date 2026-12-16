@@ -2667,3 +2667,8 @@ ALTER TABLE nodes
 -- node of the type.
 ALTER TABLE nodes
     ADD INDEX type_alias (type, alias);
+
+-- 20261216000003_atproto_sent_edited_at: when a post written to Bluesky
+-- from here was changed there, once, in its first five minutes.
+ALTER TABLE atproto_sent
+    ADD COLUMN `edited_at` datetime NULL AFTER `created_at`;

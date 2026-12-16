@@ -98,7 +98,11 @@ func (h *Handlers) storePost(author *repositories.RemoteActor, rkey string, post
 	// With pictures it is a photo post. What it was first kept as it
 	// stays, whatever came after.
 	kind := constants.NodeMediumNoteEntityType
-	if known, err := h.Nodes.ReadByURI(uri); err == nil && known != nil && known.ID != 0 {
+	known, err := h.Nodes.ReadByURI(uri)
+	if err != nil || known == nil || known.ID == 0 {
+		known = nil
+	}
+	if known != nil {
 		kind = known.Type
 	} else if len(pictures) > 0 {
 		kind = constants.NodeMediumPhotoEntityType
@@ -135,6 +139,29 @@ func (h *Handlers) storePost(author *repositories.RemoteActor, rkey string, post
 	node.Meta = federation.CardMeta(h.Cards, words, post.Link())
 	// Where its video is, copied here when first played.
 	node.Meta = videos.WithElsewhere(node.Meta, h.videoElsewhere(post, author.DID, rkey))
+
+	// Kept already: what is heard of it now is a change only as Bluesky
+	// allows one (edits.go). Anything else leaves it as it is here, as
+	// Bluesky shows it still.
+	was := editMark{}
+	edited := false
+	if known != nil {
+		was = editMarkOf(known.Meta)
+		// Words compared as they are stored, with plain line ends; a
+		// warning a moderator here gave it is not its author's to change.
+		changed := oneLineEnd(node.Body) != oneLineEnd(known.Body) || node.Language != known.Language ||
+			(!known.WarningByModerator && node.Warning != known.Warning)
+		if was.Fixed != "" && post.Fixed() != was.Fixed {
+			return known, nil
+		}
+		if changed {
+			if !editTaken(was, known.CreatedAt, post, h.now()) {
+				return known, nil
+			}
+			edited = true
+		}
+	}
+	node.Meta = withEditMark(node.Meta, markOf(was, post, edited))
 
 	saved, created, err := h.Nodes.UpsertRemote(node)
 	if err != nil {

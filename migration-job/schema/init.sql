@@ -1679,6 +1679,9 @@ CREATE TABLE IF NOT EXISTS atproto_sent (
     `did` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     `rkey` varchar(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     `created_at` datetime NOT NULL,
+    -- When a post written from here was changed there: once, in its first
+    -- five minutes, as Bluesky allows (roadmap row 219).
+    `edited_at` datetime NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_kind_person_local` (`kind`, `person_id`, `local_id`),
     KEY `kind_local` (`kind`, `local_id`),
