@@ -89,8 +89,9 @@ Releases before v1.0.17 are described on GitHub, under
 - Deploy graph-grpc-service with activitypub-service and atproto-service:
   a repost read when somebody is first followed is dated by the graph,
   and an older graph dates it now.
-- Posts and bios kept from other servers before this release keep
-  `@name\_x` where a name has an underscore. Unguard them, after a backup,
+- Posts and bios kept from other servers before this release keep a
+  backslash before the underscore in a name written after an at sign
+  (`naomi\_nagata`). Unguard them, after a backup,
   running the `UPDATE` until the count is 0, one underscore a name a pass:
 
   ```sql
@@ -137,8 +138,9 @@ Releases before v1.0.17 are described on GitHub, under
   profile photo or cover photo is copied here: copying one wrote it back
   as not wanting to be discovered, and an event's dates as none.
 - A name with an underscore in a post from another server, written as
-  text (@muntazer_zaidi), is kept whole, and so linked whole: it was kept
-  as @muntazer\_zaidi, and only @muntazer was linked. Posts kept before
+  text after an at sign (`naomi_nagata`), is kept whole, and so linked
+  whole: it was kept as `naomi\_nagata`, and only its first part,
+  `naomi`, was linked. Posts kept before
   keep it until they are unguarded by hand (see the release's steps).
 
 ## v1.16.8 Birth, 2026-12-13
