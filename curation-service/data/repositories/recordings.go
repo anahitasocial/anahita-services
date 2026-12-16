@@ -80,7 +80,7 @@ func NewRecordings(db *sql.DB) *Recordings {
 }
 
 const recordingColumns = `timeline_id, maker_id, definition, start_at, end_at, days, every,
-    run_from, run_until, next_at, gathered, publish_when_done`
+    run_starts_at, run_ends_at, next_at, gathered, publish_when_done`
 
 const addRecording = `
 INSERT INTO curation_recordings
@@ -123,7 +123,7 @@ const runningRecordings = `
 SELECT ` + recordingColumns + `
 FROM curation_recordings
 WHERE timeline_id IN (%s)
-  AND run_until IS NOT NULL`
+  AND run_ends_at IS NOT NULL`
 
 func (repo *Recordings) Running(timelineIDs []int64) ([]*Recording, error) {
 	running := []*Recording{}
@@ -187,7 +187,7 @@ UPDATE curation_recordings
 SET gathered = ?,
     next_at = ?
 WHERE timeline_id = ?
-  AND run_until IS NOT NULL`
+  AND run_ends_at IS NOT NULL`
 
 func (repo *Recordings) Gathered(timelineID int64, gathered []int64, next time.Time) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
@@ -203,8 +203,8 @@ func (repo *Recordings) Gathered(timelineID int64, gathered []int64, next time.T
 
 const runRecording = `
 UPDATE curation_recordings
-SET run_from = ?,
-    run_until = ?,
+SET run_starts_at = ?,
+    run_ends_at = ?,
     next_at = ?
 WHERE timeline_id = ?`
 
@@ -218,8 +218,8 @@ func (repo *Recordings) Run(timelineID int64, from, until, next time.Time) error
 
 const stopRecording = `
 UPDATE curation_recordings
-SET run_from = NULL,
-    run_until = NULL,
+SET run_starts_at = NULL,
+    run_ends_at = NULL,
     next_at = NULL
 WHERE timeline_id = ?`
 

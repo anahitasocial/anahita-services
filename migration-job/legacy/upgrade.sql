@@ -2689,8 +2689,8 @@ CREATE TABLE IF NOT EXISTS curation_recordings (
     -- 'hourly' or 'daily'.
     `every` varchar(8) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     -- The run under way, and its next gathering; NULL while stopped.
-    `run_from` datetime NULL,
-    `run_until` datetime NULL,
+    `run_starts_at` datetime NULL,
+    `run_ends_at` datetime NULL,
     `next_at` datetime NULL,
     -- The posts gathered into it so far, so that one taken out stays out.
     `gathered` json NOT NULL,
