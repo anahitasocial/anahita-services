@@ -70,7 +70,10 @@ func (repo *FeedActorRepo) Browse(req *graphpb.FeedActorBrowseRequest, viewer *e
 	// The posts are led by what is pinned to the profile, most recently
 	// pinned first. One ordering over the whole list, so a pinned post is
 	// on the first page and on no other. Replies and reposts are not
-	// pinned, and those lists are by date alone.
+	// pinned, and those lists are by date alone. The index
+	// owner_pinned_created holds a profile's posts in this order, so the
+	// page is read from it and stops at the page: an ordering it does not
+	// match sorts every post the profile has.
 	if req.Filter == "" || req.Filter == constants.FeedFilterPosts {
 		query = query.OrderBy("node.pinned DESC", "node.pinned_at DESC")
 	}

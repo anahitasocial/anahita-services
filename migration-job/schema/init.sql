@@ -217,7 +217,7 @@ CREATE TABLE nodes (
   KEY `type` (`type`),
   KEY `service` (`service`),
   KEY `owner_id` (`owner_id`),
-  KEY `owner_pinned` (`owner_id`,`pinned`),
+  KEY `owner_pinned_created` (`owner_id`,`pinned`,`pinned_at`,`created_at`),
   KEY `parent_id` (`parent_id`),
   KEY `root_id` (`root_id`),
   KEY `quote_id` (`quote_id`),

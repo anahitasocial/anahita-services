@@ -2654,3 +2654,10 @@ SET SESSION innodb_ft_enable_stopword = ON;
 -- 20261213000004_edges_type_created_at: the edges of one type made since a
 -- time, newest first, which trending reads.
 CREATE INDEX idx_edges_type_created_at ON edges (type, created_at);
+
+-- 20261216000001_nodes_owner_pinned_created: a profile's posts in the order
+-- its page shows them, pinned first, then the newest, so the page stops at
+-- the page; it takes owner_pinned's place.
+ALTER TABLE nodes
+    DROP INDEX owner_pinned,
+    ADD INDEX owner_pinned_created (owner_id, pinned, pinned_at, created_at);

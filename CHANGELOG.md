@@ -10,6 +10,16 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Changed
+
+- A profile's posts are faster for somebody signed in, its owner above
+  all: its page is read from an index in the order it shows them, pinned
+  first, and stops at the page, where it read and sorted every post the
+  profile has (up to 0.51 s on banu.io). A migration replaces the `nodes`
+  index `owner_pinned` with `owner_pinned_created`.
+
 ## v1.17.2 Birth, 2026-12-15
 
 ### Changed
