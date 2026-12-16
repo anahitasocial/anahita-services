@@ -119,7 +119,8 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 				Describe("Empty, with a title and, if it says, what it gathers: posts are put in it "+
 					"afterwards, one at a time; or, with `generate`, it gathers as it is made the posts "+
 					"a custom feed's definition finds between a start and an end, as the viewer may see "+
-					"them, each at the minute it was posted, and is a draft. The definition is a feed's, "+
+					"them, each at the minute it was posted, and is a draft; with `every` and an end still to come, it is "+
+					"recorded, gathered again until its end (`GET /timelines/recording`). The definition is a feed's, "+
 					"under the same rules and limits (feeds.md). Its cover is put up as any post's is "+
 					"(`POST /covers/{id}/`). With `draft`, it is seen by whoever made it alone, and "+
 					"nobody is told of it and nothing of it is sent to other servers until it is "+
@@ -137,6 +138,33 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 				Sends(http.StatusOK, handlers.GeneratePreviewResponse{}).
 				Refuses(http.StatusTooManyRequests, "the viewer gathered 60 times in the last hour").
 				Sends(http.StatusUnprocessableEntity, responses.Refusal{}, refusedGenerate)
+
+			g.GET("/recording", h.GetRecordingLimits, r.setViewer).
+				Summary("What a recording may be").
+				Describe("How often a timeline made with `generate` and an end still to come may be "+
+					"gathered again, `hourly`, `daily` or both, and how many days ahead its end may be, "+
+					"as this server allows (`CURATION_RECORDING_EVERY`, `CURATION_RECORDING_DAYS`). "+
+					"`every` empty: nothing is recorded here.").
+				Viewer(apidoc.Anyone).
+				Sends(http.StatusOK, handlers.RecordingLimits{})
+
+			g.GET("/:id/recording", h.ReadRecording, r.authorize).
+				Summary("A timeline's recording").
+				Describe("How often it is gathered again, until when, and when next, for whoever may "+
+					"change the timeline.").
+				Viewer(apidoc.SignedIn).
+				Takes(&handlers.RecordingRequest{}).
+				Sends(http.StatusOK, handlers.RecordingResponse{}).
+				Refuses(http.StatusNotFound, "no such timeline, none being recorded, or not the viewer's to change")
+
+			g.DELETE("/:id/recording", h.DeleteRecording, r.authorize).
+				Summary("Stop recording a timeline").
+				Describe("What it gathered stays in it.").
+				Viewer(apidoc.SignedIn).
+				Scope(write).
+				Takes(&handlers.RecordingRequest{}).
+				SendsNothing(http.StatusNoContent, "it is recorded no more").
+				Refuses(http.StatusNotFound, "no such timeline, none being recorded, or not the viewer's to change")
 		}
 
 		g.POST("/:id/publish", h.Publish, r.authorize).
@@ -399,6 +427,8 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 // refusedGenerate says why a timeline is not generated.
 const refusedGenerate = "`times_invalid`: not RFC 3339, the end first, or a start still to come; " +
 	"`too_many_posts`: more than 100 posts; `near_live`: an area around wherever the reader is; " +
+	"`every_invalid`: a recording this server does not allow, or with an end already past; " +
+	"`recording_too_long`: an end further ahead than the server allows; " +
 	"or any of a custom feed's reasons (feeds.md), as `too_broad`"
 
 // refusedItem says why a post is refused: in a timeline, its date too.

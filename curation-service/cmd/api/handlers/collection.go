@@ -216,6 +216,9 @@ func (h *CollectionHandler) Add(c echo.Context) error {
 				Description: "more than a timeline holds: the terms or the times are to be narrowed",
 			})
 		}
+		if refusal := h.recordingRefusal(req.Generate, time.Now()); refusal != nil {
+			return c.JSON(http.StatusUnprocessableEntity, refusal)
+		}
 		req.Draft = true
 	}
 
@@ -292,6 +295,13 @@ func (h *CollectionHandler) Add(c echo.Context) error {
 		if err := h.putGathered(medium, found.posts, viewer); err != nil {
 			log.Println(err)
 			return c.NoContent(http.StatusInternalServerError)
+		}
+		// Recorded: gathered again until its end.
+		if req.Generate.Every != "" {
+			if err := h.startRecording(medium, req.Generate, found.posts, viewer, time.Now()); err != nil {
+				log.Println(err)
+				return c.NoContent(http.StatusInternalServerError)
+			}
 		}
 	}
 
@@ -372,6 +382,12 @@ func (h *CollectionHandler) Delete(c echo.Context) error {
 	if err := h.Srv.MediaGRPC.Delete(collection.ID, viewer); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
+	}
+	// Recorded no more; were it missed, the next gathering finds it gone.
+	if h.Recordings != nil {
+		if err := h.Recordings.Delete(collection.ID); err != nil {
+			log.Println(err)
+		}
 	}
 	return c.NoContent(http.StatusOK)
 }

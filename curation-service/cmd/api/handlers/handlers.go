@@ -9,6 +9,7 @@ import (
 	"curation/cmd/api/permissions"
 	"curation/config"
 	"curation/constants"
+	"curation/data/repositories"
 	curation "curation/data/services"
 
 	"github.com/labstack/echo/v4"
@@ -22,6 +23,8 @@ type Env struct {
 	Publisher *event.Publisher
 	// Counts posts put in, against ItemsPerHour.
 	Limiter ratelimit.Counter
+	// The timelines being recorded (recording.go).
+	Recordings repositories.RecordingsInterface
 }
 
 // Handlers serves each kind of collection at its own path, with the same

@@ -42,6 +42,10 @@ type GenerateRequest struct {
 	// Until when, as RFC 3339; later than the start. One still to come
 	// gathers what was posted up to now.
 	End string `json:"end" validate:"required,max=40"`
+	// With an end still to come, recorded: gathered again "hourly" or
+	// "daily" until its end, as the server allows (recording.go). Left
+	// out, gathered once.
+	Every string `json:"every" validate:"omitempty,oneof=hourly daily"`
 }
 
 // GeneratePreviewRequest asks how many posts a timeline would gather.

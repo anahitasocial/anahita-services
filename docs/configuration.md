@@ -37,6 +37,7 @@ On Kubernetes the same variables go in an overlay's `config.env` and
 24. [Photos](#photos)
 25. [Video](#video)
 26. [Download your data](#download-your-data)
+27. [Recording timelines](#recording-timelines)
 
 ## Shared
 
@@ -626,3 +627,15 @@ Only where `import-export-service` and its worker run. See
 | `EXPORT_EVERY_DAYS` | Days between one export and the next. 7 unless said; 0 for no wait |
 | `EXPORT_KEEP_DAYS` | Days an archive is kept. 7 unless said |
 | `SITE_NAME` | The server's name, for the heading of an archive's page |
+
+## Recording timelines
+
+Read by curation-service, which needs `DSN` and the [TLS to
+MySQL](#tls-to-mysql) settings for them. What a timeline that keeps
+gathering until its end may ask for; its maker picks within it. See
+[Collections](collections.md#recording).
+
+| Variable | Value |
+| --- | --- |
+| `CURATION_RECORDING_EVERY` | How often a timeline may be gathered again: `hourly`, `daily`, or both, joined by a comma. `hourly,daily` unless said; anything else is left out, and nothing left means no recording |
+| `CURATION_RECORDING_DAYS` | How many days ahead a recording's end may be. 10 unless said |

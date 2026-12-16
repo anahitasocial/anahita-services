@@ -17,8 +17,21 @@ Releases before v1.0.17 are described on GitHub, under
 - Migration `20261216000003_atproto_sent_edited_at`, run by the migration
   job, adds `edited_at` to `atproto_sent`: when a post written to Bluesky
   from here was changed there.
+- Migration `20261216000004_curation_recordings`, run by the migration
+  job, adds `curation_recordings`: the timelines that keep recording.
+- curation-service now has a database: give it `DSN`, and `MYSQL_TLS` and
+  `MYSQL_TLS_CA` where the others have them. The base Kubernetes manifest
+  and the Docker Compose file do. It does not start without `DSN`.
+- Two optional settings say what a recording may ask for:
+  `CURATION_RECORDING_EVERY` (`hourly,daily` unless said) and
+  `CURATION_RECORDING_DAYS` (10 unless said), in `k8s/base/config.env`
+  ([Recording timelines](docs/configuration.md#recording-timelines)).
 
 ### Added
+
+- A timeline whose end is still to come can keep recording: gathered
+  again hourly or daily, as its maker picks and the server allows, until
+  its end. Its maker sees that it is recording and can stop it.
 
 - A post changed here in its first five minutes on Bluesky is changed
   there too, once, as Bluesky now allows: its words, their languages, its

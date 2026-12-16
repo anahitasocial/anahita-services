@@ -1,7 +1,7 @@
 # Auto-generated timelines (roadmap row 203)
 
 *Raised by the user on 2026-12-08 as a way to make a timeline, and built on
-2026-12-09. Recording, phase 2, is a row of its own, 206, for later.
+2026-12-09. Recording, phase 2, row 206, built on 2026-12-15.
 See anahita-web's
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md).*
 
@@ -37,6 +37,11 @@ once: what was posted, matching a feed's terms, between two moments.
    administrators allow, and stops by itself after a limit, a number of
    runs or a duration under a constant (3 days, 10 days, a conference's
    length) (2026-12-09).
+9. **Administrators allow, the maker picks:** the server's settings say
+   which of hourly and daily may be chosen, and the timeline's maker picks
+   one; the end is at most 10 days ahead unless the settings say otherwise,
+   set in the Kubernetes configuration (`k8s/base/config.env`), not in the
+   app (2026-12-15).
 
 ## How it works
 
@@ -61,13 +66,9 @@ The reference is [Auto-generated timelines](../../collections.md#auto-generated-
 
 ## Still open
 
-1. The scheduled job's interval setting and its limit, and where the
-   server's administrators set them (phase 2).
-2. Whether the terms are kept with the timeline, which the job needs, and
-   who may see them.
-3. More of a feed's terms in the dialog (profiles, keywords, an area), now
+1. More of a feed's terms in the dialog (profiles, keywords, an area), now
    that the fields are shared.
-4. Bluesky's posts, which the server has only when somebody here follows
+2. Bluesky's posts, which the server has only when somebody here follows
    their authors.
 
 ## Phases
@@ -80,4 +81,4 @@ The reference is [Auto-generated timelines](../../collections.md#auto-generated-
 | Phase | | Notes |
 | --- | --- | --- |
 | 1. Gathering, Add timeline, drafts in the list | ✅ | 2026-12-09: `generate` on `POST /timelines/:owner_id/`, `POST /timelines/generate/preview`; in the web app, Add timeline and Add collection, Auto-generate, the feed form's fields shared, drafts first in the list with their chip |
-| 2. Recording, as a scheduled job | ➡️ | A row of its own, 206 (the user, 2026-12-09); decision 8 |
+| 2. Recording, as a scheduled job | ✅ | Row 206, 2026-12-15: `every` on `generate`, `GET /timelines/recording`, `GET` and `DELETE /timelines/:id/recording`, gathered each minute by one copy of curation-service from `curation_recordings`, its terms seen by the maker alone; in the web app, Gather in Add timeline and Recording on the timeline's page; decisions 8 and 9 |

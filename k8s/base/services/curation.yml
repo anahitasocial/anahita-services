@@ -117,6 +117,39 @@ spec:
                   name: anahita-config
                   key: AMQP_TLS_CA
                   optional: true
+            # MySQL, for the timelines that keep recording.
+            - name: DSN
+              valueFrom:
+                secretKeyRef:
+                  name: anahita-secrets
+                  key: DSN
+            # TLS to MySQL (anahita-libs/data): on unless MYSQL_TLS says off,
+            # or ENV is dev; the server checked against MYSQL_TLS_CA.
+            - name: MYSQL_TLS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: MYSQL_TLS
+                  optional: true
+            - name: MYSQL_TLS_CA
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: MYSQL_TLS_CA
+                  optional: true
+            # How often a timeline may keep recording, and for how many days.
+            - name: CURATION_RECORDING_EVERY
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: CURATION_RECORDING_EVERY
+                  optional: true
+            - name: CURATION_RECORDING_DAYS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: CURATION_RECORDING_DAYS
+                  optional: true
           readinessProbe:
             httpGet:
               path: /ping
@@ -136,12 +169,21 @@ spec:
             - name: grpc-tls
               mountPath: /run/secrets/grpc
               readOnly: true
+            - name: mysql-ca
+              mountPath: /run/secrets/mysql-ca
+              readOnly: true
       volumes:
         # The certificate this service presents when it calls a gRPC
         # service, from k8s/base/grpc-tls.yml.
         - name: grpc-tls
           secret:
             secretName: anahita-grpc-client
+        # The authority MySQL's certificate is checked against, from an
+        # overlay (MYSQL_TLS_CA=/run/secrets/mysql-ca/ca.crt). None here.
+        - name: mysql-ca
+          configMap:
+            name: anahita-mysql-ca
+            optional: true
 ---
 apiVersion: v1
 kind: Service
