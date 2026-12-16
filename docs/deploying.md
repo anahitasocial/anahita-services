@@ -478,6 +478,12 @@ the answer (`map`). One that took 0.2 s or longer logs the same, as
 kubectl --kubeconfig ~/.kube/<your-site>.yaml -n anahita logs deployment/feed-service | grep 'slow actor feed'
 ~~~
 
+A hashtag's or a location's posts do the same, logged by hashtag-service
+or location-service as `slow tagged posts`: reading the tag (`tag`),
+counting its posts and reading the page (`browse`), signing the posts'
+pictures (`presign`), finding each photo post's images (`photos`),
+signing those (`photosign`), and making the answer (`map`).
+
 ## On AWS
 
 [Deploying on EKS](deploying-eks.md) is an example of the whole of it, from

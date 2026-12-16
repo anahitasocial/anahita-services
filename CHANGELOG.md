@@ -19,6 +19,9 @@ Releases before v1.0.17 are described on GitHub, under
   first, and stops at the page, where it read and sorted every post the
   profile has (up to 0.51 s on banu.io). A migration replaces the `nodes`
   index `owner_pinned` with `owner_pinned_created`.
+- A hashtag's and a location's posts say how long each of their steps
+  took, as a profile's feed does, in a `Server-Timing` header, and log
+  them as `slow tagged posts` when they took 0.2 s or longer.
 
 ## v1.17.2 Birth, 2026-12-15
 

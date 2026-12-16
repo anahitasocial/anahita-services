@@ -32,6 +32,7 @@ type TagReaders struct {
 // GET /{hashtags,locations}/:id/inbounds
 func TaggedWith(c echo.Context, r TagReaders, edgeType string) error {
 	req, viewer := requests.NewInboundRequest().Browse, an_mw.GetViewer(c)
+	steps := TimeSteps("tagged posts")
 	if ok, err := r.Perms.CanBrowse(viewer); !ok {
 		log.Println(err)
 		return c.NoContent(http.StatusForbidden)
@@ -45,6 +46,7 @@ func TaggedWith(c echo.Context, r TagReaders, edgeType string) error {
 		log.Println(err)
 		return c.NoContent(http.StatusNotFound)
 	}
+	steps.Step("tag")
 
 	resp := &responses.List[*responses.NodeItem]{}
 	req.Limit = requests.PageSize(req.Limit)
@@ -68,18 +70,25 @@ func TaggedWith(c echo.Context, r TagReaders, edgeType string) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	resp.Pagination.Total = total
+	steps.Step("browse")
 	if len(nodes) == 0 {
+		steps.Done(c)
 		return c.JSON(http.StatusOK, resp)
 	}
 
 	SetDownloadFlags(nodes, viewer)
 	services.BatchPresignNodes(r.Files, nodes)
+	steps.Step("presign")
 	// A photo post with several images is drawn with all of them, as in a
 	// feed, and each is signed: the cover alone is not enough.
 	services.AttachPhotoFiles(r.Media, nodes)
+	steps.Step("photos")
 	services.BatchPresignPhotoFiles(r.Files, nodes)
+	steps.Step("photosign")
 
 	nodeResp := &responses.NodeResponse{}
 	resp.Data = nodeResp.MapNodeItems(nodes)
+	steps.Step("map")
+	steps.Done(c)
 	return c.JSON(http.StatusOK, resp)
 }
