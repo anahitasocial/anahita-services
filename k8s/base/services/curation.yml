@@ -137,8 +137,7 @@ spec:
                   name: anahita-config
                   key: MYSQL_TLS_CA
                   optional: true
-            # How often a recorded timeline gathers, for how many days, and
-            # how far back its start may be.
+            # How often a recorded timeline gathers, and for how many days.
             - name: CURATION_RECORDING_EVERY
               valueFrom:
                 configMapKeyRef:
@@ -150,12 +149,6 @@ spec:
                 configMapKeyRef:
                   name: anahita-config
                   key: CURATION_RECORDING_DAYS
-                  optional: true
-            - name: CURATION_RECORDING_BACK_DAYS
-              valueFrom:
-                configMapKeyRef:
-                  name: anahita-config
-                  key: CURATION_RECORDING_BACK_DAYS
                   optional: true
           readinessProbe:
             httpGet:

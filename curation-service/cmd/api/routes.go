@@ -143,12 +143,21 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 			g.GET("/recording", h.GetRecordingLimits, r.setViewer).
 				Summary("What a recording may be").
 				Describe("How often a recorded timeline, one made with `generate`, is gathered again "+
-					"while it records, `hourly`, `daily` or both, hourly where it may; how many days each "+
-					"Record runs at most; and how many days back its start may be, as this server allows "+
-					"(`CURATION_RECORDING_EVERY`, `CURATION_RECORDING_DAYS`, "+
-					"`CURATION_RECORDING_BACK_DAYS`). `every` empty: nothing is recorded here.").
+					"while it records, `hourly`, `daily` or both, hourly where it may; and how many days each "+
+					"Record runs at most, as this server allows (`CURATION_RECORDING_EVERY`, "+
+					"`CURATION_RECORDING_DAYS`). `every` empty: nothing is recorded here.").
 				Viewer(apidoc.Anyone).
 				Sends(http.StatusOK, handlers.RecordingLimits{})
+
+			g.GET("/recordings", h.RunningRecordings, r.authorize).
+				Summary("Which timelines record").
+				Describe("Of the timelines named, by commas in `ids`, at most 50, those recording now, "+
+					"with their run's start and end, for whoever may change them: one question for a "+
+					"page of a list, for its clocks. Others, and those stopped, are left out.").
+				Viewer(apidoc.SignedIn).
+				Takes(&handlers.RunningRequest{}).
+				Sends(http.StatusOK, handlers.RunningResponse{}).
+				Refuses(http.StatusBadRequest, "`ids` missing, not numbers, or more than 50")
 
 			g.GET("/:id/recording", h.ReadRecording, r.authorize).
 				Summary("A timeline's recording").
@@ -441,7 +450,6 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 
 // refusedGenerate says why a timeline is not generated.
 const refusedGenerate = "`times_invalid`: not RFC 3339, an end before the start, or a start still to come; " +
-	"`start_too_early`: a start further back than the server allows; " +
 	"`too_many_posts`: more than 100 posts; `near_live`: an area around wherever the reader is; " +
 	"`every_invalid`: a way of recording this server does not allow; " +
 	"`recording_too_long`: more days than the server lets a recording run; " +

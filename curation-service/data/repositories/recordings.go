@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"strings"
 	"time"
 )
 
@@ -36,6 +38,8 @@ type Recording struct {
 	NextAt   *time.Time
 	// The posts gathered into it so far: one taken out stays out.
 	Gathered []int64
+	// Whether its draft is published when a run ends by itself.
+	PublishWhenDone bool
 }
 
 // Recording says whether a run is under way.
@@ -49,6 +53,8 @@ type RecordingsInterface interface {
 	Add(recording *Recording) error
 	// Read is one timeline's, or nil.
 	Read(timelineID int64) (*Recording, error)
+	// Running are those of these timelines that are recording.
+	Running(timelineIDs []int64) ([]*Recording, error)
 	// Due are those running whose next gathering has come, the longest
 	// waiting first.
 	Due(now time.Time, limit int) ([]*Recording, error)
@@ -74,12 +80,12 @@ func NewRecordings(db *sql.DB) *Recordings {
 }
 
 const recordingColumns = `timeline_id, maker_id, definition, start_at, end_at, days, every,
-    run_from, run_until, next_at, gathered`
+    run_from, run_until, next_at, gathered, publish_when_done`
 
 const addRecording = `
 INSERT INTO curation_recordings
     (` + recordingColumns + `, created_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
 func (repo *Recordings) Add(recording *Recording) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
@@ -93,7 +99,7 @@ func (repo *Recordings) Add(recording *Recording) error {
 		recording.TimelineID, recording.MakerID, string(recording.Definition),
 		recording.Start.UTC(), utcOrNil(recording.End), recording.Days, recording.Every,
 		utcOrNil(recording.RunFrom), utcOrNil(recording.RunUntil), utcOrNil(recording.NextAt),
-		gathered, time.Now().UTC())
+		gathered, recording.PublishWhenDone, time.Now().UTC())
 	return err
 }
 
@@ -111,6 +117,41 @@ func (repo *Recordings) Read(timelineID int64) (*Recording, error) {
 		return nil, nil
 	}
 	return recording, err
+}
+
+const runningRecordings = `
+SELECT ` + recordingColumns + `
+FROM curation_recordings
+WHERE timeline_id IN (%s)
+  AND run_until IS NOT NULL`
+
+func (repo *Recordings) Running(timelineIDs []int64) ([]*Recording, error) {
+	running := []*Recording{}
+	if len(timelineIDs) == 0 {
+		return running, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+
+	marks := strings.TrimSuffix(strings.Repeat("?, ", len(timelineIDs)), ", ")
+	args := make([]any, 0, len(timelineIDs))
+	for _, id := range timelineIDs {
+		args = append(args, id)
+	}
+	rows, err := repo.db.QueryContext(ctx, fmt.Sprintf(runningRecordings, marks), args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		recording, err := scanRecording(rows)
+		if err != nil {
+			return nil, err
+		}
+		running = append(running, recording)
+	}
+	return running, rows.Err()
 }
 
 const dueRecordings = `
@@ -238,7 +279,7 @@ func scanRecording(row scanner) (*Recording, error) {
 	var end, runFrom, runUntil, next sql.NullTime
 	if err := row.Scan(&recording.TimelineID, &recording.MakerID, &definition,
 		&recording.Start, &end, &recording.Days, &recording.Every,
-		&runFrom, &runUntil, &next, &gathered); err != nil {
+		&runFrom, &runUntil, &next, &gathered, &recording.PublishWhenDone); err != nil {
 		return nil, err
 	}
 	recording.Definition = definition

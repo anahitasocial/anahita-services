@@ -363,7 +363,6 @@ services:
       DSN: ${DSN}
       CURATION_RECORDING_EVERY: ${CURATION_RECORDING_EVERY:-}
       CURATION_RECORDING_DAYS: ${CURATION_RECORDING_DAYS:-}
-      CURATION_RECORDING_BACK_DAYS: ${CURATION_RECORDING_BACK_DAYS:-}
     volumes:
       - ./grpc-certs:/run/secrets/grpc:ro
     networks:

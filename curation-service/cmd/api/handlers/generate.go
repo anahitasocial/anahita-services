@@ -38,8 +38,7 @@ type GenerateRequest struct {
 	// sources, filters and exclusions, under the same rules and limits.
 	Definition json.RawMessage `json:"definition" validate:"required"`
 	// From when, as RFC 3339: "2026-07-10T09:00:00-07:00". Now or in the
-	// past, no further back than the server allows (GET
-	// /timelines/recording).
+	// past, as far back as one likes.
 	Start string `json:"start" validate:"required,max=40"`
 	// Until when, as RFC 3339, later than the start; left out, it has no
 	// end, and gathers up to now. One still to come gathers up to now too.
@@ -51,6 +50,9 @@ type GenerateRequest struct {
 	// How often it gathers while it records, "hourly" or "daily", of what
 	// the server allows. Left out, hourly where it may.
 	Every string `json:"every" validate:"omitempty,oneof=hourly daily"`
+	// Whether its draft is published when a run ends by itself, its days
+	// up or its posts a timeline's 100; not when it is stopped by hand.
+	PublishWhenDone bool `json:"publish_when_done"`
 }
 
 // GeneratePreviewRequest asks how many posts a timeline would gather.

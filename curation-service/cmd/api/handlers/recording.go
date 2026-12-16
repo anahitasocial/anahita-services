@@ -5,6 +5,8 @@ import (
 	"log"
 	"net/http"
 	"slices"
+	"strconv"
+	"strings"
 	"time"
 
 	libs "anahita-libs/constants"
@@ -30,13 +32,13 @@ import (
 // it and Record runs it again, for its days, from then. It stops by itself
 // too when it holds a timeline's 100 posts, or its terms find more than
 // that. What the server allows is its own to say (CURATION_RECORDING_EVERY,
-// CURATION_RECORDING_DAYS, CURATION_RECORDING_BACK_DAYS).
+// CURATION_RECORDING_DAYS). A start may be as far back as its maker
+// likes: a window is read only until it finds more than a timeline holds.
 
 // Why a recording is refused.
 const (
 	ErrEveryInvalid     = "every_invalid"
 	ErrRecordingTooLong = "recording_too_long"
-	ErrStartTooEarly    = "start_too_early"
 )
 
 // Every is how long each way of recording waits between gatherings.
@@ -55,8 +57,6 @@ type RecordingLimits struct {
 	Every []string `json:"every"`
 	// How many days each Record runs at most.
 	Days int `json:"days"`
-	// How far back its start may be, in days.
-	BackDays int `json:"back_days"`
 }
 
 // RecordingRequest names a timeline.
@@ -80,7 +80,32 @@ type RecordingResponse struct {
 	RunFrom  *time.Time `json:"run_from"`
 	RunUntil *time.Time `json:"run_until"`
 	Next     *time.Time `json:"next"`
+	// Whether its draft is published when a run ends by itself.
+	PublishWhenDone bool `json:"publish_when_done"`
 }
+
+// RunningRequest names the timelines of a list, to say which record.
+type RunningRequest struct {
+	// Their ids, by commas: "184232,184233", at most 50.
+	IDs string `query:"ids" validate:"required,max=1000"`
+}
+
+// RunningRecording is one timeline's run under way.
+type RunningRecording struct {
+	ID       int64     `json:"id"`
+	RunFrom  time.Time `json:"run_from"`
+	RunUntil time.Time `json:"run_until"`
+}
+
+// RunningResponse is which of a list's timelines record, of those the
+// viewer may change.
+type RunningResponse struct {
+	Recordings []RunningRecording `json:"recordings"`
+}
+
+// runningMost is how many timelines one asks about at once: a page of a
+// list, and some.
+const runningMost = 50
 
 // way is how a recording gathers: what was asked, if the server allows
 // it; with nothing asked, hourly where it may, else daily. "" when the
@@ -107,10 +132,6 @@ func (h *CollectionHandler) way(asked string) string {
 // recordingRefusal says why a timeline cannot be made, or recorded, as
 // asked, or nil.
 func (h *CollectionHandler) recordingRefusal(req *GenerateRequest, now time.Time) *responses.Refusal {
-	if start, err := time.Parse(time.RFC3339, req.Start); err == nil &&
-		start.Before(now.AddDate(0, 0, -h.Config.GetRecordingBackDays())) {
-		return &responses.Refusal{Error: ErrStartTooEarly, Description: "a start no further back than this server allows (GET /timelines/recording)"}
-	}
 	if req.Days == 0 && req.Every == "" {
 		return nil
 	}
@@ -167,6 +188,8 @@ func (h *CollectionHandler) startRecording(timeline *entities.AnahitaNode, req *
 		Days:       max(days, 1),
 		Every:      way,
 		Gathered:   gathered,
+
+		PublishWhenDone: req.PublishWhenDone,
 	}
 	if days > 0 {
 		until := runUntil(now, days, end)
@@ -195,9 +218,8 @@ func (h *CollectionHandler) GetRecordingLimits(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 	limits := RecordingLimits{
-		Every:    []string{},
-		Days:     h.Config.GetRecordingDays(),
-		BackDays: h.Config.GetRecordingBackDays(),
+		Every: []string{},
+		Days:  h.Config.GetRecordingDays(),
 	}
 	if h.Recordings != nil {
 		limits.Every = h.Config.GetRecordingEvery()
@@ -241,6 +263,8 @@ func recordingResponse(recording *repositories.Recording) RecordingResponse {
 		RunFrom:   recording.RunFrom,
 		RunUntil:  recording.RunUntil,
 		Next:      recording.NextAt,
+
+		PublishWhenDone: recording.PublishWhenDone,
 	}
 }
 
@@ -251,6 +275,52 @@ func (h *CollectionHandler) ReadRecording(c echo.Context) error {
 		return c.NoContent(status)
 	}
 	return c.JSON(http.StatusOK, recordingResponse(recording))
+}
+
+// RunningRecordings says which of a list's timelines are recording, with
+// their runs, for the clocks on the list: of those the viewer may change,
+// as a timeline's recording is theirs alone to see. One question for a
+// page of timelines, where reading each one's would be one for each.
+func (h *CollectionHandler) RunningRecordings(c echo.Context) error {
+	req := &RunningRequest{}
+	if !h.kind.Dated || !an_handlers.Bound(c, req) {
+		return c.NoContent(http.StatusBadRequest)
+	}
+	ids := []int64{}
+	for _, each := range strings.Split(req.IDs, ",") {
+		id, err := strconv.ParseInt(strings.TrimSpace(each), 10, 64)
+		if err != nil || id <= 0 {
+			return c.NoContent(http.StatusBadRequest)
+		}
+		if !slices.Contains(ids, id) {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) > runningMost {
+		return c.NoContent(http.StatusBadRequest)
+	}
+	response := RunningResponse{Recordings: []RunningRecording{}}
+	if h.Recordings == nil {
+		return c.JSON(http.StatusOK, response)
+	}
+	running, err := h.Recordings.Running(ids)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	viewer := getViewer(c)
+	for _, recording := range running {
+		timeline, status := h.readCollection(recording.TimelineID, viewer)
+		if status != 0 || !h.mayChange(timeline, viewer) || recording.RunFrom == nil {
+			continue
+		}
+		response.Recordings = append(response.Recordings, RunningRecording{
+			ID:       recording.TimelineID,
+			RunFrom:  *recording.RunFrom,
+			RunUntil: *recording.RunUntil,
+		})
+	}
+	return c.JSON(http.StatusOK, response)
 }
 
 // StartRecording is Record: a run for the timeline's days from now, or
@@ -458,13 +528,40 @@ func (h *CollectionHandler) record(recording *repositories.Recording, now time.T
 		if err := h.Recordings.Gathered(recording.TimelineID, gathered, now); err != nil {
 			return err
 		}
-		return stop("it holds a timeline's posts")
+		if err := stop("it holds a timeline's posts"); err != nil {
+			return err
+		}
+		h.publishWhenDone(recording, viewer)
+		return nil
 	}
 	if !now.Before(*recording.RunUntil) {
 		if err := h.Recordings.Gathered(recording.TimelineID, gathered, now); err != nil {
 			return err
 		}
-		return stop("its days are up")
+		if err := stop("its days are up"); err != nil {
+			return err
+		}
+		h.publishWhenDone(recording, viewer)
+		return nil
 	}
 	return h.Recordings.Gathered(recording.TimelineID, gathered, nextGathering(recording.Every, now, *recording.RunUntil))
+}
+
+// publishWhenDone publishes a recorded timeline's draft at the end of a
+// run that ended by itself, where its maker asked for that and it is a
+// draft still, theirs: not one published by hand meanwhile. Nobody is
+// there to be told when it cannot be: it stays a draft, for Publish.
+func (h *CollectionHandler) publishWhenDone(recording *repositories.Recording, viewer *entities.Viewer) {
+	if !recording.PublishWhenDone {
+		return
+	}
+	timeline, status := h.editableCollection(recording.TimelineID, viewer)
+	if status != 0 || !timeline.Draft || timeline.CreatedBy != viewer.ID {
+		return
+	}
+	if _, err := h.publishDraft(timeline, viewer); err != nil {
+		log.Printf("recording timeline %d: not published: %v", recording.TimelineID, err)
+		return
+	}
+	log.Printf("recording timeline %d: published, as its maker asked", recording.TimelineID)
 }

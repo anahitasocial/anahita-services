@@ -50,12 +50,7 @@ func (h *CollectionHandler) Publish(c echo.Context) error {
 		collection.Access = an_handlers.DetermineMediumNodeAccess(req.Access, collection.Owner.Access)
 	}
 
-	collection.Draft = false
-	collection.ModifiedBy = viewer.ID
-	// On a channel, the channel's own from now, written by one of its
-	// admins: its writer's while it was a draft, so that they alone saw it.
-	an_handlers.OwnPost(collection, viewer.ID)
-	collection, err := h.Srv.MediaGRPC.Edit(collection, viewer)
+	collection, err := h.publishDraft(collection, viewer)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
@@ -70,4 +65,15 @@ func (h *CollectionHandler) Publish(c echo.Context) error {
 	}
 	batchPresignPaths(h.Env, []*entities.AnahitaNode{collection})
 	return c.JSON(http.StatusOK, (&responses.MediumNodeResponse{}).MapMediumNode(collection))
+}
+
+// publishDraft publishes a draft as the viewer, by Publish or at the end
+// of a recording that its maker asked to be published when done.
+func (h *CollectionHandler) publishDraft(collection *entities.AnahitaNode, viewer *entities.Viewer) (*entities.AnahitaNode, error) {
+	collection.Draft = false
+	collection.ModifiedBy = viewer.ID
+	// On a channel, the channel's own from now, written by one of its
+	// admins: its writer's while it was a draft, so that they alone saw it.
+	an_handlers.OwnPost(collection, viewer.ID)
+	return h.Srv.MediaGRPC.Edit(collection, viewer)
 }

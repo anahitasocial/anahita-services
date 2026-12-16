@@ -22,18 +22,14 @@ type Config struct {
 	// How many days each Record runs at most (CURATION_RECORDING_DAYS, 10
 	// by default).
 	RecordingDays int
-	// How far back a recorded timeline's start may be, in days
-	// (CURATION_RECORDING_BACK_DAYS, 30 by default).
-	RecordingBackDays int
 }
 
 func NewConfig() *Config {
 	return &Config{
-		Common:            settings.ReadCommon(),
-		DomainName:        os.Getenv("DOMAIN_NAME"),
-		RecordingEvery:    recordingEvery(getenv.String("CURATION_RECORDING_EVERY", "hourly,daily")),
-		RecordingDays:     getenv.Int("CURATION_RECORDING_DAYS", 10),
-		RecordingBackDays: getenv.Int("CURATION_RECORDING_BACK_DAYS", 30),
+		Common:         settings.ReadCommon(),
+		DomainName:     os.Getenv("DOMAIN_NAME"),
+		RecordingEvery: recordingEvery(getenv.String("CURATION_RECORDING_EVERY", "hourly,daily")),
+		RecordingDays:  getenv.Int("CURATION_RECORDING_DAYS", 10),
 	}
 }
 
@@ -77,4 +73,3 @@ func (config *Config) GetDomainName() string {
 
 func (config *Config) GetRecordingEvery() []string { return config.RecordingEvery }
 func (config *Config) GetRecordingDays() int       { return config.RecordingDays }
-func (config *Config) GetRecordingBackDays() int   { return config.RecordingBackDays }

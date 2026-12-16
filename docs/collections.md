@@ -224,9 +224,9 @@ It is sent to `POST /timelines/:owner_id/` with the rest, as JSON:
    gathered, nor collections.
 2. **Its window** is from its `start`, as RFC 3339, now or in the past, to
    its `end`, if it has one, or else to now: a start still to come, or an
-   end not after it, is `times_invalid`. A start further back than the
-   server allows is `start_too_early` ([Recording
-   timelines](configuration.md#recording-timelines)).
+   end not after it, is `times_invalid`. A start may be as far back as
+   its maker likes, years: the window is read only until it finds more
+   than a timeline holds.
 3. **As its maker may see them,** read as a feed is, by the graph
    (`FeedCustomService.Browse`), a page of 40 at a time from the end back
    to the start. Its readers then see each post only where they could see
@@ -246,7 +246,9 @@ It is sent to `POST /timelines/:owner_id/` with the rest, as JSON:
 ### Recording
 
 A timeline made with `generate` is a recorded one. With `days`, it records
-from the moment it is made; without, it is made stopped.
+from the moment it is made; without, it is made stopped, its window
+gathered once. The web app's **Record** sends `days` and a start of now;
+its **Capture** sends a start and an end and no `days`.
 
 1. **While it records,** curation-service reads its whole window again
    every hour, or every day where the server allows only that, as its
@@ -264,17 +266,24 @@ from the moment it is made; without, it is made stopped.
    when its terms find more than that or are refused, and when its maker
    may no longer change it or is gone. What it gathered stays; it is
    deleted with its timeline.
-4. **Its maker sees it:** `GET /timelines/:id/recording` gives its window,
-   its days, whether it records, and its run's start and end. Nobody else
-   is told a timeline is recorded.
-5. **Refused:** a way of recording the server does not offer, or one where
+4. **Published when done,** where it was made with `publish_when_done`:
+   when a run ends by itself, its days up or its 100 posts gathered, its
+   draft is published as its maker, as Publish does, unless it was
+   published meanwhile. Stopped by hand, or stopped for any other reason,
+   it stays a draft.
+5. **Its maker sees it:** `GET /timelines/:id/recording` gives its window,
+   its days, whether it records, and its run's start and end.
+   `GET /timelines/recordings?ids=` says which of up to 50 timelines
+   record now, with their runs, once for a page of a list. Nobody else is
+   told a timeline is recorded.
+6. **Refused:** a way of recording the server does not offer, or one where
    it records nothing (`every_invalid`); more days than the server lets a
    recording run (`recording_too_long`).
-6. **One copy at a time** gathers, every minute, the recordings whose time
+7. **One copy at a time** gathers, every minute, the recordings whose time
    has come, taking turns with a MySQL lock as atproto-service's Jetstream
    reader does. A recording is a row of `curation_recordings`: its terms,
-   start and end, days, how often, its run, its next time, and the posts
-   it has gathered.
+   start and end, days, how often, its run, its next time, the posts it
+   has gathered, and whether it is published when done.
 
 The code is `curation-service/cmd/api/handlers/generate.go`,
 `handlers/recording.go` and `data/repositories/recordings.go`, their tests
@@ -356,9 +365,10 @@ reference has each, from the code ([curation-service](api/index.html)).
 | `GET /collections/:owner_id/` | anybody | A profile's collections, without their posts |
 | `GET /collections/:owner_id/?drafts=1` | signed in | The viewer's own draft collections there |
 | `POST /collections/:owner_id/` `{title, content, access, language, reply_access, quote_policy, draft}` | the profile and its admins | Make one, empty; with `draft`, a draft |
-| `POST /timelines/:owner_id/` `{..., generate}` | the profile and its admins | Make a timeline, a draft, with the posts a custom feed's terms find in its window, recorded for `days` ([Recorded timelines](#recorded-timelines)); `too_many_posts`, `times_invalid`, `start_too_early`, `near_live`, `every_invalid`, `recording_too_long`, a feed's own reasons; `429` past 60 an hour |
+| `POST /timelines/:owner_id/` `{..., generate}` | the profile and its admins | Make a timeline, a draft, with the posts a custom feed's terms find in its window, recorded for `days`, published when done with `publish_when_done` ([Recorded timelines](#recorded-timelines)); `too_many_posts`, `times_invalid`, `near_live`, `every_invalid`, `recording_too_long`, a feed's own reasons; `429` past 60 an hour |
 | `POST /timelines/generate/preview` `{generate}` | signed in | How many posts it would gather, up to 100, and `too_many` past that |
-| `GET /timelines/recording` | anybody | How often a recorded timeline gathers (`every`), how many days each Record runs (`days`), and how far back its start may be (`back_days`) ([Recording](#recording)) |
+| `GET /timelines/recording` | anybody | How often a recorded timeline gathers (`every`), and how many days each Record runs (`days`) ([Recording](#recording)) |
+| `GET /timelines/recordings?ids=` | whoever may change them | Which of up to 50 timelines record now, with their run's start and end, for a list's clocks; the others left out |
 | `GET /timelines/:id/recording` | whoever may change it | Its recording: its window, days, whether it records, its run's start and end, and its next gathering; `404` for a timeline made by hand |
 | `POST /timelines/:id/recording` | whoever may change it | Record: run it for its days from now, its window gathered at once; `every_invalid` where the server records nothing |
 | `DELETE /timelines/:id/recording` | whoever may change it | Stop: nothing more is gathered until Record; what it gathered stays |

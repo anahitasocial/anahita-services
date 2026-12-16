@@ -2694,6 +2694,8 @@ CREATE TABLE IF NOT EXISTS curation_recordings (
     `next_at` datetime NULL,
     -- The posts gathered into it so far, so that one taken out stays out.
     `gathered` json NOT NULL,
+    -- Whether its draft is published when a run ends by itself.
+    `publish_when_done` tinyint(1) NOT NULL DEFAULT '0',
     `created_at` datetime NOT NULL,
     PRIMARY KEY (`timeline_id`),
     KEY `next_at` (`next_at`)

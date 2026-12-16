@@ -63,9 +63,7 @@ func generating(start, end time.Time) *GenerateRequest {
 func generateWorld(posts ...*entities.AnahitaNode) (*CollectionHandler, *fakeFeed) {
 	h, _ := world()
 	h.kind = constants.Timeline
-	// Ceres Station's conference is months back: a server that lets a
-	// start go back years.
-	h.Config = &config.Config{RecordingEvery: []string{"hourly", "daily"}, RecordingDays: 10, RecordingBackDays: 3650}
+	h.Config = &config.Config{RecordingEvery: []string{"hourly", "daily"}, RecordingDays: 10}
 	feed := &fakeFeed{posts: posts}
 	h.Srv.FeedCustomGRPC = feed
 	return h, feed

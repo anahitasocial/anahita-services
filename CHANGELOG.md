@@ -22,10 +22,9 @@ Releases before v1.0.17 are described on GitHub, under
 - curation-service now has a database: give it `DSN`, and `MYSQL_TLS` and
   `MYSQL_TLS_CA` where the others have them. The base Kubernetes manifest
   and the Docker Compose file do. It does not start without `DSN`.
-- Three optional settings say what a recorded timeline may ask for:
-  `CURATION_RECORDING_EVERY` (`hourly,daily` unless said),
-  `CURATION_RECORDING_DAYS` (10 unless said) and
-  `CURATION_RECORDING_BACK_DAYS` (30 unless said), in `k8s/base/config.env`
+- Two optional settings say what a recorded timeline may ask for:
+  `CURATION_RECORDING_EVERY` (`hourly,daily` unless said) and
+  `CURATION_RECORDING_DAYS` (10 unless said), in `k8s/base/config.env`
   ([Recording timelines](docs/configuration.md#recording-timelines)).
 
 ### Added
@@ -35,7 +34,10 @@ Releases before v1.0.17 are described on GitHub, under
   once, then again every hour while it records, for the days its maker
   chose. Record and Stop (`POST` and `DELETE /timelines/:id/recording`)
   run and stop it as often as its maker likes; Record reads its whole
-  window again, so posts that reached this server late get in.
+  window again, so posts that reached this server late get in. Made with
+  `publish_when_done`, its draft is published when a run ends by itself.
+  `GET /timelines/recordings?ids=` says which of a list's timelines
+  record, once for a page.
 - A post changed here in its first five minutes on Bluesky is changed
   there too, once, as Bluesky now allows: its words, their languages, its
   pictures' alt text, or a warning given. Later, or anything else, and it
@@ -49,8 +51,8 @@ Releases before v1.0.17 are described on GitHub, under
   once, in its first five minutes, its words, languages, labels added and
   alt text. A change Bluesky would not show, or to a post kept before this
   release, leaves it here as Bluesky still shows it.
-- A timeline made with `generate` needs no end any more, and a start may
-  be no further back than the server allows (`start_too_early`).
+- A timeline made with `generate` needs no end any more, and its start
+  may be years back.
 
 ## v1.17.4 Birth, 2026-12-15
 

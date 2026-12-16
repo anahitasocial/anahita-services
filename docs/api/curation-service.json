@@ -1431,8 +1431,12 @@
             "description": "How often it gathers while it records, \"hourly\" or \"daily\", of what the server allows. Left out, hourly where it may.",
             "type": "string"
           },
+          "publish_when_done": {
+            "description": "Whether its draft is published when a run ends by itself, its days up or its posts a timeline's 100; not when it is stopped by hand.",
+            "type": "boolean"
+          },
           "start": {
-            "description": "From when, as RFC 3339: \"2026-07-10T09:00:00-07:00\". Now or in the past, no further back than the server allows (GET /timelines/recording).",
+            "description": "From when, as RFC 3339: \"2026-07-10T09:00:00-07:00\". Now or in the past, as far back as one likes.",
             "type": "string"
           }
         },
@@ -1441,7 +1445,8 @@
           "start",
           "end",
           "days",
-          "every"
+          "every",
+          "publish_when_done"
         ],
         "type": "object"
       },
@@ -1478,11 +1483,6 @@
       "curation.RecordingLimits": {
         "description": "RecordingLimits is what the server allows a recording.",
         "properties": {
-          "back_days": {
-            "description": "How far back its start may be, in days.",
-            "format": "int64",
-            "type": "integer"
-          },
           "days": {
             "description": "How many days each Record runs at most.",
             "format": "int64",
@@ -1501,8 +1501,7 @@
         },
         "required": [
           "every",
-          "days",
-          "back_days"
+          "days"
         ],
         "type": "object"
       },
@@ -1530,6 +1529,10 @@
               "string",
               "null"
             ]
+          },
+          "publish_when_done": {
+            "description": "Whether its draft is published when a run ends by itself.",
+            "type": "boolean"
           },
           "recording": {
             "description": "Whether it is recording now.",
@@ -1564,7 +1567,49 @@
           "every",
           "run_from",
           "run_until",
-          "next"
+          "next",
+          "publish_when_done"
+        ],
+        "type": "object"
+      },
+      "curation.RunningRecording": {
+        "description": "RunningRecording is one timeline's run under way.",
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "run_from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "run_until": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "run_from",
+          "run_until"
+        ],
+        "type": "object"
+      },
+      "curation.RunningResponse": {
+        "description": "RunningResponse is which of a list's timelines record, of those the viewer may change.",
+        "properties": {
+          "recordings": {
+            "items": {
+              "$ref": "#/components/schemas/curation.RunningRecording"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "recordings"
         ],
         "type": "object"
       },
@@ -3865,7 +3910,7 @@
                 }
               }
             },
-            "description": "`times_invalid`: not RFC 3339, an end before the start, or a start still to come; `start_too_early`: a start further back than the server allows; `too_many_posts`: more than 100 posts; `near_live`: an area around wherever the reader is; `every_invalid`: a way of recording this server does not allow; `recording_too_long`: more days than the server lets a recording run; or any of a custom feed's reasons (feeds.md), as `too_broad`"
+            "description": "`times_invalid`: not RFC 3339, an end before the start, or a start still to come; `too_many_posts`: more than 100 posts; `near_live`: an area around wherever the reader is; `every_invalid`: a way of recording this server does not allow; `recording_too_long`: more days than the server lets a recording run; or any of a custom feed's reasons (feeds.md), as `too_broad`"
           },
           "429": {
             "description": "the viewer gathered 60 times in the last hour"
@@ -3886,7 +3931,7 @@
     },
     "/timelines/recording": {
       "get": {
-        "description": "How often a recorded timeline, one made with `generate`, is gathered again while it records, `hourly`, `daily` or both, hourly where it may; how many days each Record runs at most; and how many days back its start may be, as this server allows (`CURATION_RECORDING_EVERY`, `CURATION_RECORDING_DAYS`, `CURATION_RECORDING_BACK_DAYS`). `every` empty: nothing is recorded here.\n\nWho may call it: anyone, signed in or not.",
+        "description": "How often a recorded timeline, one made with `generate`, is gathered again while it records, `hourly`, `daily` or both, hourly where it may; and how many days each Record runs at most, as this server allows (`CURATION_RECORDING_EVERY`, `CURATION_RECORDING_DAYS`). `every` empty: nothing is recorded here.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getTimelinesRecording",
         "responses": {
           "200": {
@@ -3912,6 +3957,53 @@
         ],
         "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).GetRecordingLimits",
         "x-viewer": "anyone"
+      }
+    },
+    "/timelines/recordings": {
+      "get": {
+        "description": "Of the timelines named, by commas in `ids`, at most 50, those recording now, with their run's start and end, for whoever may change them: one question for a page of a list, for its clocks. Others, and those stopped, are left out.\n\nWho may call it: somebody signed in.",
+        "operationId": "getTimelinesRecordings",
+        "parameters": [
+          {
+            "description": "Their ids, by commas: \"184232,184233\", at most 50.",
+            "in": "query",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "maxLength": 1000,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/curation.RunningResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "`ids` missing, not numbers, or more than 50"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Which timelines record",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).RunningRecordings",
+        "x-viewer": "signed_in"
       }
     },
     "/timelines/suggested/{post_id}": {
@@ -6106,7 +6198,7 @@
                 }
               }
             },
-            "description": "`times_invalid`: not RFC 3339, an end before the start, or a start still to come; `start_too_early`: a start further back than the server allows; `too_many_posts`: more than 100 posts; `near_live`: an area around wherever the reader is; `every_invalid`: a way of recording this server does not allow; `recording_too_long`: more days than the server lets a recording run; or any of a custom feed's reasons (feeds.md), as `too_broad`"
+            "description": "`times_invalid`: not RFC 3339, an end before the start, or a start still to come; `too_many_posts`: more than 100 posts; `near_live`: an area around wherever the reader is; `every_invalid`: a way of recording this server does not allow; `recording_too_long`: more days than the server lets a recording run; or any of a custom feed's reasons (feeds.md), as `too_broad`"
           },
           "429": {
             "description": "the viewer gathered 60 times in the last hour"

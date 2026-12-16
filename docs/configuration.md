@@ -639,4 +639,3 @@ for; its maker picks its days within it. See
 | --- | --- |
 | `CURATION_RECORDING_EVERY` | How often a recorded timeline may gather again: `hourly`, `daily`, or both, joined by a comma; hourly where it may. `hourly,daily` unless said; anything else is left out, and nothing left means no recording |
 | `CURATION_RECORDING_DAYS` | How many days each Record runs at most. 10 unless said |
-| `CURATION_RECORDING_BACK_DAYS` | How many days back a recorded timeline's start may be. 30 unless said |

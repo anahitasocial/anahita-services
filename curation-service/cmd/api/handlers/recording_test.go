@@ -2,6 +2,9 @@ package handlers
 
 import (
 	"context"
+	"encoding/json"
+	"net/http"
+	"strconv"
 	"testing"
 	"time"
 
@@ -24,6 +27,16 @@ func (f *fakeRecordings) Add(recording *repositories.Recording) error {
 
 func (f *fakeRecordings) Read(id int64) (*repositories.Recording, error) {
 	return f.kept[id], nil
+}
+
+func (f *fakeRecordings) Running(ids []int64) ([]*repositories.Recording, error) {
+	running := []*repositories.Recording{}
+	for _, id := range ids {
+		if each := f.kept[id]; each != nil && each.RunUntil != nil {
+			running = append(running, each)
+		}
+	}
+	return running, nil
 }
 
 func (f *fakeRecordings) Due(now time.Time, limit int) ([]*repositories.Recording, error) {
@@ -214,12 +227,11 @@ func TestARecordingOfThePastGathersWhatArrivesLate(t *testing.T) {
 }
 
 // THE RULE THIS GUARDS: a recording is what the server allows: a way of
-// recording it offers, no more days than it lets a recording run, and a
-// start no further back than it lets.
+// recording it offers, and no more days than it lets a recording run. A
+// start may be years back (the user, 2026-12-16).
 func TestARecordingIsWhatTheServerAllows(t *testing.T) {
 	h, _, _ := recordingWorld()
 	h.Config.RecordingEvery = []string{"daily"}
-	h.Config.RecordingBackDays = 30
 	at := opening.Add(time.Hour)
 	for _, c := range []struct {
 		what  string
@@ -230,7 +242,7 @@ func TestARecordingIsWhatTheServerAllows(t *testing.T) {
 	}{
 		{"hourly, where only daily is allowed", opening, "hourly", 1, ErrEveryInvalid},
 		{"eleven days", opening, "", 11, ErrRecordingTooLong},
-		{"a start 31 days back", at.AddDate(0, 0, -31), "", 1, ErrStartTooEarly},
+		{"a start years back", at.AddDate(-16, 0, 0), "", 0, ""},
 		{"ten days, daily by itself", opening, "", 10, ""},
 		{"no days: made stopped", opening, "", 0, ""},
 	} {
@@ -267,5 +279,78 @@ func TestARunEndsAfterItsDaysOrAtItsEnd(t *testing.T) {
 	past := opening.Add(-time.Hour)
 	if got := runUntil(opening, 3, &past); !got.Equal(opening.AddDate(0, 0, 3)) {
 		t.Errorf("an end past: %v", got)
+	}
+}
+
+// THE RULE THIS GUARDS (row 220, the user, 2026-12-16): a recording its
+// maker asked to be published when done publishes its draft when a run
+// ends by itself; without asking, it stays a draft, for Publish.
+func TestARecordingIsPublishedWhenDoneIfAsked(t *testing.T) {
+	for _, asked := range []bool{true, false} {
+		h, _, recordings := recordingWorld()
+		media := h.Srv.MediaGRPC.(*fakeMedia)
+		media.nodes[walks] = node(walks, constants.NodeMediumTimelineType, naomi, naomi)
+		media.nodes[walks].Draft = true
+		req := generating(opening, closing)
+		req.Days, req.PublishWhenDone = 1, asked
+
+		at := later
+		if err := h.startRecording(node(walks, constants.NodeMediumTimelineType, naomi, naomi), req,
+			nil, &entities.Viewer{ID: naomi}, at); err != nil {
+			t.Fatal(err)
+		}
+		// Within its day: a draft still.
+		h.recordDue(context.Background(), at.Add(time.Hour))
+		if !media.nodes[walks].Draft {
+			t.Fatalf("asked %v: published before it was done", asked)
+		}
+		h.recordDue(context.Background(), at.AddDate(0, 0, 1))
+		if recordings.kept[walks].Recording() {
+			t.Fatal("still recording after its day")
+		}
+		if media.nodes[walks].Draft == asked {
+			t.Errorf("asked %v: draft %v after its day", asked, media.nodes[walks].Draft)
+		}
+	}
+}
+
+// THE RULE THIS GUARDS (row 220): a list asks once which of its timelines
+// record, and hears only of those the viewer may change.
+func TestRunningRecordingsAreTheirMakers(t *testing.T) {
+	h, _, recordings := recordingWorld()
+	media := h.Srv.MediaGRPC.(*fakeMedia)
+	media.nodes[walks] = node(walks, constants.NodeMediumTimelineType, naomi, naomi)
+	req := generating(opening, closing)
+	req.Days = 2
+	if err := h.startRecording(node(walks, constants.NodeMediumTimelineType, naomi, naomi), req,
+		nil, &entities.Viewer{ID: naomi}, later); err != nil {
+		t.Fatal(err)
+	}
+
+	running := func(as int64, ids string) (int, []int64) {
+		rec := ask(h.RunningRecordings, as, nil, "ids="+ids, nil)
+		got := RunningResponse{}
+		_ = json.Unmarshal(rec.Body.Bytes(), &got)
+		found := []int64{}
+		for _, each := range got.Recordings {
+			found = append(found, each.ID)
+		}
+		return rec.Code, found
+	}
+	list := strconv.FormatInt(walks, 10) + "," + strconv.FormatInt(holdens, 10)
+	if status, got := running(naomi, list); status != http.StatusOK || len(got) != 1 || got[0] != walks {
+		t.Fatalf("Naomi: %d %v, want hers", status, got)
+	}
+	if _, got := running(holden, list); len(got) != 0 {
+		t.Errorf("Holden hears of Naomi's: %v", got)
+	}
+	if err := recordings.Stop(walks); err != nil {
+		t.Fatal(err)
+	}
+	if _, got := running(naomi, list); len(got) != 0 {
+		t.Errorf("a stopped one listed: %v", got)
+	}
+	if status, _ := running(naomi, "1,x"); status != http.StatusBadRequest {
+		t.Errorf("ids not numbers: %d", status)
 	}
 }
