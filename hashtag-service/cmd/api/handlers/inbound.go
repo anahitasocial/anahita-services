@@ -19,7 +19,7 @@ func NewInboundHandler(env *Env) *inboundHandler {
 }
 
 // Browse answers a page of the posts it is on, as every kind of tag's is
-// (anahita-libs/handlers, TaggedWith).
+// (anahita-libs/handlers, TaggedWith), asked for by its id or by its name.
 func (h *inboundHandler) Browse(c echo.Context) error {
 	return an_handlers.TaggedWith(c, an_handlers.TagReaders{
 		Perms: h.Perms.Taggables,
@@ -27,5 +27,7 @@ func (h *inboundHandler) Browse(c echo.Context) error {
 		Graph: h.Srv.GraphGRPC,
 		Files: h.Srv.FilesGRPC,
 		Media: h.Srv.MediaGRPC,
+		// By its name as well as its id (?by=alias).
+		AliasType: libs_constants.NodeBaseHashtagEntityType,
 	}, libs_constants.EdgeTagHashtagType)
 }

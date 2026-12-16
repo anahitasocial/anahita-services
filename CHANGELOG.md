@@ -12,6 +12,13 @@ Releases before v1.0.17 are described on GitHub, under
 
 ## Embryo
 
+### Added
+
+- A hashtag's posts are asked for by its name too:
+  `GET /hashtags/<name>/inbounds?by=alias`, so that its page asks for the
+  hashtag and its posts at once. Marked, because a hashtag may be all
+  digits. The web app does from its next release.
+
 ### Changed
 
 - A profile's posts are faster for somebody signed in, its owner above

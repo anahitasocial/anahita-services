@@ -35,6 +35,9 @@ type InboundBrowseRequest struct {
 	Ordering string `query:"sort" validate:"max=10,omitempty,oneof=created_at updated_at recent popular relevant"`
 	// Which way the order runs.
 	OrderingDir string `query:"dir" validate:"max=4,omitempty,oneof=asc desc"`
+	// `alias` where the hashtag is named in the id's place, as
+	// /hashtags/vancouver/inbounds?by=alias: a hashtag's alone.
+	By string `query:"by" validate:"omitempty,oneof=alias"`
 	// Set by the service, not read from the request.
 	IDs         []int64
 	AccessCheck bool

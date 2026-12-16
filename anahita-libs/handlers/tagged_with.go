@@ -3,6 +3,7 @@ package handlers
 import (
 	"log"
 	"net/http"
+	"strconv"
 
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
@@ -23,6 +24,9 @@ type TagReaders struct {
 	Graph services.GraphGRPCInterface
 	Files services.FilesGRPCInterface
 	Media services.MediaGRPCInterface
+	// The node type a tag is read as by its name, with ?by=alias in place
+	// of an id: hashtag-service's. Empty, it is asked for by id alone.
+	AliasType string
 }
 
 // TaggedWith answers a page of the posts a hashtag or a location is on, by
@@ -30,6 +34,11 @@ type TagReaders struct {
 // location-service's, which each kept a copy of this (roadmap row 170).
 //
 // GET /{hashtags,locations}/:id/inbounds
+//
+// A hashtag's are asked for by its name too, /hashtags/<name>/inbounds?by=alias,
+// so that its page asks for them at once, with the hashtag, and not once the
+// hashtag has answered with its id: one round trip fewer (banu.io's speed
+// plan, item 9). Marked, because a hashtag may be all digits, as #2026.
 func TaggedWith(c echo.Context, r TagReaders, edgeType string) error {
 	req, viewer := requests.NewInboundRequest().Browse, an_mw.GetViewer(c)
 	steps := TimeSteps("tagged posts")
@@ -37,14 +46,33 @@ func TaggedWith(c echo.Context, r TagReaders, edgeType string) error {
 		log.Println(err)
 		return c.NoContent(http.StatusForbidden)
 	}
+
+	var source *entities.AnahitaNode
+	if r.AliasType != "" && c.QueryParam("by") == "alias" {
+		aliasReq := services.NewGraphNodeRequest().ReadByAlias
+		aliasReq.Alias = c.Param("id")
+		aliasReq.NodeType = r.AliasType
+		node, err := r.Nodes.ReadByAlias(aliasReq)
+		if err != nil {
+			log.Println(err)
+			return c.NoContent(http.StatusNotFound)
+		}
+		source = node
+		// The name in the id's place, for what is bound below.
+		c.SetParamValues(strconv.FormatInt(node.ID, 10))
+	}
+
 	if !Bound(c, req) {
 		return c.NoContent(http.StatusBadRequest)
 	}
 
-	source, err := r.Nodes.Read(req.SourceID)
-	if err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusNotFound)
+	if source == nil {
+		node, err := r.Nodes.Read(req.SourceID)
+		if err != nil {
+			log.Println(err)
+			return c.NoContent(http.StatusNotFound)
+		}
+		source = node
 	}
 	steps.Step("tag")
 

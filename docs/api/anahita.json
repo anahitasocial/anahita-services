@@ -29117,7 +29117,7 @@
     },
     "/hashtags/{id}/inbounds": {
       "get": {
-        "description": "Those the viewer may see, the latest first unless asked otherwise.\n\nWho may call it: anyone, signed in or not.",
+        "description": "Those the viewer may see, the latest first unless asked otherwise. The hashtag is named by its id, or by its name with `by=alias`, so that a page can ask for its posts with the hashtag, not after it.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getHashtagsByIdInbounds",
         "parameters": [
           {
@@ -29179,6 +29179,17 @@
                 "desc"
               ],
               "maxLength": 4,
+              "type": "string"
+            }
+          },
+          {
+            "description": "`alias` where the hashtag is named in the id's place, as /hashtags/vancouver/inbounds?by=alias: a hashtag's alone.",
+            "in": "query",
+            "name": "by",
+            "schema": {
+              "enum": [
+                "alias"
+              ],
               "type": "string"
             }
           }
@@ -31193,6 +31204,17 @@
                 "desc"
               ],
               "maxLength": 4,
+              "type": "string"
+            }
+          },
+          {
+            "description": "`alias` where the hashtag is named in the id's place, as /hashtags/vancouver/inbounds?by=alias: a hashtag's alone.",
+            "in": "query",
+            "name": "by",
+            "schema": {
+              "enum": [
+                "alias"
+              ],
               "type": "string"
             }
           }

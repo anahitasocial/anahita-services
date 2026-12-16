@@ -2034,6 +2034,17 @@
               "maxLength": 4,
               "type": "string"
             }
+          },
+          {
+            "description": "`alias` where the hashtag is named in the id's place, as /hashtags/vancouver/inbounds?by=alias: a hashtag's alone.",
+            "in": "query",
+            "name": "by",
+            "schema": {
+              "enum": [
+                "alias"
+              ],
+              "type": "string"
+            }
           }
         ],
         "responses": {

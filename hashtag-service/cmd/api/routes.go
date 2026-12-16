@@ -130,7 +130,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	hashtags.GET("/:id/inbounds", r.handler.Inbound.Browse, r.setViewer).
 		Summary("The posts a hashtag is in").
-		Describe("Those the viewer may see, the latest first unless asked otherwise.").
+		Describe("Those the viewer may see, the latest first unless asked otherwise. The hashtag is named by its id, or by its name with `by=alias`, so that a page can ask for its posts with the hashtag, not after it.").
 		Viewer(apidoc.Anyone).
 		Takes(libs_requests.NewInboundRequest().Browse).
 		Sends(http.StatusOK, libs_responses.List[*libs_responses.NodeItem]{}).

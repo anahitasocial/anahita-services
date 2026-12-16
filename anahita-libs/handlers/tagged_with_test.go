@@ -96,3 +96,45 @@ func TestThePostsATagIsOnAreListedAlike(t *testing.T) {
 		t.Errorf("asked the graph %+v", a)
 	}
 }
+
+func (taggedNodes) ReadByAlias(req *services.GraphNodeReadByAlias) (*entities.AnahitaNode, error) {
+	if req.Alias != "2026" || req.NodeType != constants.NodeBaseHashtagEntityType {
+		return nil, errors.New("no such node")
+	}
+	n := entities.NewAnahitaNode()
+	n.ID = 7
+	return n, nil
+}
+
+// THE RULE THIS GUARDS (banu.io's speed plan, item 9): a hashtag's posts are
+// asked for by its name with ?by=alias, so that its page need not wait for
+// the hashtag's id. Only so marked, because a name may be all digits; and
+// only where the service says what a name is read as (a location has none).
+func TestAHashtagsPostsAreAskedForByItsName(t *testing.T) {
+	ask := func(aliasType, id, query string) (*httptest.ResponseRecorder, *taggedGraph) {
+		graph := &taggedGraph{}
+		r := TagReaders{Perms: taggedPerms{may: true}, Nodes: taggedNodes{}, Graph: graph, Files: taggedFiles{}, Media: taggedMedia{}, AliasType: aliasType}
+		e := echo.New()
+		e.Validator = validators.NewRequestValidator(validator.New())
+		rec := httptest.NewRecorder()
+		c := e.NewContext(httptest.NewRequest(http.MethodGet, "/"+query, nil), rec)
+		c.SetParamNames("id")
+		c.SetParamValues(id)
+		_ = TaggedWith(c, r, constants.EdgeTagHashtagType)
+		return rec, graph
+	}
+	hashtag := constants.NodeBaseHashtagEntityType
+
+	if rec, graph := ask(hashtag, "2026", "?by=alias"); rec.Code != http.StatusOK || graph.asked == nil || graph.asked.NodeId != 7 {
+		t.Errorf("#2026 by its name: %d %+v", rec.Code, graph.asked)
+	}
+	if rec, _ := ask(hashtag, "2026", ""); rec.Code != http.StatusNotFound {
+		t.Errorf("2026 unmarked is an id, and there is none: %d", rec.Code)
+	}
+	if rec, _ := ask(hashtag, "nowhere", "?by=alias"); rec.Code != http.StatusNotFound {
+		t.Errorf("a name that is not there: %d", rec.Code)
+	}
+	if rec, _ := ask("", "2026", "?by=alias"); rec.Code != http.StatusNotFound {
+		t.Errorf("a location has no name to be asked by: %d", rec.Code)
+	}
+}

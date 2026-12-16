@@ -11661,11 +11661,11 @@ who may call it: an administrator, with a token that carries `taxonomy:write`.">
 </table>
 <p class="handler">Answered by <code>hashtag/cmd/api/handlers.(*hashtagHandler).Delete</code></p>
 </details>
-<details class="route" id="getHashtagsByIdInbounds" data-search="get /hashtags/{id}/inbounds the posts a hashtag is in those the viewer may see, the latest first unless asked otherwise.
+<details class="route" id="getHashtagsByIdInbounds" data-search="get /hashtags/{id}/inbounds the posts a hashtag is in those the viewer may see, the latest first unless asked otherwise. the hashtag is named by its id, or by its name with `by=alias`, so that a page can ask for its posts with the hashtag, not after it.
 
 who may call it: anyone, signed in or not.">
 <summary><span class="method get">GET</span> <code class="path">/hashtags/{id}/inbounds</code> <span class="summary">The posts a hashtag is in</span></summary>
-<div class="description"><p>Those the viewer may see, the latest first unless asked otherwise.</p></div>
+<div class="description"><p>Those the viewer may see, the latest first unless asked otherwise. The hashtag is named by its id, or by its name with <code>by=alias</code>, so that a page can ask for its posts with the hashtag, not after it.</p></div>
 <p class="who"><strong>Who:</strong> anyone, signed in or not</p>
 <h4>Takes</h4>
 <table>
@@ -11676,6 +11676,7 @@ who may call it: anyone, signed in or not.">
 <tr><td><code>limit</code></td><td>query</td><td>integer</td><td>The most to send. At least 0. <code>20</code> unless given.</td></tr>
 <tr><td><code>sort</code></td><td>query</td><td>string</td><td>The order they come in: <code>recent</code>, newest first, or <code>relevant</code>, what people have found useful lately, as search&#39;s Most relevant ranks it. At most 10 characters. One of <code>created_at</code>, <code>updated_at</code>, <code>recent</code>, <code>popular</code>, <code>relevant</code>. <code>recent</code> unless given.</td></tr>
 <tr><td><code>dir</code></td><td>query</td><td>string</td><td>Which way the order runs. At most 4 characters. One of <code>asc</code>, <code>desc</code>. <code>desc</code> unless given.</td></tr>
+<tr><td><code>by</code></td><td>query</td><td>string</td><td><code>alias</code> where the hashtag is named in the id&#39;s place, as /hashtags/vancouver/inbounds?by=alias: a hashtag&#39;s alone. One of <code>alias</code>.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -11895,6 +11896,7 @@ who may call it: anyone, signed in or not.">
 <tr><td><code>limit</code></td><td>query</td><td>integer</td><td>The most to send. At least 0. <code>20</code> unless given.</td></tr>
 <tr><td><code>sort</code></td><td>query</td><td>string</td><td>The order they come in: <code>recent</code>, newest first, or <code>relevant</code>, what people have found useful lately, as search&#39;s Most relevant ranks it. At most 10 characters. One of <code>created_at</code>, <code>updated_at</code>, <code>recent</code>, <code>popular</code>, <code>relevant</code>. <code>recent</code> unless given.</td></tr>
 <tr><td><code>dir</code></td><td>query</td><td>string</td><td>Which way the order runs. At most 4 characters. One of <code>asc</code>, <code>desc</code>. <code>desc</code> unless given.</td></tr>
+<tr><td><code>by</code></td><td>query</td><td>string</td><td><code>alias</code> where the hashtag is named in the id&#39;s place, as /hashtags/vancouver/inbounds?by=alias: a hashtag&#39;s alone. One of <code>alias</code>.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>

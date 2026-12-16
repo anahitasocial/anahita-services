@@ -191,6 +191,12 @@ tied to a hashtag or a location, in one of two orders, by `sort`:
 `popular`, an all-time sum of a post's counts, is still taken, and the web
 app no longer asks for it: an old post that did well stayed on top for good.
 
+A hashtag's are asked for by its name too, with `by=alias`:
+`GET /hashtags/vancouver/inbounds?by=alias`. The web app does, so that a
+hashtag's page asks for the hashtag and its posts at once, not one after the
+other. Marked, because a hashtag may be all digits (#2026), which unmarked
+is an id. A location's are by its id alone.
+
 Each post listed says, to the viewer alone, whether they liked it,
 reposted it and saved it, as in [search](search.md#what-is-found-at-all)
 and a feed (since v1.13.1).
