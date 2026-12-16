@@ -11034,17 +11034,24 @@ who may call it: somebody signed in.">
 </table>
 <p class="handler">Answered by <code>curation/cmd/api/handlers.(*CollectionHandler).ReadRecording</code></p>
 </details>
-<details class="route" id="postTimelinesByIdRecording" data-search="post /timelines/{id}/recording record runs it for its days from now, or until its end if that comes first: its whole window is gathered at once, what was posted while it was stopped too, then again at its times. counted against the same limit as a timeline made with terms.
+<details class="route" id="postTimelinesByIdRecording" data-search="post /timelines/{id}/recording record runs it for its days from now, or until its end if that comes first: its whole window is gathered at once, what was posted while it was stopped too, then again at its times. with `generate`, any timeline the viewer may change, a draft or published, made by hand too, records those terms instead, as when a timeline is made with them: for `days` from now, or, without, its window gathered once. what is in it stays; what was taken out stays out; `publish_when_done` is a draft&#39;s alone. counted against the same limit as a timeline made with terms.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method post">POST</span> <code class="path">/timelines/{id}/recording</code> <span class="summary">Record</span></summary>
-<div class="description"><p>Runs it for its days from now, or until its end if that comes first: its whole window is gathered at once, what was posted while it was stopped too, then again at its times. Counted against the same limit as a timeline made with terms.</p></div>
+<div class="description"><p>Runs it for its days from now, or until its end if that comes first: its whole window is gathered at once, what was posted while it was stopped too, then again at its times. With <code>generate</code>, any timeline the viewer may change, a draft or published, made by hand too, records those terms instead, as when a timeline is made with them: for <code>days</code> from now, or, without, its window gathered once. What is in it stays; what was taken out stays out; <code>publish_when_done</code> is a draft&#39;s alone. Counted against the same limit as a timeline made with terms.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The timeline&#39;s id.</td></tr>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The timeline&#39;s id, from its address alone.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>generate</code></td><td><a href="#schema-curation.GenerateRequest">curation.GenerateRequest</a></td><td>What it gathers from now, as when a timeline is made with terms; left out, it records as it was asked to when made. With days, it runs for them from now; without, its window is gathered once, and it stays stopped. Posts already in it stay; those taken out stay out.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -11054,8 +11061,8 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
-<tr><td class="status s4">404</td><td>no such timeline, not a recorded one, or not the viewer&#39;s to change</td></tr>
-<tr><td class="status s4">422</td><td><code>every_invalid</code>: this server records nothing<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">404</td><td>no such timeline, not a recorded one and no <code>generate</code>, or not the viewer&#39;s to change</td></tr>
+<tr><td class="status s4">422</td><td><code>every_invalid</code>: this server records nothing; with <code>generate</code>, <code>times_invalid</code>: not RFC 3339, an end before the start, or a start still to come; <code>too_many_posts</code>: more than 100 posts; <code>near_live</code>: an area around wherever the reader is; <code>every_invalid</code>: a way of recording this server does not allow; <code>recording_too_long</code>: more days than the server lets a recording run; or any of a custom feed&#39;s reasons (<a href="../feeds.md">feeds.md</a>), as <code>too_broad</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td>the viewer gathered 60 times in the last hour</td></tr>
 </tbody>
 </table>
@@ -17299,18 +17306,20 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-curation.RecordingResponse" data-search="curation.recordingresponse days end every next publish_when_done recording run_from run_until start">
+<div class="route schema" id="schema-curation.RecordingResponse" data-search="curation.recordingresponse days definition end every next publish_when_done recording references run_from run_until start">
 <h3>curation.RecordingResponse</h3>
 <p>A timeline&#39;s recording, for whoever may change it.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>days</code> <span class="required">always</span></td><td>integer</td><td>How many days each Record runs.</td></tr>
+<tr><td><code>definition</code> <span class="required">always</span></td><td>anything</td><td>What it gathers, as a custom feed&#39;s definition, and the people and places it names that the viewer may see, to change it by.</td></tr>
 <tr><td><code>end</code> <span class="required">always</span></td><td>time or null</td><td></td></tr>
 <tr><td><code>every</code> <span class="required">always</span></td><td>string</td><td></td></tr>
 <tr><td><code>next</code> <span class="required">always</span></td><td>time or null</td><td></td></tr>
 <tr><td><code>publish_when_done</code> <span class="required">always</span></td><td>boolean</td><td>Whether its draft is published when a run ends by itself.</td></tr>
 <tr><td><code>recording</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is recording now.</td></tr>
+<tr><td><code>references</code></td><td>list of <a href="#schema-NodeItem">NodeItem</a></td><td></td></tr>
 <tr><td><code>run_from</code> <span class="required">always</span></td><td>time or null</td><td>The run under way, from when until when, and its next gathering; null while it is stopped.</td></tr>
 <tr><td><code>run_until</code> <span class="required">always</span></td><td>time or null</td><td></td></tr>
 <tr><td><code>start</code> <span class="required">always</span></td><td>time</td><td>Its window: from its start until its end, or, with none, now.</td></tr>

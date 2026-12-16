@@ -172,14 +172,19 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 				Summary("Record").
 				Describe("Runs it for its days from now, or until its end if that comes first: its whole "+
 					"window is gathered at once, what was posted while it was stopped too, then again "+
-					"at its times. Counted against the same limit as a timeline made with terms.").
+					"at its times. With `generate`, any timeline the viewer may change, a draft or "+
+					"published, made by hand too, records those terms instead, as when a timeline is "+
+					"made with them: for `days` from now, or, without, its window gathered once. What "+
+					"is in it stays; what was taken out stays out; `publish_when_done` is a draft's "+
+					"alone. Counted against the same limit as a timeline made with terms.").
 				Viewer(apidoc.SignedIn).
 				Scope(write).
-				Takes(&handlers.RecordingRequest{}).
+				Takes(&handlers.StartRecordingRequest{}).
 				Sends(http.StatusOK, handlers.RecordingResponse{}).
-				Refuses(http.StatusNotFound, "no such timeline, not a recorded one, or not the viewer's to change").
+				Refuses(http.StatusNotFound, "no such timeline, not a recorded one and no `generate`, or not the viewer's to change").
 				Refuses(http.StatusTooManyRequests, "the viewer gathered 60 times in the last hour").
-				Sends(http.StatusUnprocessableEntity, responses.Refusal{}, "`every_invalid`: this server records nothing")
+				Sends(http.StatusUnprocessableEntity, responses.Refusal{}, "`every_invalid`: this server records nothing; "+
+					"with `generate`, "+refusedGenerate)
 
 			g.DELETE("/:id/recording", h.StopRecording, r.authorize).
 				Summary("Stop").

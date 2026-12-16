@@ -1,6 +1,48 @@
 {
   "components": {
     "schemas": {
+      "ActorBrief": {
+        "description": "ActorBrief is an actor named beside something else: who invited, who was invited, what they were invited to. Enough to show a picture and a name and to lead to the profile, and nothing of the profile itself.",
+        "properties": {
+          "alias": {
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
+            "type": "string"
+          },
+          "avatar_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "Its picture, in each size there is: `small`, `medium`, `large`, `square`.",
+            "type": "object"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "A profile's name, or a post's title where it has one.",
+            "type": "string"
+          },
+          "type": {
+            "description": "What kind of thing it is: `node.actor.<service>.person.v1`, `...group.v1`, `...event.v1`, or a post's kind.",
+            "type": "string"
+          },
+          "verified": {
+            "description": "Whether the profile proved it holds a domain, by a TXT record.",
+            "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "type": "object"
+      },
       "Audio": {
         "description": "Audio is what an audio post plays (roadmap row 137): its one file, how long it plays, and its cover when it has one.",
         "properties": {
@@ -204,6 +246,142 @@
           "kind",
           "page",
           "site"
+        ],
+        "type": "object"
+      },
+      "Event": {
+        "description": "Event is what only an event has, on the actor it is.",
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/EventAddress",
+            "description": "Where it is held, when it is somewhere. Sent to the same people as the address to join online, and for the same reason: it may be somebody's home. HasAddress says there is one all the same."
+          },
+          "cancelled_at": {
+            "description": "Set when it was called off.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "capacity": {
+            "description": "How many may be going. 0 for no limit.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ends_at": {
+            "description": "When it ends, in UTC.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "going_count": {
+            "description": "How many are going.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "has_address": {
+            "description": "Whether it has an address, said to everybody.",
+            "type": "boolean"
+          },
+          "has_online_url": {
+            "description": "Whether it has an address to join online, said to everybody.",
+            "type": "boolean"
+          },
+          "host": {
+            "$ref": "#/components/schemas/ActorBrief",
+            "description": "The group hosting it, when there is one the viewer may see."
+          },
+          "is_full": {
+            "description": "Every place is taken. Maybe is still open.",
+            "type": "boolean"
+          },
+          "maybe_count": {
+            "description": "How many may go.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "online_url": {
+            "description": "Where to join online. Sent only to whoever is going and whoever looks after the event; HasOnlineURL says there is one all the same.",
+            "type": "string"
+          },
+          "open_to_host_followers": {
+            "description": "Whether everybody who follows the host may see that it is on and answer it.",
+            "type": "boolean"
+          },
+          "starts_at": {
+            "description": "When it begins, in UTC.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "description": "upcoming, happening, past or cancelled, as of when it was sent.",
+            "type": "string"
+          },
+          "timezone_name": {
+            "description": "The zone the times were given in, as IANA names it. The times themselves are UTC.",
+            "type": "string"
+          },
+          "viewer_rsvp": {
+            "description": "What the viewer has answered: going, maybe, or left out.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "starts_at",
+          "ends_at",
+          "timezone_name",
+          "capacity",
+          "has_online_url",
+          "has_address",
+          "going_count",
+          "maybe_count",
+          "is_full",
+          "state"
+        ],
+        "type": "object"
+      },
+      "EventAddress": {
+        "description": "EventAddress is where an event is held, as it was typed: the node's own address fields. It is not a place on the server's map. Nobody else can find it, tag it or search for it.",
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "latitude": {
+            "description": "Where that is on a map, when whoever made the event asked for one and the address was found. Left out otherwise.",
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "postal_code": {
+            "type": "string"
+          },
+          "state_province": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "FeedBrief": {
+        "description": "FeedBrief is what a custom feed is beyond its name and its owner, for where one is listed among other things, as in search results: its picture and what it shows.",
+        "properties": {
+          "definition": {
+            "description": "What it shows, as its owner set it (feeds.md)."
+          },
+          "icon": {
+            "description": "The name of the icon its owner chose for it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "icon",
+          "definition"
         ],
         "type": "object"
       },
@@ -948,6 +1126,248 @@
         ],
         "type": "object"
       },
+      "NodeItem": {
+        "description": "NodeItem is a post, a reply, a profile or anything else there is, as a list or a read sends it: what it is not is left out.",
+        "properties": {
+          "access": {
+            "description": "Who may see it: `public`, `registered`, `followers`, `leaders`, `mutuals`, `admins` or `myself` (permissions.md).",
+            "type": "string"
+          },
+          "alias": {
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
+            "type": "string"
+          },
+          "audio": {
+            "$ref": "#/components/schemas/Audio",
+            "description": "What an audio post plays."
+          },
+          "author": {
+            "$ref": "#/components/schemas/Author",
+            "description": "Related Entities"
+          },
+          "authorized": {
+            "$ref": "#/components/schemas/NodeAuthorized",
+            "description": "What the viewer may do with the item. feed-service fills in comment and like, which the feed's buttons read; nothing else here computes it."
+          },
+          "avatar_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "Media URLs",
+            "type": "object"
+          },
+          "body": {
+            "description": "A profile's description, or a custom feed's. Left out on a post, whose words are its content.",
+            "type": "string"
+          },
+          "comment_count": {
+            "description": "How many replies are under it. A post in a feed said nothing of this, so its interactions counted its replies as none.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "content": {
+            "description": "A post's words, as Markdown.",
+            "type": "string"
+          },
+          "cover_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "A profile's cover picture, in each size there is: `medium`, `large`.",
+            "type": "object"
+          },
+          "created_at": {
+            "description": "When it was made.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "editor": {
+            "$ref": "#/components/schemas/Editor",
+            "description": "Who changed it last. Never on a channel's post, which its admins change as the channel."
+          },
+          "event": {
+            "$ref": "#/components/schemas/Event",
+            "description": "On an event: when it is and how many are going. Left out on anything else, and where whoever sent the node did not attach it."
+          },
+          "feed": {
+            "$ref": "#/components/schemas/FeedBrief",
+            "description": "On a custom feed: its picture and what it shows. Left out on anything else."
+          },
+          "files": {
+            "description": "The images of a photo post, in order. The first is the one portrait_urls shows.",
+            "items": {
+              "$ref": "#/components/schemas/PhotoFile"
+            },
+            "type": "array"
+          },
+          "filtered": {
+            "description": "The viewer's word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.",
+            "items": {
+              "$ref": "#/components/schemas/FilterMatch"
+            },
+            "type": "array"
+          },
+          "follower_count": {
+            "description": "How many follow it, on a profile.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "is_admined_by_viewer": {
+            "description": "On a profile: whether the viewer is one of its administrators.",
+            "type": "boolean"
+          },
+          "is_blocked_by_viewer": {
+            "description": "On a profile: whether the viewer has blocked it.",
+            "type": "boolean"
+          },
+          "is_following_viewer": {
+            "description": "On a profile: whether it follows the viewer.",
+            "type": "boolean"
+          },
+          "is_leading_viewer": {
+            "description": "On a profile: whether the viewer follows it.",
+            "type": "boolean"
+          },
+          "is_liked_by_viewer": {
+            "description": "Whether the viewer likes it.",
+            "type": "boolean"
+          },
+          "is_reposted_by_viewer": {
+            "description": "Whether the viewer has reposted it.",
+            "type": "boolean"
+          },
+          "is_saved_by_viewer": {
+            "description": "Whether the viewer has saved it. Sent to them alone, like the rest of what is said here about the viewer.",
+            "type": "boolean"
+          },
+          "is_subscribed_by_viewer": {
+            "description": "Set by the subscribe and unsubscribe handlers, which answer with the node they acted on. The mapper had no field for it, so mapping their response would have silently dropped the one thing it reports.",
+            "type": "boolean"
+          },
+          "language": {
+            "description": "The language it is written in, as its author said (`en`, `fa`).",
+            "type": "string"
+          },
+          "likes_count": {
+            "description": "How many like it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "link_preview": {
+            "$ref": "#/components/schemas/LinkPreview",
+            "description": "On a note that carries one: the preview of a link in it."
+          },
+          "media_removed": {
+            "$ref": "#/components/schemas/MediaRemoved",
+            "description": "On a photo post from another server whose pictures are no longer stored here."
+          },
+          "mimetype": {
+            "description": "The kind of file it holds, where it holds one.",
+            "type": "string"
+          },
+          "name": {
+            "description": "A profile's name, a custom feed's or a hashtag's. Left out on a post, which has a title instead.",
+            "type": "string"
+          },
+          "origin_domain": {
+            "description": "The server it came from, when it came from another.",
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Owner",
+            "description": "The profile it is on."
+          },
+          "parent": {
+            "$ref": "#/components/schemas/Parent",
+            "description": "What it answers, on a reply; what it reposts, on a repost."
+          },
+          "pinned": {
+            "description": "Pinned to the profile it is on, which it then leads.",
+            "type": "boolean"
+          },
+          "portrait_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "A photo post's first picture, in each size there is: `square`, `small`, `medium`, `large`, `original`.",
+            "type": "object"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/QuoteEmbed",
+            "description": "On a note that quotes a post: that post, or why it is not shown."
+          },
+          "quote_count": {
+            "description": "How many notes quote it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "quote_id": {
+            "description": "The id of the post it quotes, on a note that quotes one.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "repost_count": {
+            "description": "How many have reposted it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "root": {
+            "$ref": "#/components/schemas/Parent",
+            "description": "On a reply: the post at the top of its thread, with the profile the thread is on."
+          },
+          "root_id": {
+            "description": "Set on a reply: the post at the top of its thread. Its parent, what it directly answers, is sent whole as `parent`.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "thread": {
+            "description": "A note that opens a chain of its writer's replies, in a list (anahita-web row 126): how many notes the chain has, the first counted, and the second, as a list item. Left out for any other.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "thread_next": {
+            "$ref": "#/components/schemas/NodeItem"
+          },
+          "title": {
+            "description": "A post's title, where it has one.",
+            "type": "string"
+          },
+          "type": {
+            "description": "What kind of thing it is: `node.medium.text-service.note.v1` for a note, `node.actor.actor-service.person.v1` for a person, and so on.",
+            "type": "string"
+          },
+          "uri": {
+            "description": "What it is called on the server it came from, and that server, when it came from another. Left out of everything made here.",
+            "type": "string"
+          },
+          "verified": {
+            "description": "Kept from earlier versions of Anahita; on a profile, that it proved a domain (roadmap row 63 of anahita-web), on a post nothing.",
+            "type": "boolean"
+          },
+          "video": {
+            "$ref": "#/components/schemas/Video",
+            "description": "What a video post plays."
+          },
+          "warning": {
+            "$ref": "#/components/schemas/Warning",
+            "description": "A post's content warning, when it has one."
+          },
+          "written_by": {
+            "$ref": "#/components/schemas/Author",
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "type": "object"
+      },
       "Owner": {
         "description": "Owner is the profile something is on.",
         "properties": {
@@ -1513,6 +1933,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "definition": {
+            "description": "What it gathers, as a custom feed's definition, and the people and places it names that the viewer may see, to change it by."
+          },
           "end": {
             "format": "date-time",
             "type": [
@@ -1537,6 +1960,12 @@
           "recording": {
             "description": "Whether it is recording now.",
             "type": "boolean"
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/NodeItem"
+            },
+            "type": "array"
           },
           "run_from": {
             "description": "The run under way, from when until when, and its next gathering; null while it is stopped.",
@@ -1568,7 +1997,8 @@
           "run_from",
           "run_until",
           "next",
-          "publish_when_done"
+          "publish_when_done",
+          "definition"
         ],
         "type": "object"
       },
@@ -5334,11 +5764,11 @@
         "x-viewer": "signed_in"
       },
       "post": {
-        "description": "Runs it for its days from now, or until its end if that comes first: its whole window is gathered at once, what was posted while it was stopped too, then again at its times. Counted against the same limit as a timeline made with terms.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Runs it for its days from now, or until its end if that comes first: its whole window is gathered at once, what was posted while it was stopped too, then again at its times. With `generate`, any timeline the viewer may change, a draft or published, made by hand too, records those terms instead, as when a timeline is made with them: for `days` from now, or, without, its window gathered once. What is in it stays; what was taken out stays out; `publish_when_done` is a draft's alone. Counted against the same limit as a timeline made with terms.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "postTimelinesByIdRecording",
         "parameters": [
           {
-            "description": "The timeline's id.",
+            "description": "The timeline's id, from its address alone.",
             "in": "path",
             "name": "id",
             "required": true,
@@ -5348,6 +5778,22 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "generate": {
+                    "$ref": "#/components/schemas/curation.GenerateRequest",
+                    "description": "What it gathers from now, as when a timeline is made with terms; left out, it records as it was asked to when made. With days, it runs for them from now; without, its window is gathered once, and it stays stopped. Posts already in it stay; those taken out stay out."
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -5369,7 +5815,7 @@
             "description": "the viewer may not do this"
           },
           "404": {
-            "description": "no such timeline, not a recorded one, or not the viewer's to change"
+            "description": "no such timeline, not a recorded one and no `generate`, or not the viewer's to change"
           },
           "422": {
             "content": {
@@ -5379,7 +5825,7 @@
                 }
               }
             },
-            "description": "`every_invalid`: this server records nothing"
+            "description": "`every_invalid`: this server records nothing; with `generate`, `times_invalid`: not RFC 3339, an end before the start, or a start still to come; `too_many_posts`: more than 100 posts; `near_live`: an area around wherever the reader is; `every_invalid`: a way of recording this server does not allow; `recording_too_long`: more days than the server lets a recording run; or any of a custom feed's reasons (feeds.md), as `too_broad`"
           },
           "429": {
             "description": "the viewer gathered 60 times in the last hour"

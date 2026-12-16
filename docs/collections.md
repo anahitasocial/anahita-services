@@ -262,24 +262,35 @@ its **Capture** sends a start and an end and no `days`.
    within the window for posts that arrive late. **Stop** (`DELETE`) stops
    it; nothing is final, and Record again reads the whole window, what was
    posted while it was stopped too.
-3. **It stops by itself** when its days are up, when it holds 100 posts,
+3. **Record with terms** (`POST /timelines/:id/recording` with
+   `generate`) records any timeline its maker may change, a draft or
+   published, one made by hand too, or changes what a recorded one
+   gathers. With `days` it runs for them from now; without, its window is
+   gathered once and it stays stopped. Its terms are read before anything
+   is kept, so terms that find more than 100 posts change nothing
+   (`too_many_posts`). What is in it stays, and what was taken out stays
+   out. `publish_when_done` is a draft's alone. The web app offers it as
+   **Record** in a timeline's menu, or **Change what it gathers** on one
+   that has a recording.
+4. **It stops by itself** when its days are up, when it holds 100 posts,
    when its terms find more than that or are refused, and when its maker
    may no longer change it or is gone. What it gathered stays; it is
    deleted with its timeline.
-4. **Published when done,** where it was made with `publish_when_done`:
+5. **Published when done,** where it was made with `publish_when_done`:
    when a run ends by itself, its days up or its 100 posts gathered, its
    draft is published as its maker, as Publish does, unless it was
    published meanwhile. Stopped by hand, or stopped for any other reason,
    it stays a draft.
-5. **Its maker sees it:** `GET /timelines/:id/recording` gives its window,
+6. **Its maker sees it:** `GET /timelines/:id/recording` gives its terms,
+   with the people and places they name, to change them by, its window,
    its days, whether it records, and its run's start and end.
    `GET /timelines/recordings?ids=` says which of up to 50 timelines
    record now, with their runs, once for a page of a list. Nobody else is
    told a timeline is recorded.
-6. **Refused:** a way of recording the server does not offer, or one where
+7. **Refused:** a way of recording the server does not offer, or one where
    it records nothing (`every_invalid`); more days than the server lets a
    recording run (`recording_too_long`).
-7. **One copy at a time** gathers, every minute, the recordings whose time
+8. **One copy at a time** gathers, every minute, the recordings whose time
    has come, taking turns with a MySQL lock as atproto-service's Jetstream
    reader does. A recording is a row of `curation_recordings`: its terms,
    start and end, days, how often, its run, its next time, the posts it
@@ -369,8 +380,8 @@ reference has each, from the code ([curation-service](api/index.html)).
 | `POST /timelines/generate/preview` `{generate}` | signed in | How many posts it would gather, up to 100, and `too_many` past that |
 | `GET /timelines/recording` | anybody | How often a recorded timeline gathers (`every`), and how many days each Record runs (`days`) ([Recording](#recording)) |
 | `GET /timelines/recordings?ids=` | whoever may change them | Which of up to 50 timelines record now, with their run's start and end, for a list's clocks; the others left out |
-| `GET /timelines/:id/recording` | whoever may change it | Its recording: its window, days, whether it records, its run's start and end, and its next gathering; `404` for a timeline made by hand |
-| `POST /timelines/:id/recording` | whoever may change it | Record: run it for its days from now, its window gathered at once; `every_invalid` where the server records nothing |
+| `GET /timelines/:id/recording` | whoever may change it | Its recording: its terms (`definition`) and the people and places they name that the viewer may see (`references`), its window, days, whether it records, its run's start and end, and its next gathering; `404` for a timeline made by hand |
+| `POST /timelines/:id/recording` | whoever may change it | Record: run it for its days from now, its window gathered at once; with `generate`, record those terms instead, on any timeline ([Recording](#recording)); `every_invalid` where the server records nothing |
 | `DELETE /timelines/:id/recording` | whoever may change it | Stop: nothing more is gathered until Record; what it gathered stays |
 | `POST /collections/:id/publish` `{access}` | whoever made it | Publish a draft; `409` when it is published already |
 | `GET /collections/:id` | anybody it is shown to | One collection, with `item_count`, how many of its posts the viewer may see |

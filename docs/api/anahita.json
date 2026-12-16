@@ -7384,6 +7384,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "definition": {
+            "description": "What it gathers, as a custom feed's definition, and the people and places it names that the viewer may see, to change it by."
+          },
           "end": {
             "format": "date-time",
             "type": [
@@ -7408,6 +7411,12 @@
           "recording": {
             "description": "Whether it is recording now.",
             "type": "boolean"
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/NodeItem"
+            },
+            "type": "array"
           },
           "run_from": {
             "description": "The run under way, from when until when, and its next gathering; null while it is stopped.",
@@ -7439,7 +7448,8 @@
           "run_from",
           "run_until",
           "next",
-          "publish_when_done"
+          "publish_when_done",
+          "definition"
         ],
         "type": "object"
       },
@@ -47473,11 +47483,11 @@
         "x-viewer": "signed_in"
       },
       "post": {
-        "description": "Runs it for its days from now, or until its end if that comes first: its whole window is gathered at once, what was posted while it was stopped too, then again at its times. Counted against the same limit as a timeline made with terms.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Runs it for its days from now, or until its end if that comes first: its whole window is gathered at once, what was posted while it was stopped too, then again at its times. With `generate`, any timeline the viewer may change, a draft or published, made by hand too, records those terms instead, as when a timeline is made with them: for `days` from now, or, without, its window gathered once. What is in it stays; what was taken out stays out; `publish_when_done` is a draft's alone. Counted against the same limit as a timeline made with terms.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "postTimelinesByIdRecording",
         "parameters": [
           {
-            "description": "The timeline's id.",
+            "description": "The timeline's id, from its address alone.",
             "in": "path",
             "name": "id",
             "required": true,
@@ -47487,6 +47497,22 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "generate": {
+                    "$ref": "#/components/schemas/curation.GenerateRequest",
+                    "description": "What it gathers from now, as when a timeline is made with terms; left out, it records as it was asked to when made. With days, it runs for them from now; without, its window is gathered once, and it stays stopped. Posts already in it stay; those taken out stay out."
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -47508,7 +47534,7 @@
             "description": "the viewer may not do this"
           },
           "404": {
-            "description": "no such timeline, not a recorded one, or not the viewer's to change"
+            "description": "no such timeline, not a recorded one and no `generate`, or not the viewer's to change"
           },
           "422": {
             "content": {
@@ -47518,7 +47544,7 @@
                 }
               }
             },
-            "description": "`every_invalid`: this server records nothing"
+            "description": "`every_invalid`: this server records nothing; with `generate`, `times_invalid`: not RFC 3339, an end before the start, or a start still to come; `too_many_posts`: more than 100 posts; `near_live`: an area around wherever the reader is; `every_invalid`: a way of recording this server does not allow; `recording_too_long`: more days than the server lets a recording run; or any of a custom feed's reasons (feeds.md), as `too_broad`"
           },
           "429": {
             "description": "the viewer gathered 60 times in the last hour"

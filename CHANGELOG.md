@@ -38,6 +38,10 @@ Releases before v1.0.17 are described on GitHub, under
   `publish_when_done`, its draft is published when a run ends by itself.
   `GET /timelines/recordings?ids=` says which of a list's timelines
   record, once for a page.
+- Record with terms: `POST /timelines/:id/recording` with `generate`
+  records a timeline made by hand, a draft or published, or changes what
+  a recorded one gathers. What is in it stays; what was taken out stays
+  out.
 - A custom feed's `filters.authors`: only posts written by these
   profiles, up to 100. It always narrows, so a feed or a timeline can be
   "#coffee, written by me".

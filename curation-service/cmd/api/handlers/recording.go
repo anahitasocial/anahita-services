@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"encoding/json"
 	"log"
 	"net/http"
 	"slices"
@@ -11,7 +12,9 @@ import (
 
 	libs "anahita-libs/constants"
 	"anahita-libs/data/entities"
+	"anahita-libs/data/services"
 	"anahita-libs/event"
+	"anahita-libs/feeds"
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/responses"
 	"anahita-libs/timelines"
@@ -65,6 +68,18 @@ type RecordingRequest struct {
 	ID int64 `param:"id" validate:"required,numeric"`
 }
 
+// StartRecordingRequest is Record: the timeline, and, to record one made
+// by hand or to change what one gathers, its terms and times.
+type StartRecordingRequest struct {
+	// The timeline's id, from its address alone.
+	ID int64 `param:"id" json:"-" validate:"required,numeric"`
+	// What it gathers from now, as when a timeline is made with terms;
+	// left out, it records as it was asked to when made. With days, it
+	// runs for them from now; without, its window is gathered once, and it
+	// stays stopped. Posts already in it stay; those taken out stay out.
+	Generate *GenerateRequest `json:"generate"`
+}
+
 // RecordingResponse is a timeline's recording, for whoever may change it.
 type RecordingResponse struct {
 	// Whether it is recording now.
@@ -82,6 +97,10 @@ type RecordingResponse struct {
 	Next     *time.Time `json:"next"`
 	// Whether its draft is published when a run ends by itself.
 	PublishWhenDone bool `json:"publish_when_done"`
+	// What it gathers, as a custom feed's definition, and the people and
+	// places it names that the viewer may see, to change it by.
+	Definition json.RawMessage       `json:"definition"`
+	References []*responses.NodeItem `json:"references,omitempty"`
 }
 
 // RunningRequest names the timelines of a list, to say which record.
@@ -235,22 +254,29 @@ func (h *CollectionHandler) readRecording(c echo.Context) (*repositories.Recordi
 		return nil, nil, http.StatusNotFound
 	}
 	viewer := getViewer(c)
-	timeline, status := h.readCollection(req.ID, viewer)
+	recording, status := h.recordingFor(req.ID, viewer)
+	return recording, viewer, status
+}
+
+// recordingFor is a timeline's recording, for whoever may change the
+// timeline; 404 when it has none.
+func (h *CollectionHandler) recordingFor(id int64, viewer *entities.Viewer) (*repositories.Recording, int) {
+	timeline, status := h.readCollection(id, viewer)
 	if status != 0 {
-		return nil, nil, status
+		return nil, status
 	}
 	if !h.mayChange(timeline, viewer) {
-		return nil, nil, http.StatusNotFound
+		return nil, http.StatusNotFound
 	}
 	recording, err := h.Recordings.Read(timeline.ID)
 	if err != nil {
 		log.Println(err)
-		return nil, nil, http.StatusInternalServerError
+		return nil, http.StatusInternalServerError
 	}
 	if recording == nil {
-		return nil, nil, http.StatusNotFound
+		return nil, http.StatusNotFound
 	}
-	return recording, viewer, 0
+	return recording, 0
 }
 
 func recordingResponse(recording *repositories.Recording) RecordingResponse {
@@ -265,16 +291,55 @@ func recordingResponse(recording *repositories.Recording) RecordingResponse {
 		Next:      recording.NextAt,
 
 		PublishWhenDone: recording.PublishWhenDone,
+		Definition:      recording.Definition,
 	}
+}
+
+// references reads the people and places a recording's terms name, the
+// ones the viewer may see, as a custom feed's are read.
+func (h *CollectionHandler) references(definition json.RawMessage, viewer *entities.Viewer) []*responses.NodeItem {
+	def, err := feeds.Parse(definition)
+	if err != nil {
+		return nil
+	}
+	ids := append([]int64{}, def.Sources.Actors...)
+	ids = append(ids, def.Exclude.Actors...)
+	ids = append(ids, def.Filters.Authors...)
+	ids = append(ids, def.Filters.Locations...)
+	if len(ids) == 0 {
+		return nil
+	}
+	visible, err := h.Srv.GraphNodeGRPC.FilterVisible(ids, viewer)
+	if err != nil || len(visible) == 0 {
+		return nil
+	}
+	req := services.NewGraphNodeRequest().BatchRead
+	req.IDs = visible
+	req.Viewer = viewer
+	nodes, err := h.Srv.GraphNodeGRPC.BatchRead(req)
+	if err != nil {
+		log.Println(err)
+		return nil
+	}
+	avatars := make([]entities.AnahitaNodeAvatarInterface, 0, len(nodes))
+	for _, node := range nodes {
+		avatars = append(avatars, node)
+	}
+	if len(avatars) > 0 {
+		services.BatchPresignAvatar(h.Srv.FilesGRPC, avatars)
+	}
+	return (&responses.NodeResponse{}).MapNodeItems(nodes)
 }
 
 // ReadRecording is a timeline's recording, for whoever may change it.
 func (h *CollectionHandler) ReadRecording(c echo.Context) error {
-	recording, _, status := h.readRecording(c)
+	recording, viewer, status := h.readRecording(c)
 	if status != 0 {
 		return c.NoContent(status)
 	}
-	return c.JSON(http.StatusOK, recordingResponse(recording))
+	response := recordingResponse(recording)
+	response.References = h.references(recording.Definition, viewer)
+	return c.JSON(http.StatusOK, response)
 }
 
 // RunningRecordings says which of a list's timelines are recording, with
@@ -328,7 +393,15 @@ func (h *CollectionHandler) RunningRecordings(c echo.Context) error {
 // times. Its whole window is read, what was posted while it was stopped
 // too.
 func (h *CollectionHandler) StartRecording(c echo.Context) error {
-	recording, viewer, status := h.readRecording(c)
+	req := &StartRecordingRequest{}
+	if !h.kind.Dated || h.Recordings == nil || !an_handlers.Bound(c, req) {
+		return c.NoContent(http.StatusNotFound)
+	}
+	if req.Generate != nil {
+		return h.recordAnew(c, req.ID, req.Generate)
+	}
+	viewer := getViewer(c)
+	recording, status := h.recordingFor(req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
 	}
@@ -350,14 +423,111 @@ func (h *CollectionHandler) StartRecording(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	recording.Every, recording.RunFrom, recording.RunUntil, recording.NextAt = way, &now, &until, &now
-	if err := h.record(recording, now); err != nil {
+	if err := h.record(recording, now, nil); err != nil {
 		log.Printf("recording timeline %d: %v", recording.TimelineID, err)
 	}
-	recording, err := h.Recordings.Read(recording.TimelineID)
+	return h.answerRecording(c, recording.TimelineID)
+}
+
+// answerRecording answers with a timeline's recording as it is now.
+func (h *CollectionHandler) answerRecording(c echo.Context, timelineID int64) error {
+	recording, err := h.Recordings.Read(timelineID)
 	if err != nil || recording == nil {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	return c.JSON(http.StatusOK, recordingResponse(recording))
+}
+
+// recordAnew records a timeline with new terms and times (anahita-web
+// roadmap row 220, the user, 2026-12-16): one made by hand, to gather an
+// event's posts as it happens, or one recorded already, to change what it
+// gathers. Its terms are checked, and its window read, before anything is
+// kept, so that terms that find too much change nothing. What it gathered
+// before stays out if it was taken out; what is in it stays.
+func (h *CollectionHandler) recordAnew(c echo.Context, id int64, generate *GenerateRequest) error {
+	viewer := getViewer(c)
+	timeline, status := h.readCollection(id, viewer)
+	if status != 0 {
+		return c.NoContent(status)
+	}
+	if !h.mayChange(timeline, viewer) {
+		return c.NoContent(http.StatusNotFound)
+	}
+	way := h.way(generate.Every)
+	if way == "" {
+		return c.JSON(http.StatusUnprocessableEntity, responses.Refusal{Error: ErrEveryInvalid, Description: "this server records nothing (GET /timelines/recording)"})
+	}
+	now := time.Now()
+	if refusal := h.recordingRefusal(generate, now); refusal != nil {
+		return c.JSON(http.StatusUnprocessableEntity, refusal)
+	}
+	if h.gatheringExceeded(viewer) {
+		return c.NoContent(http.StatusTooManyRequests)
+	}
+	found := h.gather(generate, viewer, now)
+	if found.status != 0 {
+		if found.refusal != nil {
+			return c.JSON(found.status, found.refusal)
+		}
+		return c.NoContent(found.status)
+	}
+	if found.tooMany {
+		return c.JSON(http.StatusUnprocessableEntity, responses.Refusal{
+			Error:       ErrTooManyPosts,
+			Description: "more than a timeline holds: the terms or the times are to be narrowed",
+		})
+	}
+
+	before, err := h.Recordings.Read(timeline.ID)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	start, _ := time.Parse(time.RFC3339, generate.Start)
+	var end *time.Time
+	if generate.End != "" {
+		if until, err := time.Parse(time.RFC3339, generate.End); err == nil {
+			end = &until
+		}
+	}
+	recording := &repositories.Recording{
+		TimelineID: timeline.ID,
+		MakerID:    viewer.ID,
+		Definition: generate.Definition,
+		Start:      start,
+		End:        end,
+		Days:       h.Config.GetRecordingDays(),
+		Every:      way,
+		Gathered:   []int64{},
+		// A published timeline has nothing left to publish.
+		PublishWhenDone: generate.PublishWhenDone && timeline.Draft,
+	}
+	if before != nil {
+		recording.Gathered = before.Gathered
+	}
+	// A run from now: for its days, or, gathered once, ending now.
+	until := now
+	if generate.Days > 0 {
+		recording.Days = generate.Days
+		until = runUntil(now, generate.Days, end)
+	} else {
+		recording.PublishWhenDone = false
+	}
+	recording.RunFrom, recording.RunUntil, recording.NextAt = &now, &until, &now
+	if before != nil {
+		if err := h.Recordings.Delete(timeline.ID); err != nil {
+			log.Println(err)
+			return c.NoContent(http.StatusInternalServerError)
+		}
+	}
+	if err := h.Recordings.Add(recording); err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	if err := h.record(recording, now, found); err != nil {
+		log.Printf("recording timeline %d: %v", recording.TimelineID, err)
+	}
+	return h.answerRecording(c, timeline.ID)
 }
 
 // StopRecording is Stop: nothing more is gathered until Record; what it
@@ -411,15 +581,16 @@ func (h *CollectionHandler) recordDue(ctx context.Context, now time.Time) {
 		return
 	}
 	for _, recording := range due {
-		if err := h.record(recording, now); err != nil {
+		if err := h.record(recording, now, nil); err != nil {
 			log.Printf("recording timeline %d: %v", recording.TimelineID, err)
 		}
 	}
 }
 
 // record gathers one recording: what its terms find that was never put in
-// goes in, and it waits for its next gathering, or stops.
-func (h *CollectionHandler) record(recording *repositories.Recording, now time.Time) error {
+// goes in, and it waits for its next gathering, or stops. What its terms
+// found is given when it was read already; nil, it is read.
+func (h *CollectionHandler) record(recording *repositories.Recording, now time.Time, found *gathered) error {
 	// Why it stops is logged: nobody is there to be told. It stays,
 	// stopped, for Record.
 	stop := func(why string) error {
@@ -457,7 +628,9 @@ func (h *CollectionHandler) record(recording *repositories.Recording, now time.T
 	if recording.End != nil {
 		window.End = recording.End.UTC().Format(time.RFC3339)
 	}
-	found := h.gather(window, viewer, now)
+	if found == nil {
+		found = h.gather(window, viewer, now)
+	}
 	if found.refusal != nil || found.tooMany {
 		// Terms no longer allowed, or finding more than a timeline holds:
 		// it keeps what it has.
@@ -538,7 +711,11 @@ func (h *CollectionHandler) record(recording *repositories.Recording, now time.T
 		if err := h.Recordings.Gathered(recording.TimelineID, gathered, now); err != nil {
 			return err
 		}
-		if err := stop("its days are up"); err != nil {
+		why := "its days are up"
+		if recording.RunFrom != nil && !recording.RunUntil.After(*recording.RunFrom) {
+			why = "its window gathered once"
+		}
+		if err := stop(why); err != nil {
 			return err
 		}
 		h.publishWhenDone(recording, viewer)

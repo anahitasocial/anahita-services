@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -120,7 +122,7 @@ func recordAgain(t *testing.T, h *CollectionHandler, recordings *fakeRecordings,
 	if err := recordings.Run(walks, at, until, at); err != nil {
 		t.Fatal(err)
 	}
-	if err := h.record(recordings.kept[walks], at); err != nil {
+	if err := h.record(recordings.kept[walks], at, nil); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -352,5 +354,81 @@ func TestRunningRecordingsAreTheirMakers(t *testing.T) {
 	}
 	if status, _ := running(naomi, "1,x"); status != http.StatusBadRequest {
 		t.Errorf("ids not numbers: %d", status)
+	}
+}
+
+// THE RULE THIS GUARDS (row 220, the user, 2026-12-16): Record with terms
+// records a timeline made by hand, or changes what a recorded one
+// gathers. What is in it stays, without being put in twice; what its
+// maker took out stays out; Publish when done is a draft's alone; terms
+// that find too much change nothing; and it is its maker's to do.
+func TestRecordWithTermsOnATimelineThatIsThere(t *testing.T) {
+	h, feed, recordings := recordingWorld(
+		posted(4, opening.Add(3*time.Hour)),
+		posted(3, opening.Add(2*time.Hour)),
+		posted(2, opening.Add(time.Hour)),
+	)
+	edges := h.Srv.GraphEdgeGRPC.(*fakeEdges)
+	media := h.Srv.MediaGRPC.(*fakeMedia)
+	media.nodes[walks] = node(walks, constants.NodeMediumTimelineType, naomi, naomi)
+	// Made by hand, published, with one post in it already.
+	edges.held = append(edges.held, citation("", constants.NodeMediumTimelineType, walks, 2, 1))
+	params := map[string]int64{"id": walks}
+	record := func(as int64, generate *GenerateRequest) *httptest.ResponseRecorder {
+		return ask(h.StartRecording, as, params, "", StartRecordingRequest{Generate: generate})
+	}
+
+	req := generating(opening, closing)
+	req.End = ""
+	req.Days, req.PublishWhenDone = 2, true
+	if rec := record(holden, req); rec.Code != http.StatusNotFound {
+		t.Fatalf("Holden records Naomi's: %d", rec.Code)
+	}
+	rec := record(naomi, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("Record: %d %s", rec.Code, rec.Body)
+	}
+	if got := heldIDs(edges.held); len(got) != 3 || got[0] != 2 || got[1] != 3 || got[2] != 4 {
+		t.Fatalf("held %v, want 2, then 3 and 4", got)
+	}
+	kept := recordings.kept[walks]
+	if kept == nil || !kept.Recording() || kept.Days != 2 || kept.PublishWhenDone {
+		t.Fatalf("kept %+v: recording for 2 days, not to be published, as it is", kept)
+	}
+
+	// She takes 4 out, then changes what it gathers, to be gathered once.
+	edges.held = edges.held[:2]
+	feed.posts = append([]*entities.AnahitaNode{posted(5, opening.Add(4*time.Hour))}, feed.posts...)
+	req.Days = 0
+	if rec := record(naomi, req); rec.Code != http.StatusOK {
+		t.Fatalf("Capture: %d %s", rec.Code, rec.Body)
+	}
+	if got := heldIDs(edges.held); len(got) != 3 || got[2] != 5 {
+		t.Fatalf("held %v, want 5 in and 4 still out", got)
+	}
+	if kept := recordings.kept[walks]; kept == nil || kept.Recording() {
+		t.Fatalf("gathered once, then still recording: %+v", kept)
+	}
+
+	// Terms finding more than a timeline holds: nothing changes.
+	many := []*entities.AnahitaNode{}
+	for i := range constants.MaxItems + 1 {
+		many = append([]*entities.AnahitaNode{posted(int64(1000+i), opening.Add(time.Duration(i)*time.Second))}, many...)
+	}
+	feed.posts = many
+	req.Days = 1
+	if rec := record(naomi, req); rec.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("too many: %d", rec.Code)
+	}
+	if len(edges.held) != 3 || recordings.kept[walks].Recording() {
+		t.Fatalf("changed by terms refused: %v", heldIDs(edges.held))
+	}
+
+	// Its maker reads its terms back, to change them.
+	read := ask(h.ReadRecording, naomi, params, "", nil)
+	got := RecordingResponse{}
+	_ = json.Unmarshal(read.Body.Bytes(), &got)
+	if read.Code != http.StatusOK || !strings.Contains(string(got.Definition), "ceres") {
+		t.Fatalf("read back: %d %s", read.Code, got.Definition)
 	}
 }
