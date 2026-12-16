@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -160,7 +161,7 @@ type fakeSent struct {
 
 func (f *fakeSent) Begin(sent *repositories.Sent) (bool, error) {
 	for _, row := range f.rows {
-		if row.Kind == sent.Kind && row.PersonID == sent.PersonID && row.LocalID == sent.LocalID {
+		if row.Kind == sent.Kind && row.PersonID == sent.PersonID && row.LocalID == sent.LocalID && row.Part == sent.Part {
 			return false, nil
 		}
 	}
@@ -173,12 +174,24 @@ func (f *fakeSent) Begin(sent *repositories.Sent) (bool, error) {
 
 func (f *fakeSent) Read(kind string, localID, personID int64) (*repositories.Sent, error) {
 	for _, row := range f.rows {
-		if row.Kind == kind && row.LocalID == localID && (personID == 0 || row.PersonID == personID) {
+		if row.Kind == kind && row.LocalID == localID && row.Part == 0 && (personID == 0 || row.PersonID == personID) {
 			c := *row
 			return &c, nil
 		}
 	}
 	return nil, nil
+}
+
+func (f *fakeSent) Parts(localID, personID int64) ([]*repositories.Sent, error) {
+	var parts []*repositories.Sent
+	for _, row := range f.rows {
+		if row.Kind == repositories.SentPost && row.LocalID == localID && row.Part > 0 && (personID == 0 || row.PersonID == personID) {
+			c := *row
+			parts = append(parts, &c)
+		}
+	}
+	sort.Slice(parts, func(i, j int) bool { return parts[i].Part < parts[j].Part })
+	return parts, nil
 }
 
 func (f *fakeSent) MarkEdited(id int64) error {
@@ -275,6 +288,10 @@ type fakeWriter struct {
 	// The reports made as the account, and to which service.
 	reports  []bsky.Report
 	reportTo string
+	// Fails once after so many records were written: a write that stops
+	// partway through.
+	failAfter int
+	creates   int
 }
 
 func (f *fakeWriter) CreateReport(_ context.Context, pds, token, service string, report bsky.Report) error {
@@ -306,6 +323,11 @@ func (f *fakeWriter) CreateRecord(_ context.Context, pds, token, did, collection
 	if token != f.access {
 		return bsky.ErrExpired
 	}
+	if f.failAfter > 0 && f.creates == f.failAfter {
+		f.failAfter = 0
+		return errors.New("the account's server did not answer")
+	}
+	f.creates++
 	f.written = append(f.written, "create "+collection)
 	f.records[collection+"/"+rkey] = record
 	return nil
@@ -881,10 +903,10 @@ func TestAPhotoPostGoesWithItsPictures(t *testing.T) {
 	}
 }
 
-// A photo post too long for Bluesky keeps its pictures, and its words end
-// with a link to it here (roadmap row 100): a post has pictures or a card,
-// not both.
-func TestAPhotoPostCutLinksToTheRest(t *testing.T) {
+// A photo post too long for one post on Bluesky keeps its pictures on the
+// first, and the rest of its words go in a part after it (roadmap row 224
+// of anahita-web): never cut with a link back.
+func TestAPhotoPostTooLongGoesAsAThread(t *testing.T) {
 	w, _ := writingWorld(t)
 	w.connect()
 
@@ -901,11 +923,17 @@ func TestAPhotoPostCutLinksToTheRest(t *testing.T) {
 		t.Fatal(failed)
 	}
 
-	out, _ := json.Marshal(w.writer.records["app.bsky.feed.post/"+w.sent.rows[0].RKey])
-	for _, want := range []string{`…\n\nanahita.example/photos/91"`, `"uri":"https://anahita.example/photos/91"`, `"app.bsky.embed.images"`} {
-		if !strings.Contains(string(out), want) {
-			t.Errorf("the post as written lacks %s:\n%s", want, out)
-		}
+	head, _ := json.Marshal(w.writer.records["app.bsky.feed.post/"+w.sent.rows[0].RKey])
+	if !strings.Contains(string(head), `"app.bsky.embed.images"`) || strings.Contains(string(head), "…") || strings.Contains(string(head), "photos/91") {
+		t.Errorf("the post itself is not its pictures and words, whole:\n%s", head)
+	}
+	parts, _ := w.sent.Parts(91, 0)
+	if len(parts) != 1 {
+		t.Fatalf("%d parts after it", len(parts))
+	}
+	part, _ := json.Marshal(w.writer.records["app.bsky.feed.post/"+parts[0].RKey])
+	if want := `"parent":{"uri":"` + bsky.PostURI(anaDID, w.sent.rows[0].RKey) + `"`; !strings.Contains(string(part), want) || strings.Contains(string(part), "images") {
+		t.Errorf("the rest does not answer the post, words alone:\n%s", part)
 	}
 }
 
@@ -961,8 +989,8 @@ func TestTheCardOfALinkGoesWithItsPicture(t *testing.T) {
 }
 
 // A channel's note from its feed, cut to fit, keeps the card of its link,
-// with its picture: the whole of it is there. A person's note cut to fit
-// leads to itself here instead (the user, 2026-11-22).
+// with its picture: the whole of it is there. A person's note too long
+// goes as a thread of its own instead (roadmap row 224 of anahita-web).
 func TestALongNoteFromAFeedKeepsItsLinksCard(t *testing.T) {
 	w, _ := writingWorld(t)
 	w.connect()
@@ -993,8 +1021,14 @@ func TestALongNoteFromAFeedKeepsItsLinksCard(t *testing.T) {
 		}
 	}
 	persons, _ := json.Marshal(w.writer.records["app.bsky.feed.post/"+w.sent.rows[1].RKey])
-	if want := `/notes/98"`; !strings.Contains(string(persons), want) {
-		t.Errorf("a person's long note does not lead to itself here:\n%s", persons)
+	if strings.Contains(string(persons), "/notes/98") || strings.Contains(string(persons), "…") {
+		t.Errorf("a person's long note was cut with a link back:\n%s", persons)
+	}
+	if parts, _ := w.sent.Parts(98, 0); len(parts) == 0 {
+		t.Errorf("a person's long note did not go as a thread")
+	}
+	if parts, _ := w.sent.Parts(97, 0); len(parts) != 0 {
+		t.Errorf("the feed's note went as a thread")
 	}
 }
 

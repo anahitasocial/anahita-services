@@ -58,7 +58,7 @@ const keptLikes = `
 SELECT actor.node_id, actor.did, sent.local_id, sent.did, sent.rkey
 FROM edges AS liked
 JOIN atproto_actors AS actor ON actor.node_id = liked.node_a_id
-JOIN atproto_sent AS sent ON sent.local_id = liked.node_b_id AND sent.kind = 'post'
+JOIN atproto_sent AS sent ON sent.local_id = liked.node_b_id AND sent.kind = 'post' AND sent.part = 0
 WHERE liked.type = 'edge.base.voteup.v1'
   AND liked.created_at < NOW() - INTERVAL 3 MINUTE
 ORDER BY liked.id DESC
@@ -68,7 +68,7 @@ const keptReposts = `
 SELECT actor.node_id, actor.did, sent.local_id, sent.did, sent.rkey
 FROM nodes AS repost
 JOIN atproto_actors AS actor ON actor.node_id = repost.owner_id
-JOIN atproto_sent AS sent ON sent.local_id = repost.parent_id AND sent.kind = 'post'
+JOIN atproto_sent AS sent ON sent.local_id = repost.parent_id AND sent.kind = 'post' AND sent.part = 0
 WHERE repost.type = 'node.base.repost-service.repost.v1'
   AND repost.created_at < NOW() - INTERVAL 3 MINUTE
 ORDER BY repost.id DESC
@@ -109,7 +109,7 @@ const keptReplies = `
 SELECT actor.node_id, reply.uri
 FROM nodes AS reply
 JOIN atproto_actors AS actor ON actor.node_id = reply.owner_id
-JOIN atproto_sent AS sent ON sent.local_id = reply.parent_id AND sent.kind = 'post'
+JOIN atproto_sent AS sent ON sent.local_id = reply.parent_id AND sent.kind = 'post' AND sent.part = 0
 WHERE reply.uri IS NOT NULL
   AND reply.deleted_at IS NULL
   AND reply.created_at < NOW() - INTERVAL 3 MINUTE

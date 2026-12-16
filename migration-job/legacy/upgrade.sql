@@ -2700,3 +2700,10 @@ CREATE TABLE IF NOT EXISTS curation_recordings (
     PRIMARY KEY (`timeline_id`),
     KEY `next_at` (`next_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 20261216000005_atproto_sent_parts: the parts after a post, of a note
+-- too long for one post on Bluesky, written there as a thread of its own.
+ALTER TABLE atproto_sent
+    ADD COLUMN `part` tinyint unsigned NOT NULL DEFAULT '0' AFTER `local_id`,
+    DROP INDEX `uq_kind_person_local`,
+    ADD UNIQUE KEY `uq_kind_person_local_part` (`kind`, `person_id`, `local_id`, `part`);

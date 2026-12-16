@@ -19,6 +19,9 @@ Releases before v1.0.17 are described on GitHub, under
   from here was changed there.
 - Migration `20261216000004_curation_recordings`, run by the migration
   job, adds `curation_recordings`: the recorded timelines.
+- Migration `20261216000005_atproto_sent_parts`, run by the migration
+  job, adds `part` to `atproto_sent` and to its unique key: the parts of a
+  long note written to Bluesky as a thread of its own.
 - curation-service now has a database: give it `DSN`, and `MYSQL_TLS` and
   `MYSQL_TLS_CA` where the others have them. The base Kubernetes manifest
   and the Docker Compose file do. It does not start without `DSN`.
@@ -64,6 +67,11 @@ Releases before v1.0.17 are described on GitHub, under
   timeline's own profile, and others' only when the post and its profile
   are both public: a private group's timeline holds its own private posts,
   and nobody else's private post goes in by terms.
+- A note, photo post or video post too long for one post on Bluesky goes
+  there as a thread of its own, in parts of 300 split at a paragraph, a
+  sentence or a space, each answering the one before: never cut with a
+  link back. Deleting it here deletes every part there; a change in its
+  first five minutes has as many parts as its words then need.
 
 ## v1.17.4 Birth, 2026-12-15
 

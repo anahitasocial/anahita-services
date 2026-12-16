@@ -242,6 +242,11 @@ func (h *Handlers) ownRemoved(account *repositories.Account, rkey string) error 
 	if err := h.Sent.Delete(sent.ID); err != nil {
 		return err
 	}
+	// A part after a post, of a note that went as a thread of its own
+	// (roadmap row 224 of anahita-web): the note stays here, whole.
+	if sent.Part > 0 {
+		return nil
+	}
 	post, err := h.Nodes.Read(sent.LocalID)
 	if err != nil || post == nil || post.ID == 0 || post.CreatedBy != account.PersonID {
 		return err

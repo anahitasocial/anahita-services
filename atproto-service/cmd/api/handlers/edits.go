@@ -130,7 +130,7 @@ func (h *Handlers) writeEdit(ctx context.Context, account *repositories.Account,
 	if err != nil {
 		return err
 	}
-	record, err := h.record(ctx, w, func(content []byte, mimeType string) (*bsky.OutBlob, error) {
+	record, rest, err := h.record(ctx, w, func(content []byte, mimeType string) (*bsky.OutBlob, error) {
 		return h.Writer.UploadBlob(ctx, account.PDS, token, content, mimeType)
 	}, func(ctx context.Context, size int64, read bsky.VideoPart) (*bsky.OutBlob, error) {
 		return h.Writer.UploadVideo(ctx, account.PDS, token, size, read)
@@ -140,15 +140,27 @@ func (h *Handlers) writeEdit(ctx context.Context, account *repositories.Account,
 	}
 
 	was, now, same, err := comparePosts(there, record)
-	if err != nil || same {
+	if err != nil {
 		return err
 	}
-	if !bsky.EditAllowed(was.Fixed(), was.LabelValues(), now) {
-		log.Printf("a post of %d changed here stays as it was on Bluesky: more changed than Bluesky lets change (%s)", account.PersonID, w.RKey)
+	if !same {
+		if !bsky.EditAllowed(was.Fixed(), was.LabelValues(), now) {
+			log.Printf("a post of %d changed here stays as it was on Bluesky: more changed than Bluesky lets change (%s)", account.PersonID, w.RKey)
+			return nil
+		}
+		if err := h.Writer.CreateRecord(ctx, account.PDS, token, account.DID, w.Collection, w.RKey, record); err != nil {
+			return err
+		}
+	}
+	// The parts after it, of a note that goes as a thread of its own
+	// (roadmap row 224 of anahita-web): changed with it, as many as its
+	// words now need, written or taken away.
+	parts, err := h.writeParts(ctx, account, token, w, rest, true)
+	if err != nil {
+		return err
+	}
+	if same && !parts {
 		return nil
-	}
-	if err := h.Writer.CreateRecord(ctx, account.PDS, token, account.DID, w.Collection, w.RKey, record); err != nil {
-		return err
 	}
 	return h.Sent.MarkEdited(sent.ID)
 }

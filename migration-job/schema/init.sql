@@ -1675,6 +1675,10 @@ CREATE TABLE IF NOT EXISTS atproto_sent (
     -- What it is here: the reply's node, the node that was liked, or the
     -- repost's node.
     `local_id` bigint unsigned NOT NULL,
+    -- Which part of a post: 0, the post itself; 1 and on, the parts after
+    -- it of a note too long for one post there, written as a thread of its
+    -- own (anahita-web roadmap row 224).
+    `part` tinyint unsigned NOT NULL DEFAULT '0',
     -- The account it was written as, and the name it was written under.
     `did` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     `rkey` varchar(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
@@ -1683,7 +1687,7 @@ CREATE TABLE IF NOT EXISTS atproto_sent (
     -- five minutes, as Bluesky allows (roadmap row 219).
     `edited_at` datetime NULL,
     PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_kind_person_local` (`kind`, `person_id`, `local_id`),
+    UNIQUE KEY `uq_kind_person_local_part` (`kind`, `person_id`, `local_id`, `part`),
     KEY `kind_local` (`kind`, `local_id`),
     KEY `did_rkey` (`did`, `rkey`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

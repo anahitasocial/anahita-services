@@ -2316,21 +2316,31 @@ and whoever asked is told when it ends.
    what Bluesky takes: Markdown's marks are taken out, links and the first
    ten hashtags are marked as such, a link standing alone shown short, as
    Bluesky's app shows one, 23 characters at most with the whole address
-   beside it (`bsky.ShortLink`, roadmap row 144), and what is longer than
-   three hundred letters is cut
-   with a mark to say so. The people it names are marked as who they are
+   beside it (`bsky.ShortLink`, roadmap row 144). The people it names are marked as who they are
    there (`bsky.OutPost.WithMentions`, `out_mentions.go`, roadmap row 199):
    a Bluesky handle, `@ana.bsky.social`, as a mention of that account, by
    the DID kept here or asked of Bluesky; somebody here as a mention of
    their own Bluesky account, when their posts go there already and they
    let the author mention them; somebody on the fediverse,
    `@alice@social.example`, as a link to this server's page for them,
-   Bluesky having no account for them; anybody else as words; a note so cut carries a card of itself here,
-   where the rest is. Not a channel's note from its feed, which is only the
-   item's title, summary and link: it keeps the card of its link, picture
-   and all, since the whole of it is there. A post with pictures or a video has no room for a
-   card, so when it is cut its words end instead with the address of the
-   post here, on a line of its own. A post that quotes one that is on
+   Bluesky having no account for them; anybody else as words.
+   A note, a photo post or a video post longer than three hundred letters,
+   as Bluesky is sent them, goes as a thread of its own: the post itself,
+   with its pictures, video, quote or card, then the rest of its words in
+   parts after it, each answering the one before, split at a paragraph,
+   then a sentence, then a space, and never inside a link or a hashtag
+   (`bsky.SplitWords`, `out_parts.go`; roadmap row 224 of anahita-web).
+   Nothing is cut and nothing links back. Each part is remembered as the
+   post is, with its number (`atproto_sent.part`, 0 for the post itself),
+   so that a write tried again writes the same parts, deleting the note
+   here deletes every part there, and an answer from here goes under the
+   last part, where the thread goes on. A part deleted on Bluesky is only
+   forgotten: the note stays here, whole. The web app splits a note going
+   to Bluesky before it is posted; this is for one that comes another way,
+   by the API or from an older page. Not a channel's note from its feed,
+   which is only the item's title, summary and link: cut to fit, it keeps
+   the card of its link, picture and all, since the whole of it is there.
+   A word longer than a whole post is cut where it must be. A post that quotes one that is on
    Bluesky, from there or one of this installation's written there, is a
    quote there: the quoted post embedded as a record
    (`app.bsky.embed.record`, or `recordWithMedia` beside its own pictures,
@@ -2345,7 +2355,9 @@ and whoever asked is told when it ends.
    now, when only what Bluesky lets change has changed: its words, their
    languages, its pictures' alt text, and a warning given, never taken
    off (roadmap row 219; `edits.go`,
-   `atproto_sent.edited_at`). Later, a second time, or anything else, and
+   `atproto_sent.edited_at`); a note that went as a thread of its own has
+   as many parts as its words now need, those no longer needed taken away.
+   Later, a second time, or anything else, and
    it stays there as it was: taking it down to post it again would lose its
    likes, reposts and replies. Other servers on the fediverse are sent every
    change.
@@ -2517,7 +2529,7 @@ app.
 
 | What | Where |
 | --- | --- |
-| Bluesky | `atproto-service/`: `bsky/` (the reader, a post's words, Jetstream), `cmd/api/handlers/` (`lookup.go`, `posts.go`, `reposts.go`, `threads.go` (a thread read whole when it is opened), `backfill.go` and `people.go` (the latest posts of somebody not followed), `stream.go`, `events.go`, `own.go` (one's own Bluesky posts brought in), `edits.go` and `bsky/edit.go` (a post changed there or here, as Bluesky allows), `import.go` (importing follows), `reactions.go` and `verify.go` (what people on Bluesky do in return, and what they took back), `media.go` and `retention.go` (pictures and posts removed after a while); writing: `settings.go`, `out.go` (what is written, and when), `out_write.go` (a record, as Bluesky takes it), `out_media.go` (its pictures, video and covers), `out_tokens.go`, `out_quotes.go`, `events_out.go` and `events_in.go` (events, and answers to them), `hidden.go` (hidden replies, by threadgate), `reports_out.go` (a report made from a person's own account), `bsky/session.go`, `bsky/outgoing.go`), tables `atproto_actors`, `atproto_answers`, `atproto_cursor`, `atproto_reposts`, `atproto_accounts`, `atproto_sent`, `atproto_writes` |
+| Bluesky | `atproto-service/`: `bsky/` (the reader, a post's words, Jetstream), `cmd/api/handlers/` (`lookup.go`, `posts.go`, `reposts.go`, `threads.go` (a thread read whole when it is opened), `backfill.go` and `people.go` (the latest posts of somebody not followed), `stream.go`, `events.go`, `own.go` (one's own Bluesky posts brought in), `edits.go` and `bsky/edit.go` (a post changed there or here, as Bluesky allows), `import.go` (importing follows), `reactions.go` and `verify.go` (what people on Bluesky do in return, and what they took back), `media.go` and `retention.go` (pictures and posts removed after a while); writing: `settings.go`, `out.go` (what is written, and when), `out_write.go` (a record, as Bluesky takes it), `out_parts.go` and `bsky/split.go` (a long note as a thread of its own), `out_media.go` (its pictures, video and covers), `out_tokens.go`, `out_quotes.go`, `events_out.go` and `events_in.go` (events, and answers to them), `hidden.go` (hidden replies, by threadgate), `reports_out.go` (a report made from a person's own account), `bsky/session.go`, `bsky/outgoing.go`), tables `atproto_actors`, `atproto_answers`, `atproto_cursor`, `atproto_reposts`, `atproto_accounts`, `atproto_sent`, `atproto_writes` |
 | What both protocols share | `anahita-libs/federation/`: pictures (`pictures.go`), removing and restoring them (`media.go`), cards (`cards.go`), refused servers (`blocks.go`), a post's words (`content.go`), where a quoted post is (`quoted.go`) |
 | The service | `activitypub-service/` |
 | Who is on the fediverse | `cmd/api/handlers/handlers.go`: `siteFederates`, `mayFederate`, `federating` |
