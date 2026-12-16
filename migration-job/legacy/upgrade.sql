@@ -2673,19 +2673,25 @@ ALTER TABLE nodes
 ALTER TABLE atproto_sent
     ADD COLUMN `edited_at` datetime NULL AFTER `created_at`;
 
--- 20261216000004_curation_recordings: the timelines being recorded, each
--- gathered again until its end.
+-- 20261216000004_curation_recordings: the recorded timelines, each
+-- gathered again while it records.
 CREATE TABLE IF NOT EXISTS curation_recordings (
     `timeline_id` bigint unsigned NOT NULL,
     -- Who made it: its posts are gathered as they may see them.
     `maker_id` bigint unsigned NOT NULL,
     -- Its terms, a custom feed's definition (feeds.md).
     `definition` json NOT NULL,
+    -- Its window: from its start, until its end or, with none, now.
     `start_at` datetime NOT NULL,
-    `end_at` datetime NOT NULL,
+    `end_at` datetime NULL,
+    -- How many days each Record runs.
+    `days` smallint unsigned NOT NULL,
     -- 'hourly' or 'daily'.
     `every` varchar(8) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-    `next_at` datetime NOT NULL,
+    -- The run under way, and its next gathering; NULL while stopped.
+    `run_from` datetime NULL,
+    `run_until` datetime NULL,
+    `next_at` datetime NULL,
     -- The posts gathered into it so far, so that one taken out stays out.
     `gathered` json NOT NULL,
     `created_at` datetime NOT NULL,

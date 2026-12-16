@@ -67,9 +67,9 @@ Every feed orders its posts by date, newest first. (Search is the one place with
 }
 ```
 
-The same definition is what an auto-generated timeline gathers by, between
-a start and an end, read by the same code under the same rules
-([Auto-generated timelines](collections.md#auto-generated-timelines)).
+The same definition is what a recorded timeline gathers by, in its window,
+read by the same code under the same rules ([Recorded
+timelines](collections.md#recorded-timelines)).
 
 **Sources** are added together.
 

@@ -7,7 +7,6 @@ import (
 
 	"anahita-libs/data/entities"
 	anthperms "curation/cmd/api/permissions"
-	"curation/config"
 	"curation/constants"
 	"curation/data/repositories"
 )
@@ -30,7 +29,7 @@ func (f *fakeRecordings) Read(id int64) (*repositories.Recording, error) {
 func (f *fakeRecordings) Due(now time.Time, limit int) ([]*repositories.Recording, error) {
 	due := []*repositories.Recording{}
 	for _, each := range f.kept {
-		if !each.NextAt.After(now) {
+		if each.NextAt != nil && !each.NextAt.After(now) {
 			due = append(due, each)
 		}
 	}
@@ -38,7 +37,19 @@ func (f *fakeRecordings) Due(now time.Time, limit int) ([]*repositories.Recordin
 }
 
 func (f *fakeRecordings) Gathered(id int64, gathered []int64, next time.Time) error {
-	f.kept[id].Gathered, f.kept[id].NextAt = gathered, next
+	if f.kept[id].RunUntil != nil {
+		f.kept[id].Gathered, f.kept[id].NextAt = gathered, &next
+	}
+	return nil
+}
+
+func (f *fakeRecordings) Run(id int64, from, until, next time.Time) error {
+	f.kept[id].RunFrom, f.kept[id].RunUntil, f.kept[id].NextAt = &from, &until, &next
+	return nil
+}
+
+func (f *fakeRecordings) Stop(id int64) error {
+	f.kept[id].RunFrom, f.kept[id].RunUntil, f.kept[id].NextAt = nil, nil, nil
 	return nil
 }
 
@@ -66,7 +77,6 @@ func (f *recordingNodes) Read(id int64) (*entities.AnahitaNode, error) {
 // recorded hourly from its opening to its closing.
 func recordingWorld(posts ...*entities.AnahitaNode) (*CollectionHandler, *fakeFeed, *fakeRecordings) {
 	h, feed := generateWorld(posts...)
-	h.Config = &config.Config{RecordingEvery: []string{"hourly", "daily"}, RecordingDays: 10}
 	// The real rules: the maker's own, with no session to carry them.
 	h.Perms = anthperms.NewPermissions()
 	recordings := &fakeRecordings{kept: map[int64]*repositories.Recording{}}
@@ -89,14 +99,32 @@ func heldIDs(edges []*entities.AnahitaEdge) []int64 {
 	return ids
 }
 
-// THE RULE THIS GUARDS (anahita-web roadmap row 206): a timeline being
-// recorded is gathered again at its time, and what was never put in goes
-// in; one its maker took out stays out; it stops at its end.
-func TestARecordingTimelineIsGatheredAgainUntilItsEnd(t *testing.T) {
+// record runs a recording again from at, as Record does.
+func recordAgain(t *testing.T, h *CollectionHandler, recordings *fakeRecordings, at time.Time) {
+	t.Helper()
+	kept := recordings.kept[walks]
+	until := runUntil(at, kept.Days, kept.End)
+	if err := recordings.Run(walks, at, until, at); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.record(recordings.kept[walks], at); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// THE RULE THIS GUARDS (anahita-web roadmap rows 206 and 220): a recorded
+// timeline is gathered again while it records, and what was never put in
+// goes in; one its maker took out stays out. Stopped, nothing goes in;
+// Record again reads its whole window, what was posted while it was
+// stopped too. Its days up, it stops, and stays, for Record.
+func TestARecordedTimelineIsGatheredWhileItRecords(t *testing.T) {
 	h, feed, recordings := recordingWorld()
 	edges := h.Srv.GraphEdgeGRPC.(*fakeEdges)
-	req := generating(opening, closing)
-	req.Every = "hourly"
+	req := &GenerateRequest{
+		Definition: generating(opening, closing).Definition,
+		Start:      opening.Format(time.RFC3339),
+		Days:       1,
+	}
 
 	// Made at 10, with what was posted by then: one post, and one more
 	// that its maker then took out.
@@ -110,8 +138,9 @@ func TestARecordingTimelineIsGatheredAgainUntilItsEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 	edges.held = append(edges.held, citation("", constants.NodeMediumTimelineType, walks, 2, 1))
-	if next := recordings.kept[walks].NextAt; !next.Equal(at.Add(time.Hour)) {
-		t.Fatalf("next at %v", next)
+	kept := recordings.kept[walks]
+	if kept.Every != "hourly" || !kept.NextAt.Equal(at.Add(time.Hour)) || !kept.RunUntil.Equal(at.AddDate(0, 0, 1)) {
+		t.Fatalf("kept %s, next %v, until %v", kept.Every, kept.NextAt, kept.RunUntil)
 	}
 
 	// At 11: one more was posted, and one came late from another server.
@@ -130,32 +159,84 @@ func TestARecordingTimelineIsGatheredAgainUntilItsEnd(t *testing.T) {
 		t.Fatalf("gathered before its time: %v", heldIDs(edges.held))
 	}
 
-	// Its last gathering, at its end: it stops.
-	h.recordDue(context.Background(), closing)
-	if _, still := recordings.kept[walks]; still {
-		t.Fatal("still recording after its end")
+	// Stopped at 12, then something is posted at 13: nothing goes in.
+	if err := recordings.Stop(walks); err != nil {
+		t.Fatal(err)
+	}
+	feed.posts = append([]*entities.AnahitaNode{posted(6, opening.Add(4*time.Hour))}, feed.posts...)
+	h.recordDue(context.Background(), opening.Add(5*time.Hour))
+	if len(edges.held) != 3 {
+		t.Fatalf("gathered while stopped: %v", heldIDs(edges.held))
+	}
+
+	// Record at 15: the whole window, what was posted at 13 too.
+	recordAgain(t, h, recordings, opening.Add(6*time.Hour))
+	if got := heldIDs(edges.held); len(got) != 4 || got[3] != 6 {
+		t.Fatalf("held %v, want 6 gathered on Record", got)
+	}
+
+	// Its day up: it stops, and stays, for Record.
+	h.recordDue(context.Background(), opening.Add(6*time.Hour).AddDate(0, 0, 1))
+	kept = recordings.kept[walks]
+	if kept == nil || kept.Recording() {
+		t.Fatalf("after its days: %+v", kept)
+	}
+}
+
+// THE RULE THIS GUARDS (row 220): a timeline of something past, its end
+// set, keeps looking for posts that arrive late from other servers, within
+// its window alone.
+func TestARecordingOfThePastGathersWhatArrivesLate(t *testing.T) {
+	h, feed, recordings := recordingWorld()
+	edges := h.Srv.GraphEdgeGRPC.(*fakeEdges)
+	req := generating(opening, closing)
+	req.Days = 3
+
+	at := later
+	if err := h.startRecording(node(walks, constants.NodeMediumTimelineType, naomi, naomi), req,
+		[]*entities.AnahitaNode{posted(2, opening.Add(time.Hour))}, &entities.Viewer{ID: naomi}, at); err != nil {
+		t.Fatal(err)
+	}
+	edges.held = append(edges.held, citation("", constants.NodeMediumTimelineType, walks, 2, 1))
+	if until := recordings.kept[walks].RunUntil; !until.Equal(at.AddDate(0, 0, 3)) {
+		t.Fatalf("runs until %v, want three days from now", until)
+	}
+
+	// A day on: one from the conference arrived late, and one is new,
+	// about it but after it.
+	feed.posts = []*entities.AnahitaNode{
+		posted(8, later.Add(time.Hour)), posted(7, opening.Add(2*time.Hour)), posted(2, opening.Add(time.Hour)),
+	}
+	h.recordDue(context.Background(), at.Add(time.Hour))
+	if got := heldIDs(edges.held); len(got) != 2 || got[1] != 7 {
+		t.Fatalf("held %v, want 2 and the late 7, not 8, after its end", got)
 	}
 }
 
 // THE RULE THIS GUARDS: a recording is what the server allows: a way of
-// recording it offers, and an end still to come, not too far ahead.
+// recording it offers, no more days than it lets a recording run, and a
+// start no further back than it lets.
 func TestARecordingIsWhatTheServerAllows(t *testing.T) {
 	h, _, _ := recordingWorld()
 	h.Config.RecordingEvery = []string{"daily"}
+	h.Config.RecordingBackDays = 30
 	at := opening.Add(time.Hour)
 	for _, c := range []struct {
 		what  string
+		start time.Time
 		every string
-		end   time.Time
+		days  int
 		want  string
 	}{
-		{"hourly, where only daily is allowed", "hourly", closing, ErrEveryInvalid},
-		{"an end already past", "daily", opening.Add(30 * time.Minute), ErrEveryInvalid},
-		{"an end eleven days ahead", "daily", at.AddDate(0, 0, 11), ErrRecordingTooLong},
-		{"daily, to the closing", "daily", closing, ""},
+		{"hourly, where only daily is allowed", opening, "hourly", 1, ErrEveryInvalid},
+		{"eleven days", opening, "", 11, ErrRecordingTooLong},
+		{"a start 31 days back", at.AddDate(0, 0, -31), "", 1, ErrStartTooEarly},
+		{"ten days, daily by itself", opening, "", 10, ""},
+		{"no days: made stopped", opening, "", 0, ""},
 	} {
-		req := generating(opening, c.end)
-		req.Every = c.every
+		req := generating(c.start, closing)
+		req.End = ""
+		req.Every, req.Days = c.every, c.days
 		got := ""
 		if refusal := h.recordingRefusal(req, at); refusal != nil {
 			got = refusal.Error
@@ -163,5 +244,28 @@ func TestARecordingIsWhatTheServerAllows(t *testing.T) {
 		if got != c.want {
 			t.Errorf("%s: %q, want %q", c.what, got, c.want)
 		}
+	}
+	if way := h.way(""); way != "daily" {
+		t.Errorf("by itself %q, want daily where only daily is allowed", way)
+	}
+	h.Recordings = nil
+	if refusal := h.recordingRefusal(&GenerateRequest{Start: opening.Format(time.RFC3339), Days: 1}, at); refusal == nil || refusal.Error != ErrEveryInvalid {
+		t.Errorf("recorded where the server records nothing: %+v", refusal)
+	}
+}
+
+// THE RULE THIS GUARDS (row 220): a run ends after its days, or at the
+// timeline's end if that comes first and is still to come.
+func TestARunEndsAfterItsDaysOrAtItsEnd(t *testing.T) {
+	soon := opening.Add(2 * time.Hour)
+	if got := runUntil(opening, 3, nil); !got.Equal(opening.AddDate(0, 0, 3)) {
+		t.Errorf("no end: %v", got)
+	}
+	if got := runUntil(opening, 3, &soon); !got.Equal(soon) {
+		t.Errorf("an end sooner: %v", got)
+	}
+	past := opening.Add(-time.Hour)
+	if got := runUntil(opening, 3, &past); !got.Equal(opening.AddDate(0, 0, 3)) {
+		t.Errorf("an end past: %v", got)
 	}
 }

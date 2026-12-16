@@ -358,11 +358,12 @@ services:
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
       OAUTH_ISSUER: ${OAUTH_ISSUER}
       OAUTH_JWKS_URL: ${OAUTH_JWKS_URL:-http://auth-service:80/.well-known/jwks.json}
-      # MySQL, for the timelines that keep recording, and what they may ask
-      # for. See docs/configuration.md, Recording timelines.
+      # MySQL, for the recorded timelines, and what they may ask for. See
+      # docs/configuration.md, Recording timelines.
       DSN: ${DSN}
       CURATION_RECORDING_EVERY: ${CURATION_RECORDING_EVERY:-}
       CURATION_RECORDING_DAYS: ${CURATION_RECORDING_DAYS:-}
+      CURATION_RECORDING_BACK_DAYS: ${CURATION_RECORDING_BACK_DAYS:-}
     volumes:
       - ./grpc-certs:/run/secrets/grpc:ro
     networks:

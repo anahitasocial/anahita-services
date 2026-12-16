@@ -8,40 +8,57 @@ import (
 	"time"
 )
 
-// The timelines being recorded (anahita-web roadmap row 206): each made
-// with terms and an end still to come, gathered again every hour or every
-// day, as its maker picked, until its end (curation_recordings).
+// The recorded timelines (anahita-web roadmap rows 206 and 220): each made
+// with terms and a start, and an end if its maker said, gathered again
+// every hour or every day while it records. Record runs it for its days,
+// Stop stops it, and the row stays, stopped, until the timeline goes
+// (curation_recordings).
 
 const dbTimeout = 5 * time.Second
 
-// Recording is one timeline being recorded.
+// Recording is one recorded timeline.
 type Recording struct {
 	TimelineID int64
 	// Who made it: its posts are gathered as they may see them.
 	MakerID int64
 	// Its terms, a custom feed's definition.
 	Definition json.RawMessage
-	Start      time.Time
-	End        time.Time
+	// Its window: from its start until its end, or, with none, now.
+	Start time.Time
+	End   *time.Time
+	// How many days each Record runs.
+	Days int
 	// "hourly" or "daily".
-	Every  string
-	NextAt time.Time
+	Every string
+	// The run under way, and its next gathering; nil while stopped.
+	RunFrom  *time.Time
+	RunUntil *time.Time
+	NextAt   *time.Time
 	// The posts gathered into it so far: one taken out stays out.
 	Gathered []int64
 }
 
-// RecordingsInterface keeps the timelines being recorded.
+// Recording says whether a run is under way.
+func (r *Recording) Recording() bool {
+	return r.RunUntil != nil
+}
+
+// RecordingsInterface keeps the recorded timelines.
 type RecordingsInterface interface {
-	// Add begins one, or begins it again.
+	// Add keeps one, running or stopped as it says.
 	Add(recording *Recording) error
 	// Read is one timeline's, or nil.
 	Read(timelineID int64) (*Recording, error)
-	// Due are those whose next gathering has come, the longest waiting
-	// first.
+	// Due are those running whose next gathering has come, the longest
+	// waiting first.
 	Due(now time.Time, limit int) ([]*Recording, error)
 	// Gathered says what was gathered at a run, and when the next is.
 	Gathered(timelineID int64, gathered []int64, next time.Time) error
-	// Delete stops one.
+	// Run starts a run, from now until its end, gathered next at next.
+	Run(timelineID int64, from, until, next time.Time) error
+	// Stop stops the run under way; the recording stays.
+	Stop(timelineID int64) error
+	// Delete forgets one, with its timeline.
 	Delete(timelineID int64) error
 	// TakeTurn is this copy's turn to gather, or nil when another copy
 	// has it. Given back with the function it answers.
@@ -56,17 +73,13 @@ func NewRecordings(db *sql.DB) *Recordings {
 	return &Recordings{db: db}
 }
 
+const recordingColumns = `timeline_id, maker_id, definition, start_at, end_at, days, every,
+    run_from, run_until, next_at, gathered`
+
 const addRecording = `
 INSERT INTO curation_recordings
-    (timeline_id, maker_id, definition, start_at, end_at, every, next_at, gathered, created_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-ON DUPLICATE KEY UPDATE
-    definition = VALUES(definition),
-    start_at = VALUES(start_at),
-    end_at = VALUES(end_at),
-    every = VALUES(every),
-    next_at = VALUES(next_at),
-    gathered = VALUES(gathered)`
+    (` + recordingColumns + `, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
 func (repo *Recordings) Add(recording *Recording) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
@@ -78,13 +91,14 @@ func (repo *Recordings) Add(recording *Recording) error {
 	}
 	_, err = repo.db.ExecContext(ctx, addRecording,
 		recording.TimelineID, recording.MakerID, string(recording.Definition),
-		recording.Start.UTC(), recording.End.UTC(), recording.Every, recording.NextAt.UTC(),
+		recording.Start.UTC(), utcOrNil(recording.End), recording.Days, recording.Every,
+		utcOrNil(recording.RunFrom), utcOrNil(recording.RunUntil), utcOrNil(recording.NextAt),
 		gathered, time.Now().UTC())
 	return err
 }
 
 const readRecording = `
-SELECT timeline_id, maker_id, definition, start_at, end_at, every, next_at, gathered
+SELECT ` + recordingColumns + `
 FROM curation_recordings
 WHERE timeline_id = ?`
 
@@ -100,7 +114,7 @@ func (repo *Recordings) Read(timelineID int64) (*Recording, error) {
 }
 
 const dueRecordings = `
-SELECT timeline_id, maker_id, definition, start_at, end_at, every, next_at, gathered
+SELECT ` + recordingColumns + `
 FROM curation_recordings
 WHERE next_at <= ?
 ORDER BY next_at
@@ -131,7 +145,8 @@ const gatheredRecording = `
 UPDATE curation_recordings
 SET gathered = ?,
     next_at = ?
-WHERE timeline_id = ?`
+WHERE timeline_id = ?
+  AND run_until IS NOT NULL`
 
 func (repo *Recordings) Gathered(timelineID int64, gathered []int64, next time.Time) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
@@ -142,6 +157,36 @@ func (repo *Recordings) Gathered(timelineID int64, gathered []int64, next time.T
 		return err
 	}
 	_, err = repo.db.ExecContext(ctx, gatheredRecording, ids, next.UTC(), timelineID)
+	return err
+}
+
+const runRecording = `
+UPDATE curation_recordings
+SET run_from = ?,
+    run_until = ?,
+    next_at = ?
+WHERE timeline_id = ?`
+
+func (repo *Recordings) Run(timelineID int64, from, until, next time.Time) error {
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+
+	_, err := repo.db.ExecContext(ctx, runRecording, from.UTC(), until.UTC(), next.UTC(), timelineID)
+	return err
+}
+
+const stopRecording = `
+UPDATE curation_recordings
+SET run_from = NULL,
+    run_until = NULL,
+    next_at = NULL
+WHERE timeline_id = ?`
+
+func (repo *Recordings) Stop(timelineID int64) error {
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+
+	_, err := repo.db.ExecContext(ctx, stopRecording, timelineID)
 	return err
 }
 
@@ -190,17 +235,38 @@ type scanner interface {
 func scanRecording(row scanner) (*Recording, error) {
 	recording := &Recording{}
 	var definition, gathered []byte
+	var end, runFrom, runUntil, next sql.NullTime
 	if err := row.Scan(&recording.TimelineID, &recording.MakerID, &definition,
-		&recording.Start, &recording.End, &recording.Every, &recording.NextAt, &gathered); err != nil {
+		&recording.Start, &end, &recording.Days, &recording.Every,
+		&runFrom, &runUntil, &next, &gathered); err != nil {
 		return nil, err
 	}
 	recording.Definition = definition
+	recording.End = timeOrNil(end)
+	recording.RunFrom = timeOrNil(runFrom)
+	recording.RunUntil = timeOrNil(runUntil)
+	recording.NextAt = timeOrNil(next)
 	if len(gathered) > 0 {
 		if err := json.Unmarshal(gathered, &recording.Gathered); err != nil {
 			return nil, err
 		}
 	}
 	return recording, nil
+}
+
+func timeOrNil(t sql.NullTime) *time.Time {
+	if !t.Valid {
+		return nil
+	}
+	v := t.Time
+	return &v
+}
+
+func utcOrNil(t *time.Time) any {
+	if t == nil {
+		return nil
+	}
+	return t.UTC()
 }
 
 func idsJSON(ids []int64) (string, error) {

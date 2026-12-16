@@ -18,7 +18,7 @@ photos is an album already, and is not a collection ([Photos](photos.md)).
 3. [What is in it](#what-is-in-it)
 4. [Who sees what](#who-sees-what)
 5. [Timelines](#timelines)
-6. [Auto-generated timelines](#auto-generated-timelines)
+6. [Recorded timelines](#recorded-timelines)
 7. [Narrowing by tags](#narrowing-by-tags)
 8. [Pinned collections](#pinned-collections)
 9. [On other servers](#on-other-servers)
@@ -193,13 +193,14 @@ Neither kind holds the other, nor one of its own.
 The code is `anahita-libs/timelines`, its tests beside it, and the
 handlers' in `curation-service/cmd/api/handlers/timelines_test.go`.
 
-## Auto-generated timelines
+## Recorded timelines
 
-A timeline can gather its posts as it is made: what a custom feed's terms
-find between a start and an end, a conference's or a story's as it
-unfolded (anahita-web roadmap row 203, [the
-plan](plans/done/generated-timelines.md)). It is sent to `POST
-/timelines/:owner_id/` with the rest, as JSON:
+A timeline can gather its own posts: what a custom feed's terms find in its
+window, a conference's or a story's, at once as it is made and then again
+while it records (anahita-web roadmap rows 203, 206 and 220; [the
+plan](plans/done/generated-timelines.md) and the web app's
+[recorded-timelines.md](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/done/recorded-timelines.md)).
+It is sent to `POST /timelines/:owner_id/` with the rest, as JSON:
 
 ```json
 {
@@ -208,8 +209,8 @@ plan](plans/done/generated-timelines.md)). It is sent to `POST
   "draft": true,
   "generate": {
     "definition": { "filters": { "hashtags_any": ["ceres"], "media_types": ["photo"] }, "match": "any" },
-    "start": "2026-07-10T09:00:00-07:00",
-    "end": "2026-07-14T18:00:00-07:00"
+    "start": "2026-12-14T09:00:00-07:00",
+    "days": 3
   }
 }
 ```
@@ -221,9 +222,11 @@ plan](plans/done/generated-timelines.md)). It is sent to `POST
    change to a feed's is a change to a timeline's. An area around wherever
    the reader is has no place in one: `near_live`. Replies are never
    gathered, nor collections.
-2. **Between the start and the end,** as RFC 3339, the start first and
-   already past: `times_invalid`. An end still to come gathers what was
-   posted up to now.
+2. **Its window** is from its `start`, as RFC 3339, now or in the past, to
+   its `end`, if it has one, or else to now: a start still to come, or an
+   end not after it, is `times_invalid`. A start further back than the
+   server allows is `start_too_early` ([Recording
+   timelines](configuration.md#recording-timelines)).
 3. **As its maker may see them,** read as a feed is, by the graph
    (`FeedCustomService.Browse`), a page of 40 at a time from the end back
    to the start. Its readers then see each post only where they could see
@@ -231,47 +234,52 @@ plan](plans/done/generated-timelines.md)). It is sent to `POST
 4. **At most a timeline's 100 posts:** past that nothing is made, and the
    terms or the times are to be narrowed, not the posts cut
    (`too_many_posts`). `POST /timelines/generate/preview` `{generate}`
-   counts them first, up to 100, with `too_many` past that.
+   counts what the window holds so far, up to 100, with `too_many` past
+   that.
 5. **Each at the minute it was posted,** with no caption, put in by its
-   maker. The web app makes it newest first (`newest_first`), what
-   happened last on top, as in a feed. It is a draft, whatever `draft` says, and its posts' authors are
-   told when it is published, as for any draft ([Drafts](#drafts)).
-6. **Sixty an hour,** made or counted, for each person: each reads a feed
-   through (`429`).
-
-A collection is made empty: only timelines are generated. The code is
-`curation-service/cmd/api/handlers/generate.go`, its tests beside it.
+   maker. The web app makes it newest first (`newest_first`). It is a
+   draft, whatever `draft` says, and its posts' authors are told when it is
+   published, as for any draft ([Drafts](#drafts)).
+6. **Sixty an hour,** made, counted or recorded, for each person: each
+   reads a feed through (`429`).
 
 ### Recording
 
-A timeline whose end is still to come can keep gathering until then,
-recorded, with `"every": "hourly"` or `"daily"` in its `generate`
-(anahita-web roadmap row 206). Its maker picks how often, of what the
-server allows (`GET /timelines/recording`: `{every, days}`; [Recording
-timelines](configuration.md#recording-timelines)).
+A timeline made with `generate` is a recorded one. With `days`, it records
+from the moment it is made; without, it is made stopped.
 
-1. **At each time,** curation-service reads its terms again, from the start
-   to the end, as its maker may see the posts then, and puts in each one
-   found that was never in it, at the minute it was posted. One its maker
-   took out stays out. Each post's author is told, as when a post is put
-   in by hand.
-2. **Until its end,** gathered a last time then, or until it holds 100
-   posts. It stops too when the timeline is deleted, when its maker may no
-   longer change it or is gone, or when its terms find more than 100 or
-   are refused; what it gathered stays.
-3. **Its maker sees it and can stop it:** `GET /timelines/:id/recording`
-   `{every, end, next}`, `DELETE /timelines/:id/recording`. Nobody else is
-   told a timeline is recording.
-4. **Refused:** a way the server does not offer, or an end already past
-   (`every_invalid`); an end further ahead than the server's days
-   (`recording_too_long`).
-5. **One copy at a time** gathers, every minute, the recordings whose time
+1. **While it records,** curation-service reads its whole window again
+   every hour, or every day where the server allows only that, as its
+   maker may see the posts then, and puts in each one never in it, at the
+   minute it was posted. A post that arrived late from another server gets
+   in; one its maker took out stays out. Each post's author is told, as
+   when a post is put in by hand.
+2. **Record** (`POST /timelines/:id/recording`) runs it for its days from
+   then, or until its end if that comes first and is still to come, and
+   gathers its window at once. With an end already past, it keeps looking
+   within the window for posts that arrive late. **Stop** (`DELETE`) stops
+   it; nothing is final, and Record again reads the whole window, what was
+   posted while it was stopped too.
+3. **It stops by itself** when its days are up, when it holds 100 posts,
+   when its terms find more than that or are refused, and when its maker
+   may no longer change it or is gone. What it gathered stays; it is
+   deleted with its timeline.
+4. **Its maker sees it:** `GET /timelines/:id/recording` gives its window,
+   its days, whether it records, and its run's start and end. Nobody else
+   is told a timeline is recorded.
+5. **Refused:** a way of recording the server does not offer, or one where
+   it records nothing (`every_invalid`); more days than the server lets a
+   recording run (`recording_too_long`).
+6. **One copy at a time** gathers, every minute, the recordings whose time
    has come, taking turns with a MySQL lock as atproto-service's Jetstream
    reader does. A recording is a row of `curation_recordings`: its terms,
-   start, end, how often, its next time, and the posts it has gathered.
+   start and end, days, how often, its run, its next time, and the posts
+   it has gathered.
 
-The code is `curation-service/cmd/api/handlers/recording.go` and
-`data/repositories/recordings.go`, its tests in `recording_test.go`.
+The code is `curation-service/cmd/api/handlers/generate.go`,
+`handlers/recording.go` and `data/repositories/recordings.go`, their tests
+in `generate_test.go` and `recording_test.go`. A collection is made empty:
+only timelines are recorded.
 
 ## Narrowing by tags
 
@@ -348,11 +356,12 @@ reference has each, from the code ([curation-service](api/index.html)).
 | `GET /collections/:owner_id/` | anybody | A profile's collections, without their posts |
 | `GET /collections/:owner_id/?drafts=1` | signed in | The viewer's own draft collections there |
 | `POST /collections/:owner_id/` `{title, content, access, language, reply_access, quote_policy, draft}` | the profile and its admins | Make one, empty; with `draft`, a draft |
-| `POST /timelines/:owner_id/` `{..., generate}` | the profile and its admins | Make a timeline, a draft, with the posts a custom feed's terms find between a start and an end ([Auto-generated timelines](#auto-generated-timelines)), and with `every` recorded until its end ([Recording](#recording)); `too_many_posts`, `times_invalid`, `near_live`, `every_invalid`, `recording_too_long`, a feed's own reasons; `429` past 60 an hour |
+| `POST /timelines/:owner_id/` `{..., generate}` | the profile and its admins | Make a timeline, a draft, with the posts a custom feed's terms find in its window, recorded for `days` ([Recorded timelines](#recorded-timelines)); `too_many_posts`, `times_invalid`, `start_too_early`, `near_live`, `every_invalid`, `recording_too_long`, a feed's own reasons; `429` past 60 an hour |
 | `POST /timelines/generate/preview` `{generate}` | signed in | How many posts it would gather, up to 100, and `too_many` past that |
-| `GET /timelines/recording` | anybody | How often a timeline may keep recording (`every`), and how many days ahead its end may be (`days`) ([Recording](#recording)) |
-| `GET /timelines/:id/recording` | whoever may change it | Its recording, `{every, end, next}`; `404` when it is not recording |
-| `DELETE /timelines/:id/recording` | whoever may change it | Stop recording it; what it gathered stays |
+| `GET /timelines/recording` | anybody | How often a recorded timeline gathers (`every`), how many days each Record runs (`days`), and how far back its start may be (`back_days`) ([Recording](#recording)) |
+| `GET /timelines/:id/recording` | whoever may change it | Its recording: its window, days, whether it records, its run's start and end, and its next gathering; `404` for a timeline made by hand |
+| `POST /timelines/:id/recording` | whoever may change it | Record: run it for its days from now, its window gathered at once; `every_invalid` where the server records nothing |
+| `DELETE /timelines/:id/recording` | whoever may change it | Stop: nothing more is gathered until Record; what it gathered stays |
 | `POST /collections/:id/publish` `{access}` | whoever made it | Publish a draft; `409` when it is published already |
 | `GET /collections/:id` | anybody it is shown to | One collection, with `item_count`, how many of its posts the viewer may see |
 | `PATCH /collections/:id` `{title, content, language}` | whoever may change it | Its title and description |
@@ -374,7 +383,7 @@ reference has each, from the code ([curation-service](api/index.html)).
 
 | What | Where |
 | --- | --- |
-| The routes and handlers | `curation-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/requests.go` (posts waiting for approval), `handlers/pins.go`, `handlers/publish.go`, `handlers/generate.go` (auto-generated timelines, tested in `generate_test.go`), `handlers/recording.go` (recording, tested in `recording_test.go`) |
+| The routes and handlers | `curation-service/cmd/api/routes.go`, `handlers/collection.go`, `handlers/items.go`, `handlers/requests.go` (posts waiting for approval), `handlers/pins.go`, `handlers/publish.go`, `handlers/generate.go` and `handlers/recording.go` (recorded timelines, tested in `generate_test.go` and `recording_test.go`) |
 | Suggested collections | `curation-service/cmd/api/handlers/suggestions.go`; the query, `graph-grpc-service/data/repositories/collection_suggestions.go`, asked through `SuggestCollections` on the graph's gRPC service |
 | The author told | `notification-service/cmd/api/handlers/event_edge_item.go` (`itemAdded`, and `collectionPublished` when a draft is published), grouped in `group.go`; a post waiting, `event_edge_item_request.go` |
 | Kept from other servers | `activitypub-service/cmd/api/handlers/collections_in.go`, `ap/collection_in.go` (what is read of one), tested in `collections_in_test.go`; the graph keeps them (`graph-grpc-service/data/repositories/nodes_remote.go`) |

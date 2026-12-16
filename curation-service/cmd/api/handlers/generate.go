@@ -37,14 +37,19 @@ type GenerateRequest struct {
 	// What its posts are, as a custom feed's definition (feeds.md): its
 	// sources, filters and exclusions, under the same rules and limits.
 	Definition json.RawMessage `json:"definition" validate:"required"`
-	// From when, as RFC 3339: "2026-07-10T09:00:00-07:00".
+	// From when, as RFC 3339: "2026-07-10T09:00:00-07:00". Now or in the
+	// past, no further back than the server allows (GET
+	// /timelines/recording).
 	Start string `json:"start" validate:"required,max=40"`
-	// Until when, as RFC 3339; later than the start. One still to come
-	// gathers what was posted up to now.
-	End string `json:"end" validate:"required,max=40"`
-	// With an end still to come, recorded: gathered again "hourly" or
-	// "daily" until its end, as the server allows (recording.go). Left
-	// out, gathered once.
+	// Until when, as RFC 3339, later than the start; left out, it has no
+	// end, and gathers up to now. One still to come gathers up to now too.
+	End string `json:"end" validate:"omitempty,max=40"`
+	// How many days it records, gathering again until then; at most what
+	// the server allows. Left out, it is made stopped: Record runs it
+	// (recording.go).
+	Days int `json:"days" validate:"omitempty,min=1,max=366"`
+	// How often it gathers while it records, "hourly" or "daily", of what
+	// the server allows. Left out, hourly where it may.
 	Every string `json:"every" validate:"omitempty,oneof=hourly daily"`
 }
 
@@ -114,13 +119,9 @@ func (h *CollectionHandler) gather(req *GenerateRequest, viewer *entities.Viewer
 	}
 	def.IncludeReplies = false
 
-	start, startErr := time.Parse(time.RFC3339, req.Start)
-	end, endErr := time.Parse(time.RFC3339, req.End)
-	if startErr != nil || endErr != nil || !start.Before(end) || start.After(now) {
-		return refuse(ErrTimesInvalid, "a start and an end as RFC 3339, the start first and already past")
-	}
-	if end.After(now) {
-		end = now
+	start, end, ok := window(req, now)
+	if !ok {
+		return refuse(ErrTimesInvalid, "a start as RFC 3339, now or past, and an end, if any, after it")
 	}
 
 	// Newest first from the end, a page at a time, until the start.
@@ -153,6 +154,27 @@ func (h *CollectionHandler) gather(req *GenerateRequest, viewer *entities.Viewer
 		last := page[len(page)-1]
 		before = feeds.Cursor{CreatedAt: last.CreatedAt, ID: last.ID}
 	}
+}
+
+// window is what a timeline gathers from: its start to its end, or to now
+// when it has none or its end is still to come. A start not yet come, or
+// an end not after it, is no window.
+func window(req *GenerateRequest, now time.Time) (time.Time, time.Time, bool) {
+	start, err := time.Parse(time.RFC3339, req.Start)
+	if err != nil || start.After(now) {
+		return start, now, false
+	}
+	end := now
+	if req.End != "" {
+		until, err := time.Parse(time.RFC3339, req.End)
+		if err != nil || !start.Before(until) {
+			return start, now, false
+		}
+		if until.Before(now) {
+			end = until
+		}
+	}
+	return start, end, true
 }
 
 // oldestFirst turns a feed's page, newest first, around.
@@ -188,7 +210,11 @@ func (h *CollectionHandler) PreviewGenerate(c echo.Context) error {
 		return c.NoContent(http.StatusTooManyRequests)
 	}
 
-	found := h.gather(&req.Generate, viewer, time.Now())
+	now := time.Now()
+	if refusal := h.recordingRefusal(&req.Generate, now); refusal != nil {
+		return c.JSON(http.StatusUnprocessableEntity, refusal)
+	}
+	found := h.gather(&req.Generate, viewer, now)
 	if found.status != 0 {
 		if found.refusal != nil {
 			return c.JSON(found.status, found.refusal)

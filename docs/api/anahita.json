@@ -7286,19 +7286,24 @@
       "curation.GenerateRequest": {
         "description": "GenerateRequest is what a timeline gathers as it is made.",
         "properties": {
+          "days": {
+            "description": "How many days it records, gathering again until then; at most what the server allows. Left out, it is made stopped: Record runs it (recording.go).",
+            "format": "int64",
+            "type": "integer"
+          },
           "definition": {
             "description": "What its posts are, as a custom feed's definition (feeds.md): its sources, filters and exclusions, under the same rules and limits."
           },
           "end": {
-            "description": "Until when, as RFC 3339; later than the start. One still to come gathers what was posted up to now.",
+            "description": "Until when, as RFC 3339, later than the start; left out, it has no end, and gathers up to now. One still to come gathers up to now too.",
             "type": "string"
           },
           "every": {
-            "description": "With an end still to come, recorded: gathered again \"hourly\" or \"daily\" until its end, as the server allows (recording.go). Left out, gathered once.",
+            "description": "How often it gathers while it records, \"hourly\" or \"daily\", of what the server allows. Left out, hourly where it may.",
             "type": "string"
           },
           "start": {
-            "description": "From when, as RFC 3339: \"2026-07-10T09:00:00-07:00\".",
+            "description": "From when, as RFC 3339: \"2026-07-10T09:00:00-07:00\". Now or in the past, no further back than the server allows (GET /timelines/recording).",
             "type": "string"
           }
         },
@@ -7306,6 +7311,7 @@
           "definition",
           "start",
           "end",
+          "days",
           "every"
         ],
         "type": "object"
@@ -7343,8 +7349,13 @@
       "curation.RecordingLimits": {
         "description": "RecordingLimits is what the server allows a recording.",
         "properties": {
+          "back_days": {
+            "description": "How far back its start may be, in days.",
+            "format": "int64",
+            "type": "integer"
+          },
           "days": {
-            "description": "How far ahead its end may be, in days.",
+            "description": "How many days each Record runs at most.",
             "format": "int64",
             "type": "integer"
           },
@@ -7361,29 +7372,69 @@
         },
         "required": [
           "every",
-          "days"
+          "days",
+          "back_days"
         ],
         "type": "object"
       },
       "curation.RecordingResponse": {
-        "description": "RecordingResponse is a timeline's recording, for its maker.",
+        "description": "RecordingResponse is a timeline's recording, for whoever may change it.",
         "properties": {
+          "days": {
+            "description": "How many days each Record runs.",
+            "format": "int64",
+            "type": "integer"
+          },
           "end": {
             "format": "date-time",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "every": {
             "type": "string"
           },
           "next": {
-            "description": "When it is next gathered.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recording": {
+            "description": "Whether it is recording now.",
+            "type": "boolean"
+          },
+          "run_from": {
+            "description": "The run under way, from when until when, and its next gathering; null while it is stopped.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "run_until": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start": {
+            "description": "Its window: from its start until its end, or, with none, now.",
             "format": "date-time",
             "type": "string"
           }
         },
         "required": [
-          "every",
+          "recording",
+          "start",
           "end",
+          "days",
+          "every",
+          "run_from",
+          "run_until",
           "next"
         ],
         "type": "object"
@@ -45953,7 +46004,7 @@
                 }
               }
             },
-            "description": "`times_invalid`: not RFC 3339, the end first, or a start still to come; `too_many_posts`: more than 100 posts; `near_live`: an area around wherever the reader is; `every_invalid`: a recording this server does not allow, or with an end already past; `recording_too_long`: an end further ahead than the server allows; or any of a custom feed's reasons (feeds.md), as `too_broad`"
+            "description": "`times_invalid`: not RFC 3339, an end before the start, or a start still to come; `start_too_early`: a start further back than the server allows; `too_many_posts`: more than 100 posts; `near_live`: an area around wherever the reader is; `every_invalid`: a way of recording this server does not allow; `recording_too_long`: more days than the server lets a recording run; or any of a custom feed's reasons (feeds.md), as `too_broad`"
           },
           "429": {
             "description": "the viewer gathered 60 times in the last hour"
@@ -45974,7 +46025,7 @@
     },
     "/timelines/recording": {
       "get": {
-        "description": "How often a timeline made with `generate` and an end still to come may be gathered again, `hourly`, `daily` or both, and how many days ahead its end may be, as this server allows (`CURATION_RECORDING_EVERY`, `CURATION_RECORDING_DAYS`). `every` empty: nothing is recorded here.\n\nWho may call it: anyone, signed in or not.",
+        "description": "How often a recorded timeline, one made with `generate`, is gathered again while it records, `hourly`, `daily` or both, hourly where it may; how many days each Record runs at most; and how many days back its start may be, as this server allows (`CURATION_RECORDING_EVERY`, `CURATION_RECORDING_DAYS`, `CURATION_RECORDING_BACK_DAYS`). `every` empty: nothing is recorded here.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getTimelinesRecording",
         "responses": {
           "200": {
@@ -47236,7 +47287,7 @@
     },
     "/timelines/{id}/recording": {
       "delete": {
-        "description": "What it gathered stays in it.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Nothing more is gathered until Record; what it gathered stays in it.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "deleteTimelinesByIdRecording",
         "parameters": [
           {
@@ -47252,7 +47303,7 @@
         ],
         "responses": {
           "204": {
-            "description": "it is recorded no more"
+            "description": "it is stopped"
           },
           "400": {
             "description": "the request is not well formed, or a value in it is not one it may be"
@@ -47264,7 +47315,7 @@
             "description": "the viewer may not do this"
           },
           "404": {
-            "description": "no such timeline, none being recorded, or not the viewer's to change"
+            "description": "no such timeline, not a recorded one, or not the viewer's to change"
           }
         },
         "security": [
@@ -47274,15 +47325,15 @@
             ]
           }
         ],
-        "summary": "Stop recording a timeline",
+        "summary": "Stop",
         "tags": [
           "timelines"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).DeleteRecording",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).StopRecording",
         "x-viewer": "signed_in"
       },
       "get": {
-        "description": "How often it is gathered again, until when, and when next, for whoever may change the timeline.\n\nWho may call it: somebody signed in.",
+        "description": "Its window, its days, whether it is recording, and its run's start, end and next gathering, for whoever may change the timeline.\n\nWho may call it: somebody signed in.",
         "operationId": "getTimelinesByIdRecording",
         "parameters": [
           {
@@ -47314,7 +47365,7 @@
             "description": "no token, or one that has expired"
           },
           "404": {
-            "description": "no such timeline, none being recorded, or not the viewer's to change"
+            "description": "no such timeline, not a recorded one, or not the viewer's to change"
           }
         },
         "security": [
@@ -47327,6 +47378,72 @@
           "timelines"
         ],
         "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).ReadRecording",
+        "x-viewer": "signed_in"
+      },
+      "post": {
+        "description": "Runs it for its days from now, or until its end if that comes first: its whole window is gathered at once, what was posted while it was stopped too, then again at its times. Counted against the same limit as a timeline made with terms.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "operationId": "postTimelinesByIdRecording",
+        "parameters": [
+          {
+            "description": "The timeline's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/curation.RecordingResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "no such timeline, not a recorded one, or not the viewer's to change"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`every_invalid`: this server records nothing"
+          },
+          "429": {
+            "description": "the viewer gathered 60 times in the last hour"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:write"
+            ]
+          }
+        ],
+        "summary": "Record",
+        "tags": [
+          "timelines"
+        ],
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).StartRecording",
         "x-viewer": "signed_in"
       }
     },
@@ -47903,7 +48020,7 @@
         "x-viewer": "anyone"
       },
       "post": {
-        "description": "Empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time; or, with `generate`, it gathers as it is made the posts a custom feed's definition finds between a start and an end, as the viewer may see them, each at the minute it was posted, and is a draft; with `every` and an end still to come, it is recorded, gathered again until its end (`GET /timelines/recording`). The definition is a feed's, under the same rules and limits (feeds.md). Its cover is put up as any post's is (`POST /covers/{id}/`). With `draft`, it is seen by whoever made it alone, and nobody is told of it and nothing of it is sent to other servers until it is published (`POST /timelines/{id}/publish`).\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "Empty, with a title and, if it says, what it gathers: posts are put in it afterwards, one at a time; or, with `generate`, it gathers as it is made the posts a custom feed's definition finds between a start and an end, as the viewer may see them, each at the minute it was posted, and is a draft. It is a recorded timeline: with `days`, it is gathered again while it records, for those days or until its end; without, it is made stopped, for Record (`POST /timelines/{id}/recording`). The definition is a feed's, under the same rules and limits (feeds.md). Its cover is put up as any post's is (`POST /covers/{id}/`). With `draft`, it is seen by whoever made it alone, and nobody is told of it and nothing of it is sent to other servers until it is published (`POST /timelines/{id}/publish`).\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "postTimelinesByOwnerId",
         "parameters": [
           {
@@ -48128,7 +48245,7 @@
                 }
               }
             },
-            "description": "`times_invalid`: not RFC 3339, the end first, or a start still to come; `too_many_posts`: more than 100 posts; `near_live`: an area around wherever the reader is; `every_invalid`: a recording this server does not allow, or with an end already past; `recording_too_long`: an end further ahead than the server allows; or any of a custom feed's reasons (feeds.md), as `too_broad`"
+            "description": "`times_invalid`: not RFC 3339, an end before the start, or a start still to come; `start_too_early`: a start further back than the server allows; `too_many_posts`: more than 100 posts; `near_live`: an area around wherever the reader is; `every_invalid`: a way of recording this server does not allow; `recording_too_long`: more days than the server lets a recording run; or any of a custom feed's reasons (feeds.md), as `too_broad`"
           },
           "429": {
             "description": "the viewer gathered 60 times in the last hour"

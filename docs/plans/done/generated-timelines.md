@@ -62,7 +62,7 @@ once: what was posted, matching a feed's terms, between two moments.
 5. **Never wider than a reader's view:** a published timeline shows each
    post only to whoever could see it anyway, as every timeline does.
 
-The reference is [Auto-generated timelines](../../collections.md#auto-generated-timelines).
+The reference is [Recorded timelines](../../collections.md#recorded-timelines).
 
 ## Still open
 

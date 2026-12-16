@@ -631,11 +631,12 @@ Only where `import-export-service` and its worker run. See
 ## Recording timelines
 
 Read by curation-service, which needs `DSN` and the [TLS to
-MySQL](#tls-to-mysql) settings for them. What a timeline that keeps
-gathering until its end may ask for; its maker picks within it. See
+MySQL](#tls-to-mysql) settings for them. What a recorded timeline may ask
+for; its maker picks its days within it. See
 [Collections](collections.md#recording).
 
 | Variable | Value |
 | --- | --- |
-| `CURATION_RECORDING_EVERY` | How often a timeline may be gathered again: `hourly`, `daily`, or both, joined by a comma. `hourly,daily` unless said; anything else is left out, and nothing left means no recording |
-| `CURATION_RECORDING_DAYS` | How many days ahead a recording's end may be. 10 unless said |
+| `CURATION_RECORDING_EVERY` | How often a recorded timeline may gather again: `hourly`, `daily`, or both, joined by a comma; hourly where it may. `hourly,daily` unless said; anything else is left out, and nothing left means no recording |
+| `CURATION_RECORDING_DAYS` | How many days each Record runs at most. 10 unless said |
+| `CURATION_RECORDING_BACK_DAYS` | How many days back a recorded timeline's start may be. 30 unless said |

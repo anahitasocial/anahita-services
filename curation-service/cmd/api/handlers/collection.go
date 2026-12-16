@@ -296,12 +296,11 @@ func (h *CollectionHandler) Add(c echo.Context) error {
 			log.Println(err)
 			return c.NoContent(http.StatusInternalServerError)
 		}
-		// Recorded: gathered again until its end.
-		if req.Generate.Every != "" {
-			if err := h.startRecording(medium, req.Generate, found.posts, viewer, time.Now()); err != nil {
-				log.Println(err)
-				return c.NoContent(http.StatusInternalServerError)
-			}
+		// Recorded: running for its days if they were given, stopped
+		// for Record otherwise.
+		if err := h.startRecording(medium, req.Generate, found.posts, viewer, time.Now()); err != nil {
+			log.Println(err)
+			return c.NoContent(http.StatusInternalServerError)
 		}
 	}
 
