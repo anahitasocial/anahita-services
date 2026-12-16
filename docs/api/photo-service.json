@@ -1313,6 +1313,23 @@
         ],
         "type": "object"
       },
+      "PostTooLong": {
+        "description": "PostTooLong is that refusal, with the limit gone past.",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "max_length": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "error",
+          "max_length"
+        ],
+        "type": "object"
+      },
       "QuoteEmbed": {
         "description": "QuoteEmbed is what a note that quotes a post carries about it: the post, when this viewer may see it, or why it is not shown.",
         "properties": {
@@ -1708,7 +1725,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "a picture refused; or `post_too_long`, with `max_length`: words longer than the profile's posts may be, 300 where it has a Bluesky account connected, whoever the post is for"
           }
         },
         "security": [
@@ -2458,6 +2475,16 @@
           },
           "410": {
             "description": "it answers a reply that was removed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostTooLong"
+                }
+              }
+            },
+            "description": "`post_too_long`, with `max_length`: words longer than the profile's posts may be, 300 where it has a Bluesky account connected, whoever the post is for"
           }
         },
         "security": [
@@ -3127,7 +3154,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "a picture refused; or `post_too_long`, with `max_length`: words longer than the profile's posts may be, 300 where it has a Bluesky account connected, whoever the post is for"
           }
         },
         "security": [

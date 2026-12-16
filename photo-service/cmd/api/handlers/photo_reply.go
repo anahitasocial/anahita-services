@@ -97,6 +97,11 @@ func (h *photoHandler) AddReply(c echo.Context) error {
 
 	reply := placeholderPhoto(author, viewer)
 	reply.Body = req.Content
+	// No longer than its profile's posts may be: 300 where it has a
+	// Bluesky account connected, whoever it is for (anahita-web row 224).
+	if limit := handlers.TooLong(c.Request().Context(), h.Limits, reply, reply.Body); limit > 0 {
+		return handlers.RefuseTooLong(c, limit)
+	}
 	reply.Enabled = true
 	reply.CommentStatus = true
 	reply.AllowDownload = handlers.DefaultAllowDownload(nil, author)

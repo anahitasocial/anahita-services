@@ -7,6 +7,7 @@ import (
 
 	"anahita-libs/apidoc"
 	libs_constants "anahita-libs/constants"
+	an_handlers "anahita-libs/handlers"
 	"anahita-libs/requests"
 	"anahita-libs/responses"
 
@@ -166,7 +167,8 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"follow failed or was given up").
 		Sends(http.StatusRequestEntityTooLarge, handlers.UploadTooLarge{}).
 		Sends(http.StatusUnsupportedMediaType, responses.Refusal{}, "`not_a_video`").
-		Sends(http.StatusUnprocessableEntity, responses.AudienceRefusal{}).
+		Sends(http.StatusUnprocessableEntity, responses.AudienceRefusal{},
+			"`access_not_allowed`, with the audiences it may have; or "+an_handlers.PostTooLongWhy).
 		Sends(http.StatusTooManyRequests, responses.Refusal{},
 			"`too_many`: as many as may be begun in a day")
 
@@ -195,6 +197,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Scope(write).
 		Takes(&handlers.VideoEditRequest{}).
 		Sends(http.StatusOK, responses.MediumNode{}).
+		Sends(http.StatusUnprocessableEntity, an_handlers.PostTooLong{}, an_handlers.PostTooLongWhy).
 		Sends(http.StatusBadRequest, responses.Refusal{},
 			"`language_invalid`; or not well formed, without a body").
 		Refuses(http.StatusForbidden, "the viewer may not change it").

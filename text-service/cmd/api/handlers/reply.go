@@ -236,6 +236,12 @@ func (h *mediumHandler) newReply(c echo.Context, parentID int64, req *ReplyAddRe
 	// administrator is the channel's.
 	an_handlers.OwnReply(thread, reply, viewer)
 
+	// No longer than its profile's posts may be: 300 where it has a
+	// Bluesky account connected, whoever it is for (anahita-web row 224).
+	if limit := an_handlers.TooLong(c.Request().Context(), h.Limits, reply, reply.Body); limit > 0 {
+		return nil, nil, func() error { return an_handlers.RefuseTooLong(c, limit) }
+	}
+
 	return reply, thread, nil
 }
 

@@ -209,6 +209,11 @@ func (h *photoHandler) Edit(c echo.Context) error {
 	medium.Name = req.Title
 	medium.Alias = slug.Make(medium.Name)
 	medium.Body = req.Content
+	// No longer than its profile's posts may be: 300 where it has a
+	// Bluesky account connected, whoever it is for (anahita-web row 224).
+	if limit := an_handlers.TooLong(c.Request().Context(), h.Limits, medium, medium.Body); limit > 0 {
+		return an_handlers.RefuseTooLong(c, limit)
+	}
 
 	// The language the author says it is written in. Not saying is not an
 	// error; a tag that is not one is.
@@ -442,6 +447,11 @@ func (h *photoHandler) Add(c echo.Context) error {
 
 	// On a channel, the channel's own, written by one of its admins.
 	an_handlers.OwnPost(medium, viewer.ID)
+	// No longer than its profile's posts may be: 300 where it has a
+	// Bluesky account connected, whoever it is for (anahita-web row 224).
+	if limit := an_handlers.TooLong(c.Request().Context(), h.Limits, medium, medium.Body); limit > 0 {
+		return an_handlers.RefuseTooLong(c, limit)
+	}
 	medium, err = h.Srv.MediaGRPC.AddWithLocations(medium, viewer, req.LocationIDs)
 	// A group's or an event's rules changed since they agreed: agreed to
 	// again first (roadmap row 102, part 5c).

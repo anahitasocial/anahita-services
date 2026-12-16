@@ -10,6 +10,32 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Upgrading
+
+- Migration `20261216000006_atproto_sent_parts_dropped`, run by the
+  migration job, takes `part` out of `atproto_sent` and of its unique key,
+  and forgets the parts of long notes sent to Bluesky as threads by
+  v1.18.0. Those parts stay on Bluesky; deleting or changing the note here
+  no longer reaches them.
+
+### Changed
+
+- A note, a reply, a thread's notes and the words of a photo, video or
+  audio post are held to 300 characters on a profile with a Bluesky
+  account connected, a person's or a channel's, whoever the post is for:
+  longer words are refused with 422 and `post_too_long`, with
+  `max_length`, and nothing is saved. The composer counts the same, and a
+  thread is the writer's to split. text-, photo- and video-service ask
+  atproto-service, over the installation's own calls, only for words over
+  300; without it, or while it is down, they hold posts to 500 as before.
+
+### Removed
+
+- A long note is no longer sent to Bluesky as a thread of its own, split
+  by the server (v1.18.0): its writer splits it, in the composer.
+
 ## v1.18.0 Birth, 2026-12-16
 
 ### Upgrading

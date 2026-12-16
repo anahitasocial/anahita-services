@@ -89,3 +89,35 @@ func TestAServerReportComesBack(t *testing.T) {
 		t.Errorf("too many: %v", err)
 	}
 }
+
+// How long a profile's posts may be comes back as the service said, and a
+// service that cannot say is an error, never a limit.
+func TestAPostLimitComesBack(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET "+PostLimitsPath, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Query().Get("profile_id") {
+		case "7":
+			AnswerPostLimit(w, 300)
+		case "9":
+			http.Error(w, "", http.StatusInternalServerError)
+		default:
+			AnswerPostLimit(w, 0)
+		}
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+	host, port, _ := net.SplitHostPort(server.Listener.Addr().String())
+
+	client := &Client{http: &http.Client{Timeout: time.Second}, scheme: "http", port: port}
+	ctx := context.Background()
+
+	if limit, err := client.PostLimit(ctx, host, 7); err != nil || limit != 300 {
+		t.Errorf("connected: %d %v, want 300", limit, err)
+	}
+	if limit, err := client.PostLimit(ctx, host, 8); err != nil || limit != 0 {
+		t.Errorf("not connected: %d %v, want 0", limit, err)
+	}
+	if _, err := client.PostLimit(ctx, host, 9); !errors.Is(err, ErrFailed) {
+		t.Errorf("a service that cannot say: %v, want ErrFailed", err)
+	}
+}

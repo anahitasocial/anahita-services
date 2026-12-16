@@ -152,6 +152,16 @@ func (h *noteHandler) AddReplyThread(c echo.Context) error {
 // `first` checked; `allowDownload` is what its writer said of the first
 // part's pictures.
 func (h *noteHandler) addThread(c echo.Context, parentID int64, first *entities.AnahitaNode, all []ThreadPart, locationIDs []int64, allowDownload *bool, viewer *entities.Viewer) error {
+	// The notes after the first, held to the first's limit, which was
+	// checked as a post or a reply is (anahita-web row 224).
+	rest := make([]string, 0, len(all)-1)
+	for _, each := range all[1:] {
+		rest = append(rest, each.Content)
+	}
+	if limit := an_handlers.TooLong(c.Request().Context(), h.Limits, first, rest...); limit > 0 {
+		return an_handlers.RefuseTooLong(c, limit)
+	}
+
 	parts := []*entities.AnahitaNode{first}
 	for _, each := range all[1:] {
 		part, refuse := h.nextPart(c, first, each, viewer)

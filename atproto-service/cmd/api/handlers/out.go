@@ -390,7 +390,5 @@ func (h *Handlers) localRemoved(ctx context.Context, nodeID int64) error {
 			return err
 		}
 	}
-	// The parts after it, when it went as a thread of its own (roadmap
-	// row 224 of anahita-web).
-	return h.takeBackParts(ctx, nodeID)
+	return nil
 }

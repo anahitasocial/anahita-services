@@ -2403,6 +2403,23 @@
         ],
         "type": "object"
       },
+      "PostTooLong": {
+        "description": "PostTooLong is that refusal, with the limit gone past.",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "max_length": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "error",
+          "max_length"
+        ],
+        "type": "object"
+      },
       "Preview": {
         "description": "Preview is what was read off a page.",
         "properties": {
@@ -31838,6 +31855,16 @@
           },
           "410": {
             "description": "a reply that was removed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostTooLong"
+                }
+              }
+            },
+            "description": "`post_too_long`, with `max_length`: words longer than the profile's posts may be, 300 where it has a Bluesky account connected, whoever the post is for"
           }
         },
         "security": [
@@ -32784,6 +32811,16 @@
           },
           "410": {
             "description": "it answers a reply that was removed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostTooLong"
+                }
+              }
+            },
+            "description": "`post_too_long`, with `max_length`: words longer than the profile's posts may be, 300 where it has a Bluesky account connected, whoever the post is for"
           }
         },
         "security": [
@@ -32891,7 +32928,7 @@
                 }
               }
             },
-            "description": "`too_many_files`, `file_repeated`, `alt_text_too_long` or `focal_point_invalid`, with `max`"
+            "description": "`too_many_files`, `file_repeated`, `alt_text_too_long` or `focal_point_invalid`, with `max`; or `post_too_long`, with `max_length`: words longer than the profile's posts may be, 300 where it has a Bluesky account connected, whoever the post is for"
           }
         },
         "security": [
@@ -33218,7 +33255,7 @@
                 }
               }
             },
-            "description": "`access_not_allowed`, with the audiences it may have; or, as a photo post's pictures are refused, `too_many_files`, `file_repeated`, `alt_text_too_long` or `focal_point_invalid`, with `max`"
+            "description": "`access_not_allowed`, with the audiences it may have; or, as a photo post's pictures are refused, `too_many_files`, `file_repeated`, `alt_text_too_long` or `focal_point_invalid`, with `max`; or `post_too_long`, with `max_length`: words longer than the profile's posts may be, 300 where it has a Bluesky account connected, whoever the post is for"
           }
         },
         "security": [
@@ -33507,7 +33544,7 @@
         "x-viewer": "anyone"
       },
       "post": {
-        "description": "With `quote_id`, a quote: the post is carried under the note's words, as its author's quote policy lets. With `link_preview_url`, the card of a link the writer was shown; what the card says is what this installation read, never what is sent.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
+        "description": "With `quote_id`, a quote: the post is carried under the note's words, as its author's quote policy lets. With `link_preview_url`, the card of a link the writer was shown; what the card says is what this installation read, never what is sent. Words longer than the profile's posts may be, 300 where it has a Bluesky account connected, are refused with 422 and `post_too_long`, with `max_length`.\n\nWho may call it: somebody signed in, with a token that carries `media:write`.",
         "operationId": "postNotesByOwnerId",
         "parameters": [
           {
@@ -39687,7 +39724,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "a picture refused; or `post_too_long`, with `max_length`: words longer than the profile's posts may be, 300 where it has a Bluesky account connected, whoever the post is for"
           }
         },
         "security": [
@@ -40437,6 +40474,16 @@
           },
           "410": {
             "description": "it answers a reply that was removed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostTooLong"
+                }
+              }
+            },
+            "description": "`post_too_long`, with `max_length`: words longer than the profile's posts may be, 300 where it has a Bluesky account connected, whoever the post is for"
           }
         },
         "security": [
@@ -41106,7 +41153,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "a picture refused; or `post_too_long`, with `max_length`: words longer than the profile's posts may be, 300 where it has a Bluesky account connected, whoever the post is for"
           }
         },
         "security": [
@@ -51204,6 +51251,16 @@
           },
           "404": {
             "description": "there is no such post"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostTooLong"
+                }
+              }
+            },
+            "description": "`post_too_long`, with `max_length`: words longer than the profile's posts may be, 300 where it has a Bluesky account connected, whoever the post is for"
           }
         },
         "security": [
@@ -52617,7 +52674,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "`access_not_allowed`, with the audiences it may have; or `post_too_long`, with `max_length`: words longer than the profile's posts may be, 300 where it has a Bluesky account connected, whoever the post is for"
           },
           "429": {
             "content": {

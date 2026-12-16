@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	an_handlers "anahita-libs/handlers"
 	"anahita-libs/ratelimit"
 	"video/cmd/api/permissions"
 	"video/config"
@@ -20,6 +21,10 @@ type Env struct {
 	// and whether a server is one this site refuses.
 	Elsewhere repositories.ElsewhereInterface
 	Refused   func(host string) bool
+	// How long a profile's posts may be, where a network it posts to takes
+	// less than posts.MaxLength (anahita-web row 224): asked of
+	// atproto-service.
+	Limits an_handlers.PostLimits
 }
 
 type Handlers struct {

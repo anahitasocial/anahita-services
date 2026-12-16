@@ -7,6 +7,7 @@ import (
 
 	"anahita-libs/apidoc"
 	libs_constants "anahita-libs/constants"
+	an_handlers "anahita-libs/handlers"
 	"anahita-libs/requests"
 	"anahita-libs/responses"
 
@@ -80,7 +81,8 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Scope(write).
 		Takes(&handlers.PhotoEditRequest{}).
 		Sends(http.StatusOK, responses.MediumNode{}).
-		Sends(http.StatusUnprocessableEntity, handlers.FilesRefusal{}).
+		Sends(http.StatusUnprocessableEntity, handlers.FilesRefusal{},
+			"a picture refused; or "+an_handlers.PostTooLongWhy).
 		Refuses(http.StatusForbidden, "the viewer may not change it").
 		Refuses(http.StatusNotFound, "there is no such post")
 
@@ -93,7 +95,8 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Scope(write).
 		Takes(handlers.NewPhotoAddRequest()).
 		Sends(http.StatusCreated, responses.MediumNode{}).
-		Sends(http.StatusUnprocessableEntity, handlers.FilesRefusal{}).
+		Sends(http.StatusUnprocessableEntity, handlers.FilesRefusal{},
+			"a picture refused; or "+an_handlers.PostTooLongWhy).
 		Refuses(http.StatusForbidden, "the viewer may not post here").
 		Refuses(http.StatusNotFound, "there is no such profile")
 
@@ -107,6 +110,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Scope(write).
 		Takes(&handlers.PhotoReplyRequest{}).
 		Sends(http.StatusCreated, responses.MediumNode{}).
+		Sends(http.StatusUnprocessableEntity, an_handlers.PostTooLong{}, an_handlers.PostTooLongWhy).
 		Refuses(http.StatusForbidden, "the viewer may not reply here").
 		Refuses(http.StatusNotFound, "there is no such post the viewer may see").
 		Refuses(http.StatusGone, "it answers a reply that was removed")

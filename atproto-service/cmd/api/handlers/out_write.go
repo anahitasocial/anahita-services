@@ -16,7 +16,6 @@ import (
 	"log"
 	"strings"
 	"time"
-	"unicode/utf8"
 )
 
 // Write does one thing from the queue. What it answers decides whether
@@ -85,7 +84,7 @@ func (h *Handlers) Write(ctx context.Context, delivery federation.Delivery) erro
 		// What is to be written, made now: a post's words as they are
 		// now, what it answers as Bluesky names it now, and its pictures
 		// given to the account's server first.
-		record, rest, err := h.record(ctx, w, func(content []byte, mimeType string) (*bsky.OutBlob, error) {
+		record, err := h.record(ctx, w, func(content []byte, mimeType string) (*bsky.OutBlob, error) {
 			return h.Writer.UploadBlob(ctx, account.PDS, token, content, mimeType)
 		}, func(ctx context.Context, size int64, read bsky.VideoPart) (*bsky.OutBlob, error) {
 			return h.Writer.UploadVideo(ctx, account.PDS, token, size, read)
@@ -93,16 +92,7 @@ func (h *Handlers) Write(ctx context.Context, delivery federation.Delivery) erro
 		if err != nil || record == nil {
 			return err
 		}
-		if err := h.Writer.CreateRecord(ctx, account.PDS, token, account.DID, w.Collection, w.RKey, record); err != nil {
-			return err
-		}
-		// The rest of a note too long for one post, as a thread of its
-		// own under it (roadmap row 224 of anahita-web).
-		if w.Collection != bsky.PostCollection {
-			return nil
-		}
-		_, err = h.writeParts(ctx, account, token, w, rest, false)
-		return err
+		return h.Writer.CreateRecord(ctx, account.PDS, token, account.DID, w.Collection, w.RKey, record)
 	}
 
 	token, err := h.token(ctx, account, false)
@@ -189,12 +179,9 @@ func writtenAt(note *entities.AnahitaNode) time.Time {
 	return at.Add(time.Duration(note.ID%1000) * time.Millisecond)
 }
 
-// record makes what is written for a like, a repost or a post: and for a
-// note too long for one post on Bluesky, the parts after it, each to be
-// written as an answer to the one before (roadmap row 224 of
-// anahita-web). Nil, and no error, when there is no longer anything to
-// write.
-func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video videoUploader) (any, []*bsky.OutPost, error) {
+// record makes what is written for a like, a repost or a reply. Nil, and
+// no error, when there is no longer anything to write.
+func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video videoUploader) (any, error) {
 	var (
 		subject, root *bsky.Ref
 		err           error
@@ -202,41 +189,34 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video 
 	if w.Subject != "" {
 		subject, root, err = h.refOf(ctx, w.Subject)
 		if errors.Is(err, errNotWrittenYet) {
-			return nil, nil, err
+			return nil, err
 		}
 		if errors.Is(err, bsky.ErrNobody) {
 			// What it was of is gone from Bluesky.
-			return nil, nil, federation.Permanent(err)
+			return nil, federation.Permanent(err)
 		}
 		if err != nil {
-			return nil, nil, err
-		}
-		// A reply to a post that went as a thread of its own answers its
-		// last part, where the thread goes on (roadmap row 224 of
-		// anahita-web).
-		if w.Collection == bsky.PostCollection {
-			subject = h.lastPartOf(ctx, subject)
+			return nil, err
 		}
 	} else if w.Collection != bsky.PostCollection {
-		return nil, nil, federation.Permanent(errors.New("a like or a repost of nothing"))
+		return nil, federation.Permanent(errors.New("a like or a repost of nothing"))
 	}
 
 	if w.Collection != bsky.PostCollection {
-		return &bsky.OutSubject{Type: w.Collection, Subject: *subject, CreatedAt: bsky.Stamp(h.now())}, nil, nil
+		return &bsky.OutSubject{Type: w.Collection, Subject: *subject, CreatedAt: bsky.Stamp(h.now())}, nil
 	}
 
 	note, err := h.Nodes.Read(w.NodeID)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	if note == nil || note.ID == 0 || note.DeletedAt != nil || !note.Enabled {
 		// Deleted before it was written.
-		return nil, nil, nil
+		return nil, nil
 	}
 	// The post that leads to an event's page (events_out.go).
 	if note.Type == constants.NodeActorEventEntityType {
-		event, err := h.eventPost(note, upload)
-		return event, nil, err
+		return h.eventPost(note, upload)
 	}
 	words := note.Body
 	// A video post's title comes first, as its own line, and an article's
@@ -249,12 +229,10 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video 
 	}
 	post := bsky.NewOutPost(words, note.Language, writtenAt(note))
 	// Who it names, as mentions there, or links (roadmap row 199).
-	mentioned := h.mentioned(ctx, note)
-	post.WithMentions(mentioned)
+	post.WithMentions(h.mentioned(ctx, note))
 	// Its content warning, as the self-label of its kind; Other, in its
 	// author's words, has none on Bluesky (roadmap row 122).
-	label := entities.WarningLabel(note.Warning)
-	post.WithLabel(label)
+	post.WithLabel(entities.WarningLabel(note.Warning))
 	// More pictures than Bluesky takes.
 	morePictures := false
 	if subject != nil {
@@ -264,14 +242,14 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video 
 	if note.Type == constants.NodeMediumPhotoEntityType {
 		more, err := h.withPictures(post, note, upload)
 		if err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 		morePictures = more
 	}
 	// Its video, when it is a video post.
 	if note.Type == videos.NodeType {
 		if err := h.withVideo(ctx, post, note, upload, video); err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 	}
 	// An article is read here, whatever its length: its card leads to it,
@@ -289,7 +267,7 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video 
 	if note.Type == videos.AudioNodeType {
 		sent, err := h.withSound(ctx, post, note, video)
 		if err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 		if !sent {
 			post.WithCard(h.Site.Web(webPathOf(note)), listenTitle(h.Site.Domain, note), strings.TrimSpace(note.Name), h.audioCard(note, upload))
@@ -301,39 +279,13 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video 
 	address, quoted := h.quotedAddress(note)
 	quotedRef, err := h.quotedRef(ctx, quoted, address)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	if note.QuoteID > 0 && !note.QuoteDetached && quoted != nil && quotedRef == nil {
-		return nil, nil, nil
+		return nil, nil
 	}
 	if post.Text == "" && post.Embed == nil {
-		return nil, nil, nil
-	}
-	// Too long for one post: the rest goes as a thread of its own under
-	// it, never cut with a link back (roadmap row 224 of anahita-web).
-	// With more pictures than Bluesky takes, the first part leaves room
-	// for the link to all of them. Not an article, a collection or a
-	// sound read here, which go with a card to them, nor a channel's note
-	// from its feed, which keeps the card of its link.
-	var rest []*bsky.OutPost
-	room := bsky.PostMax
-	if morePictures {
-		room -= utf8.RuneCountInString("\n\n" + strings.TrimPrefix(h.Site.Web(webPathOf(note)), "https://"))
-	}
-	splits := !permissions.FromFeed(note.Meta) && (post.Embed == nil || post.Embed.Type != "app.bsky.embed.external")
-	if splits && (post.Cut || utf8.RuneCountInString(post.Text) > room) {
-		parts := bsky.SplitWords(words, room)
-		if len(parts) > 1 {
-			head := bsky.NewOutPost(parts[0], note.Language, writtenAt(note))
-			post.Text, post.Facets, post.Cut = head.Text, head.Facets, head.Cut
-			post.WithMentions(mentioned)
-			for i, words := range parts[1:] {
-				part := bsky.NewOutPost(words, note.Language, writtenAt(note).Add(time.Duration(i+1)*time.Millisecond))
-				part.WithMentions(mentioned)
-				part.WithLabel(label)
-				rest = append(rest, part)
-			}
-		}
+		return nil, nil
 	}
 	// Cut to what Bluesky takes: the card is of the post itself, here,
 	// where the rest of it is (the user, 2026-10-17), when it carries
@@ -358,5 +310,5 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video 
 	if card := linkpreviews.FromMeta(note.Meta); card != nil && post.Embed == nil {
 		post.WithCard(card.URL, card.Title, card.Description, h.cardPicture(card.ImageKey, upload))
 	}
-	return post, rest, nil
+	return post, nil
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"anahita-libs/servicecalls"
@@ -15,13 +16,41 @@ import (
 // find somebody on Bluesky, or a post, and keep it. As the profile search
 // does, but for no one signed in, and with no limit of a person's: the
 // caller (import-export-worker) paces itself. And send a report on to
-// Bluesky, as the person who made it (row 177, reports_out.go).
+// Bluesky, as the person who made it (row 177, reports_out.go). And say
+// how long a profile's posts may be, to the services that take them
+// (anahita-web row 224).
 func (h *Handlers) InternalRoutes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET "+servicecalls.PeoplePath, h.internalPerson)
 	mux.HandleFunc("GET "+servicecalls.PostsPath, h.internalPost)
 	mux.HandleFunc("POST "+servicecalls.ReportsPath, h.internalReport)
+	mux.HandleFunc("GET "+servicecalls.PostLimitsPath, h.internalPostLimit)
 	return mux
+}
+
+// internalPostLimit says how long a profile's posts may be: Bluesky's 300
+// for a profile whose account there is connected and working, a person's
+// or a channel's, since its posts go there too, as one post each, whoever
+// they are for (anahita-web row 224); 0, no limit of this service's, for
+// any other, and where nothing is written to Bluesky. As the composer
+// counts (the settings' connected and not broken).
+func (h *Handlers) internalPostLimit(w http.ResponseWriter, r *http.Request) {
+	profileID, _ := strconv.ParseInt(r.URL.Query().Get("profile_id"), 10, 64)
+	if profileID <= 0 || !h.canWrite() {
+		servicecalls.AnswerPostLimit(w, 0)
+		return
+	}
+	account, err := h.Accounts.Read(profileID)
+	if err != nil {
+		log.Printf("the post limit of %d: %v", profileID, err)
+		http.Error(w, "", http.StatusInternalServerError)
+		return
+	}
+	if account == nil || account.BrokenAt != nil {
+		servicecalls.AnswerPostLimit(w, 0)
+		return
+	}
+	servicecalls.AnswerPostLimit(w, bsky.PostMax)
 }
 
 // internalPerson finds somebody by their handle, alice.bsky.social, and

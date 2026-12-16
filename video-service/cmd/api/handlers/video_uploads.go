@@ -272,6 +272,21 @@ func (h *videoHandler) UploadStart(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 
+	// Its words, and those of the notes after it, no longer than its
+	// profile's posts may be: 300 where it has a Bluesky account connected,
+	// whoever it is for (anahita-web row 224). Judged before anything is
+	// sent, as the post the worker will make: written by the viewer, or on
+	// a channel, by the channel.
+	writing := &entities.AnahitaNode{OwnerID: owner.ID, OwnerType: owner.Type, CreatedBy: viewer.ID, ParentID: req.ParentID}
+	an_handlers.OwnPost(writing, viewer.ID)
+	words := []string{req.Content}
+	for _, each := range req.ThreadAfter {
+		words = append(words, each.Content)
+	}
+	if limit := an_handlers.TooLong(c.Request().Context(), h.Limits, writing, words...); limit > 0 {
+		return an_handlers.RefuseTooLong(c, limit)
+	}
+
 	// The notes after it, checked now as a thread's are, so that nothing is
 	// sent that could not be made: each says something, in a language, and
 	// its pictures are the writer's.

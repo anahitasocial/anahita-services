@@ -7,6 +7,7 @@ import (
 	"text/requests"
 
 	"anahita-libs/apidoc"
+	an_handlers "anahita-libs/handlers"
 	an_mw "anahita-libs/middleware"
 	"anahita-libs/photos"
 	"anahita-libs/responses"
@@ -31,7 +32,8 @@ func (r *Routes) notesRoutes(api *apidoc.Router, d postDocs) {
 	notes.PATCH("/:id", r.handler.Note.Edit, r.authorize).
 		With(d.edit("note", notesReq.Edit)).
 		Describe("A reply is changed by its author alone.").
-		Refuses(http.StatusGone, "a reply that was removed")
+		Refuses(http.StatusGone, "a reply that was removed").
+		Sends(http.StatusUnprocessableEntity, an_handlers.PostTooLong{}, an_handlers.PostTooLongWhy)
 
 	notes.DELETE("/:id", r.handler.Note.Delete, r.authorize).With(d.remove("note"))
 
@@ -39,7 +41,9 @@ func (r *Routes) notesRoutes(api *apidoc.Router, d postDocs) {
 		With(d.add("note", notesReq.Add)).
 		Describe("With `quote_id`, a quote: the post is carried under the note's words, as its "+
 			"author's quote policy lets. With `link_preview_url`, the card of a link the writer "+
-			"was shown; what the card says is what this installation read, never what is sent.").
+			"was shown; what the card says is what this installation read, never what is sent. "+
+			"Words longer than the profile's posts may be, 300 where it has a Bluesky account "+
+			"connected, are refused with 422 and `post_too_long`, with `max_length`.").
 		Sends(http.StatusForbidden, responses.Refusal{}, "`quote_not_allowed`, with `reason`: the "+
 			"post may not be quoted by the viewer")
 
@@ -78,7 +82,8 @@ func (r *Routes) notesRoutes(api *apidoc.Router, d postDocs) {
 			"formed, without a body").
 		Refuses(http.StatusForbidden, "the viewer may not reply here").
 		Refuses(http.StatusNotFound, "there is no such post the viewer may see").
-		Refuses(http.StatusGone, "it answers a reply that was removed")
+		Refuses(http.StatusGone, "it answers a reply that was removed").
+		Sends(http.StatusUnprocessableEntity, an_handlers.PostTooLong{}, an_handlers.PostTooLongWhy)
 
 	// A thread written in one go (roadmap row 101): the notes are all made,
 	// or none; a note with pictures is a photo post in it (row 143).
@@ -104,7 +109,7 @@ func (r *Routes) notesRoutes(api *apidoc.Router, d postDocs) {
 		Sends(http.StatusUnprocessableEntity, responses.AudienceRefusal{}, "`access_not_allowed`, "+
 			"with the audiences it may have; or, as a photo post's pictures are refused, "+
 			"`too_many_files`, `file_repeated`, `alt_text_too_long` or `focal_point_invalid`, "+
-			"with `max`")
+			"with `max`; or "+an_handlers.PostTooLongWhy)
 
 	notes.POST("/:id/replies/thread", r.handler.Note.AddReplyThread, r.authorize).
 		Summary("Reply with a thread").
@@ -125,7 +130,8 @@ func (r *Routes) notesRoutes(api *apidoc.Router, d postDocs) {
 			"there is no such post the viewer may see, or no such upload (`file_not_found`)").
 		Refuses(http.StatusGone, "it answers a reply that was removed").
 		Sends(http.StatusUnprocessableEntity, photos.FilesRefusal{}, "`too_many_files`, "+
-			"`file_repeated`, `alt_text_too_long` or `focal_point_invalid`, with `max`")
+			"`file_repeated`, `alt_text_too_long` or `focal_point_invalid`, with `max`; or "+
+			an_handlers.PostTooLongWhy)
 
 	notes.PATCH("/:id/hidden", r.handler.Note.HideReply, r.authorize).
 		Summary("Hide a reply, or show it again").

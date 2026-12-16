@@ -4,7 +4,8 @@
 // another server and keep it (roadmap row 124), abuse-report-service
 // asking them to send a report on to that server (row 177), and
 // activitypub-service telling abuse-report-service of a report another
-// server sent here (row 177).
+// server sent here (row 177), and the services that take posts asking
+// atproto-service how long a profile's posts may be (anahita-web row 224).
 //
 // On a port of its own, Port, which the gateway never routes, so nothing
 // from outside reaches it; and with TLS on, as everywhere but development,
@@ -45,7 +46,18 @@ const (
 	// AbuseReportsPath is abuse-report-service's: a report from another
 	// server, about something here, added as anybody's is (row 177).
 	AbuseReportsPath = "/internal/abuse-reports"
+	// PostLimitsPath is how long a profile's posts may be, where a network
+	// it posts to takes less than the installation does: atproto-service
+	// says 300 for a profile with a Bluesky account connected (anahita-web
+	// row 224).
+	PostLimitsPath = "/internal/post-limits"
 )
+
+// PostLimit is the answer: the most characters a profile's post may have,
+// or 0 where nothing here limits it beyond the installation's own.
+type PostLimit struct {
+	MaxLength int `json:"max_length"`
+}
 
 // ServerReport is a report another server sent: what it is about here, the
 // server, and its words.
@@ -224,6 +236,39 @@ func (c *Client) SendReport(ctx context.Context, host string, report Report) (st
 	default:
 		return "", fmt.Errorf("%w: %s", ErrFailed, res.Status)
 	}
+}
+
+// PostLimit asks the service at host how long a profile's posts may be:
+// 0 where it does not limit them.
+func (c *Client) PostLimit(ctx context.Context, host string, profileID int64) (int, error) {
+	query := url.Values{"profile_id": {fmt.Sprint(profileID)}}
+	address := fmt.Sprintf("%s://%s:%s%s?%s", c.scheme, host, c.port, PostLimitsPath, query.Encode())
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
+	if err != nil {
+		return 0, err
+	}
+	res, err := c.http.Do(req)
+	if err != nil {
+		return 0, fmt.Errorf("%w: %v", ErrFailed, err)
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode != http.StatusOK {
+		return 0, fmt.Errorf("%w: %s", ErrFailed, res.Status)
+	}
+	var limit PostLimit
+	if err := json.NewDecoder(res.Body).Decode(&limit); err != nil || limit.MaxLength < 0 {
+		return 0, fmt.Errorf("%w: an answer with no limit", ErrFailed)
+	}
+	return limit.MaxLength, nil
+}
+
+// AnswerPostLimit writes how long a profile's posts may be: 0 for no limit
+// of the service's own.
+func AnswerPostLimit(w http.ResponseWriter, maxLength int) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_ = json.NewEncoder(w).Encode(PostLimit{MaxLength: maxLength})
 }
 
 // AnswerSent writes where a report went.

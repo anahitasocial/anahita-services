@@ -203,6 +203,11 @@ func (h *videoHandler) Edit(c echo.Context) error {
 	medium.Name = req.Title
 	medium.Alias = slug.Make(medium.Name)
 	medium.Body = req.Content
+	// No longer than its profile's posts may be: 300 where it has a
+	// Bluesky account connected, whoever it is for (anahita-web row 224).
+	if limit := handlers.TooLong(c.Request().Context(), h.Limits, medium, medium.Body); limit > 0 {
+		return handlers.RefuseTooLong(c, limit)
+	}
 
 	// The language the author says it is written in. Not saying is not an
 	// error; a tag that is not one is.

@@ -100,7 +100,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">226</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">227</span></li>
 </ul>
 </nav>
 <main>
@@ -7670,6 +7670,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
 <tr><td class="status s4">404</td><td>there is no such post</td></tr>
 <tr><td class="status s4">410</td><td>a reply that was removed</td></tr>
+<tr><td class="status s4">422</td><td><code>post_too_long</code>, with <code>max_length</code>: words longer than the profile&#39;s posts may be, 300 where it has a Bluesky account connected, whoever the post is for<div class="body"><a href="#schema-PostTooLong">PostTooLong</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*noteHandler).Edit</code></p>
@@ -7982,6 +7983,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">403</td><td>the viewer may not reply here</td></tr>
 <tr><td class="status s4">404</td><td>there is no such post the viewer may see</td></tr>
 <tr><td class="status s4">410</td><td>it answers a reply that was removed</td></tr>
+<tr><td class="status s4">422</td><td><code>post_too_long</code>, with <code>max_length</code>: words longer than the profile&#39;s posts may be, 300 where it has a Bluesky account connected, whoever the post is for<div class="body"><a href="#schema-PostTooLong">PostTooLong</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*mediumHandler).AddReply</code></p>
@@ -8017,7 +8019,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">403</td><td>the viewer may not reply here, or a picture was uploaded by somebody else (<code>upload_not_yours</code>)</td></tr>
 <tr><td class="status s4">404</td><td>there is no such post the viewer may see, or no such upload (<code>file_not_found</code>)</td></tr>
 <tr><td class="status s4">410</td><td>it answers a reply that was removed</td></tr>
-<tr><td class="status s4">422</td><td><code>too_many_files</code>, <code>file_repeated</code>, <code>alt_text_too_long</code> or <code>focal_point_invalid</code>, with <code>max</code><div class="body"><a href="#schema-FilesRefusal">FilesRefusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td><code>too_many_files</code>, <code>file_repeated</code>, <code>alt_text_too_long</code> or <code>focal_point_invalid</code>, with <code>max</code>; or <code>post_too_long</code>, with <code>max_length</code>: words longer than the profile&#39;s posts may be, 300 where it has a Bluesky account connected, whoever the post is for<div class="body"><a href="#schema-FilesRefusal">FilesRefusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*noteHandler).AddReplyThread</code></p>
@@ -8114,7 +8116,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not post here, or a picture was uploaded by somebody else or for another profile (<code>upload_not_yours</code>)</td></tr>
 <tr><td class="status s4">404</td><td>there is no such profile, or no such upload (<code>file_not_found</code>)</td></tr>
-<tr><td class="status s4">422</td><td><code>access_not_allowed</code>, with the audiences it may have; or, as a photo post&#39;s pictures are refused, <code>too_many_files</code>, <code>file_repeated</code>, <code>alt_text_too_long</code> or <code>focal_point_invalid</code>, with <code>max</code><div class="body"><a href="#schema-AudienceRefusal">AudienceRefusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td><code>access_not_allowed</code>, with the audiences it may have; or, as a photo post&#39;s pictures are refused, <code>too_many_files</code>, <code>file_repeated</code>, <code>alt_text_too_long</code> or <code>focal_point_invalid</code>, with <code>max</code>; or <code>post_too_long</code>, with <code>max_length</code>: words longer than the profile&#39;s posts may be, 300 where it has a Bluesky account connected, whoever the post is for<div class="body"><a href="#schema-AudienceRefusal">AudienceRefusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*noteHandler).AddThread</code></p>
@@ -8183,11 +8185,11 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>text/cmd/api/handlers.(*noteHandler).Browse</code></p>
 </details>
-<details class="route" id="postNotesByOwnerId" data-search="post /notes/{owner_id}/ post a note with `quote_id`, a quote: the post is carried under the note&#39;s words, as its author&#39;s quote policy lets. with `link_preview_url`, the card of a link the writer was shown; what the card says is what this installation read, never what is sent.
+<details class="route" id="postNotesByOwnerId" data-search="post /notes/{owner_id}/ post a note with `quote_id`, a quote: the post is carried under the note&#39;s words, as its author&#39;s quote policy lets. with `link_preview_url`, the card of a link the writer was shown; what the card says is what this installation read, never what is sent. words longer than the profile&#39;s posts may be, 300 where it has a bluesky account connected, are refused with 422 and `post_too_long`, with `max_length`.
 
 who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method post">POST</span> <code class="path">/notes/{owner_id}/</code> <span class="summary">Post a note</span></summary>
-<div class="description"><p>With <code>quote_id</code>, a quote: the post is carried under the note&#39;s words, as its author&#39;s quote policy lets. With <code>link_preview_url</code>, the card of a link the writer was shown; what the card says is what this installation read, never what is sent.</p></div>
+<div class="description"><p>With <code>quote_id</code>, a quote: the post is carried under the note&#39;s words, as its author&#39;s quote policy lets. With <code>link_preview_url</code>, the card of a link the writer was shown; what the card says is what this installation read, never what is sent. Words longer than the profile&#39;s posts may be, 300 where it has a Bluesky account connected, are refused with 422 and <code>post_too_long</code>, with <code>max_length</code>.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -8703,7 +8705,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
 <tr><td class="status s4">404</td><td>there is no such post</td></tr>
-<tr><td class="status s4">422</td><td>Unprocessable Entity<div class="body"><a href="#schema-FilesRefusal">FilesRefusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>a picture refused; or <code>post_too_long</code>, with <code>max_length</code>: words longer than the profile&#39;s posts may be, 300 where it has a Bluesky account connected, whoever the post is for<div class="body"><a href="#schema-FilesRefusal">FilesRefusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>photo/cmd/api/handlers.(*photoHandler).Edit</code></p>
@@ -8969,6 +8971,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">403</td><td>the viewer may not reply here</td></tr>
 <tr><td class="status s4">404</td><td>there is no such post the viewer may see</td></tr>
 <tr><td class="status s4">410</td><td>it answers a reply that was removed</td></tr>
+<tr><td class="status s4">422</td><td><code>post_too_long</code>, with <code>max_length</code>: words longer than the profile&#39;s posts may be, 300 where it has a Bluesky account connected, whoever the post is for<div class="body"><a href="#schema-PostTooLong">PostTooLong</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>photo/cmd/api/handlers.(*photoHandler).AddReply</code></p>
@@ -9119,7 +9122,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not post here</td></tr>
 <tr><td class="status s4">404</td><td>there is no such profile</td></tr>
-<tr><td class="status s4">422</td><td>Unprocessable Entity<div class="body"><a href="#schema-FilesRefusal">FilesRefusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>a picture refused; or <code>post_too_long</code>, with <code>max_length</code>: words longer than the profile&#39;s posts may be, 300 where it has a Bluesky account connected, whoever the post is for<div class="body"><a href="#schema-FilesRefusal">FilesRefusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>photo/cmd/api/handlers.(*photoHandler).Add</code></p>
@@ -9383,6 +9386,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
 <tr><td class="status s4">404</td><td>there is no such post</td></tr>
+<tr><td class="status s4">422</td><td><code>post_too_long</code>, with <code>max_length</code>: words longer than the profile&#39;s posts may be, 300 where it has a Bluesky account connected, whoever the post is for<div class="body"><a href="#schema-PostTooLong">PostTooLong</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).Edit</code></p>
@@ -9785,7 +9789,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s4">410</td><td>it answers a reply that was removed</td></tr>
 <tr><td class="status s4">413</td><td>Request Entity Too Large<div class="body"><a href="#schema-video.UploadTooLarge">video.UploadTooLarge</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">415</td><td><code>not_a_video</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">422</td><td>Unprocessable Entity<div class="body"><a href="#schema-AudienceRefusal">AudienceRefusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td><code>access_not_allowed</code>, with the audiences it may have; or <code>post_too_long</code>, with <code>max_length</code>: words longer than the profile&#39;s posts may be, 300 where it has a Bluesky account connected, whoever the post is for<div class="body"><a href="#schema-AudienceRefusal">AudienceRefusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td><code>too_many</code>: as many as may be begun in a day<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
@@ -15436,6 +15440,17 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>handle</code> <span class="required">always</span></td><td>string</td><td>Its handle, without the @: a name here, name@server elsewhere in the fediverse, or a Bluesky handle.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>The profile&#39;s id.</td></tr>
 <tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td>Its name.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-PostTooLong" data-search="posttoolong error max_length">
+<h3>PostTooLong</h3>
+<p>That refusal, with the limit gone past.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>error</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>max_length</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
 </tbody>
 </table>
 </div>

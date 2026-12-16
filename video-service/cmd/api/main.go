@@ -3,6 +3,7 @@ package main
 import (
 	"anahita-libs/data"
 	"anahita-libs/federation"
+	"anahita-libs/posts"
 	"anahita-libs/server"
 	"anahita-libs/sessions"
 
@@ -49,6 +50,8 @@ func main() {
 		// Videos from other networks, copied here when first played.
 		Elsewhere: repositories.NewElsewhere(db),
 		Refused:   federation.NewBlocks(db).IsBlocked,
+		// Asked of atproto-service (anahita-web row 224).
+		Limits: posts.NewLimits(),
 	}
 	h := handlers.NewHandlers(hEnv)
 

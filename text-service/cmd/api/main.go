@@ -5,6 +5,7 @@ import (
 
 	"anahita-libs/constants"
 	"anahita-libs/linkpreviews"
+	"anahita-libs/posts"
 	"anahita-libs/server"
 	"anahita-libs/sessions"
 	"text/cmd/api/handlers"
@@ -37,6 +38,8 @@ func main() {
 		Config: config,
 		Srv:    services.NewServices(config),
 		Perms:  permissions.NewPermissions(),
+		// Asked of atproto-service (anahita-web row 224).
+		Limits: posts.NewLimits(),
 	}
 	// Where link-preview-service keeps what it read. Without it notes are
 	// saved as they always were, with no preview card.

@@ -146,6 +146,11 @@ func (h *noteHandler) Edit(c echo.Context) error {
 	}
 
 	medium.Body = req.Content
+	// No longer than its profile's posts may be: 300 where it has a
+	// Bluesky account connected, whoever it is for (anahita-web row 224).
+	if limit := an_handlers.TooLong(c.Request().Context(), h.Limits, medium, medium.Body); limit > 0 {
+		return an_handlers.RefuseTooLong(c, limit)
+	}
 
 	// The language the author says it is written in. Not saying is not an
 	// error; a tag that is not one is.
@@ -280,6 +285,12 @@ func (h *noteHandler) newPost(c echo.Context, req *requests.NoteAddRequest, view
 
 	// On a channel, the channel's own, written by one of its admins.
 	an_handlers.OwnPost(medium, viewer.ID)
+
+	// No longer than its profile's posts may be: 300 where it has a
+	// Bluesky account connected, whoever it is for (anahita-web row 224).
+	if limit := an_handlers.TooLong(c.Request().Context(), h.Limits, medium, medium.Body); limit > 0 {
+		return nil, func() error { return an_handlers.RefuseTooLong(c, limit) }
+	}
 
 	return medium, nil
 }

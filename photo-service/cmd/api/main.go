@@ -1,6 +1,7 @@
 package main
 
 import (
+	"anahita-libs/posts"
 	"anahita-libs/server"
 	"anahita-libs/sessions"
 	"log"
@@ -33,6 +34,8 @@ func main() {
 		Perms:   permissions.NewPermissions(),
 		Limiter: sessions.NewSession(config),
 		Srv:     services.NewServices(config),
+		// Asked of atproto-service (anahita-web row 224).
+		Limits: posts.NewLimits(),
 	}
 	h := handlers.NewHandlers(hEnv)
 
