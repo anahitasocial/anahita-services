@@ -101,12 +101,24 @@ jobs:
           previous=$(git describe --tags --abbrev=0 --match 'v*' "$VERSION^" 2>/dev/null || true)
           echo "Previous Birth release: ${previous:-none}"
           built="" kept=""
+          # Each base image (alpine, debian, nginx) asked of Docker Hub and pulled
+          # once a run, not once an image: Docker Hub refuses more than a few
+          # requests from a runner's shared address unless signed in, and a
+          # change to anahita-libs builds thirty images (v1.18.1 stopped on
+          # 429 Too Many Requests). The images build from the pulled copy.
+          declare -A digests
+          for base in $(for f in dockerfiles/*.dockerfile; do awk '/^FROM /{print $2; exit}' "$f"; done | sort -u); do
+            digests[$base]=$(docker buildx imagetools inspect "$base" --format '{{json .Manifest.Digest}}' | tr -d '"')
+            docker pull --quiet "$base@${digests[$base]}"
+            docker tag "$base@${digests[$base]}" "$base"
+            echo "Base $base: ${digests[$base]}"
+          done
           for file in dockerfiles/*.dockerfile; do
             image=$(basename "$file" .dockerfile)
             name=$image
             [ "$image" = nginx ] && name=gateway
             base=$(awk '/^FROM /{print $2; exit}' "$file")
-            BASE_DIGEST=$(docker buildx imagetools inspect "$base" --format '{{json .Manifest.Digest}}' | tr -d '"')
+            BASE_DIGEST=${digests[$base]}
             inputs=$(BASE_DIGEST=$BASE_DIGEST scripts/image-inputs.sh "$file")
             target="$REGISTRY/$name:$VERSION-$arch"
 
@@ -129,7 +141,7 @@ jobs:
               docker buildx imagetools create -t "$target" "$REGISTRY/$name:$previous-$arch"
               kept="$kept $name"
             else
-              docker build --pull -f "$file" --label "$LABEL=$inputs" -t "$target" .
+              docker build -f "$file" --label "$LABEL=$inputs" -t "$target" .
               docker push --quiet "$target"
               built="$built $name"
             fi
