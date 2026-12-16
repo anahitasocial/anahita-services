@@ -392,6 +392,7 @@ func (h *customFeedHandler) references(feed *entities.AnahitaNode, viewer *entit
 
 	ids := append([]int64{}, def.Sources.Actors...)
 	ids = append(ids, def.Exclude.Actors...)
+	ids = append(ids, def.Filters.Authors...)
 	ids = append(ids, def.Filters.Locations...)
 	if len(ids) == 0 {
 		return nil

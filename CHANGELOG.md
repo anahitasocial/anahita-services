@@ -38,6 +38,9 @@ Releases before v1.0.17 are described on GitHub, under
   `publish_when_done`, its draft is published when a run ends by itself.
   `GET /timelines/recordings?ids=` says which of a list's timelines
   record, once for a page.
+- A custom feed's `filters.authors`: only posts written by these
+  profiles, up to 100. It always narrows, so a feed or a timeline can be
+  "#coffee, written by me".
 - A post changed here in its first five minutes on Bluesky is changed
   there too, once, as Bluesky now allows: its words, their languages, its
   pictures' alt text, or a warning given. Later, or anything else, and it

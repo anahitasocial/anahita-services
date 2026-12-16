@@ -53,7 +53,8 @@ Every feed orders its posts by date, newest first. (Search is the one place with
     "near": { "latitude": 49.283, "longitude": -123.121, "radius_km": 10 },
     "origin": "elsewhere",
     "min_reactions": 2,
-    "discoverable_only": true
+    "discoverable_only": true,
+    "authors": [123]
   },
   "exclude": {
     "hashtags": ["ad"],
@@ -77,7 +78,7 @@ timelines](collections.md#recorded-timelines)).
 | --- | --- |
 | `following` | Whoever the feed's owner follows: people, groups and events. The owner's, whoever is reading |
 | `actors` | Profiles chosen by hand, of any kind |
-| neither | The whole server, posts from other servers kept here included, which is allowed only with a hashtag, a keyword, a location or an area among the filters, or with `origin` `here`: everything written on this server, its own timeline (roadmap row 175); or with `discoverable_only`, what people who chose to be discovered wrote, as Explore's Posts are |
+| neither | The whole server, posts from other servers kept here included, which is allowed only with a hashtag, a keyword, a location, an area or `authors` among the filters, or with `origin` `here`: everything written on this server, its own timeline (roadmap row 175); or with `discoverable_only`, what people who chose to be discovered wrote, as Explore's Posts are |
 
 The web app offers this as one choice of three: **Everyone** (neither), **Profiles I follow** (`following`), or **Chosen profiles** (`actors`, with "And profiles I follow" for both). A new feed starts from the profiles its owner follows, so that it shows something; given a hashtag, a keyword, a location or an area before the owner chose, it switches to Everyone, since "a #dweb feed" almost always means everybody's.
 
@@ -94,6 +95,7 @@ The web app offers this as one choice of three: **Everyone** (neither), **Profil
 | `near` | Posts within `radius_km` (1 to 500) of a point, `latitude` and `longitude`: tied to a location there, or carrying a point of their own there. Narrows as a location does. With `"live": true` the point is wherever whoever reads the feed is: none is kept, and each page is read with `near_latitude` and `near_longitude` (see below). Otherwise the point is kept with the feed, as the web app took it from the browser when it was made, to three decimals |
 | `origin` | Where a post was written: `here`, on this installation, or `elsewhere`, on another server. Left out for anywhere |
 | `min_reactions` | Posts with at least this many likes, replies and reposts from people other than their author, 0 to 1000; a reply in one's own thread is no answer. A threshold, not an order: a post passes or not, and stands where its date puts it. Left out, or 0, for any |
+| `authors` | Posts written by any of these profiles, by id, wherever they were posted: "every coffee I had" is `#coffee` and its author. Narrows whatever `match` says, and is enough to look at the whole site through. Empty for anybody |
 | `discoverable_only` | Posts whose author chose to be discovered (Settings › Fediverse, `discoverable`), wherever they posted them. Left out for anybody |
 
 ### Any or all
@@ -105,7 +107,7 @@ profiles or these hashtags"). It is one choice for the whole feed:
 | Group | Keys | With `all`, or nothing | With `any` |
 | --- | --- | --- | --- |
 | What a post matches | `sources.following`, `sources.actors`, `hashtags_any`, `keywords_any`, `locations_any`, `near` | The sources add up, and each other kind narrows them | A post matching one of them is in: posts from Naomi, or anything tagged #ceres |
-| What it must be | `media_types`, `actor_types`, `language`, `origin`, `min_reactions`, `discoverable_only`, `include_replies` | Narrow | Narrow |
+| What it must be | `authors`, `media_types`, `actor_types`, `language`, `origin`, `min_reactions`, `discoverable_only`, `include_replies` | Narrow | Narrow |
 | Exclude | `exclude.*` | Left out | Left out |
 
 A definition without `match` is `all`, as every feed saved before this was,

@@ -131,6 +131,11 @@ type Filters struct {
 	// Posts by people who chose to be discovered (Settings › Fediverse),
 	// by their author, wherever they were posted.
 	DiscoverableOnly bool `json:"discoverable_only,omitempty"`
+	// Posts written by any of these profiles, wherever they were posted:
+	// "every time I had a coffee", by me alone (the user, 2026-12-16). It
+	// narrows whatever Match says, as the kinds of post do. Empty for
+	// anybody.
+	Authors []int64 `json:"authors,omitempty"`
 }
 
 // Near is a point and how far around it, in kilometres.
@@ -266,9 +271,10 @@ func (d *Definition) Check() error {
 
 	d.Sources.Actors = uniqueIDs(d.Sources.Actors)
 	d.Exclude.Actors = uniqueIDs(d.Exclude.Actors)
+	d.Filters.Authors = uniqueIDs(d.Filters.Authors)
 	d.Filters.Locations = uniqueIDs(d.Filters.Locations)
 
-	for _, id := range append(append([]int64{}, d.Sources.Actors...), d.Exclude.Actors...) {
+	for _, id := range append(append(append([]int64{}, d.Sources.Actors...), d.Exclude.Actors...), d.Filters.Authors...) {
 		if id <= 0 {
 			return RefusedActor
 		}
@@ -353,7 +359,7 @@ func (d *Definition) Check() error {
 	}
 
 	switch {
-	case len(d.Sources.Actors) > MaxActors, len(d.Exclude.Actors) > MaxActors:
+	case len(d.Sources.Actors) > MaxActors, len(d.Exclude.Actors) > MaxActors, len(d.Filters.Authors) > MaxActors:
 		return RefusedTooManyActors
 	case len(d.Filters.Hashtags) > MaxHashtags, len(d.Exclude.Hashtags) > MaxHashtags:
 		return RefusedTooManyTags
@@ -418,11 +424,11 @@ func (d *Definition) HasSources() bool {
 	return d.Sources.Following || len(d.Sources.Actors) > 0
 }
 
-// Narrows reports whether the feed asks for a hashtag, a keyword, a place
-// or an area.
+// Narrows reports whether the feed asks for a hashtag, a keyword, a place,
+// an area or who wrote its posts.
 func (d *Definition) Narrows() bool {
 	return len(d.Filters.Hashtags) > 0 || len(d.Filters.Keywords) > 0 || len(d.Filters.Locations) > 0 ||
-		d.Filters.Near != nil
+		d.Filters.Near != nil || len(d.Filters.Authors) > 0
 }
 
 // MediaEntityTypes is the types of post the feed shows: the ones chosen, or

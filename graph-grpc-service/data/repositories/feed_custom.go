@@ -269,9 +269,14 @@ func feedCustomMatches(def *feeds.Definition, ownerID int64) (matches []sq.Sqliz
 }
 
 // feedCustomFilters is what a post must be, whatever it matches: on a kind
-// of profile, in a language, written here or elsewhere, by somebody who
-// chose to be discovered, answered by others.
+// of profile, written by one of the profiles named, in a language, written
+// here or elsewhere, by somebody who chose to be discovered, answered by
+// others.
 func feedCustomFilters(query sq.SelectBuilder, def *feeds.Definition) sq.SelectBuilder {
+	if len(def.Filters.Authors) > 0 {
+		query = query.Where(sq.Eq{"node.created_by": def.Filters.Authors})
+	}
+
 	if types := def.ActorEntityTypes(); len(types) > 0 {
 		query = query.Where(sq.Eq{"owner.type": types})
 	}

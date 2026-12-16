@@ -81,6 +81,8 @@ func TestParseRefuses(t *testing.T) {
 		"a hashtag":                 {`{"filters":{"hashtags_any":["two words"]}}`, RefusedHashtag},
 		"an actor":                  {`{"sources":{"actors":[0]}}`, RefusedActor},
 		"a place":                   {`{"filters":{"locations_any":[-1]}}`, RefusedLocation},
+		"an author":                 {`{"filters":{"authors":[0]}}`, RefusedActor},
+		"too many authors":          {`{"filters":{"authors":` + many(MaxActors+1, number) + `}}`, RefusedTooManyActors},
 		"too many actors":           {`{"sources":{"actors":` + many(MaxActors+1, number) + `}}`, RefusedTooManyActors},
 		"too many hashtags":         {`{"filters":{"hashtags_any":` + many(MaxHashtags+1, word) + `}}`, RefusedTooManyTags},
 		"too many keywords":         {`{"filters":{"keywords_any":` + many(MaxKeywords+1, word) + `}}`, RefusedTooManyWords},
@@ -340,5 +342,27 @@ func TestExploreIsAFeedLikeAnyOther(t *testing.T) {
 	// chose to be discovered.
 	if _, err := Parse([]byte(`{"filters":{"min_reactions":1}}`)); err != RefusedTooBroad {
 		t.Errorf("everything answered %v", err)
+	}
+}
+
+// THE RULE THIS GUARDS (the user, 2026-12-16): who wrote a post narrows a
+// feed, and is enough to look at the whole site through: "every coffee I
+// had" is a hashtag and its author. Left out of what is stored when not
+// asked for, so that a feed saved before reads the same.
+func TestAuthorsNarrow(t *testing.T) {
+	def, err := Parse([]byte(`{"filters":{"authors":[7,7,9]}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(def.Filters.Authors) != 2 || !def.Narrows() {
+		t.Errorf("authors %v, narrows %v", def.Filters.Authors, def.Narrows())
+	}
+	again, err := Parse(def.JSON())
+	if err != nil || len(again.Filters.Authors) != 2 {
+		t.Fatalf("stored and read again: %v %+v", err, again)
+	}
+	plain, _ := Parse([]byte(`{"sources":{"following":true}}`))
+	if strings.Contains(string(plain.JSON()), "authors") {
+		t.Errorf("authors stored though not asked for: %s", plain.JSON())
 	}
 }
