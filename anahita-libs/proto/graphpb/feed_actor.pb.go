@@ -21,136 +21,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type FeedActorCountRequest struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	ActorId           int64                  `protobuf:"varint,1,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
-	IncludeReposts    bool                   `protobuf:"varint,3,opt,name=include_reposts,json=includeReposts,proto3" json:"include_reposts,omitempty"`
-	IncludeLiked      bool                   `protobuf:"varint,4,opt,name=include_liked,json=includeLiked,proto3" json:"include_liked,omitempty"`
-	MediumEntityTypes []string               `protobuf:"bytes,5,rep,name=medium_entity_types,json=mediumEntityTypes,proto3" json:"medium_entity_types,omitempty"`
-	Viewer            *Viewer                `protobuf:"bytes,6,opt,name=viewer,proto3" json:"viewer,omitempty"`
-	// Which of the profile's lists: "posts" (also what empty means),
-	// "replies" or "reposts". See constants.FeedFilter*.
-	Filter        string `protobuf:"bytes,7,opt,name=filter,proto3" json:"filter,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *FeedActorCountRequest) Reset() {
-	*x = FeedActorCountRequest{}
-	mi := &file_proto_graphpb_feed_actor_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FeedActorCountRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FeedActorCountRequest) ProtoMessage() {}
-
-func (x *FeedActorCountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_feed_actor_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FeedActorCountRequest.ProtoReflect.Descriptor instead.
-func (*FeedActorCountRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_feed_actor_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *FeedActorCountRequest) GetActorId() int64 {
-	if x != nil {
-		return x.ActorId
-	}
-	return 0
-}
-
-func (x *FeedActorCountRequest) GetIncludeReposts() bool {
-	if x != nil {
-		return x.IncludeReposts
-	}
-	return false
-}
-
-func (x *FeedActorCountRequest) GetIncludeLiked() bool {
-	if x != nil {
-		return x.IncludeLiked
-	}
-	return false
-}
-
-func (x *FeedActorCountRequest) GetMediumEntityTypes() []string {
-	if x != nil {
-		return x.MediumEntityTypes
-	}
-	return nil
-}
-
-func (x *FeedActorCountRequest) GetViewer() *Viewer {
-	if x != nil {
-		return x.Viewer
-	}
-	return nil
-}
-
-func (x *FeedActorCountRequest) GetFilter() string {
-	if x != nil {
-		return x.Filter
-	}
-	return ""
-}
-
-type FeedActorCountResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Total         uint64                 `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *FeedActorCountResponse) Reset() {
-	*x = FeedActorCountResponse{}
-	mi := &file_proto_graphpb_feed_actor_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FeedActorCountResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FeedActorCountResponse) ProtoMessage() {}
-
-func (x *FeedActorCountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_feed_actor_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FeedActorCountResponse.ProtoReflect.Descriptor instead.
-func (*FeedActorCountResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_feed_actor_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *FeedActorCountResponse) GetTotal() uint64 {
-	if x != nil {
-		return x.Total
-	}
-	return 0
-}
-
 type FeedActorBrowseRequest struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	ActorId           int64                  `protobuf:"varint,1,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
@@ -160,7 +30,8 @@ type FeedActorBrowseRequest struct {
 	Limit             uint64                 `protobuf:"varint,6,opt,name=limit,proto3" json:"limit,omitempty"`
 	Offset            uint64                 `protobuf:"varint,7,opt,name=offset,proto3" json:"offset,omitempty"`
 	Viewer            *Viewer                `protobuf:"bytes,8,opt,name=viewer,proto3" json:"viewer,omitempty"`
-	// As on FeedActorCountRequest.
+	// Which of the profile's lists: "posts" (also what empty means),
+	// "replies" or "reposts". See constants.FeedFilter*.
 	Filter        string `protobuf:"bytes,9,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -168,7 +39,7 @@ type FeedActorBrowseRequest struct {
 
 func (x *FeedActorBrowseRequest) Reset() {
 	*x = FeedActorBrowseRequest{}
-	mi := &file_proto_graphpb_feed_actor_proto_msgTypes[2]
+	mi := &file_proto_graphpb_feed_actor_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -180,7 +51,7 @@ func (x *FeedActorBrowseRequest) String() string {
 func (*FeedActorBrowseRequest) ProtoMessage() {}
 
 func (x *FeedActorBrowseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_feed_actor_proto_msgTypes[2]
+	mi := &file_proto_graphpb_feed_actor_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -193,7 +64,7 @@ func (x *FeedActorBrowseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedActorBrowseRequest.ProtoReflect.Descriptor instead.
 func (*FeedActorBrowseRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_feed_actor_proto_rawDescGZIP(), []int{2}
+	return file_proto_graphpb_feed_actor_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *FeedActorBrowseRequest) GetActorId() int64 {
@@ -261,7 +132,7 @@ type FeedActorBrowseResponse struct {
 
 func (x *FeedActorBrowseResponse) Reset() {
 	*x = FeedActorBrowseResponse{}
-	mi := &file_proto_graphpb_feed_actor_proto_msgTypes[3]
+	mi := &file_proto_graphpb_feed_actor_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -273,7 +144,7 @@ func (x *FeedActorBrowseResponse) String() string {
 func (*FeedActorBrowseResponse) ProtoMessage() {}
 
 func (x *FeedActorBrowseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_feed_actor_proto_msgTypes[3]
+	mi := &file_proto_graphpb_feed_actor_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -286,7 +157,7 @@ func (x *FeedActorBrowseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedActorBrowseResponse.ProtoReflect.Descriptor instead.
 func (*FeedActorBrowseResponse) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_feed_actor_proto_rawDescGZIP(), []int{3}
+	return file_proto_graphpb_feed_actor_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *FeedActorBrowseResponse) GetNodes() []*Node {
@@ -300,16 +171,7 @@ var File_proto_graphpb_feed_actor_proto protoreflect.FileDescriptor
 
 const file_proto_graphpb_feed_actor_proto_rawDesc = "" +
 	"\n" +
-	"\x1eproto/graphpb/feed_actor.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x18proto/graphpb/node.proto\"\xf5\x01\n" +
-	"\x15FeedActorCountRequest\x12\x19\n" +
-	"\bactor_id\x18\x01 \x01(\x03R\aactorId\x12'\n" +
-	"\x0finclude_reposts\x18\x03 \x01(\bR\x0eincludeReposts\x12#\n" +
-	"\rinclude_liked\x18\x04 \x01(\bR\fincludeLiked\x12.\n" +
-	"\x13medium_entity_types\x18\x05 \x03(\tR\x11mediumEntityTypes\x12%\n" +
-	"\x06viewer\x18\x06 \x01(\v2\r.graph.ViewerR\x06viewer\x12\x16\n" +
-	"\x06filter\x18\a \x01(\tR\x06filterJ\x04\b\x02\x10\x03\".\n" +
-	"\x16FeedActorCountResponse\x12\x14\n" +
-	"\x05total\x18\x01 \x01(\x04R\x05total\"\xa4\x02\n" +
+	"\x1eproto/graphpb/feed_actor.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x18proto/graphpb/node.proto\"\xa4\x02\n" +
 	"\x16FeedActorBrowseRequest\x12\x19\n" +
 	"\bactor_id\x18\x01 \x01(\x03R\aactorId\x12'\n" +
 	"\x0finclude_reposts\x18\x03 \x01(\bR\x0eincludeReposts\x12#\n" +
@@ -320,9 +182,8 @@ const file_proto_graphpb_feed_actor_proto_rawDesc = "" +
 	"\x06viewer\x18\b \x01(\v2\r.graph.ViewerR\x06viewer\x12\x16\n" +
 	"\x06filter\x18\t \x01(\tR\x06filterJ\x04\b\x02\x10\x03\"<\n" +
 	"\x17FeedActorBrowseResponse\x12!\n" +
-	"\x05nodes\x18\x01 \x03(\v2\v.graph.NodeR\x05nodes2\xa1\x01\n" +
-	"\x10FeedActorService\x12D\n" +
-	"\x05Count\x12\x1c.graph.FeedActorCountRequest\x1a\x1d.graph.FeedActorCountResponse\x12G\n" +
+	"\x05nodes\x18\x01 \x03(\v2\v.graph.NodeR\x05nodes2[\n" +
+	"\x10FeedActorService\x12G\n" +
 	"\x06Browse\x12\x1d.graph.FeedActorBrowseRequest\x1a\x1e.graph.FeedActorBrowseResponseB\n" +
 	"Z\b/graphpbb\x06proto3"
 
@@ -338,28 +199,23 @@ func file_proto_graphpb_feed_actor_proto_rawDescGZIP() []byte {
 	return file_proto_graphpb_feed_actor_proto_rawDescData
 }
 
-var file_proto_graphpb_feed_actor_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_proto_graphpb_feed_actor_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_proto_graphpb_feed_actor_proto_goTypes = []any{
-	(*FeedActorCountRequest)(nil),   // 0: graph.FeedActorCountRequest
-	(*FeedActorCountResponse)(nil),  // 1: graph.FeedActorCountResponse
-	(*FeedActorBrowseRequest)(nil),  // 2: graph.FeedActorBrowseRequest
-	(*FeedActorBrowseResponse)(nil), // 3: graph.FeedActorBrowseResponse
-	(*Viewer)(nil),                  // 4: graph.Viewer
-	(*Node)(nil),                    // 5: graph.Node
+	(*FeedActorBrowseRequest)(nil),  // 0: graph.FeedActorBrowseRequest
+	(*FeedActorBrowseResponse)(nil), // 1: graph.FeedActorBrowseResponse
+	(*Viewer)(nil),                  // 2: graph.Viewer
+	(*Node)(nil),                    // 3: graph.Node
 }
 var file_proto_graphpb_feed_actor_proto_depIdxs = []int32{
-	4, // 0: graph.FeedActorCountRequest.viewer:type_name -> graph.Viewer
-	4, // 1: graph.FeedActorBrowseRequest.viewer:type_name -> graph.Viewer
-	5, // 2: graph.FeedActorBrowseResponse.nodes:type_name -> graph.Node
-	0, // 3: graph.FeedActorService.Count:input_type -> graph.FeedActorCountRequest
-	2, // 4: graph.FeedActorService.Browse:input_type -> graph.FeedActorBrowseRequest
-	1, // 5: graph.FeedActorService.Count:output_type -> graph.FeedActorCountResponse
-	3, // 6: graph.FeedActorService.Browse:output_type -> graph.FeedActorBrowseResponse
-	5, // [5:7] is the sub-list for method output_type
-	3, // [3:5] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	2, // 0: graph.FeedActorBrowseRequest.viewer:type_name -> graph.Viewer
+	3, // 1: graph.FeedActorBrowseResponse.nodes:type_name -> graph.Node
+	0, // 2: graph.FeedActorService.Browse:input_type -> graph.FeedActorBrowseRequest
+	1, // 3: graph.FeedActorService.Browse:output_type -> graph.FeedActorBrowseResponse
+	3, // [3:4] is the sub-list for method output_type
+	2, // [2:3] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_proto_graphpb_feed_actor_proto_init() }
@@ -375,7 +231,7 @@ func file_proto_graphpb_feed_actor_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_graphpb_feed_actor_proto_rawDesc), len(file_proto_graphpb_feed_actor_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

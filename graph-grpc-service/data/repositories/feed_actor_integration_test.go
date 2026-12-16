@@ -33,20 +33,6 @@ func profileList(t *testing.T, repo FeedActorRepoInterface, actor int64, filter 
 	nodes, err := repo.Browse(req, replyViewer(viewer))
 	seen := nodeIDs(t, nodes, err)
 
-	// The count is a second statement over the same rows, and has to agree.
-	total, err := repo.Count(&graphpb.FeedActorCountRequest{
-		ActorId:           req.ActorId,
-		Filter:            req.Filter,
-		MediumEntityTypes: req.MediumEntityTypes,
-		IncludeReposts:    req.IncludeReposts,
-	}, replyViewer(viewer))
-	if err != nil {
-		t.Fatalf("count: %v", err)
-	}
-	if int(total) != len(seen) {
-		t.Errorf("counted %d, listed %d", total, len(seen))
-	}
-
 	return seen
 }
 

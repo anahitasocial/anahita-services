@@ -31,18 +31,12 @@ func (oneProfile) Read(id int64, viewer *entities.Viewer) (*entities.AnahitaNode
 	return n, nil
 }
 
-// postsOf is a profile with so many posts, and a graph that must not be
-// asked to count them.
+// postsOf is a profile with so many posts.
 type postsOf struct {
 	an_services.FeedActorGRPCInterface
 	t       *testing.T
 	posts   int
 	limited uint64
-}
-
-func (f *postsOf) Count(*an_services.FeedActorCountRequest, *entities.Viewer) (uint64, error) {
-	f.t.Error("a profile's posts were counted")
-	return 0, nil
 }
 
 func (f *postsOf) Browse(req *an_services.FeedActorBrowseRequest, _ *entities.Viewer) ([]*entities.AnahitaNode, error) {

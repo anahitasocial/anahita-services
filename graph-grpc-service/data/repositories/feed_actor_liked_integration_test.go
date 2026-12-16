@@ -70,12 +70,4 @@ func TestFeedActorLiked(t *testing.T) {
 	if len(got) != 2 || got[0] != 11 || got[1] != 10 {
 		t.Errorf("Naomi's liked: %v, want [11 10]", got)
 	}
-
-	total, err := profiles.Count(&graphpb.FeedActorCountRequest{ActorId: 1, Filter: "liked", MediumEntityTypes: feedNoteTypes}, feedViewer(1))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if total != 2 {
-		t.Errorf("counted %d, want 2", total)
-	}
 }

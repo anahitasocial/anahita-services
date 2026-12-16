@@ -19,7 +19,6 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	FeedActorService_Count_FullMethodName  = "/graph.FeedActorService/Count"
 	FeedActorService_Browse_FullMethodName = "/graph.FeedActorService/Browse"
 )
 
@@ -27,7 +26,6 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FeedActorServiceClient interface {
-	Count(ctx context.Context, in *FeedActorCountRequest, opts ...grpc.CallOption) (*FeedActorCountResponse, error)
 	Browse(ctx context.Context, in *FeedActorBrowseRequest, opts ...grpc.CallOption) (*FeedActorBrowseResponse, error)
 }
 
@@ -37,16 +35,6 @@ type feedActorServiceClient struct {
 
 func NewFeedActorServiceClient(cc grpc.ClientConnInterface) FeedActorServiceClient {
 	return &feedActorServiceClient{cc}
-}
-
-func (c *feedActorServiceClient) Count(ctx context.Context, in *FeedActorCountRequest, opts ...grpc.CallOption) (*FeedActorCountResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(FeedActorCountResponse)
-	err := c.cc.Invoke(ctx, FeedActorService_Count_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
 }
 
 func (c *feedActorServiceClient) Browse(ctx context.Context, in *FeedActorBrowseRequest, opts ...grpc.CallOption) (*FeedActorBrowseResponse, error) {
@@ -63,7 +51,6 @@ func (c *feedActorServiceClient) Browse(ctx context.Context, in *FeedActorBrowse
 // All implementations must embed UnimplementedFeedActorServiceServer
 // for forward compatibility.
 type FeedActorServiceServer interface {
-	Count(context.Context, *FeedActorCountRequest) (*FeedActorCountResponse, error)
 	Browse(context.Context, *FeedActorBrowseRequest) (*FeedActorBrowseResponse, error)
 	mustEmbedUnimplementedFeedActorServiceServer()
 }
@@ -75,9 +62,6 @@ type FeedActorServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFeedActorServiceServer struct{}
 
-func (UnimplementedFeedActorServiceServer) Count(context.Context, *FeedActorCountRequest) (*FeedActorCountResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method Count not implemented")
-}
 func (UnimplementedFeedActorServiceServer) Browse(context.Context, *FeedActorBrowseRequest) (*FeedActorBrowseResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Browse not implemented")
 }
@@ -100,24 +84,6 @@ func RegisterFeedActorServiceServer(s grpc.ServiceRegistrar, srv FeedActorServic
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FeedActorService_ServiceDesc, srv)
-}
-
-func _FeedActorService_Count_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(FeedActorCountRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FeedActorServiceServer).Count(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FeedActorService_Count_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FeedActorServiceServer).Count(ctx, req.(*FeedActorCountRequest))
-	}
-	return interceptor(ctx, in, info, handler)
 }
 
 func _FeedActorService_Browse_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -145,10 +111,6 @@ var FeedActorService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "graph.FeedActorService",
 	HandlerType: (*FeedActorServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
-		{
-			MethodName: "Count",
-			Handler:    _FeedActorService_Count_Handler,
-		},
 		{
 			MethodName: "Browse",
 			Handler:    _FeedActorService_Browse_Handler,

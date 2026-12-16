@@ -12,9 +12,6 @@ type FeedActorGRPCConfigInterface interface {
 
 // FeedActorGRPCInterface is the interface for feed actor service
 type FeedActorGRPCInterface interface {
-	// Count returns the total number of feed nodes from actor
-	Count(req *FeedActorCountRequest, viewer *entities.Viewer) (uint64, error)
-
 	// Browse returns a list of feed nodes from actor
 	Browse(req *FeedActorBrowseRequest, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
 
@@ -42,34 +39,6 @@ func (srv *FeedActorGRPC) getClient() (graphpb.FeedActorServiceClient, error) {
 		return nil, err
 	}
 	return graphpb.NewFeedActorServiceClient(conn), nil
-}
-
-// Count returns the total number of feed nodes from actor
-func (srv *FeedActorGRPC) Count(req *FeedActorCountRequest, viewer *entities.Viewer) (uint64, error) {
-	client, err := srv.getClient()
-	if err != nil {
-		return 0, err
-	}
-
-	resp, err := client.Count(context.Background(), &graphpb.FeedActorCountRequest{
-		ActorId:           req.ActorID,
-		Filter:            req.Filter,
-		IncludeReposts:    req.IncludeReposts,
-		IncludeLiked:      req.IncludeLiked,
-		MediumEntityTypes: req.MediumEntityTypes,
-		Viewer: &graphpb.Viewer{
-			Id:         viewer.ID,
-			PersonType: viewer.PersonType,
-			Email:      viewer.Email,
-			Username:   viewer.Username,
-		},
-	})
-
-	if err != nil {
-		return 0, err
-	}
-
-	return resp.Total, nil
 }
 
 // Browse returns a list of feed nodes from actor

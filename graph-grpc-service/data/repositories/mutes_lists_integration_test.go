@@ -91,13 +91,6 @@ func TestAMuteTakesThemOutOfTheMutersLists(t *testing.T) {
 		req := &graphpb.FeedActorBrowseRequest{ActorId: actor, MediumEntityTypes: feedNoteTypes, IncludeReposts: true, Limit: 50}
 		nodes, err := profiles.Browse(req, feedViewer(viewer))
 		seen := nodeIDs(t, nodes, err)
-		total, err := profiles.Count(&graphpb.FeedActorCountRequest{ActorId: actor, MediumEntityTypes: feedNoteTypes, IncludeReposts: true}, feedViewer(viewer))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if int(total) != len(seen) {
-			t.Errorf("profile %d for %d: counted %d, listed %d", actor, viewer, total, len(seen))
-		}
 		return seen
 	}
 	hashtag := func(viewer int64) map[int64]bool {

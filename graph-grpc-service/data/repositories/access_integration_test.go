@@ -393,17 +393,6 @@ func TestActorFeedHonoursAPostsOwnAccess(t *testing.T) {
 			}
 		})
 	}
-
-	t.Run("the count agrees with the list", func(t *testing.T) {
-		req := &graphpb.FeedActorCountRequest{ActorId: bobID, MediumEntityTypes: feedNoteTypes}
-		got, err := repo.Count(req, feedViewer(daveID))
-		if err != nil {
-			t.Fatalf("count: %v", err)
-		}
-		if got != 1 {
-			t.Errorf("a stranger's count of Bob's feed = %d, want 1 (the public post)", got)
-		}
-	})
 }
 
 // The home feed carries the leaders' posts and their reposts, each shown only

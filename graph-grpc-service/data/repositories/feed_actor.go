@@ -6,16 +6,12 @@ import (
 	"anahita-libs/proto/graphpb"
 	"time"
 
-	"context"
 	"database/sql"
 
 	sq "github.com/Masterminds/squirrel"
 )
 
 type FeedActorRepoInterface interface {
-	// Count returns the number of feed items for an actor profile
-	Count(req *graphpb.FeedActorCountRequest, viewer *entities.Viewer) (uint64, error)
-
 	// Browse returns feed nodes for an actor profile
 	Browse(req *graphpb.FeedActorBrowseRequest, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
 }
@@ -30,32 +26,6 @@ func NewFeedActorRepo(db *sql.DB) FeedActorRepoInterface {
 type FeedActorRepo struct {
 	db        *sql.DB
 	dbTimeout time.Duration
-}
-
-// Count returns the number of feed items for an actor profile
-func (repo *FeedActorRepo) Count(req *graphpb.FeedActorCountRequest, viewer *entities.Viewer) (uint64, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), repo.dbTimeout)
-	defer cancel()
-
-	sb := sq.Select("COUNT(*)").
-		From("nodes AS node").
-		LeftJoin("nodes AS owner ON owner.id = node.owner_id")
-
-	sb = sb.Where(actorFeedCondition(req.ActorId, req.Filter, req.MediumEntityTypes, req.IncludeReposts))
-
-	sb = SetFeedAccessQuery(sb, viewer)
-	sb = SetMutedQueryOnProfile(sb, viewer, req.ActorId)
-
-	sqlStr, args, err := sb.ToSql()
-	if err != nil {
-		return 0, err
-	}
-
-	var count uint64
-	if err := repo.db.QueryRowContext(ctx, sqlStr, args...).Scan(&count); err != nil {
-		return 0, err
-	}
-	return count, nil
 }
 
 // Browse returns feed nodes for an actor profile
