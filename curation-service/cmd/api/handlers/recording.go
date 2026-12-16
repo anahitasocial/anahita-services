@@ -464,7 +464,7 @@ func (h *CollectionHandler) recordAnew(c echo.Context, id int64, generate *Gener
 	if h.gatheringExceeded(viewer) {
 		return c.NoContent(http.StatusTooManyRequests)
 	}
-	found := h.gather(generate, viewer, now)
+	found := h.gather(generate, viewer, timeline.OwnerID, now)
 	if found.status != 0 {
 		if found.refusal != nil {
 			return c.JSON(found.status, found.refusal)
@@ -629,7 +629,7 @@ func (h *CollectionHandler) record(recording *repositories.Recording, now time.T
 		window.End = recording.End.UTC().Format(time.RFC3339)
 	}
 	if found == nil {
-		found = h.gather(window, viewer, now)
+		found = h.gather(window, viewer, timeline.OwnerID, now)
 	}
 	if found.refusal != nil || found.tooMany {
 		// Terms no longer allowed, or finding more than a timeline holds:

@@ -60,6 +60,10 @@ Releases before v1.0.17 are described on GitHub, under
   release, leaves it here as Bluesky still shows it.
 - A timeline made with `generate` needs no end any more, and its start
   may be years back.
+- A timeline's terms gather, of what its maker may see, any post on the
+  timeline's own profile, and others' only when the post and its profile
+  are both public: a private group's timeline holds its own private posts,
+  and nobody else's private post goes in by terms.
 
 ## v1.17.4 Birth, 2026-12-15
 

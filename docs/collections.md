@@ -229,8 +229,15 @@ It is sent to `POST /timelines/:owner_id/` with the rest, as JSON:
    than a timeline holds.
 3. **As its maker may see them,** read as a feed is, by the graph
    (`FeedCustomService.Browse`), a page of 40 at a time from the end back
-   to the start. Its readers then see each post only where they could see
-   it anyway ([Who sees what](#who-sees-what)).
+   to the start; then, of those, **the profile's own and what is public**
+   (the user, 2026-12-16; `mayGather`): any post on the profile the
+   timeline is on, whoever may see it, so a private group's or event's
+   timeline holds its own private posts and a person's their own; any
+   other only when the post and the profile it is on are both public. A
+   post put in by hand is its maker's choice, as before. Its readers then
+   see each post only where they could see it anyway
+   ([Who sees what](#who-sees-what)). `POST /timelines/generate/preview`
+   takes the profile as `owner_id`, the viewer's when left out.
 4. **At most a timeline's 100 posts:** past that nothing is made, and the
    terms or the times are to be narrowed, not the posts cut
    (`too_many_posts`). `POST /timelines/generate/preview` `{generate}`

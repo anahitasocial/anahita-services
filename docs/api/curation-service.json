@@ -4307,6 +4307,12 @@
                 "properties": {
                   "generate": {
                     "$ref": "#/components/schemas/curation.GenerateRequest"
+                  },
+                  "owner_id": {
+                    "description": "The profile the timeline is on: its own posts are counted whoever may see them, others' only when public. Left out, the viewer's.",
+                    "format": "int64",
+                    "minimum": 1,
+                    "type": "integer"
                   }
                 },
                 "type": "object"

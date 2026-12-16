@@ -48,6 +48,8 @@ var (
 func posted(id int64, at time.Time) *entities.AnahitaNode {
 	post := node(id, note, amos, amos)
 	post.CreatedAt = at
+	// On Amos's profile, open to anyone.
+	post.Owner = node(amos, "node.actor.person-service.person.v1", amos, amos)
 	return post
 }
 
@@ -85,7 +87,7 @@ func TestAGeneratedTimelineIsWhatWasPostedBetweenTheTimes(t *testing.T) {
 		posted(1, opening.Add(-time.Minute)), // before it
 	)
 
-	found := h.gather(generating(opening, closing), &entities.Viewer{ID: naomi}, later)
+	found := h.gather(generating(opening, closing), &entities.Viewer{ID: naomi}, naomi, later)
 	if found.status != 0 || found.tooMany {
 		t.Fatalf("refused: %+v", found)
 	}
@@ -111,13 +113,13 @@ func TestAGeneratedTimelineIsReadAPageAtATimeUpToATimelinesWorth(t *testing.T) {
 	}
 
 	h, feed := generateWorld(many(constants.MaxItems)...)
-	found := h.gather(generating(opening, closing), &entities.Viewer{ID: naomi}, later)
+	found := h.gather(generating(opening, closing), &entities.Viewer{ID: naomi}, naomi, later)
 	if found.tooMany || len(found.posts) != constants.MaxItems || feed.reads != 3 {
 		t.Fatalf("gathered %d in %d reads (too many: %v), want 100 in 3", len(found.posts), feed.reads, found.tooMany)
 	}
 
 	h, _ = generateWorld(many(constants.MaxItems + 1)...)
-	if found := h.gather(generating(opening, closing), &entities.Viewer{ID: naomi}, later); !found.tooMany {
+	if found := h.gather(generating(opening, closing), &entities.Viewer{ID: naomi}, naomi, later); !found.tooMany {
 		t.Fatalf("101 posts gathered, want too many")
 	}
 }
@@ -140,7 +142,7 @@ func TestAGeneratedTimelinesTermsAndTimesAreChecked(t *testing.T) {
 			Start:      opening.Format(time.RFC3339), End: closing.Format(time.RFC3339),
 		},
 	} {
-		found := h.gather(req, viewer, later)
+		found := h.gather(req, viewer, naomi, later)
 		if found.refusal == nil || found.status != http.StatusUnprocessableEntity {
 			t.Errorf("%s: not refused", name)
 			continue
@@ -155,7 +157,7 @@ func TestAGeneratedTimelinesTermsAndTimesAreChecked(t *testing.T) {
 // now.
 func TestAGeneratedTimelineNowIsWhatWasPostedSoFar(t *testing.T) {
 	h, _ := generateWorld(posted(3, opening.Add(2*time.Hour)), posted(2, opening.Add(time.Hour)))
-	found := h.gather(generating(opening, closing), &entities.Viewer{ID: naomi}, opening.Add(90*time.Minute))
+	found := h.gather(generating(opening, closing), &entities.Viewer{ID: naomi}, naomi, opening.Add(90*time.Minute))
 	if len(found.posts) != 1 || found.posts[0].ID != 2 {
 		t.Fatalf("gathered %d, want the one posted before now", len(found.posts))
 	}
@@ -195,6 +197,43 @@ func TestAGeneratedTimelineGoesInAtItsDates(t *testing.T) {
 		dated := timelines.Read(edge.Meta)
 		if edge.CreatedBy != naomi || dated == nil || dated.Precision != timelines.Minute {
 			t.Fatalf("put in %+v, dated %+v", edge, dated)
+		}
+	}
+}
+
+// THE RULE THIS GUARDS (the user, 2026-12-16): terms put in a timeline any
+// post on the timeline's own profile, whoever may see it, so a private
+// group's timeline holds its own private posts; anything else only when
+// it is public information, the post and its profile both public. That its
+// maker may see a post is not enough.
+func TestTermsGatherOnlyTheProfilesOwnOrWhatIsPublic(t *testing.T) {
+	const person = "node.actor.person-service.person.v1"
+	on := func(owner int64, access, ownerAccess string) *entities.AnahitaNode {
+		post := node(1, note, owner, amos)
+		post.Access = access
+		post.Owner = node(owner, person, owner, owner)
+		post.Owner.Access = ownerAccess
+		return post
+	}
+	unknownOwner := on(amos, "public", "public")
+	unknownOwner.Owner = nil
+	cases := []struct {
+		name string
+		post *entities.AnahitaNode
+		want bool
+	}{
+		{"the profile's own, followers only", on(rocinante, "followers", "followers"), true},
+		{"the profile's own, its maker's alone", on(rocinante, "myself", "myself"), true},
+		{"another's, public", on(amos, "public", "public"), true},
+		{"another's, public, a profile of no access of its own", on(amos, "public", ""), true},
+		{"another's, followers only", on(amos, "followers", "public"), false},
+		{"another's, signed in only", on(amos, "registered", "public"), false},
+		{"public, on a profile for its followers", on(amos, "public", "followers"), false},
+		{"public, its profile not known", unknownOwner, false},
+	}
+	for _, each := range cases {
+		if got := mayGather(each.post, rocinante); got != each.want {
+			t.Errorf("%s: %v, want %v", each.name, got, each.want)
 		}
 	}
 }

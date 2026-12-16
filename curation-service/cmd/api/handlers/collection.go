@@ -204,7 +204,7 @@ func (h *CollectionHandler) Add(c echo.Context) error {
 		if h.gatheringExceeded(viewer) {
 			return c.NoContent(http.StatusTooManyRequests)
 		}
-		if found = h.gather(req.Generate, viewer, time.Now()); found.status != 0 {
+		if found = h.gather(req.Generate, viewer, owner.ID, time.Now()); found.status != 0 {
 			if found.refusal != nil {
 				return c.JSON(found.status, found.refusal)
 			}

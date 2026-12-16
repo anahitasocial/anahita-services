@@ -6,7 +6,9 @@ import (
 	"log"
 	"math"
 	"net/http"
+	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	libs "anahita-libs/constants"
@@ -58,6 +60,9 @@ type GenerateRequest struct {
 // GeneratePreviewRequest asks how many posts a timeline would gather.
 type GeneratePreviewRequest struct {
 	Generate GenerateRequest `json:"generate"`
+	// The profile the timeline is on: its own posts are counted whoever
+	// may see them, others' only when public. Left out, the viewer's.
+	OwnerID int64 `json:"owner_id" validate:"omitempty,min=1"`
 }
 
 // GeneratePreviewResponse is how many posts a timeline would gather.
@@ -104,8 +109,9 @@ func refuse(reason, description string) *gathered {
 // gather reads the posts the terms find between its start and its
 // end, as the viewer may see them, at most a timeline's worth: past that,
 // tooMany, and no posts. Replies and collections are left out, as a
-// timeline holds neither.
-func (h *CollectionHandler) gather(req *GenerateRequest, viewer *entities.Viewer, now time.Time) *gathered {
+// timeline holds neither, and so is what mayGather keeps out of a
+// timeline on the profile ownerID.
+func (h *CollectionHandler) gather(req *GenerateRequest, viewer *entities.Viewer, ownerID int64, now time.Time) *gathered {
 	def, err := feeds.Parse(req.Definition)
 	if err != nil {
 		reason := string(feeds.RefusedMalformed)
@@ -142,7 +148,7 @@ func (h *CollectionHandler) gather(req *GenerateRequest, viewer *entities.Viewer
 			if post.CreatedAt.Before(start) {
 				return &gathered{posts: oldestFirst(found)}
 			}
-			if post.RootID > 0 || posts.IsCollection(post.Type) {
+			if post.RootID > 0 || posts.IsCollection(post.Type) || !mayGather(post, ownerID) {
 				continue
 			}
 			if len(found) == constants.MaxItems {
@@ -156,6 +162,30 @@ func (h *CollectionHandler) gather(req *GenerateRequest, viewer *entities.Viewer
 		last := page[len(page)-1]
 		before = feeds.Cursor{CreatedAt: last.CreatedAt, ID: last.ID}
 	}
+}
+
+// mayGather is whether terms may put a post in a timeline on the profile
+// ownerID (the user, 2026-12-16): any post on that profile, whoever may see
+// it, so that a private group's or event's timeline holds its own private
+// posts, and a person's their own; anything else only when it is public
+// information, the post and the profile it is on both public. Its maker
+// seeing it is not enough: a timeline is read by others, elsewhere. A post
+// put in by hand is its maker's choice, as before.
+func mayGather(post *entities.AnahitaNode, ownerID int64) bool {
+	if post.OwnerID == ownerID {
+		return true
+	}
+	if !isPublic(post.Access) || post.Owner == nil {
+		return false
+	}
+	// No access of its own, read as NULL, is public, as the graph has it.
+	return post.Owner.Access == "" || isPublic(post.Owner.Access)
+}
+
+// isPublic is whether an access, one level or several by commas, is open
+// to anyone.
+func isPublic(access string) bool {
+	return slices.Contains(strings.Split(access, ","), libs.AnahitaAccessPublic)
 }
 
 // window is what a timeline gathers from: its start to its end, or to now
@@ -216,7 +246,11 @@ func (h *CollectionHandler) PreviewGenerate(c echo.Context) error {
 	if refusal := h.recordingRefusal(&req.Generate, now); refusal != nil {
 		return c.JSON(http.StatusUnprocessableEntity, refusal)
 	}
-	found := h.gather(&req.Generate, viewer, now)
+	ownerID := req.OwnerID
+	if ownerID == 0 {
+		ownerID = viewer.ID
+	}
+	found := h.gather(&req.Generate, viewer, ownerID, now)
 	if found.status != 0 {
 		if found.refusal != nil {
 			return c.JSON(found.status, found.refusal)
