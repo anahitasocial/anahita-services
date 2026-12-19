@@ -31,6 +31,10 @@ Releases before v1.0.17 are described on GitHub, under
   answered as `audio.recordings[].cover`; only the first is made a
   listening card and a video for Bluesky, so an album is made about twice
   as fast (anahita-web roadmap row 226).
+- A link to a hashtag, a location, a shared feed or a directory page
+  (Explore, Recommendations, People, Groups, Events, Channels, Hashtags,
+  Locations, Feeds) is shown with a card of its own, drawn by the web
+  shell: the page's icon, its name, and what it is, in Material UI's greys.
 - RSS feeds list every picture of a photo post and every recording of an
   audio album as Media RSS, each with what it shows or its name; a photo
   post's pictures after its first at `/_shell/image/post-<id>-<n>`.

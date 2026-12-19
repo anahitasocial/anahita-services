@@ -9,7 +9,7 @@ the user on 2026-12-19, after redrawing banu.io's own card.
 ## What exists
 
 1. **The web shell** describes a page shared elsewhere: its title, its
-   description and its picture ([Web shell](../web-shell.md)). A profile's
+   description and its picture ([Web shell](../../web-shell.md)). A profile's
    picture is a card it draws (`web-shell/shell/cards`): its cover, its
    photo in a circle and its handle, kept in storage once drawn. A post's
    is its own picture.
@@ -45,8 +45,12 @@ Settled with the user on 2026-12-19.
 6. **Drawn once and kept,** as a profile's card is, drawn again when what
    it says changes (a feed renamed). A page not public keeps no card: the
    same rules as its description.
-7. **In every language a page is described in:** the plain lines are the
-   shell's own words, translated as the app's are.
+7. **In English,** as the pages the shell describes are (`index.html`'s
+   `lang`): servers have no language of their own to write the lines in,
+   and link previews are fetched by servers, not by readers. Planned as
+   translated; changed while building it, 2026-12-19. A page whose name the
+   card's font cannot write, a hashtag in Persian, keeps the server's own
+   card.
 
 ## Phases
 
@@ -60,7 +64,7 @@ Settled with the user on 2026-12-19.
 
 | Phase | | Notes |
 | --- | --- | --- |
-| 1. Drawing | ⬜ | |
-| 2. Pages | ⬜ | |
+| 1. Drawing | ✅ | 2026-12-19: `cards/page.go` and `cards/icons.go`, nine icons from their paths, tested against the pictures |
+| 2. Pages | ✅ | 2026-12-19: `pagecards.go`, a hashtag's, a location's, a shared feed's and the nine directory pages, each with its card at `/_shell/image/…`; the docs |
 
-Planned 2026-12-19.
+Planned and done 2026-12-19.

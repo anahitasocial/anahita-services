@@ -19,13 +19,14 @@ is told apart by what they say they are.
 4. [Search engines](#search-engines)
 5. [Pictures](#pictures)
 6. [A profile's link card](#a-profiles-link-card)
-7. [RSS feeds](#rss-feeds)
-8. [What other servers ask this host](#what-other-servers-ask-this-host)
-9. [Running it](#running-it)
-10. [Settings](#settings)
-11. [Not running it](#not-running-it)
-12. [Where the code is](#where-the-code-is)
-13. [What is not built](#what-is-not-built)
+7. [A page's card](#a-pages-card)
+8. [RSS feeds](#rss-feeds)
+9. [What other servers ask this host](#what-other-servers-ask-this-host)
+10. [Running it](#running-it)
+11. [Settings](#settings)
+12. [Not running it](#not-running-it)
+13. [Where the code is](#where-the-code-is)
+14. [What is not built](#what-is-not-built)
 
 ## What it sends
 
@@ -63,9 +64,10 @@ twice.
 | `/audio/<id>` | Its title | Its text | Its listening card, at the API |
 | `/articles/<id>`, `/topics/<id>` | Its title | The start of its text | Its cover; without one, the first picture it shows (see [Pictures](#pictures)) |
 | `/notes/<id>` | Its writer's name | The start of the note | The picture of the link it carries a card for; without one, its writer's profile photo |
-| `/hashtags/<tag>`, and `/tags/<tag>`, the address other servers are given | `#tag` | The server's | The server's |
-| `/locations/<id>` | Its name | What is said of it | The server's |
-| `/feeds/<id>` and `/feeds/<id>-<name>`, a custom feed open to anybody, of a profile open to anybody (roadmap row 176) | Its name | What it is for | The server's |
+| `/hashtags/<tag>`, and `/tags/<tag>`, the address other servers are given | `#tag` | The server's | Its [page's card](#a-pages-card) |
+| `/locations/<id>` | Its name | What is said of it | Its page's card |
+| `/feeds/<id>` and `/feeds/<id>-<name>`, a custom feed open to anybody, of a profile open to anybody (roadmap row 176) | Its name | What it is for | Its page's card |
+| `/explore`, `/recommendations`, `/people`, `/groups`, `/events`, `/channels`, `/hashtags`, `/locations`, `/feeds` | Its name, "People" | What it is, "People on banu.io" | Its page's card |
 | Any other | The server's name | The server's | `/statics/media/ogimage.jpg` |
 
 A post with a content warning gives no picture, so the server's is used, and
@@ -200,6 +202,30 @@ drawn or kept, the profile photo is given instead.
 A profile from another server keeps its profile photo, small: its own
 server describes it.
 
+## A page's card
+
+A page that is not a profile or a post, a hashtag's, a location's, a shared
+feed's or a directory page's, is shown by a card of its own (anahita-web
+roadmap row 227), 1200 × 630, in the layout of a server's own card: the
+page's icon, the one the app's menu gives it, white in a circle on the
+left; its name large; a short rule; and one plain line saying what it is,
+naming the server: "Posts tagged #caturday on banu.io", "Posts from
+Vancouver on banu.io", "A feed by Ana on banu.io", "People on banu.io". In
+Material UI's greys, the same on every server: the card `grey[800]`, the
+circle `grey[900]`, the name white, the line `grey[300]`, the rule
+`grey[500]`.
+
+1. **The icons** are Google's Material Icons (Apache License 2.0), as
+   `@mui/icons-material` draws them, their paths drawn by the shell
+   (`web-shell/shell/cards/icons.go`).
+2. **Drawn the first time it is asked for,** at `/_shell/image/hashtag-<tag>`,
+   `location-<id>`, `feed-<id>` or `page-<name>`, by the same rules as the
+   page, and kept at `assets/v1/web-shell/cards/<kind>/<name>/`, named by
+   what is on it: a feed renamed is a new card, the one before deleted.
+3. **In English,** as the pages the shell describes are (`index.html`'s
+   `lang`). A page whose name is in letters the card's font has not, a
+   hashtag in Persian, keeps the server's own card.
+
 ## RSS feeds
 
 Mastodon and Bluesky give every profile an RSS feed, which is how many
@@ -331,6 +357,7 @@ Without that, nobody here can be found by their handle.
 | RSS feeds | `web-shell/shell/rss.go`, tested in `rss_test.go` |
 | Reading as a visitor, and signing picture addresses | `web-shell/shell/graph.go` |
 | A profile's link card: drawing it and keeping it | `web-shell/shell/cards/cards.go`, its font in `web-shell/shell/cards/fonts/`; the ground from `index.html` in `web-shell/shell/template.go` |
+| A page's card: drawing it, its icons, and which pages have one | `web-shell/shell/cards/page.go`, `web-shell/shell/cards/icons.go`, `web-shell/shell/pagecards.go` |
 | Settings | `web-shell/config/config.go` (`PUBLIC_WEB_URL`, `WEB_BUILD_DIR`), `anahita-libs/site/addresses.go` (`FromEnv`) |
 | Running it | `web-shell/cmd/api/main.go`, `make web_shell` and `make build_web_shell` in `Makefile`, `dockerfiles/web-shell.dockerfile`, `k8s/base/services/web-shell.yml` |
 | Tests of the rules | `web-shell/shell/shell_test.go` (`TestWhatIsNotPublicIsNotDescribed`) |

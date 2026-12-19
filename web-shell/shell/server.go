@@ -221,13 +221,22 @@ func (s *Server) page(w http.ResponseWriter, r *http.Request, clean string) {
 
 	if subject := s.subject(clean); subject != nil {
 		tags = subject.Tags
+		// A directory page's line names the server (pagecards.go).
+		tags.Description = strings.ReplaceAll(tags.Description, siteMark, s.siteName())
 		if subject.Path != "" {
 			// A profile's own address, however it was reached.
 			address = subject.Path
 		}
 		hasCard := subject.Card != nil && s.Cards != nil
-		if subject.ImageKey != "" || hasCard {
+		// A page's card, where its words can be drawn (roadmap row 227).
+		page := pageCardFor(subject, s.siteName())
+		hasPage := page != nil && s.Cards != nil
+		if subject.ImageKey != "" || hasCard || hasPage {
 			tags.Image = base + ImagePath + subject.ImageName
+		}
+		if hasPage {
+			tags.LargeImage = true
+			tags.ImageAlt = page.Title
 		}
 		if hasCard {
 			// The card is the wide shape link cards are shown in, and says
@@ -277,6 +286,20 @@ func (s *Server) image(w http.ResponseWriter, r *http.Request, name string) {
 		return
 	}
 	key := subject.ImageKey
+	// A page's card, drawn the first time it is asked for (roadmap row
+	// 227); where it cannot be, the server's own.
+	if page := pageCardFor(subject, s.siteName()); page != nil && s.Cards != nil {
+		if card, err := s.Cards.EnsurePage(subject.CardFolder, *page); err == nil {
+			key = card
+		} else {
+			log.Printf("the card of %s: %v", name, err)
+		}
+	}
+	if subject.Page != nil && key == "" {
+		w.Header().Set("Cache-Control", "public, max-age=300")
+		http.Redirect(w, r, "/statics/media/ogimage.jpg", http.StatusFound)
+		return
+	}
 	// A profile's card, drawn the first time it is asked for; where it
 	// cannot be, its photo.
 	if subject.Card != nil && s.Cards != nil {
@@ -344,4 +367,12 @@ func (s *Server) base(r *http.Request) string {
 		scheme = "https"
 	}
 	return scheme + "://" + r.Host
+}
+
+// siteName is the server's name, as its page's title gives it.
+func (s *Server) siteName() string {
+	if s.Template == nil {
+		return ""
+	}
+	return s.Template.SiteName
 }

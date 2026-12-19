@@ -71,6 +71,9 @@ type Subject struct {
 	// (roadmap row 172 of anahita-web), in place of its photo alone.
 	Card       *cards.Profile
 	CardFolder string
+	// A page that is not a profile or a post: its card, drawn and kept in
+	// CardFolder (roadmap row 227 of anahita-web; pagecards.go).
+	Page *cards.Page
 }
 
 var (
@@ -178,10 +181,11 @@ func Resolve(reader Reader, path string) *Subject {
 	}
 
 	if found := tagPath.FindStringSubmatch(path); found != nil {
-		return &Subject{
-			Tags:     Tags{Title: "#" + found[1], Type: "website"},
-			FeedPath: "/hashtags/" + found[1] + feedSuffix,
-		}
+		return tag(found[1])
+	}
+
+	if found := directoryPath.FindStringSubmatch(path); found != nil {
+		return directory(found[1])
 	}
 
 	if found := locationPath.FindStringSubmatch(path); found != nil {
@@ -198,7 +202,8 @@ func Resolve(reader Reader, path string) *Subject {
 func ResolveImage(reader Reader, name string) *Subject {
 	found := imageName.FindStringSubmatch(name)
 	if found == nil {
-		return nil
+		// A page's card (pagecards.go).
+		return resolvePageImage(reader, name)
 	}
 	id, _ := strconv.ParseInt(found[2], 10, 64)
 
@@ -341,8 +346,8 @@ var local = map[string]bool{
 
 // feed is a custom feed's page, described when it is open to anybody and so
 // is the person whose it is (roadmap row 176): its name, what it is for, and
-// its own address, /feeds/12-arts-design, however it was reached. It has no
-// picture of its own; the site's is used.
+// its own address, /feeds/12-arts-design, however it was reached. Its
+// picture is its card (roadmap row 227).
 func feed(reader Reader, id int64) *Subject {
 	node, err := reader.Feed(id)
 	if err != nil || node == nil || node.ID == 0 || node.Type != feeds.NodeType || !node.Enabled {
@@ -365,6 +370,13 @@ func feed(reader Reader, id int64) *Subject {
 		// Its feed, but for one of what is near its reader, who sends no
 		// point from a reader.
 		FeedPath: feedPathOf(node),
+		Page: &cards.Page{
+			Icon:  "feeds",
+			Title: strings.TrimSpace(node.Name),
+			Line:  "A feed by " + strings.TrimSpace(owner.Name) + " on " + siteMark,
+		},
+		ImageName:  "feed-" + strconv.FormatInt(node.ID, 10),
+		CardFolder: cardFolder("feeds", strconv.FormatInt(node.ID, 10)),
 	}
 }
 
@@ -390,6 +402,13 @@ func location(reader Reader, id int64) *Subject {
 			Type:        "website",
 		},
 		FeedPath: fmt.Sprintf("/locations/%d%s", place.ID, feedSuffix),
+		Page: &cards.Page{
+			Icon:  "location",
+			Title: strings.TrimSpace(place.Name),
+			Line:  "Posts from " + strings.TrimSpace(place.Name) + " on " + siteMark,
+		},
+		ImageName:  "location-" + strconv.FormatInt(place.ID, 10),
+		CardFolder: cardFolder("locations", strconv.FormatInt(place.ID, 10)),
 	}
 }
 
