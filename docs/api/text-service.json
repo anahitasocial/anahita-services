@@ -40,11 +40,22 @@
             "description": "How long it plays, in seconds.",
             "type": "number"
           },
+          "name": {
+            "description": "In an audio album (roadmap row 205 of anahita-web), its first recording's name, which `url` plays. Absent for a sound alone.",
+            "type": "string"
+          },
           "peaks": {
             "description": "Its waveform: 100 bars from 0 to 255, each the loudest of its part of the sound. Absent for a sound made before they were measured.",
             "items": {
               "format": "int64",
               "type": "integer"
+            },
+            "type": "array"
+          },
+          "recordings": {
+            "description": "An audio album's recordings, every one, the first among them, in order. Absent for a sound alone.",
+            "items": {
+              "$ref": "#/components/schemas/Recording"
             },
             "type": "array"
           },
@@ -1400,6 +1411,37 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "Recording": {
+        "description": "Recording is one recording of an audio album.",
+        "properties": {
+          "duration": {
+            "description": "How long it plays, in seconds.",
+            "type": "number"
+          },
+          "name": {
+            "description": "Its name: as its uploader gave it, or its file's title or name.",
+            "type": "string"
+          },
+          "peaks": {
+            "description": "Its waveform, as `peaks` is.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "url": {
+            "description": "Where it is read from, a path under the API, as `url` is.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "duration",
+          "url"
+        ],
         "type": "object"
       },
       "Refusal": {

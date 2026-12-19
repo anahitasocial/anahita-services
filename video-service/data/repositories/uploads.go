@@ -38,8 +38,19 @@ type Upload struct {
 	// this one waits to answer the thread after, "" for none; it is not
 	// made until ParentID is set, by the worker that made that one. And the
 	// notes after this one, up to the next upload, as JSON (threads.Rest).
-	AfterUploadID   string
-	ThreadAfter     string
+	AfterUploadID string
+	ThreadAfter   string
+	// In an audio album (anahita-web row 205): its first upload's id, the
+	// first's own on the first, "" for a sound alone; its place, from 0;
+	// on the first, how many it was begun with; the recording's name as
+	// its uploader gave it, and its file's name; and once made, waiting
+	// for the rest, what was made, as JSON (videos.Audio).
+	AlbumID         string
+	AlbumPosition   int
+	AlbumSize       int
+	RecordingName   string
+	FileName        string
+	Made            string
 	Status          string
 	SourceKey       string
 	StorageUploadID string
@@ -74,6 +85,12 @@ const uploadColumns = `
     COALESCE(parent_id, 0),
     COALESCE(after_upload_id, ''),
     thread_after,
+    COALESCE(album_id, ''),
+    album_position,
+    album_size,
+    recording_name,
+    file_name,
+    made,
     status,
     source_key,
     storage_upload_id,
@@ -104,6 +121,11 @@ INSERT INTO video_uploads (
     parent_id,
     after_upload_id,
     thread_after,
+    album_id,
+    album_position,
+    album_size,
+    recording_name,
+    file_name,
     status,
     source_key,
     storage_upload_id,
@@ -111,7 +133,7 @@ INSERT INTO video_uploads (
     created_at,
     updated_at
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?, 0), NULLIF(?, ''), ?, ?, ?, ?, ?, ?, ?)`
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?, 0), NULLIF(?, ''), ?, NULLIF(?, ''), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
 const uploadRead = `
 SELECT` + uploadColumns + `
@@ -125,7 +147,7 @@ SELECT` + uploadColumns + `
 FROM video_uploads
 WHERE person_id = ?
   AND (
-      status IN ('uploading', 'processing')
+      status IN ('uploading', 'processing', 'made', 'assembling')
       OR (status = 'failed' AND updated_at > ?)
   )
 ORDER BY created_at DESC
@@ -147,7 +169,79 @@ UPDATE video_uploads
 SET status = 'cancelled',
     updated_at = ?
 WHERE id = ?
-  AND status IN ('uploading', 'processing', 'failed')`
+  AND status IN ('uploading', 'processing', 'made', 'failed')`
+
+// A recording of an audio album, made: kept, with what was made, until
+// the rest of its album is.
+const uploadToMade = `
+UPDATE video_uploads
+SET status = 'made',
+    made = ?,
+    claimed_at = NULL,
+    updated_at = ?
+WHERE id = ?
+  AND status = 'processing'`
+
+// An album's uploads, in order, held while it is decided whether its
+// post may be made now.
+const albumLocked = `
+SELECT` + uploadColumns + `
+FROM video_uploads
+WHERE album_id = ?
+ORDER BY album_position
+FOR UPDATE`
+
+// Its recordings made are taken to make its post: one worker alone does.
+const albumAssembling = `
+UPDATE video_uploads
+SET status = 'assembling',
+    updated_at = ?
+WHERE album_id = ?
+  AND status = 'made'`
+
+// Its post made, every recording that is in it is done.
+const albumReady = `
+UPDATE video_uploads
+SET status = 'ready',
+    node_id = ?,
+    made = '',
+    updated_at = ?
+WHERE album_id = ?
+  AND status = 'assembling'`
+
+// Its post could not be made now: its recordings wait again, for another
+// try.
+const albumBack = `
+UPDATE video_uploads
+SET status = 'made',
+    updated_at = ?
+WHERE album_id = ?
+  AND status = 'assembling'`
+
+// Its post can never be made: its recordings fail with it.
+const albumFailed = `
+UPDATE video_uploads
+SET status = 'failed',
+    error = ?,
+    updated_at = ?
+WHERE album_id = ?
+  AND status = 'assembling'`
+
+// Albums whose recordings made have waited long, with nothing of theirs
+// still sent or made: those never begun, a browser closed halfway, are
+// given up, and the post is made of what there is.
+const albumsWaiting = `
+SELECT DISTINCT album_id
+FROM video_uploads AS made_one
+WHERE status = 'made'
+  AND updated_at < ?
+  AND NOT EXISTS (
+      SELECT 1
+      FROM video_uploads AS other
+      WHERE other.album_id = made_one.album_id
+        AND other.status IN ('uploading', 'processing', 'assembling')
+  )
+LIMIT 20`
 
 const uploadToReady = `
 UPDATE video_uploads
@@ -235,11 +329,21 @@ WHERE status = 'uploading'
   AND created_at < ?
 LIMIT 50`
 
+// An audio album's recordings after its first are not counted: an album
+// is one post (anahita-web row 205).
 const uploadsSince = `
 SELECT COUNT(*)
 FROM video_uploads
 WHERE person_id = ?
-  AND created_at > ?`
+  AND created_at > ?
+  AND album_position = 0`
+
+// An album's uploads, in order.
+const albumUploads = `
+SELECT` + uploadColumns + `
+FROM video_uploads
+WHERE album_id = ?
+ORDER BY album_position`
 
 const uploadsForget = `
 DELETE FROM video_uploads
@@ -267,6 +371,24 @@ type UploadsInterface interface {
 	WornOut() ([]string, error)
 	Abandoned() ([]*Upload, error)
 	Forget(before time.Time) error
+
+	// An audio album's (anahita-web row 205). ToMade keeps a recording
+	// made, with what was made, until the rest of its album is.
+	ToMade(id, made string) error
+	// TakeAlbum takes an album's recordings made, to make its post, when
+	// all it was begun with are done, or, `waited`, whatever is missing;
+	// nil when its post is not to be made now, or by another. Its uploads
+	// are given in order, every one, the first's carrying the post.
+	TakeAlbum(albumID string, waited bool) ([]*Upload, error)
+	// AlbumReady, AlbumBack and AlbumFailed settle the recordings taken.
+	AlbumReady(albumID string, nodeID int64) error
+	AlbumBack(albumID string) error
+	AlbumFailed(albumID, reason string) error
+	// AlbumsWaiting are albums whose recordings made waited too long for
+	// the rest.
+	AlbumsWaiting() ([]string, error)
+	// Album is an album's uploads, in order.
+	Album(albumID string) ([]*Upload, error)
 }
 
 type UploadsRepo struct {
@@ -300,7 +422,8 @@ func (r *UploadsRepo) Add(upload *Upload) error {
 	_, err := r.db.ExecContext(ctx, uploadAdd,
 		upload.ID, upload.PersonID, upload.OwnerID, upload.Kind, upload.Name, upload.Body,
 		upload.Access, upload.Language, upload.ReplyAccess, upload.QuotePolicy,
-		upload.AllowDownload, upload.Warning, upload.WarningText, upload.LibraryOnly, upload.ParentID, upload.AfterUploadID, upload.ThreadAfter, upload.Status, upload.SourceKey, upload.StorageUploadID, upload.DeclaredBytes,
+		upload.AllowDownload, upload.Warning, upload.WarningText, upload.LibraryOnly, upload.ParentID, upload.AfterUploadID, upload.ThreadAfter,
+		upload.AlbumID, upload.AlbumPosition, upload.AlbumSize, upload.RecordingName, upload.FileName, upload.Status, upload.SourceKey, upload.StorageUploadID, upload.DeclaredBytes,
 		now, now)
 	return err
 }
@@ -313,7 +436,8 @@ func scanUpload(row scanner) (*Upload, error) {
 	u := &Upload{}
 	err := row.Scan(
 		&u.ID, &u.PersonID, &u.OwnerID, &u.Kind, &u.Name, &u.Body, &u.Access, &u.Language,
-		&u.ReplyAccess, &u.QuotePolicy, &u.AllowDownload, &u.Warning, &u.WarningText, &u.LibraryOnly, &u.ParentID, &u.AfterUploadID, &u.ThreadAfter, &u.Status, &u.SourceKey, &u.StorageUploadID,
+		&u.ReplyAccess, &u.QuotePolicy, &u.AllowDownload, &u.Warning, &u.WarningText, &u.LibraryOnly, &u.ParentID, &u.AfterUploadID, &u.ThreadAfter,
+		&u.AlbumID, &u.AlbumPosition, &u.AlbumSize, &u.RecordingName, &u.FileName, &u.Made, &u.Status, &u.SourceKey, &u.StorageUploadID,
 		&u.DeclaredBytes, &u.SizeBytes, &u.NodeID, &u.Error, &u.Attempts,
 		&u.CreatedAt, &u.UpdatedAt)
 	if err != nil {
@@ -497,4 +621,115 @@ func (r *UploadsRepo) StopThreads(reason string) (int64, error) {
 		}
 	}
 	return all, nil
+}
+
+func (r *UploadsRepo) ToMade(id, made string) error {
+	return r.change(uploadToMade, made, r.now(), id)
+}
+
+// TakeAlbum decides, holding the album's rows, whether its post is to be
+// made now: every upload it was begun with is there and done with (made,
+// failed or given up), or `waited`, none is still being sent or made. Two
+// workers finishing its last two recordings at once both ask; the rows
+// held, one takes it and the other finds nothing made left.
+func (r *UploadsRepo) TakeAlbum(albumID string, waited bool) ([]*Upload, error) {
+	ctx, cancel := r.ctx()
+	defer cancel()
+
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	rows, err := tx.QueryContext(ctx, albumLocked, albumID)
+	if err != nil {
+		return nil, err
+	}
+	var uploads []*Upload
+	for rows.Next() {
+		upload, err := scanUpload(rows)
+		if err != nil {
+			rows.Close()
+			return nil, err
+		}
+		uploads = append(uploads, upload)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	if !AlbumDone(uploads, albumID, waited) {
+		return nil, nil
+	}
+	if _, err := tx.ExecContext(ctx, albumAssembling, r.now(), albumID); err != nil {
+		return nil, err
+	}
+	for _, upload := range uploads {
+		if upload.Status == videos.StatusMade {
+			upload.Status = videos.StatusAssembling
+		}
+	}
+	return uploads, tx.Commit()
+}
+
+// AlbumDone says whether an album's post is to be made now, from its
+// uploads: its first is there, none is still being sent or made, at least
+// one is made, and all it was begun with are there, unless it `waited`.
+func AlbumDone(uploads []*Upload, albumID string, waited bool) bool {
+	var first *Upload
+	made := 0
+	for _, upload := range uploads {
+		switch upload.Status {
+		case videos.StatusUploading, videos.StatusProcessing, videos.StatusAssembling:
+			return false
+		case videos.StatusMade:
+			made++
+		}
+		if upload.ID == albumID {
+			first = upload
+		}
+	}
+	if first == nil || made == 0 {
+		return false
+	}
+	return waited || len(uploads) >= first.AlbumSize
+}
+
+func (r *UploadsRepo) AlbumReady(albumID string, nodeID int64) error {
+	return r.change(albumReady, nodeID, r.now(), albumID)
+}
+
+func (r *UploadsRepo) AlbumBack(albumID string) error {
+	return r.change(albumBack, r.now(), albumID)
+}
+
+func (r *UploadsRepo) AlbumFailed(albumID, reason string) error {
+	return r.change(albumFailed, reason, r.now(), albumID)
+}
+
+func (r *UploadsRepo) AlbumsWaiting() ([]string, error) {
+	ctx, cancel := r.ctx()
+	defer cancel()
+
+	rows, err := r.db.QueryContext(ctx, albumsWaiting, r.now().Add(-constants.AlbumWaitMinutes*time.Minute))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var ids []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, rows.Err()
+}
+
+func (r *UploadsRepo) Album(albumID string) ([]*Upload, error) {
+	return r.list(albumUploads, albumID)
 }

@@ -1,6 +1,12 @@
 package videos
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+)
 
 // Audio posts (roadmap row 137, docs/plans/audio-and-video.md): a sound as
 // a post of its own kind, made and kept by video-service, which has the
@@ -50,6 +56,52 @@ type Audio struct {
 	// takes, one with no picture, or one made before.
 	Still      string `json:"still,omitempty"`
 	StillBytes int64  `json:"still_bytes,omitempty"`
+	// Its name, in an audio album (anahita-web row 205): the first
+	// recording's. And an album's recordings, every one, the first among
+	// them, in order; none for a sound alone.
+	Name  string      `json:"name,omitempty"`
+	Album []Recording `json:"album,omitempty"`
+}
+
+// Recording is one recording of an audio album: its name, how long it
+// plays, its file and its waveform. Its cover is the album's.
+type Recording struct {
+	Name     string  `json:"name"`
+	Duration float64 `json:"duration"`
+	Key      string  `json:"key"`
+	Bytes    int64   `json:"bytes"`
+	Peaks    []int   `json:"peaks,omitempty"`
+}
+
+// AlbumMax is the most recordings an audio album may hold: AUDIO_MAX_FILES,
+// twenty unless the installation says fewer.
+const (
+	EnvAudioMaxFiles     = "AUDIO_MAX_FILES"
+	AudioMaxFilesCeiling = 20
+)
+
+func AlbumMax() int {
+	value, err := strconv.Atoi(strings.TrimSpace(os.Getenv(EnvAudioMaxFiles)))
+	if err != nil || value < 1 || value > AudioMaxFilesCeiling {
+		return AudioMaxFilesCeiling
+	}
+	return value
+}
+
+// RecordingFile is the name an album's recording is asked for by, under
+// its post's files, counted from 1: "audio-3.m4a". The first is also
+// AudioFile.
+func RecordingFile(n int) string {
+	return fmt.Sprintf("audio-%d.m4a", n)
+}
+
+// RecordingNumber reads RecordingFile's number back, or false.
+func RecordingNumber(name string) (int, bool) {
+	var n int
+	if _, err := fmt.Sscanf(name, "audio-%d.m4a", &n); err != nil || n < 1 || RecordingFile(n) != name {
+		return 0, false
+	}
+	return n, true
 }
 
 // StillSize is the side of a sound's video, in pixels, and
@@ -97,6 +149,11 @@ func (a *Audio) Keys() []string {
 	if a.Still != "" {
 		keys = append(keys, a.Still)
 	}
+	for _, recording := range a.Album {
+		if recording.Key != a.Key {
+			keys = append(keys, recording.Key)
+		}
+	}
 	return keys
 }
 
@@ -125,4 +182,28 @@ const PictureFile = "picture.jpg"
 // is: for the sweep that keeps what is named, and for removing a post.
 func FilesOf(meta []byte) []string {
 	return append(FromMeta(meta).Keys(), AudioFromMeta(meta).Keys()...)
+}
+
+// RenameAlbum gives an audio album's recordings new names, in order, one
+// for each, none empty: the recordings themselves stay as they are, final
+// once posted (anahita-web row 205). False, and the meta as it was, when
+// the post is no album or the names do not fit it.
+func RenameAlbum(meta []byte, names []string) ([]byte, bool) {
+	audio := AudioFromMeta(meta)
+	if audio == nil || len(audio.Album) < 2 || len(names) != len(audio.Album) {
+		return meta, false
+	}
+	for i, name := range names {
+		name = strings.TrimSpace(name)
+		if name == "" {
+			return meta, false
+		}
+		audio.Album[i].Name = name
+	}
+	audio.Name = audio.Album[0].Name
+	renamed, err := AudioIntoMeta(meta, audio)
+	if err != nil {
+		return meta, false
+	}
+	return renamed, true
 }

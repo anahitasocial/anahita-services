@@ -89,6 +89,17 @@ type UploadStartRequest struct {
 	// What kind of file it is: `video/mp4`, `video/quicktime`, `video/webm`,
 	// `image/gif` or `image/png`.
 	ContentType string `json:"content_type" form:"content_type" validate:"required,max=100"`
+	// An audio album (anahita-web row 205): on its first recording, which
+	// carries the post, how many recordings it has, 2 to AUDIO_MAX_FILES;
+	// on each after, `album`, the first's upload id, and `position`, its
+	// place, from 1. Each with its name, `recording_name`, and its file's,
+	// `file_name`: with no name, the recording is named by its file's
+	// title, or else its file's name.
+	AlbumSize     int    `json:"album_size" validate:"omitempty,min=2,max=20"`
+	Album         string `json:"album" validate:"omitempty,max=36"`
+	Position      int    `json:"position" validate:"omitempty,min=1,max=19"`
+	RecordingName string `json:"recording_name" validate:"omitempty,max=255"`
+	FileName      string `json:"file_name" validate:"omitempty,max=255"`
 }
 
 // UploadPartsRequest asks where to send some parts of an upload.
@@ -113,6 +124,9 @@ type UploadResponse struct {
 	OwnerID int64 `json:"owner_id"`
 	// Why it failed.
 	Error string `json:"error,omitempty"`
+	// In an audio album: its first upload's id, and its place, from 0.
+	Album    string `json:"album,omitempty"`
+	Position int    `json:"position,omitempty"`
 	// The post, once it is one.
 	NodeID int64 `json:"node_id,omitempty"`
 	// What it answers, when it is a reply.
@@ -139,6 +153,8 @@ func newUploadResponse(upload *repositories.Upload) *UploadResponse {
 		Error:     upload.Error,
 		NodeID:    upload.NodeID,
 		ParentID:  upload.ParentID,
+		Album:     upload.AlbumID,
+		Position:  upload.AlbumPosition,
 		CreatedAt: upload.CreatedAt,
 	}
 	if upload.Status == videos.StatusUploading {
@@ -221,6 +237,22 @@ func (h *videoHandler) UploadStart(c echo.Context) error {
 			Error:    constants.FailedTooLarge,
 			MaxBytes: maxBytes,
 		})
+	}
+
+	// A recording of an audio album after its first: everything about the
+	// post is its first's.
+	if req.Album != "" {
+		return h.albumRecordingStart(c, req, kind)
+	}
+	if req.AlbumSize > 0 {
+		// Sounds alone, as a post: not a reply, nor in a thread, nor in the
+		// library.
+		if kind != videos.KindAudio || req.ParentID > 0 || req.AfterUpload != "" || len(req.ThreadAfter) > 0 || req.LibraryOnly {
+			return c.NoContent(http.StatusBadRequest)
+		}
+		if req.AlbumSize > videos.AlbumMax() {
+			return c.JSON(http.StatusUnprocessableEntity, AlbumTooLarge{Error: constants.FailedAlbumTooLarge, Max: videos.AlbumMax()})
+		}
 	}
 
 	// A reply: what it answers has to be there, and its thread open to
@@ -399,21 +431,89 @@ func (h *videoHandler) UploadStart(c echo.Context) error {
 		AfterUploadID: req.AfterUpload,
 		ThreadAfter:   threadAfter,
 	}
+	if req.AlbumSize > 0 {
+		upload.AlbumID, upload.AlbumSize = upload.ID, req.AlbumSize
+		upload.RecordingName = strings.TrimSpace(req.RecordingName)
+		upload.FileName = strings.TrimSpace(req.FileName)
+	}
 	upload.SourceKey = videos.SourceKey(viewer.ID, upload.ID)
 
+	return h.uploadBegin(c, upload)
+}
+
+// uploadBegin begins an upload in storage and keeps it.
+func (h *videoHandler) uploadBegin(c echo.Context, upload *repositories.Upload) error {
+	var err error
 	upload.StorageUploadID, err = h.Srv.Transfers.UploadStart(upload.SourceKey)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-
 	if err := h.Srv.Uploads.Add(upload); err != nil {
 		log.Println(err)
 		_ = h.Srv.Transfers.UploadAbort(upload.SourceKey, upload.StorageUploadID)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-
 	return c.JSON(http.StatusCreated, newUploadResponse(upload))
+}
+
+// AlbumTooLarge refuses an audio album of more recordings than one may
+// hold here.
+type AlbumTooLarge struct {
+	// `album_too_large`.
+	Error string `json:"error"`
+	// The most it may hold: AUDIO_MAX_FILES.
+	Max int `json:"max"`
+}
+
+// albumRecordingStart begins a recording of an audio album after its
+// first (anahita-web row 205): the viewer's own album, on the same
+// profile, still being sent or made, at a place in it not taken. What its
+// post is was settled with its first.
+func (h *videoHandler) albumRecordingStart(c echo.Context, req *UploadStartRequest, kind string) error {
+	viewer := getViewer(c)
+	if kind != videos.KindAudio || req.Position < 1 || req.AlbumSize > 0 {
+		return c.NoContent(http.StatusBadRequest)
+	}
+	if _, err := uuid.Parse(req.Album); err != nil {
+		return c.NoContent(http.StatusNotFound)
+	}
+	uploads, err := h.Srv.Uploads.Album(req.Album)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	var first *repositories.Upload
+	for _, each := range uploads {
+		if each.ID == req.Album {
+			first = each
+		}
+	}
+	if first == nil || first.PersonID != viewer.ID || first.OwnerID != req.OwnerID {
+		return c.NoContent(http.StatusNotFound)
+	}
+	if first.Status == videos.StatusCancelled || first.Status == videos.StatusReady || first.Status == videos.StatusAssembling {
+		return refuseUpload(c, http.StatusConflict, constants.FailedAlbumStopped)
+	}
+	if req.Position >= first.AlbumSize {
+		return c.NoContent(http.StatusBadRequest)
+	}
+	for _, each := range uploads {
+		if each.AlbumPosition == req.Position {
+			return refuseUpload(c, http.StatusConflict, "position_taken")
+		}
+	}
+
+	upload := *first
+	upload.ID = uuid.NewString()
+	upload.AlbumPosition = req.Position
+	upload.AlbumSize = 0
+	upload.RecordingName = strings.TrimSpace(req.RecordingName)
+	upload.FileName = strings.TrimSpace(req.FileName)
+	upload.DeclaredBytes = req.Size
+	upload.SizeBytes, upload.NodeID, upload.Error, upload.Made, upload.Attempts = 0, 0, "", "", 0
+	upload.SourceKey = videos.SourceKey(viewer.ID, upload.ID)
+	return h.uploadBegin(c, &upload)
 }
 
 // ownUpload reads the upload in the address, for the person who began it.
@@ -629,13 +729,42 @@ func (h *videoHandler) UploadCancel(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	h.letGo(upload)
 
+	// An audio album's first given up: the whole album is (anahita-web
+	// row 205), its recordings made too.
+	if upload.AlbumID == upload.ID {
+		rest, err := h.Srv.Uploads.Album(upload.ID)
+		if err != nil {
+			log.Println(err)
+		}
+		for _, each := range rest {
+			if each.ID == upload.ID {
+				continue
+			}
+			if err := h.Srv.Uploads.ToCancelled(each.ID); err == nil {
+				h.letGo(each)
+			}
+		}
+	}
+
+	return c.NoContent(http.StatusNoContent)
+}
+
+// letGo throws away what an upload given up had sent, and what was made
+// of a recording waiting for the rest of its album.
+func (h *videoHandler) letGo(upload *repositories.Upload) {
 	if upload.StorageUploadID != "" {
 		if err := h.Srv.Transfers.UploadAbort(upload.SourceKey, upload.StorageUploadID); err != nil {
 			log.Println(err)
 		}
 	}
-	h.deleteStored([]string{upload.SourceKey})
-
-	return c.NoContent(http.StatusNoContent)
+	keys := []string{upload.SourceKey}
+	if upload.Made != "" {
+		made := &videos.Audio{}
+		if err := json.Unmarshal([]byte(upload.Made), made); err == nil {
+			keys = append(keys, made.Keys()...)
+		}
+	}
+	h.deleteStored(keys)
 }

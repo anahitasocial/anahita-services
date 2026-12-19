@@ -171,6 +171,10 @@ type VideoEditRequest struct {
 	Content string `json:"content" form:"content" validate:"omitempty,max=8000,post_length"`
 	// The language it is written in, as a BCP 47 tag.
 	Language string `json:"language" form:"language" validate:"omitempty,max=12"`
+	// An audio album's recordings' names, in order, one for each, none
+	// empty (anahita-web row 205). Left out, they stay as they are; the
+	// recordings themselves are final.
+	Recordings []string `json:"recordings" validate:"omitempty,max=20,dive,max=255"`
 }
 
 // Edit updates a video
@@ -198,6 +202,14 @@ func (h *videoHandler) Edit(c echo.Context) error {
 	if ok, err := h.mayEdit(c, medium, viewer, mediumAccessCtx); !ok {
 		log.Println(err)
 		return c.NoContent(http.StatusForbidden)
+	}
+
+	if len(req.Recordings) > 0 {
+		renamed, ok := videos.RenameAlbum(medium.Meta, req.Recordings)
+		if !ok {
+			return c.NoContent(http.StatusBadRequest)
+		}
+		medium.Meta = renamed
 	}
 
 	medium.Name = req.Title

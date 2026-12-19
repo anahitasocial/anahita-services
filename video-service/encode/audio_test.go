@@ -71,3 +71,23 @@ func TestPeaksAreTheLoudestOfEachShare(t *testing.T) {
 		t.Errorf("no bars: %v", got)
 	}
 }
+
+// A recording in an audio album is named by its file's title tag when its
+// uploader gave it none (anahita-web row 205): `title` in an MP3, `TITLE`
+// in a FLAC, none at all in many.
+func TestParseSoundProbeTitle(t *testing.T) {
+	cases := map[string]string{
+		`{"streams":[{"codec_type":"audio"}],"format":{"duration":"60","tags":{"title":" Dawn chorus, Ceres "}}}`: "Dawn chorus, Ceres",
+		`{"streams":[{"codec_type":"audio"}],"format":{"duration":"60","tags":{"TITLE":"Tycho Station"}}}`:        "Tycho Station",
+		`{"streams":[{"codec_type":"audio"}],"format":{"duration":"60"}}`:                                         "",
+	}
+	for probe, want := range cases {
+		info, err := ParseSoundProbe([]byte(probe), 3600)
+		if err != nil {
+			t.Fatalf("%s: %v", probe, err)
+		}
+		if info.Title != want {
+			t.Errorf("%s: title %q, want %q", probe, info.Title, want)
+		}
+	}
+}

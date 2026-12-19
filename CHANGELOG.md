@@ -10,6 +10,24 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Upgrading
+
+- Migration `20261219000001_video_uploads_album`, run by the migration
+  job, adds an audio album's columns to `video_uploads`.
+- `AUDIO_MAX_FILES`, optional, read by video-service and auth-service: how
+  many recordings an audio album may hold, 20 unless said.
+
+### Added
+
+- Audio albums, in the services: an audio post of up to 20 recordings,
+  each uploaded and made as a sound is, posted together once the last is
+  made, one that fails left out; each named by its uploader, its file's
+  title or its file's name, renamed in Edit; answered as `audio.name` and
+  `audio.recordings` (anahita-web roadmap row 205). Other servers get the
+  first recording until the next phase.
+
 ## v1.18.1 Birth, 2026-12-16
 
 ### Upgrading

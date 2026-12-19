@@ -17,13 +17,14 @@ and, shared with videos, [video-service](api/index.html#video-service).
 1. [Posting one](#posting-one)
 2. [What the worker does](#what-the-worker-does)
 3. [The post](#the-post)
-4. [Covers](#covers)
-5. [The listening card](#the-listening-card)
-6. [Elsewhere](#elsewhere)
-7. [Downloading and removing](#downloading-and-removing)
-8. [Endpoints](#endpoints)
-9. [Settings](#settings)
-10. [What is not built](#what-is-not-built)
+4. [Audio albums](#audio-albums)
+5. [Covers](#covers)
+6. [The listening card](#the-listening-card)
+7. [Elsewhere](#elsewhere)
+8. [Downloading and removing](#downloading-and-removing)
+9. [Endpoints](#endpoints)
+10. [Settings](#settings)
+11. [What is not built](#what-is-not-built)
 
 ## Posting one
 
@@ -73,6 +74,42 @@ card }`, its files at `/videos/:id/files/<name>`, answered as a video's
 are. A sound from before the waveform was measured has no `peaks`. A
 profile's audio posts are `GET /videos/:owner_id/?type=audio`, under an
 Audio tab.
+
+## Audio albums
+
+An audio post of many recordings, as a photo post is of many photos: up to
+20 (`AUDIO_MAX_FILES`), not only music, birdsong or a telescope's
+recordings too (roadmap row 205 of anahita-web,
+[Audio albums](plans/audio-albums.md)). One kind of post: a post of one
+recording is as it always was.
+
+1. **Begun as many uploads,** one a recording, each sent and made as a
+   sound is. The first carries the post, its title, words, audience and
+   chosen cover, and says how many recordings there are (`album_size`);
+   each after names it (`album`, the first's upload id) and its place
+   (`position`, from 1). Each has its name (`recording_name`) and its
+   file's (`file_name`). The album counts once toward `VIDEO_DAILY_UPLOADS`.
+2. **Made one by one:** the worker makes each a sound, and keeps it
+   (`made`, its state) until the rest are. The worker that finishes the
+   last makes the post of all that were made, in order, holding the
+   album's rows while it does, so that no two make it.
+3. **A recording that fails is left out,** and the album is posted
+   without it; with none made, nothing is. Recordings never sent, a
+   browser closed halfway, are waited for an hour (`AlbumWaitMinutes`),
+   then the album is posted with what there is.
+4. **Named** as its uploader named it, else by its file's title tag, else
+   by its file's name without its ending. Names change in Edit
+   (`recordings`, one for each, in order); the recordings themselves and
+   their order are final, as a photo post's pictures are.
+5. **Its cover** is the picture chosen for it, else the first recording's
+   own that carries one.
+6. **Kept** in the post's meta as a sound alone is, its first recording
+   in `audio`, with every recording, in order, in `audio.album`. The API
+   answers `audio.name` and `audio.recordings`, each with its name,
+   length, waveform and address, `audio-1.m4a` to `audio-20.m4a` under the
+   post's files; `audio.m4a` is the first.
+7. **Given up** with its first upload: cancelling that one cancels every
+   recording of the album, made ones too.
 
 ## Covers
 
@@ -134,10 +171,11 @@ Most are a video's ([Endpoints](videos.md#endpoints)). What is a sound's:
 
 | Endpoint | Who | What |
 | --- | --- | --- |
-| `POST /videos/:owner_id/uploads` | signed in, may post there | Begin one, the file a sound |
+| `POST /videos/:owner_id/uploads` | signed in, may post there | Begin one, the file a sound; or a recording of an audio album |
 | `POST /videos/uploads/:id/cover` | the uploader | Its cover, before it is complete |
 | `GET /videos/:owner_id/?type=audio` | anybody | A profile's audio posts |
-| `GET /videos/:id/files/:name` | whoever may see it | `audio.m4a`, `cover.jpg`, `picture.jpg` or `card.jpg` |
+| `GET /videos/:id/files/:name` | whoever may see it | `audio.m4a`, `cover.jpg`, `picture.jpg` or `card.jpg`; an album's `audio-1.m4a` to `audio-20.m4a` |
+| `PATCH /videos/:id` | whoever may edit it | Its words, and an album's recordings' names (`recordings`) |
 | `POST`, `PUT`, `DELETE /covers/:id/` | whoever may edit it | A cover of its author's, later |
 
 ## Settings
@@ -147,6 +185,7 @@ Most are a video's ([Endpoints](videos.md#endpoints)). What is a sound's:
 | `AUDIO_UPLOADS` | `off` lets no sound be posted, chosen or recorded, where videos may be; on unless said. Read by `graph-grpc-service`, `video-service` and `auth-service` |
 | `AUDIO_RECORDING` | `on` offers a microphone in the composer; off unless said, and never where audio posts are off. Read by `auth-service`, which tells the web app |
 | `AUDIO_MAX_BYTES`, `AUDIO_MAX_SECONDS` | The largest file taken, and the longest sound: 500 MB and an hour unless said. Read by `video-service` and `video-worker` |
+| `AUDIO_MAX_FILES` | How many recordings an audio album may hold: 20 unless said, and never more. Read by `video-service` and `auth-service`, which tells the web app |
 
 In full: [Configuration](configuration.md).
 
@@ -157,3 +196,8 @@ In full: [Configuration](configuration.md).
    Mastodon leads to its page until then.
 2. **Sounds posted before row 188 as videos on Bluesky:** they were made
    no `audio.mp4`, and went, as they still would, as their card.
+3. **An audio album on other servers:** phase 2 of
+   [Audio albums](plans/audio-albums.md). Until then it goes as its first
+   recording alone, to the fediverse and to Bluesky; then the first four
+   to the fediverse, and the album's address after its words.
+4. **An audio album in the web app:** phase 3 of the same plan.

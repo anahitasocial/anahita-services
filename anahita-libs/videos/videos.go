@@ -35,6 +35,11 @@ const (
 	// The states an upload goes through.
 	StatusUploading  = "uploading"
 	StatusProcessing = "processing"
+	// A recording of an audio album made, waiting for the rest of its
+	// album; and the album's recordings while its post is made (anahita-web
+	// row 205).
+	StatusMade       = "made"
+	StatusAssembling = "assembling"
 	StatusReady      = "ready"
 	StatusFailed     = "failed"
 	StatusCancelled  = "cancelled"

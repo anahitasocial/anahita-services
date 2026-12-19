@@ -18,7 +18,8 @@ import (
 // File sends whoever asks to one of a video's files: a size of it,
 // "720.mp4", or its poster, "poster.jpg"; or an audio post's, "audio.m4a",
 // "cover.jpg" and its listening card, "card.jpg" (roadmap row 184 of
-// anahita-web), drawn here when it is not there yet.
+// anahita-web), drawn here when it is not there yet; and an audio album's
+// recordings, "audio-1.m4a" to "audio-20.m4a" (row 205).
 //
 // GET /videos/:id/files/:name
 //
@@ -67,6 +68,12 @@ func (h *videoHandler) File(c echo.Context) error {
 				author, _ = h.Srv.ActorsGRPC.Read(medium.CreatedBy, entities.NewViewer())
 			}
 			key = videos.CardSource(medium, author, audio)
+		default:
+			// One of an audio album's recordings, by its number from 1
+			// (roadmap row 205 of anahita-web).
+			if n, ok := videos.RecordingNumber(name); ok && n <= len(audio.Album) {
+				key = audio.Album[n-1].Key
+			}
 		}
 	} else if video := videos.FromMeta(medium.Meta); video != nil {
 		if name == "poster.jpg" {

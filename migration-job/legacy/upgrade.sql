@@ -1580,8 +1580,20 @@ CREATE TABLE IF NOT EXISTS video_uploads (
     -- after this one, up to the next upload, as JSON, '' for none.
     `after_upload_id` char(36) NULL DEFAULT NULL,
     `thread_after` mediumtext NOT NULL DEFAULT (''),
+    -- In an audio album (anahita-web roadmap row 205): the album's first
+    -- upload, its own id for the first, NULL for a sound alone; its place,
+    -- from 0; on the first, how many it was begun with; the recording's
+    -- name as given, and its file's name; and, made and waiting for the
+    -- rest of its album, what was made, as JSON.
+    `album_id` char(36) NULL DEFAULT NULL,
+    `album_position` tinyint unsigned NOT NULL DEFAULT 0,
+    `album_size` tinyint unsigned NOT NULL DEFAULT 0,
+    `recording_name` varchar(255) NOT NULL DEFAULT '',
+    `file_name` varchar(255) NOT NULL DEFAULT '',
+    `made` mediumtext NOT NULL DEFAULT (''),
     -- 'uploading' while the browser sends it, 'processing' once it is all
-    -- there and waiting for or with a worker, then 'ready', 'failed', or
+    -- there and waiting for or with a worker, 'made' for a recording made
+    -- and waiting for the rest of its album, then 'ready', 'failed', or
     -- 'cancelled' for one given up on.
     `status` varchar(16) NOT NULL DEFAULT 'uploading',
     -- Where the file sent is in storage, and the store's own name for the
@@ -1604,7 +1616,8 @@ CREATE TABLE IF NOT EXISTS video_uploads (
     PRIMARY KEY (`id`),
     KEY `idx_video_uploads_status` (`status`, `updated_at`),
     KEY `idx_video_uploads_person` (`person_id`, `created_at`),
-    KEY `idx_video_uploads_after` (`after_upload_id`)
+    KEY `idx_video_uploads_after` (`after_upload_id`),
+    KEY `idx_video_uploads_album` (`album_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- A video or a sound from another network, copied here the first time

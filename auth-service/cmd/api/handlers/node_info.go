@@ -347,6 +347,9 @@ func (h *nodeInfoHandler) Read(c echo.Context) error {
 			// may be.
 			"audioMaxBytes":   videos.AudioMaxBytes(),
 			"audioMaxSeconds": videos.AudioMaxSeconds(),
+			// How many recordings an audio album may hold (AUDIO_MAX_FILES,
+			// roadmap row 205).
+			"audioMaxFiles": videos.AlbumMax(),
 			// Whether audio posts may be made, and whether the web app
 			// offers to record one (AUDIO_UPLOADS, AUDIO_RECORDING).
 			"audioUploads":   videos.AudioUploadsOn() && offered.OffersPost("audio"),

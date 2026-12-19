@@ -115,6 +115,24 @@ type Audio struct {
 	// its author's photo with a play button and its length, for wherever
 	// a link to it goes (roadmap row 184 of anahita-web).
 	Card string `json:"card"`
+	// In an audio album (roadmap row 205 of anahita-web), its first
+	// recording's name, which `url` plays. Absent for a sound alone.
+	Name string `json:"name,omitempty"`
+	// An audio album's recordings, every one, the first among them, in
+	// order. Absent for a sound alone.
+	Recordings []*Recording `json:"recordings,omitempty"`
+}
+
+// Recording is one recording of an audio album.
+type Recording struct {
+	// Its name: as its uploader gave it, or its file's title or name.
+	Name string `json:"name"`
+	// How long it plays, in seconds.
+	Duration float64 `json:"duration"`
+	// Where it is read from, a path under the API, as `url` is.
+	URL string `json:"url"`
+	// Its waveform, as `peaks` is.
+	Peaks []int `json:"peaks,omitempty"`
 }
 
 // NewAudio reads an audio post's sound out of its meta, or nil when it is
@@ -136,6 +154,18 @@ func NewAudio(node *entities.AnahitaNode) *Audio {
 	}
 	if audio.Cover != "" {
 		out.Cover = videos.NamedPath(node.ID, videos.CoverFile)
+	}
+	if len(audio.Album) > 1 {
+		out.Name = audio.Name
+		out.Recordings = make([]*Recording, 0, len(audio.Album))
+		for i, recording := range audio.Album {
+			out.Recordings = append(out.Recordings, &Recording{
+				Name:     recording.Name,
+				Duration: recording.Duration,
+				URL:      videos.NamedPath(node.ID, videos.RecordingFile(i+1)),
+				Peaks:    recording.Peaks,
+			})
+		}
 	}
 	return out
 }

@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"strconv"
+	"strings"
 )
 
 // Sounds, for audio posts (roadmap row 137, docs/plans/audio-and-video.md):
@@ -72,6 +73,9 @@ type SoundInfo struct {
 	Duration float64
 	// It carries a picture: an album's cover.
 	HasCover bool
+	// The title its own tags give it, "" for none: a recording's name in
+	// an audio album when its uploader gave none (anahita-web row 205).
+	Title string
 }
 
 type probedSound struct {
@@ -82,8 +86,27 @@ type probedSound struct {
 		} `json:"disposition"`
 	} `json:"streams"`
 	Format struct {
-		Duration string `json:"duration"`
+		Duration string            `json:"duration"`
+		Tags     map[string]string `json:"tags"`
 	} `json:"format"`
+}
+
+// titleTagMax is the longest title kept from a file's tags.
+const titleTagMax = 255
+
+// titleOf is the title a file's tags give, whatever case the tag is named
+// in (`title` in MP3s, `TITLE` in FLAC and Ogg), cut to titleTagMax.
+func titleOf(tags map[string]string) string {
+	for name, value := range tags {
+		if strings.EqualFold(name, "title") {
+			title := strings.TrimSpace(value)
+			if runes := []rune(title); len(runes) > titleTagMax {
+				title = string(runes[:titleTagMax])
+			}
+			return title
+		}
+	}
+	return ""
 }
 
 // ParseSoundProbe reads what ffprobe said of a sound file: it has to have
@@ -111,6 +134,7 @@ func ParseSoundProbe(output []byte, maxSeconds int) (*SoundInfo, error) {
 		return nil, ErrNotASound
 	}
 	info.Duration = duration
+	info.Title = titleOf(p.Format.Tags)
 	if maxSeconds > 0 && duration > float64(maxSeconds)+1 {
 		return nil, ErrTooLong
 	}

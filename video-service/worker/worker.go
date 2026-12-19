@@ -214,6 +214,12 @@ func (w *Worker) process(upload *repositories.Upload) {
 	if upload.Kind == videos.KindAudio {
 		audio, err := w.makeAudio(ctx, upload, dir)
 		keys = audio.Keys()
+		// A recording of an audio album: kept until the rest are made,
+		// then the album's post is made of them all (album.go).
+		if err == nil && upload.AlbumID != "" {
+			w.recordingMade(upload, audio, keys)
+			return
+		}
 		if err == nil {
 			meta, err = videos.AudioIntoMeta(nil, audio)
 		}
@@ -333,6 +339,11 @@ func (w *Worker) failed(upload *repositories.Upload, keys []string, err error) {
 	}
 	w.remove([]string{upload.SourceKey})
 	w.stopThreads()
+	// A recording of an audio album left out: the album may be done
+	// without it (anahita-web row 205).
+	if upload.AlbumID != "" {
+		w.album(upload.AlbumID, false)
+	}
 }
 
 // stopThreads fails the uploads waiting in a thread behind one that failed
@@ -489,6 +500,10 @@ func (w *Worker) makeAudio(ctx context.Context, upload *repositories.Upload, dir
 		return audio, err
 	}
 	audio.Key, audio.Bytes, audio.Duration = key, size, info.Duration
+	// A recording of an audio album is named (anahita-web row 205).
+	if upload.AlbumID != "" {
+		audio.Name = RecordingName(upload, info.Title)
+	}
 
 	// Its waveform. A sound with none is still a sound: its player draws
 	// even bars.
@@ -619,7 +634,9 @@ func (w *Worker) post(upload *repositories.Upload, meta []byte) (*entities.Anahi
 	if err != nil {
 		return nil, nil, err
 	}
-	if current == nil || current.Status != videos.StatusProcessing {
+	// An album's is held by the worker making it, whatever its first
+	// recording came to (album.go).
+	if current == nil || (current.Status != videos.StatusProcessing && upload.AlbumID == "") {
 		return nil, nil, repositories.ErrNotInState
 	}
 
@@ -832,6 +849,16 @@ func (w *Worker) Tidy() {
 	// Threads stopped behind an upload given up or failed above, or by
 	// its uploader (roadmap row 143).
 	w.stopThreads()
+
+	// Audio albums whose recordings made have waited long for the rest:
+	// posted with what there is (anahita-web row 205).
+	waiting, err := w.Uploads.AlbumsWaiting()
+	if err != nil {
+		log.Printf("tidy: %v", err)
+	}
+	for _, albumID := range waiting {
+		w.album(albumID, true)
+	}
 
 	if err := w.Uploads.Forget(time.Now().UTC().Add(-30 * 24 * time.Hour)); err != nil {
 		log.Printf("tidy: %v", err)

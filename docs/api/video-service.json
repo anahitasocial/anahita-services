@@ -40,11 +40,22 @@
             "description": "How long it plays, in seconds.",
             "type": "number"
           },
+          "name": {
+            "description": "In an audio album (roadmap row 205 of anahita-web), its first recording's name, which `url` plays. Absent for a sound alone.",
+            "type": "string"
+          },
           "peaks": {
             "description": "Its waveform: 100 bars from 0 to 255, each the loudest of its part of the sound. Absent for a sound made before they were measured.",
             "items": {
               "format": "int64",
               "type": "integer"
+            },
+            "type": "array"
+          },
+          "recordings": {
+            "description": "An audio album's recordings, every one, the first among them, in order. Absent for a sound alone.",
+            "items": {
+              "$ref": "#/components/schemas/Recording"
             },
             "type": "array"
           },
@@ -1383,6 +1394,37 @@
         },
         "type": "object"
       },
+      "Recording": {
+        "description": "Recording is one recording of an audio album.",
+        "properties": {
+          "duration": {
+            "description": "How long it plays, in seconds.",
+            "type": "number"
+          },
+          "name": {
+            "description": "Its name: as its uploader gave it, or its file's title or name.",
+            "type": "string"
+          },
+          "peaks": {
+            "description": "Its waveform, as `peaks` is.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "url": {
+            "description": "Where it is read from, a path under the API, as `url` is.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "duration",
+          "url"
+        ],
+        "type": "object"
+      },
       "Refusal": {
         "description": "Refusal is why a request was refused, where the answer says: most refusals have no body, and some send this.",
         "properties": {
@@ -1542,6 +1584,10 @@
       "video.UploadResponse": {
         "description": "UploadResponse is an upload as its uploader is told of it.",
         "properties": {
+          "album": {
+            "description": "In an audio album: its first upload's id, and its place, from 0.",
+            "type": "string"
+          },
           "created_at": {
             "description": "When it was begun.",
             "format": "date-time",
@@ -1581,6 +1627,10 @@
           },
           "part_size": {
             "description": "How large each part is, in bytes, while it is being sent.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "position": {
             "format": "int64",
             "type": "integer"
           },
@@ -2255,6 +2305,15 @@
                     "description": "The language it is written in, as a BCP 47 tag.",
                     "maxLength": 12,
                     "type": "string"
+                  },
+                  "recordings": {
+                    "description": "An audio album's recordings' names, in order, one for each, none empty (anahita-web row 205). Left out, they stay as they are; the recordings themselves are final.",
+                    "items": {
+                      "maxLength": 255,
+                      "type": "string"
+                    },
+                    "maxItems": 20,
+                    "type": "array"
                   },
                   "title": {
                     "description": "Its title, if it has one.",
@@ -3441,6 +3500,17 @@
                     "maxLength": 36,
                     "type": "string"
                   },
+                  "album": {
+                    "maxLength": 36,
+                    "type": "string"
+                  },
+                  "album_size": {
+                    "description": "An audio album (anahita-web row 205): on its first recording, which carries the post, how many recordings it has, 2 to AUDIO_MAX_FILES; on each after, `album`, the first's upload id, and `position`, its place, from 1. Each with its name, `recording_name`, and its file's, `file_name`: with no name, the recording is named by its file's title, or else its file's name.",
+                    "format": "int64",
+                    "maximum": 20,
+                    "minimum": 2,
+                    "type": "integer"
+                  },
                   "allow_download": {
                     "description": "Whether whoever can see it may download it. Left out, the post starts with what the profile it is on says.",
                     "type": "boolean"
@@ -3454,6 +3524,10 @@
                   "content_type": {
                     "description": "What kind of file it is: `video/mp4`, `video/quicktime`, `video/webm`, `image/gif` or `image/png`.",
                     "maxLength": 100,
+                    "type": "string"
+                  },
+                  "file_name": {
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "language": {
@@ -3471,9 +3545,19 @@
                     "minimum": 1,
                     "type": "integer"
                   },
+                  "position": {
+                    "format": "int64",
+                    "maximum": 19,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
                   "quote_policy": {
                     "description": "Who may quote it: `anyone`, `followers` or `nobody`.",
                     "maxLength": 16,
+                    "type": "string"
+                  },
+                  "recording_name": {
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "reply_access": {

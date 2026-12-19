@@ -15,6 +15,10 @@ const (
 
 	// How long an upload may sit unfinished before it is thrown away.
 	AbandonedAfterHours = 24
+	// How long an audio album's recordings made wait for the rest, with
+	// nothing more being sent or made, before its post is made of what
+	// there is (anahita-web row 205).
+	AlbumWaitMinutes = 60
 
 	// How many times a worker tries a video before giving up on it.
 	MaxAttempts = 3
@@ -54,4 +58,9 @@ const (
 	// The upload before it in its thread failed or was given up, so the
 	// thread stopped there.
 	FailedThreadStopped = "thread_stopped"
+	// An audio album of more recordings than one may hold here; and one
+	// given up or posted already, which takes no more (anahita-web row
+	// 205).
+	FailedAlbumTooLarge = "album_too_large"
+	FailedAlbumStopped  = "album_stopped"
 )

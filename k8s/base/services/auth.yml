@@ -383,6 +383,12 @@ spec:
                   name: anahita-config
                   key: AUDIO_MAX_SECONDS
                   optional: true
+            - name: AUDIO_MAX_FILES
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: AUDIO_MAX_FILES
+                  optional: true
             - name: VIDEO_MAX_BYTES
               valueFrom:
                 configMapKeyRef:
