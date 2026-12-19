@@ -1,4 +1,4 @@
-FROM alpine:latest
+FROM public.ecr.aws/docker/library/alpine:latest
 
 # Install CA certificates, update them, and install OpenSSL
 RUN apk add --no-cache ca-certificates && update-ca-certificates

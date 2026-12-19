@@ -1,4 +1,4 @@
-FROM alpine:latest
+FROM public.ecr.aws/docker/library/alpine:latest
 # heif-convert reads a HEIC or an AVIF picture (roadmap row 135).
 RUN apk add --no-cache libheif-tools && mkdir /app
 

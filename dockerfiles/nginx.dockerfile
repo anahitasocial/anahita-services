@@ -1,4 +1,4 @@
-FROM nginx:latest
+FROM public.ecr.aws/docker/library/nginx:latest
 EXPOSE 80
 
 # The web app's origin, allowed to call the API with the session cookie.

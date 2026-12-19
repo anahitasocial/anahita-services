@@ -167,3 +167,10 @@ lists what was built and what was kept.
 
 To build everything regardless: Actions › images › Run workflow, with the
 version and **rebuild_all** ticked.
+
+The images start from Docker's official `alpine`, `debian` and `nginx`,
+taken from Amazon's copy of them, `public.ecr.aws/docker/library/`, and not
+from Docker Hub, which refuses more than a few requests from a runner's
+shared address (v1.18.1 stopped on `429 Too Many Requests`). The copy holds
+the very same images, digest for digest, with no account needed. Each is
+pulled once a run, and every image is built from that copy.

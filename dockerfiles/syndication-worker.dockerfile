@@ -1,4 +1,4 @@
-FROM alpine:latest
+FROM public.ecr.aws/docker/library/alpine:latest
 
 # It reads feeds strangers named, so it runs as nobody in particular.
 RUN mkdir /app \

@@ -1,4 +1,4 @@
-FROM alpine:latest
+FROM public.ecr.aws/docker/library/alpine:latest
 
 # ffmpeg and ffprobe do the work. The worker runs them on files strangers
 # uploaded, so it runs as nobody in particular, with nowhere to write but

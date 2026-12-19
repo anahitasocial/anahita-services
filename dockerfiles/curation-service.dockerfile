@@ -1,4 +1,4 @@
-FROM alpine:latest
+FROM public.ecr.aws/docker/library/alpine:latest
 RUN mkdir /app
 
 COPY curation-service/app-binary /app

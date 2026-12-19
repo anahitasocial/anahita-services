@@ -1,4 +1,4 @@
-FROM alpine:latest
+FROM public.ecr.aws/docker/library/alpine:latest
 # It fetches from other servers over https, and has to know whose
 # certificates to trust.
 # heif-convert reads a HEIC or an AVIF picture from elsewhere (roadmap

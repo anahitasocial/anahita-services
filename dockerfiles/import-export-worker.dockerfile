@@ -1,4 +1,4 @@
-FROM alpine:latest
+FROM public.ecr.aws/docker/library/alpine:latest
 
 # The worker makes each archive as a file of its own before it is stored,
 # so it has a folder to work in, and runs as nobody in particular.

@@ -1,4 +1,4 @@
-FROM alpine:latest
+FROM public.ecr.aws/docker/library/alpine:latest
 RUN mkdir -p /app/web
 
 COPY web-shell/app-binary /app

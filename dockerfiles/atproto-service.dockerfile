@@ -1,4 +1,4 @@
-FROM alpine:latest
+FROM public.ecr.aws/docker/library/alpine:latest
 # It reads Bluesky over https, and has to know whose certificates to trust.
 # heif-convert reads a HEIC or an AVIF picture from elsewhere (roadmap
 # row 135).

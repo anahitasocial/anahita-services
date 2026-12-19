@@ -101,11 +101,12 @@ jobs:
           previous=$(git describe --tags --abbrev=0 --match 'v*' "$VERSION^" 2>/dev/null || true)
           echo "Previous Birth release: ${previous:-none}"
           built="" kept=""
-          # Each base image (alpine, debian, nginx) asked of Docker Hub and pulled
-          # once a run, not once an image: Docker Hub refuses more than a few
-          # requests from a runner's shared address unless signed in, and a
-          # change to anahita-libs builds thirty images (v1.18.1 stopped on
-          # 429 Too Many Requests). The images build from the pulled copy.
+          # Each base image (alpine, debian, nginx) asked for and pulled once a
+          # run, not once an image, and from Amazon's copy of Docker's official
+          # images (public.ecr.aws/docker/library), not Docker Hub: Docker Hub
+          # refuses more than a few requests from a runner's shared address
+          # unless signed in, and v1.18.1, which rebuilt thirty images, stopped
+          # on 429 Too Many Requests. The images build from the pulled copy.
           declare -A digests
           for base in $(for f in dockerfiles/*.dockerfile; do awk '/^FROM /{print $2; exit}' "$f"; done | sort -u); do
             digests[$base]=$(docker buildx imagetools inspect "$base" --format '{{json .Manifest.Digest}}' | tr -d '"')

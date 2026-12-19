@@ -7,7 +7,7 @@
 #
 # Deliberately not folded into graph-grpc-service, which runs three replicas —
 # an in-process loop there would put three concurrent sweeps on one queue.
-FROM alpine:latest
+FROM public.ecr.aws/docker/library/alpine:latest
 RUN mkdir -p /app
 
 # Copy binary

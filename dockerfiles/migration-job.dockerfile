@@ -1,4 +1,4 @@
-FROM debian:bookworm-slim
+FROM public.ecr.aws/docker/library/debian:bookworm-slim
 
 # Install prerequisites
 RUN apt-get update && apt-get install -y bash curl ca-certificates default-mysql-client && \

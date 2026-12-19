@@ -1,4 +1,4 @@
-FROM alpine:latest
+FROM public.ecr.aws/docker/library/alpine:latest
 
 # ffmpeg draws an audio post's listening card when it is first asked for,
 # in DejaVu Sans, free to use (roadmap row 184 of anahita-web).
