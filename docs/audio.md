@@ -80,7 +80,7 @@ Audio tab.
 An audio post of many recordings, as a photo post is of many photos: up to
 20 (`AUDIO_MAX_FILES`), not only music, birdsong or a telescope's
 recordings too (roadmap row 205 of anahita-web,
-[Audio albums](plans/audio-albums.md)). One kind of post: a post of one
+[Audio albums](plans/done/audio-albums.md)). One kind of post: a post of one
 recording is as it always was.
 
 1. **Begun as many uploads,** one a recording, each sent and made as a
@@ -201,5 +201,3 @@ In full: [Configuration](configuration.md).
    Mastodon leads to its page until then.
 2. **Sounds posted before row 188 as videos on Bluesky:** they were made
    no `audio.mp4`, and went, as they still would, as their card.
-3. **An audio album in the web app:** phase 3 of
-   [Audio albums](plans/audio-albums.md).

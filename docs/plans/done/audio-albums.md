@@ -5,7 +5,7 @@ to 20, uploaded at once, with a cover image, shown as a list of its
 recordings with one player that plays them in order or shuffled, as music
 players do. Not only music: birdsong or a telescope's recordings too, so
 it is an **audio album**, not a music album (the user, 2026-12-12;
-[collections.md](done/collections.md), decisions 42 and 61). No video
+[collections.md](collections.md), decisions 42 and 61). No video
 album: videos are gathered in a collection.
 
 ## What exists
@@ -13,7 +13,7 @@ album: videos are gathered in a collection.
 1. **An audio post** (`node.medium.video-service.audio.v1`) holds one
    sound, in its meta as `audio`: the file's key, how long it plays, its
    waveform, its cover and its still for Bluesky (`anahita-libs/videos/audio.go`,
-   [Audio posts](../audio.md)).
+   [Audio posts](../../audio.md)).
 2. **It is made by the worker.** The browser sends the file to storage
    (`video_uploads`, `kind` `audio`), the worker makes it an M4A, and the
    post is made only once it is ready.
@@ -75,6 +75,6 @@ Settled with the user on 2026-12-19.
 | --- | --- | --- |
 | 1. The services | ✅ | 2026-12-19: uploads grouped (`album_size`, `album`, `position`), each recording `made` until the last, the post made of those made in one worker's hands, a failed one left out, an album short of recordings posted after an hour; names from the uploader, the file's title tag or its name, renamed in Edit; `AUDIO_MAX_FILES`, told to the web app; `audio.name` and `audio.recordings`, served as `audio-N.m4a`. Tested with stand-ins and against MySQL; `make schema_test` and a run on the development stack wait for phase 3 |
 | 2. Federation | ✅ | 2026-12-19: the first four to the fediverse as `Audio`, each named, at `/ap/notes/<uuid>/video` and `/recordings/<n>`; the first to Bluesky as a sound alone goes; the album's address after the words with more than four on the fediverse, more than one on Bluesky. An album from elsewhere waits with every sound from elsewhere (phase 3 of audio-and-video.md) |
-| 3. The web | ⬜ | |
+| 3. The web | ✅ | 2026-12-19: several sounds picked with Audio, each named, ✕ to take one out; sent with one progress, the post followed until any upload is ready, those left out named; the player's list, tapped, in order or shuffled; Edit's names. Tried on the development stack in headless Chrome at both sizes: two albums posted, played, one renamed, both deleted; `make schema_test` passed |
 
-Planned 2026-12-19.
+Planned and done 2026-12-19.
