@@ -329,14 +329,17 @@ func (h *Handlers) postingRestricted(group *entities.AnahitaNode) bool {
 	return read.AddPermissionAccess(constants.TextService, "note") == constants.AnahitaAccessAdmins
 }
 
-// groupAnswered is a group's admins having answered a request to follow it
-// from somebody elsewhere (roadmap row 73): accepted, the follow is made,
-// and their server is sent an Accept; declined, the request goes with no
-// follow made, and their server is sent a Reject. Accepting takes the
-// request away too, after the follow is made, which is not a no.
-func (h *Handlers) groupAnswered(ctx context.Context, sourceID, targetID int64, followed bool) error {
+// requestAnswered is a request to follow from somebody elsewhere answered
+// here: by a group's admins (roadmap row 73), or by anybody asked because
+// the request came from a server this one limits (roadmap row 210).
+// Accepted, the follow is made, and their server is sent an Accept;
+// declined, the request goes with no follow made, and their server is sent
+// a Reject. Accepting takes the request away too, after the follow is
+// made, which is not a no. The profile asked is called `group` below, as
+// it most often is.
+func (h *Handlers) requestAnswered(ctx context.Context, sourceID, targetID int64, followed bool) error {
 	group, err := h.Nodes.Read(targetID)
-	if err != nil || !isGroupHere(group) {
+	if err != nil || group == nil || group.IsRemote() || !isAnswering(group) {
 		return err
 	}
 	if group = h.federating(group); group == nil {
@@ -370,4 +373,10 @@ func (h *Handlers) groupAnswered(ctx context.Context, sourceID, targetID int64, 
 	}
 	return h.send(ctx, group.ID, follower.Inbox,
 		ap.NewReject(h.addresses.Activity(newUUID()), actor, follower.URI, follow.ActivityID), "reject:"+follow.ActivityID)
+}
+
+// isAnswering says whether a profile here answers requests to follow it
+// from elsewhere: a group, or a person.
+func isAnswering(node *entities.AnahitaNode) bool {
+	return node.Type == constants.NodeActorGroupEntityType || node.Type == constants.NodeActorPersonEntityType
 }

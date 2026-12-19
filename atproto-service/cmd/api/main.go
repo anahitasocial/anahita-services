@@ -80,7 +80,9 @@ func main() {
 			Files:      services.NewFilesGRPC(config),
 			PhotoFiles: services.NewMediaGRPC(config),
 			Pictures:   client,
-			Refused:    blocks.IsBlocked,
+			// Bluesky keeps pictures on hosts of its own: only a refusal
+			// stops them, not a list of servers allowed.
+			Refused: blocks.IsRefused,
 		},
 		Transfers: services.NewFileTransfersGRPC(config),
 		Cards:     federation.NewCards(config.LinkPreviewURL),

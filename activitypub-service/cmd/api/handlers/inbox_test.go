@@ -228,12 +228,18 @@ func (f *fakeNodes) DeleteRemoteActor(uri string) (bool, error) {
 	return true, nil
 }
 
-type fakeBlocks struct{ domains map[string]string }
+// fakeBlocks keeps the servers refused, by name with why, and those
+// limited (roadmap row 210).
+type fakeBlocks struct {
+	domains map[string]string
+	limited map[string]string
+}
 
-func (f *fakeBlocks) IsBlocked(domain string) bool {
+// covers says whether a name, or one it is under, is in a list.
+func covers(list map[string]string, domain string) bool {
 	domain = repositories.CleanDomain(domain)
 	for domain != "" {
-		if _, blocked := f.domains[domain]; blocked {
+		if _, in := list[domain]; in {
 			return true
 		}
 		_, rest, found := strings.Cut(domain, ".")
@@ -244,11 +250,17 @@ func (f *fakeBlocks) IsBlocked(domain string) bool {
 	}
 	return false
 }
+
+func (f *fakeBlocks) IsBlocked(domain string) bool { return covers(f.domains, domain) }
+func (f *fakeBlocks) IsRefused(domain string) bool { return covers(f.domains, domain) }
+func (f *fakeBlocks) IsLimited(domain string) bool { return covers(f.limited, domain) }
 func (f *fakeBlocks) Browse(search string, limit, offset int) ([]*repositories.DomainBlock, int, error) {
 	all := []*repositories.DomainBlock{}
-	for domain, reason := range f.domains {
-		if strings.Contains(domain, search) || strings.Contains(reason, search) {
-			all = append(all, &repositories.DomainBlock{Domain: domain, Reason: reason})
+	for severity, list := range map[string]map[string]string{federation.SeverityRefuse: f.domains, federation.SeverityLimit: f.limited} {
+		for domain, reason := range list {
+			if strings.Contains(domain, search) || strings.Contains(reason, search) {
+				all = append(all, &repositories.DomainBlock{Domain: domain, Severity: severity, Reason: reason})
+			}
 		}
 	}
 	sort.Slice(all, func(i, j int) bool { return all[i].Domain < all[j].Domain })
@@ -264,22 +276,34 @@ func (f *fakeBlocks) Browse(search string, limit, offset int) ([]*repositories.D
 	return all, total, nil
 }
 func (f *fakeBlocks) Add(block *repositories.DomainBlock) error {
-	f.domains[block.Domain] = block.Reason
+	if f.limited == nil {
+		f.limited = map[string]string{}
+	}
+	delete(f.domains, block.Domain)
+	delete(f.limited, block.Domain)
+	if block.Severity == federation.SeverityLimit {
+		f.limited[block.Domain] = block.Reason
+	} else {
+		f.domains[block.Domain] = block.Reason
+	}
 	return nil
 }
 func (f *fakeBlocks) Delete(domain string) error {
 	delete(f.domains, domain)
+	delete(f.limited, domain)
 	return nil
 }
 func (f *fakeBlocks) All() ([]*repositories.DomainBlock, error) {
-	all, _, err := f.Browse("", len(f.domains)+1, 0)
+	all, _, err := f.Browse("", len(f.domains)+len(f.limited)+1, 0)
 	return all, err
 }
 func (f *fakeBlocks) AddMany(blocks []*repositories.DomainBlock) (int, error) {
 	added := 0
 	for _, block := range blocks {
-		if _, kept := f.domains[block.Domain]; !kept {
-			f.domains[block.Domain] = block.Reason
+		_, refused := f.domains[block.Domain]
+		_, limited := f.limited[block.Domain]
+		if !refused && !limited {
+			_ = f.Add(block)
 			added++
 		}
 	}
@@ -338,6 +362,7 @@ type inboxWorld struct {
 	follows   *fakeFollows
 	objects   *fakeObjects
 	blocks    *fakeBlocks
+	allows    *fakeAllows
 }
 
 // hearAnnounced keeps what the handlers publish on the bus.
@@ -358,10 +383,11 @@ func newInboxWorld() *inboxWorld {
 		follows: &fakeFollows{kept: map[string]*repositories.Follow{}},
 		objects: &fakeObjects{kept: map[int64]*repositories.Object{}},
 		blocks:  &fakeBlocks{domains: map[string]string{}},
+		allows:  &fakeAllows{allowed: map[string]bool{}},
 	}
 	w.h.FollowEdges, w.h.Relations, w.h.Queue, w.h.Follows = iw.edges, iw.relations, iw.queue, iw.follows
 	w.h.Objects = iw.objects
-	w.h.Blocks = iw.blocks
+	w.h.Blocks, w.h.Allows = iw.blocks, iw.allows
 	return iw
 }
 
@@ -974,5 +1000,43 @@ func TestDroppedLaterIsNotTold(t *testing.T) {
 	}
 	if len(*told) != 0 {
 		t.Errorf("announced %+v", *told)
+	}
+}
+
+// THE RULE THIS GUARDS: a follow from a server this one limits waits for
+// whom it asks, an open profile too (roadmap row 210); their server is
+// told yes when they accept it, and no when they decline it.
+func TestAFollowFromALimitedServerWaits(t *testing.T) {
+	answered := func(name string, sourceID int64) *event.EventPayload {
+		return &event.EventPayload{Name: name, ObjectID: sourceID, TargetID: anaID}
+	}
+	for _, accepted := range []bool{true, false} {
+		w := newInboxWorld()
+		w.blocks.limited = map[string]string{"mastodon.example": "Loud"}
+
+		if rec := w.fromAlice(follow()); rec.Code != http.StatusAccepted {
+			t.Fatalf("%d", rec.Code)
+		}
+		if len(w.edges.log) != 1 || w.edges.log[0] != "add request alice@mastodon.example>ana" || len(w.queue.sent) != 0 {
+			t.Fatalf("edges %v, sent %d: want a request, and nothing told yet", w.edges.log, len(w.queue.sent))
+		}
+		alice, _ := w.nodes.ReadByURI(aliceID)
+		saved, _ := w.follows.Read(anaID, alice.ID, repositories.FollowIn)
+		if saved == nil || saved.State != repositories.FollowPending {
+			t.Fatalf("recorded %+v", saved)
+		}
+
+		if accepted {
+			w.relations.relation = &entities.ActorRelation{IsLeading: true}
+			_ = w.h.HandleEvent(answered("edge.follow-request.socialgraph.deleted.v1", alice.ID))
+			_ = w.h.HandleEvent(answered("edge.follow.socialgraph.added.v1", alice.ID))
+		} else {
+			_ = w.h.HandleEvent(answered("edge.follow-request.socialgraph.deleted.v1", alice.ID))
+		}
+
+		want := map[bool]string{true: "Accept", false: "Reject"}[accepted]
+		if len(w.queue.sent) != 1 || w.queue.sent[0].payload["type"] != want || w.queue.sent[0].target != aliceID+"/inbox" {
+			t.Errorf("accepted %v: sent %+v, want one %s", accepted, w.queue.sent, want)
+		}
 	}
 }

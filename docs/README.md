@@ -450,12 +450,14 @@ five, under Profiles.
    21. [The API](federation.md#the-api)
    22. [Leaving, and what follows a person's changes](federation.md#leaving-and-what-follows-a-persons-changes)
    23. [Servers that are refused](federation.md#servers-that-are-refused)
-   24. [Replies](federation.md#replies)
-   25. [Likes and reposts](federation.md#likes-and-reposts)
-   26. [Pictures that are removed](federation.md#pictures-that-are-removed)
-   27. [Posts and people that are removed](federation.md#posts-and-people-that-are-removed)
-   28. [Bluesky](federation.md#bluesky)
-   29. [Where the code is](federation.md#where-the-code-is)
+   24. [Servers that are limited](federation.md#servers-that-are-limited)
+   25. [Only chosen servers](federation.md#only-chosen-servers)
+   26. [Replies](federation.md#replies)
+   27. [Likes and reposts](federation.md#likes-and-reposts)
+   28. [Pictures that are removed](federation.md#pictures-that-are-removed)
+   29. [Posts and people that are removed](federation.md#posts-and-people-that-are-removed)
+   30. [Bluesky](federation.md#bluesky)
+   31. [Where the code is](federation.md#where-the-code-is)
 2. [A channel's feed](channels.md#its-feed) — a website's feed read and posted as a channel's notes, on other servers as the channel's ([Channels](channels.md), under Profiles above)
 3. [The federation lab](federation-lab.md) — trying federation on one machine: names, certificates, and another server to talk to
    1. [Why it is needed](federation-lab.md#why-it-is-needed)
@@ -548,6 +550,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
+| [Chosen and limited servers](plans/done/chosen-and-limited-servers.md) | rows 209, 210 | done 2026-12-19: a switch by which this server federates only with the servers on a list, Bluesky one entry; limited servers, whose posts reach only those who follow their profiles and whose follows wait for approval; `silence` read and written as a limit |
 | [Each person's weights for related posts](plans/done/related-weights.md) | row 216 | done 2026-12-13: five of a related post's reasons weighed by each person in the weights dialog, from a Tune button on Related posts; what is found for a post kept once for everybody and ranked for each viewer |
 | [Related posts and similar profiles](plans/done/related.md) | row 215 | done 2026-12-13: related posts of any kind and similar profiles of their own kind, from the graph alone, collected or cited together, rare hashtags, the same location, admins in common; each with its reason, only what anybody may read, kept an hour or a day; liked or followed by the same people still to come |
 | [Word filters](plans/done/word-filters.md) | row 211 | done 2026-12-12: each person's filters by name, their words, five places, Warn, Blur or Hide, an end and single posts, as on Mastodon and Pixelfed; matched in `decoratePosts` and notifications, folded with the content warnings' fold, short pages read past in the web app |

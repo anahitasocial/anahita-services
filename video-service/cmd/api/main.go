@@ -49,7 +49,7 @@ func main() {
 		Srv:     services.NewServices(config, db),
 		// Videos from other networks, copied here when first played.
 		Elsewhere: repositories.NewElsewhere(db),
-		Refused:   federation.NewBlocks(db).IsBlocked,
+		Refused:   federation.NewBlocks(db).IsRefused,
 		// Asked of atproto-service (anahita-web row 224).
 		Limits: posts.NewLimits(),
 	}

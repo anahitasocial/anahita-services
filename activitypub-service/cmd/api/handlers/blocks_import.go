@@ -18,20 +18,21 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-// Refusing servers from a file, and the list as one (roadmap row 108 of
-// anahita-web; docs/federation.md, "Refusing servers from a file"). A
-// community's shared list, or another server's own, refuses hundreds at
-// once; nobody types those in one by one.
+// Refusing and limiting servers from a file, and the list as one (roadmap
+// rows 108 and 210 of anahita-web; docs/federation.md, "Refusing servers
+// from a file"). A community's shared list, or another server's own,
+// refuses hundreds at once; nobody types those in one by one.
 //
 // The file is looked at first: without `apply` nothing changes, and the
-// answer says what would. Sent again with it, the new ones are refused in
-// one transaction. Nothing is sent to the servers refused, as with one.
+// answer says what would. Sent again with it, the new ones are refused or
+// limited in one transaction. Nothing is sent to the servers refused, as
+// with one.
 
 // BlocksImportRequest describes the form a file is sent in.
 type BlocksImportRequest struct {
 	// The file: Mastodon's CSV (`#domain,#severity,…`) or one name a line.
 	File apidoc.File `form:"file" validate:"required"`
-	// "true" to refuse them; otherwise nothing changes, and the answer
+	// "true" to refuse and limit them; otherwise nothing changes, and the answer
 	// says what would.
 	Apply string `form:"apply"`
 }
@@ -47,11 +48,15 @@ type BlocksImportGroup struct {
 type BlocksImport struct {
 	// Whether it was done.
 	Applied bool `json:"applied"`
-	// Refused by it, or to be: not refused yet.
+	// Refused by it, or to be: on the list of neither yet.
 	New BlocksImportGroup `json:"new"`
-	// Refused already, by name or by a name they are under; left as they are.
+	// Limited by it, or to be, for Mastodon's `silence`: on the list of
+	// neither yet.
+	Limit BlocksImportGroup `json:"limit"`
+	// Refused or limited already, by name or by a name they are under;
+	// left as they are.
 	Already BlocksImportGroup `json:"already"`
-	// Left out for their severity, `silence` or `noop`: not a refusal.
+	// Left out for their severity, `noop`: neither.
 	Severity BlocksImportGroup `json:"severity"`
 	// Left out for not being a server's name, or for being this one.
 	Unreadable BlocksImportGroup `json:"unreadable"`
@@ -109,6 +114,7 @@ func (h *Handlers) ImportBlocks(c echo.Context) error {
 
 	answer := &BlocksImport{
 		New:        BlocksImportGroup{Some: []string{}},
+		Limit:      BlocksImportGroup{Some: []string{}},
 		Already:    BlocksImportGroup{Some: []string{}},
 		Severity:   BlocksImportGroup{Some: []string{}},
 		Unreadable: BlocksImportGroup{Some: []string{}},
@@ -125,19 +131,25 @@ func (h *Handlers) ImportBlocks(c echo.Context) error {
 	source := fmt.Sprintf("From %s, %s", filepath.Base(header.Filename), time.Now().UTC().Format("2006-01-02"))
 
 	var toAdd []*repositories.DomainBlock
-	for _, entry := range list.Refuse {
+	for _, entry := range list.Entries {
 		switch {
 		case h.isOurDomain(entry.Domain):
 			answer.Unreadable.add(entry.Domain)
 		case coveredBy(already, entry.Domain):
 			answer.Already.add(entry.Domain)
 		default:
-			answer.New.add(entry.Domain)
+			if entry.Severity == federation.SeverityLimit {
+				answer.Limit.add(entry.Domain)
+			} else {
+				answer.New.add(entry.Domain)
+			}
 			reason := entry.Reason
 			if reason == "" {
 				reason = source
 			}
-			toAdd = append(toAdd, &repositories.DomainBlock{Domain: entry.Domain, Reason: cut(reason, 500), CreatedBy: viewer.ID})
+			toAdd = append(toAdd, &repositories.DomainBlock{
+				Domain: entry.Domain, Severity: entry.Severity, Reason: cut(reason, 500), CreatedBy: viewer.ID,
+			})
 		}
 	}
 
@@ -150,17 +162,20 @@ func (h *Handlers) ImportBlocks(c echo.Context) error {
 		log.Println("activitypub blocks import:", err)
 		return refuse(c, http.StatusInternalServerError, "unavailable")
 	}
-	// Refused by somebody else in the moment between: already, then.
-	if lost := answer.New.Count - added; lost > 0 {
-		answer.New.Count = added
+	// Refused or limited by somebody else in the moment between: already,
+	// then, taken from the limits first.
+	if lost := answer.New.Count + answer.Limit.Count - added; lost > 0 {
+		fromLimit := min(lost, answer.Limit.Count)
+		answer.Limit.Count -= fromLimit
+		answer.New.Count -= lost - fromLimit
 		answer.Already.Count += lost
 	}
 	answer.Applied = true
 	return c.JSON(http.StatusOK, answer)
 }
 
-// coveredBy says whether a server is refused already, by its own name or
-// by one it is under.
+// coveredBy says whether a server is refused or limited already, by its
+// own name or by one it is under.
 func coveredBy(refused map[string]bool, domain string) bool {
 	for domain != "" {
 		if refused[domain] {
@@ -183,7 +198,7 @@ func cut(text string, n int) string {
 	return string([]rune(text)[:n])
 }
 
-// ExportBlocks is the servers refused, as Mastodon's CSV.
+// ExportBlocks is the servers refused and limited, as Mastodon's CSV.
 func (h *Handlers) ExportBlocks(c echo.Context) error {
 	if !getViewer(c).IsSuperAdmin() {
 		return c.NoContent(http.StatusForbidden)

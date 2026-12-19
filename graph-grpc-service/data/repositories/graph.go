@@ -92,6 +92,7 @@ func (r *graphRepo) BrowseNeighbours(req *graphpb.BrowseNeighboursRequest, viewe
 	query = setLiveNeighboursQuery(query, req.EdgeTypes, viewer)
 	query = setLastingMutesQuery(query, req.EdgeTypes)
 	query = setMutedNeighboursQuery(query, req.EdgeTypes, viewer)
+	query = setLimitedNeighboursQuery(query, req.EdgeTypes, viewer)
 	// A hashtag's or a place's posts are a listing (listed.go).
 	query = listedQuery(query)
 	query = setBlockedLikersQuery(query, req.EdgeTypes, req.Direction)
@@ -208,6 +209,7 @@ func (r *graphRepo) CountNeighbours(req *graphpb.BrowseNeighboursRequest, viewer
 	query = setLiveNeighboursQuery(query, req.EdgeTypes, viewer)
 	query = setLastingMutesQuery(query, req.EdgeTypes)
 	query = setMutedNeighboursQuery(query, req.EdgeTypes, viewer)
+	query = setLimitedNeighboursQuery(query, req.EdgeTypes, viewer)
 	// A hashtag's or a place's posts are a listing (listed.go).
 	query = listedQuery(query)
 	query = setBlockedLikersQuery(query, req.EdgeTypes, req.Direction)
@@ -601,6 +603,13 @@ func (r *graphRepo) Trending(req *graphpb.TrendingRequest, viewer *entities.View
 			"node.id DESC",
 		)
 
+	// A limited server's uses do not count: its posts reach only those
+	// who follow it (roadmap row 210).
+	if names := limitedNames(); len(names) > 0 {
+		limited, args := onLimitedServer("tagged", names)
+		query = query.Where(sq.Expr("NOT "+limited, args...))
+	}
+
 	// Optional filters
 	if req.NodeType != "" {
 		query = query.Where(sq.Eq{"node.type": req.NodeType})
@@ -692,6 +701,7 @@ LEFT JOIN nodes AS tagged_owner ON tagged_owner.id = tagged.owner_id
 WHERE edge.node_a_id IN ({{ids}})
   AND edge.type IN ({{types}})
   AND ` + trendingUse + `
+  {{limited}}
 GROUP BY edge.node_a_id`
 
 func (r *graphRepo) TrendingProfiles(req *graphpb.TrendingRequest, ids []int64) (map[int64]uint64, error) {
@@ -708,9 +718,17 @@ func (r *graphRepo) TrendingProfiles(req *graphpb.TrendingRequest, ids []int64) 
 	}
 	cutoff := trendingCutoff(req.TimeWindow)
 	args = append(args, cutoff, cutoff, cutoff)
+	// Not a limited server's uses, as Trending counts them.
+	limited := ""
+	if names := limitedNames(); len(names) > 0 {
+		condition, limitedArgs := onLimitedServer("tagged", names)
+		limited = "AND NOT " + condition
+		args = append(args, limitedArgs...)
+	}
 	query := strings.NewReplacer(
 		"{{ids}}", placeholders(len(ids)),
 		"{{types}}", placeholders(len(req.EdgeTypes)),
+		"{{limited}}", limited,
 	).Replace(trendingProfiles)
 
 	rows, err := r.db.Query(query, args...)

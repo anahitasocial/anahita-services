@@ -17,8 +17,10 @@ type PhotoFiles = federation.PhotoFiles
 
 func (h *Handlers) keeper() *federation.Keeper {
 	keeper := &federation.Keeper{Nodes: h.Nodes, Files: h.Files, PhotoFiles: h.PhotoFiles, Pictures: h.Pictures}
+	// Pictures are often kept on another host than the server that sent
+	// them: only a refusal stops them, not a list of servers allowed.
 	if h.Blocks != nil {
-		keeper.Refused = h.Blocks.IsBlocked
+		keeper.Refused = h.Blocks.IsRefused
 	}
 	return keeper
 }

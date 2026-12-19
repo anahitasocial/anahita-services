@@ -36,7 +36,7 @@ const somebody = `'node.actor.person-service.person.v1', 'node.actor.activitypub
 // EXISTS for each, each a lookup of one row: one for both, with
 // `xw.id IN (x.owner_id, x.created_by)`, was planned again as a range scan
 // for every post looked at, and took seconds on banu.io (2026-12-13).
-const relatedPost = `x.type LIKE 'node.medium.%'
+var relatedPost = `x.type LIKE 'node.medium.%'
   AND x.id <> ?
   AND x.access IN ('public', 'registered')
   AND x.enabled = 1
@@ -63,7 +63,24 @@ const relatedPost = `x.type LIKE 'node.medium.%'
       WHERE xc.id = x.created_by
         AND xc.type IN (` + somebody + `)
         AND xc.discoverable = 0
+  )
+  AND ` + notLimited("x")
+
+// notLimited is a node, aliased `alias`, that is not from a server this one
+// limits (roadmap row 210 of anahita-web): its posts and profiles reach only
+// those who follow them, so nothing of it is suggested or shown as related,
+// to anybody. The limited are few, found by their own index.
+func notLimited(alias string) string {
+	host := "SUBSTRING_INDEX(" + alias + ".origin_domain, ':', 1)"
+	return `NOT EXISTS (
+      SELECT 1
+      FROM federation_domain_blocks AS limited
+      WHERE limited.severity = 'limit'
+        AND ` + alias + `.origin_domain IS NOT NULL
+        AND (` + host + ` = limited.domain
+          OR ` + host + ` LIKE CONCAT('%.', limited.domain))
   )`
+}
 
 // What cites: a collection or a timeline collects; an article cites.
 const (
@@ -79,7 +96,7 @@ const publicCiter = `k.access IN ('public', 'registered')
 
 // In the same collections, or cited by the same articles, as the post.
 // With which.
-const relatedThroughCiters = `
+var relatedThroughCiters = `
 SELECT x.id, COUNT(DISTINCT k.id), GROUP_CONCAT(DISTINCT k.id ORDER BY k.id)
 FROM edges AS mine
 JOIN nodes AS k ON k.id = mine.node_a_id
@@ -96,7 +113,7 @@ ORDER BY 2 DESC, x.id
 LIMIT ?`
 
 // Cites the same posts as the post does.
-const relatedCitingTheSame = `
+var relatedCitingTheSame = `
 SELECT x.id, COUNT(DISTINCT mine.node_b_id), ''
 FROM edges AS mine
 JOIN edges AS theirs ON theirs.node_b_id = mine.node_b_id
@@ -111,7 +128,7 @@ LIMIT ?`
 
 // Carries the post's hashtags: a rare one twice, one on so many posts that
 // it says nothing not at all. With which, the rarest first.
-const relatedThroughHashtags = `
+var relatedThroughHashtags = `
 WITH tags AS (
     SELECT mine.node_a_id AS id, (
         SELECT COUNT(*)
@@ -136,7 +153,7 @@ ORDER BY 2 DESC, x.id
 LIMIT ?`
 
 // At the post's location. With which.
-const relatedThroughLocations = `
+var relatedThroughLocations = `
 SELECT x.id, COUNT(DISTINCT mine.node_a_id), GROUP_CONCAT(DISTINCT mine.node_a_id ORDER BY mine.node_a_id)
 FROM edges AS mine
 JOIN edges AS theirs ON theirs.node_a_id = mine.node_a_id
@@ -150,7 +167,7 @@ ORDER BY 2 DESC, x.id
 LIMIT ?`
 
 // By the same writer, the newest first: filler.
-const relatedByTheSameAuthor = `
+var relatedByTheSameAuthor = `
 SELECT x.id, 1, ''
 FROM nodes AS p
 JOIN nodes AS x ON x.created_by = p.created_by
@@ -164,7 +181,7 @@ LIMIT ?`
 // open, there and in use, for a person chosen to be discovered and not
 // asked to be left out of suggestions, a person here with their email confirmed, and an
 // event still to come and not called off.
-const similarProfile = `c.type IN ({{types}})
+var similarProfile = `c.type IN ({{types}})
   AND c.id <> ?
   AND c.enabled = 1
   AND c.deleted_at IS NULL
@@ -197,7 +214,8 @@ const similarProfile = `c.type IN ({{types}})
                 AND called_off.cancelled_at IS NOT NULL
           )
       )
-  )`
+  )
+  AND ` + notLimited("c")
 
 // The profile's open posts: on its profile, or by it anywhere.
 const profilePosts = `mine AS (
@@ -218,7 +236,7 @@ const profilePosts = `mine AS (
 
 // Posts of theirs are in the same collections, or cited by the same
 // articles, as the profile's, by somebody else. With which.
-const similarThroughCiters = `
+var similarThroughCiters = `
 WITH ` + profilePosts + `,
 citers AS (
     SELECT DISTINCT k.id
@@ -245,7 +263,7 @@ LIMIT ?`
 
 // They post with the profile's hashtags: a rare one twice, one on so many
 // posts that it says nothing not at all. With which, the rarest first.
-const similarThroughHashtags = `
+var similarThroughHashtags = `
 WITH ` + profilePosts + `,
 tags AS (
     SELECT DISTINCT tag.node_a_id AS id
@@ -294,7 +312,7 @@ ORDER BY 2 DESC, cid
 LIMIT ?`
 
 // A group, an event or a channel with admins or hosts in common.
-const similarThroughAdmins = `
+var similarThroughAdmins = `
 SELECT c.id, COUNT(DISTINCT theirs.node_a_id), ''
 FROM edges AS mine
 JOIN edges AS theirs ON theirs.node_a_id = mine.node_a_id
@@ -309,7 +327,7 @@ LIMIT ?`
 
 // At the profile's locations, or posting from them: its own and its
 // public posts'. With which.
-const similarThroughLocations = `
+var similarThroughLocations = `
 WITH ` + profilePosts + `,
 places AS (
     SELECT DISTINCT tag.node_a_id AS id

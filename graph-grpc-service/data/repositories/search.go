@@ -481,6 +481,7 @@ func (repo *SearchRepo) counted(query sq.SelectBuilder, req *graphpb.SearchCount
 
 	query = SetSearchAccessQuery(query, viewer)
 	query = SetMutedQuery(query, viewer)
+	query = SetLimitedQuery(query, viewer)
 	query = SetLifecycleQuery(query, viewer)
 	query = SetArchiveSearchQuery(query, viewer)
 
@@ -526,6 +527,7 @@ func (repo *SearchRepo) filtered(query sq.SelectBuilder, req *graphpb.SearchBrow
 	query = repo.getScopeQuery(query, req.Scope)
 	query = SetSearchAccessQuery(query, viewer)
 	query = SetMutedQuery(query, viewer)
+	query = SetLimitedQuery(query, viewer)
 	query = SetLifecycleQuery(query, viewer)
 	query = SetArchiveSearchQuery(query, viewer)
 

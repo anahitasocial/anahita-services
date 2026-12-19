@@ -179,6 +179,7 @@ func (repo *FeedCustomRepo) Browse(def *feeds.Definition, ownerID int64, before 
 	// what was archived is left out of it as well.
 	query = SetFeedAccessQuery(query, viewer)
 	query = SetMutedQuery(query, viewer)
+	query = SetLimitedQuery(query, viewer)
 	query = SetLifecycleQuery(query, viewer)
 	query = SetArchiveQuery(query, viewer)
 

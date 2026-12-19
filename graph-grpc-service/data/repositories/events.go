@@ -555,6 +555,9 @@ func (r *eventsRepo) BrowseOpen(viewer *entities.Viewer, filter entities.EventDi
 			Where("node.ends_at > NOW()").
 			Where("event.cancelled_at IS NULL").
 			Where(actorAccessCondition(viewer))
+		// Nothing from a limited server, unless the viewer follows the
+		// event or whoever made it (roadmap row 210).
+		query = SetLimitedQuery(query, viewer)
 
 		// On at some time in the window: it starts before the window ends
 		// and ends after it starts, so a festival over the weekend is in

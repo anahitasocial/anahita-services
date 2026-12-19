@@ -355,6 +355,8 @@ func (f *fakeReposts) Take(actorID int64, rkey string) (int64, error) {
 
 type fakeBlocks map[string]bool
 
+func (f fakeBlocks) IsRefused(domain string) bool { return f.IsBlocked(domain) }
+
 func (f fakeBlocks) IsBlocked(domain string) bool {
 	for {
 		if f[domain] {

@@ -93,7 +93,7 @@ func main() {
 		RemoteMaxBytes:   videos.RemoteMaxBytes(),
 		RemoteMaxSeconds: videos.RemoteMaxSeconds(),
 		RemoteDays:       videos.RemoteDays(),
-		Refused:          federation.NewBlocks(db).IsBlocked,
+		Refused:          federation.NewBlocks(db).IsRefused,
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)

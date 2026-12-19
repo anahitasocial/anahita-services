@@ -310,6 +310,19 @@ func (h *Handlers) followed(ctx context.Context, from *remote.Actor, activity *a
 		follow.State = repositories.FollowPending
 		return h.Follows.Save(follow)
 
+	case h.Blocks != nil && h.Blocks.IsLimited(hostOf(from.ID)):
+		// From a server this one limits (roadmap row 210): asked, whoever
+		// is followed, and answered when they approve it or decline it
+		// (requestAnswered).
+		add := services.NewSocialgraphFollowRequest().Add
+		add.Source, add.Target, add.Viewer = follower, person, viewer
+		add.IsFollowRequest = true
+		if err := h.FollowEdges.Add(add); err != nil {
+			return err
+		}
+		follow.State = repositories.FollowPending
+		return h.Follows.Save(follow)
+
 	default:
 		add := services.NewSocialgraphFollowRequest().Add
 		add.Source, add.Target, add.Viewer = follower, person, viewer
@@ -318,7 +331,7 @@ func (h *Handlers) followed(ctx context.Context, from *remote.Actor, activity *a
 			// A group here with rules, which nobody elsewhere can agree to
 			// here: asked, and its admins answer, as they read the rules
 			// for them (roadmap row 73). Their server is told when they do
-			// (groupAnswered).
+			// (requestAnswered).
 			add.IsFollowRequest = true
 			if err := h.FollowEdges.Add(add); err != nil {
 				return err

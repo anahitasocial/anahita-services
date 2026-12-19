@@ -72,6 +72,10 @@ func main() {
 	// Counts for the rate limits, and the proofs of step-up.
 	session := sessions.NewSession(config)
 
+	// The servers refused, limited and allowed: one list for every protocol
+	// (anahita-libs/federation), never refusing this server's own names.
+	blocks := repositories.NewBlocks(db).WithOwn(addresses.Domain, addresses.APIURL)
+
 	env := &handlers.Env{
 		Site:           addresses,
 		Nodes:          services.NewGraphNodeGRPC(config),
@@ -85,7 +89,8 @@ func main() {
 		Objects:        repositories.NewObjects(db),
 		GroupAnnounces: repositories.NewGroupAnnounces(db),
 		Quotes:         repositories.NewQuotes(db),
-		Blocks:         repositories.NewBlocks(db),
+		Blocks:         blocks,
+		Allows:         blocks,
 		// The accounts refused one by one (docs/plans/done/refused-accounts.md).
 		RefusedAccounts: federation.NewRefusedAccounts(db),
 		KnownProfiles:   repositories.NewKnownProfiles(db),

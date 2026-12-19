@@ -10,6 +10,34 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Upgrading
+
+- Migration `20261220000001_federation_allows_and_limits`, run by the
+  migration job, adds `severity` to `federation_domain_blocks` (every
+  server on it stays refused) and the tables `federation_domain_allows`
+  and `federation_settings`.
+
+### Added
+
+- Limited servers: a super administrator may limit a server rather than
+  refuse it. Its posts and profiles reach only those who follow its
+  profiles, left out of search, hashtags, locations, threads, Explore,
+  suggestions, trending and What is on for everybody else; a follow from
+  it waits for approval; and it makes no notifications for somebody who
+  does not follow whoever acted (anahita-web roadmap row 210).
+- Only chosen servers: a switch, off unless turned on, by which this
+  server federates only with the servers on a list, `GET`, `POST` and
+  `DELETE /activitypub/allows` and `PUT /activitypub/allows/only`. It
+  cannot be turned on with the list empty, nor the last server taken off
+  while it is on (anahita-web roadmap row 209).
+
+### Changed
+
+- Refusing servers from a file takes Mastodon's `silence` as a limit,
+  and the download writes a limited server as `silence`.
+
 ## v1.18.2 Birth, 2026-12-19
 
 ### Upgrading

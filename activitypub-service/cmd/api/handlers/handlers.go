@@ -113,8 +113,12 @@ type Env struct {
 	// In the federation lab: nothing is sent to a server that is not the
 	// lab's own. See Deliver.
 	Lab bool
-	// The servers that are refused. Nil for none, in tests.
+	// The servers that are refused or limited. Nil for none, in tests.
 	Blocks repositories.BlocksInterface
+	// The servers allowed, and the switch by which only they are
+	// federated with (roadmap row 209). The same Blocks as above when
+	// running.
+	Allows federation.AllowsInterface
 	// Where a report another server sent goes: abuse-report-service, at
 	// ReportsHost (roadmap row 177). Nil takes none, in tests.
 	Reports     ServerReports

@@ -13,7 +13,10 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-// The servers this installation will have nothing to do with.
+// The servers this installation will have nothing to do with, and those it
+// limits (roadmap row 210 of anahita-web): a limited server's posts reach
+// only those who follow its profiles, and a follow from it waits for
+// approval.
 //
 // A list kept by super administrators, with the other settings that are
 // the whole installation's: refusing a server is a choice made for
@@ -30,7 +33,9 @@ import (
 type BlockRequest struct {
 	// The server's name, or an address or a handle on it.
 	Domain string `json:"domain"`
-	// Why it is refused.
+	// `refuse`, unless `limit` is said.
+	Severity string `json:"severity"`
+	// Why it is refused or limited.
 	Reason string `json:"reason"`
 }
 
@@ -72,7 +77,7 @@ func (h *Handlers) BrowseBlocks(c echo.Context) error {
 	})
 }
 
-// AddBlock refuses a server, or changes why it is refused.
+// AddBlock refuses or limits a server, or changes which, or why.
 func (h *Handlers) AddBlock(c echo.Context) error {
 	viewer := getViewer(c)
 	if !viewer.IsSuperAdmin() {
@@ -93,9 +98,17 @@ func (h *Handlers) AddBlock(c echo.Context) error {
 		return refuse(c, http.StatusBadRequest, "domain_is_here")
 	}
 
+	severity := strings.TrimSpace(req.Severity)
+	if severity == "" {
+		severity = federation.SeverityRefuse
+	}
+	if !federation.IsSeverity(severity) {
+		return refuse(c, http.StatusBadRequest, "severity_unknown")
+	}
+
 	reason := cut(strings.TrimSpace(req.Reason), 500)
 
-	block := &repositories.DomainBlock{Domain: domain, Reason: reason, CreatedBy: viewer.ID}
+	block := &repositories.DomainBlock{Domain: domain, Severity: severity, Reason: reason, CreatedBy: viewer.ID}
 	if err := h.Blocks.Add(block); err != nil {
 		log.Println("activitypub blocks:", err)
 		return refuse(c, http.StatusInternalServerError, "unavailable")
@@ -103,7 +116,7 @@ func (h *Handlers) AddBlock(c echo.Context) error {
 	return c.JSON(http.StatusCreated, block)
 }
 
-// DeleteBlock stops refusing a server.
+// DeleteBlock stops refusing or limiting a server.
 func (h *Handlers) DeleteBlock(c echo.Context) error {
 	if !getViewer(c).IsSuperAdmin() {
 		return c.NoContent(http.StatusForbidden)

@@ -267,9 +267,41 @@ FROM notifications_off
 WHERE recipient_id = ?
     AND topic = ?`
 
+// fromLimitedStranger counts whether who did something is on a server this
+// one limits (roadmap row 210 of anahita-web) and is not followed by whom
+// it would tell: 1 when so. The limited are few, found by their own index.
+const fromLimitedStranger = `
+SELECT COUNT(*)
+FROM nodes AS subject
+JOIN federation_domain_blocks AS limited
+  ON limited.severity = 'limit'
+ AND (SUBSTRING_INDEX(subject.origin_domain, ':', 1) = limited.domain
+   OR SUBSTRING_INDEX(subject.origin_domain, ':', 1) LIKE CONCAT('%.', limited.domain))
+WHERE subject.id = ?
+  AND subject.origin_domain IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1
+      FROM edges AS followed
+      WHERE followed.type = ?
+        AND followed.node_a_id = ?
+        AND followed.node_b_id = subject.id
+  )`
+
+// strangersKeptOut is what a limited server's profiles are not heard for,
+// by somebody who does not follow them: what they did to somebody's posts,
+// or said to them. A request to follow still is: it is how a follow from
+// there is approved.
+var strangersKeptOut = map[string]bool{
+	constants.TopicLikes:    true,
+	constants.TopicReposts:  true,
+	constants.TopicReplies:  true,
+	constants.TopicMentions: true,
+}
+
 // Add tells somebody something, or tells them again; or does not, when they
-// have turned off that kind of thing (roadmap row 97, part 5), and answers
-// 0.
+// have turned off that kind of thing (roadmap row 97, part 5), or when it
+// is what somebody they do not follow on a limited server did (roadmap row
+// 210), and answers 0.
 func (repo *Notification) Add(item *entities.Notification) (int64, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), repo.dbTimeout)
 	defer cancel()
@@ -280,6 +312,16 @@ func (repo *Notification) Add(item *entities.Notification) (int64, error) {
 			return 0, err
 		}
 		if off > 0 {
+			return 0, nil
+		}
+	}
+
+	if strangersKeptOut[constants.TopicOf(item.Type)] && item.Subject != nil && item.Subject.ID > 0 {
+		var stranger int
+		if err := repo.db.QueryRowContext(ctx, fromLimitedStranger, item.Subject.ID, an_const.EdgeFollowEntityType, item.RecipientID).Scan(&stranger); err != nil {
+			return 0, err
+		}
+		if stranger > 0 {
 			return 0, nil
 		}
 	}

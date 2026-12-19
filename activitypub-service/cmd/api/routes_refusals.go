@@ -11,37 +11,43 @@ import (
 	"anahita-libs/responses"
 )
 
-// --- Servers refused ---
-// The servers this installation refuses. Every route needs a token
+// --- Servers refused and limited ---
+// The servers this installation refuses or limits (roadmap rows 108 and
+// 210 of anahita-web), and those it alone federates with when only chosen
+// servers are (row 209). Every route needs a token
 // (r.authorize, on the group), and the handlers check that the viewer is
 // a super administrator.
 func (r *Routes) refusalRoutes(activitypub *apidoc.Router) {
 	activitypub.GET("/blocks", r.handler.BrowseBlocks).
-		Summary("The servers refused").
+		Summary("The servers refused and limited").
+		Describe("Each with its `severity`: `refuse` or `limit`.").
 		Viewer(apidoc.SuperAdmin).
 		Takes(&handlers.BlocksBrowse{}).
 		Unbound().
 		Sends(http.StatusOK, responses.List[*federation.DomainBlock]{})
 
 	activitypub.POST("/blocks", r.handler.AddBlock).
-		Summary("Refuse a server, or change why").
-		Describe("Nothing from it is taken, and nothing is sent to it.").
+		Summary("Refuse or limit a server, or change which, or why").
+		Describe("`severity` is `refuse` unless `limit` is said. Nothing from a refused server is "+
+			"taken, and nothing is sent to it. A limited server's posts reach only those who "+
+			"follow its profiles, and a follow from it waits for approval.").
 		Viewer(apidoc.SuperAdmin).
 		Takes(&handlers.BlockRequest{}).
 		Sends(http.StatusCreated, federation.DomainBlock{}).
 		Sends(http.StatusBadRequest, responses.Refusal{},
 			"`domain_required`: the request names no server; `domain_unreadable`: it is not a "+
-				"server's name; `domain_is_here`: it is this installation")
+				"server's name; `domain_is_here`: it is this installation; `severity_unknown`: "+
+				"neither `refuse` nor `limit`")
 
 	activitypub.POST("/blocks/import", r.handler.ImportBlocks).
-		Summary("Refuse servers from a file").
+		Summary("Refuse and limit servers from a file").
 		Describe("Mastodon's CSV (`#domain,#severity,…`, as shared lists are) or one name a line, "+
-			"at most 10,000 lines and 1 MB. Only `suspend`, or no severity, is a refusal; `silence` "+
-			"and `noop` are left out. Without `apply` nothing changes and the answer says what "+
-			"would: how many are new, refused already, left out for their severity, and not "+
-			"names, with a few of each. With `apply=true` the new ones are refused in one go, "+
-			"each with the file's public comment, or the file's name and the date, as its reason; "+
-			"those refused already keep theirs.").
+			"at most 10,000 lines and 1 MB. `suspend`, or no severity, is a refusal; `silence` is "+
+			"a limit; `noop` is left out. Without `apply` nothing changes and the answer says what "+
+			"would: how many are new to refuse, new to limit, on the list already, left out for "+
+			"their severity, and not names, with a few of each. With `apply=true` the new ones "+
+			"are refused or limited in one go, each with the file's public comment, or the "+
+			"file's name and the date, as its reason; those on the list already stay as they are.").
 		Viewer(apidoc.SuperAdmin).
 		Takes(&handlers.BlocksImportRequest{}).
 		Unbound().
@@ -51,9 +57,9 @@ func (r *Routes) refusalRoutes(activitypub *apidoc.Router) {
 				"`too_many_lines`: over 10,000 lines")
 
 	activitypub.GET("/blocks/export", r.handler.ExportBlocks).
-		Summary("The servers refused, as a file").
-		Describe("Mastodon's CSV, every one `suspend`, its reason as the public comment: to "+
-			"share, or to take to another server.").
+		Summary("The servers refused and limited, as a file").
+		Describe("Mastodon's CSV, a refused server `suspend` and a limited one `silence`, its "+
+			"reason as the public comment: to share, or to take to another server.").
 		Viewer(apidoc.SuperAdmin).
 		Unbound().
 		Media("text/csv").
@@ -110,10 +116,51 @@ func (r *Routes) refusalRoutes(activitypub *apidoc.Router) {
 	// Letting a server back belongs with the servers refused above. It is
 	// registered last so that the API reference keeps its order.
 	activitypub.DELETE("/blocks/:domain", r.handler.DeleteBlock).
-		Summary("Stop refusing a server").
+		Summary("Stop refusing or limiting a server").
 		Viewer(apidoc.SuperAdmin).
 		Takes(&handlers.DomainRef{}).
 		Unbound().
 		SendsNothing(http.StatusNoContent, "done").
-		Refuses(http.StatusNotFound, "it is not refused")
+		Refuses(http.StatusNotFound, "it is not on the list")
+
+	// --- Servers allowed ---
+	// Only chosen servers (roadmap row 209 of anahita-web): with the switch
+	// on, every server not on this list is refused.
+	activitypub.GET("/allows", r.handler.BrowseAllows).
+		Summary("The servers allowed").
+		Describe("By name, and `only`: whether only these are federated with. `bsky.app` is "+
+			"Bluesky, as a whole.").
+		Viewer(apidoc.SuperAdmin).
+		Takes(&handlers.BlocksBrowse{}).
+		Unbound().
+		Sends(http.StatusOK, handlers.AllowsList{})
+
+	activitypub.POST("/allows", r.handler.AddAllow).
+		Summary("Allow a server").
+		Describe("Federated with while only chosen servers are. `bsky.app` allows Bluesky.").
+		Viewer(apidoc.SuperAdmin).
+		Takes(&handlers.AllowRequest{}).
+		Sends(http.StatusCreated, federation.DomainAllow{}).
+		Sends(http.StatusBadRequest, responses.Refusal{},
+			"`domain_required`: the request names no server; `domain_unreadable`: it is not a "+
+				"server's name; `domain_is_here`: it is this installation")
+
+	activitypub.PUT("/allows/only", r.handler.SetOnlyAllowed).
+		Summary("Federate only with the servers allowed, or with every server").
+		Describe("With `only` true, every server not on the list is refused as a refused server "+
+			"is, within half a minute. What already came from them stays.").
+		Viewer(apidoc.SuperAdmin).
+		Takes(&handlers.OnlyAllowedRequest{}).
+		Sends(http.StatusOK, handlers.OnlyAllowedRequest{}).
+		Sends(http.StatusConflict, responses.Refusal{},
+			"`allowlist_empty`: no server is allowed yet")
+
+	activitypub.DELETE("/allows/:domain", r.handler.DeleteAllow).
+		Summary("Stop allowing a server").
+		Viewer(apidoc.SuperAdmin).
+		Takes(&handlers.DomainRef{}).
+		Unbound().
+		SendsNothing(http.StatusNoContent, "done").
+		Sends(http.StatusConflict, responses.Refusal{},
+			"`allowlist_last`: the last one, while only the servers allowed are federated with")
 }

@@ -68,7 +68,7 @@ func (h *Handlers) HandleEvent(payload *event.EventPayload) error {
 	var err error
 	switch {
 	case strings.HasPrefix(payload.Name, "edge.follow.") && payload.Action() == event.ActionAdded:
-		if err = h.groupAnswered(ctx, payload.ObjectID, payload.TargetID, true); err == nil {
+		if err = h.requestAnswered(ctx, payload.ObjectID, payload.TargetID, true); err == nil {
 			err = h.localFollowed(ctx, payload.ObjectID, payload.TargetID)
 		}
 	case strings.HasPrefix(payload.Name, "edge.follow.") && payload.Action() == event.ActionDeleted:
@@ -78,7 +78,7 @@ func (h *Handlers) HandleEvent(payload *event.EventPayload) error {
 	case strings.HasPrefix(payload.Name, "edge.follow-request.") && payload.Action() == event.ActionAdded:
 		err = h.localAsked(ctx, payload.ObjectID, payload.TargetID)
 	case strings.HasPrefix(payload.Name, "edge.follow-request.") && payload.Action() == event.ActionDeleted:
-		if err = h.groupAnswered(ctx, payload.ObjectID, payload.TargetID, false); err == nil {
+		if err = h.requestAnswered(ctx, payload.ObjectID, payload.TargetID, false); err == nil {
 			err = h.localUnasked(ctx, payload.ObjectID, payload.TargetID)
 		}
 

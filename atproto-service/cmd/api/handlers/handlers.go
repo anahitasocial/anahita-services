@@ -45,9 +45,13 @@ type Bluesky interface {
 	Thread(ctx context.Context, uri string, depth int) (*bsky.ThreadPost, error)
 }
 
-// Refused is the servers this installation will have nothing to do with.
+// Refused is the servers this installation will have nothing to do with:
+// IsBlocked for Bluesky as a whole, which a list of servers allowed may
+// leave out (roadmap row 209), IsRefused for a handle's name, which only a
+// refusal does.
 type Refused interface {
 	IsBlocked(domain string) bool
+	IsRefused(domain string) bool
 }
 
 // Env is what the handlers work with.
@@ -185,13 +189,13 @@ func (h *Handlers) changed() {
 }
 
 // refused says whether an account is one this installation will have
-// nothing to do with: Bluesky as a whole is refused, or a name its handle
-// is under.
+// nothing to do with: Bluesky as a whole is refused, or not allowed while
+// only chosen servers are, or a name its handle is under is refused.
 func (h *Handlers) refused(handle string) bool {
 	if h.Blocks == nil {
 		return false
 	}
-	return h.Blocks.IsBlocked(originDomain) || (handle != "" && h.Blocks.IsBlocked(handle))
+	return h.Blocks.IsBlocked(originDomain) || (handle != "" && h.Blocks.IsRefused(handle))
 }
 
 // refusedAccount says whether an account is refused by itself, by its DID:

@@ -51,12 +51,14 @@ Bluesky account they already have. See [Bluesky](#bluesky).
 28. [Replies](#replies)
 29. [Likes and reposts](#likes-and-reposts)
 30. [Servers that are refused](#servers-that-are-refused)
-31. [Profiles that are refused](#profiles-that-are-refused)
-32. [Pictures that are removed](#pictures-that-are-removed)
-33. [Posts and people that are removed](#posts-and-people-that-are-removed)
-34. [Bluesky](#bluesky)
-35. [Where the code is](#where-the-code-is)
-36. [Further reading](#further-reading)
+31. [Servers that are limited](#servers-that-are-limited)
+32. [Only chosen servers](#only-chosen-servers)
+33. [Profiles that are refused](#profiles-that-are-refused)
+34. [Pictures that are removed](#pictures-that-are-removed)
+35. [Posts and people that are removed](#posts-and-people-that-are-removed)
+36. [Bluesky](#bluesky)
+37. [Where the code is](#where-the-code-is)
+38. [Further reading](#further-reading)
 
 ## What it is
 
@@ -552,13 +554,16 @@ the inbox.
 | --- | --- |
 | Is on the fediverse | They are followed at once: an ordinary follow in the graph, from the node kept for the person elsewhere. The other server is sent an `Accept` |
 | Has blocked whoever asks | Nothing is made, and the other server is sent a `Reject` |
+| Is followed from a [limited server](#servers-that-are-limited) | A follow request, which waits for them to approve it. The other server is sent an `Accept` or a `Reject` when they do |
 | Is not on the fediverse | Nothing, and nothing is said |
 
 **Nobody on the fediverse approves their followers.** Only a profile open
 to everybody is on it, and such a profile is followed by whoever chooses
 to, from here or from elsewhere. Letting people *ask* to follow is for a
 profile that is not open to everybody, and such a profile does not
-federate. So a person's description always says a follow does not wait.
+federate. So a person's description always says a follow does not wait. The one
+exception is a follow from a limited server, which this server holds as a
+request whoever is followed.
 
 Taking a follow back (`Undo` of the `Follow`) removes it, or the request.
 
@@ -1785,7 +1790,9 @@ every closed account to every server it knows.
 ## Servers that are refused
 
 A list kept by super administrators (`federation_domain_blocks`), for the
-whole server. Each person may also block a server for themselves alone
+whole server, of servers refused or limited, each with its `severity`,
+`refuse` or `limit` ([Servers that are limited](#servers-that-are-limited)).
+Each person may also block a server for themselves alone
 ([Permissions](permissions.md#blocking-a-server)). A server on the server's
 list:
 
@@ -1804,10 +1811,10 @@ removed one by one, as any post or person is.
 
 | Request | Does |
 | --- | --- |
-| `GET /activitypub/blocks?q=&limit=&start=` | A page of the list, by name, with `pagination.total`. `q` narrows it to the names and reasons it is found in; `limit` is 50 unless asked, 200 at most |
-| `POST /activitypub/blocks` `{ "domain": "spam.example", "reason": "…" }` | Refuses a server, or changes why. The domain may be typed as a name, an address or a handle |
-| `DELETE /activitypub/blocks/spam.example` | Stops refusing it |
-| `POST /activitypub/blocks/import`, a form with `file` and `apply` | Refuses servers from a file; see below |
+| `GET /activitypub/blocks?q=&limit=&start=` | A page of the list, by name, each with its `severity`, and `pagination.total`. `q` narrows it to the names and reasons it is found in; `limit` is 50 unless asked, 200 at most |
+| `POST /activitypub/blocks` `{ "domain": "spam.example", "reason": "…", "severity": "refuse" }` | Refuses or limits a server, or changes which, or why. `severity` is `refuse` unless said, `limit` for a limit; anything else is `400 severity_unknown`. The domain may be typed as a name, an address or a handle |
+| `DELETE /activitypub/blocks/spam.example` | Stops refusing or limiting it |
+| `POST /activitypub/blocks/import`, a form with `file` and `apply` | Refuses and limits servers from a file; see below |
 | `GET /activitypub/blocks/export` | The list as Mastodon's CSV, `refused-servers.csv` |
 
 **Super administrators only,** like the rest of what is set for the whole
@@ -1826,9 +1833,9 @@ read:
 | Mastodon's, as it exports its own and shared lists are | `#domain,#severity,#reject_media,#reject_reports,#public_comment,#obfuscate`, a heading and one server a line, the columns in any order |
 | One name a line | `spam.example`; a first line `domain` is a heading, a line starting with `#` a comment |
 
-Only a refusal is taken: Mastodon's `suspend`, or no severity. `silence`
-(hidden, not refused) and `noop` have nothing like them here, and are left
-out rather than made into refusals nobody asked for. A name obfuscated with
+Mastodon's `suspend`, or no severity, is a refusal; `silence` is a limit.
+`noop` has nothing like it here, and is left out rather than made into
+something nobody asked for. A name obfuscated with
 `*`, a line that is not a server's name, and this server itself are left
 out too. A server refused already, by its own name or a name it is under,
 stays as it is, with its reason. Each new one is refused with the file's
@@ -1837,36 +1844,105 @@ stays as it is, with its reason. Each new one is refused with the file's
 `file_too_large`), as is a file with nothing in it (`file_empty`).
 
 It is looked at first. Without `apply=true` nothing changes, and the answer
-says what would; with it, the new ones are refused in one transaction and
-the answer is the same, with `applied`:
+says what would; with it, the new ones are refused or limited in one
+transaction and the answer is the same, with `applied`. `new` are the
+refusals, `limit` the limits:
 
 ```json
 { "applied": false,
   "new":        { "count": 312, "some": ["spam.example", "…"] },
+  "limit":      { "count": 9,   "some": ["loud.example", "…"] },
   "already":    { "count": 40,  "some": ["…"] },
   "severity":   { "count": 18,  "some": ["…"] },
   "unreadable": { "count": 2,   "some": ["bad*.example"] } }
 ```
 
-`some` is the first five of each. The download is the same CSV, every
-server `suspend` and its reason the public comment, so a list made here can
+`some` is the first five of each. The download is the same CSV, a refused
+server `suspend`, a limited one `silence`, and its reason the public comment, so a list made here can
 be shared or taken to another server, and read back by the import changes
 nothing. Nothing is sent to the servers refused, as with one.
 
 In the web app the list is in **Server settings, under Federated**, in
-the **Refused servers** tab: the servers refused with why, a search by name
-or reason, a button beside each to stop refusing it, and a + in the
-card's header that opens a dialog to refuse another. Import and Download
-are in the ⋮ beside it. Import first says what a file may hold, the
-columns read and an example, for somebody making their own; a file chosen
-opens a dialog saying what it would do, a sentence for each kind, and
-refuses nothing until **Refuse 312**. The list is read a page at a
+the **Servers** tab: each server with a chip, Refused or Limited, and why,
+a search by name or reason, a button beside each to stop refusing or
+limiting it, and a + in the card's header that opens a dialog to refuse or
+limit another, a select saying which and a line saying what it means.
+Import and Download are in the ⋮ beside it. Import first says what a file
+may hold, the columns read and an example, for somebody making their own;
+a file chosen opens a dialog saying what it would do, a sentence for each
+kind, and changes nothing until **Refuse 312**, **Limit 9**, or **Add 321**
+when there are both. The list is read a page at a
 time as it is scrolled, so a list of thousands is no heavier than a list of
 ten.
 
 **How much one address may send** is limited too: 600 messages a minute to
 the inbox, counted before anything is read, and answered `429` beyond
 that.
+
+## Servers that are limited
+
+Between allowing a server and refusing it (roadmap row 210 of
+anahita-web), for a large server with some it would rather not hear from:
+on the same list, `severity` `limit`. A limited server is listened to and
+sent to as any other, but:
+
+1. **Its posts reach only those who follow its profiles.** For anybody
+   else, and for visitors, its profiles and posts are left out of custom
+   feeds, a hashtag's and a location's posts, search, the replies in a
+   thread, Explore, suggestions, trending and What is on. A post is kept
+   for somebody who follows who wrote it, or whose profile it is on. A
+   thread started on a limited server keeps its replies from there.
+2. **Somebody's home page is as it was,** for it is made of whom they
+   follow; a repost by somebody here is theirs, and shown. A profile or a
+   post is still opened by its address.
+3. **A follow from it waits for approval,** whoever is followed, an open
+   profile too, and is answered when it is approved or declined
+   ([Being followed from another server](#being-followed-from-another-server)).
+   On the fediverse alone: a follow on Bluesky is not asked.
+4. **Notifications from it** (mentions, replies, likes, reposts, quotes)
+   are not made for somebody who does not follow whoever did it. Follow
+   requests still are: they are how a follow from there is approved.
+5. **Nothing is removed,** and the follows already made stay.
+
+The graph adds one condition (`limitedCondition`,
+`graph-grpc-service/data/repositories/limited.go`) beside each person's own
+blocked servers, built from the names `Blocks` remembers: a server that
+limits none adds nothing to its queries. Suggestions and notifications ask
+the table themselves, by its `severity` key. Limiting Bluesky is limiting
+`bsky.app`, as a whole.
+
+## Only chosen servers
+
+A switch, off by default, by which this server federates only with the
+servers on a list (roadmap row 209 of anahita-web), for a school or an
+organisation that wants a closed circle. Kept by super administrators, in
+`federation_domain_allows`, and the switch in `federation_settings`
+(`allow_only`, `on` or `off`).
+
+With it on, a server not on the list is refused exactly as a refused server
+is: not listened to, sent nothing, not looked up. What already came from it
+stays. A name covers every name under it, as with a refusal, and a server
+refused stays refused even when a name it is under is allowed. This server
+itself is never refused. **Bluesky is one entry,** `bsky.app`, allowed or
+not as a whole; refusing a handle's domain works as it does without the
+switch.
+
+| Request | Does |
+| --- | --- |
+| `GET /activitypub/allows?q=&limit=&start=` | A page of the allowed, by name, with `pagination.total` and `only`, whether the switch is on |
+| `POST /activitypub/allows` `{ "domain": "social.example" }` | Allows a server. The domain may be typed as a name, an address or a handle |
+| `DELETE /activitypub/allows/social.example` | Takes it off the list; `409 allowlist_last` for the last while the switch is on |
+| `PUT /activitypub/allows/only` `{ "only": true }` | Turns the switch on or off; `409 allowlist_empty` on, with nothing on the list |
+
+So that nobody ends federation by accident, the switch cannot be turned on
+with the list empty, nor the last server taken off while it is on. A change
+takes up to half a minute to take hold, as a refusal does.
+
+In the web app it is the **Allowed servers** tab of **Server settings,
+under Federated**: the switch, **Only these servers**, with a line saying
+what it does now, a confirmation before it is turned on, and the list, a
+search, a button beside each to take it off, and a + in the card's header
+to allow another.
 
 ## Profiles that are refused
 

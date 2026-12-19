@@ -46,7 +46,8 @@ const sharedList = `#domain,#severity,#reject_media,#reject_reports,#public_comm
 spam.example,suspend,false,false,Spam,false
 new.example,suspend,false,false,,false
 sub.refused.example,suspend,false,false,,false
-quiet.example,silence,false,false,,false
+quiet.example,silence,false,false,Too loud,false
+nothing.example,noop,false,false,,false
 bad*.example,suspend,false,false,,true
 example.org,suspend,false,false,,false
 `
@@ -69,12 +70,13 @@ func TestRefusingServersFromAFile(t *testing.T) {
 		t.Fatalf("looked: %d %+v %v", code, looked, w.blocks.domains)
 	}
 	for name, got := range map[string]BlocksImportGroup{
-		"new": looked.New, "already": looked.Already, "severity": looked.Severity, "unreadable": looked.Unreadable,
+		"new": looked.New, "limit": looked.Limit, "already": looked.Already, "severity": looked.Severity, "unreadable": looked.Unreadable,
 	} {
 		want := map[string][]string{
 			"new":        {"new.example"},
+			"limit":      {"quiet.example"},
 			"already":    {"spam.example", "sub.refused.example"},
-			"severity":   {"quiet.example"},
+			"severity":   {"nothing.example"},
 			"unreadable": {"bad*.example", "example.org"},
 		}[name]
 		if got.Count != len(want) || strings.Join(got.Some, " ") != strings.Join(want, " ") {
@@ -83,10 +85,14 @@ func TestRefusingServersFromAFile(t *testing.T) {
 	}
 
 	// Applied: the new one refused, with the file's name and the day as
-	// why; one refused already keeps its reason.
+	// why; `silence` limited, with the file's comment; one refused already
+	// keeps its reason.
 	code, applied := w.importAs("super-administrator", sharedList, true)
-	if code != http.StatusOK || !applied.Applied || applied.New.Count != 1 {
+	if code != http.StatusOK || !applied.Applied || applied.New.Count != 1 || applied.Limit.Count != 1 {
 		t.Fatalf("applied: %d %+v", code, applied)
+	}
+	if reason, limited := w.blocks.limited["quiet.example"]; !limited || reason != "Too loud" {
+		t.Errorf("quiet.example: %v", w.blocks.limited)
 	}
 	if reason := w.blocks.domains["new.example"]; !strings.HasPrefix(reason, "From shared-list.csv, ") {
 		t.Errorf("new.example's reason: %q", reason)
@@ -96,7 +102,7 @@ func TestRefusingServersFromAFile(t *testing.T) {
 	}
 
 	// The same again changes nothing.
-	if _, again := w.importAs("super-administrator", sharedList, true); again.New.Count != 0 || len(w.blocks.domains) != 3 {
+	if _, again := w.importAs("super-administrator", sharedList, true); again.New.Count != 0 || again.Limit.Count != 0 || len(w.blocks.domains) != 3 {
 		t.Errorf("again: %+v", again)
 	}
 
@@ -117,17 +123,19 @@ func TestTheListDownloadedReadsBack(t *testing.T) {
 	w := newInboxWorld()
 	w.blocks.domains["a.example"] = "Spam, and worse"
 	w.blocks.domains["b.example"] = ""
+	w.blocks.limited = map[string]string{"c.example": "Loud"}
 
 	if rec := w.callAs("administrator", w.h.ExportBlocks, http.MethodGet, ""); rec.Code != http.StatusForbidden {
 		t.Errorf("an administrator: %d", rec.Code)
 	}
 	rec := w.callAs("super-administrator", w.h.ExportBlocks, http.MethodGet, "")
 	if rec.Code != http.StatusOK || !strings.HasPrefix(rec.Header().Get(echo.HeaderContentType), "text/csv") ||
-		!strings.Contains(rec.Body.String(), `a.example,suspend,false,false,"Spam, and worse",false`) {
+		!strings.Contains(rec.Body.String(), `a.example,suspend,false,false,"Spam, and worse",false`) ||
+		!strings.Contains(rec.Body.String(), `c.example,silence,false,false,Loud,false`) {
 		t.Fatalf("%d %s", rec.Code, rec.Body.String())
 	}
 	_, back := w.importAs("super-administrator", rec.Body.String(), true)
-	if back.New.Count != 0 || back.Already.Count != 2 {
+	if back.New.Count != 0 || back.Limit.Count != 0 || back.Already.Count != 3 {
 		t.Errorf("read back: %+v", back)
 	}
 }

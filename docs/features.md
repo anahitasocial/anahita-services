@@ -152,9 +152,9 @@ is gathered at the end, [for planning](#not-built).
 | Forward reports to other servers | yes | When the reporter ticks it: to the fediverse from this server, to Bluesky from the reporter's own account ([Abuse reports](abuse-reports.md#telling-its-own-server)) |
 | Reports from other servers | yes | A `Flag` opens a case ([Abuse reports](abuse-reports.md#reports-from-other-servers)) |
 | Block servers (admin) | yes | [Federation](federation.md) |
-| Limit servers | no | |
-| Allowlist federation | no | |
-| Import server blocklists | yes | Mastodon's CSV or one name a line, looked at before it is applied; the list downloaded as the same CSV: [Servers that are refused](federation.md#servers-that-are-refused) |
+| Limit servers | yes | Posts reach only followers, a follow waits for approval: [Servers that are limited](federation.md#servers-that-are-limited) |
+| Allowlist federation | yes | A switch, off unless turned on: [Only chosen servers](federation.md#only-chosen-servers) |
+| Import server blocklists | yes | Mastodon's CSV or one name a line, `silence` taken as a limit, looked at before it is applied; the list downloaded as the same CSV: [Servers that are refused](federation.md#servers-that-are-refused) |
 | Approve sign-ups | yes | [Registration](registration.md#the-approval-queue) |
 | Invite links | yes | [Registration](registration.md#invitations) |
 | CAPTCHA on sign up | no | A hidden field and a timing check instead ([Registration](registration.md#protection-against-bots)) |

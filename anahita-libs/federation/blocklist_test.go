@@ -21,11 +21,15 @@ func TestBlocklistAsMastodonWritesIt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []BlocklistEntry{{"spam.example", "Spam"}, {"worse.example", ""}}
-	if !reflect.DeepEqual(list.Refuse, want) {
-		t.Errorf("refuse %+v", list.Refuse)
+	want := []BlocklistEntry{
+		{"spam.example", SeverityRefuse, "Spam"},
+		{"quiet.example", SeverityLimit, "Too loud"},
+		{"worse.example", SeverityRefuse, ""},
 	}
-	if !reflect.DeepEqual(list.Severity, []string{"quiet.example", "nothing.example"}) {
+	if !reflect.DeepEqual(list.Entries, want) {
+		t.Errorf("entries %+v", list.Entries)
+	}
+	if !reflect.DeepEqual(list.Severity, []string{"nothing.example"}) {
 		t.Errorf("severity %v", list.Severity)
 	}
 	if !reflect.DeepEqual(list.Unreadable, []string{"bad*.example"}) {
@@ -35,11 +39,11 @@ func TestBlocklistAsMastodonWritesIt(t *testing.T) {
 
 // Columns where a heading puts them, without its #s.
 func TestBlocklistColumnsByHeading(t *testing.T) {
-	list, err := ReadBlocklist([]byte("severity,domain,public_comment\nsuspend,a.example,Why\nsilence,b.example,\n"))
+	list, err := ReadBlocklist([]byte("severity,domain,public_comment\nsuspend,a.example,Why\nnoop,b.example,\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(list.Refuse, []BlocklistEntry{{"a.example", "Why"}}) || !reflect.DeepEqual(list.Severity, []string{"b.example"}) {
+	if !reflect.DeepEqual(list.Entries, []BlocklistEntry{{"a.example", SeverityRefuse, "Why"}}) || !reflect.DeepEqual(list.Severity, []string{"b.example"}) {
 		t.Errorf("%+v", list)
 	}
 }
@@ -51,7 +55,7 @@ func TestBlocklistOneNameALine(t *testing.T) {
 		t.Fatal(err)
 	}
 	var names []string
-	for _, entry := range list.Refuse {
+	for _, entry := range list.Entries {
 		names = append(names, entry.Domain)
 	}
 	if !reflect.DeepEqual(names, []string{"spam.example", "bad.example", "worse.example"}) {
@@ -79,7 +83,10 @@ func TestBlocklistRefusedWhole(t *testing.T) {
 // What is written is read back the same.
 func TestBlocklistWrittenIsReadBack(t *testing.T) {
 	var out bytes.Buffer
-	blocks := []*DomainBlock{{Domain: "a.example", Reason: "Spam, and worse"}, {Domain: "b.example"}}
+	blocks := []*DomainBlock{
+		{Domain: "a.example", Severity: SeverityRefuse, Reason: "Spam, and worse"},
+		{Domain: "b.example", Severity: SeverityLimit},
+	}
 	if err := WriteBlocklist(&out, blocks); err != nil {
 		t.Fatal(err)
 	}
@@ -90,7 +97,7 @@ func TestBlocklistWrittenIsReadBack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(list.Refuse, []BlocklistEntry{{"a.example", "Spam, and worse"}, {"b.example", ""}}) {
-		t.Errorf("%+v", list.Refuse)
+	if !reflect.DeepEqual(list.Entries, []BlocklistEntry{{"a.example", SeverityRefuse, "Spam, and worse"}, {"b.example", SeverityLimit, ""}}) {
+		t.Errorf("%+v", list.Entries)
 	}
 }

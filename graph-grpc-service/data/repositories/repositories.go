@@ -1,10 +1,15 @@
 package repositories
 
 import (
+	"anahita-libs/federation"
 	"database/sql"
 )
 
 func NewRepositories(db *sql.DB) *Repositories {
+	// The servers limited, remembered as every service that federates
+	// remembers them (roadmap row 210).
+	limitedServers = federation.NewBlocks(db).Limited
+
 	return &Repositories{
 		ActorAdmins:        NewActorAdminRepo(db),
 		NodeDeletionLogs:   NewNodeDeletionLogsRepo(db),

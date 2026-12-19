@@ -219,9 +219,12 @@ func (h *mediumHandler) BrowseQuotes(ctx context.Context, req *graphpb.QuotesBro
 
 // withoutMuted takes out of a thread what the viewer would rather not see:
 // the replies of people they muted, and what is under them (roadmap row
-// 133). Under a post by somebody they muted, nothing: they opened it.
+// 133). Under a post by somebody they muted, nothing: they opened it. And,
+// for anybody, a visitor too, the replies of people on a limited server
+// whom the viewer does not follow (roadmap row 210), unless the post is by
+// one of them: it was opened.
 func (h *mediumHandler) withoutMuted(rootID int64, replies []*entities.AnahitaNode, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
-	if viewer.ID <= 0 || len(replies) == 0 {
+	if len(replies) == 0 {
 		return replies, nil
 	}
 
@@ -234,27 +237,38 @@ func (h *mediumHandler) withoutMuted(rootID int64, replies []*entities.AnahitaNo
 	for _, reply := range replies {
 		authors = append(authors, reply.CreatedBy)
 	}
-	muted, err := h.env.Repos.SocialgraphRel.MutedAmong(viewer.ID, authors)
-	if err != nil {
-		return nil, err
-	}
-	// A server the viewer blocked is as a muted person (roadmap row 152):
-	// its replies go, and what is under them.
-	blocked, err := h.env.Repos.ServerBlocks.Domains(viewer.ID)
-	if err != nil {
-		return nil, err
-	}
-	if repositories.OnBlockedServer(root.OriginDomain, blocked) {
-		return replies, nil
-	}
-	for _, reply := range replies {
-		if repositories.OnBlockedServer(reply.OriginDomain, blocked) {
-			muted[reply.CreatedBy] = true
+
+	hidden := map[int64]bool{}
+	if viewer.ID > 0 {
+		muted, err := h.env.Repos.SocialgraphRel.MutedAmong(viewer.ID, authors)
+		if err != nil {
+			return nil, err
+		}
+		// A server the viewer blocked is as a muted person (roadmap row
+		// 152): its replies go, and what is under them.
+		blocked, err := h.env.Repos.ServerBlocks.Domains(viewer.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !repositories.OnBlockedServer(root.OriginDomain, blocked) && !muted[root.OwnerID] && !muted[root.CreatedBy] {
+			for _, reply := range replies {
+				if repositories.OnBlockedServer(reply.OriginDomain, blocked) {
+					muted[reply.CreatedBy] = true
+				}
+			}
+			hidden = muted
 		}
 	}
-	if muted[root.OwnerID] || muted[root.CreatedBy] {
-		return replies, nil
+
+	limited, err := h.env.Repos.SocialgraphRel.LimitedAmong(viewer.ID, authors)
+	if err != nil {
+		return nil, err
+	}
+	if !limited[root.OwnerID] && !limited[root.CreatedBy] {
+		for id := range limited {
+			hidden[id] = true
+		}
 	}
 
-	return repositories.WithoutMuted(replies, muted), nil
+	return repositories.WithoutMuted(replies, hidden), nil
 }

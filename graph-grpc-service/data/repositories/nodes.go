@@ -138,6 +138,11 @@ func (r *nodesRepo) Browse(req *requests.NodeBrowseRequest) ([]*entities.Anahita
 	if req.Explore {
 		query = setExploreProfilesQuery(query, req.ExploreMinFollowers)
 	}
+	// What is not followed yet is found here: nothing of a limited server
+	// (roadmap row 210).
+	if req.Explore || req.Unfollowed {
+		query = SetLimitedQuery(query, req.Viewer)
+	}
 
 	if req.Limit == 0 {
 		req.Limit = constants.DefaultPageSize
@@ -286,6 +291,11 @@ func (r *nodesRepo) Count(req *requests.NodeCountRequest) (uint64, error) {
 	}
 	if req.Explore {
 		query = setExploreProfilesQuery(query, req.ExploreMinFollowers)
+	}
+	// What is not followed yet is found here: nothing of a limited server
+	// (roadmap row 210).
+	if req.Explore || req.Unfollowed {
+		query = SetLimitedQuery(query, req.Viewer)
 	}
 
 	sql, args, err := query.ToSql()

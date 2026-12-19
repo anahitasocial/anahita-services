@@ -1556,15 +1556,40 @@ CREATE TABLE IF NOT EXISTS activitypub_quote_stamps (
     UNIQUE KEY `quote` (`quoted_node_id`, `quote_uri`(191))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- The servers this installation will have nothing to do with.
+-- The servers this installation will have nothing to do with, and those it
+-- limits (roadmap row 210 of anahita-web).
 CREATE TABLE IF NOT EXISTS federation_domain_blocks (
     `domain` varchar(255) NOT NULL,
+    -- 'refuse': not listened to, sent nothing. 'limit': its posts reach
+    -- only those who follow its profiles, a follow from it waits.
+    `severity` varchar(16) NOT NULL DEFAULT 'refuse',
     -- Why, for the administrators who come after. Never shown to anybody
     -- else, and never sent to the server refused.
     `reason` varchar(500) NOT NULL DEFAULT '',
     `created_by` bigint unsigned NOT NULL,
     `created_at` datetime NOT NULL,
+    PRIMARY KEY (`domain`),
+    -- The limited, few among thousands refused, found at once.
+    KEY `severity` (`severity`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- The servers federated with when only chosen servers are (roadmap row 209
+-- of anahita-web). `bsky.app` is Bluesky, as a whole.
+CREATE TABLE IF NOT EXISTS federation_domain_allows (
+    `domain` varchar(255) NOT NULL,
+    `created_by` bigint unsigned NOT NULL,
+    `created_at` datetime NOT NULL,
     PRIMARY KEY (`domain`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- What super administrators set for federation as a whole. One now:
+-- `allow_only`, `on` while only the allowed servers are federated with.
+CREATE TABLE IF NOT EXISTS federation_settings (
+    `name` varchar(64) NOT NULL,
+    `value` varchar(255) NOT NULL DEFAULT '',
+    `changed_by` bigint unsigned NOT NULL,
+    `changed_at` datetime NOT NULL,
+    PRIMARY KEY (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- The servers a person blocked for themselves (roadmap row 152): nothing

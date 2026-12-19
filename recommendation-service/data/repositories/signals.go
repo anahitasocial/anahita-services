@@ -28,11 +28,12 @@ import (
 // asked for, is somebody else, is there and in use, is not followed or asked
 // to be followed already (for an event: not answered), is not muted by the
 // viewer while the mute lasts, has no block with the viewer either way, was not turned down by them, has not asked to be left
-// out of suggestions, and, for a person, has confirmed their email address.
+// out of suggestions, and, for a person, has confirmed their email address;
+// and is not from a limited server (roadmap row 210).
 //
 // {{kind}} is one more condition that depends on the kind asked for, and
 // {{elsewhere}} is who else counts as that kind: see elsewhereFor.
-const eligibleCandidate = `(c.type = ?{{elsewhere}})
+var eligibleCandidate = `(c.type = ?{{elsewhere}})
   AND c.id <> ?
   AND c.enabled = 1
   AND c.deleted_at IS NULL
@@ -82,7 +83,8 @@ const eligibleCandidate = `(c.type = ?{{elsewhere}})
           WHERE account.node_id = c.id
             AND account.email_verified_at IS NOT NULL
       )
-  )`
+  )
+  AND ` + notLimited("c")
 
 // A person or a group has a picture, or says something of itself: an empty
 // profile is nothing to suggest.
