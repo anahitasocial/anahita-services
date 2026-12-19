@@ -27,7 +27,10 @@ if ! docker info >/dev/null 2>&1; then
 fi
 
 docker run -d --name "$NAME" -e MYSQL_ROOT_PASSWORD=check "$IMAGE" >/dev/null
-until docker exec "$NAME" mysql -uroot -pcheck -e "SELECT 1" >/dev/null 2>&1; do
+# Asked over TCP: the image first runs a server of its own, with no
+# networking, to set itself up, which answers on the socket and then
+# stops; only the real one listens on 3306.
+until docker exec "$NAME" mysql -h 127.0.0.1 -uroot -pcheck -e "SELECT 1" >/dev/null 2>&1; do
     sleep 1
 done
 

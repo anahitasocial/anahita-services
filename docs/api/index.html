@@ -90,7 +90,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Fediverse and Bluesky</p>
 <ul>
-<li><a href="#activitypub-service">The fediverse</a> <span class="count">39</span></li>
+<li><a href="#activitypub-service">The fediverse</a> <span class="count">40</span></li>
 <li><a href="#atproto-service">Bluesky</a> <span class="count">12</span></li>
 <li><a href="#syndication-service">Channels</a> <span class="count">19</span></li>
 </ul>
@@ -100,7 +100,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">227</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">228</span></li>
 </ul>
 </nav>
 <main>
@@ -9369,7 +9369,17 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
 </tbody>
 </table>
-<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>content</code></td><td>string</td><td>Its words, as Markdown. Up to 500 characters, a link counted as 23. At most 8000 characters.</td></tr>
+<tr><td><code>language</code></td><td>string</td><td>The language it is written in, as a BCP 47 tag. At most 12 characters.</td></tr>
+<tr><td><code>recordings</code></td><td>list of string</td><td>An audio album&#39;s recordings&#39; names, in order, one for each, none empty (anahita-web row 205). Left out, they stay as they are; the recordings themselves are final. At most 20 of them.</td></tr>
+<tr><td><code>title</code></td><td>string</td><td>Its title, if it has one. At most 100 characters.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
@@ -9743,13 +9753,18 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tbody>
 <tr><td><code>access</code></td><td>string</td><td>Who may see it (<a href="../permissions.md">permissions.md</a>). One of <code>public</code>, <code>registered</code>, <code>followers</code>, <code>leaders</code>, <code>mutuals</code>, <code>admins</code>, <code>myself</code>.</td></tr>
 <tr><td><code>after_upload</code></td><td>string</td><td>In a thread written in one go (roadmap row 143): the viewer&#39;s own upload, earlier in the same thread, whose post and the notes after it this one answers. It is a reply, as with parent_id, and is made only once that one&#39;s are; if that one fails or is given up, so is this. At most 36 characters.</td></tr>
+<tr><td><code>album</code></td><td>string</td><td> At most 36 characters.</td></tr>
+<tr><td><code>album_size</code></td><td>integer</td><td>An audio album (anahita-web row 205): on its first recording, which carries the post, how many recordings it has, 2 to AUDIO_MAX_FILES; on each after, <code>album</code>, the first&#39;s upload id, and <code>position</code>, its place, from 1. Each with its name, <code>recording_name</code>, and its file&#39;s, <code>file_name</code>: with no name, the recording is named by its file&#39;s title, or else its file&#39;s name. At least 2. At most 20.</td></tr>
 <tr><td><code>allow_download</code></td><td>boolean</td><td>Whether whoever can see it may download it. Left out, the post starts with what the profile it is on says.</td></tr>
 <tr><td><code>content</code></td><td>string</td><td>Its words, as Markdown. Up to 500 characters, a link counted as 23. At most 8000 characters.</td></tr>
 <tr><td><code>content_type</code> <span class="required">always</span></td><td>string</td><td>What kind of file it is: <code>video/mp4</code>, <code>video/quicktime</code>, <code>video/webm</code>, <code>image/gif</code> or <code>image/png</code>. At most 100 characters.</td></tr>
+<tr><td><code>file_name</code></td><td>string</td><td> At most 255 characters.</td></tr>
 <tr><td><code>language</code></td><td>string</td><td>The language it is written in, as a BCP 47 tag. At most 12 characters.</td></tr>
 <tr><td><code>library_only</code></td><td>boolean</td><td>In the author&#39;s media library only: put up from inside the article editor to be shown in an article, and listed and announced nowhere. Only on the author&#39;s own profile, and never a reply.</td></tr>
 <tr><td><code>parent_id</code></td><td>integer</td><td>What it answers, when it is a reply: then it is on its author&#39;s own profile, and what it is open to, who may answer it and quoting are its thread&#39;s, so those above are not read. At least 1.</td></tr>
+<tr><td><code>position</code></td><td>integer</td><td> At least 1. At most 19.</td></tr>
 <tr><td><code>quote_policy</code></td><td>string</td><td>Who may quote it: <code>anyone</code>, <code>followers</code> or <code>nobody</code>. At most 16 characters.</td></tr>
+<tr><td><code>recording_name</code></td><td>string</td><td> At most 255 characters.</td></tr>
 <tr><td><code>reply_access</code></td><td>string</td><td>Who may reply: <code>anyone</code>, <code>nobody</code>, or any of <code>followers</code>, <code>following</code> and <code>mentioned</code> joined by commas. At most 64 characters.</td></tr>
 <tr><td><code>size</code> <span class="required">always</span></td><td>integer</td><td>How large the file is, in bytes. At least 1.</td></tr>
 <tr><td><code>thread_after</code></td><td>list of <a href="#schema-Part">Part</a></td><td>The notes after this one in its thread, up to the next GIF, video or sound: made, each a reply to the one before, once this one&#39;s post is. Each as a thread&#39;s part (POST /notes/:owner_id/thread), its pictures uploaded for the writer. Up to nine. At most 9 of them.</td></tr>
@@ -13343,6 +13358,29 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).VideoPoster</code></p>
 </details>
+<details class="route" id="getApNotesByUuidRecordingsByPosition" data-search="get /ap/notes/{uuid}/recordings/{position} one recording of an audio album for a server that was sent the post: a redirect to the file in storage. its place, from 0 (roadmap row 205 of anahita-web).
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/ap/notes/{uuid}/recordings/{position}</code> <span class="summary">One recording of an audio album</span></summary>
+<div class="description"><p>For a server that was sent the post: a redirect to the file in storage. Its place, from 0 (roadmap row 205 of anahita-web).</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>uuid</code> <span class="required">required</span></td><td>path</td><td>string</td><td>The post&#39;s UUID.</td></tr>
+<tr><td><code>position</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>Its place, from 0; the first is the post&#39;s video address.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s3">302</td><td>the file is at the address in Location</td></tr>
+<tr><td class="status s4">404</td><td>there is no such recording of a post that went out</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).Recording</code></p>
+</details>
 <details class="route" id="getApNotesByUuidVideo" data-search="get /ap/notes/{uuid}/video the video of a post for a server that was sent the post: a redirect to the file in storage.
 
 who may call it: anyone, signed in or not.">
@@ -14750,7 +14788,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-Audio" data-search="audio card cover duration peaks type url">
+<div class="route schema" id="schema-Audio" data-search="audio card cover duration name peaks recordings type url">
 <h3>Audio</h3>
 <p>What an audio post plays (roadmap row 137): its one file, how long it plays, and its cover when it has one.</p>
 <table>
@@ -14759,7 +14797,9 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>card</code> <span class="required">always</span></td><td>string</td><td>Its listening card, a path under the API: 1200 × 630, its cover or its author&#39;s photo with a play button and its length, for wherever a link to it goes (roadmap row 184 of anahita-web).</td></tr>
 <tr><td><code>cover</code></td><td>string</td><td>Its cover, a path under the API, when the file carried one.</td></tr>
 <tr><td><code>duration</code> <span class="required">always</span></td><td>number</td><td>How long it plays, in seconds.</td></tr>
+<tr><td><code>name</code></td><td>string</td><td>In an audio album (roadmap row 205 of anahita-web), its first recording&#39;s name, which <code>url</code> plays. Absent for a sound alone.</td></tr>
 <tr><td><code>peaks</code></td><td>list of integer</td><td>Its waveform: 100 bars from 0 to 255, each the loudest of its part of the sound. Absent for a sound made before they were measured.</td></tr>
+<tr><td><code>recordings</code></td><td>list of <a href="#schema-Recording">Recording</a></td><td>An audio album&#39;s recordings, every one, the first among them, in order. Absent for a sound alone.</td></tr>
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>The kind of file: <code>audio/mp4</code>.</td></tr>
 <tr><td><code>url</code> <span class="required">always</span></td><td>string</td><td>Where it is read from: a path under the API, answered for whoever may see the post.</td></tr>
 </tbody>
@@ -15540,6 +15580,20 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>post</code></td><td><a href="#schema-Parent">Parent</a></td><td>The quoted post, with its author, the profile it is on and its date.</td></tr>
 <tr><td><code>state</code></td><td>string</td><td>&#34;unavailable&#34; when the viewer may not see the quoted post or it is gone; &#34;detached&#34; when its author took it out of this quote. Left out when the post is there.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-Recording" data-search="recording cover duration name peaks url">
+<h3>Recording</h3>
+<p>One recording of an audio album.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>cover</code></td><td>string</td><td>The picture its own file carried, a path under the API, shown beside its name and behind the play button while it plays (roadmap row 226 of anahita-web). Absent for none.</td></tr>
+<tr><td><code>duration</code> <span class="required">always</span></td><td>number</td><td>How long it plays, in seconds.</td></tr>
+<tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td>Its name: as its uploader gave it, or its file&#39;s title or name.</td></tr>
+<tr><td><code>peaks</code></td><td>list of integer</td><td>Its waveform, as <code>peaks</code> is.</td></tr>
+<tr><td><code>url</code> <span class="required">always</span></td><td>string</td><td>Where it is read from, a path under the API, as <code>url</code> is.</td></tr>
 </tbody>
 </table>
 </div>
@@ -18076,12 +18130,13 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-video.UploadResponse" data-search="video.uploadresponse created_at error id kind node_id owner_id parent_id part_count part_size size status title">
+<div class="route schema" id="schema-video.UploadResponse" data-search="video.uploadresponse album created_at error id kind node_id owner_id parent_id part_count part_size position progress size stalled status title waiting">
 <h3>video.UploadResponse</h3>
 <p>An upload as its uploader is told of it.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
+<tr><td><code>album</code></td><td>string</td><td>In an audio album: its first upload&#39;s id, and its place, from 0.</td></tr>
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was begun.</td></tr>
 <tr><td><code>error</code></td><td>string</td><td>Why it failed.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>string</td><td>Its id.</td></tr>
@@ -18091,9 +18146,13 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>parent_id</code></td><td>integer</td><td>What it answers, when it is a reply.</td></tr>
 <tr><td><code>part_count</code></td><td>integer</td><td>How many parts to send it in.</td></tr>
 <tr><td><code>part_size</code></td><td>integer</td><td>How large each part is, in bytes, while it is being sent.</td></tr>
+<tr><td><code>position</code></td><td>integer</td><td></td></tr>
+<tr><td><code>progress</code> <span class="required">always</span></td><td>integer</td><td>While it is made (roadmap row 226 of anahita-web): how much of it, 0 to 100, 100 once it is; whether it waits for a worker to take it; and whether a worker has it but nothing has moved for a while.</td></tr>
 <tr><td><code>size</code></td><td>integer</td><td>How large it said it is, in bytes.</td></tr>
+<tr><td><code>stalled</code></td><td>boolean</td><td></td></tr>
 <tr><td><code>status</code> <span class="required">always</span></td><td>string</td><td><code>uploading</code>, <code>processing</code>, <code>ready</code>, <code>failed</code> or <code>cancelled</code>.</td></tr>
 <tr><td><code>title</code> <span class="required">always</span></td><td>string</td><td>The post&#39;s title.</td></tr>
+<tr><td><code>waiting</code></td><td>boolean</td><td></td></tr>
 </tbody>
 </table>
 </div>

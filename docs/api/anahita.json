@@ -380,11 +380,22 @@
             "description": "How long it plays, in seconds.",
             "type": "number"
           },
+          "name": {
+            "description": "In an audio album (roadmap row 205 of anahita-web), its first recording's name, which `url` plays. Absent for a sound alone.",
+            "type": "string"
+          },
           "peaks": {
             "description": "Its waveform: 100 bars from 0 to 255, each the loudest of its part of the sound. Absent for a sound made before they were measured.",
             "items": {
               "format": "int64",
               "type": "integer"
+            },
+            "type": "array"
+          },
+          "recordings": {
+            "description": "An audio album's recordings, every one, the first among them, in order. Absent for a sound alone.",
+            "items": {
+              "$ref": "#/components/schemas/Recording"
             },
             "type": "array"
           },
@@ -2614,6 +2625,41 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "Recording": {
+        "description": "Recording is one recording of an audio album.",
+        "properties": {
+          "cover": {
+            "description": "The picture its own file carried, a path under the API, shown beside its name and behind the play button while it plays (roadmap row 226 of anahita-web). Absent for none.",
+            "type": "string"
+          },
+          "duration": {
+            "description": "How long it plays, in seconds.",
+            "type": "number"
+          },
+          "name": {
+            "description": "Its name: as its uploader gave it, or its file's title or name.",
+            "type": "string"
+          },
+          "peaks": {
+            "description": "Its waveform, as `peaks` is.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "url": {
+            "description": "Where it is read from, a path under the API, as `url` is.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "duration",
+          "url"
+        ],
         "type": "object"
       },
       "Refusal": {
@@ -9370,6 +9416,10 @@
       "video.UploadResponse": {
         "description": "UploadResponse is an upload as its uploader is told of it.",
         "properties": {
+          "album": {
+            "description": "In an audio album: its first upload's id, and its place, from 0.",
+            "type": "string"
+          },
           "created_at": {
             "description": "When it was begun.",
             "format": "date-time",
@@ -9412,10 +9462,22 @@
             "format": "int64",
             "type": "integer"
           },
+          "position": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "progress": {
+            "description": "While it is made (roadmap row 226 of anahita-web): how much of it, 0 to 100, 100 once it is; whether it waits for a worker to take it; and whether a worker has it but nothing has moved for a while.",
+            "format": "int64",
+            "type": "integer"
+          },
           "size": {
             "description": "How large it said it is, in bytes.",
             "format": "int64",
             "type": "integer"
+          },
+          "stalled": {
+            "type": "boolean"
           },
           "status": {
             "description": "`uploading`, `processing`, `ready`, `failed` or `cancelled`.",
@@ -9424,6 +9486,9 @@
           "title": {
             "description": "The post's title.",
             "type": "string"
+          },
+          "waiting": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -9432,6 +9497,7 @@
           "title",
           "kind",
           "owner_id",
+          "progress",
           "created_at"
         ],
         "type": "object"
@@ -12999,6 +13065,53 @@
           "activitypub-service"
         ],
         "x-handler": "activitypub/cmd/api/handlers.(*Handlers).VideoPoster",
+        "x-viewer": "anyone"
+      }
+    },
+    "/ap/notes/{uuid}/recordings/{position}": {
+      "get": {
+        "description": "For a server that was sent the post: a redirect to the file in storage. Its place, from 0 (roadmap row 205 of anahita-web).\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getApNotesByUuidRecordingsByPosition",
+        "parameters": [
+          {
+            "description": "The post's UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Its place, from 0; the first is the post's video address.",
+            "in": "path",
+            "name": "position",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "the file is at the address in Location"
+          },
+          "404": {
+            "description": "there is no such recording of a post that went out"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One recording of an audio album",
+        "tags": [
+          "activitypub-service"
+        ],
+        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).Recording",
         "x-viewer": "anyone"
       }
     },
@@ -51164,6 +51277,15 @@
                     "maxLength": 12,
                     "type": "string"
                   },
+                  "recordings": {
+                    "description": "An audio album's recordings' names, in order, one for each, none empty (anahita-web row 205). Left out, they stay as they are; the recordings themselves are final.",
+                    "items": {
+                      "maxLength": 255,
+                      "type": "string"
+                    },
+                    "maxItems": 20,
+                    "type": "array"
+                  },
                   "title": {
                     "description": "Its title, if it has one.",
                     "maxLength": 100,
@@ -52349,6 +52471,17 @@
                     "maxLength": 36,
                     "type": "string"
                   },
+                  "album": {
+                    "maxLength": 36,
+                    "type": "string"
+                  },
+                  "album_size": {
+                    "description": "An audio album (anahita-web row 205): on its first recording, which carries the post, how many recordings it has, 2 to AUDIO_MAX_FILES; on each after, `album`, the first's upload id, and `position`, its place, from 1. Each with its name, `recording_name`, and its file's, `file_name`: with no name, the recording is named by its file's title, or else its file's name.",
+                    "format": "int64",
+                    "maximum": 20,
+                    "minimum": 2,
+                    "type": "integer"
+                  },
                   "allow_download": {
                     "description": "Whether whoever can see it may download it. Left out, the post starts with what the profile it is on says.",
                     "type": "boolean"
@@ -52362,6 +52495,10 @@
                   "content_type": {
                     "description": "What kind of file it is: `video/mp4`, `video/quicktime`, `video/webm`, `image/gif` or `image/png`.",
                     "maxLength": 100,
+                    "type": "string"
+                  },
+                  "file_name": {
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "language": {
@@ -52379,9 +52516,19 @@
                     "minimum": 1,
                     "type": "integer"
                   },
+                  "position": {
+                    "format": "int64",
+                    "maximum": 19,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
                   "quote_policy": {
                     "description": "Who may quote it: `anyone`, `followers` or `nobody`.",
                     "maxLength": 16,
+                    "type": "string"
+                  },
+                  "recording_name": {
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "reply_access": {
