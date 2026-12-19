@@ -127,6 +127,12 @@ type UploadResponse struct {
 	// In an audio album: its first upload's id, and its place, from 0.
 	Album    string `json:"album,omitempty"`
 	Position int    `json:"position,omitempty"`
+	// While it is made (roadmap row 226 of anahita-web): how much of it,
+	// 0 to 100, 100 once it is; whether it waits for a worker to take it;
+	// and whether a worker has it but nothing has moved for a while.
+	Progress int  `json:"progress"`
+	Waiting  bool `json:"waiting,omitempty"`
+	Stalled  bool `json:"stalled,omitempty"`
 	// The post, once it is one.
 	NodeID int64 `json:"node_id,omitempty"`
 	// What it answers, when it is a reply.
@@ -156,6 +162,14 @@ func newUploadResponse(upload *repositories.Upload) *UploadResponse {
 		Album:     upload.AlbumID,
 		Position:  upload.AlbumPosition,
 		CreatedAt: upload.CreatedAt,
+	}
+	switch upload.Status {
+	case videos.StatusProcessing:
+		resp.Progress = upload.Progress
+		resp.Waiting = !upload.Taken
+		resp.Stalled = upload.Taken && time.Since(upload.UpdatedAt) > constants.StalledAfter
+	case videos.StatusMade, videos.StatusAssembling, videos.StatusReady:
+		resp.Progress = 100
 	}
 	if upload.Status == videos.StatusUploading {
 		resp.Size = upload.DeclaredBytes

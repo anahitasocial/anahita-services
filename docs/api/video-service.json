@@ -1397,6 +1397,10 @@
       "Recording": {
         "description": "Recording is one recording of an audio album.",
         "properties": {
+          "cover": {
+            "description": "The picture its own file carried, a path under the API, shown beside its name and behind the play button while it plays (roadmap row 226 of anahita-web). Absent for none.",
+            "type": "string"
+          },
           "duration": {
             "description": "How long it plays, in seconds.",
             "type": "number"
@@ -1634,10 +1638,18 @@
             "format": "int64",
             "type": "integer"
           },
+          "progress": {
+            "description": "While it is made (roadmap row 226 of anahita-web): how much of it, 0 to 100, 100 once it is; whether it waits for a worker to take it; and whether a worker has it but nothing has moved for a while.",
+            "format": "int64",
+            "type": "integer"
+          },
           "size": {
             "description": "How large it said it is, in bytes.",
             "format": "int64",
             "type": "integer"
+          },
+          "stalled": {
+            "type": "boolean"
           },
           "status": {
             "description": "`uploading`, `processing`, `ready`, `failed` or `cancelled`.",
@@ -1646,6 +1658,9 @@
           "title": {
             "description": "The post's title.",
             "type": "string"
+          },
+          "waiting": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1654,6 +1669,7 @@
           "title",
           "kind",
           "owner_id",
+          "progress",
           "created_at"
         ],
         "type": "object"

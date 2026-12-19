@@ -128,6 +128,7 @@ func AlbumOf(made []*videos.Audio, cover string) *videos.Audio {
 			Key:      each.Key,
 			Bytes:    each.Bytes,
 			Peaks:    each.Peaks,
+			Cover:    each.Art,
 		})
 	}
 	return &audio

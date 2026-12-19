@@ -1224,6 +1224,9 @@ CREATE TABLE IF NOT EXISTS video_uploads (
     `node_id` bigint unsigned DEFAULT NULL,
     -- Why it failed, in a word the uploader is shown the meaning of.
     `error` varchar(64) NOT NULL DEFAULT '',
+    -- How much of it the worker has made, 0 to 100, kept as it goes
+    -- (anahita-web roadmap row 226).
+    `progress` tinyint unsigned NOT NULL DEFAULT 0,
     -- How many times a worker has taken it, and when one last did. A worker
     -- that dies leaves it taken; it is taken again after a while.
     `attempts` int NOT NULL DEFAULT 0,

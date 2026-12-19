@@ -18,7 +18,7 @@ func TestNewAudioAlbum(t *testing.T) {
 		Key: "f/a.m4a", Duration: 60, Name: "Dawn chorus",
 		Album: []videos.Recording{
 			{Name: "Dawn chorus", Duration: 60, Key: "f/a.m4a"},
-			{Name: "Tycho Station", Duration: 90, Key: "g/a.m4a", Peaks: []int{1, 2}},
+			{Name: "Tycho Station", Duration: 90, Key: "g/a.m4a", Peaks: []int{1, 2}, Cover: "g/cover.jpg"},
 		},
 	})
 	if err != nil {
@@ -33,6 +33,11 @@ func TestNewAudioAlbum(t *testing.T) {
 	second := audio.Recordings[1]
 	if second.Name != "Tycho Station" || second.Duration != 90 || second.URL != videos.NamedPath(41, "audio-2.m4a") || len(second.Peaks) != 2 {
 		t.Fatalf("second %+v", second)
+	}
+
+	// Each with the picture its file carried, at its own address (row 226).
+	if audio.Recordings[0].Cover != "" || second.Cover != videos.NamedPath(41, "cover-2.jpg") {
+		t.Fatalf("pictures %q, %q", audio.Recordings[0].Cover, second.Cover)
 	}
 
 	alone, _ := videos.AudioIntoMeta(nil, &videos.Audio{Key: "f/a.m4a", Duration: 60})

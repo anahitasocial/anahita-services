@@ -1,6 +1,10 @@
 package constants
 
-import "anahita-libs/videos"
+import (
+	"time"
+
+	"anahita-libs/videos"
+)
 
 const (
 	// Entity types
@@ -19,6 +23,9 @@ const (
 	// nothing more being sent or made, before its post is made of what
 	// there is (anahita-web row 205).
 	AlbumWaitMinutes = 60
+	// How long an upload a worker has may go without its progress moving
+	// before its uploader is told it is taking longer than usual (row 226).
+	StalledAfter = 3 * time.Minute
 
 	// How many times a worker tries a video before giving up on it.
 	MaxAttempts = 3

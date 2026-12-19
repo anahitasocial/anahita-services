@@ -165,3 +165,27 @@ func TestAnAlbumWhoseLastNeverCameIsFoundAfterTheWait(t *testing.T) {
 		t.Fatal("not taken after the wait")
 	}
 }
+
+// How much of an upload is made is kept while a worker has it, and
+// whether one has it is read with it (anahita-web row 226).
+func TestProgressIsKeptWhileItIsMade(t *testing.T) {
+	r := testRepo(t)
+	upload := add(t, r, 5)
+	if err := r.ToProcessing(upload.ID, 1000); err != nil {
+		t.Fatal(err)
+	}
+	read, _ := r.Read(upload.ID)
+	if read.Taken || read.Progress != 0 {
+		t.Fatalf("before a worker took it: %+v", read)
+	}
+	if _, err := r.Claim(); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.SetProgress(upload.ID, 140); err != nil {
+		t.Fatal(err)
+	}
+	read, _ = r.Read(upload.ID)
+	if !read.Taken || read.Progress != 100 {
+		t.Fatalf("while it is made: taken %v, %d", read.Taken, read.Progress)
+	}
+}

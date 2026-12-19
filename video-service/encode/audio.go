@@ -185,7 +185,7 @@ func EncodeSound(ctx context.Context, container, in, out string, maxSeconds int)
 		args = append(args, "-t", strconv.Itoa(maxSeconds+1))
 	}
 	args = append(args, "-f", "ipod", out)
-	_, err := run(ctx, "ffmpeg", args...)
+	err := ffmpeg(ctx, args...)
 	return err
 }
 

@@ -196,6 +196,8 @@ func (w *Worker) process(upload *repositories.Upload) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
+	// How much of it is made, kept as it goes (progress.go).
+	ctx = withTracker(ctx, w.Uploads, upload.ID)
 
 	dir, err := os.MkdirTemp(w.Dir, "video-")
 	if err != nil {
@@ -411,6 +413,8 @@ func (w *Worker) make(ctx context.Context, upload *repositories.Upload, dir stri
 	if err := w.fetch(ctx, upload.SourceKey, source); err != nil {
 		return video, err
 	}
+	progress := trackerOf(ctx)
+	progress.at(5)
 
 	info, container, err := w.Encoder.Probe(ctx, source, w.MaxSeconds, w.AnimationMaxSeconds)
 	if err != nil {
@@ -436,9 +440,12 @@ func (w *Worker) make(ctx context.Context, upload *repositories.Upload, dir stri
 	folder := videos.Folder(upload.OwnerID, upload.ID)
 	video.Duration = info.Duration
 
+	// Each size an equal share of the work, the poster the last of it.
+	share := 90 / len(targets)
 	for i, target := range targets {
 		out := filepath.Join(dir, fmt.Sprintf("%d.mp4", target.Height))
-		if err := w.Encoder.Encode(ctx, container, source, out, target, limit); err != nil {
+		making := progress.step(ctx, 5+i*share, 5+(i+1)*share, info.Duration)
+		if err := w.Encoder.Encode(making, container, source, out, target, limit); err != nil {
 			return video, err
 		}
 
@@ -484,14 +491,23 @@ func (w *Worker) makeAudio(ctx context.Context, upload *repositories.Upload, dir
 	if err := w.fetchUpTo(ctx, upload.SourceKey, source, w.AudioMaxBytes); err != nil {
 		return audio, err
 	}
+	progress := trackerOf(ctx)
+	progress.at(5)
 	info, container, err := w.Encoder.ProbeSound(ctx, source, w.AudioMaxSeconds)
 	if err != nil {
 		return audio, err
 	}
 
+	// The sound is most of the work, Bluesky's video the rest, where it is
+	// made: not for an album's recordings after its first (row 226).
+	soundEnds := 55
+	if upload.AlbumID != "" && upload.AlbumPosition > 0 {
+		soundEnds = 95
+	}
 	folder := videos.Folder(upload.OwnerID, upload.ID)
 	out := filepath.Join(dir, videos.AudioFile)
-	if err := w.Encoder.EncodeSound(ctx, container, source, out, w.AudioMaxSeconds); err != nil {
+	making := progress.step(ctx, 5, soundEnds, info.Duration)
+	if err := w.Encoder.EncodeSound(making, container, source, out, w.AudioMaxSeconds); err != nil {
 		return audio, err
 	}
 	key := videos.AudioKey(folder)
@@ -514,25 +530,40 @@ func (w *Worker) makeAudio(ctx context.Context, upload *repositories.Upload, dir
 	}
 
 	// The cover its author chose while uploading it, before the picture
-	// the file carries (roadmap row 184 of anahita-web).
-	if given := w.givenCover(ctx, upload, dir, folder); given != "" {
+	// the file carries (roadmap row 184 of anahita-web). In an audio
+	// album, the picture the file carries is kept beside a chosen cover
+	// too, as the recording's own (row 226).
+	inAlbum := upload.AlbumID != ""
+	given := w.givenCover(ctx, upload, dir, folder)
+	if given != "" {
 		audio.Cover = given
-	} else if info.HasCover {
-		cover := filepath.Join(dir, videos.CoverFile)
-		if err := w.Encoder.Cover(ctx, container, source, cover); err != nil {
+	}
+	if info.HasCover && (given == "" || inAlbum) {
+		name, key := videos.CoverFile, videos.CoverKey(folder)
+		if given != "" {
+			name, key = videos.ArtFile, videos.ArtKey(folder)
+		}
+		picture := filepath.Join(dir, name)
+		if err := w.Encoder.Cover(ctx, container, source, picture); err != nil {
 			// A sound with no cover is still a sound.
 			log.Printf("video %s: no cover: %v", upload.ID, err)
-			return audio, nil
-		}
-		key := videos.CoverKey(folder)
-		if _, err := w.store(ctx, cover, key, videos.MimePoster); err != nil {
+		} else if _, err := w.store(ctx, picture, key, videos.MimePoster); err != nil {
 			return audio, err
+		} else {
+			audio.Art = key
+			if given == "" {
+				audio.Cover = key
+			}
 		}
-		audio.Cover = key
+	}
+	// An album's recordings after its first are made no listening card
+	// and no video for Bluesky: only the first's are used (row 226).
+	if inAlbum && upload.AlbumPosition > 0 {
+		return audio, nil
 	}
 	shownWith := w.pictureOf(upload, audio)
 	w.drawCard(ctx, audio, shownWith)
-	w.makeStill(ctx, upload, dir, folder, out, audio, shownWith)
+	w.makeStill(progress.step(ctx, 60, 95, audio.Duration), upload, dir, folder, out, audio, shownWith)
 	return audio, nil
 }
 

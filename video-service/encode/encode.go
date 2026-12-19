@@ -446,7 +446,7 @@ func Encode(ctx context.Context, container, in, out string, target Target, maxSe
 			args = append(args, "-t", strconv.Itoa(maxSeconds+1))
 		}
 		args = append(args, "-f", "mp4", out)
-		_, err := run(ctx, "ffmpeg", args...)
+		err := ffmpeg(ctx, args...)
 		return err
 	}
 	args = append(args,
@@ -466,7 +466,7 @@ func Encode(ctx context.Context, container, in, out string, target Target, maxSe
 	}
 	args = append(args, "-f", "mp4", out)
 
-	_, err := run(ctx, "ffmpeg", args...)
+	err := ffmpeg(ctx, args...)
 	return err
 }
 

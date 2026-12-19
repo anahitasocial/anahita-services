@@ -15,7 +15,8 @@ Releases before v1.0.17 are described on GitHub, under
 ### Upgrading
 
 - Migration `20261219000001_video_uploads_album`, run by the migration
-  job, adds an audio album's columns to `video_uploads`.
+  job, adds an audio album's columns to `video_uploads`, and
+  `20261219000002_video_uploads_progress` its `progress`.
 - `AUDIO_MAX_FILES`, optional, read by video-service and auth-service: how
   many recordings an audio album may hold, 20 unless said.
 
@@ -26,6 +27,13 @@ Releases before v1.0.17 are described on GitHub, under
   made, one that fails left out; each named by its uploader, its file's
   title or its file's name, renamed in Edit; answered as `audio.name` and
   `audio.recordings` (anahita-web roadmap row 205).
+- Each recording of an audio album keeps the picture its file carried,
+  answered as `audio.recordings[].cover`; only the first is made a
+  listening card and a video for Bluesky, so an album is made about twice
+  as fast (anahita-web roadmap row 226).
+- An upload says how far the worker has got: `progress`, 0 to 100, from
+  ffmpeg's own report; `waiting` before a worker takes it; `stalled` when
+  nothing has moved for three minutes.
 - An audio album on other servers: the fediverse gets its first four
   recordings, each named; Bluesky its first, as a video; with more, the
   words end with the album's address here.

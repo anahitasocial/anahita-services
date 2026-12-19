@@ -133,6 +133,10 @@ type Recording struct {
 	URL string `json:"url"`
 	// Its waveform, as `peaks` is.
 	Peaks []int `json:"peaks,omitempty"`
+	// The picture its own file carried, a path under the API, shown beside
+	// its name and behind the play button while it plays (roadmap row 226
+	// of anahita-web). Absent for none.
+	Cover string `json:"cover,omitempty"`
 }
 
 // NewAudio reads an audio post's sound out of its meta, or nil when it is
@@ -159,12 +163,16 @@ func NewAudio(node *entities.AnahitaNode) *Audio {
 		out.Name = audio.Name
 		out.Recordings = make([]*Recording, 0, len(audio.Album))
 		for i, recording := range audio.Album {
-			out.Recordings = append(out.Recordings, &Recording{
+			each := &Recording{
 				Name:     recording.Name,
 				Duration: recording.Duration,
 				URL:      videos.NamedPath(node.ID, videos.RecordingFile(i+1)),
 				Peaks:    recording.Peaks,
-			})
+			}
+			if recording.Cover != "" {
+				each.Cover = videos.NamedPath(node.ID, videos.RecordingCoverFile(i+1))
+			}
+			out.Recordings = append(out.Recordings, each)
 		}
 	}
 	return out

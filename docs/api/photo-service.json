@@ -1358,6 +1358,10 @@
       "Recording": {
         "description": "Recording is one recording of an audio album.",
         "properties": {
+          "cover": {
+            "description": "The picture its own file carried, a path under the API, shown beside its name and behind the play button while it plays (roadmap row 226 of anahita-web). Absent for none.",
+            "type": "string"
+          },
           "duration": {
             "description": "How long it plays, in seconds.",
             "type": "number"

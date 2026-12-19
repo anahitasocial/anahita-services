@@ -14,7 +14,7 @@ import (
 func Still(ctx context.Context, picture, sound, out string, size int, seconds float64) error {
 	fit := fmt.Sprintf("scale=%d:%d:force_original_aspect_ratio=decrease,"+
 		"pad=%d:%d:(ow-iw)/2:(oh-ih)/2:color=0x2E2E2E,setsar=1,format=yuv420p", size, size, size, size)
-	_, err := run(ctx, "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+	err := ffmpeg(ctx, "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
 		"-loop", "1", "-framerate", "2", "-i", picture,
 		"-i", sound,
 		"-map", "0:v:0", "-map", "1:a:0",

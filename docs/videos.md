@@ -83,6 +83,18 @@ For each upload that is all there, one at a time:
    `ready`.
 7. Deletes the upload.
 
+**How far it has got** is kept on the upload as it goes (anahita-web
+roadmap row 226), so that whoever is waiting sees it move: fetching the
+file is the first 5 per cent, each size an equal share of the rest, from
+ffmpeg's own report of how much it has made (`-progress`), written at most
+every three seconds. `GET /videos/uploads/:id` answers it:
+
+| Field | What it says |
+| --- | --- |
+| `progress` | How much is made, 0 to 100; 100 once it is |
+| `waiting` | No worker has taken it yet: it waits its turn |
+| `stalled` | A worker has it, and nothing has moved for three minutes |
+
 Several workers can run at once: each takes a different upload
 (`SELECT … FOR UPDATE SKIP LOCKED`). A worker that dies leaves its upload
 taken; another takes it once the first must be dead, which is after longer

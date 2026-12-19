@@ -2,6 +2,7 @@ package encode
 
 import (
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -89,5 +90,16 @@ func TestParseSoundProbeTitle(t *testing.T) {
 		if info.Title != want {
 			t.Errorf("%s: title %q, want %q", probe, info.Title, want)
 		}
+	}
+}
+
+// ffmpeg's report is read as it comes, a block at a time: the seconds
+// made, in microseconds whichever key says them (anahita-web row 226).
+func TestReadProgress(t *testing.T) {
+	report := "frame=0\nout_time_us=1500000\nout_time_ms=2500000\nout_time=00:00:02.5\nout_time_us=N/A\nprogress=continue\n"
+	var got []float64
+	ReadProgress(strings.NewReader(report), func(seconds float64) { got = append(got, seconds) })
+	if len(got) != 2 || got[0] != 1.5 || got[1] != 2.5 {
+		t.Fatalf("got %v", got)
 	}
 }

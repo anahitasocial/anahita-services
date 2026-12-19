@@ -101,8 +101,13 @@ recording is as it always was.
    by its file's name without its ending. Names change in Edit
    (`recordings`, one for each, in order); the recordings themselves and
    their order are final, as a photo post's pictures are.
-5. **Its cover** is the picture chosen for it, else the first recording's
-   own that carries one.
+5. **Its cover image** is the picture chosen for it, else the first
+   recording's own that carries one. Each recording keeps the picture its
+   file carried, beside a chosen cover too (`art.jpg` then), answered as
+   `audio.recordings[].cover` at `cover-1.jpg` to `cover-20.jpg` under
+   the post's files (anahita-web roadmap row 226). Only the first
+   recording is made a listening card and a video for Bluesky: the rest
+   would never be used.
 6. **Kept** in the post's meta as a sound alone is, its first recording
    in `audio`, with every recording, in order, in `audio.album`. The API
    answers `audio.name` and `audio.recordings`, each with its name,
@@ -179,7 +184,7 @@ Most are a video's ([Endpoints](videos.md#endpoints)). What is a sound's:
 | `POST /videos/:owner_id/uploads` | signed in, may post there | Begin one, the file a sound; or a recording of an audio album |
 | `POST /videos/uploads/:id/cover` | the uploader | Its cover, before it is complete |
 | `GET /videos/:owner_id/?type=audio` | anybody | A profile's audio posts |
-| `GET /videos/:id/files/:name` | whoever may see it | `audio.m4a`, `cover.jpg`, `picture.jpg` or `card.jpg`; an album's `audio-1.m4a` to `audio-20.m4a` |
+| `GET /videos/:id/files/:name` | whoever may see it | `audio.m4a`, `cover.jpg`, `picture.jpg` or `card.jpg`; an album's `audio-1.m4a` to `audio-20.m4a` and their pictures, `cover-1.jpg` to `cover-20.jpg` |
 | `PATCH /videos/:id` | whoever may edit it | Its words, and an album's recordings' names (`recordings`) |
 | `POST`, `PUT`, `DELETE /covers/:id/` | whoever may edit it | A cover of its author's, later |
 

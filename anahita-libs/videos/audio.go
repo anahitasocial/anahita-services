@@ -61,6 +61,10 @@ type Audio struct {
 	// them, in order; none for a sound alone.
 	Name  string      `json:"name,omitempty"`
 	Album []Recording `json:"album,omitempty"`
+	// The picture its own file carried, kept for a recording of an audio
+	// album (anahita-web row 226): its Cover, or, where a cover was chosen
+	// for the album, beside it. "" for none.
+	Art string `json:"art,omitempty"`
 }
 
 // Recording is one recording of an audio album: its name, how long it
@@ -71,6 +75,9 @@ type Recording struct {
 	Key      string  `json:"key"`
 	Bytes    int64   `json:"bytes"`
 	Peaks    []int   `json:"peaks,omitempty"`
+	// The picture its file carried, shown beside its name and behind the
+	// play button while it plays (anahita-web row 226); "" for none.
+	Cover string `json:"cover,omitempty"`
 }
 
 // AlbumMax is the most recordings an audio album may hold: AUDIO_MAX_FILES,
@@ -97,8 +104,23 @@ func RecordingFile(n int) string {
 
 // RecordingNumber reads RecordingFile's number back, or false.
 func RecordingNumber(name string) (int, bool) {
+	return numberIn(name, "audio-%d.m4a", RecordingFile)
+}
+
+// RecordingCoverFile is the name a recording's picture is asked for by,
+// counted from 1: "cover-3.jpg" (anahita-web row 226).
+func RecordingCoverFile(n int) string {
+	return fmt.Sprintf("cover-%d.jpg", n)
+}
+
+// RecordingCoverNumber reads RecordingCoverFile's number back, or false.
+func RecordingCoverNumber(name string) (int, bool) {
+	return numberIn(name, "cover-%d.jpg", RecordingCoverFile)
+}
+
+func numberIn(name, pattern string, back func(int) string) (int, bool) {
 	var n int
-	if _, err := fmt.Sscanf(name, "audio-%d.m4a", &n); err != nil || n < 1 || RecordingFile(n) != name {
+	if _, err := fmt.Sscanf(name, pattern, &n); err != nil || n < 1 || back(n) != name {
 		return 0, false
 	}
 	return n, true
@@ -149,9 +171,15 @@ func (a *Audio) Keys() []string {
 	if a.Still != "" {
 		keys = append(keys, a.Still)
 	}
+	if a.Art != "" && a.Art != a.Cover {
+		keys = append(keys, a.Art)
+	}
 	for _, recording := range a.Album {
 		if recording.Key != a.Key {
 			keys = append(keys, recording.Key)
+		}
+		if recording.Cover != "" && recording.Cover != a.Cover && recording.Cover != a.Art {
+			keys = append(keys, recording.Cover)
 		}
 	}
 	return keys
@@ -161,6 +189,12 @@ func (a *Audio) Keys() []string {
 func AudioKey(folder string) string { return folder + AudioFile }
 func CoverKey(folder string) string { return folder + CoverFile }
 func StillKey(folder string) string { return folder + StillFile }
+
+// ArtFile is where the picture a recording's file carried is kept when a
+// cover was chosen for its album (anahita-web row 226).
+const ArtFile = "art.jpg"
+
+func ArtKey(folder string) string { return folder + ArtFile }
 
 // GivenCoverFile is the picture its author chose for an audio post while
 // uploading it (roadmap row 184 of anahita-web), kept beside the upload as

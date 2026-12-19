@@ -60,6 +60,7 @@ func (f *fakeAlbum) ToFailed(id, reason string) error {
 }
 
 func (f *fakeAlbum) StopThreads(reason string) (int64, error) { return 0, nil }
+func (f *fakeAlbum) SetProgress(id string, percent int) error { return nil }
 func (f *fakeAlbum) Release(id string) error                  { return nil }
 
 func (f *fakeAlbum) TakeAlbum(albumID string, waited bool) ([]*repositories.Upload, error) {
@@ -223,4 +224,50 @@ func (b *badOne) ProbeSound(ctx context.Context, path string, max int) (*encode.
 		return nil, "", encode.ErrNotASound
 	}
 	return b.fakeEncoder.ProbeSound(ctx, path, max)
+}
+
+// THE RULE THIS GUARDS (the user, 2026-12-19, anahita-web row 226): an
+// album's cover image is the one chosen for it, and each recording keeps
+// the picture its own file carried, the first's too; only the first is
+// made a video for Bluesky.
+func TestAnAlbumKeepsEachRecordingsArt(t *testing.T) {
+	f, album := albumFixture(t, "a.mp3", "b.mp3", "c.mp3")
+	f.encoder.cover = true
+	first := album.uploads[0]
+	firstFolder := videos.Folder(9, first.ID)
+	f.store.kept[videos.GivenCoverKey(firstFolder)] = []byte("a picture chosen")
+
+	work(t, f)
+
+	audio := videos.AudioFromMeta(f.posts.added[0].Meta)
+	if audio.Cover != firstFolder+"cover.jpg" || string(f.store.kept[firstFolder+"cover.jpg"]) != "a cover chosen" {
+		t.Errorf("the album's cover image: %q", audio.Cover)
+	}
+	for i, recording := range audio.Album {
+		folder := videos.Folder(9, album.uploads[i].ID)
+		want := folder + "cover.jpg"
+		if i == 0 {
+			want = folder + "art.jpg"
+		}
+		if recording.Cover != want {
+			t.Errorf("recording %d's art: %q, want %q", i+1, recording.Cover, want)
+		}
+	}
+	if f.encoder.stills != 1 {
+		t.Errorf("made %d videos for Bluesky, want the first's alone", f.encoder.stills)
+	}
+}
+
+// With no cover chosen, the album's cover image is its first recording's
+// own picture.
+func TestAnAlbumWithNoCoverChosenHasItsFirstRecordingsArt(t *testing.T) {
+	f, _ := albumFixture(t, "a.mp3", "b.mp3")
+	f.encoder.cover = true
+
+	work(t, f)
+
+	audio := videos.AudioFromMeta(f.posts.added[0].Meta)
+	if audio.Cover == "" || audio.Cover != audio.Album[0].Cover {
+		t.Errorf("cover image %q, first recording's art %q", audio.Cover, audio.Album[0].Cover)
+	}
 }

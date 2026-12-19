@@ -35,6 +35,13 @@ type fakeUploads struct {
 	// stopped behind a failure.
 	followedOn int64
 	stopped    int
+	progress   []int
+}
+
+// The progress told, in order (row 226).
+func (f *fakeUploads) SetProgress(id string, percent int) error {
+	f.progress = append(f.progress, percent)
+	return nil
 }
 
 func (f *fakeUploads) FollowOn(id string, parentID int64) error {

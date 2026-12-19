@@ -64,3 +64,30 @@ func TestRenameAlbum(t *testing.T) {
 		t.Error("a sound alone renamed as an album")
 	}
 }
+
+// A recording's picture is asked for by number too, and removed with the
+// post (anahita-web row 226).
+func TestRecordingCoverFile(t *testing.T) {
+	if n, ok := RecordingCoverNumber("cover-4.jpg"); !ok || n != 4 || RecordingCoverFile(4) != "cover-4.jpg" {
+		t.Fatalf("%d %v", n, ok)
+	}
+	for _, name := range []string{"cover.jpg", "cover-0.jpg", "cover-4.png"} {
+		if _, ok := RecordingCoverNumber(name); ok {
+			t.Errorf("%s read as a recording's picture", name)
+		}
+	}
+	audio := &Audio{Key: "a/s.m4a", Cover: "a/cover.jpg", Art: "a/art.jpg",
+		Album: []Recording{{Key: "a/s.m4a", Cover: "a/art.jpg"}, {Key: "b/s.m4a", Cover: "b/cover.jpg"}}}
+	keys := map[string]bool{}
+	for _, key := range audio.Keys() {
+		if keys[key] {
+			t.Errorf("%s twice", key)
+		}
+		keys[key] = true
+	}
+	for _, want := range []string{"a/cover.jpg", "a/art.jpg", "b/s.m4a", "b/cover.jpg"} {
+		if !keys[want] {
+			t.Errorf("%s not removed with the post", want)
+		}
+	}
+}

@@ -58,9 +58,13 @@ type Upload struct {
 	SizeBytes       int64
 	NodeID          int64
 	Error           string
-	Attempts        int
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
+	// How much of it the worker has made, 0 to 100, and whether a worker
+	// has it now (anahita-web row 226).
+	Progress  int
+	Taken     bool
+	Attempts  int
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 
 // ErrNotInState is a change refused because the upload has moved on: it
@@ -98,6 +102,8 @@ const uploadColumns = `
     size_bytes,
     COALESCE(node_id, 0),
     error,
+    progress,
+    claimed_at IS NOT NULL,
     attempts,
     created_at,
     updated_at`
@@ -261,6 +267,15 @@ SET status = 'failed',
 WHERE id = ?
   AND status IN ('uploading', 'processing')`
 
+// How much of it the worker has made, told as it goes; the time it was
+// last told says that the work is moving.
+const uploadProgress = `
+UPDATE video_uploads
+SET progress = ?,
+    updated_at = ?
+WHERE id = ?
+  AND status = 'processing'`
+
 // Let go of by a worker that could not finish, for another try later.
 const uploadRelease = `
 UPDATE video_uploads
@@ -389,6 +404,9 @@ type UploadsInterface interface {
 	AlbumsWaiting() ([]string, error)
 	// Album is an album's uploads, in order.
 	Album(albumID string) ([]*Upload, error)
+	// SetProgress keeps how much of an upload the worker has made, 0 to
+	// 100 (anahita-web row 226).
+	SetProgress(id string, percent int) error
 }
 
 type UploadsRepo struct {
@@ -438,7 +456,7 @@ func scanUpload(row scanner) (*Upload, error) {
 		&u.ID, &u.PersonID, &u.OwnerID, &u.Kind, &u.Name, &u.Body, &u.Access, &u.Language,
 		&u.ReplyAccess, &u.QuotePolicy, &u.AllowDownload, &u.Warning, &u.WarningText, &u.LibraryOnly, &u.ParentID, &u.AfterUploadID, &u.ThreadAfter,
 		&u.AlbumID, &u.AlbumPosition, &u.AlbumSize, &u.RecordingName, &u.FileName, &u.Made, &u.Status, &u.SourceKey, &u.StorageUploadID,
-		&u.DeclaredBytes, &u.SizeBytes, &u.NodeID, &u.Error, &u.Attempts,
+		&u.DeclaredBytes, &u.SizeBytes, &u.NodeID, &u.Error, &u.Progress, &u.Taken, &u.Attempts,
 		&u.CreatedAt, &u.UpdatedAt)
 	if err != nil {
 		return nil, err
@@ -732,4 +750,11 @@ func (r *UploadsRepo) AlbumsWaiting() ([]string, error) {
 
 func (r *UploadsRepo) Album(albumID string) ([]*Upload, error) {
 	return r.list(albumUploads, albumID)
+}
+
+func (r *UploadsRepo) SetProgress(id string, percent int) error {
+	ctx, cancel := r.ctx()
+	defer cancel()
+	_, err := r.db.ExecContext(ctx, uploadProgress, max(0, min(100, percent)), r.now(), id)
+	return err
 }
