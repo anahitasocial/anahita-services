@@ -7,7 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
+	"os/exec"
 	"strconv"
 	"strings"
 )
@@ -158,9 +160,18 @@ func ProbeSound(ctx context.Context, path string, maxSeconds int) (*SoundInfo, s
 	return info, container, err
 }
 
-// EncodeSound makes the one file an audio post keeps: its first sound,
-// brought to an even loudness, as AAC at 128 kbit/s in an M4A, made to
+// EncodeSound makes the one file an audio post keeps: its first sound, as
+// AAC at 256 kbit/s in an M4A, at its own sample rate up to 48 kHz, made to
 // start playing before it has all arrived, and nothing else of the file.
+// High enough for music (the user, 2026-12-19: "I can't think of any
+// scenarios that less quality would be useful").
+//
+// Its loudness is measured first and brought toward the loudness podcasts
+// are made at, -16 LUFS, by one gain for the whole of it, never so much
+// that its peaks pass -1.5 dB: a quiet voice note is heard as easily as any
+// other sound, and music keeps its quiet and its loud passages as they
+// were mastered. Nothing presses its range: the one-pass levelling it had
+// until then did, which a voice can take and music cannot.
 //
 // It is written by ffmpeg's ipod muxer, which labels the file an M4A
 // (`ftyp M4A `). The mp4 muxer labelled it `isom`, a video's label, and
@@ -168,16 +179,21 @@ func ProbeSound(ctx context.Context, path string, maxSeconds int) (*SoundInfo, s
 // video with no picture and showed it as a file of no known kind (roadmap
 // row 184 of anahita-web).
 func EncodeSound(ctx context.Context, container, in, out string, maxSeconds int) error {
+	// Measured: a sound that cannot be is made as it is.
+	gain := 0.0
+	if loudness, peak, err := measureLoudness(ctx, container, in); err == nil {
+		gain = GainFor(loudness, peak)
+	}
+	rate := SoundRate(probeRate(ctx, container, in))
+
 	args := []string{"-nostdin", "-hide_banner", "-loglevel", "error", "-y"}
 	args = append(args, input(container, in)...)
+	args = append(args, "-map", "0:a:0", "-vn")
+	if gain != 0 {
+		args = append(args, "-af", fmt.Sprintf("volume=%.2fdB", gain))
+	}
 	args = append(args,
-		"-map", "0:a:0",
-		"-vn",
-		// Brought to the loudness podcasts are made at, -16 LUFS, its peaks
-		// kept under -1.5 dB: a quiet voice note is heard as easily as any
-		// other sound (the user, 2026-11-29). One pass, as it is made.
-		"-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
-		"-c:a", "aac", "-b:a", "128k", "-ac", "2", "-ar", "48000",
+		"-c:a", "aac", "-b:a", SoundBitrate, "-ac", "2", "-ar", strconv.Itoa(rate),
 		"-map_metadata", "-1", "-map_chapters", "-1", "-sn", "-dn",
 		"-movflags", "+faststart",
 	)
@@ -185,8 +201,105 @@ func EncodeSound(ctx context.Context, container, in, out string, maxSeconds int)
 		args = append(args, "-t", strconv.Itoa(maxSeconds+1))
 	}
 	args = append(args, "-f", "ipod", out)
-	err := ffmpeg(ctx, args...)
-	return err
+	return ffmpeg(ctx, args...)
+}
+
+// SoundBitrate is what every sound is made at.
+const SoundBitrate = "256k"
+
+// The loudness a sound is brought toward, and the highest its peaks may
+// reach; a change smaller than gainLeft is not made.
+const (
+	loudnessTarget = -16.0
+	peakCeiling    = -1.5
+	gainLeft       = 0.5
+)
+
+// GainFor is the gain, in dB, that brings a sound measured at `loudness`
+// LUFS, its loudest peak at `peak` dBTP, toward loudnessTarget without its
+// peaks passing peakCeiling: down for a loud one, up for a quiet one only
+// as far as its peaks allow. 0 for silence, or for a change too small to
+// hear.
+func GainFor(loudness, peak float64) float64 {
+	if math.IsInf(loudness, 0) || math.IsNaN(loudness) || loudness < -70 {
+		return 0
+	}
+	gain := loudnessTarget - loudness
+	if !math.IsInf(peak, 0) && !math.IsNaN(peak) && gain > peakCeiling-peak {
+		gain = peakCeiling - peak
+	}
+	if math.Abs(gain) < gainLeft {
+		return 0
+	}
+	return math.Round(gain*100) / 100
+}
+
+// SoundRate is the sample rate a sound is made at: its own, which AAC
+// takes, up to 48 kHz; 48 kHz for one higher or not known.
+func SoundRate(rate int) int {
+	switch rate {
+	case 8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000:
+		return rate
+	}
+	return 48000
+}
+
+// measureLoudness reads a sound's integrated loudness (LUFS) and its true
+// peak (dBTP) with ffmpeg's loudnorm, which says them on its error output
+// when asked for JSON.
+func measureLoudness(ctx context.Context, container, in string) (float64, float64, error) {
+	args := []string{"-nostdin", "-hide_banner", "-y"}
+	args = append(args, input(container, in)...)
+	args = append(args, "-map", "0:a:0", "-vn",
+		"-af", fmt.Sprintf("loudnorm=I=%.0f:TP=%.1f:LRA=11:print_format=json", loudnessTarget, peakCeiling),
+		"-f", "null", "-")
+	cmd := exec.CommandContext(ctx, "ffmpeg", args...)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	cmd.Env = []string{"PATH=" + os.Getenv("PATH")}
+	if err := cmd.Run(); err != nil {
+		return 0, 0, err
+	}
+	return ParseLoudness(stderr.String())
+}
+
+// ParseLoudness reads loudnorm's JSON from the end of ffmpeg's output.
+func ParseLoudness(output string) (float64, float64, error) {
+	start := strings.LastIndex(output, "{")
+	end := strings.LastIndex(output, "}")
+	if start < 0 || end < start {
+		return 0, 0, fmt.Errorf("no loudness in what ffmpeg said")
+	}
+	var measured struct {
+		Loudness string `json:"input_i"`
+		Peak     string `json:"input_tp"`
+	}
+	if err := json.Unmarshal([]byte(output[start:end+1]), &measured); err != nil {
+		return 0, 0, err
+	}
+	loudness, err := strconv.ParseFloat(strings.TrimSpace(measured.Loudness), 64)
+	if err != nil {
+		return 0, 0, err
+	}
+	peak, err := strconv.ParseFloat(strings.TrimSpace(measured.Peak), 64)
+	if err != nil {
+		return 0, 0, err
+	}
+	return loudness, peak, nil
+}
+
+// probeRate is a sound's sample rate, 0 when it cannot be read.
+func probeRate(ctx context.Context, container, path string) int {
+	args := append([]string{"-v", "error", "-select_streams", "a:0",
+		"-show_entries", "stream=sample_rate", "-of", "default=noprint_wrappers=1:nokey=1"},
+		input(container, path)[:4]...)
+	args = append(args, path)
+	out, err := run(ctx, "ffprobe", args...)
+	if err != nil {
+		return 0
+	}
+	rate, _ := strconv.Atoi(strings.TrimSpace(string(out)))
+	return rate
 }
 
 // PeakBars is how many bars an audio post's waveform has (roadmap row 184

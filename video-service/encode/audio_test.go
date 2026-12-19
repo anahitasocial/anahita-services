@@ -2,6 +2,7 @@ package encode
 
 import (
 	"errors"
+	"math"
 	"strings"
 	"testing"
 )
@@ -101,5 +102,56 @@ func TestReadProgress(t *testing.T) {
 	ReadProgress(strings.NewReader(report), func(seconds float64) { got = append(got, seconds) })
 	if len(got) != 2 || got[0] != 1.5 || got[1] != 2.5 {
 		t.Fatalf("got %v", got)
+	}
+}
+
+// THE RULE THIS GUARDS (the user, 2026-12-19): sound is made for music, at
+// 256 kbit/s, its range never pressed: one gain for the whole of it, toward
+// -16 LUFS, down for a loud master, up for a quiet voice only as far as its
+// peaks allow under -1.5 dB, and none at all for silence or a change too
+// small to hear.
+func TestGainFor(t *testing.T) {
+	cases := []struct {
+		name           string
+		loudness, peak float64
+		want           float64
+	}{
+		{"a loud master is brought down", -8, -0.1, -8},
+		{"a quiet voice is brought up", -30, -20, 14},
+		{"as far as its peaks allow", -30, -6, 4.5},
+		{"near enough is left alone", -16.3, -3, 0},
+		{"silence is left alone", math.Inf(-1), math.Inf(-1), 0},
+	}
+	for _, c := range cases {
+		if got := GainFor(c.loudness, c.peak); got != c.want {
+			t.Errorf("%s: %v, want %v", c.name, got, c.want)
+		}
+	}
+	if SoundBitrate != "256k" {
+		t.Errorf("made at %s", SoundBitrate)
+	}
+}
+
+// A sound keeps its own sample rate up to 48 kHz.
+func TestSoundRate(t *testing.T) {
+	for rate, want := range map[int]int{44100: 44100, 48000: 48000, 22050: 22050, 96000: 48000, 0: 48000, 44000: 48000} {
+		if got := SoundRate(rate); got != want {
+			t.Errorf("%d: %d, want %d", rate, got, want)
+		}
+	}
+}
+
+// loudnorm's measurement is read from the end of what ffmpeg says.
+func TestParseLoudness(t *testing.T) {
+	output := "[Parsed_loudnorm_0 @ 0x1] \n{\n\t\"input_i\" : \"-23.45\",\n\t\"input_tp\" : \"-4.10\",\n\t\"input_lra\" : \"7.20\"\n}\n"
+	loudness, peak, err := ParseLoudness(output)
+	if err != nil || loudness != -23.45 || peak != -4.10 {
+		t.Fatalf("%v %v %v", loudness, peak, err)
+	}
+	if _, _, err := ParseLoudness("nothing measured"); err == nil {
+		t.Fatal("read loudness from nothing")
+	}
+	if l, _, err := ParseLoudness(`{"input_i" : "-inf", "input_tp" : "-inf"}`); err != nil || !math.IsInf(l, -1) {
+		t.Fatalf("silence: %v %v", l, err)
 	}
 }

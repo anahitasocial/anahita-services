@@ -47,11 +47,18 @@ is `off`, and recorded in the composer only where `AUDIO_RECORDING` is
 It reads the file by its first bytes, as it reads a video, wants a sound in
 it, and keeps **one file** to play:
 
-1. **AAC at 128 kbit/s in an M4A** (`audio.m4a`), made to start at once,
-   with nothing else of the file.
-2. **At an even loudness,** the loudness podcasts are made at (-16 LUFS,
-   peaks under -1.5 dB, ffmpeg's `loudnorm`), so that a quiet voice note is
-   heard as easily as any sound (the user, 2026-11-29).
+1. **AAC at 256 kbit/s in an M4A** (`audio.m4a`), stereo, at the sound's
+   own sample rate up to 48 kHz, made to start at once, with nothing else
+   of the file: good enough for music (the user, 2026-12-19, anahita-web
+   roadmap row 226).
+2. **Toward an even loudness,** the loudness podcasts are made at (-16
+   LUFS), by one gain for the whole sound: measured first (ffmpeg's
+   `loudnorm`, measuring only), then brought down if it is loud, or up if
+   it is quiet as far as its peaks stay under -1.5 dB. A quiet voice note
+   is heard as easily as any sound (the user, 2026-11-29), and music keeps
+   its range as it was mastered: nothing presses it, as the one-pass
+   levelling before 2026-12-19 did. Sounds made before stay as they were:
+   their uploads are not kept.
 3. **Labelled an M4A in its first bytes** (`ftyp M4A `, ffmpeg's `ipod`
    muxer): Mastodon goes by them, and took the generic MP4 label for a
    video with no picture, a file of no known kind.
