@@ -22,8 +22,8 @@ import (
 // CardFile is the name it is asked for by, under a post's files.
 const CardFile = "card.jpg"
 
-// CardSource is the stored picture a card is drawn from, as SoundCloud
-// chooses one: the cover the post's author gave it, the picture the file
+// CardSource is the stored picture a card is drawn from, so that no sound
+// is blank: the cover the post's author gave it, the picture the file
 // carried, or the author's profile photo. Empty when there is none, and the
 // card is drawn with a plain square.
 func CardSource(post, author *entities.AnahitaNode, audio *Audio) string {

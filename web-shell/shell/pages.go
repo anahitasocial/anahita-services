@@ -37,6 +37,9 @@ type Reader interface {
 	CustomPosts(def *feeds.Definition, ownerID int64, limit uint64) ([]*entities.AnahitaNode, error)
 	// Location is a location, as it is kept.
 	Location(id int64) (*entities.AnahitaNode, error)
+	// PhotoFiles is the pictures of these photo posts, each post's in
+	// order, for an RSS item's every picture (anahita-web row 226).
+	PhotoFiles(postIDs []int64) ([]*entities.PhotoFile, error)
 }
 
 // How much of a post or a bio is the description.
@@ -89,7 +92,9 @@ var (
 	feedPath = regexp.MustCompile(`^/feeds/(\d+)(?:-[^/]*)?/?$`)
 	// A location's page, /locations/12.
 	locationPath = regexp.MustCompile(`^/locations/(\d+)(?:-[^/]*)?/?$`)
-	imageName    = regexp.MustCompile(`^(person|group|event|channel|website|post)-(\d+)$`)
+	// A photo post's picture after its first is `post-<id>-<n>`, from 2
+	// (anahita-web row 226).
+	imageName = regexp.MustCompile(`^(person|group|event|channel|website|post)-(\d+)(?:-(\d+))?$`)
 )
 
 // A group's type, which the shared constants do not name.
@@ -199,7 +204,14 @@ func ResolveImage(reader Reader, name string) *Subject {
 
 	switch found[1] {
 	case "post":
-		return post(reader, id, "")
+		subject := post(reader, id, "")
+		// A picture of it after its first, by the same rules as the first.
+		if subject != nil && found[3] != "" {
+			n, _ := strconv.Atoi(found[3])
+			subject.ImageKey = pictureKey(reader, id, n)
+			subject.Card = nil
+		}
+		return subject
 	case "group":
 		node, err := reader.Actor(id, groupType)
 		if err != nil {
@@ -571,4 +583,25 @@ func Plain(text string, max int) string {
 	}
 	runes := []rune(text)
 	return strings.TrimSpace(string(runes[:max-1])) + "…"
+}
+
+// pictureKey is the stored key of a photo post's picture `n`, counted from
+// 1, at its large size; "" for none.
+func pictureKey(reader Reader, id int64, n int) string {
+	if n < 1 {
+		return ""
+	}
+	files, err := reader.PhotoFiles([]int64{id})
+	if err != nil || n > len(files) {
+		return ""
+	}
+	node, err := reader.Medium(id)
+	if err != nil || node == nil {
+		return ""
+	}
+	sizes, err := node.PortraitsFor(files[n-1].Filename)
+	if err != nil {
+		return ""
+	}
+	return pathOf(sizes, entities.PortraitSizeLarge)
 }

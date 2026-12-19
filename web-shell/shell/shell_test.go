@@ -35,7 +35,9 @@ type fakeReader struct {
 	customDef   *feeds.Definition
 	customOwner int64
 	locations   map[int64]*entities.AnahitaNode
-	reads       int
+	// A photo post's pictures, by post.
+	pictures map[int64][]*entities.PhotoFile
+	reads    int
 }
 
 func (f *fakeReader) Feed(id int64) (*entities.AnahitaNode, error) {
@@ -55,6 +57,14 @@ func (f *fakeReader) CustomPosts(def *feeds.Definition, ownerID int64, limit uin
 	f.reads++
 	f.customDef, f.customOwner = def, ownerID
 	return f.custom, nil
+}
+
+func (f *fakeReader) PhotoFiles(postIDs []int64) ([]*entities.PhotoFile, error) {
+	var files []*entities.PhotoFile
+	for _, id := range postIDs {
+		files = append(files, f.pictures[id]...)
+	}
+	return files, nil
 }
 
 func (f *fakeReader) Location(id int64) (*entities.AnahitaNode, error) {

@@ -272,3 +272,70 @@ func TestASharedCustomFeedsFeed(t *testing.T) {
 		t.Errorf("a feed of what is near names a feed:\n%s", page)
 	}
 }
+
+// THE RULE THIS GUARDS (the user, 2026-12-19, anahita-web row 226): an
+// album's item lists every picture or recording as Media RSS, each with
+// what it shows or its name, each at an address that asks each time
+// whether it may be seen; its enclosure stays the first.
+func TestAnAlbumsItemListsEveryPictureAndRecording(t *testing.T) {
+	s, reader := newServer(t)
+	anasPosts(s, reader)
+	posts := reader.posts[reader.people["ana"].ID]
+	photo, sound := posts[1], posts[5]
+	reader.media = map[int64]*entities.AnahitaNode{photo.ID: photo}
+	reader.pictures = map[int64][]*entities.PhotoFile{photo.ID: {
+		{NodeID: photo.ID, Position: 1, Filename: "b.jpg", AltText: "The bridge at dusk"},
+		{NodeID: photo.ID, Position: 0, Filename: "a.jpg", AltText: "Boats"},
+	}}
+	sound.Meta, _ = videos.AudioIntoMeta(nil, &videos.Audio{
+		Key: "k/1.m4a", Bytes: 4096,
+		Album: []videos.Recording{{Name: "Dawn", Key: "k/1.m4a", Bytes: 4096}, {Name: "Dusk", Key: "k/2.m4a", Bytes: 2048}},
+	})
+
+	body := get(s, "/@ana.rss").Body.String()
+	for _, want := range []string{
+		`<media:content url="https://www.example.org/_shell/image/post-21" type="image/jpeg" medium="image">`,
+		`<media:description type="plain">Boats</media:description>`,
+		`<media:content url="https://www.example.org/_shell/image/post-21-2" type="image/jpeg" medium="image">`,
+		`<media:description type="plain">The bridge at dusk</media:description>`,
+		`<media:content url="https://api.example.org/videos/25/files/audio-1.m4a" type="audio/mp4" medium="audio" fileSize="4096">`,
+		`<media:title type="plain">Dawn</media:title>`,
+		`<media:content url="https://api.example.org/videos/25/files/audio-2.m4a" type="audio/mp4" medium="audio" fileSize="2048">`,
+		`<media:title type="plain">Dusk</media:title>`,
+		`<enclosure url="https://api.example.org/videos/25/files/audio.m4a"`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the feed lacks %s", want)
+		}
+	}
+	if strings.Index(body, "post-21-2") < strings.Index(body, `<media:description type="plain">Boats`) {
+		t.Error("the pictures are not in their order")
+	}
+}
+
+// A picture after a post's first is given by its number, by the same rules
+// as the post; one it has not is not.
+func TestAPhotoPostsPicturesAreGivenByNumber(t *testing.T) {
+	_, reader := newServer(t)
+	ana := reader.people["ana"]
+	photo := note(21, constants.AnahitaAccessPublic, ana)
+	photo.Type = constants.NodeMediumPhotoEntityType
+	photo.Service = "photo-service"
+	reader.media = map[int64]*entities.AnahitaNode{photo.ID: photo}
+	reader.pictures = map[int64][]*entities.PhotoFile{photo.ID: {
+		{NodeID: photo.ID, Position: 0, Filename: "a.jpg"},
+		{NodeID: photo.ID, Position: 1, Filename: "b.jpg"},
+	}}
+
+	subject := ResolveImage(reader, "post-21-2")
+	if subject == nil || !strings.Contains(subject.ImageKey, "b") {
+		t.Fatalf("the second picture: %+v", subject)
+	}
+	if subject := ResolveImage(reader, "post-21-3"); subject != nil && subject.ImageKey != "" {
+		t.Errorf("a third it has not: %q", subject.ImageKey)
+	}
+	photo.Access = "followers"
+	if subject := ResolveImage(reader, "post-21-2"); subject != nil && subject.ImageKey != "" {
+		t.Errorf("of a post for followers: %q", subject.ImageKey)
+	}
+}

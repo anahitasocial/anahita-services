@@ -31,6 +31,9 @@ Releases before v1.0.17 are described on GitHub, under
   answered as `audio.recordings[].cover`; only the first is made a
   listening card and a video for Bluesky, so an album is made about twice
   as fast (anahita-web roadmap row 226).
+- RSS feeds list every picture of a photo post and every recording of an
+  audio album as Media RSS, each with what it shows or its name; a photo
+  post's pictures after its first at `/_shell/image/post-<id>-<n>`.
 - Sound is made for music: AAC at 256 kbit/s, at its own sample rate up
   to 48 kHz, brought toward -16 LUFS by one gain measured first, never
   compressed. Sounds posted before stay as they were. A sound's file is

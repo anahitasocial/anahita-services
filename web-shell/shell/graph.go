@@ -80,6 +80,11 @@ func (g *GraphReader) Feed(id int64) (*entities.AnahitaNode, error) {
 	return g.Nodes.Read(id)
 }
 
+// PhotoFiles is the pictures of these photo posts, each post's in order.
+func (g *GraphReader) PhotoFiles(postIDs []int64) ([]*entities.PhotoFile, error) {
+	return g.Media.BrowsePhotoFiles(postIDs)
+}
+
 func (g *GraphReader) Medium(id int64) (*entities.AnahitaNode, error) {
 	return g.Media.Read(id, entities.NewViewer())
 }

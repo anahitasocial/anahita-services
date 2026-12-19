@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"path"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -127,8 +128,9 @@ func (s *Server) writeFeed(base, clean string) []byte {
 	if channel.Description == "" && s.Template != nil {
 		channel.Description = s.Template.SiteDescription
 	}
+	pictures := s.picturesOf(nodes)
 	for _, node := range nodes {
-		if item, ok := s.feedItem(base, node); ok {
+		if item, ok := s.feedItem(base, node, pictures[node.ID]); ok {
 			channel.Items = append(channel.Items, item)
 		}
 	}
@@ -239,7 +241,7 @@ func (s *Server) customFeed(base string, id int64) (*rssChannel, []*entities.Ana
 
 // feedItem is one post as a feed holds it, and whether it is held: only a
 // post that is public, on a profile that is public, and not a reply.
-func (s *Server) feedItem(base string, node *entities.AnahitaNode) (rssItem, bool) {
+func (s *Server) feedItem(base string, node *entities.AnahitaNode, pictures []*entities.PhotoFile) (rssItem, bool) {
 	if !IsPublic(node) || !node.Enabled || !strings.HasPrefix(node.Type, constants.NodeMediumPrefixEntityType) {
 		return rssItem{}, false
 	}
@@ -291,16 +293,85 @@ func (s *Server) feedItem(base string, node *entities.AnahitaNode) (rssItem, boo
 	item.Enclosure = s.enclosure(base, node)
 	// The same again as Media RSS, as Mastodon's feeds give it: some
 	// readers and services read that and not the enclosure (rss.app gave
-	// its player the enclosure whole, 2026-12-01).
-	if enclosure := item.Enclosure; enclosure != nil {
-		item.Media = &rssMediaContent{
-			URL:      enclosure.URL,
-			Type:     enclosure.Type,
-			Medium:   strings.SplitN(enclosure.Type, "/", 2)[0],
-			FileSize: enclosure.Length,
-		}
+	// its player the enclosure whole, 2026-12-01). And every picture of a
+	// photo post, every recording of an audio album, each with what it
+	// shows or its name (anahita-web row 226): an enclosure is one file,
+	// the first, which podcast apps play.
+	item.Media = s.mediaOf(base, node, pictures)
+	if len(item.Media) == 0 && item.Enclosure != nil {
+		item.Media = []rssMediaContent{{
+			URL:      item.Enclosure.URL,
+			Type:     item.Enclosure.Type,
+			Medium:   strings.SplitN(item.Enclosure.Type, "/", 2)[0],
+			FileSize: item.Enclosure.Length,
+		}}
 	}
 	return item, true
+}
+
+// picturesOf is the pictures of the photo posts among these, by post, read
+// together; none where they cannot be read, and the first alone is given.
+func (s *Server) picturesOf(nodes []*entities.AnahitaNode) map[int64][]*entities.PhotoFile {
+	byPost := map[int64][]*entities.PhotoFile{}
+	var ids []int64
+	for _, node := range nodes {
+		if node != nil && node.Type == constants.NodeMediumPhotoEntityType {
+			ids = append(ids, node.ID)
+		}
+	}
+	if len(ids) == 0 || s.Reader == nil {
+		return byPost
+	}
+	files, err := s.Reader.PhotoFiles(ids)
+	if err != nil {
+		return byPost
+	}
+	for _, file := range files {
+		byPost[file.NodeID] = append(byPost[file.NodeID], file)
+	}
+	for id := range byPost {
+		sort.SliceStable(byPost[id], func(a, b int) bool {
+			return byPost[id][a].Position < byPost[id][b].Position
+		})
+	}
+	return byPost
+}
+
+// mediaOf is every picture of a photo post of more than one, or every
+// recording of an audio album, as Media RSS; none for anything else, which
+// is given its enclosure.
+func (s *Server) mediaOf(base string, node *entities.AnahitaNode, pictures []*entities.PhotoFile) []rssMediaContent {
+	var media []rssMediaContent
+	if node.Type == constants.NodeMediumPhotoEntityType && len(pictures) > 1 {
+		for i, picture := range pictures {
+			name := "post-" + fmt.Sprint(node.ID)
+			if i > 0 {
+				name += "-" + fmt.Sprint(i+1)
+			}
+			each := rssMediaContent{URL: base + ImagePath + name, Type: "image/jpeg", Medium: "image"}
+			if alt := strings.TrimSpace(picture.AltText); alt != "" {
+				each.Description = &rssMediaText{Type: "plain", Value: alt}
+			}
+			media = append(media, each)
+		}
+	}
+	if node.Type == videos.AudioNodeType && s.APIURL != "" {
+		if audio := videos.AudioFromMeta(node.Meta); audio != nil && len(audio.Album) > 1 {
+			for i, recording := range audio.Album {
+				each := rssMediaContent{
+					URL:      fmt.Sprintf("%s/videos/%d/files/%s", s.APIURL, node.ID, videos.RecordingFile(i+1)),
+					Type:     videos.MimeAudio,
+					Medium:   "audio",
+					FileSize: recording.Bytes,
+				}
+				if name := strings.TrimSpace(recording.Name); name != "" {
+					each.Title = &rssMediaText{Type: "plain", Value: name}
+				}
+				media = append(media, each)
+			}
+		}
+	}
+	return media
 }
 
 // enclosure is a post's first picture, video or sound, at an address that
@@ -402,8 +473,9 @@ type rssItem struct {
 	Creator     string        `xml:"dc:creator,omitempty"`
 	Description string        `xml:"description"`
 	Enclosure   *rssEnclosure `xml:"enclosure,omitempty"`
-	// The enclosure again, as Media RSS's media:content.
-	Media *rssMediaContent `xml:"media:content,omitempty"`
+	// The enclosure again, as Media RSS's media:content; or every picture
+	// or recording of an album.
+	Media []rssMediaContent `xml:"media:content"`
 }
 
 type rssMediaContent struct {
@@ -412,6 +484,14 @@ type rssMediaContent struct {
 	// "image", "video" or "audio".
 	Medium   string `xml:"medium,attr"`
 	FileSize int64  `xml:"fileSize,attr,omitempty"`
+	// A recording's name, a picture's description of what it shows.
+	Title       *rssMediaText `xml:"media:title,omitempty"`
+	Description *rssMediaText `xml:"media:description,omitempty"`
+}
+
+type rssMediaText struct {
+	Type  string `xml:"type,attr"`
+	Value string `xml:",chardata"`
 }
 
 type rssGUID struct {
