@@ -110,6 +110,11 @@ recording is as it always was.
    post's files; `audio.m4a` is the first.
 7. **Given up** with its first upload: cancelling that one cancels every
    recording of the album, made ones too.
+8. **On other servers:** the fediverse gets its first four recordings,
+   each named; Bluesky its first, as a sound alone goes there. With more
+   than Bluesky's one or the fediverse's four, the words end with the
+   album's address here ([Federation](federation.md)). An album from
+   another server is not played here yet, as no sound from elsewhere is.
 
 ## Covers
 
@@ -196,8 +201,5 @@ In full: [Configuration](configuration.md).
    Mastodon leads to its page until then.
 2. **Sounds posted before row 188 as videos on Bluesky:** they were made
    no `audio.mp4`, and went, as they still would, as their card.
-3. **An audio album on other servers:** phase 2 of
-   [Audio albums](plans/audio-albums.md). Until then it goes as its first
-   recording alone, to the fediverse and to Bluesky; then the first four
-   to the fediverse, and the album's address after its words.
-4. **An audio album in the web app:** phase 3 of the same plan.
+3. **An audio album in the web app:** phase 3 of
+   [Audio albums](plans/audio-albums.md).

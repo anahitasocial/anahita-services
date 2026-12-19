@@ -444,6 +444,22 @@ func (h *Handlers) Video(c echo.Context) error {
 	})
 }
 
+// Recording sends a server that asks for one of an audio album's
+// recordings to where it is (roadmap row 205 of anahita-web), as Video
+// does for its first.
+func (h *Handlers) Recording(c echo.Context) error {
+	position, err := strconv.Atoi(c.Param("position"))
+	if err != nil || position < 0 {
+		return c.NoContent(http.StatusNotFound)
+	}
+	return h.videoFile(c, func(meta []byte) string {
+		if audio := videos.AudioFromMeta(meta); audio != nil && position < len(audio.Album) {
+			return audio.Album[position].Key
+		}
+		return ""
+	})
+}
+
 func (h *Handlers) VideoPoster(c echo.Context) error {
 	return h.videoFile(c, func(meta []byte) string {
 		if audio := videos.AudioFromMeta(meta); audio != nil {

@@ -96,6 +96,13 @@ func (a Addresses) Video(uuid string) string {
 	return a.Site.API(fmt.Sprintf("/ap/notes/%s/video", uuid))
 }
 
+// Recording is one of an audio album's recordings after its first, as
+// other servers fetch it: by the post's UUID and its place, from 0
+// (roadmap row 205 of anahita-web). The first is Video's.
+func (a Addresses) Recording(uuid string, position int) string {
+	return a.Site.API(fmt.Sprintf("/ap/notes/%s/recordings/%d", uuid, position))
+}
+
 func (a Addresses) VideoPoster(uuid string) string {
 	return a.Site.API(fmt.Sprintf("/ap/notes/%s/poster", uuid))
 }

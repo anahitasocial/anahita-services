@@ -235,6 +235,16 @@ func (r *Routes) serverRoutes(api *apidoc.Router) {
 		SendsNothing(http.StatusFound, "the file is at the address in Location").
 		Refuses(http.StatusNotFound, "there is no such video of a post that went out")
 
+	ap_.GET("/notes/:uuid/recordings/:position", r.handler.Recording, r.setViewer).
+		Summary("One recording of an audio album").
+		Describe("For a server that was sent the post: a redirect to the file in storage. "+
+			"Its place, from 0 (roadmap row 205 of anahita-web).").
+		Viewer(apidoc.Anyone).
+		Takes(&handlers.NoteRecordingRef{}).
+		Unbound().
+		SendsNothing(http.StatusFound, "the file is at the address in Location").
+		Refuses(http.StatusNotFound, "there is no such recording of a post that went out")
+
 	ap_.GET("/notes/:uuid/poster", r.handler.VideoPoster, r.setViewer).
 		Summary("The poster of a video post").
 		Describe("For a server that was sent the post: a redirect to the picture in storage.").

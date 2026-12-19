@@ -256,3 +256,38 @@ func TestAnAudioCardSaysWhereAndHowLong(t *testing.T) {
 		t.Errorf("with no length: %q", got)
 	}
 }
+
+// THE RULE THIS GUARDS (the user, 2026-12-19, anahita-web row 205): an
+// audio album goes to Bluesky as its first recording, a video as a sound
+// alone does, and its words end with its address here, where they all
+// are.
+func TestAnAudioAlbumGoesToBlueskyAsItsFirst(t *testing.T) {
+	w, _ := writingWorld(t)
+	w.connect()
+	transfers := newTransfers(t)
+	transfers.kept[soundFolder+"audio.mp4"] = []byte("a sound")
+	w.h.Transfers = transfers
+
+	post := aSoundPost(97, soundFolder+"audio.mp4")
+	audio := videos.AudioFromMeta(post.Meta)
+	audio.Album = []videos.Recording{{Name: "Dawn", Key: audio.Key}, {Name: "Dusk", Key: soundFolder + "b.m4a"}}
+	post.Meta, _ = videos.AudioIntoMeta(post.Meta, audio)
+	w.nodes.kept = append(w.nodes.kept, post)
+	w.heard("node.medium.video-service.audio.added.v1", event.EventPayload{ObjectType: videos.AudioNodeType, ObjectID: 97})
+	if failed := w.drain(); len(failed) != 0 {
+		t.Fatal(failed)
+	}
+
+	out := writtenPost(t, w)
+	for _, want := range []string{
+		`"$type":"app.bsky.embed.video"`,
+		`anahita.example/audio/97`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("the album lacks %s:\n%s", want, out)
+		}
+	}
+	if len(w.writer.videos) != 1 {
+		t.Errorf("sent %d videos", len(w.writer.videos))
+	}
+}

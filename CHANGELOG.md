@@ -25,8 +25,10 @@ Releases before v1.0.17 are described on GitHub, under
   each uploaded and made as a sound is, posted together once the last is
   made, one that fails left out; each named by its uploader, its file's
   title or its file's name, renamed in Edit; answered as `audio.name` and
-  `audio.recordings` (anahita-web roadmap row 205). Other servers get the
-  first recording until the next phase.
+  `audio.recordings` (anahita-web roadmap row 205).
+- An audio album on other servers: the fediverse gets its first four
+  recordings, each named; Bluesky its first, as a video; with more, the
+  words end with the album's address here.
 
 ## v1.18.1 Birth, 2026-12-16
 

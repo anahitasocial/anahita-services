@@ -74,7 +74,7 @@ Settled with the user on 2026-12-19.
 | Phase | | Notes |
 | --- | --- | --- |
 | 1. The services | ✅ | 2026-12-19: uploads grouped (`album_size`, `album`, `position`), each recording `made` until the last, the post made of those made in one worker's hands, a failed one left out, an album short of recordings posted after an hour; names from the uploader, the file's title tag or its name, renamed in Edit; `AUDIO_MAX_FILES`, told to the web app; `audio.name` and `audio.recordings`, served as `audio-N.m4a`. Tested with stand-ins and against MySQL; `make schema_test` and a run on the development stack wait for phase 3 |
-| 2. Federation | ⬜ | |
+| 2. Federation | ✅ | 2026-12-19: the first four to the fediverse as `Audio`, each named, at `/ap/notes/<uuid>/video` and `/recordings/<n>`; the first to Bluesky as a sound alone goes; the album's address after the words with more than four on the fediverse, more than one on Bluesky. An album from elsewhere waits with every sound from elsewhere (phase 3 of audio-and-video.md) |
 | 3. The web | ⬜ | |
 
 Planned 2026-12-19.

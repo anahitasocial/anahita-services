@@ -22,6 +22,14 @@ type NoteRef struct {
 	UUID string `param:"uuid"`
 }
 
+// NoteRecordingRef names one recording of an audio album after its first.
+type NoteRecordingRef struct {
+	// The post's UUID.
+	UUID string `param:"uuid"`
+	// Its place, from 0; the first is the post's video address.
+	Position int `param:"position"`
+}
+
 // NotePictureRef names one picture of a photo post.
 type NotePictureRef struct {
 	// The post's UUID.

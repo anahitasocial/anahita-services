@@ -119,24 +119,52 @@ func (n *Note) WithAudio(a Addresses, post *entities.AnahitaNode, audio *videos.
 	if audio == nil {
 		return n
 	}
-	sent := SentPicture{
-		Type:      "Audio",
-		MediaType: videos.MimeAudio,
-		URL:       a.Video(post.UUID),
-	}
 	// Its picture (roadmap row 184 of anahita-web): square, the cover,
 	// the file's picture or the author's photo, as Mastodon's player shows
 	// one, cut to a square from its middle. The wide listening card would
 	// show only the grey between its picture and its length (the user,
 	// 2026-11-29); it is for Bluesky and link previews.
-	sent.Icon = &SentIcon{
+	icon := &SentIcon{
 		Type:      "Image",
 		MediaType: videos.MimePoster,
 		URL:       a.Site.API(fmt.Sprintf("/videos/%d/files/%s", post.ID, videos.PictureFile)),
 	}
-	n.Attachment = append(n.Attachment, sent)
+	if len(audio.Album) < 2 {
+		n.Attachment = append(n.Attachment, SentPicture{
+			Type:      "Audio",
+			MediaType: videos.MimeAudio,
+			URL:       a.Video(post.UUID),
+			Icon:      icon,
+		})
+		return n
+	}
+	// An audio album (roadmap row 205 of anahita-web): its first four
+	// recordings, each named, as many as Mastodon shows; with more, the
+	// words end with the album's address here, where they all are (the
+	// user, 2026-12-19).
+	for position, recording := range audio.Album {
+		if position == RecordingsSentMax {
+			n.endWithLink(n.URL)
+			break
+		}
+		address := a.Video(post.UUID)
+		if position > 0 {
+			address = a.Recording(post.UUID, position)
+		}
+		n.Attachment = append(n.Attachment, SentPicture{
+			Type:      "Audio",
+			MediaType: videos.MimeAudio,
+			URL:       address,
+			Name:      recording.Name,
+			Icon:      icon,
+		})
+	}
 	return n
 }
+
+// RecordingsSentMax is how many of an audio album's recordings go to
+// other servers: as many as Mastodon shows of any post's attachments.
+const RecordingsSentMax = 4
 
 // WithPictures gives the note the pictures of the photo post it is, and
 // the page a photo post is read at.

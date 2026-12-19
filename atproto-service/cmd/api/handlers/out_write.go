@@ -272,6 +272,12 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video 
 		if !sent {
 			post.WithCard(h.Site.Web(webPathOf(note)), listenTitle(h.Site.Domain, note), strings.TrimSpace(note.Name), h.audioCard(note, upload))
 		}
+		// An audio album goes as its first recording: its words end with
+		// its address here, where they all are, as a photo post's with more
+		// pictures than Bluesky takes (roadmap row 205 of anahita-web).
+		if audio := videos.AudioFromMeta(note.Meta); sent && audio != nil && len(audio.Album) > 1 {
+			morePictures = true
+		}
 	}
 	// The post it quotes, quoted there as a quote made there is (roadmap
 	// row 156). One not on Bluesky is not carried there: the quote is not
@@ -297,7 +303,8 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video 
 	}
 	// One with pictures or a video ends with a link to the rest instead,
 	// shown as its address, which needs no words in any language; and so
-	// does one with more pictures than Bluesky takes (roadmap row 100).
+	// does one with more pictures than Bluesky takes (roadmap row 100), or
+	// an audio album of more than its first recording (row 205).
 	if (post.Cut || morePictures) && post.Embed != nil && post.Embed.Type != "app.bsky.embed.external" {
 		address := h.Site.Web(webPathOf(note))
 		post.EndWithLink(strings.TrimPrefix(address, "https://"), address)

@@ -890,6 +890,11 @@ it so.
 file's picture or its author's photo: Mastodon's player cuts a picture to
 a square from its middle), and its title as the first line, as a video post's are
 ([Audio posts](audio.md#elsewhere)).
+An audio album goes with its first four recordings, each an `Audio`
+attachment named by its recording's name, the first at
+`/ap/notes/<uuid>/video` and the rest at `/ap/notes/<uuid>/recordings/<n>`,
+from 0; with more than four, its words end with its address here, where
+they all are ([Audio albums](audio.md#audio-albums)).
 
 **A post goes with its locations,** the ones its author chose for it (the
 user, 2026-10-19: choosing one is their consent, for that post), and goes
@@ -2296,7 +2301,9 @@ and whoever asked is told when it ends.
    video, longer than ten minutes, with no picture or made before, or one
    Bluesky would not take, goes as its words with a card that leads to it
    here: "Listen on <site> · 0:20", its title under that, and its listening
-   card as the picture (roadmap row 184 of anahita-web).
+   card as the picture (roadmap row 184 of anahita-web). An audio album goes
+   as its first recording, and its words end with its address here, where
+   the rest are (roadmap row 205).
 4. **Articles.** An article goes as its title, as the first line, then its
    words, cut to what a post holds, with a card that leads to the article
    here: its title, its opening under it, and its cover as its picture,

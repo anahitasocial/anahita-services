@@ -3057,6 +3057,53 @@
         "x-viewer": "anyone"
       }
     },
+    "/ap/notes/{uuid}/recordings/{position}": {
+      "get": {
+        "description": "For a server that was sent the post: a redirect to the file in storage. Its place, from 0 (roadmap row 205 of anahita-web).\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getApNotesByUuidRecordingsByPosition",
+        "parameters": [
+          {
+            "description": "The post's UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Its place, from 0; the first is the post's video address.",
+            "in": "path",
+            "name": "position",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "the file is at the address in Location"
+          },
+          "404": {
+            "description": "there is no such recording of a post that went out"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One recording of an audio album",
+        "tags": [
+          "activitypub-service"
+        ],
+        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).Recording",
+        "x-viewer": "anyone"
+      }
+    },
     "/ap/notes/{uuid}/video": {
       "get": {
         "description": "For a server that was sent the post: a redirect to the file in storage.\n\nWho may call it: anyone, signed in or not.",

@@ -183,3 +183,32 @@ func TestRepliesUnderAVideoPostGoOut(t *testing.T) {
 		t.Errorf("sent answering %v with %v", object["inReplyTo"], object["attachment"])
 	}
 }
+
+// An audio album's recordings after its first are given at their own
+// addresses, by their place, while the post goes out (anahita-web row
+// 205); a place it has not, or a post closed to followers, nothing.
+func TestAnAudioAlbumsRecordingsAreGiven(t *testing.T) {
+	w := notesWorld()
+	post := w.note()
+	post.Type = videos.AudioNodeType
+	post.Meta, _ = videos.AudioIntoMeta(nil, &videos.Audio{
+		Key: videoFolder + "a.m4a",
+		Album: []videos.Recording{
+			{Name: "Dawn", Key: videoFolder + "a.m4a"},
+			{Name: "Dusk", Key: videoFolder + "b.m4a"},
+		},
+	})
+	w.h.Files = &fakeFiles{stored: map[string]int{}}
+
+	rec := w.get(w.h.Recording, "/", "uuid", noteUUID, "position", "1")
+	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "https://storage.example/"+videoFolder+"b.m4a?signed" {
+		t.Errorf("the second: %d %q", rec.Code, rec.Header().Get("Location"))
+	}
+	if code := w.get(w.h.Recording, "/", "uuid", noteUUID, "position", "2").Code; code != http.StatusNotFound {
+		t.Errorf("a third it has not: %d", code)
+	}
+	post.Access = "followers"
+	if code := w.get(w.h.Recording, "/", "uuid", noteUUID, "position", "1").Code; code != http.StatusNotFound {
+		t.Errorf("of a post for followers: %d", code)
+	}
+}
