@@ -107,11 +107,19 @@ jobs:
           # refuses more than a few requests from a runner's shared address
           # unless signed in, and v1.18.1, which rebuilt thirty images, stopped
           # on 429 Too Many Requests. The images build from the pulled copy.
+          # A plain pull, and its digest read from what was pulled: asking
+          # for the digest with imagetools reads every platform's manifest
+          # at once, and Amazon's mirror refuses such a burst from an
+          # unsigned client (429, "Rate exceeded"; v1.18.3's first run).
+          # Tried again, a little later each time, before giving up.
           declare -A digests
           for base in $(for f in dockerfiles/*.dockerfile; do awk '/^FROM /{print $2; exit}' "$f"; done | sort -u); do
-            digests[$base]=$(docker buildx imagetools inspect "$base" --format '{{json .Manifest.Digest}}' | tr -d '"')
-            docker pull --quiet "$base@${digests[$base]}"
-            docker tag "$base@${digests[$base]}" "$base"
+            for wait in 0 10 30 60 120; do
+              sleep "$wait"
+              docker pull --quiet "$base" && break
+              echo "Pulling $base failed; trying again."
+            done
+            digests[$base]=$(docker image inspect "$base" --format '{{index .RepoDigests 0}}' | sed 's/.*@//')
             echo "Base $base: ${digests[$base]}"
           done
           for file in dockerfiles/*.dockerfile; do
