@@ -579,7 +579,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Notes as replies](plans/done/notes-as-replies.md) | 7 | done 2026-10-05: every comment is a reply, a post's author chooses who can reply, and comment-service is removed |
 | [Federation: ActivityPub and AT Protocol](plans/federation.md) | 8 | phase 0 done 2026-10-12; phase 1, ActivityPub, mostly built 2026-10-13: see [Federation](federation.md). AT Protocol built 2026-10-13 as connected accounts: everybody reads Bluesky, and whoever connects their own account posts, replies, likes, reposts and follows there. Hosting Bluesky identities on a PDS of the server's own is [plans/atproto-server.md](plans/atproto-server.md), to be decided |
 | [Keeping what comes from other servers within bounds](plans/remote-content-limits.md) | 47 | built 2026-10-13 (`REMOTE_*`); videos built 2026-11-08 in [Audio and video from everywhere](plans/audio-and-video.md) |
-| [Anahita as an AT Protocol server](plans/atproto-server.md) | 51 | recorded 2026-10-14; to be decided in the future |
+| [Anahita as an AT Protocol server](plans/atproto-server.md) | 51 | planned again 2026-12-21 for Q2 2027: a PDS beside the services, moving a Bluesky account here, spaces later |
 | [Link previews](plans/done/link-previews.md) | 10 | built 2026-10-11, with the web shell of its part B |
 | [Downloading what a post holds](plans/done/downloads.md) | 37 | built 2026-10-11 |
 | [Invitations](plans/done/actor-invitations.md) | 11 | done 2026-10-10 |
