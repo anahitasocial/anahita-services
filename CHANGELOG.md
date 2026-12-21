@@ -37,6 +37,10 @@ Releases before v1.0.17 are described on GitHub, under
 
 - Refusing servers from a file takes Mastodon's `silence` as a limit,
   and the download writes a limited server as `silence`.
+- The images are built on Docker's official images from Amazon's copy
+  (`public.ecr.aws/docker/library`), not Docker Hub, which refuses
+  unsigned pulls from shared build machines. Every image is rebuilt once
+  for it.
 
 ## v1.18.2 Birth, 2026-12-19
 
