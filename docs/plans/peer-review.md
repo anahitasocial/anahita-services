@@ -26,7 +26,8 @@ paper comes with its data and supporting material, for its reviewers.
 | 71 | Licences on posts | The licence of a paper and of its data |
 | 123 | Direct messages: private addressing | Confidential review only (phase 2) |
 
-Anahita AI is not needed. It may help later (reviewers suggested by
+Anahita AI (row 117) and research papers come first (the user,
+2026-12-21). Peer review itself needs no model; the AI may help later (reviewers suggested by
 meaning, the reviews in brief for the editor, data links checked), each a
 proposal a person confirms.
 

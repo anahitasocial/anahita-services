@@ -157,6 +157,11 @@ the world outside the server, the papers, datasets and topics posts talk
 about, as nodes of their own. **The model proposes; a person confirms.**
 Nothing it proposes becomes an edge until the post's author accepts it.
 
+**Order, set by the user on 2026-12-21:** this service, its alt-text drafts
+and then citations from papers come before research papers
+([research-papers.md](research-papers.md), row 237) and peer review
+([peer-review.md](peer-review.md), row 242), which build on them.
+
 | Use | What it does | What it needs first |
 | --- | --- | --- |
 | **Citations from papers** | A link or a PDF shared in a post gives its details (title, authors, year, DOI), checked against Crossref or DataCite, and the paper becomes a node: every post about it found from it | Nodes for things outside the server; link previews, which already read a link |

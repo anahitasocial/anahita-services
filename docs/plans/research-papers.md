@@ -27,9 +27,11 @@ the University of Toronto) can be proven?
    that follows it, as `Announce`s, and remote posts are kept here.
 4. **Verified domains** (row 63): a profile or a group proves a domain with
    a DNS record.
-5. **Anahita AI** ([anahita-ai.md](anahita-ai.md)) names "Citations from
-   papers" among its later uses. This plan is the part of it that needs no
-   model.
+5. **Anahita AI** ([anahita-ai.md](anahita-ai.md), row 117) comes first
+   (the user, 2026-12-21): its alt-text drafts, then "Citations from
+   papers", the citation analysis this plan builds on. Matching a
+   reference by its DOI, Crossref and OpenAlex needs no model; the AI's
+   part is what they cannot settle.
 
 ## What it would be
 
@@ -94,10 +96,11 @@ After Anahita runs its own PDS (row 72):
 
 ### Where Anahita AI comes in
 
-Only around the edges, and later: a reference the reader and Crossref
-cannot settle, offered to the author as a suggestion; then the knowledge
-graph's topics, methods and datasets, and related work, as the AI plan has
-them. The model proposes; a person confirms.
+Before this plan, by the user's order of 2026-12-21: the service, its
+alt-text drafts, then citations from papers, which reads a paper's details
+and proposes what a reference is when the reader and Crossref cannot settle
+it. Then the knowledge graph's topics, methods and datasets, and related
+work, as the AI plan has them. The model proposes; a person confirms.
 
 ## Where a paper came from
 
@@ -157,7 +160,8 @@ Anahita AI's part is the AI plan's.
 
 ## Depends on
 
-Three rows built for every recipe first (the user, 2026-12-21): files
+Anahita AI (row 117) first, its alt-text drafts and citations from papers
+(the user, 2026-12-21). Then three rows built for every recipe first (the user, 2026-12-21): files
 attached to a post, with links signed for named people (row 238), for the
 PDF and its data; versions people can see (row 240), for a paper's next
 version; and being told one's post was cited (row 241), the notification
