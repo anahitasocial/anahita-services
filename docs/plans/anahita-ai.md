@@ -19,7 +19,7 @@ model and back that the later phases take.
 | anahita-mcp | Public docs and the API reference only: no tokens, no API calls, and it promises to send nothing. Not where administrators' tools go ([Anahita MCP](../ai-agents.md)) |
 | Alt text | Built (item 46): written by hand in the composer, kept in `photo_files.alt_text` |
 | A post's language | Kept in `nodes.language`, chosen by the author (item 20) |
-| Translation | Planned, not built: [translation.md](translation.md) (item 43), LibreTranslate and DeepL behind one interface |
+| Translation | Planned, not built: [translation.md](translation.md) (item 43), DeepL and LibreTranslate behind one interface, in a `translation-service` |
 | Search | Plain SQL (`graph-grpc-service/data/repositories/access_search.go`). MySQL 9.6 Community has a `VECTOR` type but not the functions to compare vectors (those are HeatWave's), so meaning-based search would need a store of its own |
 
 ## Principles
@@ -30,8 +30,8 @@ model and back that the later phases take.
 2. **The model is the installation's choice.** One interface, written to by
    each provider:
    - **Ollama**, a model run on the installation's own machines, which the
-     documentation leads with, for the reason [translation.md](translation.md)
-     leads with LibreTranslate;
+     documentation leads with, for the reason storage is any S3-compatible
+     store and not one company's ([cloud-neutral.md](done/cloud-neutral.md));
    - **any OpenAI-compatible server** (vLLM, LM Studio and others);
    - **Anthropic**, for an installation that would rather pay for a larger
      model.
