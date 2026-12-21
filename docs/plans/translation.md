@@ -7,48 +7,69 @@ the place of the "Translate item" sketched at the end of
 [content-language.md](done/content-language.md).
 
 Settled by the user on 2026-12-20: translation is done on the server, by a
-`translation-service` of its own, with DeepL and LibreTranslate behind one
-interface.
+`translation-service` of its own, in Go, with **Bergamot**, run by the
+server itself, and **DeepL** behind one interface. Bergamot took the place
+of LibreTranslate the same day.
 
 ## What other servers do
 
 | Server | Where it translates | How |
 | --- | --- | --- |
 | **Mastodon** | On the server | DeepL or LibreTranslate, whichever the administrator configured. `POST /api/v1/statuses/:id/translate`, for signed-in people; the post, its content warning, its poll's options and its pictures' descriptions in one call; kept by language and a hash of the text. Translate is offered for public and unlisted posts in another language than the reader's |
-| **Pixelfed** | In the reader's browser, since `v0.16.0-beta1` (2026-12-09) | Bergamot, the engine of Firefox's translations, in WebAssembly, with Mozilla's models. The server keeps a copy of the models and serves them to its readers, or the browser fetches them from Mozilla. A model is downloaded once for each pair of languages, tens of megabytes, after the reader agrees |
-
-The two services Mastodon uses:
-
-| Service | What it is | How a server uses it |
-| --- | --- | --- |
-| **DeepL** | A company in Germany. The better translations of the two, for the languages it has (about thirty). Paid by the character, with a free tier | An API key |
-| **LibreTranslate** | Open source, on models that are open too. Rougher translations, more languages, and nothing leaves the server when the server runs it | The address of a LibreTranslate, the server's own or somebody else's, and a key when it asks for one |
+| **Pixelfed** | In the reader's browser, since `v0.16.0-beta1` (2026-12-09) | Bergamot in WebAssembly, with Mozilla's models. The server keeps a copy of the models and serves them to its readers, or the browser fetches them from Mozilla. A model is downloaded once for each pair of languages, tens of megabytes, after the reader agrees |
 
 ## Why on the server
 
 Pixelfed's way needs no service and sends nothing anywhere, but it serves
-only a browser. Anahita has more clients to come: `anahita-cli` (row 67)
-and `anahita-mobile`. One API serves them all, and a translation is made
-once for everybody who reads the post, not once in each reader's browser.
-Translating in the browser stays possible later, as an extra for the web
-app on top of this.
+only a browser. Anahita has more clients: `anahita-cli` (row 67), one Go
+program that cannot easily carry Bergamot's C++ or its WebAssembly, and
+`anahita-mobile`. One API serves them all, a translation is made once for
+everybody who reads the post, and nobody downloads models on mobile data.
 
-## Which service
+## The providers
 
-1. **DeepL** is what the documentation leads with. It needs no more than a
-   key: nothing more to run, and the better translations. It is the
-   lighter choice for most servers.
-2. **LibreTranslate** is the option for digital sovereignty: open source,
-   run by the server's operator, and nothing sent to a company. It needs a
-   machine with 2 to 4 GB of memory to spare for its models.
-3. **Both,** one after the other: the second is used for a language the
-   first does not have, or while the first is down or out of quota.
+| Provider | What it is | What the operator does |
+| --- | --- | --- |
+| **Bergamot** | The engine of Firefox's translations (Marian, MPL-2.0), with Mozilla's models: small, quantised, for ordinary processors. Runs in `translation-service`'s own image; nothing leaves the server, and it works offline once a pair's model is kept | Turns it on. Models are fetched the first time a pair is asked for |
+| **DeepL** | A company in Germany. Better translations, and languages Mozilla does not have. Paid by the character, with a free tier | Gives a key |
 
-The recipes use DeepL by default (the user, 2026-12-20): each comes with
-`TRANSLATION_PROVIDERS=deepl`, and its README asks for a DeepL key. With no
-key, the button is not shown. No recipe runs a LibreTranslate. It is for an
-operator who is technically confident: the docs say how to run one and how
-to set the recipe to use it.
+1. **The recipes run Bergamot by default** (the user, 2026-12-20), with no
+   key: every server translates from its first day. A DeepL key may be
+   added, as the first to try or as the one after Bergamot.
+2. **Both, one after the other:** the second is used for a pair the first
+   does not have, or while the first is down or out of quota.
+3. **LibreTranslate** was the self-hosted provider until 2026-12-20, and was
+   left out for Bergamot: a container of its own with 2 to 4 GB of memory,
+   for operators who are technically confident. The interface leaves room
+   to add it again if somebody asks.
+
+## How Bergamot runs
+
+Bergamot is C++. Building it natively for each architecture Anahita is
+released for, from a library whose browsermt repository has seen no change
+since 2024-05, is more to keep than it is worth. Mozilla builds the engine
+Firefox uses from its `translations` repository, as WebAssembly, and that
+build is the one used here.
+
+1. **A small Node helper** in `translation-service`'s image runs Mozilla's
+   WebAssembly engine. Go starts it, sends it texts and a pair of
+   languages, and reads back the translations. The rest of the service is
+   Go, with `anahita-libs`, as every other service.
+2. **Models** are read from Mozilla's list, fetched when first needed,
+   checked against their hashes, unpacked and kept in storage, so that a
+   second replica, or the service after a restart, does not fetch them
+   again.
+3. **Through English** for two languages with no model between them, as
+   Firefox and Pixelfed do.
+4. **A post's own words only:** mentions, hashtags and links are kept
+   apart, not translated, and put back where they were.
+5. **A few workers, and memory kept in hand:** a model nobody has used for
+   a while is let go.
+
+Pixelfed's model list (`TranslationModelService.php`) and its handling of
+the engine and of a post's pieces (`bergamot.ts`, `segments.ts`) show the
+way; Pixelfed and anahita-services are both AGPL-3.0, so what is taken is
+taken with credit.
 
 ## Sketch
 
@@ -66,7 +87,7 @@ to set the recipe to use it.
 
    ```go
    type Provider interface {
-       Name() string                                   // "deepl", "libretranslate"
+       Name() string                                   // "bergamot", "deepl"
        Languages(ctx context.Context) ([]Pair, error)  // kept for a day
        Translate(ctx context.Context, texts []string, from, to string) ([]Result, error)
        Local() bool                                    // run by the server itself
@@ -76,15 +97,14 @@ to set the recipe to use it.
    Errors have kinds of their own: a pair it does not have, a quota used
    up, too many requests. On any of them the next provider is tried, and
    when there is none, the answer is a 503 with a plain message. Another
-   provider later (Bergamot on the server, or the model of Anahita AI,
-   row 117) is a file of its own, with nothing else changed.
+   provider later (LibreTranslate, or the model of Anahita AI, row 117) is
+   a file of its own, with nothing else changed.
 5. **Kept:** a translation is stored by post, language and the post's
    `updated_at`, so a changed post is translated again and an unchanged one
    never twice.
-6. **Only what the reader can already read.** A provider whose `Local()` is
-   false, as DeepL is, gets only what is open to everybody: a post for
-   followers is not sent to a company. A LibreTranslate the server runs
-   itself is `Local()`, which the setting `LIBRETRANSLATE_LOCAL` says.
+6. **Only what the reader can already read.** Bergamot is `Local()`: a post
+   for followers may be translated by it, since nothing leaves the server.
+   DeepL is not, and gets only what is open to everybody.
 7. **Limits** for each reader, with the shared limiter.
 8. **The web app:** "Translate" under a post or a reply whose language
    (kept since item 20, and sent by other servers with their posts) is not
@@ -95,19 +115,34 @@ to set the recipe to use it.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
-| `TRANSLATION_PROVIDERS` | The providers to use, in the order they are tried: `deepl`, `libretranslate`, or both separated by a comma | empty: no translation |
+| `TRANSLATION_PROVIDERS` | The providers to use, in the order they are tried: `bergamot`, `deepl`, or both separated by a comma | `bergamot` in the recipes; empty, no translation, otherwise |
 | `DEEPL_API_KEY` | The DeepL key, from a secret. A free key and a paid one both work: the key says which | empty |
-| `LIBRETRANSLATE_URL` | The address of the LibreTranslate | empty |
-| `LIBRETRANSLATE_API_KEY` | Its key, when it asks for one | empty |
-| `LIBRETRANSLATE_LOCAL` | `true` when the server runs it itself, so posts for followers may go to it | `false` |
+| `BERGAMOT_MODELS_URL` | Where Mozilla's list of models is read | Mozilla's |
+| `BERGAMOT_WORKERS` | How many translations run at once | to be measured |
+
+## First, before the rest is built
+
+1. **Measure** Bergamot's memory for one, three and six pairs, and its
+   speed on a post and on an article, on a machine the size of banu.io's.
+   What it comes to decides `BERGAMOT_WORKERS`, how long a model is kept,
+   and whether the smallest recipes run it.
+2. **Check the licence** of Mozilla's models, and say it in the docs.
 
 ## To decide when it is built
 
-1. Whether a post from another server is sent to a translation service at
-   all without the server's operator saying so, since it was written
-   elsewhere.
-2. Whether a server may offer both services and let each reader choose,
-   beyond one being tried after the other.
+1. Whether a post from another server is sent to DeepL at all without the
+   server's operator saying so, since it was written elsewhere.
+2. Whether a server may offer both and let each reader choose, beyond one
+   being tried after the other.
+
+## Phases
+
+| Phase | What | Days |
+| --- | --- | --- |
+| 1 | Measuring Bergamot, and its models' licence | ½ |
+| 2 | `translation-service`: the request, translations kept, limits, DeepL | 2–3 |
+| 3 | Bergamot: the Node helper, models, through English, a post's pieces | 2–3 |
+| 4 | The web app: Translate and Show original; the recipes | 1 |
 
 ## Depends on
 

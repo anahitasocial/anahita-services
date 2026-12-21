@@ -19,7 +19,7 @@ model and back that the later phases take.
 | anahita-mcp | Public docs and the API reference only: no tokens, no API calls, and it promises to send nothing. Not where administrators' tools go ([Anahita MCP](../ai-agents.md)) |
 | Alt text | Built (item 46): written by hand in the composer, kept in `photo_files.alt_text` |
 | A post's language | Kept in `nodes.language`, chosen by the author (item 20) |
-| Translation | Planned, not built: [translation.md](translation.md) (item 43), DeepL and LibreTranslate behind one interface, in a `translation-service` |
+| Translation | Planned, not built: [translation.md](translation.md) (item 43), Bergamot and DeepL behind one interface, in a `translation-service` |
 | Search | Plain SQL (`graph-grpc-service/data/repositories/access_search.go`). MySQL 9.6 Community has a `VECTOR` type but not the functions to compare vectors (those are HeatWave's), so meaning-based search would need a store of its own |
 
 ## Principles
