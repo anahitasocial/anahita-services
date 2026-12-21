@@ -157,6 +157,10 @@ Anahita AI's part is the AI plan's.
 
 ## Depends on
 
-Groups on the fediverse (row 73, done) and verified domains (row 63, done)
+Three rows built for every recipe first (the user, 2026-12-21): files
+attached to a post, with links signed for named people (row 238), for the
+PDF and its data; versions people can see (row 240), for a paper's next
+version; and being told one's post was cited (row 241), the notification
+this plan's citations use. Then groups on the fediverse (row 73, done) and verified domains (row 63, done)
 for phase 2; Anahita as an AT Protocol server (row 72) for phase 4; Content
 Credentials (row 131) for C2PA.
