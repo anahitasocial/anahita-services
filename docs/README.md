@@ -629,7 +629,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Dependency alerts](plans/done/dependency-alerts.md) | 93 | done 2026-11-01, `v1.0.9`: the 744 alerts were 12 packages; Go 1.27.3, gRPC 1.85.0 and the rest in every module, and security updates now one pull request |
 | [Refusing an account from another network](plans/done/refused-accounts.md) | 94 | done 2026-10-29: administrators refuse one fediverse or Bluesky account for the server, by its address or DID, and what is here of it is removed; listed in Server settings → Federated → Refused profiles |
 | [Animated images: GIF, APNG and animated WebP, through the video service](plans/done/animated-images.md) | 41 | done 2026-10-14: GIFs and animated PNGs (not WebP), and video posts going to other servers and Bluesky |
-| [A command-line client for Anahita](plans/cli-client.md) | 42 | recorded 2026-10-12 for later; waits for the API reference |
+| [A command-line client for Anahita](plans/cli-client.md) | 42 | planned again 2026-12-21: any server, signing in by row 236 (client ID metadata documents, loopback on any port, the device flow); after row 236 |
 | [Translating posts](plans/translation.md) | 43 | recorded 2026-10-12 for later: a `translation-service` with Bergamot, run by the server, and DeepL behind one interface (settled 2026-12-20) |
 | [Anahita AI](plans/anahita-ai.md) | 95 | in progress from 2026-10-29: a service of its own, the model the installation's choice; alt-text drafts first, then statistics and Ask for administrators |
 | [Replies of any kind: pictures, a GIF or a video](plans/done/replies-of-any-kind.md) | 53 | done 2026-10-14 |

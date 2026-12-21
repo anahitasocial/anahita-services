@@ -1,108 +1,211 @@
 # A command-line client for Anahita
 
-*Roadmap item 42, recorded 2026-10-12 for later. The user has long wanted one. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md) for order and dependencies.*
+*Roadmap row 67 of anahita-web (item 42), recorded 2026-10-12 for later and
+planned again on 2026-12-21. The user has long wanted one. See the
+[roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md)
+for order and dependencies.*
 
 ## Context
 
-Some people cannot use the web app, or a mobile app when there is one: a very slow connection, a terminal over SSH, a screen reader that does better with text, or simply a liking for the command line. A client that asks only for text gives them the network in a few kilobytes.
+Some people cannot use the web app, or a mobile app when there is one: a
+very slow connection, a terminal over SSH, a screen reader that does better
+with text, or simply a liking for the command line. A client that asks only
+for text gives them Anahita in a few kilobytes. Scripts, and AI agents that
+run commands, can use it as easily as a person can.
 
-**The clients that exist for Mastodon and Bluesky will not do.** Federation is how servers speak to each other; a client speaks to its own server by that server's API. Mastodon's command-line clients (`toot`, `tut`) speak Mastodon's client API, which Anahita does not offer. A Bluesky client pointed at the account Anahita keeps for somebody on its PDS would show them Bluesky, not Anahita, and what they posted there would pass Anahita by.
+**The clients that exist for Mastodon and Bluesky will not do.** Federation
+is how servers speak to each other; a client speaks to its own server by
+that server's API. Mastodon's command-line clients (`toot`, `tut`) speak
+Mastodon's client API, which Anahita does not offer. A Bluesky client
+pointed at the Bluesky account somebody has connected would show them
+Bluesky, not Anahita, and what they posted there would pass Anahita by.
 
-**What exists (checked 2026-10-12):**
-- The whole API a client needs: feeds, posts, replies, likes, follows, notifications, search.
-- OAuth 2.0 with PKCE, and clients that hold no secret (`confidential: false`), each with the addresses it may be sent back to (`docs/oauth.md`, `oauth_seed_clients.json`).
-- **No way to sign in without a browser on the same machine.** auth-service has no device flow. Signing in is its own pages, in a browser.
+**What exists (checked 2026-12-21):**
+
+1. **The API reference** ([api-reference.md](done/api-reference.md), done):
+   `docs/api/anahita.json`, OpenAPI 3.1, 410 paths with their schemas, and
+   one file for each service beside it.
+2. **OAuth 2.0 with PKCE,** clients that hold no secret, and scopes for each
+   kind of thing (`actors:read`, `media:write`, `notifications:read` and
+   the rest; [OAuth](../oauth.md#scopes)).
+3. **A client must be seeded on each server** (`oauth_seed_clients.json`),
+   and its return address is matched exactly
+   (`OAuthClient.AllowsRedirectURI`).
+4. **No way to sign in without a browser on the same machine:** auth-service
+   has no device flow.
+
+Items 3 and 4 are the sign-in work this client shares with the mobile app
+(row 138): roadmap row 236, [Signing in from any client](#signing-in).
 
 ## Decisions
 
-1. **Our own client, against Anahita's API, and not a Mastodon-compatible API on the server** (user, 2026-10-12). See *Considered* below.
-2. **After the API reference** ([api-reference.md](done/api-reference.md)). The client's calls and types are generated from it, which is most of what makes this small, and it is the first real test of that reference before `anahita-mobile` is built on it.
-3. **A repository of its own, `anahita-cli`** (user, 2026-10-12): it is a client, as anahita-web is and `anahita-mobile` will be, with its own releases. Only the device flow is work in anahita-services.
-4. **One program, in Go,** with nothing to install beside it, for Linux, macOS and Windows.
-5. **The detail waits for `anahita-mobile`** (React Native, once the web app has settled; user, 2026-10-12). What the two clients share is worked out then: the generated API client, signing in on a device with no browser to hand, and what is kept for a poor connection. What is written here is the shape, not the last word.
-6. **Text only unless asked.** Nothing is fetched that was not asked for: no pictures, no avatars, no previews.
+1. **Our own client, against Anahita's API, and not a Mastodon-compatible
+   API on the server** (the user, 2026-10-12). See *Considered* below.
+2. **Made from the API reference.** Its calls and types are generated from
+   `docs/api/anahita.json`, which is most of what makes it small, and the
+   first real test of that reference by a client.
+3. **A repository of its own, `anahita-cli`** (the user, 2026-10-12): a
+   client, as anahita-web is and `anahita-mobile` will be, with its own
+   releases. The server work is row 236's.
+4. **One program, in Go,** with nothing to install beside it, for Linux,
+   macOS and Windows.
+5. **Any Anahita server,** with no setting on the server for it: its
+   client ID is an address that describes it (row 236), as the mobile
+   app's is.
+6. **The mobile app is anahita-web in Capacitor** (the user, 2026-11-07),
+   built at a hackathon in Q1 2027 (row 138). The two share the sign-in
+   work of row 236, and nothing else: the web app's code is not the CLI's.
+7. **Text only unless asked.** Nothing is fetched that was not asked for:
+   no pictures, no profile photos, no previews.
 
 ## Design
 
-### What it does, first
+### What it does
 
 | Command | Does |
 | --- | --- |
-| `anahita login <site>` / `logout` / `whoami` | Signs in to an installation, and out |
+| `anahita login <server>` / `logout` / `whoami` | Signs in to a server, and out |
 | `anahita feed [--custom <name>] [-n 20]` | Home, or one of the person's custom feeds, newest first |
-| `anahita read <post>` | A post and its replies, as a thread |
+| `anahita feeds` | The person's custom feeds |
+| `anahita read <post> [--translate]` | A post and its replies, as a thread; an article's title and text; translated when asked, once row 62 is built |
 | `anahita post [--to followers] [--lang fr]` | A note, from an argument, a file or standard input |
+| `anahita post --article --title <title> <file>` | An article, from a Markdown file |
 | `anahita reply <post>` | A reply |
 | `anahita like` / `unlike` / `repost` / `save <post>` | The one thing each says |
 | `anahita follow` / `unfollow <handle>` | People, groups and events |
+| `anahita events` / `rsvp <event> yes\|no\|maybe` | Events coming up, and answering one |
+| `anahita collections` / `add <post> <collection>` | The person's collections and timelines, and adding a post to one |
+| `anahita messages` / `message <handle>` | Conversations, and writing in one, once row 123 is built |
 | `anahita notifications` | What is new, and marks it read when asked |
 | `anahita profile [<handle>]` | A profile, or the person's own |
 | `anahita search <words>` | People and posts |
 | `anahita open <post>` | Prints its web address, or opens it where there is a browser |
 
-1. **Everything is also plain data:** `--json` on any command, one object a line, so it can be piped and scripted.
-2. **Posts are numbered in what is shown,** so `anahita reply 3` answers the third one listed; the numbers are remembered until the next list.
-3. **A picture in a post is a line saying there is one,** with its description and its address. `--images` fetches thumbnails for terminals that can draw them; left out by default.
-4. **Long text goes through the pager;** Markdown is shown as plain text with its links listed underneath.
+1. **Everything is also plain data:** `--json` on any command, one object a
+   line, so it can be piped and scripted.
+2. **Posts are numbered in what is shown,** so `anahita reply 3` answers the
+   third one listed; the numbers are remembered until the next list.
+3. **A picture is a line saying there is one,** with its description and
+   its address. `--images` draws it in a terminal that can (the kitty
+   graphics protocol, or sixel); left out by default.
+4. **A sound or a video is a line** with its title, its length and its
+   address; `--play` hands the address to `mpv` where it is installed.
+5. **Long text goes through the pager;** Markdown is shown as plain text,
+   with its links listed underneath.
+6. **A conversation encrypted end to end** (row 123, phase 4) needs keys the
+   CLI does not hold: it is listed, and opened in the web app. Taking part
+   from the CLI waits until somebody asks.
+7. **Only what the server offers:** a command for something the server has
+   not got (direct messages, translation) says so, from its NodeInfo, as
+   the web app does.
 
 ### Signing in
 
-Two ways, because there are two situations:
+Built in anahita-services by row 236, and used by this client and the
+mobile app alike:
 
-1. **A browser on the same machine.** The usual OAuth with PKCE: the client opens the installation's sign-in page and listens on `127.0.0.1` for the answer. Needs a seeded public client whose redirect address is the loopback one, on any port (RFC 8252).
-2. **No browser there** (SSH, a console). **The device flow** (RFC 8628), which auth-service does not have and would gain: the client shows a short code and an address; the person opens that address on any device, signs in as they always do and types the code; the client, which has been asking meanwhile, is given its tokens. This is the only server work in the plan. It reuses the code machinery of item 6 (hashed, few attempts, short life), and is of use to a television or console app as well.
+1. **A client ID that is an address** (OAuth's client ID metadata
+   documents, an IETF draft that AT Protocol's OAuth also uses): the CLI's
+   is `https://anahita.io/clients/cli.json`, a small JSON document that
+   says its name, its return addresses and that it holds no secret.
+   auth-service fetches it the first time it sees it, checks it, and keeps
+   it a while. Nothing is seeded on any server; any client anybody makes can
+   do the same.
+2. **A browser on the same machine:** OAuth with PKCE. The client opens the
+   server's sign-in page and listens on `127.0.0.1` for the answer, on
+   whatever port is free; auth-service accepts a loopback address on any
+   port, as RFC 8252 asks.
+3. **No browser there** (SSH, a console): **the device flow** (RFC 8628).
+   The client shows a short code and an address; the person opens that
+   address on any device, signs in as they always do and types the code;
+   the client, which has been asking meanwhile, is given its tokens.
 
-Tokens are kept in the system's keychain where there is one, and otherwise in a file only the person can read. The client asks for the scopes it uses and no more.
+Tokens are kept in the system's keychain (`zalando/go-keyring`: macOS's
+Keychain, Windows' Credential Manager, Linux's Secret Service), and where
+there is none, in a file only the person can read. The client asks for the
+scopes it uses and no more.
 
 ### For a slow connection
 
 1. Small pages by default (`-n 20`), and the next page only when asked.
 2. Compression asked for on every request.
-3. What was last fetched is kept and shown at once, with a mark saying how old it is, while the new is fetched; `--offline` shows only what is kept.
-4. A post written while offline waits in an outbox and is sent by `anahita send`.
+3. What was last fetched is kept and shown at once, with a mark saying how
+   old it is, while the new is fetched; `--offline` shows only what is kept.
+4. A post written while offline waits in an outbox and is sent by
+   `anahita send`.
+
+### Building and releasing
+
+1. **The calls and types** generated from `docs/api/anahita.json` by
+   `ogen`, which reads OpenAPI 3.1 as the reference is written
+   (`oapi-codegen` the other choice), and made again when the reference
+   changes.
+2. **Releases** by GoReleaser from one tag: Linux, macOS and Windows, on
+   GitHub's releases, a Homebrew tap, Scoop, and `.deb` and `.rpm`
+   packages. Versioned on its own, as the clients are.
+3. **A full-screen face later,** if wanted, on the same code, with Bubble
+   Tea. Plain commands come first: they work over the worst connections
+   and with screen readers.
 
 ## Considered and not chosen
 
-- **Offering Mastodon's client API on the server,** as GoToSocial and Pixelfed do, so that every existing Mastodon client works: command-line ones, and phone and desktop apps too. It would give Anahita apps before `anahita-mobile` exists. It is also much the larger piece of work (ten to fifteen sessions for a useful part, held loosely), and those clients would show only what Mastodon has a place for: no groups, no events, no articles, none of the audiences beyond Mastodon's four. **Decided against by the user on 2026-10-12:** Anahita's clients are built for Anahita, and show all of it.
-- **A full-screen terminal app** (as `tut` is for Mastodon). A later face on the same client code, if wanted. Plain commands come first: they work over the worst connections and with screen readers.
+1. **Offering Mastodon's client API on the server,** as GoToSocial and
+   Pixelfed do, so that every existing Mastodon client works. Much the
+   larger piece of work, and those clients would show only what Mastodon
+   has a place for: no groups, no events, no articles, none of the
+   audiences beyond Mastodon's four. **Decided against by the user on
+   2026-10-12:** Anahita's clients are built for Anahita, and show all of
+   it.
+2. **Seeding our clients on every server,** in each server's defaults, in
+   place of client ID metadata documents: simpler, but for our own clients
+   alone, and a change to every server whenever one of them changes.
+3. **Running Bergamot in the CLI** to translate on the machine: C++ or
+   WebAssembly in a Go program that has nothing beside it. The server
+   translates (row 62).
 
 ## Estimate
 
 | Part | Time |
 | --- | --- |
-| The device flow in auth-service: two endpoints, the page where the code is typed, limits, tests, `docs/oauth.md` | 4–6 h |
-| A seeded public client for the loopback sign-in | 1 h |
-| The client: generated calls, sign-in both ways, keeping tokens | 3–4 h |
-| The commands above, `--json`, the pager, numbering | 6–8 h |
-| Kept pages, `--offline`, the outbox | 2–3 h |
-| Builds for the three systems, a page of docs | 2 h |
-| **Total** | **about 18–24 h, 5–6 sessions**, after the API reference |
+| The client: generated calls, signing in both ways, keeping tokens | 1 day |
+| The commands above, `--json`, the pager, numbering | 1½–2 days |
+| Kept pages, `--offline`, the outbox | ½ day |
+| GoReleaser, packages, its own docs | ½–1 day |
+| **In all** | **about 4–5 days**, after row 236 |
 
 ## Verification
 
-1. On a machine with no browser, `anahita login` over SSH signs in with a code typed on a phone.
-2. With the connection held to a few kilobytes a second, `anahita feed` shows what it has kept at once and the new within seconds; nothing but JSON is fetched.
-3. `anahita feed --json | jq` works; `echo "hello" | anahita post` posts.
-4. A post made followers-only from the command line is followers-only in the web app.
-5. A screen reader reads a thread in order, with nothing drawn that it cannot say.
-
-## Open questions
-
-1. **Whether the device flow should be built sooner,** on its own, since the mobile app may want it too. To be settled when the mobile app is planned.
+1. On a machine with no browser, `anahita login` over SSH signs in with a
+   code typed on a mobile.
+2. `anahita login` works against a server that has never heard of the CLI,
+   with nothing seeded there.
+3. With the connection held to a few kilobytes a second, `anahita feed`
+   shows what it has kept at once and the new within seconds; nothing but
+   JSON is fetched.
+4. `anahita feed --json | jq` works; `echo "hello" | anahita post` posts.
+5. A post made followers-only from the command line is followers-only in
+   the web app.
+6. A screen reader reads a thread in order, with nothing drawn that it
+   cannot say.
 
 ## Dependencies
 
-- **Hard:** [api-reference.md](done/api-reference.md), item 38, phases A to C.
-- **Soft:** [docs-for-agents.md](done/docs-for-agents.md): the client is one of the "clients of their own" its *Building on it* door points to, and a worked example for whoever writes another.
+1. **Hard:** row 236, signing in from any client.
+2. **Done:** [api-reference.md](done/api-reference.md), item 38.
+3. **For their commands:** direct messages (row 123) and translation
+   (row 62); the CLI is released without them when they are not built yet.
 
 ## Documentation
 
-- **services `oauth.md`**: the device flow, and the loopback client.
-- **`anahita-cli`'s own docs:** installing, signing in, each command.
+1. **services `oauth.md`:** client ID metadata documents, loopback on any
+   port and the device flow (row 236's).
+2. **`anahita-cli`'s own docs:** installing, signing in, each command.
 
 ## Status
 
-| Item | State |
+| Item | Where it stands |
 | --- | --- |
-| Idea recorded | 2026-10-12 |
-| Implementation | kept for later; waits for the API reference |
+| Idea | ✅ recorded 2026-10-12 |
+| Plan | ✅ written again 2026-12-21 |
+| Signing in from any client (row 236) | ⬜ |
+| The client | ⬜ after row 236 |
