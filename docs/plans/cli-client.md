@@ -13,6 +13,37 @@ with text, or simply a liking for the command line. A client that asks only
 for text gives them Anahita in a few kilobytes. Scripts, and AI agents that
 run commands, can use it as easily as a person can.
 
+**What people will use it for** (the user, 2026-12-21):
+
+1. **Reading and posting on a poor connection.** A rural school, a field
+   researcher on satellite, or somebody on a metered mobile plan reads the
+   feed and replies in a few kilobytes: text only, kept pages,
+   `--offline`, and an outbox that sends once the connection is back.
+2. **With a screen reader.** A thread comes as plain text, in order, with
+   nothing drawn that cannot be read aloud.
+3. **Posts at a set time,** with nothing new on the server.
+   `echo "The library opens at 10 today" | anahita post` in cron, or in
+   Windows' Task Scheduler, posts it every morning. Anahita has no
+   scheduled posts ([Features](../features.md)); the CLI is a way for
+   whoever is at ease with cron.
+4. **Publishing from where people write already.** A newsroom or a research
+   group keeps its articles as Markdown in Git, and
+   `anahita post --article --title "…" story.md` publishes one when it is
+   ready, from a laptop or a CI job; a project's release notes can go out
+   the same way when it tags a version.
+5. **Research and archives.** `anahita search "#climate" --json | jq` gives
+   a research group or a library the posts on a subject as data, for a
+   spreadsheet or to keep: only what the person can see already, so
+   nobody is tracked.
+6. **AI agents and scripts.** An assistant runs
+   `anahita notifications --json`, sums up what came in, and drafts replies
+   for the person to send. With `--json` on every command, the same
+   commands serve a person and a script.
+7. **Over SSH, on any machine.** An operator or a developer signed in to a
+   server, or anybody at a terminal with no browser, signs in with the
+   device flow, a short code typed on their mobile, and reads and posts
+   without leaving the terminal.
+
 **The clients that exist for Mastodon and Bluesky will not do.** Federation
 is how servers speak to each other; a client speaks to its own server by
 that server's API. Mastodon's command-line clients (`toot`, `tut`) speak
@@ -200,6 +231,8 @@ scopes it uses and no more.
 1. **services `oauth.md`:** client ID metadata documents, loopback on any
    port and the device flow (row 236's).
 2. **`anahita-cli`'s own docs:** installing, signing in, each command.
+3. **anahita.io:** a page for the CLI when it is released, with the seven
+   uses under [Context](#context) (the user, 2026-12-21).
 
 ## Status
 
