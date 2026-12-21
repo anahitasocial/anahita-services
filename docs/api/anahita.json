@@ -9610,8 +9610,8 @@
   "info": {
     "description": "Every route of every Anahita service. Each service's own is beside this file. What is true of all of them is in docs/api.md.",
     "license": {
-      "identifier": "AGPL-3.0-only",
-      "name": "GNU Affero General Public License v3.0 only"
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
     },
     "title": "Anahita",
     "version": "dev"

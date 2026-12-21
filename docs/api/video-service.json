@@ -1706,8 +1706,8 @@
   "info": {
     "description": "Posts of a video, a GIF or an animated PNG, sent straight to storage in parts and made ready by a worker in several sizes; and replies with one. Audio posts too: a sound uploaded or recorded, made one M4A at an even loudness, with its cover, its waveform and a listening card for Bluesky, at `/audio/{id}` in the web app and `/videos/{id}` here (audio.md). Optional: off until the installation turns video on (`AUDIO_UPLOADS` for sound).",
     "license": {
-      "identifier": "AGPL-3.0-only",
-      "name": "GNU Affero General Public License v3.0 only"
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
     },
     "title": "Video and audio posts",
     "version": "dev"

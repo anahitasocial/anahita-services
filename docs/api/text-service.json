@@ -1692,8 +1692,8 @@
   "info": {
     "description": "Posts of words: notes (short, and every reply), articles and topics; threads of replies; quotes; and the posts a person saves.",
     "license": {
-      "identifier": "AGPL-3.0-only",
-      "name": "GNU Affero General Public License v3.0 only"
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
     },
     "title": "Notes, articles and topics",
     "version": "dev"

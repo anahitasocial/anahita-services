@@ -147,8 +147,10 @@ func (s *Service) hasSection(name string) bool {
 	return false
 }
 
-// The services' licence, since the API is theirs (docs/licensing.md).
-var license = map[string]any{"name": "GNU Affero General Public License v3.0 only", "identifier": "AGPL-3.0-only"}
+// The reference's own licence, Apache 2.0 as the gRPC definitions are, so
+// that a client made from it may be under any licence (docs/licensing.md).
+// The services it describes stay under the AGPL.
+var license = map[string]any{"name": "Apache License 2.0", "identifier": "Apache-2.0"}
 
 // Every installation has an API of its own, at an address of its own.
 var servers = []any{map[string]any{

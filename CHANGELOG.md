@@ -10,6 +10,15 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Changed
+
+- The API reference, `docs/api`, is under the Apache License 2.0, as the
+  gRPC definitions are, so that a client made from it may be under any
+  licence; the documentation is under Creative Commons Attribution 4.0
+  (`LICENSE-DOCS`). The services stay under the AGPL.
+
 ## v1.18.3 Birth, 2026-12-19
 
 ### Upgrading

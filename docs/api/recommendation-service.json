@@ -1569,8 +1569,8 @@
   "info": {
     "description": "Who the viewer might follow, with the reasons, worked out from the graph by rules and no model; and the viewer's own choices about it. The posts related to a post, and the profiles similar to a profile, the same way. Optional: an installation may not run it, or may run another service that answers these routes (recommendations.md).",
     "license": {
-      "identifier": "AGPL-3.0-only",
-      "name": "GNU Affero General Public License v3.0 only"
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
     },
     "title": "Recommendations",
     "version": "dev"

@@ -1504,8 +1504,8 @@
   "info": {
     "description": "What the viewer is told of: who followed them, liked, replied to or reposted what they wrote, and the rest; and what they asked to be told about.",
     "license": {
-      "identifier": "AGPL-3.0-only",
-      "name": "GNU Affero General Public License v3.0 only"
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
     },
     "title": "Notifications",
     "version": "dev"

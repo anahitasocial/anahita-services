@@ -157,8 +157,8 @@
   "info": {
     "description": "A channel's feed: a website's feed found, its domain proved, and the feed connected to a channel its admins look after, whose notes are then the feed's items (channels.md). Who may connect one is CHANNELS_FROM, administrators unless the installation says otherwise.",
     "license": {
-      "identifier": "AGPL-3.0-only",
-      "name": "GNU Affero General Public License v3.0 only"
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
     },
     "title": "Channels",
     "version": "dev"

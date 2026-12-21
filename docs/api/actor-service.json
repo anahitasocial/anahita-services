@@ -3039,8 +3039,8 @@
   "info": {
     "description": "People, groups, events and channels: reading and changing them, who may see them and what may be posted on them, their admins, and deleting, archiving and purging them (account-lifecycle.md).",
     "license": {
-      "identifier": "AGPL-3.0-only",
-      "name": "GNU Affero General Public License v3.0 only"
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
     },
     "title": "Profiles",
     "version": "dev"

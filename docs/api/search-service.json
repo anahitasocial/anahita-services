@@ -1310,8 +1310,8 @@
   "info": {
     "description": "Finding posts, profiles and custom feeds by their words.",
     "license": {
-      "identifier": "AGPL-3.0-only",
-      "name": "GNU Affero General Public License v3.0 only"
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
     },
     "title": "Search",
     "version": "dev"

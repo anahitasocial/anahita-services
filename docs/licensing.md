@@ -6,11 +6,14 @@ anybody can build on it, in any language, under any licence.
 
 | Part | Licence | File |
 | --- | --- | --- |
-| The services, `anahita-libs`, and everything else in this repository but the protocol definitions and the examples | GNU Affero General Public License, version 3 only (`AGPL-3.0-only`) | [`LICENSE`](../LICENSE) |
+| The services, `anahita-libs`, and everything else in this repository but the protocol definitions, the examples, the API reference and the documentation | GNU Affero General Public License, version 3 only (`AGPL-3.0-only`) | [`LICENSE`](../LICENSE) |
 | The gRPC and protocol buffer definitions in `anahita-libs/proto` (22 `.proto` files), and the code generated from them | Apache License 2.0 (`Apache-2.0`) | [`anahita-libs/proto/LICENSE`](../anahita-libs/proto/LICENSE) |
 | The examples in `examples/`, made to be copied | Apache License 2.0 | [`examples/LICENSE`](../examples/LICENSE) |
+| The API reference, `docs/api`, so that a client made from it may be under any licence | Apache License 2.0 | [`docs/api/LICENSE`](api/LICENSE) |
+| The documentation: `docs/` but for `docs/api`, and the Markdown files at the top | Creative Commons Attribution 4.0 (`CC-BY-4.0`); the commands, settings and code in it also under Apache 2.0 | [`LICENSE-DOCS`](../LICENSE-DOCS) |
 | The web app, [anahita-web](https://github.com/anahitasocial/anahita-web) | MIT | its `LICENSE` |
 | The MCP server for the docs, [anahita-mcp](https://github.com/anahitasocial/anahita-mcp) | MIT | its `LICENSE` |
+| The documentation of anahita-web, anahita-recipes and anahita-mcp | CC BY 4.0; the commands, settings and code in it also under MIT | each one's `LICENSE-DOCS` |
 
 Copyright 2008–2026 Rastin Mehr Design Studio Inc. (rmd studio). This page
 explains the licences; it is not legal advice, and the licence texts are

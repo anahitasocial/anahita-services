@@ -1483,8 +1483,8 @@
   "info": {
     "description": "Liking a post or a reply, and who has liked it.",
     "license": {
-      "identifier": "AGPL-3.0-only",
-      "name": "GNU Affero General Public License v3.0 only"
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
     },
     "title": "Likes",
     "version": "dev"

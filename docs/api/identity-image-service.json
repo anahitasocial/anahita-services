@@ -80,8 +80,8 @@
   "info": {
     "description": "A profile's photo, which stands for it, and the cover photo across the top of a profile or a post. The code calls the first an avatar.",
     "license": {
-      "identifier": "AGPL-3.0-only",
-      "name": "GNU Affero General Public License v3.0 only"
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
     },
     "title": "Profile and cover photos",
     "version": "dev"

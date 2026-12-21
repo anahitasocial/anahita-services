@@ -727,8 +727,8 @@
   "info": {
     "description": "Who follows whom, asking to follow a profile that is not open to all, invitations to follow a group or an event, blocks, and mutes (permissions.md).",
     "license": {
-      "identifier": "AGPL-3.0-only",
-      "name": "GNU Affero General Public License v3.0 only"
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
     },
     "title": "Following, blocking and muting",
     "version": "dev"

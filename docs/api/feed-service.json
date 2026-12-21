@@ -1654,8 +1654,8 @@
   "info": {
     "description": "The home feed and a profile's posts, custom feeds that a person makes and names (feeds.md), and reposts.",
     "license": {
-      "identifier": "AGPL-3.0-only",
-      "name": "GNU Affero General Public License v3.0 only"
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
     },
     "title": "Feeds",
     "version": "dev"

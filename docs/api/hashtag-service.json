@@ -1300,8 +1300,8 @@
   "info": {
     "description": "The hashtags written in posts, and the posts each one is in.",
     "license": {
-      "identifier": "AGPL-3.0-only",
-      "name": "GNU Affero General Public License v3.0 only"
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
     },
     "title": "Hashtags",
     "version": "dev"

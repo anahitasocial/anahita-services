@@ -95,6 +95,8 @@ a public issue.
 | --- | --- |
 | The services and `anahita-libs` | [GNU AGPL-3.0](LICENSE): anyone may run, change and share them; whoever runs a changed version for others offers those people its source |
 | The gRPC and protocol buffer definitions, `anahita-libs/proto` | [Apache 2.0](anahita-libs/proto/LICENSE): talk to Anahita's services from your own, in any language, under any licence |
+| The API reference, `docs/api` | [Apache 2.0](docs/api/LICENSE): make a client from it under any licence |
+| The documentation, `docs/` and these pages | [CC BY 4.0](LICENSE-DOCS): copy, translate and adapt it, crediting rmd studio; the commands and code in it also under Apache 2.0 |
 
 [Licensing](docs/licensing.md) says what this means for running a server and
 for building on Anahita. Copyright 2008–2026 Rastin Mehr Design Studio Inc.
