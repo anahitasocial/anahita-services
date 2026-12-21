@@ -1,7 +1,7 @@
 # Research papers, and the citations between them
 
-*Roadmap row 237 of anahita-web. Asked for by the user on 2026-12-21;
-planned, not scheduled.*
+*Roadmap row 237 of anahita-web. Asked for by the user on 2026-12-21. To be
+decided: a first sketch, its scope and time not settled.*
 
 ## The question
 
@@ -134,7 +134,7 @@ Three ways, each proving something different:
 that it was reviewed, or who wrote it. Its authors are shown by their ORCID
 iDs, checked against ORCID.
 
-## Size
+## Size, a first guess
 
 | Phase | What | Days |
 | --- | --- | --- |
@@ -164,3 +164,11 @@ version; and being told one's post was cited (row 241), the notification
 this plan's citations use. Then groups on the fediverse (row 73, done) and verified domains (row 63, done)
 for phase 2; Anahita as an AT Protocol server (row 72) for phase 4; Content
 Credentials (row 131) for C2PA.
+
+## Status
+
+| Item | Where it stands |
+| --- | --- |
+| Sketch | ✅ 2026-12-21 |
+| Scope and time | ⬜ to be decided |
+| Phases 1 to 4 | ⬜ |
