@@ -15,7 +15,7 @@ on it.
 | 3 | Sign-ups, invites, OAuth and reports recorded | ✅ |
 | 4 | Servers recorded | ✅ |
 | 5 | Read: `GET /moderation-log` | ✅ |
-| 6 | Web: the Log tab under Administration | ⬜ |
+| 6 | Web: the Log tab under Administration | ✅ |
 | 7 | Docs | ⬜ |
 
 ## What there is
