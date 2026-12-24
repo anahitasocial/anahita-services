@@ -476,6 +476,9 @@ func (w *Worker) make(ctx context.Context, upload *repositories.Upload, dir stri
 	if err := w.keepCaptions(ctx, upload, info, container, source, dir, folder, video); err != nil {
 		return video, err
 	}
+	if err := w.keepGivenCaptions(ctx, upload, dir, folder, video); err != nil {
+		return video, err
+	}
 
 	poster := filepath.Join(dir, "poster.jpg")
 	if err := w.Encoder.Poster(ctx, container, source, poster, info); err != nil {
@@ -527,6 +530,48 @@ func (w *Worker) keepCaptions(ctx context.Context, upload *repositories.Upload, 
 			Bytes: size,
 		})
 		_ = os.Remove(out)
+	}
+	return nil
+}
+
+// keepGivenCaptions keeps the caption files added to the video while it
+// was sent, checked and made WebVTT then: each in place of a track of its
+// language the file carried, or after them. One that cannot be read is
+// left out; only a failure to store one fails the video. What was sent is
+// let go once kept.
+func (w *Worker) keepGivenCaptions(ctx context.Context, upload *repositories.Upload, dir, folder string, video *videos.Video) error {
+	given := videos.GivenCaptions(upload.Captions)
+	if len(given) == 0 {
+		return nil
+	}
+	keys := make([]string, 0, len(given))
+	for _, each := range given {
+		keys = append(keys, each.Key)
+	}
+	defer w.remove(keys)
+
+	for _, each := range given {
+		n := videos.WithCaption(video.Captions, each.Lang)
+		if n == 0 {
+			break
+		}
+		local := filepath.Join(dir, "captions-given.vtt")
+		if err := w.fetchUpTo(ctx, each.Key, local, videos.CaptionMaxBytes); err != nil {
+			log.Printf("video %s: captions in %s left out: %v", upload.ID, each.Lang, err)
+			continue
+		}
+		key := videos.CaptionsKey(folder, n)
+		size, err := w.store(ctx, local, key, videos.MimeCaptions)
+		_ = os.Remove(local)
+		if err != nil {
+			return err
+		}
+		kept := videos.Caption{Lang: each.Lang, Key: key, Bytes: size}
+		if n <= len(video.Captions) {
+			video.Captions[n-1] = kept
+		} else {
+			video.Captions = append(video.Captions, kept)
+		}
 	}
 	return nil
 }

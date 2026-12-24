@@ -33,11 +33,13 @@ func (h *Handlers) InternalRoutes() http.Handler {
 // or a channel's, since its posts go there too, as one post each, whoever
 // they are for (anahita-web row 224); 0, no limit of this service's, for
 // any other, and where nothing is written to Bluesky. As the composer
-// counts (the settings' connected and not broken).
+// counts (the settings' connected and not broken). With it, the 20,000
+// bytes a caption file of its videos may be (row 231), which holds only
+// the posts that go to Bluesky: the service asking decides which.
 func (h *Handlers) internalPostLimit(w http.ResponseWriter, r *http.Request) {
 	profileID, _ := strconv.ParseInt(r.URL.Query().Get("profile_id"), 10, 64)
 	if profileID <= 0 || !h.canWrite() {
-		servicecalls.AnswerPostLimit(w, 0)
+		servicecalls.AnswerPostLimit(w, servicecalls.PostLimit{})
 		return
 	}
 	account, err := h.Accounts.Read(profileID)
@@ -47,10 +49,10 @@ func (h *Handlers) internalPostLimit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if account == nil || account.BrokenAt != nil {
-		servicecalls.AnswerPostLimit(w, 0)
+		servicecalls.AnswerPostLimit(w, servicecalls.PostLimit{})
 		return
 	}
-	servicecalls.AnswerPostLimit(w, bsky.PostMax)
+	servicecalls.AnswerPostLimit(w, servicecalls.PostLimit{MaxLength: bsky.PostMax, CaptionMaxBytes: bsky.CaptionMaxBytes})
 }
 
 // internalPerson finds somebody by their handle, alice.bsky.social, and

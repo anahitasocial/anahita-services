@@ -2549,7 +2549,7 @@ server never splits a post.
 | What | Where |
 | --- | --- |
 | Whose limit | The profile a post is written as: a person on their own profile, a channel on its own (`handlers.OwnPost`); a reply's writer, a person or the channel it is written as (`handlers.OwnReply`). A post a person writes on a group or an event is not held to theirs, since it does not go to Bluesky |
-| Who says | atproto-service, asked by text-, photo- and video-service over the installation's own calls (`GET /internal/post-limits?profile_id=`, `servicecalls.PostLimitsPath`): 300 while the account is connected and working, nothing otherwise, and nothing where the installation writes nothing to Bluesky (`internal.go`) |
+| Who says | atproto-service, asked by text-, photo- and video-service over the installation's own calls (`GET /internal/post-limits?profile_id=`, `servicecalls.PostLimitsPath`): 300 while the account is connected and working, nothing otherwise, and nothing where the installation writes nothing to Bluesky (`internal.go`). With it, `caption_max_bytes`, the 20,000 bytes a video's caption file may be in a post that goes to Bluesky (roadmap row 231; [Videos](videos.md#captions)) |
 | When it is asked | Only for words longer than 300 (`posts.ShortestElsewhere`), so most posts are never asked about (`handlers.TooLong`) |
 | Where it cannot be asked | An installation without atproto-service, or while it is down: posts are held to 500 as everywhere, and one longer than 300 is cut there, with a card back here |
 | Where it is | `anahita-libs/posts/limits.go`, `anahita-libs/handlers/post_limit.go` |

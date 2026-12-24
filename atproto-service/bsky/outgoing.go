@@ -21,6 +21,10 @@ import (
 // PostMax is how long a post may be, in letters.
 const PostMax = 300
 
+// CaptionMaxBytes is how large a video's caption file may be, in bytes
+// (app.bsky.embed.video's captions).
+const CaptionMaxBytes = 20000
+
 // OutPost is a post as it is written to Bluesky.
 type OutPost struct {
 	Type      string     `json:"$type"`

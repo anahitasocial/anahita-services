@@ -12,6 +12,11 @@ Releases before v1.0.17 are described on GitHub, under
 
 ## Embryo
 
+### Upgrading
+
+- Migration `20261223000001_video_uploads_captions`, run by the migration
+  job, adds `captions` to `video_uploads`.
+
 ### Added
 
 - A video uploaded with captions or subtitles in it (SubRip, MP4 text,
@@ -19,6 +24,11 @@ Releases before v1.0.17 are described on GitHub, under
   the video's `captions` lists them, and `GET
   /videos/:id/files/captions-<n>.vtt` answers with each to those who may
   see the post.
+- A caption file, `.vtt` or `.srt`, may be added to a video while it is
+  sent, with its language (`POST /videos/uploads/:id/captions`), in place
+  of the file's own track in that language. It may be as large as 1 MB,
+  or 20,000 bytes in a post that goes to Bluesky; atproto-service's
+  `/internal/post-limits` says `caption_max_bytes`.
 
 ### Changed
 

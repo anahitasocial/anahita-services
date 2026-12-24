@@ -61,8 +61,27 @@ func (l *Limits) For(ctx context.Context, profileID int64) int {
 		log.Printf("post limits: asking of %d: %v", profileID, err)
 		return MaxLength
 	}
-	if limit <= 0 || limit > MaxLength {
+	if limit.MaxLength <= 0 || limit.MaxLength > MaxLength {
 		return MaxLength
 	}
-	return limit
+	return limit.MaxLength
+}
+
+// CaptionMax is how large, in bytes, a caption file of a video the profile
+// posts to its networks may be (anahita-web roadmap row 231): Bluesky's
+// 20,000 where it has a Bluesky account connected, or 0 where no network
+// limits it, and where atproto-service cannot be asked. Whether a post
+// goes there at all is the caller's to say.
+func (l *Limits) CaptionMax(ctx context.Context, profileID int64) int64 {
+	if l == nil || profileID <= 0 {
+		return 0
+	}
+	ctx, cancel := context.WithTimeout(ctx, limitTimeout)
+	defer cancel()
+	limit, err := l.calls.PostLimit(ctx, l.host, profileID)
+	if err != nil {
+		log.Printf("caption limits: asking of %d: %v", profileID, err)
+		return 0
+	}
+	return limit.CaptionMaxBytes
 }

@@ -5,7 +5,6 @@ import (
 	"anahita-libs/photos"
 	"anahita-libs/responses"
 	"anahita-libs/threads"
-	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -637,25 +636,8 @@ func (h *videoHandler) UploadCover(c echo.Context) error {
 	}
 
 	key := videos.GivenCoverKey(videos.Folder(upload.OwnerID, upload.ID))
-	address, err := h.Srv.Transfers.StoreURL(key, kind)
-	if err != nil {
+	if err := h.putGiven(c.Request().Context(), upload.ID, key, kind, picture); err != nil {
 		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
-	}
-	req, err := http.NewRequestWithContext(c.Request().Context(), http.MethodPut, address, bytes.NewReader(picture))
-	if err != nil {
-		return c.NoContent(http.StatusInternalServerError)
-	}
-	req.ContentLength = int64(len(picture))
-	req.Header.Set("Content-Type", kind)
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
-	}
-	res.Body.Close()
-	if res.StatusCode >= 300 {
-		log.Printf("upload %s: its cover answered %d", upload.ID, res.StatusCode)
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	return c.NoContent(http.StatusNoContent)
@@ -774,6 +756,14 @@ func (h *videoHandler) letGo(upload *repositories.Upload) {
 		}
 	}
 	keys := []string{upload.SourceKey}
+	// What was sent with it, for the worker: a sound's cover, a video's
+	// caption files.
+	if upload.Kind == videos.KindAudio {
+		keys = append(keys, videos.GivenCoverKey(videos.Folder(upload.OwnerID, upload.ID)))
+	}
+	for _, each := range videos.GivenCaptions(upload.Captions) {
+		keys = append(keys, each.Key)
+	}
 	if upload.Made != "" {
 		made := &videos.Audio{}
 		if err := json.Unmarshal([]byte(upload.Made), made); err == nil {

@@ -51,6 +51,10 @@ type Upload struct {
 	RecordingName   string
 	FileName        string
 	Made            string
+	// Caption files its uploader added to a video while sending it
+	// (anahita-web roadmap row 231), as JSON (videos.GivenCaptions): each
+	// one's language and where it waits in storage, for the worker.
+	Captions        string
 	Status          string
 	SourceKey       string
 	StorageUploadID string
@@ -95,6 +99,7 @@ const uploadColumns = `
     recording_name,
     file_name,
     made,
+    captions,
     status,
     source_key,
     storage_upload_id,
@@ -187,6 +192,14 @@ SET status = 'made',
     updated_at = ?
 WHERE id = ?
   AND status = 'processing'`
+
+// The caption files added to a video while it is sent: only then.
+const uploadSetCaptions = `
+UPDATE video_uploads
+SET captions = ?,
+    updated_at = ?
+WHERE id = ?
+  AND status = 'uploading'`
 
 // An album's uploads, in order, held while it is decided whether its
 // post may be made now.
@@ -390,6 +403,8 @@ type UploadsInterface interface {
 	// An audio album's (anahita-web row 205). ToMade keeps a recording
 	// made, with what was made, until the rest of its album is.
 	ToMade(id, made string) error
+	// The caption files added to a video while it is sent (row 231).
+	SetCaptions(id, captions string) error
 	// TakeAlbum takes an album's recordings made, to make its post, when
 	// all it was begun with are done, or, `waited`, whatever is missing;
 	// nil when its post is not to be made now, or by another. Its uploads
@@ -455,7 +470,7 @@ func scanUpload(row scanner) (*Upload, error) {
 	err := row.Scan(
 		&u.ID, &u.PersonID, &u.OwnerID, &u.Kind, &u.Name, &u.Body, &u.Access, &u.Language,
 		&u.ReplyAccess, &u.QuotePolicy, &u.AllowDownload, &u.Warning, &u.WarningText, &u.LibraryOnly, &u.ParentID, &u.AfterUploadID, &u.ThreadAfter,
-		&u.AlbumID, &u.AlbumPosition, &u.AlbumSize, &u.RecordingName, &u.FileName, &u.Made, &u.Status, &u.SourceKey, &u.StorageUploadID,
+		&u.AlbumID, &u.AlbumPosition, &u.AlbumSize, &u.RecordingName, &u.FileName, &u.Made, &u.Captions, &u.Status, &u.SourceKey, &u.StorageUploadID,
 		&u.DeclaredBytes, &u.SizeBytes, &u.NodeID, &u.Error, &u.Progress, &u.Taken, &u.Attempts,
 		&u.CreatedAt, &u.UpdatedAt)
 	if err != nil {
@@ -639,6 +654,12 @@ func (r *UploadsRepo) StopThreads(reason string) (int64, error) {
 		}
 	}
 	return all, nil
+}
+
+// SetCaptions keeps the caption files added to a video while it is sent:
+// ErrNotInState once it is all sent.
+func (r *UploadsRepo) SetCaptions(id, captions string) error {
+	return r.change(uploadSetCaptions, captions, r.now(), id)
 }
 
 func (r *UploadsRepo) ToMade(id, made string) error {

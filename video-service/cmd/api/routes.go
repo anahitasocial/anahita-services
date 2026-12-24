@@ -121,6 +121,21 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusRequestEntityTooLarge, responses.Refusal{}, "`too_large`").
 		Sends(http.StatusUnsupportedMediaType, responses.Refusal{}, "`not_a_picture`")
 
+	videos.POST("/uploads/:id/captions", r.handler.Video.UploadCaptions, r.authorize).
+		Summary("A caption file, while the video is sent").
+		Describe("Captions or subtitles made elsewhere, a WebVTT or SRT file, as the multipart "+
+			"field `file`, with its language as `lang` (BCP 47), before the upload is complete. "+
+			"Made WebVTT, and kept with the video in place of a track of the same language the "+
+			"file carries; sent again in a language, the last is kept. Up to 20 a video.").
+		Viewer(apidoc.SignedIn).
+		Takes(&handlers.UploadRef{}).
+		Unbound().
+		Sends(http.StatusNoContent, nil).
+		Refuses(http.StatusNotFound, mine).
+		Sends(http.StatusConflict, responses.Refusal{},
+			"`not_a_video`: it is a sound; `not_uploading`: it is not being sent any more").
+		Sends(http.StatusUnprocessableEntity, handlers.UploadTooLarge{}, handlers.CaptionsWhy)
+
 	videos.POST("/uploads/:id/complete", r.handler.Video.UploadComplete, r.authorize).
 		Summary("Say every part is sent").
 		Describe("The worker then makes the post. Said twice, the answer is how it stands.").

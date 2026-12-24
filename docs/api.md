@@ -124,6 +124,7 @@ longer one is refused with `400`.
 | What an article or a topic says; an event's details | 8,000 | Mastodon shows a post of any length from another server |
 | A location's name | 100 | |
 | An image's description, written here | 2,000 | Bluesky's own app. One from another server is kept up to 10,000, Mastodon's |
+| A video's caption file, added in the composer | 1 MB; 20,000 bytes in a post that goes to Bluesky; 20 a video | Bluesky's, where the post goes there: a post is held to the smallest limit of the networks it goes to. Refused past it with 422 and `captions_too_large`, with `max_bytes` ([Videos](videos.md#captions)) |
 
 The numbers are `anahita-libs/constants/limits.go`, mirrored in the web
 app's `src/constants/limits.js`; `requests/limits_test.go` holds the shared

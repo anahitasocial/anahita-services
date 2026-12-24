@@ -5,7 +5,7 @@ package handlers
 // UploadTooLarge refuses a video, a GIF or an animated PNG larger than the
 // installation takes, and says how large it may be.
 type UploadTooLarge struct {
-	// Always `too_large`.
+	// `too_large`, or `captions_too_large` for a caption file.
 	Error string `json:"error"`
 	// The most it may be, in bytes.
 	MaxBytes int64 `json:"max_bytes"`

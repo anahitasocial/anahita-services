@@ -22,8 +22,8 @@ type Env struct {
 	Elsewhere repositories.ElsewhereInterface
 	Refused   func(host string) bool
 	// How long a profile's posts may be, where a network it posts to takes
-	// less than posts.MaxLength (anahita-web row 224): asked of
-	// atproto-service.
+	// less than posts.MaxLength (anahita-web row 224), and how large its
+	// videos' caption files (row 231): asked of atproto-service.
 	Limits an_handlers.PostLimits
 }
 

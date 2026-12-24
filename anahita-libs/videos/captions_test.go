@@ -1,6 +1,7 @@
 package videos
 
 import (
+	"fmt"
 	"testing"
 )
 
@@ -63,5 +64,52 @@ func TestCaptionsInAVideo(t *testing.T) {
 	back := FromMeta(meta)
 	if back == nil || len(back.Captions) != 1 || back.Captions[0].Lang != "en" || back.Captions[0].Bytes != 900 {
 		t.Errorf("back: %+v", back)
+	}
+}
+
+// A caption file added again in a language replaces the one before; no
+// more than 20 are taken; and the list is kept and read back as it was.
+func TestGivenCaptionsAreOneALanguage(t *testing.T) {
+	given, ok := WithGivenCaption(nil, GivenCaption{Lang: "en", Key: "a", Bytes: 1})
+	if !ok {
+		t.Fatal("the first refused")
+	}
+	given, _ = WithGivenCaption(given, GivenCaption{Lang: "fr", Key: "b", Bytes: 2})
+	given, _ = WithGivenCaption(given, GivenCaption{Lang: "en", Key: "c", Bytes: 3})
+	if len(given) != 2 || given[0].Lang != "fr" || given[1].Key != "c" {
+		t.Fatalf("%+v", given)
+	}
+	back := GivenCaptions(KeptGivenCaptions(given))
+	if len(back) != 2 || back[1] != given[1] {
+		t.Fatalf("read back: %+v", back)
+	}
+	if GivenCaptions("") != nil || GivenCaptions("{") != nil || KeptGivenCaptions(nil) != "" {
+		t.Fatal("none is none")
+	}
+
+	full := []GivenCaption{}
+	for i := 0; i < CaptionsMax; i++ {
+		full = append(full, GivenCaption{Lang: fmt.Sprintf("x%d", i)})
+	}
+	if _, ok := WithGivenCaption(full, GivenCaption{Lang: "de"}); ok {
+		t.Fatal("a 21st taken")
+	}
+	if replaced, ok := WithGivenCaption(full, GivenCaption{Lang: "x3", Key: "new"}); !ok || replaced[CaptionsMax-1].Key != "new" {
+		t.Fatal("one in a language there not replaced when full")
+	}
+}
+
+// A track added in a language the video has already takes its number; any
+// other comes after, while there is room.
+func TestAnAddedTrackTakesTheNumberOfItsLanguage(t *testing.T) {
+	captions := []Caption{{Lang: "en"}, {}, {Lang: "fr"}}
+	for lang, want := range map[string]int{"fr": 3, "en": 1, "de": 4, "": 4} {
+		if got := WithCaption(captions, lang); got != want {
+			t.Errorf("%q: %d, want %d", lang, got, want)
+		}
+	}
+	full := make([]Caption, CaptionsMax)
+	if WithCaption(full, "de") != 0 {
+		t.Fatal("room found in a full list")
 	}
 }

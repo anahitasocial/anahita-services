@@ -1208,6 +1208,10 @@ CREATE TABLE IF NOT EXISTS video_uploads (
     `recording_name` varchar(255) NOT NULL DEFAULT '',
     `file_name` varchar(255) NOT NULL DEFAULT '',
     `made` mediumtext NOT NULL DEFAULT (''),
+    -- Caption files added to a video while it was sent (anahita-web
+    -- roadmap row 231), as JSON, '' for none: each one's language and
+    -- where it waits in storage for the worker.
+    `captions` mediumtext NOT NULL DEFAULT (''),
     -- 'uploading' while the browser sends it, 'processing' once it is all
     -- there and waiting for or with a worker, 'made' for a recording made
     -- and waiting for the rest of its album, then 'ready', 'failed', or

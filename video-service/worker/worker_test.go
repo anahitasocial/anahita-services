@@ -435,6 +435,51 @@ func TestTheTextTracksOfAVideoAreKept(t *testing.T) {
 	}
 }
 
+// A caption file added in the composer takes the place of the file's own
+// track in its language, or comes after them; what was sent is let go.
+func TestCaptionFilesAddedAreKeptWithTheVideo(t *testing.T) {
+	f := newFixture(t)
+	f.encoder.info.Texts = []encode.TextTrack{{Index: 0, Language: "eng"}, {Index: 1, Language: "fre"}}
+	f.encoder.captions = map[int]string{
+		0: "WEBVTT\n\n00:01.000 --> 00:02.000\nHello\n",
+		1: "WEBVTT\n\n00:01.000 --> 00:02.000\nBonjour\n",
+	}
+	folder := videos.Folder(9, f.uploads.upload.ID)
+	french := "WEBVTT\n\n00:01.000 --> 00:02.000\nSalut\n"
+	german := "WEBVTT\n\n00:01.000 --> 00:02.000\nHallo\n"
+	given := []videos.GivenCaption{
+		{Lang: "fr", Key: videos.GivenCaptionKey(folder, "fr"), Bytes: int64(len(french))},
+		{Lang: "de", Key: videos.GivenCaptionKey(folder, "de"), Bytes: int64(len(german))},
+		// Never arrived: left out.
+		{Lang: "es", Key: videos.GivenCaptionKey(folder, "es"), Bytes: 10},
+	}
+	f.uploads.upload.Captions = videos.KeptGivenCaptions(given)
+	f.store.kept[given[0].Key] = []byte(french)
+	f.store.kept[given[1].Key] = []byte(german)
+
+	if worked, err := f.worker.Once(); err != nil || !worked {
+		t.Fatalf("worked %v %v", worked, err)
+	}
+	video := videos.FromMeta(f.posts.added[0].Meta)
+	if video == nil || len(video.Captions) != 3 {
+		t.Fatalf("captions: %+v", video)
+	}
+	for i, want := range []struct{ lang, words string }{{"en", "Hello"}, {"fr", "Salut"}, {"de", "Hallo"}} {
+		got := video.Captions[i]
+		if got.Lang != want.lang || got.Key != videos.CaptionsKey(folder, i+1) {
+			t.Errorf("%d: %+v", i, got)
+		}
+		if body := string(f.store.kept[got.Key]); !strings.Contains(body, want.words) {
+			t.Errorf("%d holds %q", i, body)
+		}
+	}
+	for _, each := range given {
+		if _, there := f.store.kept[each.Key]; there {
+			t.Errorf("%s not let go", each.Key)
+		}
+	}
+}
+
 func TestWhatIsNotAVideoIsRefusedForGood(t *testing.T) {
 	for reason, probeErr := range map[string]error{
 		constants.FailedNotAVideo: encode.ErrNotAVideo,

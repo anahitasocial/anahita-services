@@ -1,6 +1,7 @@
 package videos
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -72,4 +73,76 @@ func CaptionLang(given string) string {
 		return ""
 	}
 	return tag.String()
+}
+
+// GivenCaption is a caption file its uploader added to a video while
+// sending it, waiting in storage, as WebVTT, for the worker to keep it with
+// the video. One a language: added again, the last is kept.
+type GivenCaption struct {
+	Lang  string `json:"lang"`
+	Key   string `json:"key"`
+	Bytes int64  `json:"bytes"`
+}
+
+// GivenCaptionKey is where a caption file added while uploading waits,
+// beside the upload, for its language.
+func GivenCaptionKey(folder, lang string) string {
+	return folder + "captions-given-" + lang + ".vtt"
+}
+
+// GivenCaptions reads what an upload keeps of them: none for "" or what
+// cannot be read.
+func GivenCaptions(kept string) []GivenCaption {
+	if kept == "" {
+		return nil
+	}
+	var given []GivenCaption
+	if err := json.Unmarshal([]byte(kept), &given); err != nil {
+		return nil
+	}
+	return given
+}
+
+// WithGivenCaption is the list with one more, in place of any in the same
+// language, and whether it was taken: no more than CaptionsMax.
+func WithGivenCaption(given []GivenCaption, added GivenCaption) ([]GivenCaption, bool) {
+	out := make([]GivenCaption, 0, len(given)+1)
+	for _, each := range given {
+		if each.Lang != added.Lang {
+			out = append(out, each)
+		}
+	}
+	if len(out) >= CaptionsMax {
+		return given, false
+	}
+	return append(out, added), true
+}
+
+// KeptGivenCaptions is the list as an upload keeps it.
+func KeptGivenCaptions(given []GivenCaption) string {
+	if len(given) == 0 {
+		return ""
+	}
+	raw, err := json.Marshal(given)
+	if err != nil {
+		return ""
+	}
+	return string(raw)
+}
+
+// WithCaption puts a track among a video's: in place of one in the same
+// language, which it is stored over, or after them, numbered next. The
+// number it is to be kept under, from 1, or 0 when there is no room.
+func WithCaption(captions []Caption, lang string) int {
+	if lang != "" {
+		for i, each := range captions {
+			if each.Lang == lang {
+				return i + 1
+			}
+		}
+	}
+	if len(captions) >= CaptionsMax {
+		return 0
+	}
+	return len(captions) + 1
 }

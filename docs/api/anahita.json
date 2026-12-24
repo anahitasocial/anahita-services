@@ -9610,7 +9610,7 @@
         "description": "UploadTooLarge refuses a video, a GIF or an animated PNG larger than the installation takes, and says how large it may be.",
         "properties": {
           "error": {
-            "description": "Always `too_large`.",
+            "description": "`too_large`, or `captions_too_large` for a caption file.",
             "type": "string"
           },
           "max_bytes": {
@@ -51254,6 +51254,66 @@
           "video-service"
         ],
         "x-handler": "video/cmd/api/handlers.(*videoHandler).UploadRead",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/videos/uploads/{id}/captions": {
+      "post": {
+        "description": "Captions or subtitles made elsewhere, a WebVTT or SRT file, as the multipart field `file`, with its language as `lang` (BCP 47), before the upload is complete. Made WebVTT, and kept with the video in place of a track of the same language the file carries; sent again in a language, the last is kept. Up to 20 a video.\n\nWho may call it: somebody signed in.",
+        "operationId": "postVideosUploadsByIdCaptions",
+        "parameters": [
+          {
+            "description": "The upload's id, as its start answered.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "404": {
+            "description": "there is no such upload of the viewer's"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`not_a_video`: it is a sound; `not_uploading`: it is not being sent any more"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/video.UploadTooLarge"
+                }
+              }
+            },
+            "description": "`captions_too_large`, with `max_bytes`: larger than the post may have, 20,000 bytes where it goes to Bluesky, 1 MB where it does not; `not_captions`: neither WebVTT nor SRT; `caption_language`: no language; `too_many_captions`: twenty already"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A caption file, while the video is sent",
+        "tags": [
+          "video-service"
+        ],
+        "x-handler": "video/cmd/api/handlers.(*videoHandler).UploadCaptions",
         "x-viewer": "signed_in"
       }
     },

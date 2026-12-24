@@ -97,11 +97,11 @@ func TestAPostLimitComesBack(t *testing.T) {
 	mux.HandleFunc("GET "+PostLimitsPath, func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Query().Get("profile_id") {
 		case "7":
-			AnswerPostLimit(w, 300)
+			AnswerPostLimit(w, PostLimit{MaxLength: 300, CaptionMaxBytes: 20000})
 		case "9":
 			http.Error(w, "", http.StatusInternalServerError)
 		default:
-			AnswerPostLimit(w, 0)
+			AnswerPostLimit(w, PostLimit{})
 		}
 	})
 	server := httptest.NewServer(mux)
@@ -111,10 +111,10 @@ func TestAPostLimitComesBack(t *testing.T) {
 	client := &Client{http: &http.Client{Timeout: time.Second}, scheme: "http", port: port}
 	ctx := context.Background()
 
-	if limit, err := client.PostLimit(ctx, host, 7); err != nil || limit != 300 {
+	if limit, err := client.PostLimit(ctx, host, 7); err != nil || limit.MaxLength != 300 || limit.CaptionMaxBytes != 20000 {
 		t.Errorf("connected: %d %v, want 300", limit, err)
 	}
-	if limit, err := client.PostLimit(ctx, host, 8); err != nil || limit != 0 {
+	if limit, err := client.PostLimit(ctx, host, 8); err != nil || limit != (PostLimit{}) {
 		t.Errorf("not connected: %d %v, want 0", limit, err)
 	}
 	if _, err := client.PostLimit(ctx, host, 9); !errors.Is(err, ErrFailed) {
