@@ -329,3 +329,51 @@ func TestFfmpegLabelsASoundAnM4A(t *testing.T) {
 		t.Errorf("still quiet: %v dB", level)
 	}
 }
+
+// A video's text tracks, in an MKV (SRT) and an MP4 (its own, mov_text),
+// listed with their language and made WebVTT (roadmap row 231 of
+// anahita-web).
+func TestFfmpegKeepsTheTextTracksOfARealVideo(t *testing.T) {
+	ffmpegOrSkip(t)
+	dir := t.TempDir()
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+
+	subs := filepath.Join(dir, "words.srt")
+	if err := os.WriteFile(subs, []byte("1\n00:00:00,500 --> 00:00:02,000\nBonjour\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	video := sample(t, dir, "plain.mp4")
+	for name, codec := range map[string]string{"words.mkv": "srt", "words.mp4": "mov_text"} {
+		out := filepath.Join(dir, name)
+		args := []string{"-nostdin", "-loglevel", "error", "-y", "-i", video, "-i", subs,
+			"-map", "0", "-map", "1", "-c", "copy", "-c:s", codec,
+			"-metadata:s:s:0", "language=fre", out}
+		if output, err := exec.Command("ffmpeg", args...).CombinedOutput(); err != nil {
+			t.Fatalf("%s: %v: %s", name, err, output)
+		}
+		bare := filepath.Join(dir, "upload")
+		if err := os.Rename(out, bare); err != nil {
+			t.Fatal(err)
+		}
+
+		info, container, err := Probe(ctx, bare, 600, 30)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if len(info.Texts) != 1 || info.Texts[0].Language != "fre" {
+			t.Fatalf("%s: texts %+v", name, info.Texts)
+		}
+		vtt := filepath.Join(dir, "captions-1.vtt")
+		if err := Captions(ctx, container, bare, vtt, info.Texts[0].Index); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		made, err := os.ReadFile(vtt)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !regexp.MustCompile(`(?s)^WEBVTT\n.*00:00\.500 --> 00:02\.000\nBonjour`).Match(made) {
+			t.Errorf("%s: made %q", name, made)
+		}
+	}
+}

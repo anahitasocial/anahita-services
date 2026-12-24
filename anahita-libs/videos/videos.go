@@ -66,6 +66,8 @@ type Video struct {
 	// Made of a GIF or an animated PNG: a silent clip played on a loop,
 	// with no controls, as the picture it was.
 	Loop bool `json:"loop,omitempty"`
+	// Its words, in the order they are offered (captions.go).
+	Captions []Caption `json:"captions,omitempty"`
 }
 
 // Folder is where one video's files are kept: under the profile it was
@@ -138,12 +140,15 @@ func (v *Video) Keys() []string {
 		return nil
 	}
 
-	keys := make([]string, 0, len(v.Renditions)+1)
+	keys := make([]string, 0, len(v.Renditions)+1+len(v.Captions))
 	for _, rendition := range v.Renditions {
 		keys = append(keys, rendition.Key)
 	}
 	if v.Poster != "" {
 		keys = append(keys, v.Poster)
+	}
+	for _, caption := range v.Captions {
+		keys = append(keys, caption.Key)
 	}
 	return keys
 }

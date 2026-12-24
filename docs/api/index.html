@@ -100,7 +100,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">231</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">232</span></li>
 </ul>
 </nav>
 <main>
@@ -9548,7 +9548,7 @@ who may call it: anyone, signed in or not.">
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
-<tr><td><code>name</code> <span class="required">required</span></td><td>path</td><td>string</td><td>Which file: one size of the video, by its height (<code>720.mp4</code>), or <code>poster.jpg</code>; for an audio post <code>audio.m4a</code>, <code>cover.jpg</code>, <code>card.jpg</code> or <code>picture.jpg</code>, and for an album&#39;s recordings <code>audio-N.m4a</code> and <code>cover-N.jpg</code>.</td></tr>
+<tr><td><code>name</code> <span class="required">required</span></td><td>path</td><td>string</td><td>Which file: one size of the video, by its height (<code>720.mp4</code>), or <code>poster.jpg</code>, or its captions, <code>captions-N.vtt</code>, answered with the file itself; for an audio post <code>audio.m4a</code>, <code>cover.jpg</code>, <code>card.jpg</code> or <code>picture.jpg</code>, and for an album&#39;s recordings <code>audio-N.m4a</code> and <code>cover-N.jpg</code>.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -15738,18 +15738,31 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-Video" data-search="video duration files height loop poster width">
+<div class="route schema" id="schema-Video" data-search="video captions duration files height loop poster width">
 <h3>Video</h3>
 <p>What a video post plays: its sizes, largest first, and the still shown before it does.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
+<tr><td><code>captions</code></td><td>list of <a href="#schema-VideoCaptions">VideoCaptions</a></td><td>Its captions or subtitles, in the order they are offered.</td></tr>
 <tr><td><code>duration</code> <span class="required">always</span></td><td>number</td><td>How long it plays, in seconds.</td></tr>
 <tr><td><code>files</code> <span class="required">always</span></td><td>list of <a href="#schema-VideoFile">VideoFile</a> or null</td><td>Each size it can be played in, the largest first.</td></tr>
 <tr><td><code>height</code> <span class="required">always</span></td><td>integer</td><td>In pixels.</td></tr>
 <tr><td><code>loop</code></td><td>boolean</td><td>A GIF or an animated PNG: played silently, on a loop.</td></tr>
 <tr><td><code>poster</code></td><td>string</td><td>The picture shown before it plays: a path under the API.</td></tr>
 <tr><td><code>width</code> <span class="required">always</span></td><td>integer</td><td>In pixels: its shape, which a player can be laid out by before it loads.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-VideoCaptions" data-search="videocaptions label lang url">
+<h3>VideoCaptions</h3>
+<p>A track of a video&#39;s words, captions or subtitles, made elsewhere and shown by the browser&#39;s own controls (roadmap row 231 of anahita-web).</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td>string</td><td>What its file named it, when it did (<code>English SDH</code>).</td></tr>
+<tr><td><code>lang</code></td><td>string</td><td>Its language, BCP 47 (<code>en</code>, <code>pt-BR</code>); absent when nobody said.</td></tr>
+<tr><td><code>url</code> <span class="required">always</span></td><td>string</td><td>Where it is read from, as WebVTT: a path under the API, answered with the file itself for whoever may see the post.</td></tr>
 </tbody>
 </table>
 </div>

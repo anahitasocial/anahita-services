@@ -1767,6 +1767,13 @@
       "Video": {
         "description": "Video is what a video post plays: its sizes, largest first, and the still shown before it does.",
         "properties": {
+          "captions": {
+            "description": "Its captions or subtitles, in the order they are offered.",
+            "items": {
+              "$ref": "#/components/schemas/VideoCaptions"
+            },
+            "type": "array"
+          },
           "duration": {
             "description": "How long it plays, in seconds.",
             "type": "number"
@@ -1805,6 +1812,27 @@
           "width",
           "height",
           "files"
+        ],
+        "type": "object"
+      },
+      "VideoCaptions": {
+        "description": "VideoCaptions is a track of a video's words, captions or subtitles, made elsewhere and shown by the browser's own controls (roadmap row 231 of anahita-web).",
+        "properties": {
+          "label": {
+            "description": "What its file named it, when it did (`English SDH`).",
+            "type": "string"
+          },
+          "lang": {
+            "description": "Its language, BCP 47 (`en`, `pt-BR`); absent when nobody said.",
+            "type": "string"
+          },
+          "url": {
+            "description": "Where it is read from, as WebVTT: a path under the API, answered with the file itself for whoever may see the post.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
         ],
         "type": "object"
       },

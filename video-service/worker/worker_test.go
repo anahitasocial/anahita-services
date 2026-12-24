@@ -174,7 +174,7 @@ type fakeEncoder struct {
 	// How many chosen covers were made JPEGs.
 	pictures int
 	// How many sounds were made videos for Bluesky.
-	stills int
+	stills   int
 	info     *encode.Info
 	probeErr error
 	// "mov" unless said.
@@ -189,6 +189,8 @@ type fakeEncoder struct {
 	cover bool
 	// How long a sound plays: 183.4 seconds unless said.
 	soundSeconds float64
+	// What each text track is made, by its index; one not here fails.
+	captions map[int]string
 }
 
 func (f *fakeEncoder) Probe(ctx context.Context, path string, max, animationMax int) (*encode.Info, string, error) {
@@ -255,6 +257,14 @@ func (f *fakeEncoder) Peaks(ctx context.Context, path string, bars int) ([]int, 
 
 func (f *fakeEncoder) Poster(ctx context.Context, container, in, out string, info *encode.Info) error {
 	return os.WriteFile(out, []byte("a still"), 0o644)
+}
+
+func (f *fakeEncoder) Captions(ctx context.Context, container, in, out string, index int) error {
+	words, ok := f.captions[index]
+	if !ok {
+		return errors.New("not a text track")
+	}
+	return os.WriteFile(out, []byte(words), 0o644)
 }
 
 type fakePosts struct {
@@ -379,6 +389,49 @@ func TestAnUploadBecomesAPost(t *testing.T) {
 	// Nothing more to do.
 	if worked, _ := f.worker.Once(); worked {
 		t.Errorf("worked again")
+	}
+}
+
+// The text tracks a video file carries are kept as WebVTT beside its
+// sizes, with their language (roadmap row 231 of anahita-web). One that
+// cannot be made, or is too large, is left out, and the video is posted.
+func TestTheTextTracksOfAVideoAreKept(t *testing.T) {
+	f := newFixture(t)
+	f.encoder.info.Texts = []encode.TextTrack{
+		{Index: 0, Language: "eng", Title: "English SDH"},
+		{Index: 1, Language: "fre"},
+		{Index: 2, Language: "ger"},
+		{Index: 3},
+	}
+	f.encoder.captions = map[int]string{
+		0: "WEBVTT\n\n00:01.000 --> 00:02.000\nHello\n",
+		// 1 cannot be made.
+		2: strings.Repeat("x", videos.CaptionMaxBytes+1),
+		3: "WEBVTT\n\n00:01.000 --> 00:02.000\n[thunder]\n",
+	}
+
+	if worked, err := f.worker.Once(); err != nil || !worked {
+		t.Fatalf("worked %v %v", worked, err)
+	}
+	if f.uploads.upload.Status != videos.StatusReady {
+		t.Fatalf("the upload ended as %+v", f.uploads.upload)
+	}
+
+	folder := videos.Folder(9, f.uploads.upload.ID)
+	video := videos.FromMeta(f.posts.added[0].Meta)
+	if video == nil || len(video.Captions) != 2 {
+		t.Fatalf("captions: %+v", video)
+	}
+	if got := video.Captions[0]; got.Lang != "en" || got.Label != "English SDH" || got.Key != folder+"captions-1.vtt" || got.Bytes == 0 {
+		t.Errorf("first: %+v", got)
+	}
+	if got := video.Captions[1]; got.Lang != "" || got.Key != folder+"captions-2.vtt" {
+		t.Errorf("second: %+v", got)
+	}
+	for _, key := range []string{folder + "captions-1.vtt", folder + "captions-2.vtt"} {
+		if f.store.types[key] != "text/vtt" {
+			t.Errorf("%s kept as %q", key, f.store.types[key])
+		}
 	}
 }
 

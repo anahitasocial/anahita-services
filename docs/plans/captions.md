@@ -9,9 +9,9 @@ language. Planned on 2026-12-23. Roadmap row 231 of anahita-web.
 
 | Item | What | Status |
 | --- | --- | --- |
-| 1 | Tracks in an uploaded video kept as WebVTT | ⬜ |
+| 1 | Tracks in an uploaded video kept as WebVTT | ✅ |
 | 2 | A caption file added in the composer | ⬜ |
-| 3 | Served, and shown by the web app's player | ⬜ |
+| 3 | Served, and shown by the web app's player | ✅ |
 | 4 | Sent to Bluesky with the video | ⬜ |
 | 5 | Read from Bluesky | ⬜ |
 | 6 | Sent to and read from the fediverse | ⬜ |
@@ -69,14 +69,16 @@ What was settled with the user is at the end.
 
 ### 3. Served and shown
 
-1. `GET /videos/:id/files/captions-<n>.vtt`, as the sizes, and `captions`
-   in the API's answer for a video: `{lang, label, url}`.
+1. `GET /videos/:id/files/captions-<n>.vtt`, for whoever may see the post,
+   answered with the file itself, not sent on to storage as the sizes are,
+   and `captions` in the API's answer for a video: `{lang, label, url}`.
 2. The web app reads each track with its own request (axios, with the
    session) and gives the `<video>` a `<track>` for each, whose address
    is a `blob:` address made from what it read. A `blob:` address is the
-   page's own, so the `<video>` needs no `crossOrigin` and storage no CORS
-   rule for reading, on any server or recipe. The cost: a video's tracks
-   are read when it is shown, a few kilobytes each.
+   page's own, so the `<video>` needs no `crossOrigin`; and since the API
+   answers with the file, not a redirect to storage on another origin,
+   storage needs no CORS rule for reading, on any server or recipe. The
+   cost: a video's tracks are read when it is shown, a few kilobytes each.
 3. The browser's own controls offer them (CC), as `kind="subtitles"`; none
    is on unless the viewer's browser turns one on itself. The label is the
    track's own, or its language's name in the viewer's language

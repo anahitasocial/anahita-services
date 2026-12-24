@@ -58,8 +58,9 @@ const (
 	rawContentType = "application/octet-stream"
 )
 
-// WorkerTypes are what a worker may store: what it encodes.
-var WorkerTypes = []string{"video/mp4", "image/jpeg", "audio/mp4"}
+// WorkerTypes are what a worker may store: what it encodes, and a video's
+// captions or subtitles as WebVTT (roadmap row 231 of anahita-web).
+var WorkerTypes = []string{"video/mp4", "image/jpeg", "audio/mp4", "text/vtt"}
 
 // ExportType is what an export is stored as.
 const ExportType = "application/zip"
@@ -101,6 +102,9 @@ func readerRules(path string, input *s3.GetObjectInput) error {
 	// An audio post's one file (roadmap row 137).
 	case strings.HasSuffix(path, ".m4a"):
 		input.ResponseContentType = aws.String("audio/mp4")
+	// A video's captions (roadmap row 231 of anahita-web).
+	case strings.HasSuffix(path, ".vtt"):
+		input.ResponseContentType = aws.String("text/vtt; charset=utf-8")
 	default:
 		input.ResponseContentType = aws.String(rawContentType)
 		input.ResponseContentDisposition = aws.String("attachment")

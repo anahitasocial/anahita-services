@@ -18,6 +18,19 @@ type VideoFile struct {
 	Type string `json:"type"`
 }
 
+// VideoCaptions is a track of a video's words, captions or subtitles,
+// made elsewhere and shown by the browser's own controls (roadmap row 231
+// of anahita-web).
+type VideoCaptions struct {
+	// Its language, BCP 47 (`en`, `pt-BR`); absent when nobody said.
+	Lang string `json:"lang,omitempty"`
+	// What its file named it, when it did (`English SDH`).
+	Label string `json:"label,omitempty"`
+	// Where it is read from, as WebVTT: a path under the API, answered
+	// with the file itself for whoever may see the post.
+	URL string `json:"url"`
+}
+
 // Video is what a video post plays: its sizes, largest first, and the
 // still shown before it does.
 type Video struct {
@@ -33,6 +46,8 @@ type Video struct {
 	Files []*VideoFile `json:"files"`
 	// A GIF or an animated PNG: played silently, on a loop.
 	Loop bool `json:"loop,omitempty"`
+	// Its captions or subtitles, in the order they are offered.
+	Captions []*VideoCaptions `json:"captions,omitempty"`
 }
 
 // NewVideo reads a post's video out of its meta, or nil when it is not a
@@ -65,6 +80,13 @@ func NewVideo(node *entities.AnahitaNode) *Video {
 			Width:  rendition.Width,
 			URL:    videos.FilePath(node.ID, rendition.Height),
 			Type:   videos.MimeVideo,
+		})
+	}
+	for i, caption := range video.Captions {
+		out.Captions = append(out.Captions, &VideoCaptions{
+			Lang:  caption.Lang,
+			Label: caption.Label,
+			URL:   videos.CaptionsPath(node.ID, i+1),
 		})
 	}
 

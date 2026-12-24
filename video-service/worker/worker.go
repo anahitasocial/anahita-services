@@ -35,6 +35,9 @@ type Encoder interface {
 	Probe(ctx context.Context, path string, maxSeconds, animationSeconds int) (*encode.Info, string, error)
 	Encode(ctx context.Context, container, in, out string, target encode.Target, maxSeconds int) error
 	Poster(ctx context.Context, container, in, out string, info *encode.Info) error
+	// Captions makes one of the file's text tracks WebVTT (roadmap row
+	// 231 of anahita-web).
+	Captions(ctx context.Context, container, in, out string, index int) error
 	// Remux copies a file that already plays as it is (encode.Playable).
 	Remux(ctx context.Context, container, in, out string, maxSeconds int) error
 	// For audio posts (roadmap row 137): reading a sound, making its one
@@ -96,6 +99,10 @@ func (FFmpeg) Card(ctx context.Context, picture, out, length string) error {
 
 func (FFmpeg) Poster(ctx context.Context, container, in, out string, info *encode.Info) error {
 	return encode.Poster(ctx, container, in, out, info)
+}
+
+func (FFmpeg) Captions(ctx context.Context, container, in, out string, index int) error {
+	return encode.Captions(ctx, container, in, out, index)
 }
 
 // Poster is how the post is made, once there is something to show.
@@ -466,6 +473,10 @@ func (w *Worker) make(ctx context.Context, upload *repositories.Upload, dir stri
 		_ = os.Remove(out)
 	}
 
+	if err := w.keepCaptions(ctx, upload, info, container, source, dir, folder, video); err != nil {
+		return video, err
+	}
+
 	poster := filepath.Join(dir, "poster.jpg")
 	if err := w.Encoder.Poster(ctx, container, source, poster, info); err != nil {
 		// A video with no still is still a video.
@@ -479,6 +490,45 @@ func (w *Worker) make(ctx context.Context, upload *repositories.Upload, dir stri
 	video.Poster = key
 
 	return video, nil
+}
+
+// keepCaptions keeps the text tracks a video file carries, as WebVTT
+// beside its sizes (roadmap row 231 of anahita-web): as many as a video may
+// have, each no larger than any is kept. A track that cannot be made, or
+// is too large, is left out, and the video posted without it, as one with
+// no poster is; only a failure to store one fails the video. Whether a
+// track goes to Bluesky, which takes less, is decided when it is sent.
+func (w *Worker) keepCaptions(ctx context.Context, upload *repositories.Upload, info *encode.Info, container, source, dir, folder string, video *videos.Video) error {
+	for _, track := range info.Texts {
+		if len(video.Captions) >= videos.CaptionsMax {
+			break
+		}
+		n := len(video.Captions) + 1
+		out := filepath.Join(dir, videos.CaptionsFile(n))
+		if err := w.Encoder.Captions(ctx, container, source, out, track.Index); err != nil {
+			log.Printf("video %s: text track %d left out: %v", upload.ID, track.Index, err)
+			continue
+		}
+		stat, err := os.Stat(out)
+		if err != nil || stat.Size() == 0 || stat.Size() > videos.CaptionMaxBytes {
+			log.Printf("video %s: text track %d left out: empty or too large", upload.ID, track.Index)
+			_ = os.Remove(out)
+			continue
+		}
+		key := videos.CaptionsKey(folder, n)
+		size, err := w.store(ctx, out, key, videos.MimeCaptions)
+		if err != nil {
+			return err
+		}
+		video.Captions = append(video.Captions, videos.Caption{
+			Lang:  videos.CaptionLang(track.Language),
+			Label: track.Title,
+			Key:   key,
+			Bytes: size,
+		})
+		_ = os.Remove(out)
+	}
+	return nil
 }
 
 // makeAudio fetches a sound and stores the one file an audio post keeps,

@@ -12,6 +12,14 @@ Releases before v1.0.17 are described on GitHub, under
 
 ## Embryo
 
+### Added
+
+- A video uploaded with captions or subtitles in it (SubRip, MP4 text,
+  ASS or WebVTT) keeps up to 20 of them, as WebVTT, with their languages;
+  the video's `captions` lists them, and `GET
+  /videos/:id/files/captions-<n>.vtt` answers with each to those who may
+  see the post.
+
 ### Changed
 
 - The API reference, `docs/api`, is under the Apache License 2.0, as the

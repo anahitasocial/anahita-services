@@ -81,6 +81,12 @@ func (h *videoHandler) File(c echo.Context) error {
 			}
 		}
 	} else if video := videos.FromMeta(medium.Meta); video != nil {
+		if n, ok := videos.CaptionsNumber(name); ok {
+			if n > len(video.Captions) {
+				return c.NoContent(http.StatusNotFound)
+			}
+			return h.captions(c, video.Captions[n-1].Key)
+		}
 		if name == "poster.jpg" {
 			key = video.Poster
 		} else if height, ok := videos.FileHeight(name); ok {
@@ -104,6 +110,25 @@ func (h *videoHandler) File(c echo.Context) error {
 	// Not kept by anything in between: who may see it is asked each time.
 	c.Response().Header().Set("Cache-Control", "private, no-store")
 	return c.Redirect(http.StatusFound, address)
+}
+
+// captions answers with a track of a video's words itself, not a redirect
+// to storage (roadmap row 231 of anahita-web): the web app reads it with
+// its own request and gives it to the player as an address of the page's
+// own, and a request of a script's that is sent on to storage, on another
+// origin, would need a CORS rule there on every server. A track is small:
+// a megabyte at most.
+func (h *videoHandler) captions(c echo.Context, key string) error {
+	req := services.NewFileRequest().Read
+	req.Path = key
+	file, err := h.Srv.FilesGRPC.Read(req)
+	if err != nil || file == nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	c.Response().Header().Set("Cache-Control", "private, no-store")
+	c.Response().Header().Set("X-Content-Type-Options", "nosniff")
+	return c.Blob(http.StatusOK, videos.MimeCaptions+"; charset=utf-8", file.Content)
 }
 
 // card is the key of an audio post's listening card, drawn first if it is

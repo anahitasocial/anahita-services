@@ -77,12 +77,14 @@ For each upload that is all there, one at a time:
 2. Decides what it is; see [below](#what-a-file-has-to-be).
 3. Makes each size, never larger than the video is: H.264 and AAC in an
    MP4 arranged so that it starts playing before all of it has arrived.
-4. Makes the poster, a JPEG of a frame one second in (the middle of a
+4. Keeps the captions or subtitles the file carries, each as a WebVTT
+   file ([Captions](#captions)).
+5. Makes the poster, a JPEG of a frame one second in (the middle of a
    video shorter than two seconds), at most 1280 pixels wide.
-5. Stores them under `assets/v1/video-service/videos/<profile id>/<upload id>/`.
-6. Makes the post, as the person who uploaded it, and marks the upload
+6. Stores them under `assets/v1/video-service/videos/<profile id>/<upload id>/`.
+7. Makes the post, as the person who uploaded it, and marks the upload
    `ready`.
-7. Deletes the upload.
+8. Deletes the upload.
 
 **How far it has got** is kept on the upload as it goes (anahita-web
 roadmap row 226), so that whoever is waiting sees it move: fetching the
@@ -204,6 +206,30 @@ browser does for any picture or video on a page.
 The signed address lasts 15 minutes. A player that asks for a new range
 after that, on a video left paused, follows the path again.
 
+## Captions
+
+A video's words, captions or subtitles, made elsewhere (in a video editor,
+a captioning tool or by YouTube) and shown here by the browser's own
+controls (anahita-web roadmap row 231, [the plan](plans/captions.md)).
+Nothing here writes or edits them, and captions and subtitles are not told
+apart: no player asks people to choose between them.
+
+| What | How |
+| --- | --- |
+| Where they come from | The text tracks an uploaded video carries: SRT, MP4's own (`mov_text`), ASS and WebVTT. Subtitles that are pictures (PGS, DVD, DVB) and captions inside the picture (CEA-608) are left out, and so is ASS's styling |
+| How they are made | One ffmpeg pass for each track after the sizes (`-map 0:s:N -c:s webvtt`), since WebVTT holds one track a file (`encode/captions.go`) |
+| Where they are kept | Beside the sizes, `captions-<n>.vtt`, numbered from 1; listed in the post's meta under `video.captions`, each with its language, its name and its size |
+| Their language | The track's `language` tag made BCP 47 (`eng` → `en`, `fre` → `fr`), or none when it has none; its name from its `title` tag, when it has one |
+| How many, how large | 20 a video, Bluesky's limit; 1 MB each at most. A track that cannot be made, or is larger, is left out and the video posted without it |
+| How they are read | `GET /videos/:id/files/captions-<n>.vtt`, for whoever may see the post, answered with the file itself (`text/vtt`), not a redirect to storage: the web app reads each track and gives it to the player at an address of the page's own (`blob:`), so the video needs no `crossOrigin` and storage no CORS rule for reading |
+| In the API's answer | `video.captions`, each `{lang, label, url}`, in the order they are offered |
+
+A post's limit for a caption file is the smallest of the networks it goes
+to: 20,000 bytes, Bluesky's, where it goes to Bluesky, and 1 MB where it
+does not (the user, 2026-12-23). A track inside the uploaded file is kept
+whatever its size up to 1 MB, since a video is not refused for its
+captions.
+
 ## Sizes
 
 `VIDEO_RENDITIONS` lists the sizes made, by height: `1080,720,360` unless
@@ -322,7 +348,7 @@ the uploads'. The worker takes what was posted here first.
 | `DELETE /videos/uploads/:id` | the uploader | Give it up |
 | `GET /videos/:owner_id/` | anybody | A profile's videos; with `?type=audio`, its audio posts |
 | `GET /videos/:id` | whoever may see it | A video post |
-| `GET /videos/:id/files/:name` | whoever may see it | Redirect to `1080.mp4`, `720.mp4`, `360.mp4` or `poster.jpg`; an audio post's `audio.m4a`, `cover.jpg`, `card.jpg`, its listening card, drawn when first asked for, or `picture.jpg`, its square picture (cover, file's picture or author's photo) |
+| `GET /videos/:id/files/:name` | whoever may see it | A video's `captions-<n>.vtt`, the file itself ([Captions](#captions)); otherwise a redirect to `1080.mp4`, `720.mp4`, `360.mp4` or `poster.jpg`; an audio post's `audio.m4a`, `cover.jpg`, `card.jpg`, its listening card, drawn when first asked for, or `picture.jpg`, its square picture (cover, file's picture or author's photo) |
 | `PATCH /videos/:id`, `DELETE /videos/:id` | whoever may edit or delete it | Change its title and text; delete it and its files |
 | `PATCH /videos/:id/access`, `/comment-status`, `/reply-access`, `/quote-policy`; `PUT`/`DELETE /videos/:id/pin` | as for any post | As for any post |
 | `PATCH /videos/:id/download` | whoever may edit it | Whether it may be downloaded |
@@ -395,7 +421,7 @@ it.
 | Where | What | Who writes | Who reads |
 | --- | --- | --- | --- |
 | `assets/v1/video-service/uploads/<person>/<upload>/source` | What was uploaded, kept as `application/octet-stream` whatever it is | The browser, in parts | The worker. **Never a viewer**: no address is signed for one |
-| `assets/v1/video-service/videos/<profile>/<upload>/` | Each size and the poster, or an audio post's `audio.m4a`, `cover.jpg` and its listening cards, `card-<name>.jpg`; while it is sent, `cover-given`, the cover its author chose | The worker | Viewers, as `video/mp4`, `audio/mp4` or `image/jpeg` by its name, whatever it was stored as |
+| `assets/v1/video-service/videos/<profile>/<upload>/` | Each size, the poster and the captions (`captions-<n>.vtt`), or an audio post's `audio.m4a`, `cover.jpg` and its listening cards, `card-<name>.jpg`; while it is sent, `cover-given`, the cover its author chose | The worker | Viewers, as `video/mp4`, `audio/mp4` or `image/jpeg` by its name, whatever it was stored as |
 | `assets/v1/video-service/videos/<profile>/elsewhere-<post>/<height>.mp4` | The copy of a video from another network, `720.mp4` or its own height when it is smaller | The worker | Viewers, as above, until `REMOTE_VIDEO_DAYS` after it was last played |
 
 A lifecycle rule on the bucket that aborts unfinished multipart uploads
@@ -434,9 +460,12 @@ once; each needs processor and working space of its own.
 
 1. Telling the uploader, by a notification, that a video is ready or has
    failed. The composer asks.
-2. Changing size while playing (HLS), captions, and a choice of poster.
-3. Sound from other servers played here: phase 3 of
+2. Changing size while playing (HLS), and a choice of poster.
+3. Of captions (roadmap row 231, in progress): a caption file added in the
+   composer or changed after posting, captions sent to and read from
+   Bluesky and the fediverse.
+4. Sound from other servers played here: phase 3 of
    [Audio and video from everywhere](plans/audio-and-video.md); a sound from
    Mastodon leads to its page until then.
-4. Animated WebP, until ffmpeg reads one; and keeping what is see-through in
+5. Animated WebP, until ffmpeg reads one; and keeping what is see-through in
    a GIF (WebM with transparency, or keeping the picture as it was).

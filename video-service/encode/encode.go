@@ -77,6 +77,8 @@ type Info struct {
 	// A GIF or an animated PNG, and how many pictures it has.
 	Animated bool
 	Frames   int
+	// The text tracks it carries, which can be made WebVTT (captions.go).
+	Texts []TextTrack
 }
 
 // Target is one size to make.
@@ -178,7 +180,9 @@ type probed struct {
 			AttachedPic int `json:"attached_pic"`
 		} `json:"disposition"`
 		Tags struct {
-			Rotate string `json:"rotate"`
+			Rotate   string `json:"rotate"`
+			Language string `json:"language"`
+			Title    string `json:"title"`
 		} `json:"tags"`
 		SideData []struct {
 			Rotation json.Number `json:"rotation"`
@@ -256,8 +260,20 @@ func ParseProbe(output []byte, maxSeconds int) (*Info, error) {
 
 	info := &Info{}
 	found := false
+	subtitles := 0
 	for _, stream := range p.Streams {
 		switch stream.CodecType {
+		case "subtitle":
+			// Counted among all of them, pictures too, as -map 0:s:N
+			// counts; only text is kept.
+			if textCodecs[stream.CodecName] {
+				info.Texts = append(info.Texts, TextTrack{
+					Index:    subtitles,
+					Language: stream.Tags.Language,
+					Title:    stream.Tags.Title,
+				})
+			}
+			subtitles++
 		case "audio":
 			if !info.HasAudio {
 				info.AudioCodec = stream.CodecName
