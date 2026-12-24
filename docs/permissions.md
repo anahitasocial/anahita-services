@@ -982,7 +982,7 @@ administrator is made from `SUPER_ADMIN_EMAIL` (see
 | Who may change a person's account type | An administrator may make somebody registered an administrator. Everything else, making a super administrator and taking a type away from anybody, is a super administrator's. Always after proving who they are again |
 | Whose | Anybody else's, never their own |
 | Of whom | A person here: not a group, not a profile from another server, not a deleted person |
-| Recorded | In `node_deletion_logs`, as `made-registered`, `made-admin` or `made-super-admin`, with who did it |
+| Recorded | In `node_deletion_logs`, as `made-registered`, `made-admin` or `made-super-admin`, with who did it; and in the [moderation log](moderation-log.md), as `account-type-changed`, with the type before and after |
 | When it takes effect | At the person's next token, within fifteen minutes |
 | Who is told it | The person themselves and the server's administrators. A profile's `person_type`, read alone or in the list of people, is left out for anybody else, signed in or not: it would tell a stranger whom to aim at, and nobody else has a use for it (`actor-service/responses/person.go`, `typeFor`; the user, 2026-10-28) |
 

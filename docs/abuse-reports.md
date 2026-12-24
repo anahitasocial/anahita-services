@@ -289,6 +289,10 @@ reopened while a newer case for the same thing is open (409,
 `newer_case_open`): use the newer one. Reopening a case that is open already
 is answered 409 with `already_open`.
 
+Each decision, and each reopening, is in the [moderation log](moderation-log.md).
+Reopening clears the decision from the case; the log keeps the decision it
+undid.
+
 Nobody is emailed about a report. Administrators see the number waiting on
 the Administration menu.
 

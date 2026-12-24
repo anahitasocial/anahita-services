@@ -158,7 +158,7 @@ is gathered at the end, [for planning](#not-built).
 | Approve sign-ups | yes | [Registration](registration.md#the-approval-queue) |
 | Invite links | yes | [Registration](registration.md#invitations) |
 | CAPTCHA on sign up | no | A hidden field and a timing check instead ([Registration](registration.md#protection-against-bots)) |
-| Moderation audit log | partly | Each case records who decided it and what was done |
+| Moderation audit log | yes | What administrators do to profiles, posts, reports, sign-ups and servers, kept for good and read by every administrator: [Moderation log](moderation-log.md) |
 | Appeal moderation decisions | no | On the roadmap, kept for later (row 158) |
 | Custom content rules | yes | The server's, a group's and an event's rules |
 

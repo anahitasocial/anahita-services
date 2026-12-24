@@ -3,8 +3,8 @@
 Raised by the user on 2026-12-20, since FediDB shows Anahita's moderation
 audit log as "partly" and Mastodon's and Pixelfed's as "yes": one list of
 what administrators do, kept for good and read in the app. Planned on
-2026-12-24. Roadmap row 232 of anahita-web; appeals (row 158) are built
-on it.
+2026-12-24, and done the same day: [Moderation log](../../moderation-log.md).
+Roadmap row 232 of anahita-web; appeals (row 158) are built on it.
 
 ## Status
 
@@ -16,7 +16,7 @@ on it.
 | 4 | Servers recorded | ✅ |
 | 5 | Read: `GET /moderation-log` | ✅ |
 | 6 | Web: the Log tab under Administration | ✅ |
-| 7 | Docs | ⬜ |
+| 7 | Docs | ✅ |
 
 ## What there is
 

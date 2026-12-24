@@ -144,7 +144,15 @@ The pages, grouped by what they are about, each group in the order to read it.
    8. [When the reported thing is deleted](abuse-reports.md#when-the-reported-thing-is-deleted)
    9. [Who sees what](abuse-reports.md#who-sees-what)
    10. [Where the code is](abuse-reports.md#where-the-code-is)
-7. [Account lifecycle](account-lifecycle.md) — disabling, archiving, deleting, purging, and clearing out unused accounts
+7. [Moderation log](moderation-log.md) — what administrators do, recorded for good and read by every administrator
+   1. [What is recorded](moderation-log.md#what-is-recorded)
+   2. [What is not](moderation-log.md#what-is-not)
+   3. [An entry](moderation-log.md#an-entry)
+   4. [Reading it](moderation-log.md#reading-it)
+   5. [What the web app does](moderation-log.md#what-the-web-app-does)
+   6. [Before it was built](moderation-log.md#before-it-was-built)
+   7. [Where the code is](moderation-log.md#where-the-code-is)
+8. [Account lifecycle](account-lifecycle.md) — disabling, archiving, deleting, purging, and clearing out unused accounts
    1. [The four states](account-lifecycle.md#the-four-states)
    2. [Deleting and the 30 days](account-lifecycle.md#deleting-and-the-30-days)
    3. [What a purge removes](account-lifecycle.md#what-a-purge-removes)
@@ -154,13 +162,13 @@ The pages, grouped by what they are about, each group in the order to read it.
    7. [The sweeper](account-lifecycle.md#the-sweeper)
    8. [Groups left without an administrator](account-lifecycle.md#groups-left-without-an-administrator)
    9. [Where the code is](account-lifecycle.md#where-the-code-is)
-8. [What a server offers](instance-features.md) — instance.json: the kinds of profile and of post a server offers, and what it leaves out
+9. [What a server offers](instance-features.md) — instance.json: the kinds of profile and of post a server offers, and what it leaves out
    1. [The file](instance-features.md#the-file)
    2. [What follows from it](instance-features.md#what-follows-from-it)
    3. [Video and sound](instance-features.md#video-and-sound)
    4. [Giving a server its own](instance-features.md#giving-a-server-its-own)
    5. [Where the code is](instance-features.md#where-the-code-is)
-9. [The load test](load-test.md) — many sign-ups at once, and the first quarter of an hour of the people they make, tried on the development stack
+10. [The load test](load-test.md) — many sign-ups at once, and the first quarter of an hour of the people they make, tried on the development stack
    1. [What it does](load-test.md#what-it-does)
    2. [Before](load-test.md#before)
    3. [Running it](load-test.md#running-it)
@@ -550,6 +558,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
+| [A moderation log](plans/done/moderation-log.md) | row 232 | done 2026-12-24: what administrators do to profiles, posts, reports, sign-ups and servers, kept for good in `moderation_log`, started from what was recorded already; `GET /moderation-log` for every administrator, and a Log tab under Administration |
 | [Unlisted posts from other servers](plans/done/unlisted.md) | row 229 | done 2026-12-24: a post from the fediverse addressed to everybody only in `cc` kept as unlisted; left out of custom feeds, Explore, a hashtag's and a location's posts and search for whoever does not follow its author, and out of trending, related posts and a timeline's gathering for everybody |
 | [Captions and subtitles for videos](plans/done/captions.md) | row 231 | done 2026-12-23: the tracks a video carries kept as WebVTT, caption files added in the composer or later from the post's menu, shown by the browser's own controls; sent to and read from Bluesky and the fediverse, as PeerTube sends them; held to Bluesky's 20,000 bytes where a post goes there |
 | [Chosen and limited servers](plans/done/chosen-and-limited-servers.md) | rows 209, 210 | done 2026-12-19: a switch by which this server federates only with the servers on a list, Bluesky one entry; limited servers, whose posts reach only those who follow their profiles and whose follows wait for approval; `silence` read and written as a limit |

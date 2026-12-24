@@ -1,0 +1,137 @@
+# Moderation log
+
+[Documentation](README.md) › Moderation log
+
+Stays on this server: the log is never sent.
+
+The moderation log records what administrators do to what is not theirs:
+a profile turned off, a post deleted, a report decided, a server limited.
+Every administrator reads the whole of it, each other's actions included,
+and it is kept for good. This page covers what is recorded, what each entry
+holds, who reads it, and what the web app does.
+
+The routes are in the API reference: [auth-service](api/index.html#auth-service).
+The plan was [A moderation log](plans/done/moderation-log.md) (roadmap row
+232).
+
+## Contents
+
+1. [What is recorded](#what-is-recorded)
+2. [What is not](#what-is-not)
+3. [An entry](#an-entry)
+4. [Reading it](#reading-it)
+5. [What the web app does](#what-the-web-app-does)
+6. [Before it was built](#before-it-was-built)
+7. [Where the code is](#where-the-code-is)
+
+## What is recorded
+
+Each action is a short fixed word, in one of six kinds. The kind is what the
+log is narrowed by.
+
+| Kind | Actions |
+| --- | --- |
+| `profiles` | `profile-deleted`, `profile-restored`, `profile-archived`, `profile-disabled`, `profile-enabled`, `purge-requested`, `profile-purged`, `removed-as-spam`, `account-type-changed`, `profile-featured`, `profile-unfeatured`, `rules-set`, `admin-removed`, `sign-in-entry-deleted` |
+| `posts` | `post-deleted`, `warning-set`, `warning-removed`, `hashtag-deleted`, `location-deleted` |
+| `reports` | `case-decided`, `case-reopened` |
+| `signups` | `signup-approved`, `signup-declined`, `domain-rule-set`, `domain-rule-removed`, `address-rule-added`, `address-rule-removed`, `invite-sent`, `invite-withdrawn` |
+| `servers` | `server-refused`, `server-limited`, `server-unrefused`, `servers-imported`, `server-allowed`, `server-unallowed`, `allow-only-changed`, `account-refused`, `account-unrefused` |
+| `server` | `oauth-client-added`, `oauth-client-edited`, `oauth-client-deleted`, `oauth-secret-rotated`, `signing-key-changed`, `made-public-registered` |
+
+Each service writes its own entries once the change has succeeded, with
+`anahita-libs/moderation`:
+
+| Service | Writes |
+| --- | --- |
+| graph-grpc-service | Profiles, posts, hashtags and locations, where the change is made. A purge done on request is written by the sweeper when it is done |
+| auth-service | Sign-ups, sign-up rules, invitations, OAuth clients, signing keys, sign-ins ended, everything public made for members only |
+| abuse-report-service | Report cases decided and reopened |
+| activitypub-service | Servers and accounts from other servers |
+
+A failure to write an entry is logged, and does not undo the change: the
+change happened.
+
+## What is not
+
+1. **A profile's own actions.** A person deleting their own post, archiving
+   their own group or restoring themselves is not moderation.
+2. **A group's or an event's admins in their own profile.** An entry is
+   written only when the one who acted is an administrator or super
+   administrator of the server, and the profile is not theirs, not made by
+   them and not one they are an admin of, nor the post on one. Hashtags and
+   locations belong to nobody: deleting one is always recorded.
+3. **Invitations sent by members.** Only an administrator's are recorded.
+4. **The server's own rules,** which are the operator's file, `site.json`,
+   not edited in the app.
+5. **Private details kept for good.** An invitation's address is not kept,
+   nor where a sign-in was: a sign-in is named by its device.
+
+## An entry
+
+| Field | Holds |
+| --- | --- |
+| `id` | |
+| `actor_id` | The administrator who did it; 0 for the server itself |
+| `action` | What was done, from the table above |
+| `target_type` | What it was done to: a node's type, or `server`, `refused-account`, `account-rule`, `invite`, `oauth-client`, `signing-key`, `case`, `signup-request`, `sign-in-entry`, `site` |
+| `target_id` | Its id, when it has one |
+| `target_name` | Its name at the time, up to 120 characters: a handle, a domain, a post's title or opening words. What it names may be gone later |
+| `subject_id` | The person it was about: the profile itself for a person, who made it for a group or a post, the owner of what was reported. For appeals (roadmap row 158) |
+| `details` | JSON, or empty: a reason, a note, a case's decision, an account type `from` and `to`, counts |
+| `created_at` | When |
+
+The table is `moderation_log`. Entries are kept for good, as
+`node_deletion_logs` is, and nothing removes them. A purge leaves them, with
+the name the profile had.
+
+Reopening a report's case clears its decision from the case. The
+`case-reopened` entry keeps the decision it undid: its status, its action,
+its note and who decided it.
+
+## Reading it
+
+For administrators and super administrators, with the `actors:read` scope.
+
+| Endpoint | Does |
+| --- | --- |
+| `GET /moderation-log` | The log, newest first, 20 at a time (`start`, `limit`, at most 100). Narrowed by `actor_id`, who did it; `kind`, one of the six kinds; `subject_id`, who it was about. An unknown kind is answered 400, `kind_unknown` |
+| `GET /moderation-log/actors` | The administrators who appear in it, the most recent first |
+
+Each entry carries `action`, `kind`, `actor_id` and `actor` (the profile,
+while it can be read), `target` (`type`, `id`, `name`, and `node` while it is
+there), `subject_id` and `subject` (while the profile is there), `details`
+and `created_at`. A `target.node` or a `subject` left out means it is gone:
+it is named, and leads nowhere.
+
+## What the web app does
+
+**Administration › Log** (`/admin/log`), the last tab, for every
+administrator. One flat list, read as it is scrolled, with two selects
+above it: who did it, and the kind. Each entry is one sentence, "Amos
+limited ceres.example", with when and what else was kept under it. What it
+was done to is a link while it is there; a report's case opens in
+Reports.
+
+## Before it was built
+
+The migration that adds the table (`20261224000001_moderation_log`) copies
+in what was known already:
+
+1. From `node_deletion_logs`, what an administrator did to a profile they
+   neither made nor administered: deleted, restored, archived, turned off
+   and on, removed as spam, purged, an account type changed.
+2. From `site_actions`, everything public made for members only.
+3. Every decided report case, with its decision.
+4. Every decided sign-up request.
+
+Posts deleted, warnings, featuring, servers, rules and invitations before
+this was built were not recorded anywhere, and are not in the log.
+
+## Where the code is
+
+| What | Where |
+| --- | --- |
+| The writer, the actions and their kinds | `anahita-libs/moderation` |
+| Who counts as moderating, for profiles and posts | `graph-grpc-service/moderated` |
+| The read routes | `auth-service/cmd/api/handlers/moderation_log.go`, `auth-service/data/repositories/moderation_log.go` |
+| The table | `migration-job/migrations/20261224000001_moderation_log.sql` |
