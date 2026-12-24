@@ -718,11 +718,23 @@ func (n *ReceivedNote) Answers() string {
 // kept: one for followers only is not this installation's to show to
 // whoever may read a public post here.
 func (n *ReceivedNote) IsPublic() bool {
-	for _, raw := range []json.RawMessage{n.To, n.Cc} {
-		for _, address := range strings2(raw) {
-			if address == Public || address == "as:Public" || address == "Public" {
-				return true
-			}
+	return addressesPublic(n.To) || addressesPublic(n.Cc)
+}
+
+// IsUnlisted says whether it is addressed to everybody only in `cc`, which
+// the fediverse calls unlisted, "quiet public" on Mastodon: its author
+// asked that it be left out of where posts are found (roadmap row 229 of
+// anahita-web).
+func (n *ReceivedNote) IsUnlisted() bool {
+	return !addressesPublic(n.To) && addressesPublic(n.Cc)
+}
+
+// addressesPublic says whether these addresses hold everybody, in any of
+// the ways it is written.
+func addressesPublic(raw json.RawMessage) bool {
+	for _, address := range strings2(raw) {
+		if address == Public || address == "as:Public" || address == "Public" {
+			return true
 		}
 	}
 	return false

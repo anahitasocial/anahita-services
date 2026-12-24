@@ -235,6 +235,10 @@ type AnahitaNode struct {
 	// Whether it chose to be discovered: listed on Explore and the People
 	// page (roadmap row 185 of anahita-web).
 	Discoverable bool
+	// A post from another server its author addressed to everybody only in
+	// `cc`, unlisted: left out of where posts are found for whoever does
+	// not follow its author (roadmap row 229 of anahita-web).
+	Unlisted bool
 	// Whether a person shares how their photos were taken: shown here and
 	// sent to other servers (roadmap row 192 of anahita-web).
 	CameraDetails  bool

@@ -198,7 +198,11 @@ type Node struct {
 	Tags *PostTags `protobuf:"bytes,111,opt,name=tags,proto3" json:"tags,omitempty"`
 	// The viewer's word filters this post matches, in the place it is read
 	// (roadmap row 211 of anahita-web); none for a post no filter matches.
-	Filtered      []*FilterMatch `protobuf:"bytes,112,rep,name=filtered,proto3" json:"filtered,omitempty"`
+	Filtered []*FilterMatch `protobuf:"bytes,112,rep,name=filtered,proto3" json:"filtered,omitempty"`
+	// A post from another server its author addressed to everybody only in
+	// `cc`, unlisted: left out of where posts are found for whoever does
+	// not follow its author (roadmap row 229 of anahita-web).
+	Unlisted      bool `protobuf:"varint,113,opt,name=unlisted,proto3" json:"unlisted,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -889,6 +893,13 @@ func (x *Node) GetFiltered() []*FilterMatch {
 		return x.Filtered
 	}
 	return nil
+}
+
+func (x *Node) GetUnlisted() bool {
+	if x != nil {
+		return x.Unlisted
+	}
+	return false
 }
 
 // One of the viewer's word filters that a post matches: the words of it
@@ -3525,7 +3536,7 @@ var File_proto_graphpb_node_proto protoreflect.FileDescriptor
 
 const file_proto_graphpb_node_proto_rawDesc = "" +
 	"\n" +
-	"\x18proto/graphpb/node.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8d\x1c\n" +
+	"\x18proto/graphpb/node.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa9\x1c\n" +
 	"\x04Node\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x18\n" +
@@ -3640,7 +3651,8 @@ const file_proto_graphpb_node_proto_rawDesc = "" +
 	"\x12avatar_focal_point\x18m \x01(\tR\x10avatarFocalPoint\x12*\n" +
 	"\x11cover_focal_point\x18n \x01(\tR\x0fcoverFocalPoint\x12#\n" +
 	"\x04tags\x18o \x01(\v2\x0f.graph.PostTagsR\x04tags\x12.\n" +
-	"\bfiltered\x18p \x03(\v2\x12.graph.FilterMatchR\bfilteredJ\x04\b\t\x10\n" +
+	"\bfiltered\x18p \x03(\v2\x12.graph.FilterMatchR\bfiltered\x12\x1a\n" +
+	"\bunlisted\x18q \x01(\bR\bunlistedJ\x04\b\t\x10\n" +
 	"J\x04\b\x1e\x10\x1fJ\x04\b\f\x10\rJ\x04\b\x12\x10\x13J\x04\b\x17\x10\x18J\x04\b/\x103J\x04\b5\x106J\x04\b@\x10AJ\x04\bB\x10CJ\x04\bD\x10HJ\x04\bI\x10JR\aexcerpt\"_\n" +
 	"\vFilterMatch\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +

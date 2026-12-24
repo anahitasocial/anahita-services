@@ -16,6 +16,9 @@ Releases before v1.0.17 are described on GitHub, under
 
 - Migration `20261223000001_video_uploads_captions`, run by the migration
   job, adds `captions` to `video_uploads`.
+- Migration `20261223000002_unlisted`, run by the migration job, adds
+  `unlisted` to `nodes`. MySQL rebuilds the table to add it, while it is
+  written to; on a large server this takes some minutes.
 
 ### Added
 

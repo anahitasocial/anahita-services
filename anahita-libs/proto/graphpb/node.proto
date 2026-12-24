@@ -221,6 +221,11 @@ message Node {
     // The viewer's word filters this post matches, in the place it is read
     // (roadmap row 211 of anahita-web); none for a post no filter matches.
     repeated FilterMatch filtered = 112;
+
+    // A post from another server its author addressed to everybody only in
+    // `cc`, unlisted: left out of where posts are found for whoever does
+    // not follow its author (roadmap row 229 of anahita-web).
+    bool unlisted = 113;
 }
 
 // One of the viewer's word filters that a post matches: the words of it

@@ -571,6 +571,10 @@ UPDATE nodes SET discoverable = 1 WHERE type = 'node.actor.person-service.person
 -- taken (20261205000001_camera_details). Off, as for everybody.
 ALTER TABLE nodes ADD COLUMN `camera_details` tinyint(1) NOT NULL DEFAULT 0 AFTER `discoverable`;
 
+-- nodes.unlisted: a post from another server addressed to everybody only
+-- in `cc` (20261223000002_unlisted). Nothing from the PHP site came so.
+ALTER TABLE nodes ADD COLUMN `unlisted` tinyint(1) NOT NULL DEFAULT 0 AFTER `discoverable`;
+
 -- nodes.citation_count.
 -- Nothing on the PHP site cited anything, so every count starts at 0.
 ALTER TABLE nodes ADD COLUMN `citation_count` int(11) unsigned NOT NULL DEFAULT 0 AFTER `quote_count`;

@@ -624,6 +624,9 @@ func (r *nodesRepo) addRemote(ctx context.Context, node *entities.AnahitaNode) (
 		// row 122): read for each network by the service that keeps it.
 		columns["warning"] = node.Warning
 		columns["warning_text"] = node.WarningText
+		// Addressed to everybody only in `cc`, unlisted (roadmap row 229 of
+		// anahita-web).
+		columns["unlisted"] = node.Unlisted
 		// The post it quotes, when its author let it (roadmap row 156).
 		columns["quote_id"] = nullableID(node.QuoteID)
 		// Who may quote it, by its author's say where it was written
@@ -696,6 +699,9 @@ func (r *nodesRepo) editRemote(ctx context.Context, id int64, node *entities.Ana
 	if !IsRemoteActorType(node.Type) {
 		columns["warning"] = sq.Expr("IF(warning_by_moderator, warning, ?)", node.Warning)
 		columns["warning_text"] = sq.Expr("IF(warning_by_moderator, warning_text, ?)", node.WarningText)
+		// Unlisted, as its author's server addresses it now (roadmap row
+		// 229 of anahita-web).
+		columns["unlisted"] = node.Unlisted
 		// What it quotes, as its author's server says it now (roadmap row
 		// 156).
 		columns["quote_id"] = nullableID(node.QuoteID)

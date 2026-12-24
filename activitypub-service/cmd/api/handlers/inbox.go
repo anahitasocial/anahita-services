@@ -594,6 +594,9 @@ func (h *Handlers) storeAs(ownerID, createdBy int64, note *ap.ReceivedNote, pare
 		node.Body = federation.WithVideoLink(words, note.Page(), hostOf(note.ID))
 	}
 	node.Language = note.Language()
+	// Addressed to everybody only in `cc`: left out of where posts are
+	// found, as its author asked (roadmap row 229).
+	node.Unlisted = note.IsUnlisted()
 	// Its content warning, with its pictures and its media kept behind it.
 	node.Warning, node.WarningText = note.Warning()
 	// Who may quote it, as its author says, followed when they change it

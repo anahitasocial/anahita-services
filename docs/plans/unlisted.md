@@ -8,7 +8,7 @@ and so shown there. Planned on 2026-12-23. Roadmap row 229 of anahita-web.
 
 | Item | What | Status |
 | --- | --- | --- |
-| 1 | Marked as unlisted when it arrives | ⬜ |
+| 1 | Marked as unlisted when it arrives | ✅ |
 | 2 | Left out of where posts are found | ⬜ |
 | 3 | Left out of trending and related posts | ⬜ |
 | 4 | Not gathered into a timeline | ⬜ |
@@ -30,11 +30,13 @@ and so shown there. Planned on 2026-12-23. Roadmap row 229 of anahita-web.
 ### 1. Marked as unlisted when it arrives
 
 1. A new column, `nodes.unlisted`, `tinyint(1) NOT NULL DEFAULT 0`: 1 for a
-   post from another server addressed to everybody only in `cc`. Added
-   with MySQL's instant algorithm, so the table is not copied.
+   post from another server addressed to everybody only in `cc`. MySQL
+   rebuilds `nodes` to add it, in place, while it is written to: it cannot
+   add a column at once to a table with a full-text index.
 2. activitypub-service sets it wherever it keeps a post: a note, a photo,
-   video or audio post, a reply, a post in a group, an event, the post a
-   repost carries. An Update sets it again, as it is now.
+   video or audio post, a reply, a post in a group, the post a repost
+   carries (`storeAs`, which all of them go through). An event from
+   another server is kept as a profile, not a post, and is not marked. An Update sets it again, as it is now.
 3. Posts kept before stay public: how they were addressed was not kept.
    Only posts that arrive after this is built are marked.
 4. Nothing here writes one. Offering unlisted in the composer stays decided

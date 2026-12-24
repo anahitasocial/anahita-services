@@ -55,6 +55,7 @@ func grpcToGraphNode(m *graphpb.Node) *entities.AnahitaNode {
 	n.GraphAccess = m.GraphAccess
 	n.SearchEngines = m.SearchEngines
 	n.Discoverable = m.Discoverable
+	n.Unlisted = m.Unlisted
 	n.CameraDetails = m.CameraDetails
 	n.Name = m.Name
 	n.Alias = m.Alias
@@ -300,6 +301,7 @@ func NodeToGrpc(node *entities.AnahitaNode) *graphpb.Node {
 		GraphAccess:               node.GraphAccess,
 		SearchEngines:             node.SearchEngines,
 		Discoverable:              node.Discoverable,
+		Unlisted:                  node.Unlisted,
 		CameraDetails:             node.CameraDetails,
 		Name:                      node.Name,
 		Alias:                     node.Alias,
