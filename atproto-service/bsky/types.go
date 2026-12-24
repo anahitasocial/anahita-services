@@ -131,9 +131,14 @@ type Embed struct {
 	// app.bsky.embed.gallery: more than four, each as an image is
 	// (2026-11-08: a post of nine came as one, and none was kept).
 	Items []EmbedImage `json:"items"`
-	// app.bsky.embed.video: the video, and what its author said it shows.
-	Video *Blob  `json:"video"`
-	Alt   string `json:"alt"`
+	// app.bsky.embed.video: the video, what its author said it shows, and
+	// its captions or subtitles, each a language and a WebVTT file.
+	Video    *Blob  `json:"video"`
+	Alt      string `json:"alt"`
+	Captions []struct {
+		Lang string `json:"lang"`
+		File *Blob  `json:"file"`
+	} `json:"captions"`
 	// app.bsky.embed.external
 	External *struct {
 		URI string `json:"uri"`

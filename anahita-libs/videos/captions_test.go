@@ -147,3 +147,22 @@ func TestATrackIsFoundByItsFile(t *testing.T) {
 		t.Fatal("found what is not there")
 	}
 }
+
+// A video from elsewhere offers only the tracks that may be fetched: each
+// with a language, at an https address, made BCP 47, up to 20.
+func TestOnlyUsableTracksFromElsewhere(t *testing.T) {
+	e := &Elsewhere{Captions: []ElsewhereCaption{
+		{Lang: "eng", Source: "https://pds.social.example/xrpc/com.atproto.sync.getBlob?cid=a"},
+		{Lang: "", Source: "https://pds.social.example/b"},
+		{Lang: "fr", Source: "http://pds.social.example/c"},
+		{Lang: "de", Source: "https://user:pass@pds.social.example/d"},
+	}}
+	got := e.UsableCaptions()
+	if len(got) != 1 || got[0].Lang != "en" {
+		t.Fatalf("%+v", got)
+	}
+	var none *Elsewhere
+	if none.UsableCaptions() != nil {
+		t.Fatal("tracks of nothing")
+	}
+}

@@ -71,10 +71,19 @@ func (h *Handlers) videoElsewhere(post *bsky.Post, did, rkey string) *videos.Els
 		log.Printf("the server of %s, for a video: %v", did, err)
 		return nil
 	}
-	return &videos.Elsewhere{
+	elsewhere := &videos.Elsewhere{
 		Kind:   videos.ElsewhereVideo,
 		Source: bsky.BlobURL(pds, did, cid),
 		Page:   bsky.PostPage(did, rkey),
 		Site:   "bsky.app",
 	}
+	// Its captions or subtitles, fetched from the same server with the
+	// video when it is copied here (roadmap row 231).
+	for _, track := range post.VideoCaptions() {
+		elsewhere.Captions = append(elsewhere.Captions, videos.ElsewhereCaption{
+			Lang:   track.Lang,
+			Source: bsky.BlobURL(pds, did, track.CID),
+		})
+	}
+	return elsewhere
 }

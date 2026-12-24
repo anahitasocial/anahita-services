@@ -226,3 +226,22 @@ func TestAVideoIsReadFromItsAuthorsServer(t *testing.T) {
 		t.Errorf("blob at %s", BlobURL("https://pds.example", "did:plc:aaaa", cid))
 	}
 }
+
+// A post's video's captions are each a language and a file (roadmap row
+// 231 of anahita-web); one without either, or with a file that cannot be
+// named, is left out.
+func TestAVideosCaptionsAreRead(t *testing.T) {
+	cid := "bafkreigh2akiscaildcqabsyg3dfr6chu3fgpregiymsck7e7aqa4s52zy"
+	vtt := "bafkreibme22gw2h7y2h7tg2fhqotaqjucnbc24deqo72b6mkl2egezxhvy"
+	got := post(t, `{"text":"x","embed":{"$type":"app.bsky.embed.video","video":{"ref":{"$link":"`+cid+`"}},"captions":[`+
+		`{"lang":"en","file":{"$type":"blob","ref":{"$link":"`+vtt+`"},"mimeType":"text/vtt","size":40}},`+
+		`{"lang":"","file":{"ref":{"$link":"`+vtt+`"}}},`+
+		`{"lang":"fr","file":{"ref":{"$link":"../x"}}},`+
+		`{"lang":"de"}]}}`).VideoCaptions()
+	if len(got) != 1 || got[0] != (CaptionOf{Lang: "en", CID: vtt}) {
+		t.Fatalf("%+v", got)
+	}
+	if post(t, `{"text":"x"}`).VideoCaptions() != nil {
+		t.Fatal("captions of no video")
+	}
+}

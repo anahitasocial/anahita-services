@@ -75,11 +75,16 @@ func (f *fakeNodes) UpsertRemote(node *entities.AnahitaNode) (*entities.AnahitaN
 func elsewhereFixture(t *testing.T, path string, info *encode.Info) (*fixture, *fakeElsewhere, *fakeNodes) {
 	t.Helper()
 	other := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/v.mp4" {
+		switch r.URL.Path {
+		case "/v.mp4":
+			_, _ = w.Write([]byte("their video"))
+		case "/en.vtt":
+			_, _ = w.Write([]byte("WEBVTT\n\n00:01.000 --> 00:02.000\nFrom the Rocinante\n"))
+		case "/fr.vtt":
+			_, _ = w.Write([]byte("not captions at all"))
+		default:
 			http.NotFound(w, r)
-			return
 		}
-		_, _ = w.Write([]byte("their video"))
 	}))
 	t.Cleanup(other.Close)
 
@@ -132,6 +137,36 @@ func TestAVideoFromElsewhereIsCopiedOnceAsItIs(t *testing.T) {
 	}
 	if !strings.Contains(string(nodes.posts[77].Meta), "link_preview") || videos.ElsewhereFromMeta(nodes.posts[77].Meta) == nil {
 		t.Errorf("the rest of the meta went: %s", nodes.posts[77].Meta)
+	}
+}
+
+// Its captions are fetched with it from the same server, checked, and
+// kept beside the copy (roadmap row 231); one that is not captions, or
+// cannot be had, is left out.
+func TestTheCaptionsOfAVideoFromElsewhereComeWithIt(t *testing.T) {
+	f, _, nodes := elsewhereFixture(t, "/v.mp4", &encode.Info{
+		Width: 1280, Height: 720, Duration: 30, HasAudio: true, VideoCodec: "h264", AudioCodec: "aac", PixFmt: "yuv420p",
+	})
+	elsewhere := videos.ElsewhereFromMeta(nodes.posts[77].Meta)
+	base := strings.TrimSuffix(elsewhere.Source, "/v.mp4")
+	elsewhere.Captions = []videos.ElsewhereCaption{
+		{Lang: "en", Source: base + "/en.vtt"},
+		{Lang: "fr", Source: base + "/fr.vtt"},
+		{Lang: "de", Source: base + "/gone.vtt"},
+	}
+	nodes.posts[77].Meta = videos.WithElsewhere(nodes.posts[77].Meta, elsewhere)
+
+	if more, err := f.worker.Once(); err != nil || !more {
+		t.Fatalf("nothing taken: %v", err)
+	}
+	video := videos.FromMeta(nodes.posts[77].Meta)
+	if video == nil || len(video.Captions) != 1 || video.Captions[0].Lang != "en" {
+		t.Fatalf("in the post: %+v", video)
+	}
+	key := video.Captions[0].Key
+	if key != videos.StoragePrefix+"12/elsewhere-77/captions-1.vtt" || f.store.types[key] != videos.MimeCaptions ||
+		!strings.Contains(string(f.store.kept[key]), "Rocinante") {
+		t.Errorf("kept %s as %q: %q", key, f.store.types[key], f.store.kept[key])
 	}
 }
 

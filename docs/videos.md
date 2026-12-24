@@ -226,6 +226,7 @@ apart: no player asks people to choose between them.
 | How many, how large | 20 a video, Bluesky's limit; 1 MB each at most. A track that cannot be made, or is larger, is left out and the video posted without it. A file added is held to the post's limit, below, and refused with 422 past it: `captions_too_large`, with `max_bytes`; `not_captions`, neither WebVTT nor SRT; `caption_language`, with none; `too_many_captions` |
 | How they are read | `GET /videos/:id/files/captions-<n>.vtt`, named for the file a track is kept in, not its place, so that a track changed after posting has a new address, for whoever may see the post, answered with the file itself (`text/vtt`), not a redirect to storage: the web app reads each track and gives it to the player at an address of the page's own (`blob:`), so the video needs no `crossOrigin` and storage no CORS rule for reading |
 | In the API's answer | `video.captions`, each `{lang, label, url}`, in the order they are offered |
+| From Bluesky | With the copy of a video from there, fetched when it is first played and kept as long as it is ([Videos from other servers](#videos-from-other-servers)). Only posts read after this was built know where theirs are |
 | To Bluesky | With the video, each track with a language and no larger than 20,000 bytes, in the embed's `captions` ([Federation](federation.md)); the copy there keeps them when they are changed here |
 
 A post's limit for a caption file is the smallest of the networks it goes
@@ -332,6 +333,11 @@ that server who watched.
    720 tall and playing in ten seconds, 9.8 MB kept.
 3. **The copy goes into the post** as a video posted here is (`video` in
    the API), and plays the same way; the post's picture is its poster.
+   Its captions or subtitles come with it: a Bluesky video's `captions`,
+   each a language and a file on the author's server, are fetched with it
+   (`getBlob`, at most 1 MB each, up to 20), checked and made WebVTT as a
+   file added here is, and kept beside it as `captions-<n>.vtt`; one that
+   cannot be had or read is left out ([Captions](#captions)).
 4. **Kept for `REMOTE_VIDEO_DAYS`** after it was last played, seven unless
    said, then removed, and copied again when played again.
 5. **When it cannot be had** (gone from its server, too large or too long,
@@ -433,7 +439,7 @@ it.
 | --- | --- | --- | --- |
 | `assets/v1/video-service/uploads/<person>/<upload>/source` | What was uploaded, kept as `application/octet-stream` whatever it is | The browser, in parts | The worker. **Never a viewer**: no address is signed for one |
 | `assets/v1/video-service/videos/<profile>/<upload>/` | Each size, the poster and the captions (`captions-<n>.vtt`), or an audio post's `audio.m4a`, `cover.jpg` and its listening cards, `card-<name>.jpg`; while it is sent, `cover-given`, the cover its author chose, and `captions-given-<lang>.vtt`, the caption files added | The worker | Viewers, as `video/mp4`, `audio/mp4` or `image/jpeg` by its name, whatever it was stored as |
-| `assets/v1/video-service/videos/<profile>/elsewhere-<post>/<height>.mp4` | The copy of a video from another network, `720.mp4` or its own height when it is smaller | The worker | Viewers, as above, until `REMOTE_VIDEO_DAYS` after it was last played |
+| `assets/v1/video-service/videos/<profile>/elsewhere-<post>/<height>.mp4` | The copy of a video from another network, `720.mp4` or its own height when it is smaller, and its captions, `captions-<n>.vtt` | The worker | Viewers, as above, until `REMOTE_VIDEO_DAYS` after it was last played |
 
 A lifecycle rule on the bucket that aborts unfinished multipart uploads
 after a few days is worth having: the worker aborts the ones it knows of,
@@ -472,8 +478,8 @@ once; each needs processor and working space of its own.
 1. Telling the uploader, by a notification, that a video is ready or has
    failed. The composer asks.
 2. Changing size while playing (HLS), and a choice of poster.
-3. Of captions (roadmap row 231, in progress): captions read from Bluesky,
-   and sent to and read from the fediverse.
+3. Of captions (roadmap row 231, in progress): captions sent to and read
+   from the fediverse.
 4. Sound from other servers played here: phase 3 of
    [Audio and video from everywhere](plans/audio-and-video.md); a sound from
    Mastodon leads to its page until then.

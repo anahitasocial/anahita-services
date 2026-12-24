@@ -38,6 +38,34 @@ type Elsewhere struct {
 	Site string `json:"site"`
 	// What the server says the file is, when it says: "video/mp4".
 	Type string `json:"type,omitempty"`
+	// Its captions or subtitles, as the post lists them (roadmap row 231
+	// of anahita-web): fetched with the video when it is copied here.
+	Captions []ElsewhereCaption `json:"captions,omitempty"`
+}
+
+// ElsewhereCaption is one track of a video from elsewhere: its language,
+// and where its WebVTT file is fetched from.
+type ElsewhereCaption struct {
+	Lang   string `json:"lang"`
+	Source string `json:"source"`
+}
+
+// UsableCaptions is the tracks that may be fetched: each with a language
+// and an address that may be, up to CaptionsMax.
+func (e *Elsewhere) UsableCaptions() []ElsewhereCaption {
+	if e == nil {
+		return nil
+	}
+	var usable []ElsewhereCaption
+	for _, each := range e.Captions {
+		if len(usable) >= CaptionsMax {
+			break
+		}
+		if lang := CaptionLang(each.Lang); lang != "" && usableAddress(each.Source) {
+			usable = append(usable, ElsewhereCaption{Lang: lang, Source: each.Source})
+		}
+	}
+	return usable
 }
 
 // Usable says whether it names a file that may be fetched: an https
@@ -46,9 +74,15 @@ func (e *Elsewhere) Usable() bool {
 	if e == nil || (e.Kind != ElsewhereVideo && e.Kind != ElsewhereAudio) {
 		return false
 	}
-	parsed, err := url.Parse(e.Source)
+	return usableAddress(e.Source)
+}
+
+// usableAddress is an https address, with no one's name and password in
+// it.
+func usableAddress(address string) bool {
+	parsed, err := url.Parse(address)
 	return err == nil && parsed.Scheme == "https" && parsed.Host != "" && parsed.User == nil &&
-		len(e.Source) <= 2000 && !strings.ContainsAny(e.Source, " \t\r\n")
+		len(address) <= 2000 && !strings.ContainsAny(address, " \t\r\n")
 }
 
 // Host is the server the file is fetched from.

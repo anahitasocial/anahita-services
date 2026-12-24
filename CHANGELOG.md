@@ -33,6 +33,8 @@ Releases before v1.0.17 are described on GitHub, under
   `PUT /videos/:id/captions`, the tracks kept and files added, in one go.
 - A video goes to Bluesky with its captions or subtitles: each track with
   a language and no larger than 20,000 bytes, up to 20.
+- A video from Bluesky plays here with its captions or subtitles, fetched
+  with it when it is first played and kept as long as its copy.
 
 ### Changed
 

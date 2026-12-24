@@ -163,7 +163,8 @@ func (w *Worker) makeElsewhere(ctx context.Context, post *entities.AnahitaNode, 
 		return video, err
 	}
 
-	key := videos.RenditionKey(videos.Folder(post.OwnerID, fmt.Sprintf("elsewhere-%d", post.ID)), target.Height)
+	folder := videos.Folder(post.OwnerID, fmt.Sprintf("elsewhere-%d", post.ID))
+	key := videos.RenditionKey(folder, target.Height)
 	size, err := w.store(ctx, out, key, videos.MimeVideo)
 	if err != nil {
 		return video, err
@@ -171,13 +172,66 @@ func (w *Worker) makeElsewhere(ctx context.Context, post *entities.AnahitaNode, 
 	video.Duration = info.Duration
 	video.Width, video.Height = target.Width, target.Height
 	video.Renditions = []videos.Rendition{{Height: target.Height, Width: target.Width, Key: key, Bytes: size}}
+	if err := w.keepElsewhereCaptions(ctx, post, elsewhere, dir, folder, video); err != nil {
+		return video, err
+	}
 	return video, nil
+}
+
+// keepElsewhereCaptions fetches the captions or subtitles of a video from
+// elsewhere with it (roadmap row 231 of anahita-web), from the same
+// server, each checked and made WebVTT as a file added here is, and keeps
+// them beside the copy, for as long as it is kept. One that cannot be
+// fetched or read is left out; only a failure to store one fails the copy.
+func (w *Worker) keepElsewhereCaptions(ctx context.Context, post *entities.AnahitaNode, elsewhere *videos.Elsewhere, dir, folder string, video *videos.Video) error {
+	for _, track := range elsewhere.UsableCaptions() {
+		n := videos.WithCaption(video.Captions, track.Lang)
+		if n == 0 {
+			break
+		}
+		local := filepath.Join(dir, "captions-elsewhere")
+		if err := w.fetchElsewhereUpTo(ctx, track.Source, local, videos.CaptionMaxBytes); err != nil {
+			log.Printf("post %d: captions in %s not fetched: %v", post.ID, track.Lang, err)
+			continue
+		}
+		given, err := os.ReadFile(local)
+		_ = os.Remove(local)
+		if err != nil {
+			continue
+		}
+		vtt, err := encode.WebVTT(given)
+		if err != nil {
+			log.Printf("post %d: captions in %s not read: %v", post.ID, track.Lang, err)
+			continue
+		}
+		if err := os.WriteFile(local, vtt, 0o600); err != nil {
+			return err
+		}
+		key := videos.CaptionsKey(folder, n)
+		size, err := w.store(ctx, local, key, videos.MimeCaptions)
+		_ = os.Remove(local)
+		if err != nil {
+			return err
+		}
+		kept := videos.Caption{Lang: track.Lang, Key: key, Bytes: size}
+		if n <= len(video.Captions) {
+			video.Captions[n-1] = kept
+		} else {
+			video.Captions = append(video.Captions, kept)
+		}
+	}
+	return nil
 }
 
 // fetchElsewhere reads a file from another server into a file here, with
 // the client that reaches only public addresses, and stops at the most a
 // file from elsewhere may be.
 func (w *Worker) fetchElsewhere(ctx context.Context, address, path string) error {
+	return w.fetchElsewhereUpTo(ctx, address, path, w.RemoteMaxBytes)
+}
+
+// fetchElsewhereUpTo is fetchElsewhere, stopping at `maxBytes`.
+func (w *Worker) fetchElsewhereUpTo(ctx context.Context, address, path string, maxBytes int64) error {
 	if w.RemoteClient == nil {
 		return errors.New("no client for other servers")
 	}
@@ -197,7 +251,7 @@ func (w *Worker) fetchElsewhere(ctx context.Context, address, path string) error
 	case res.StatusCode != http.StatusOK:
 		return fmt.Errorf("its server answered %d", res.StatusCode)
 	}
-	if w.RemoteMaxBytes > 0 && res.ContentLength > w.RemoteMaxBytes {
+	if maxBytes > 0 && res.ContentLength > maxBytes {
 		return errTooLarge
 	}
 
@@ -206,11 +260,11 @@ func (w *Worker) fetchElsewhere(ctx context.Context, address, path string) error
 		return err
 	}
 	defer file.Close()
-	written, err := io.Copy(file, io.LimitReader(res.Body, w.RemoteMaxBytes+1))
+	written, err := io.Copy(file, io.LimitReader(res.Body, maxBytes+1))
 	if err != nil {
 		return err
 	}
-	if w.RemoteMaxBytes > 0 && written > w.RemoteMaxBytes {
+	if maxBytes > 0 && written > maxBytes {
 		return errTooLarge
 	}
 	return nil

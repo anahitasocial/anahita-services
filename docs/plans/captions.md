@@ -13,7 +13,7 @@ language. Planned on 2026-12-23. Roadmap row 231 of anahita-web.
 | 2 | A caption file added in the composer | ✅ |
 | 3 | Served, and shown by the web app's player | ✅ |
 | 4 | Sent to Bluesky with the video | ✅ |
-| 5 | Read from Bluesky | ⬜ |
+| 5 | Read from Bluesky | ✅ |
 | 6 | Sent to and read from the fediverse | ⬜ |
 | 7 | Docs, the API reference and the recipes | ⬜ |
 
@@ -125,7 +125,7 @@ Bluesky when it is larger than 20,000 bytes.
 ### 5. Read from Bluesky
 
 - A video's `captions` are kept with what is kept of it
-  (`media_elsewhere`): the language and the blob's CID of each.
+  (`media_elsewhere`): the language and the address of each (`getBlob`).
 - When the video is played here, its tracks are fetched with it, from the
   author's server (`com.atproto.sync.getBlob`), and kept beside the copy
   of the video, for as long as it is (`REMOTE_VIDEO_DAYS`).

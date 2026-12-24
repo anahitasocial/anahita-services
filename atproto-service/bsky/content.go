@@ -185,6 +185,32 @@ func (p *Post) VideoCID() string {
 	return media.Video.Ref.Link
 }
 
+// CaptionOf is one track of a post's video: its language and its file.
+type CaptionOf struct {
+	Lang string
+	CID  string
+}
+
+// VideoCaptions is the tracks of a post's video that can be named (roadmap
+// row 231 of anahita-web): each with a language and a file, up to 20.
+func (p *Post) VideoCaptions() []CaptionOf {
+	media := p.media()
+	if media == nil || media.Type != "app.bsky.embed.video" {
+		return nil
+	}
+	var tracks []CaptionOf
+	for _, each := range media.Captions {
+		if len(tracks) >= CaptionsMax {
+			break
+		}
+		if each.Lang == "" || each.File == nil || !cidPattern.MatchString(each.File.Ref.Link) {
+			continue
+		}
+		tracks = append(tracks, CaptionOf{Lang: each.Lang, CID: each.File.Ref.Link})
+	}
+	return tracks
+}
+
 // BlobURL is where a file of an account's is read from on its own server
 // (`pds`, "https://…"): the original, as it was posted.
 func BlobURL(pds, did, cid string) string {
