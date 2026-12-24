@@ -53,6 +53,9 @@ func startEventListerner(h *handlers.Handlers, config *config.Config) error {
 		event.EventModerationDecided,
 		// An appeal of one answered.
 		event.EventAppealAnswered,
+		// A group's admins removed what somebody wrote in it (row 158,
+		// item 9).
+		event.EventGroupPostRemoved,
 		// A profile's verified domain lapsed (roadmap row 63 of anahita-web).
 		event.EventDomainLapsed,
 		// An import from Bluesky ended, for whoever asked for it.

@@ -8737,6 +8737,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "removal": {
+            "$ref": "#/components/schemas/notification.Removal",
+            "description": "What a group's admins removed, for one of type `removed_by_group`; its object is then the removal, of type `group-removal`, and its target the group or the event."
+          },
           "service": {
             "description": "The service that told it.",
             "type": "string"
@@ -8833,6 +8837,34 @@
         "required": [
           "id",
           "type"
+        ],
+        "type": "object"
+      },
+      "notification.Removal": {
+        "description": "Removal is a group's admins having removed what the reader wrote in it (roadmap row 158 of anahita-web, item 9). Not appealed here.",
+        "properties": {
+          "created_at": {
+            "description": "When it was removed.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "reason": {
+            "description": "Why, as a group of another server said it.",
+            "type": "string"
+          },
+          "target_name": {
+            "description": "The post's opening words, as it was.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at"
         ],
         "type": "object"
       },

@@ -60,7 +60,7 @@ func collectRelationNodeIDs(items []*entities.Notification) []int64 {
 			ids = append(ids, other.ID)
 		}
 		// A decision is an entry in the moderation log, not a node.
-		if item.Object != nil && !isDecision(item.Object) {
+		if item.Object != nil && !isRecord(item.Object) {
 			ids = append(ids, item.Object.ID)
 		}
 		if item.Target != nil {

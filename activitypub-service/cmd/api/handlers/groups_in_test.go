@@ -183,10 +183,17 @@ func TestAGroupsDeletionTakesItsPostAway(t *testing.T) {
 }
 
 // fakeRemovals keeps what was deleted as a post made here is, and by whom.
-type fakeRemovals struct{ deleted map[int64]int64 }
+type fakeRemovals struct {
+	deleted map[int64]int64
+	// Why, as the remover said it.
+	reasons map[int64]string
+}
 
 func (f *fakeRemovals) Delete(id int64, viewer *entities.Viewer) error {
 	f.deleted[id] = viewer.ID
+	if f.reasons != nil {
+		f.reasons[id] = viewer.Moderation.Reason
+	}
 	return nil
 }
 
@@ -222,6 +229,32 @@ func TestAGroupsRemovalOfAPostMadeHereTakesItAway(t *testing.T) {
 		if removed && by != group.ID {
 			t.Errorf("removed in the name of %d, not the group %d", by, group.ID)
 		}
+	}
+}
+
+// THE RULE THIS GUARDS: the reason a group's moderator gave for removing a
+// post made here, the Delete's summary, goes with the removal, as text, so
+// that its author is told why (roadmap row 158 of anahita-web, item 9).
+func TestAGroupsRemovalCarriesItsReason(t *testing.T) {
+	iw := newInboxWorld()
+	iw.fetcher.pages = groupFixtures(rustID)
+	group := followedGroup(t, iw)
+	removals := &fakeRemovals{deleted: map[int64]int64{}, reasons: map[int64]string{}}
+	iw.h.Removals = removals
+
+	note := anasNote()
+	note.OwnerID, note.OwnerType = group.ID, constants.NodeActorActivityPubGroupEntityType
+	iw.nodes.people = append(iw.nodes.people, note)
+	_, _ = iw.objects.Begin(&repositories.Object{NodeID: noteID, UUID: noteUUID, ActorID: anaID})
+
+	ours := "https://api.example.org/ap/notes/" + noteUUID
+	removal := announce(`{"id":"https://lemmy.example/activities/remove-2","type":"Delete","actor":"https://lemmy.example/u/mod",` +
+		`"object":"` + ours + `","summary":"<p><strong>Off   topic</strong>: &amp; repeated</p><p>Again</p>","audience":"` + rustID + `"}`)
+	if err := iw.h.announced(context.Background(), &remote.Actor{ID: rustID}, removal); err != nil {
+		t.Fatalf("announced: %v", err)
+	}
+	if got := removals.reasons[noteID]; got != "Off topic: & repeated Again" {
+		t.Errorf("reason %q", got)
 	}
 }
 

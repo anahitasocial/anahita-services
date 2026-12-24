@@ -2,6 +2,8 @@ package ap
 
 import (
 	"encoding/json"
+
+	"anahita-libs/moderation"
 )
 
 // Activity is something done, as it arrives from another server: somebody
@@ -19,6 +21,9 @@ type Activity struct {
 	// When it was done, when said: a repost read from an outbox is dated by
 	// it (roadmap row 218).
 	Published string `json:"published,omitempty"`
+	// Why, in a group moderator's Delete: Lemmy's reason for a removal
+	// (roadmap row 158 of anahita-web, item 9). Sent as text, perhaps empty.
+	Summary json.RawMessage `json:"summary,omitempty"`
 	// The whole of it, as it was sent: what a group here repeats of it
 	// (roadmap row 73, phase 4). Never read from the JSON itself.
 	Raw json.RawMessage `json:"-"`
@@ -35,6 +40,15 @@ func (a *Activity) ObjectID() string { return idOf(a.Object) }
 
 // TargetID is where it went, in a Move the account moved to.
 func (a *Activity) TargetID() string { return idOf(a.Target) }
+
+// SummaryText is its summary when sent as text, or empty.
+func (a *Activity) SummaryText() string {
+	var text string
+	if len(a.Summary) == 0 || json.Unmarshal(a.Summary, &text) != nil {
+		return ""
+	}
+	return text
+}
 
 // Inner is what it was done to, when that is itself something done: the
 // Follow inside an Undo or an Accept. Nil when it is only an address.
@@ -222,7 +236,8 @@ func moderated(id, kind, actor, group string, object any) *Moderated {
 // NewGroupRemoval is a group's admin removing a post or a reply from it.
 func NewGroupRemoval(id, actor, group, object string) *Moderated {
 	removal := moderated(id, "Delete", actor, group, object)
-	removal.Summary = new(string)
+	summary := moderation.GroupRemovalSummary
+	removal.Summary = &summary
 	return removal
 }
 

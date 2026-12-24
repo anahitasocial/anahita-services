@@ -114,6 +114,10 @@ type NotificationItem struct {
 	// `appeal_answered`; its object is then the decision's entry, of type
 	// `moderation-log`.
 	Decision *Decision `json:"decision,omitempty"`
+	// What a group's admins removed, for one of type `removed_by_group`;
+	// its object is then the removal, of type `group-removal`, and its
+	// target the group or the event.
+	Removal *Removal `json:"removal,omitempty"`
 	// When it was made.
 	CreatedAt time.Time `json:"created_at"`
 	// When it last changed: when it was read, for one.
@@ -167,6 +171,7 @@ func (r *NotificationResponse) MapNotificationItem(item *entities.Notification) 
 		CommentID:   item.CommentID,
 		Filtered:    item.Filtered,
 		Decision:    mapDecision(item.Decision),
+		Removal:     mapRemoval(item.Removal),
 		CreatedAt:   item.CreatedAt,
 		UpdatedAt:   item.UpdatedAt,
 		IsRead:      item.IsRead,
@@ -270,6 +275,31 @@ type TopicChoice struct {
 // Settings are what a person is told about, every kind of thing in order.
 type Settings struct {
 	Topics []TopicChoice `json:"topics"`
+}
+
+// Removal is a group's admins having removed what the reader wrote in it
+// (roadmap row 158 of anahita-web, item 9). Not appealed here.
+type Removal struct {
+	// Its id.
+	ID int64 `json:"id"`
+	// The post's opening words, as it was.
+	TargetName string `json:"target_name,omitempty"`
+	// Why, as a group of another server said it.
+	Reason string `json:"reason,omitempty"`
+	// When it was removed.
+	CreatedAt time.Time `json:"created_at"`
+}
+
+func mapRemoval(removal *entities.GroupRemoval) *Removal {
+	if removal == nil {
+		return nil
+	}
+	return &Removal{
+		ID:         removal.ID,
+		TargetName: removal.TargetName,
+		Reason:     removal.Reason,
+		CreatedAt:  removal.CreatedAt,
+	}
 }
 
 func mapDecision(decision *entities.Decision) *Decision {

@@ -71,6 +71,11 @@ func (h *eventHandler) HandleEvents(payload *event.EventPayload) error {
 		return h.eventModerationDecided(payload)
 	}
 
+	// A group's admins removed what somebody wrote in it: they are told.
+	if payload.Name == event.EventGroupPostRemoved {
+		return h.eventGroupPostRemoved(payload)
+	}
+
 	// An administrator answered an appeal: whoever appealed is told.
 	if payload.Name == event.EventAppealAnswered {
 		return h.eventAppealAnswered(payload)

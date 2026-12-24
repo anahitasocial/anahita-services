@@ -88,6 +88,7 @@ their own server, never here.
 | `event_changed`, `event_cancelled`, `event_reminder` | An event moves, is called off, or is near | Each person who answered it |
 | `moderated` | The server's administrators decided something that can be appealed: a post deleted or given a content warning, a profile turned off, deleted or archived, by graph-grpc-service's `moderation.decided.v1` ([Moderation log](moderation-log.md#who-is-told)). Its object is the entry in the log, of type `moderation-log`, and the list adds `decision`: its `action`, `target_type`, `target_id`, `target_name`, `reason`, `rule` and `created_at`, and once it is appealed `appeal`, `open`, `accepted` or `rejected`, with the administrator's `appeal_note`. Subject and target are the profile it is about; the administrator is not named | The person, or a group's, an event's or a channel's admins, here; not the administrator who decided |
 | `appeal_answered` | An administrator answered an appeal of a decision, by abuse-report-service's `moderation.appeal.answered.v1` ([Appeals](abuse-reports.md#appeals)). Its object and `decision` are those of `moderated`, the decision's, with the answer in `appeal` and `appeal_note`. Subject and target are the profile the decision is about; the administrator is not named | Whoever appealed, here; not the administrator who answered |
+| `removed_by_group` | A group's admins, or an event's hosts, removed a post or a reply its reader wrote in it, by graph-grpc-service's `moderation.group.removed.v1`; or a group on another server did, its moderator's reason read from the `Delete`'s `summary`. Not the server's decision, so neither logged nor appealed ([Moderation log](moderation-log.md)). Its object is the removal, of type `group-removal`, kept in `group_removals`, and the list adds `removal`: the post's opening words (`target_name`), the `reason` when a group elsewhere gave one, and `created_at`. Subject and target are the group or the event | The post's author, a person here; not the admin who removed it |
 | `medium_warned` | The server's administrators gave a post a content warning ([Content warnings](content-warnings.md#a-warning-the-administrators-gave)), when it was not logged: given by one who is an admin of the group the post is in. Logged, it is `moderated`. Its subject is the author, not the administrator | The post's author, a person here |
 | `domain_lapsed` | A profile's verified domain lapsed, its record gone a week ([Profiles](profiles.md#its-domain)); its subject is the profile | The person, or a group's or channel's admins |
 | `bluesky_followers_imported`, `bluesky_follows_imported` | An import from Bluesky ended: the account's followers there follow here, or the accounts it follows there are followed here, by atproto-service's `bluesky.followers.imported.v1` and `bluesky.follows.imported.v1` ([Federation](federation.md)); subject and target are the profile | Whoever asked for it: the person, or the channel's admin who did |
@@ -182,6 +183,7 @@ none. `moderated`, `appeal_answered`, `medium_warned`, `domain_lapsed`, `bluesky
 | `posts` | `note_add`, `article_add`, `photo_add`, `topic_add`, `video_add`, `audio_add`, `collection_add`, `timeline_add` |
 | `events` | `event_rsvp`, `event_changed`, `event_cancelled`, `event_reminder` |
 | `invitations` | `actor_invite`, `actor_invite_accept`, `admin_add` |
+| `removals` | `removed_by_group` |
 
 ## Several as one
 
@@ -229,6 +231,10 @@ read: 90 unless the installation sets another number, and never with `0`
 it is read. notification-service looks for them when it starts and every six
 hours after, and removes them a thousand at a time
 (`notification-service/cmd/api/keeping.go`).
+
+A group's removal (`group_removals`) goes a day after it was made once no
+notification tells of it: its notification removed, or never made, the
+author having turned `removals` off. This is done with `0` too.
 
 ## Delivery
 

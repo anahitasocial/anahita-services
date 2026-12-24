@@ -227,7 +227,7 @@ func (h *Handlers) groupTookBack(group *entities.AnahitaNode, kept *repositories
 		return nil
 	}
 	if h.Site.IsOurs(address) {
-		return h.removedByGroupThere(group, address)
+		return h.removedByGroupThere(group, address, "")
 	}
 	return h.takeDown(kept, address)
 }

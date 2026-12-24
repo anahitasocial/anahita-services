@@ -24,6 +24,7 @@ func NewRepositories(db *sql.DB) *Repositories {
 		Nodes:              NewNodesRepo(db),
 		PhotoFiles:         NewPhotoFilesRepo(db),
 		HeldPosts:          NewHeldPostsRepo(db),
+		GroupRemovals:      NewGroupRemovalsRepo(db),
 		ProfileRules:       NewProfileRulesRepo(db),
 		PublicAccess:       NewPublicAccessRepo(db),
 		PurgeRequests:      NewPurgeRequestsRepo(db),
@@ -62,7 +63,10 @@ type Repositories struct {
 	PhotoFiles       PhotoFilesRepoInterface
 	// HeldPosts are the posts an administrator deleted, kept until the time
 	// to appeal ends (roadmap row 158 of anahita-web).
-	HeldPosts          HeldPostsRepoInterface
+	HeldPosts HeldPostsRepoInterface
+	// GroupRemovals are what a group's admins removed that somebody else
+	// wrote in it, for telling its author (roadmap row 158, item 9).
+	GroupRemovals      GroupRemovalsRepoInterface
 	ProfileRules       ProfileRulesRepoInterface
 	PublicAccess       PublicAccessRepoInterface
 	PurgeRequests      PurgeRequestsRepoInterface

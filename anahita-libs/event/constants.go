@@ -64,6 +64,15 @@ const (
 	// and by email when their account cannot be signed in to.
 	EventAppealAnswered = "moderation.appeal.answered.v1"
 
+	// A group's admins removed a post or a reply that somebody else wrote
+	// in it, here or as a group of another server (roadmap row 158 of
+	// anahita-web, item 9): the object is the removal, of type
+	// moderation.GroupRemovalType; the subject the author; the target the
+	// group, or the event; the viewer who removed it. Its author is told,
+	// unless they turned removals off. Not a decision of the server, and not
+	// appealed here.
+	EventGroupPostRemoved = "moderation.group.removed.v1"
+
 	// A profile's verified domain lapsed, its proof gone a week (roadmap row
 	// 63 of anahita-web): subject, object and target are the profile, so
 	// that it, or its admins, are told.

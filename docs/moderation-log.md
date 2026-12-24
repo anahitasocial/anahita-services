@@ -60,6 +60,10 @@ change happened.
    administrator of the server, and the profile is not theirs, not made by
    them and not one they are an admin of, nor the post on one. Hashtags and
    locations belong to nobody: deleting one is always recorded.
+   When they remove what somebody else wrote, its author is told
+   (`removed_by_group`, [Notifications](notifications.md)), naming the
+   group; it is not appealed here. So is a group on another server's
+   removal of a post made here, with its moderator's reason.
 3. **Invitations sent by members.** Only an administrator's are recorded.
 4. **The server's own rules,** which are the operator's file, `site.json`,
    not edited in the app.

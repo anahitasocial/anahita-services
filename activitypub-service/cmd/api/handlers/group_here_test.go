@@ -16,6 +16,7 @@ import (
 	"anahita-libs/data/entities"
 	"anahita-libs/event"
 	an_handlers "anahita-libs/handlers"
+	"anahita-libs/moderation"
 
 	"github.com/labstack/echo/v4"
 	"google.golang.org/grpc/codes"
@@ -606,7 +607,7 @@ func TestAnAdminsRemovalIsRepeatedByTheGroup(t *testing.T) {
 		removal := activities[0]
 		summary, said := removal["summary"]
 		if removal["type"] != "Delete" || removal["actor"] != admin.actor || removal["object"] != alicesPostInBajor ||
-			removal["audience"] != bajorActor || !said || summary != "" {
+			removal["audience"] != bajorActor || !said || summary != moderation.GroupRemovalSummary {
 			t.Errorf("by %d: %v", admin.id, removal)
 		}
 	}

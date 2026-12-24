@@ -48,6 +48,12 @@ Releases before v1.0.17 are described on GitHub, under
   passkey is right, and offers an appeal there: auth-service hands it to
   abuse-report-service on its internal port. The sweeper keeps a deleted
   account whose appeal is open until it is answered (roadmap row 158).
+- A person whose post or reply a group's admins removed, here or on
+  another server, is told: `removed_by_group`, naming the group, with the
+  reason a group elsewhere gave in its `Delete`'s `summary`. It is a
+  ninth choice, `removals`. A group here sends its admins' removal with
+  the `summary` "Removed by the group's admins", which Lemmy gives its
+  author (roadmap row 158).
 
 ### Changed
 

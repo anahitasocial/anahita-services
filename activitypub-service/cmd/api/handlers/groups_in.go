@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"html"
 	"log"
+	"regexp"
 	"strings"
 
 	"activitypub/ap"
@@ -14,6 +15,7 @@ import (
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/federation"
+	"anahita-libs/moderation"
 )
 
 // Groups of other servers (roadmap row 73), as FEP-1b12 has them: a `Group`
@@ -39,7 +41,7 @@ func (h *Handlers) groupRepeats(ctx context.Context, group *entities.AnahitaNode
 		return h.keepGroupPost(ctx, group, inner.ID)
 	case "Delete":
 		if h.Site.IsOurs(inner.ObjectID()) {
-			return h.removedByGroupThere(group, inner.ObjectID())
+			return h.removedByGroupThere(group, inner.ObjectID(), inner.SummaryText())
 		}
 		return h.takeDown(kept, inner.ObjectID())
 	}
@@ -57,7 +59,11 @@ type Removals interface {
 // moderators do: it goes here too, in the group's name, so that the group
 // reads the same on both servers (roadmap row 73; the user, 2026-12-11).
 // Nothing else sent from elsewhere removes what was made here.
-func (h *Handlers) removedByGroupThere(group *entities.AnahitaNode, address string) error {
+//
+// Its author is told, naming the group, with the reason its moderator gave
+// (the Delete's summary), as Lemmy tells its own (roadmap row 158 of
+// anahita-web, item 9): the graph does, seeing the group as the remover.
+func (h *Handlers) removedByGroupThere(group *entities.AnahitaNode, address, reason string) error {
 	if h.Removals == nil {
 		return nil
 	}
@@ -74,7 +80,21 @@ func (h *Handlers) removedByGroupThere(group *entities.AnahitaNode, address stri
 	}
 	remover := entities.NewViewer()
 	remover.ID = group.ID
+	remover.Moderation.Reason = plainReason(reason)
 	return h.Removals.Delete(post.ID, remover)
+}
+
+// inlineTags are those inside a line of text, taken out with nothing in
+// their place: "<b>Off topic</b>:" is "Off topic:".
+var inlineTags = regexp.MustCompile(`(?i)</?(a|abbr|b|code|del|em|i|ins|mark|s|small|span|strong|sub|sup|u)\b[^>]*>`)
+
+// plainReason is a moderator's reason as text: tags taken out, a line's
+// own with nothing and the rest with a space, entities read, spaces made
+// one, and kept short.
+func plainReason(reason string) string {
+	reason = inlineTags.ReplaceAllString(reason, "")
+	words := strings.Fields(html.UnescapeString(tags.ReplaceAllString(reason, " ")))
+	return moderation.CutReason(strings.Join(words, " "))
 }
 
 // groupAnnounced is a group repeating something, here where it is followed.

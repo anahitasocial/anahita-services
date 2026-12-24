@@ -45,7 +45,10 @@ type Notification struct {
 	// The decision it tells of, for one whose object is an entry in the
 	// moderation log (roadmap row 158 of anahita-web): read when it is
 	// read, never stored.
-	Decision  *Decision
+	Decision *Decision
+	// The removal it tells of, for removed_by_group: read when it is
+	// read, never stored.
+	Removal   *GroupRemoval
 	CreatedAt time.Time
 	UpdatedAt time.Time
 	IsRead    bool

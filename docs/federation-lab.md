@@ -335,6 +335,13 @@ as `warn,lemmy_apub=debug`.
    posted before then does not go.
 5. **It answers 400 for anything it will not take,** and logs why. Its own
    post or comment repeated back by a group here is one: it has it already.
+6. **It lets a few sign-ins through in an hour:** keep the token, and use
+   it again. Past that, `/user/login` answers 400, `rate_limit_error`.
+7. **A removal and its reason are in its database:** `docker compose
+   --profile fedi-lab-lemmy exec lemmy-db psql -U lemmy lemmy -c "select
+   post_id, reason from mod_remove_post"`. A removal by a group here is
+   taken only from an admin who is on the fediverse (`lab-join`), and
+   carries the reason "Removed by the group's admins".
 
 ## Friendica and its groups
 

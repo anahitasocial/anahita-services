@@ -25,7 +25,7 @@ either way.
 | 7 | Web: Decisions in a person's and a group's settings | ✅ |
 | 8 | Web: appeals in Administration › Reports | ✅ |
 | 8b | A group the administrators deleted is appealed, not restored by its admins | ✅ |
-| 9 | Groups on the fediverse: a removal told to its author | ⬜ |
+| 9 | Groups on the fediverse: a removal told to its author | ✅ |
 | 10 | Docs | ⬜ |
 
 ## What there is
@@ -352,6 +352,31 @@ moderator's removal apart from an author's own delete. So:
    Lemmy.
 3. **Under the bell,** a choice like any other, unlike `moderated`: the
    group decided, not the server.
+
+Built on 2026-12-24 ([Notifications](../notifications.md), anahita-web
+`docs/architecture.md`):
+
+1. **The graph tells it** (medium `Delete`, `removedByGroup`): when no
+   administrator's decision was logged, and the one who removed it is the
+   group, or an admin of it, or of the group a reply's thread is in, not
+   its author, who is a person here. A row in `group_removals` (migration
+   20261224000004) keeps the post's opening words and the reason, since
+   notifications have no place for them; the event is
+   `moderation.group.removed.v1`.
+2. **A group elsewhere** removes as the group: activitypub-service passes
+   the `summary` as text, tags out and at most 1,000 letters, in the
+   viewer's moderation reason.
+3. **`removed_by_group`** is told under a ninth choice, `removals`, "Posts
+   removed from groups and events", on to begin with (the user,
+   2026-12-24). The list adds `removal`; a removal nobody is told of goes
+   a day on, with the keeping of read notifications.
+4. **The web app** says "Rocinante removed your post “…”", the reason under
+   it as a decision's is.
+5. **In the lab against Lemmy:** its moderator's removal of a post made
+   here, with a reason, removed it here and told its author with the
+   reason; an admin here removing a Lemmy post put "Removed by the group's
+   admins" in Lemmy's log. Lemmy takes it only from an admin who is on the
+   fediverse, as row 73 found; from the group it refuses it.
 
 ### 10. Docs
 

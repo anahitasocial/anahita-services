@@ -12,6 +12,9 @@ const (
 	TopicPosts       = "posts"
 	TopicEvents      = "events"
 	TopicInvitations = "invitations"
+	// A group's or an event's admins removing what the reader wrote in it
+	// (roadmap row 158 of anahita-web, item 9).
+	TopicRemovals = "removals"
 )
 
 // Topics are all of them, in the order they are offered.
@@ -24,6 +27,7 @@ var Topics = []string{
 	TopicPosts,
 	TopicEvents,
 	TopicInvitations,
+	TopicRemovals,
 }
 
 var topicOf = map[string]string{
@@ -61,6 +65,7 @@ var topicOf = map[string]string{
 	"actor_invite":                 TopicInvitations,
 	"actor_invite_accept":          TopicInvitations,
 	"admin_add":                    TopicInvitations,
+	"removed_by_group":             TopicRemovals,
 }
 
 // TopicOf is the kind of thing a notification is about, or "" for one no

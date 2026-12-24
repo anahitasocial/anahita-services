@@ -100,7 +100,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">240</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">241</span></li>
 </ul>
 </nav>
 <main>
@@ -18481,7 +18481,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-notification.NotificationItem" data-search="notification.notificationitem actions comment_id created_at decision filtered id ids is_read object others others_count service subject target type updated_at">
+<div class="route schema" id="schema-notification.NotificationItem" data-search="notification.notificationitem actions comment_id created_at decision filtered id ids is_read object others others_count removal service subject target type updated_at">
 <h3>notification.NotificationItem</h3>
 <p>Something the viewer is told of.</p>
 <table>
@@ -18498,6 +18498,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>object</code> <span class="required">always</span></td><td>one of <a href="#schema-notification.Object">notification.Object</a>, null</td><td>What was done.</td></tr>
 <tr><td><code>others</code></td><td>list of <a href="#schema-notification.Subject">notification.Subject</a></td><td>Whoever else did the same, newest first, at most two.</td></tr>
 <tr><td><code>others_count</code></td><td>integer</td><td>How many more did it than are named.</td></tr>
+<tr><td><code>removal</code></td><td><a href="#schema-notification.Removal">notification.Removal</a></td><td>What a group&#39;s admins removed, for one of type <code>removed_by_group</code>; its object is then the removal, of type <code>group-removal</code>, and its target the group or the event.</td></tr>
 <tr><td><code>service</code> <span class="required">always</span></td><td>string</td><td>The service that told it.</td></tr>
 <tr><td><code>subject</code> <span class="required">always</span></td><td>one of <a href="#schema-notification.Subject">notification.Subject</a>, null</td><td>Who did it.</td></tr>
 <tr><td><code>target</code> <span class="required">always</span></td><td>one of <a href="#schema-notification.Target">notification.Target</a>, null</td><td>What it was done to.</td></tr>
@@ -18521,6 +18522,19 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>service</code></td><td>string</td><td>The service it belongs to.</td></tr>
 <tr><td><code>title</code></td><td>string</td><td>A post&#39;s title, where it has one.</td></tr>
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>What kind of thing it is.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-notification.Removal" data-search="notification.removal created_at id reason target_name">
+<h3>notification.Removal</h3>
+<p>A group&#39;s admins having removed what the reader wrote in it (roadmap row 158 of anahita-web, item 9). Not appealed here.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was removed.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
+<tr><td><code>reason</code></td><td>string</td><td>Why, as a group of another server said it.</td></tr>
+<tr><td><code>target_name</code></td><td>string</td><td>The post&#39;s opening words, as it was.</td></tr>
 </tbody>
 </table>
 </div>

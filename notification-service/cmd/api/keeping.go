@@ -19,14 +19,36 @@ const (
 // row 97): at start, then every six hours. Unread ones stay, however old.
 // Zero days keeps them all. notification-service runs as one copy, so this
 // runs once.
-func keepNotifications(repo repositories.NotificationInterface, days int) {
+//
+// A group's removal that no notification tells of goes too, a day on
+// (roadmap row 158, item 9): its notification gone, or never made.
+func keepNotifications(repo repositories.NotificationInterface, removals repositories.GroupRemovalInterface, days int) {
 	if days <= 0 {
 		log.Println("notifications: read ones are kept for good (NOTIFICATIONS_KEEP_DAYS=0)")
+	}
+	for {
+		if days > 0 {
+			removeReadBefore(repo, time.Now().AddDate(0, 0, -days))
+		}
+		removeUntoldRemovals(removals, time.Now().Add(-24*time.Hour))
+		time.Sleep(keepingEvery)
+	}
+}
+
+// removeUntoldRemovals removes the removals no notification tells of.
+func removeUntoldRemovals(repo repositories.GroupRemovalInterface, before time.Time) {
+	if repo == nil {
 		return
 	}
 	for {
-		removeReadBefore(repo, time.Now().AddDate(0, 0, -days))
-		time.Sleep(keepingEvery)
+		n, err := repo.DeleteUntold(before, keepingBatch)
+		if err != nil {
+			log.Println("notifications: removing removals nobody is told of:", err)
+			return
+		}
+		if n < keepingBatch {
+			return
+		}
 	}
 }
 

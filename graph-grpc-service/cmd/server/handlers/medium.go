@@ -450,7 +450,11 @@ func (h *mediumHandler) Delete(ctx context.Context, req *graphpb.MediumDeleteReq
 		return nil, err
 	}
 
-	moderatedBy(h.env, req.Viewer, node, moderation.PostDeleted, nil)
+	// An administrator's decision is logged and told; a group's admins
+	// removing what another wrote is told as theirs (row 158, item 9).
+	if moderatedBy(h.env, req.Viewer, node, moderation.PostDeleted, nil) == 0 {
+		go h.removedByGroup(req.Viewer, node)
+	}
 
 	h.recountGone(node, cited)
 

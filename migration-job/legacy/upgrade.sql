@@ -2835,3 +2835,24 @@ CREATE TABLE appeals (
     KEY `idx_appeals_status_created_at` (`status`, `created_at`),
     KEY `idx_appeals_person` (`person_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 20261224000004_group_removals: posts a group's admins removed, for
+-- telling their authors. The PHP site had none.
+CREATE TABLE group_removals (
+    `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+    -- The post or the reply removed; gone once it is purged.
+    `node_id` bigint unsigned NOT NULL,
+    -- The group, or the event, it was removed from.
+    `group_id` bigint unsigned NOT NULL,
+    -- Who wrote it, who is told.
+    `author_id` bigint unsigned NOT NULL,
+    -- Who removed it: an admin here, or the group itself, from elsewhere.
+    `removed_by` bigint unsigned NOT NULL,
+    -- Its opening words, as the moderation log names a post.
+    `target_name` varchar(255) NOT NULL DEFAULT '',
+    -- Why, as a group of another server said it (its Delete's summary).
+    `reason` varchar(1000) NOT NULL DEFAULT '',
+    `created_at` datetime NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_group_removals_created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

@@ -59,7 +59,7 @@ func main() {
 	}()
 
 	// Read notifications past keeping go (NOTIFICATIONS_KEEP_DAYS).
-	go keepNotifications(hEnv.Repos.Notifications, config.KeepDays)
+	go keepNotifications(hEnv.Repos.Notifications, hEnv.Repos.GroupRemovals, config.KeepDays)
 
 	// create routes
 	NewRoutes(h, authorize).Init(e)
