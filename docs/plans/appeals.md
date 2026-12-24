@@ -24,6 +24,7 @@ either way.
 | 6 | Signing in to a disabled account, or one an administrator deleted | ✅ |
 | 7 | Web: Decisions in a person's and a group's settings | ✅ |
 | 8 | Web: appeals in Administration › Reports | ✅ |
+| 8b | A group the administrators deleted is appealed, not restored by its admins | ✅ |
 | 9 | Groups on the fediverse: a removal told to its author | ⬜ |
 | 10 | Docs | ⬜ |
 
@@ -304,6 +305,25 @@ Built on 2026-12-24 (anahita-web `docs/architecture.md`, under Reporting):
    another answers it.
 4. **The menu's number** counts open appeals with open reports
    (`summary.appeals`), and is read again after an answer.
+
+### 8b. Not restored by its own admins
+
+Found on 2026-12-24 while building item 8: a group's, an event's or a
+channel's admins could restore it after the server's administrators deleted
+it, which decision 3 rules out for people (item 6). Built the same day:
+
+1. **The graph refuses the restore** (`Restore`, PermissionDenied) when the
+   newest profile-deleted or profile-restored entry in the log is a
+   deletion made as the profile was deleted (`DeletedByAdministrators`),
+   and the viewer is not an administrator. Actor-service answers 403
+   `deleted_by_administrators`.
+2. **An administrator restores it,** and so does an accepted appeal, which
+   restores as one. A deletion by its own admins since, after a restore
+   that was not logged, is theirs to undo again: the entry must be of this
+   deletion.
+3. **The web app's Danger zone** asks for the newest decision, and in place
+   of Restore says the administrators deleted it, with Appeal, which opens
+   the Decisions tab.
 
 ### 9. Groups on the fediverse
 

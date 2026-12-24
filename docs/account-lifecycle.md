@@ -68,7 +68,10 @@ archived one stays.
   the group's settings. The group's administrators are emailed when it is
   deleted and when it is restored: each whose own account is enabled, but
   not the one who did it. Deleted by the server's administrators, the email
-  says so, and why.
+  says so, and why, and it is not its admins' to restore: restoring answers
+  403 `deleted_by_administrators`, and they appeal instead. An
+  administrator restores it, or an accepted appeal does. An event and a
+  channel are the same.
 
 After 30 days the [sweeper](#the-sweeper) purges it, unless an appeal of an
 administrator's deletion is still open: then it waits for the answer.

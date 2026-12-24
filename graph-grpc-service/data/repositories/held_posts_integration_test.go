@@ -201,6 +201,53 @@ VALUES (70, 1, 'Not mine to lose', 'open', NOW())`,
 	}
 }
 
+// A profile the administrators deleted is theirs to bring back until one of
+// them restores it; a deletion nobody logged is its own admins' (item 8b).
+func TestDeletedByAdministratorsUntilRestored(t *testing.T) {
+	db := purgeTestDB(t)
+	seedPurgeFixture(t, db)
+	t.Cleanup(func() {
+		_, _ = db.Exec(`DELETE FROM moderation_log WHERE id IN (71, 72, 73)`)
+	})
+	repos := repositories.NewRepositories(db)
+	said := func(when string, want bool) {
+		t.Helper()
+		got, err := repos.Nodes.DeletedByAdministrators(1)
+		if err != nil || got != want {
+			t.Fatalf("%s: %v %v, want %v", when, got, err, want)
+		}
+	}
+
+	if _, err := repos.Nodes.SoftDeleteActor(1); err != nil {
+		t.Fatal(err)
+	}
+	said("nothing logged", false)
+	if _, err := db.Exec(`INSERT INTO moderation_log (id, actor_id, action, target_type, target_id, target_name, subject_id, details, created_at)
+VALUES (71, 3, 'profile-disabled', 'node.actor.person-service.person.v1', 1, 'Ada', 1, '{}', NOW())`); err != nil {
+		t.Fatal(err)
+	}
+	said("disabled only", false)
+	if _, err := db.Exec(`INSERT INTO moderation_log (id, actor_id, action, target_type, target_id, target_name, subject_id, details, created_at)
+VALUES (72, 3, 'profile-deleted', 'node.actor.person-service.person.v1', 1, 'Ada', 1, '{}', NOW())`); err != nil {
+		t.Fatal(err)
+	}
+	said("deleted", true)
+	if _, err := db.Exec(`INSERT INTO moderation_log (id, actor_id, action, target_type, target_id, target_name, subject_id, details, created_at)
+VALUES (73, 3, 'profile-restored', 'node.actor.person-service.person.v1', 1, 'Ada', 1, '{}', NOW())`); err != nil {
+		t.Fatal(err)
+	}
+	said("restored since", false)
+
+	// Deleted by them long ago, restored unlogged, deleted again by its own.
+	if _, err := db.Exec(`DELETE FROM moderation_log WHERE id = 73`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`UPDATE moderation_log SET created_at = NOW() - INTERVAL 2 DAY WHERE id = 72`); err != nil {
+		t.Fatal(err)
+	}
+	said("an older deletion", false)
+}
+
 // What an accepted appeal undoes, against MySQL: an archived profile is
 // brought back, a held post's hold is found, and a deleted profile is not
 // live (anahita-web row 158, item 5).

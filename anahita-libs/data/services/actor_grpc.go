@@ -6,6 +6,9 @@ import (
 	"context"
 	"errors"
 	"strings"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type ActorGRPCConfigInterface interface {
@@ -346,6 +349,11 @@ func (srv *ActorsGRPC) Add(item *entities.AnahitaNode, viewer *entities.Viewer) 
 	return grpcToGraphNode(resp.Actor), nil
 }
 
+// ErrDeletedByAdministrators is a restore refused: the server's
+// administrators deleted the profile, and only they, or an accepted appeal,
+// bring it back (anahita-web row 158).
+var ErrDeletedByAdministrators = errors.New("deleted_by_administrators")
+
 // Restore reverses a Delete within the grace period.
 //
 // Returns whether anything was restored: false means the account was already
@@ -370,6 +378,9 @@ func (srv *ActorsGRPC) Restore(id int64, viewer *entities.Viewer) (bool, error) 
 		},
 	})
 	if err != nil {
+		if status.Code(err) == codes.PermissionDenied {
+			return false, ErrDeletedByAdministrators
+		}
 		return false, err
 	}
 

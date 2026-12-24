@@ -2,7 +2,11 @@ package repositories
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"time"
+
+	"anahita-libs/moderation"
 )
 
 // Soft deletion for actors.
@@ -98,6 +102,51 @@ WHERE id = ? AND deleted_at IS NOT NULL;
 	}
 
 	return affected > 0, nil
+}
+
+// DeletedByAdministrators says whether the last word in the moderation log
+// on an actor's deletion is a deletion: the server's administrators deleted
+// it, and nobody has restored it since (anahita-web row 158). Only an
+// administrator acting on what is not theirs is logged, so a group's admins
+// deleting their own group never count here.
+//
+// The entry must be of this deletion, made as it was (a minute's slack):
+// a restore that was not logged, by an administrator who is also its
+// admin, followed by its admins deleting it again, is theirs to undo.
+func (r *nodesRepo) DeletedByAdministrators(id int64) (bool, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
+	defer cancel()
+
+	if id <= 0 {
+		return false, nil
+	}
+
+	const query = `
+SELECT moderation_log.action,
+       nodes.deleted_at IS NOT NULL
+         AND moderation_log.created_at >= nodes.deleted_at - INTERVAL 1 MINUTE
+FROM moderation_log
+JOIN nodes ON nodes.id = moderation_log.target_id
+WHERE moderation_log.target_id = ?
+  AND moderation_log.action IN (?, ?)
+ORDER BY moderation_log.id DESC
+LIMIT 1;
+`
+
+	var (
+		action    string
+		ofThisOne bool
+	)
+	err := r.db.QueryRowContext(ctx, query, id, moderation.ProfileDeleted, moderation.ProfileRestored).
+		Scan(&action, &ofThisOne)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+
+	return action == moderation.ProfileDeleted && ofThisOne, nil
 }
 
 // BrowseDeletedBefore returns the ids of actors deleted before the cutoff and

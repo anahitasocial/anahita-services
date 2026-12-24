@@ -51,6 +51,11 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Changed
 
+- A group, an event or a channel the server's administrators deleted is
+  no longer its admins' to restore: restoring answers 403
+  `deleted_by_administrators`, and they appeal instead. An administrator,
+  or an accepted appeal, restores it (roadmap row 158).
+
 - An account an administrator deleted is no longer restored by signing in:
   its owner is offered an appeal instead, and the password reset pages say
   so (roadmap row 158).

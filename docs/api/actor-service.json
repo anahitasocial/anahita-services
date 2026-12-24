@@ -4820,7 +4820,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not"
+            "description": "the viewer may not; `deleted_by_administrators`: the server's administrators deleted it, and only they, or an accepted appeal, restore it"
           },
           "404": {
             "description": "there is no such profile to restore"
@@ -7330,7 +7330,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not"
+            "description": "the viewer may not; `deleted_by_administrators`: the server's administrators deleted it, and only they, or an accepted appeal, restore it"
           },
           "404": {
             "description": "there is no such profile to restore"
@@ -9676,7 +9676,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not"
+            "description": "the viewer may not; `deleted_by_administrators`: the server's administrators deleted it, and only they, or an accepted appeal, restore it"
           },
           "404": {
             "description": "there is no such profile to restore"

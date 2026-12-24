@@ -306,7 +306,8 @@ func newShared() *shared {
 				Viewer(apidoc.SignedIn).
 				Takes(actorReq.Delete).
 				Sends(http.StatusOK, shapes[kind]).
-				Refuses(http.StatusForbidden, "the viewer may not").
+				Refuses(http.StatusForbidden, "the viewer may not; `deleted_by_administrators`: the "+
+					"server's administrators deleted it, and only they, or an accepted appeal, restore it").
 				Refuses(http.StatusNotFound, "there is no such profile to restore")
 		}
 	}

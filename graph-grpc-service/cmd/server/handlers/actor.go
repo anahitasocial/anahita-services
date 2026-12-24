@@ -489,7 +489,22 @@ func (h *actorHandler) Delete(ctx context.Context, req *graphpb.ActorDeleteReque
 // group; this service knows only nodes. Restoring is gated on the same
 // permission as deleting, on the reasoning that undoing an action should never
 // need more authority than doing it.
+//
+// Except for one the server's administrators deleted (anahita-web row 158):
+// that comes back only by an administrator, or an accepted appeal, which
+// restores as one. Its own admins are refused, PermissionDenied with
+// services.ErrDeletedByAdministrators' words, and appeal instead.
 func (h *actorHandler) Restore(ctx context.Context, req *graphpb.ActorRestoreRequest) (*graphpb.ActorRestoreResponse, error) {
+	if !administrator(req.Viewer) {
+		byThem, err := h.env.Repos.Nodes.DeletedByAdministrators(req.Id)
+		if err != nil {
+			return nil, err
+		}
+		if byThem {
+			log.Printf("actor %d: restore refused, deleted by the administrators", req.Id)
+			return nil, status.Error(codes.PermissionDenied, services.ErrDeletedByAdministrators.Error())
+		}
+	}
 
 	restored, err := h.env.Repos.Nodes.RestoreActor(req.Id)
 	if err != nil {
@@ -1211,6 +1226,13 @@ func announceDecided(env *Env, viewer *graphpb.Viewer, target *entities.AnahitaN
 
 func (h *actorHandler) moderated(viewer *graphpb.Viewer, target *entities.AnahitaNode, action string, details map[string]any) int64 {
 	return moderatedBy(h.env, viewer, target, action, details)
+}
+
+// administrator says whether a viewer is an administrator or a super
+// administrator of the server, a service acting as one included.
+func administrator(v *graphpb.Viewer) bool {
+	return v != nil && (v.PersonType == constants.PersonTypeAdmin ||
+		v.PersonType == constants.PersonTypeSuperAdmin)
 }
 
 // viewerPersonType reads the type off a possibly-absent viewer.

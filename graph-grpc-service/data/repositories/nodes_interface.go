@@ -137,6 +137,11 @@ type NodesRepoInterface interface {
 	// RestoreActor reverses SoftDeleteActor within the grace period.
 	RestoreActor(id int64) (bool, error)
 
+	// DeletedByAdministrators says whether an actor's last deletion was
+	// the server's administrators', not undone since: one that only an
+	// administrator, or an accepted appeal, brings back.
+	DeletedByAdministrators(id int64) (bool, error)
+
 	// BrowseDeletedBefore returns the ids of actors soft-deleted before the
 	// cutoff and not yet purged — the sweeper's queue. Ids only: the sweeper reads each node it is
 	// about to purge anyway, and the queue is small.

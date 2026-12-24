@@ -9,6 +9,7 @@ import (
 	"anahita-libs/requests"
 	"anahita-libs/responses"
 	"anahita-libs/validators"
+	"errors"
 	"log"
 	"net/http"
 	"time"
@@ -439,7 +440,9 @@ func (h *groupHandler) create(actor *entities.AnahitaNode, viewer *entities.View
 //
 //	200 — restored
 //	400 — bad id
-//	403 — not permitted
+//	403 — not permitted; `deleted_by_administrators` when the server's
+//	      administrators deleted it, which only they, or an accepted appeal,
+//	      undo (anahita-web row 158)
 //	404 — no such group, or the grace period has already run out
 //	500 — graph failure
 func (h *groupHandler) Restore(c echo.Context) error {
@@ -476,6 +479,9 @@ func (h *groupHandler) Restore(c echo.Context) error {
 	}
 
 	restored, err := h.Srv.ActorsGRPC.Restore(actor.ID, viewer)
+	if errors.Is(err, services.ErrDeletedByAdministrators) {
+		return c.JSON(http.StatusForbidden, responses.Refusal{Error: err.Error()})
+	}
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)

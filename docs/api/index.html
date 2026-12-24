@@ -1814,7 +1814,7 @@ who may call it: somebody signed in.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-actor.GroupNode">actor.GroupNode</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not; <code>deleted_by_administrators</code>: the server&#39;s administrators deleted it, and only they, or an accepted appeal, restore it</td></tr>
 <tr><td class="status s4">404</td><td>there is no such profile to restore</td></tr>
 </tbody>
 </table>
@@ -2652,7 +2652,7 @@ who may call it: somebody signed in.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-actor.EventNode">actor.EventNode</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not; <code>deleted_by_administrators</code>: the server&#39;s administrators deleted it, and only they, or an accepted appeal, restore it</td></tr>
 <tr><td class="status s4">404</td><td>there is no such profile to restore</td></tr>
 </tbody>
 </table>
@@ -3285,7 +3285,7 @@ who may call it: somebody signed in.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-actor.ChannelNode">actor.ChannelNode</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not; <code>deleted_by_administrators</code>: the server&#39;s administrators deleted it, and only they, or an accepted appeal, restore it</td></tr>
 <tr><td class="status s4">404</td><td>there is no such profile to restore</td></tr>
 </tbody>
 </table>
