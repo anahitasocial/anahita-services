@@ -2765,3 +2765,29 @@ ALTER TABLE atproto_sent
     DROP INDEX `uq_kind_person_local_part`,
     ADD UNIQUE KEY `uq_kind_person_local` (`kind`, `person_id`, `local_id`),
     DROP COLUMN `part`;
+
+-- 20261224000001_moderation_log: the moderation log. The PHP site kept
+-- none, so it starts empty.
+CREATE TABLE moderation_log (
+    `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+    -- The administrator who did it; 0 for the server itself.
+    `actor_id` bigint unsigned NOT NULL DEFAULT 0,
+    -- A short fixed word (anahita-libs/moderation/actions.go): a varchar,
+    -- so a new one is a code change, not an ALTER.
+    `action` varchar(48) NOT NULL,
+    -- What it was done to: a node's type, or server, account-rule, invite,
+    -- oauth-client, signing-key, case, signup-request, sign-in-entry, site.
+    `target_type` varchar(64) NOT NULL DEFAULT '',
+    `target_id` bigint unsigned DEFAULT NULL,
+    `target_name` varchar(255) NOT NULL DEFAULT '',
+    -- The person it was about, when it was about one: for appeals (row 158).
+    `subject_id` bigint unsigned DEFAULT NULL,
+    -- What else is worth keeping, as JSON, or empty.
+    `details` text NOT NULL DEFAULT (''),
+    `created_at` datetime NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_moderation_log_created_at` (`created_at`),
+    KEY `idx_moderation_log_actor` (`actor_id`, `created_at`),
+    KEY `idx_moderation_log_action` (`action`, `created_at`),
+    KEY `idx_moderation_log_subject` (`subject_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

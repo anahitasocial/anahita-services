@@ -19,6 +19,11 @@ Releases before v1.0.17 are described on GitHub, under
 - Migration `20261223000002_unlisted`, run by the migration job, adds
   `unlisted` to `nodes`. MySQL rebuilds the table to add it, while it is
   written to; on a large server this takes some minutes.
+- Migration `20261224000001_moderation_log`, run by the migration job,
+  adds `moderation_log`, and copies into it what administrators did that
+  is known already: profiles deleted, restored, archived, turned off and
+  on, purged or removed as spam, account types changed, the server made
+  for members only, report cases and sign-up requests decided.
 
 ### Added
 

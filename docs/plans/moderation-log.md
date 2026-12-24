@@ -10,7 +10,7 @@ on it.
 
 | Item | What | Status |
 | --- | --- | --- |
-| 1 | The table, the writer, and what is known already | ⬜ |
+| 1 | The table, the writer, and what is known already | ✅ |
 | 2 | Accounts, profiles and posts recorded | ⬜ |
 | 3 | Sign-ups, invites, OAuth and reports recorded | ⬜ |
 | 4 | Servers recorded | ⬜ |
@@ -67,8 +67,8 @@ No service lists any of these records; reading them takes SQL.
    write is logged, and does not undo the change.
 
 3. A migration copies in what is known: `node_deletion_logs` rows done by
-   somebody other than the profile itself, `site_actions`, decided
-   `abuse_cases` and decided `signup_requests`. `node_deletion_logs` and
+   an administrator to a profile they neither made nor administer,
+   `site_actions`, decided `abuse_cases` and decided `signup_requests`. `node_deletion_logs` and
    `site_actions` stay as they are, for what reads them.
 
 ### 2. Accounts, profiles and posts recorded
@@ -77,7 +77,7 @@ What an administrator does to what is not their own:
 
 | Where | Actions |
 | --- | --- |
-| A person, a group, an event or a channel (actor-service, graph-grpc-service) | `profile-deleted`, `profile-restored`, `profile-archived`, `profile-disabled`, `profile-enabled`, `purge-requested`, `removed-as-spam`, `account-type-changed`, `profile-featured`, `profile-unfeatured`, `rules-set`, `admin-removed` |
+| A person, a group, an event or a channel (actor-service, graph-grpc-service) | `profile-deleted`, `profile-restored`, `profile-archived`, `profile-disabled`, `profile-enabled`, `purge-requested`, `profile-purged`, `removed-as-spam`, `account-type-changed`, `profile-featured`, `profile-unfeatured`, `rules-set`, `admin-removed` |
 | A post (text-, photo-, video- and curation-service, through anahita-libs' handlers) | `post-deleted`, `warning-set`, `warning-removed` |
 | A hashtag, a location | `hashtag-deleted`, `location-deleted` |
 
@@ -106,8 +106,9 @@ administrator, the whole log, each other's actions included (the user,
 
 1. `actor_id`: who did it. `GET /moderation-log/actors` lists the
    administrators who appear in it.
-2. `kind`: a group of actions, Accounts, Posts, Reports, Sign-ups,
-   Servers or Server, so that the select is short.
+2. `kind`: a group of actions, Profiles, Posts, Reports, Sign-ups,
+   Servers or Server, so that the select is short ("account" is for
+   signing in).
 3. `subject_id`: what was done about one person, for a person's page in
    Administration later and for appeals (row 158).
 

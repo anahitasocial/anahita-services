@@ -596,6 +596,35 @@ CREATE TABLE node_deletion_logs (
 CREATE INDEX idx_node_deletion_logs_node_id ON node_deletion_logs (node_id);
 CREATE INDEX idx_node_deletion_logs_created_at ON node_deletion_logs (created_at);
 
+-- The moderation log (roadmap row 232 of anahita-web): one record of what
+-- administrators do, written by each service once a change has succeeded
+-- (anahita-libs/moderation), kept for good and read by every
+-- administrator. It outlives what it names: `target_name` is the name at
+-- the time.
+CREATE TABLE moderation_log (
+    `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+    -- The administrator who did it; 0 for the server itself.
+    `actor_id` bigint unsigned NOT NULL DEFAULT 0,
+    -- A short fixed word (anahita-libs/moderation/actions.go): a varchar,
+    -- so a new one is a code change, not an ALTER.
+    `action` varchar(48) NOT NULL,
+    -- What it was done to: a node's type, or server, account-rule, invite,
+    -- oauth-client, signing-key, case, signup-request, sign-in-entry, site.
+    `target_type` varchar(64) NOT NULL DEFAULT '',
+    `target_id` bigint unsigned DEFAULT NULL,
+    `target_name` varchar(255) NOT NULL DEFAULT '',
+    -- The person it was about, when it was about one: for appeals (row 158).
+    `subject_id` bigint unsigned DEFAULT NULL,
+    -- What else is worth keeping, as JSON, or empty.
+    `details` text NOT NULL DEFAULT (''),
+    `created_at` datetime NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_moderation_log_created_at` (`created_at`),
+    KEY `idx_moderation_log_actor` (`actor_id`, `created_at`),
+    KEY `idx_moderation_log_action` (`action`, `created_at`),
+    KEY `idx_moderation_log_subject` (`subject_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- What is left to do for a purge in progress.
 --
 -- A purge removes an account's content in batches, each in its own short
