@@ -40,6 +40,7 @@ func (h *Handlers) withVideo(ctx context.Context, post *bsky.OutPost, note *enti
 		}
 		if blob != nil {
 			post.WithVideo(blob, file.Width, file.Height)
+			h.withCaptions(post, note, clip, upload)
 			return nil
 		}
 	}
@@ -56,6 +57,38 @@ func (h *Handlers) withVideo(ctx context.Context, post *bsky.OutPost, note *enti
 	}
 	post.WithCard(h.Site.Web(fmt.Sprintf("/videos/%d", note.ID)), title, "", poster)
 	return nil
+}
+
+// withCaptions gives a post's video its captions or subtitles (roadmap
+// row 231 of anahita-web): each track with a language and no larger than
+// Bluesky takes, read from this installation's storage and uploaded as
+// WebVTT. One with no language, a larger one, or one that cannot be read
+// or uploaded is left out: the video goes without it. A video changed here
+// after posting is not sent again, so the copy there keeps these.
+func (h *Handlers) withCaptions(post *bsky.OutPost, note *entities.AnahitaNode, clip *videos.Video, upload uploader) {
+	if h.Keeper == nil || h.Keeper.Files == nil {
+		return
+	}
+	for _, caption := range clip.Captions {
+		if caption.Lang == "" || caption.Bytes > bsky.CaptionMaxBytes {
+			continue
+		}
+		read := services.NewFileRequest().Read
+		read.Path = caption.Key
+		file, err := h.Keeper.Files.Read(read)
+		if err != nil || file == nil || len(file.Content) == 0 || len(file.Content) > bsky.CaptionMaxBytes {
+			log.Printf("post %d: captions in %s not sent: %v", note.ID, caption.Lang, err)
+			continue
+		}
+		blob, err := upload(file.Content, videos.MimeCaptions)
+		if err != nil {
+			log.Printf("post %d: captions in %s not taken: %v", note.ID, caption.Lang, err)
+			continue
+		}
+		if !post.WithCaption(caption.Lang, blob) {
+			return
+		}
+	}
 }
 
 // uploader gives a file to the account's server.

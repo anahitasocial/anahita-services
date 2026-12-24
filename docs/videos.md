@@ -226,6 +226,7 @@ apart: no player asks people to choose between them.
 | How many, how large | 20 a video, Bluesky's limit; 1 MB each at most. A track that cannot be made, or is larger, is left out and the video posted without it. A file added is held to the post's limit, below, and refused with 422 past it: `captions_too_large`, with `max_bytes`; `not_captions`, neither WebVTT nor SRT; `caption_language`, with none; `too_many_captions` |
 | How they are read | `GET /videos/:id/files/captions-<n>.vtt`, named for the file a track is kept in, not its place, so that a track changed after posting has a new address, for whoever may see the post, answered with the file itself (`text/vtt`), not a redirect to storage: the web app reads each track and gives it to the player at an address of the page's own (`blob:`), so the video needs no `crossOrigin` and storage no CORS rule for reading |
 | In the API's answer | `video.captions`, each `{lang, label, url}`, in the order they are offered |
+| To Bluesky | With the video, each track with a language and no larger than 20,000 bytes, in the embed's `captions` ([Federation](federation.md)); the copy there keeps them when they are changed here |
 
 A post's limit for a caption file is the smallest of the networks it goes
 to: 20,000 bytes, Bluesky's, where it goes to Bluesky, and 1 MB where it
@@ -471,8 +472,8 @@ once; each needs processor and working space of its own.
 1. Telling the uploader, by a notification, that a video is ready or has
    failed. The composer asks.
 2. Changing size while playing (HLS), and a choice of poster.
-3. Of captions (roadmap row 231, in progress): captions sent to and read
-   from Bluesky and the fediverse.
+3. Of captions (roadmap row 231, in progress): captions read from Bluesky,
+   and sent to and read from the fediverse.
 4. Sound from other servers played here: phase 3 of
    [Audio and video from everywhere](plans/audio-and-video.md); a sound from
    Mastodon leads to its page until then.

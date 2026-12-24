@@ -31,6 +31,8 @@ Releases before v1.0.17 are described on GitHub, under
   `/internal/post-limits` says `caption_max_bytes`.
 - A posted video's caption files may be changed by whoever may edit it:
   `PUT /videos/:id/captions`, the tracks kept and files added, in one go.
+- A video goes to Bluesky with its captions or subtitles: each track with
+  a language and no larger than 20,000 bytes, up to 20.
 
 ### Changed
 

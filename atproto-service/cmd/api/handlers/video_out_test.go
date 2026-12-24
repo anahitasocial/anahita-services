@@ -103,6 +103,48 @@ func TestAVideoPostGoesWithItsVideo(t *testing.T) {
 	}
 }
 
+// THE RULE THIS GUARDS: a video goes to Bluesky with its captions or
+// subtitles (roadmap row 231 of anahita-web), each a WebVTT file uploaded
+// with its language; one with no language, or larger than Bluesky takes,
+// is left out, and so is one that cannot be read.
+func TestAVideoGoesToBlueskyWithItsCaptions(t *testing.T) {
+	w, _ := writingWorld(t)
+	w.connect()
+	transfers := newTransfers(t)
+	transfers.kept[clipFolder+"720.mp4"] = []byte("clip!")
+	w.h.Transfers = transfers
+
+	post := aClipPost(92, 2.4)
+	clip := videos.FromMeta(post.Meta)
+	clip.Captions = []videos.Caption{
+		{Lang: "en", Key: clipFolder + "captions-1.vtt", Bytes: 30},
+		{Key: clipFolder + "captions-2.vtt", Bytes: 30},                // no language
+		{Lang: "fr", Key: clipFolder + "captions-3.vtt", Bytes: 20001}, // too large
+		{Lang: "de", Key: clipFolder + "captions-4.vtt", Bytes: 30},    // not there
+		{Lang: "pt-BR", Key: clipFolder + "captions-5.vtt", Bytes: 30},
+	}
+	post.Meta, _ = videos.IntoMeta(post.Meta, clip)
+	w.files.content[clipFolder+"captions-1.vtt"] = []byte("WEBVTT\n\n00:01.000 --> 00:02.000\nHello\n")
+	w.files.content[clipFolder+"captions-2.vtt"] = []byte("WEBVTT\n\n00:01.000 --> 00:02.000\n[rain]\n")
+	w.files.content[clipFolder+"captions-3.vtt"] = []byte("WEBVTT")
+	w.files.content[clipFolder+"captions-5.vtt"] = []byte("WEBVTT\n\n00:01.000 --> 00:02.000\nOlá\n")
+
+	w.nodes.kept = append(w.nodes.kept, post)
+	w.heard("node.medium.video-service.video.added.v1", event.EventPayload{ObjectType: videos.NodeType, ObjectID: 92})
+	if failed := w.drain(); len(failed) != 0 {
+		t.Fatal(failed)
+	}
+
+	out := writtenPost(t, w)
+	if !strings.Contains(out, `"captions":[{"lang":"en","file":{"$type":"blob","ref":{"$link":"blob1"},"mimeType":"text/vtt"`) ||
+		!strings.Contains(out, `{"lang":"pt-BR","file":{"$type":"blob","ref":{"$link":"blob2"}`) {
+		t.Errorf("the captions sent:\n%s", out)
+	}
+	if strings.Count(out, `"lang":`) != 2 {
+		t.Errorf("more than the two that may go:\n%s", out)
+	}
+}
+
 // A video Bluesky's video service will not take, over the account's daily
 // limit or not made ready, goes as a card that leads to it.
 func TestAVideoBlueskyRefusesGoesAsACard(t *testing.T) {

@@ -12,7 +12,7 @@ language. Planned on 2026-12-23. Roadmap row 231 of anahita-web.
 | 1 | Tracks in an uploaded video kept as WebVTT | ✅ |
 | 2 | A caption file added in the composer | ✅ |
 | 3 | Served, and shown by the web app's player | ✅ |
-| 4 | Sent to Bluesky with the video | ⬜ |
+| 4 | Sent to Bluesky with the video | ✅ |
 | 5 | Read from Bluesky | ⬜ |
 | 6 | Sent to and read from the fediverse | ⬜ |
 | 7 | Docs, the API reference and the recipes | ⬜ |

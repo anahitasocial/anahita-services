@@ -2373,6 +2373,15 @@ and whoever asked is told when it ends.
    videos or 10 GB), not made ready, or not ready in time. An account
    Bluesky hosts must have confirmed its email to post videos.
 
+   Its captions or subtitles go with it (roadmap row 231 of anahita-web;
+   [Videos](videos.md#captions)): each track with a language and no larger
+   than 20,000 bytes, up to 20, uploaded to the account's server as
+   `text/vtt` (`com.atproto.repo.uploadBlob`) and listed in the embed's
+   `captions`, each `{lang, file}`. A track with no language, a larger one,
+   or one that cannot be read or uploaded is left out, and the video goes
+   without it. Captions changed here after posting are not sent: Bluesky
+   changes nothing of a video once it is posted.
+
    An audio post goes as a video too, since Bluesky has no sound: its
    picture, the cover or its author's profile photo, still and square for
    the length of the sound, made by the worker beside the M4A

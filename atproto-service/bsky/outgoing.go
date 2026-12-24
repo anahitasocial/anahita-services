@@ -67,14 +67,34 @@ type OutEmbed struct {
 	Type     string       `json:"$type"`
 	External *OutExternal `json:"external,omitempty"`
 	Images   []OutImage   `json:"images,omitempty"`
-	// A video, and its shape.
-	Video       *OutBlob  `json:"video,omitempty"`
-	AspectRatio *OutRatio `json:"aspectRatio,omitempty"`
+	// A video, and its shape, and its captions or subtitles.
+	Video       *OutBlob     `json:"video,omitempty"`
+	AspectRatio *OutRatio    `json:"aspectRatio,omitempty"`
+	Captions    []OutCaption `json:"captions,omitempty"`
 	// A post it quotes: a Ref in app.bsky.embed.record; in
 	// app.bsky.embed.recordWithMedia, an app.bsky.embed.record beside
 	// Media, what the post carries of its own.
 	Record any       `json:"record,omitempty"`
 	Media  *OutEmbed `json:"media,omitempty"`
+}
+
+// OutCaption is a track of a video's words: its language and its WebVTT
+// file, uploaded (app.bsky.embed.video#caption).
+type OutCaption struct {
+	Lang string   `json:"lang"`
+	File *OutBlob `json:"file"`
+}
+
+// CaptionsMax is how many tracks a video may carry.
+const CaptionsMax = 20
+
+// WithCaption gives a post's video a track, while it has room.
+func (p *OutPost) WithCaption(lang string, file *OutBlob) bool {
+	if p.Embed == nil || p.Embed.Video == nil || file == nil || lang == "" || len(p.Embed.Captions) >= CaptionsMax {
+		return false
+	}
+	p.Embed.Captions = append(p.Embed.Captions, OutCaption{Lang: lang, File: file})
+	return true
 }
 
 // OutRatio is the shape of a picture or a video, which lets it be laid out
