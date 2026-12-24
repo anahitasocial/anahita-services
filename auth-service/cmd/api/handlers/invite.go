@@ -19,6 +19,7 @@ import (
 	libs_responses "anahita-libs/responses"
 
 	libs_constants "anahita-libs/constants"
+	"anahita-libs/moderation"
 
 	"github.com/labstack/echo/v4"
 )
@@ -266,6 +267,15 @@ func (h *inviteHandler) Add(c echo.Context) error {
 		}()
 	}
 
+	// An administrator letting somebody in. Not the address it went to:
+	// the log is kept for good, and the address is not theirs to keep.
+	if isAdmin {
+		h.moderated(moderation.Entry{
+			ActorID: viewer.ID, Action: moderation.InviteSent,
+			TargetType: moderation.TargetInvite, TargetID: token.ID,
+		})
+	}
+
 	invitesResp := &responses.InviteResponse{}
 	return c.JSON(http.StatusOK, invitesResp.MapInviteItem(token))
 }
@@ -307,6 +317,17 @@ func (h *inviteHandler) Delete(c echo.Context) error {
 	if err := h.Repos.Tokens.Delete(token.ID); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
+	}
+
+	if viewer.IsAdminOrSuperAdmin() {
+		entry := moderation.Entry{
+			ActorID: viewer.ID, Action: moderation.InviteWithdrawn,
+			TargetType: moderation.TargetInvite, TargetID: token.ID,
+		}
+		if token.CreatedBy != viewer.ID {
+			entry.SubjectID = token.CreatedBy
+		}
+		h.moderated(entry)
 	}
 
 	// Tell the invitee their link is dead. Without this the invitation simply

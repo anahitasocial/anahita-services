@@ -13,6 +13,7 @@ import (
 
 	"anahita-libs/constants"
 	lib_entities "anahita-libs/data/entities"
+	"anahita-libs/moderation"
 	libs_responses "anahita-libs/responses"
 
 	auth_constants "auth/constants"
@@ -380,7 +381,21 @@ func (h *signupRequestsHandler) approve(
 		}
 	}()
 
+	h.moderated(moderation.Entry{
+		ActorID: decidedBy, Action: moderation.SignupApproved,
+		TargetType: moderation.TargetSignup, TargetID: sr.ID, TargetName: sr.Username,
+		SubjectID: created.ID, Details: noted(note),
+	})
+
 	return created.ID, nil
+}
+
+// noted is a decision's note as the moderation log's details, or none.
+func noted(note string) map[string]any {
+	if strings.TrimSpace(note) == "" {
+		return nil
+	}
+	return map[string]any{"note": note}
 }
 
 // Reject refuses a request.
@@ -423,6 +438,12 @@ func (h *signupRequestsHandler) reject(
 		log.Println("signup requests reject:", err)
 		return refusedFailed
 	}
+
+	h.moderated(moderation.Entry{
+		ActorID: decidedBy, Action: moderation.SignupDeclined,
+		TargetType: moderation.TargetSignup, TargetID: sr.ID, TargetName: sr.Username,
+		Details: noted(note),
+	})
 
 	notifyRequest := *sr
 	go func() {

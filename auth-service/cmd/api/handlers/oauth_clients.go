@@ -2,6 +2,7 @@ package handlers
 
 import (
 	an_handlers "anahita-libs/handlers"
+	"anahita-libs/moderation"
 	"crypto/rand"
 	"encoding/base64"
 	"log"
@@ -136,6 +137,7 @@ func (h *oauthHandler) AddClient(c echo.Context) error {
 
 	// One proof, one registration.
 	h.clearStepUp(viewer.ID)
+	h.clientLogged(viewer.ID, moderation.OAuthClientAdded, persisted)
 
 	oauthResp := &responses.OAuthClientResponse{}
 	if clientSecret != "" {
@@ -193,6 +195,7 @@ func (h *oauthHandler) EditClient(c echo.Context) error {
 	}
 
 	h.clearStepUp(viewer.ID)
+	h.clientLogged(viewer.ID, moderation.OAuthClientEdited, persisted)
 
 	oauthResp := &responses.OAuthClientResponse{}
 	return c.JSON(http.StatusOK, oauthResp.MapClient(persisted))
@@ -245,6 +248,7 @@ func (h *oauthHandler) DeleteClient(c echo.Context) error {
 	}
 
 	h.clearStepUp(viewer.ID)
+	h.clientLogged(viewer.ID, moderation.OAuthClientDeleted, client)
 
 	oauthResp := &responses.OAuthClientResponse{}
 	return c.JSON(http.StatusOK, oauthResp.MapClient(client))
@@ -306,9 +310,27 @@ func (h *oauthHandler) RotateClientSecret(c echo.Context) error {
 	}
 
 	h.clearStepUp(viewer.ID)
+	h.clientLogged(viewer.ID, moderation.OAuthSecretRotated, persisted)
 
 	oauthResp := &responses.OAuthClientResponse{}
 	return c.JSON(http.StatusOK, oauthResp.MapClientWithSecret(persisted, newSecret))
+}
+
+// clientLogged keeps in the moderation log what was done to a client: its
+// name, and its client_id in the details.
+func (h *oauthHandler) clientLogged(by int64, action string, client *entities.OAuthClient) {
+	if client == nil {
+		return
+	}
+	name := client.Name
+	if name == "" {
+		name = client.ClientID
+	}
+	h.moderated(moderation.Entry{
+		ActorID: by, Action: action,
+		TargetType: moderation.TargetOAuthClient, TargetID: client.ID, TargetName: name,
+		Details: map[string]any{"client_id": client.ClientID},
+	})
 }
 
 // generateRandomString generates a URL-safe random string of approximately

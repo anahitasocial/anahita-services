@@ -2,6 +2,7 @@ package handlers
 
 import (
 	an_handlers "anahita-libs/handlers"
+	"anahita-libs/moderation"
 	"database/sql"
 	"errors"
 	"log"
@@ -280,6 +281,9 @@ func (h *casesHandler) Resolve(c echo.Context) error {
 	}
 
 	log.Printf("abuse case %d: %s (%s) by %d", item.ID, req.Status, req.Action, viewer.ID)
+	h.caseLogged(viewer.ID, moderation.CaseDecided, item, map[string]any{
+		"status": req.Status, "decision": req.Action, "note": req.Note,
+	})
 	return c.NoContent(http.StatusNoContent)
 }
 
@@ -314,5 +318,31 @@ func (h *casesHandler) Reopen(c echo.Context) error {
 	}
 
 	log.Printf("abuse case %d: reopened by %d", item.ID, viewer.ID)
+	// The decision it undid, which reopening clears from the case.
+	h.caseLogged(viewer.ID, moderation.CaseReopened, item, map[string]any{
+		"status": item.Status, "decision": item.DecisionAction, "note": item.DecisionNote,
+		"decided_by": item.DecidedBy,
+	})
 	return c.NoContent(http.StatusNoContent)
+}
+
+// caseLogged keeps in the moderation log what was done to a case: named by
+// what was reported, while it can still be read, and about its owner.
+func (h *casesHandler) caseLogged(by int64, action string, item *entities.Case, details map[string]any) {
+	if h.Repos.ModerationLog == nil {
+		return
+	}
+	details["reported_type"] = item.TargetType
+	details["reported_id"] = item.TargetID
+	name := ""
+	if h.Srv != nil && h.Srv.GraphNodeGRPC != nil {
+		if node, err := h.Srv.GraphNodeGRPC.Read(item.TargetID); err == nil {
+			name = moderation.NameOf(node)
+		}
+	}
+	h.Repos.ModerationLog.Log(moderation.Entry{
+		ActorID: by, Action: action,
+		TargetType: moderation.TargetCase, TargetID: item.ID, TargetName: name,
+		SubjectID: item.TargetOwnerID, Details: details,
+	})
 }

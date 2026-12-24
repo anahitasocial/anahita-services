@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 
+	"anahita-libs/moderation"
 	"anahita-libs/policy"
 
 	"github.com/labstack/echo/v4"
@@ -148,6 +149,13 @@ func (h *accountsHandler) MakeRegistered(c echo.Context) error {
 
 	log.Printf("make registered: %d people, %d groups and %d posts (by person=%d)",
 		changed.People, changed.Groups, changed.Posts, viewer.ID)
+	h.moderated(moderation.Entry{
+		ActorID: viewer.ID, Action: moderation.MadePublicRegistered,
+		TargetType: moderation.TargetSite,
+		Details: map[string]any{
+			"people": changed.People, "groups": changed.Groups, "posts": changed.Posts,
+		},
+	})
 
 	return c.JSON(http.StatusOK, &PublicContent{
 		People: changed.People,

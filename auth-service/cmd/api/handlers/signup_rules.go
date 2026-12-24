@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"anahita-libs/federation"
+	"anahita-libs/moderation"
 	libs_responses "anahita-libs/responses"
 
 	"auth/data/repositories"
@@ -158,15 +159,22 @@ func (h *signupRulesHandler) AddDomain(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	h.forgetRules()
+	h.moderated(moderation.Entry{
+		ActorID: viewer.ID, Action: moderation.DomainRuleSet,
+		TargetType: moderation.TargetAccountRule, TargetName: domain,
+		Details: ruleDetails(action, rule.Note, nil),
+	})
 	return c.JSON(http.StatusCreated, rule)
 }
 
 // DeleteDomain stops a domain's rule.
 func (h *signupRulesHandler) DeleteDomain(c echo.Context) error {
-	if err := h.Perms.SignupRequest.CanApprove(getViewer(c)); err != nil {
+	viewer := getViewer(c)
+	if err := h.Perms.SignupRequest.CanApprove(viewer); err != nil {
 		return c.NoContent(http.StatusForbidden)
 	}
-	deleted, err := h.Repos.SignupRules.DeleteDomain(screening.CleanDomain(c.Param("domain")))
+	domain := screening.CleanDomain(c.Param("domain"))
+	deleted, err := h.Repos.SignupRules.DeleteDomain(domain)
 	if err != nil {
 		log.Println("signup rules:", err)
 		return c.NoContent(http.StatusInternalServerError)
@@ -175,6 +183,10 @@ func (h *signupRulesHandler) DeleteDomain(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 	h.forgetRules()
+	h.moderated(moderation.Entry{
+		ActorID: viewer.ID, Action: moderation.DomainRuleRemoved,
+		TargetType: moderation.TargetAccountRule, TargetName: domain,
+	})
 	return c.NoContent(http.StatusNoContent)
 }
 
@@ -236,17 +248,32 @@ func (h *signupRulesHandler) AddAddress(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	h.forgetRules()
+	h.moderated(moderation.Entry{
+		ActorID: viewer.ID, Action: moderation.AddressRuleAdded,
+		TargetType: moderation.TargetAccountRule, TargetID: kept.ID, TargetName: kept.CIDR,
+		Details: ruleDetails(action, kept.Note, kept.ExpiresAt),
+	})
 	return c.JSON(http.StatusCreated, kept)
 }
 
 // DeleteAddress stops an address rule.
 func (h *signupRulesHandler) DeleteAddress(c echo.Context) error {
-	if err := h.Perms.SignupRequest.CanApprove(getViewer(c)); err != nil {
+	viewer := getViewer(c)
+	if err := h.Perms.SignupRequest.CanApprove(viewer); err != nil {
 		return c.NoContent(http.StatusForbidden)
 	}
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil || id <= 0 {
 		return c.NoContent(http.StatusNotFound)
+	}
+	// Its range, for the log, read while it is there.
+	cidr := ""
+	if rules, err := h.Repos.SignupRules.Addresses(); err == nil {
+		for _, rule := range rules {
+			if rule.ID == id {
+				cidr = rule.CIDR
+			}
+		}
 	}
 	deleted, err := h.Repos.SignupRules.DeleteAddress(id)
 	if err != nil {
@@ -257,7 +284,24 @@ func (h *signupRulesHandler) DeleteAddress(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 	h.forgetRules()
+	h.moderated(moderation.Entry{
+		ActorID: viewer.ID, Action: moderation.AddressRuleRemoved,
+		TargetType: moderation.TargetAccountRule, TargetID: id, TargetName: cidr,
+	})
 	return c.NoContent(http.StatusNoContent)
+}
+
+// ruleDetails is what a sign-up rule does, why, and until when, for the
+// moderation log.
+func ruleDetails(action, note string, expires *time.Time) map[string]any {
+	details := map[string]any{"action": action}
+	if note != "" {
+		details["note"] = note
+	}
+	if expires != nil {
+		details["until"] = expires.UTC().Format(time.RFC3339)
+	}
+	return details
 }
 
 // forgetRules makes this copy of the service read the rules again at the

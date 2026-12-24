@@ -2,6 +2,7 @@ package handlers
 
 import (
 	an_handlers "anahita-libs/handlers"
+	"anahita-libs/moderation"
 	"errors"
 	"log"
 	"net/http"
@@ -163,6 +164,11 @@ func (h *oauthHandler) EditSigningKey(c echo.Context) error {
 	// yourself again — which is the point, since each toggle can take
 	// token signing down on its own.
 	h.clearStepUp(viewer.ID)
+	h.moderated(moderation.Entry{
+		ActorID: viewer.ID, Action: moderation.SigningKeyChanged,
+		TargetType: moderation.TargetSigningKey, TargetID: updated.ID, TargetName: updated.KeyID,
+		Details: map[string]any{"active": *req.Active},
+	})
 
 	return c.JSON(http.StatusOK, responses.MapOAuthSigningKey(updated))
 }

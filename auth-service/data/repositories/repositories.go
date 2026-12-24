@@ -71,6 +71,8 @@ type Repositories struct {
 	WebAuthnCredentials WebAuthnCredentialsInterface
 	// Whether somebody moved their account away: their tokens are limited.
 	Moved MovedInterface
+	// What administrators do (roadmap row 232 of anahita-web).
+	ModerationLog ModerationLogInterface
 }
 
 // NewRepositories returns a new instance of the repositories
@@ -92,5 +94,6 @@ func NewRepositories(dbPool *sql.DB) *Repositories {
 		Users:               NewUsers(db),
 		WebAuthnCredentials: NewWebAuthnCredentials(db),
 		Moved:               NewMoved(db),
+		ModerationLog:       NewModerationLog(db),
 	}
 }

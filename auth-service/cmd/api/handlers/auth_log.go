@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"anahita-libs/moderation"
 	"auth/constants"
 	"auth/data/entities"
 	"auth/messages"
@@ -312,6 +313,16 @@ func (h *authLogHandler) Delete(c echo.Context) error {
 	if err := h.Repos.AuthLogs.Delete(authLog.ID); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
+	}
+
+	// An administrator signing somebody else out of a device. The device,
+	// not where it was: the log is kept for good.
+	if viewer.ID != user.ID && viewer.IsAdminOrSuperAdmin() {
+		h.moderated(moderation.Entry{
+			ActorID: viewer.ID, Action: moderation.SignInEntryDeleted,
+			TargetType: moderation.TargetSignInEntry, TargetID: authLog.ID,
+			TargetName: describeDevice(authLog), SubjectID: user.ID,
+		})
 	}
 
 	// Only when somebody ELSE ended the session. A person clearing their own

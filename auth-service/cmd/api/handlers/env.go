@@ -13,6 +13,7 @@ import (
 
 	"anahita-libs/crypt"
 	"anahita-libs/event"
+	"anahita-libs/moderation"
 	"anahita-libs/sessions"
 
 	"github.com/labstack/echo/v4"
@@ -114,4 +115,13 @@ func (env *Env) renderError(c echo.Context, title, message string) error {
 		"ErrorMessage": message,
 		"FrontendURL":  env.Config.GetFrontendURL(),
 	})
+}
+
+// moderated keeps an entry in the moderation log, once what it records has
+// succeeded. Nothing without a log, as in tests.
+func (env *Env) moderated(entry moderation.Entry) {
+	if env.Repos == nil || env.Repos.ModerationLog == nil {
+		return
+	}
+	env.Repos.ModerationLog.Log(entry)
 }

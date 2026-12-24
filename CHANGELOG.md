@@ -62,6 +62,12 @@ Releases before v1.0.17 are described on GitHub, under
   changed; a post deleted, or given a content warning or its warning
   taken off; a hashtag or a location deleted. Nothing is recorded of a
   profile's own, or of a group's admins in their own group.
+- The moderation log also has sign-up requests approved and declined,
+  sign-up rules set and removed, invitations an administrator sent or
+  withdrew, OAuth clients added, edited, deleted or given a new secret,
+  signing keys turned on or off, a sign-in ended by an administrator,
+  everything public made for members only, and report cases decided and
+  reopened. Reopening a case keeps the decision it undid there.
 
 ### Changed
 

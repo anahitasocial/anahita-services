@@ -12,7 +12,7 @@ on it.
 | --- | --- | --- |
 | 1 | The table, the writer, and what is known already | ✅ |
 | 2 | Accounts, profiles and posts recorded | ✅ |
-| 3 | Sign-ups, invites, OAuth and reports recorded | ⬜ |
+| 3 | Sign-ups, invites, OAuth and reports recorded | ✅ |
 | 4 | Servers recorded | ⬜ |
 | 5 | Read: `GET /moderation-log` | ⬜ |
 | 6 | Web: the Log tab under Administration | ⬜ |
@@ -100,6 +100,13 @@ the admin's id and handle; the warnings their kind.
 | --- | --- |
 | auth-service | `signup-approved`, `signup-declined`, `domain-rule-set`, `domain-rule-removed`, `address-rule-added`, `address-rule-removed`, `invite-sent`, `invite-withdrawn`, `oauth-client-added`, `oauth-client-edited`, `oauth-client-deleted`, `oauth-secret-rotated`, `signing-key-changed`, `sign-in-entry-deleted`, `made-public-registered` |
 | abuse-report-service | `case-decided`, with the decision in `details`; `case-reopened`, with the decision it undid, which reopening no longer loses |
+
+Each service writes through its repositories (`ModerationLog`). Only an
+administrator's invitations are recorded, and never the address they
+went to: the log is kept for good, and the address is somebody's who has
+no profile here. A sign-in entry is named by its device, not where it
+was. An account type is recorded once, by graph-grpc-service, which
+makes the change.
 
 ### 4. Servers recorded
 
