@@ -1,0 +1,213 @@
+# Appealing a moderation decision (item 158)
+
+Asked about by the user on 2026-11-17, and put after the moderation log on
+2026-12-20. Planned on 2026-12-24, with its four decisions settled by the
+user the same day. Roadmap row 158 of anahita-web, built on the
+[moderation log](../moderation-log.md) (row 232), whose entries are the
+decisions.
+
+Somebody a decision was taken against is told of it, with the reason. They
+see it on a page of decisions about them, and may ask once, within a time
+the server sets, with a few words, for it to be looked at again. An
+administrator accepts, which undoes it, or rejects, and the person is told
+either way.
+
+## Status
+
+| Item | What | Status |
+| --- | --- | --- |
+| 1 | A reason with each decision that can be appealed | ⬜ |
+| 2 | Telling the person: the bell, and email for a disabled account | ⬜ |
+| 3 | A post an administrator deletes is hidden, then swept | ⬜ |
+| 4 | Appeals: the table, the routes, `APPEAL_DAYS` | ⬜ |
+| 5 | Undoing on accept | ⬜ |
+| 6 | Signing in to a disabled account, or one an administrator deleted | ⬜ |
+| 7 | Web: Decisions in a person's and a group's settings | ⬜ |
+| 8 | Web: appeals in Administration › Reports | ⬜ |
+| 9 | Docs | ⬜ |
+
+## What there is
+
+1. **The decisions are logged.** `moderation_log` keeps each one, with
+   `subject_id`, the person it was about, put there for this row.
+2. **Only a warning is told.** A content warning an administrator gives
+   sends `medium_warned` to the post's author. Nothing else is told.
+3. **No reason, outside a report.** A case's decision has a note. A post
+   deleted or a profile disabled from its own menu carries no reason.
+4. **A post an administrator deletes is gone at once,** with its whole
+   thread, other people's replies too (`DeleteSubtree`). Posts already
+   have `enabled`, and reading one checks it (`access_medium.go`).
+5. **A disabled account is not told.** Signing in to one is answered
+   "Invalid email or password." (`oauth_login.go`). An archived account
+   and one scheduled for deletion are told plainly once the password is
+   right, and the deleted one is offered back.
+6. **A profile an administrator deletes is restored by its owner** signing
+   in within the 30 days: nothing records that it was not theirs.
+7. **A post's author cannot report their own post** (`own_content`). There
+   is no way to disagree with a decision.
+8. **Only auth-service sends email** (`mail_senders_test.go`). Everything
+   else is told under the bell.
+
+## The four decisions (the user, 2026-12-24)
+
+1. **A disabled account appeals at sign-in.** Once the password is right,
+   the sign-in page says the account is disabled, gives the reason, and
+   offers one box to appeal, as the restore form does for a deleted one.
+   The email that tells of it gives the reason and says to sign in to
+   appeal. No sign-in link is emailed: it would be a key in an inbox, and
+   it fails where mail is off.
+2. **A post an administrator deletes is hidden** (`enabled` off, with its
+   thread) until the time to appeal is over, then deleted by the sweeper.
+   Other servers are sent the Delete at once, so the harm stops everywhere.
+   An accepted appeal brings it back on this server only; its author is
+   told it is not back on other servers.
+3. **What cannot be appealed:** removing as spam, which leaves nobody to
+   appeal. A group an administrator archived can be: an accepted appeal
+   brings it back. A profile an administrator deleted is no longer restored
+   by signing in; its owner gets the appeal box instead.
+4. **`APPEAL_DAYS`, 20 by default.** One appeal for each decision, up to
+   1,000 characters, as a report's details.
+
+## How it works
+
+### 1. A reason with each decision that can be appealed
+
+These five actions can be appealed:
+
+| Action | Undone by |
+| --- | --- |
+| `post-deleted` | The post shown again |
+| `warning-set` | The warning taken off |
+| `profile-disabled` | The account enabled |
+| `profile-deleted` | The profile restored |
+| `profile-archived` | The group or event brought back |
+
+Each, when an administrator does it to what is not theirs, asks for a
+reason: one of the server's rules, or a few words, or both. From a case,
+the case's reason and the rule reported are offered first. The reason goes
+in the entry's `details` (`rule`, `reason`), and is what the person reads.
+The routes that do these take an optional `reason` and `rule`; the web app
+asks for one.
+
+Other actions are logged as now and cannot be appealed: removing as spam,
+a purge, an account type, featuring, servers, sign-ups.
+
+### 2. Telling the person
+
+1. **Under the bell:** one notification kind, `moderated`, for the five
+   actions, naming the action and the reason, never the administrator. No
+   choice turns it off, as `medium_warned`, which it replaces. Its link is
+   the decision on the Decisions page.
+2. **By email, a disabled account,** which cannot read the bell: auth-service
+   hears the event and sends "Your account on this server is disabled",
+   with the reason and "Sign in to appeal". A profile an administrator
+   deleted already gets the deletion email; it gains the reason and the same
+   line.
+3. **A group's or an event's,** to its admins, each under their bell. The
+   deletion email to them gains the reason.
+4. **People on other servers** are not told: they appeal to their own.
+
+### 3. A post an administrator deletes is hidden, then swept
+
+1. When the one deleting is moderating (`graph-grpc-service/moderated`), the
+   post and its thread are not deleted: `enabled` goes off and a row goes in
+   `held_posts` (`node_id`, `log_id`, `until`).
+2. Everything that reads posts must leave out a post turned off: feeds,
+   replies, counts, search, collections, timelines, bookmarks, quotes. Each
+   is checked and tested; `access_medium.go` does already.
+3. The deletion event goes out at once, so other servers and Bluesky are
+   sent the Delete, and search drops it, as for any delete.
+4. The sweeper deletes what is past `until` with no open appeal, as a
+   delete does now (`DeleteSubtree`).
+5. A post deleted by its author, or in a group by the group's admins, goes
+   at once, as now.
+
+### 4. Appeals
+
+In abuse-report-service, beside cases, in a table of their own:
+
+| Column | Holds |
+| --- | --- |
+| `id` | |
+| `log_id` | The decision, unique: one appeal each |
+| `person_id` | Who appealed |
+| `text` | Their words, up to 1,000 characters |
+| `status` | `open`, `accepted` or `rejected` |
+| `decided_by`, `decided_at`, `note` | The answer |
+| `created_at` | |
+
+| Route | Does |
+| --- | --- |
+| `GET /me/decisions` (auth-service) | The decisions about the viewer, newest first, and for a group's admins the group's: each with its reason, until when it can be appealed, and its appeal |
+| `POST /abuse-reports/appeals` | `{ "log_id", "text" }`. 400 past `APPEAL_DAYS` (`appeal_closed`), an action that cannot be appealed (`not_appealable`); 409 when appealed already; 404 when it is not about the viewer |
+| `GET /abuse-reports/appeals?status=open` | For administrators, newest first, `start` and `limit` |
+| `GET /abuse-reports/appeals/:id` | The appeal, its decision, who decided it, and the person |
+| `POST /abuse-reports/appeals/:id/accept` | Undoes it (item 5), then records it |
+| `POST /abuse-reports/appeals/:id/reject` | `{ "note" }` |
+
+1. **Who may appeal:** the subject of the decision; for a group or an event,
+   any of its admins.
+2. **Not the one who decided:** an administrator does not answer an appeal
+   of their own decision while another administrator exists.
+3. **Logged:** `appeal-accepted` and `appeal-rejected`, kind `reports`.
+4. **Told:** `appeal_answered` under the bell, with the note; by email for a
+   disabled account.
+5. **Counted:** the number on the Administration menu counts open appeals
+   with open cases.
+6. **Kept for good,** as cases are.
+
+### 5. Undoing on accept
+
+Accepting undoes the decision through the service that owns it, then marks
+the appeal. As with a case, the app does not undo by hand: one route does
+both, so an appeal is never accepted and left undone.
+
+| Decision | Undone |
+| --- | --- |
+| `post-deleted` | `enabled` back on, its `held_posts` row gone. It stays deleted on other servers; the notification says so |
+| `warning-set` | The warning off, sent to other servers as an edit |
+| `profile-disabled` | Enabled |
+| `profile-deleted` | Restored |
+| `profile-archived` | Archiving undone, for a group or an event an administrator archived: a new graph call, as archiving cannot be undone today |
+
+A post whose time ran out while its appeal was open is kept until the
+appeal is answered.
+
+### 6. Signing in to a disabled account, or one an administrator deleted
+
+In `oauth_login.go`, after the password (and the passkey and the code, each
+the same), and only then:
+
+1. **Disabled:** a page of its own with the reason and the appeal box, or
+   the appeal and its answer once there is one. Nothing else: no session is
+   made.
+2. **Deleted by an administrator** (its `node_deletion_logs` row names one):
+   the same page, not the restore form. Deleted by the person themselves:
+   the restore form, as now.
+3. The appeal is sent on the internal port to abuse-report-service.
+
+### 7. Web: Decisions
+
+1. **Settings › Decisions,** a person's, shown only when there is one: one
+   flat list, each a sentence ("Your post was deleted"), the reason, when,
+   and a status chip (Appealed, Accepted, Rejected). Appeal opens a dialog
+   with one field and a line saying until when.
+2. **A group's or an event's settings** get the same tab for its admins.
+3. The notification kinds `moderated` and `appeal_answered`.
+4. The reason field in the five actions' dialogs: a select of the server's
+   rules and a line of words (item 1).
+
+### 8. Web: appeals in Administration › Reports
+
+1. A select above the list: Reports or Appeals. An appeal is a sentence,
+   the person's words under it, and Reject, Accept in its action row.
+2. The list scrolls on instead of "Show more" (AGENTS.md rule 9), for
+   reports too.
+
+### 9. Docs
+
+A page of its own, `appeals.md`. Then `moderation-log.md`,
+`abuse-reports.md` (Who sees what), `account-lifecycle.md` (signing in,
+restoring), `content-warnings.md`, `notifications.md`, `signing-in.md`,
+`configuration.md` (`APPEAL_DAYS`), `features.md` (yes), the API
+reference, web `architecture.md`, and both changelogs.

@@ -558,6 +558,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
+| [Appealing a moderation decision](plans/appeals.md) | 158 | planned 2026-12-24, its four decisions settled; next to build |
 | [A moderation log](plans/done/moderation-log.md) | row 232 | done 2026-12-24: what administrators do to profiles, posts, reports, sign-ups and servers, kept for good in `moderation_log`, started from what was recorded already; `GET /moderation-log` for every administrator, and a Log tab under Administration |
 | [Unlisted posts from other servers](plans/done/unlisted.md) | row 229 | done 2026-12-24: a post from the fediverse addressed to everybody only in `cc` kept as unlisted; left out of custom feeds, Explore, a hashtag's and a location's posts and search for whoever does not follow its author, and out of trending, related posts and a timeline's gathering for everybody |
 | [Captions and subtitles for videos](plans/done/captions.md) | row 231 | done 2026-12-23: the tracks a video carries kept as WebVTT, caption files added in the composer or later from the post's menu, shown by the browser's own controls; sent to and read from Bluesky and the fediverse, as PeerTube sends them; held to Bluesky's 20,000 bytes where a post goes there |
