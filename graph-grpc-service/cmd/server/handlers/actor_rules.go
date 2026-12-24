@@ -3,9 +3,11 @@ package handlers
 import (
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
+	"anahita-libs/moderation"
 	"anahita-libs/proto/graphpb"
 	"context"
 	"errors"
+	"log"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -74,6 +76,14 @@ func (h *actorHandler) SetRules(ctx context.Context, req *graphpb.RulesSetReques
 	}
 	if err != nil {
 		return nil, err
+	}
+	if req.Viewer.GetId() > 0 {
+		if profile, err := h.env.Repos.Nodes.Read(req.ProfileId); err != nil {
+			log.Println("actor set-rules: moderation log read failed:", err)
+		} else {
+			h.moderated(req.Viewer, profile, moderation.RulesSet,
+				map[string]any{"rules": len(items)})
+		}
 	}
 	return &graphpb.RulesSetResponse{Rules: rulesToGrpc(rules)}, nil
 }

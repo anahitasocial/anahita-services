@@ -55,6 +55,13 @@ Releases before v1.0.17 are described on GitHub, under
   PeerTube sends them (`subtitleLanguage`, each track at
   `/ap/notes/<uuid>/captions/<n>.vtt`), and a video from the fediverse
   plays here with those it came with.
+- What an administrator does to a profile or a post not theirs goes in
+  the moderation log, `moderation_log`: a profile deleted, restored,
+  archived, turned off or on, purged, removed as spam, featured or no
+  longer, its rules set, one of its admins removed, an account type
+  changed; a post deleted, or given a content warning or its warning
+  taken off; a hashtag or a location deleted. Nothing is recorded of a
+  profile's own, or of a group's admins in their own group.
 
 ### Changed
 

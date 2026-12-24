@@ -5,6 +5,7 @@ import (
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
 	"anahita-libs/event"
+	"anahita-libs/moderation"
 	"anahita-libs/proto/graphpb"
 	"context"
 	"fmt"
@@ -209,6 +210,15 @@ func (h *mediumHandler) Edit(ctx context.Context, req *graphpb.MediumEditRequest
 	// What it cites counts it as a citer, or no more, as its audience and
 	// whether it is published say.
 	h.recountCitedBy(node.ID)
+
+	// A warning the administrators gave it, or took off.
+	if warned {
+		moderatedBy(h.env, req.Viewer, node, moderation.WarningSet,
+			map[string]any{"warning": node.Warning})
+	} else if warnedBefore && !node.WarningByModerator {
+		moderatedBy(h.env, req.Viewer, node, moderation.WarningRemoved,
+			map[string]any{"warning": kindBefore})
+	}
 
 	node.IsSubscribedByViewer, err = h.env.Repos.SubscriptionsRel.IsSubscribedToOne(viewer.ID, node.ID)
 	if err != nil {
@@ -429,6 +439,8 @@ func (h *mediumHandler) Delete(ctx context.Context, req *graphpb.MediumDeleteReq
 	if err != nil {
 		return nil, err
 	}
+
+	moderatedBy(h.env, req.Viewer, node, moderation.PostDeleted, nil)
 
 	if node.RootID > 0 {
 		if err := h.env.Repos.Replies.Recount(node.RootID, node.ParentID); err != nil {

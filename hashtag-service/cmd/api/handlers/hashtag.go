@@ -249,7 +249,7 @@ func (h *hashtagHandler) Delete(c echo.Context) error {
 		return c.NoContent(http.StatusForbidden)
 	}
 
-	_, err = h.Srv.GraphNodeGRPC.Delete(hashtag.ID)
+	_, err = h.Srv.GraphNodeGRPC.Delete(hashtag.ID, viewer)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)

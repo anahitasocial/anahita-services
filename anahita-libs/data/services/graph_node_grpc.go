@@ -50,7 +50,7 @@ type GraphNodeGRPCInterface interface {
 	Add(node *entities.AnahitaNode) (*entities.AnahitaNode, error)
 
 	// Delete deletes a graph node
-	Delete(id int64) (bool, error)
+	Delete(id int64, viewer *entities.Viewer) (bool, error)
 
 	// ClearFile takes an avatar ("avatar") or a cover ("cover") off a node.
 	// Edit cannot: it leaves an image alone unless it is given a new name.
@@ -338,8 +338,8 @@ func (srv *GraphNodeGRPC) Add(node *entities.AnahitaNode) (*entities.AnahitaNode
 	return grpcToGraphNode(resp.Node), nil
 }
 
-// Delete deletes a graph node
-func (srv *GraphNodeGRPC) Delete(id int64) (bool, error) {
+// Delete deletes a graph node, for the viewer, who may be nil.
+func (srv *GraphNodeGRPC) Delete(id int64, viewer *entities.Viewer) (bool, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return false, err
@@ -348,9 +348,11 @@ func (srv *GraphNodeGRPC) Delete(id int64) (bool, error) {
 		return false, nil
 	}
 
-	resp, err := client.Delete(context.Background(), &graphpb.NodeDeleteRequest{
-		Id: id,
-	})
+	request := &graphpb.NodeDeleteRequest{Id: id}
+	if viewer != nil {
+		request.Viewer = viewerToGrpc(viewer)
+	}
+	resp, err := client.Delete(context.Background(), request)
 	if err != nil {
 		return false, err
 	}

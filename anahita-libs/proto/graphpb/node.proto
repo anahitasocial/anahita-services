@@ -369,6 +369,9 @@ message NodeAddResponse {
 
 message NodeDeleteRequest {
     int64 id = 1;
+    // Who deletes it: an administrator deleting a hashtag or a location is
+    // in the moderation log.
+    Viewer viewer = 2;
 }
 
 message NodeDeleteResponse {

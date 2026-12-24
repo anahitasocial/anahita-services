@@ -3,9 +3,11 @@ package handlers
 import (
 	"anahita-libs/data/entities"
 	"anahita-libs/event"
+	"anahita-libs/moderation"
 	"anahita-libs/proto/graphpb"
 	"context"
 	"fmt"
+	"log"
 	"strings"
 )
 
@@ -77,6 +79,21 @@ func (h *actorAdminHandler) Delete(ctx context.Context, req *graphpb.ActorAdminD
 
 	if err = h.env.Repos.ActorAdmins.Delete(req.Admin, req.Actor); err != nil {
 		return nil, err
+	}
+
+	// An administrator of the server taking somebody's admin rights in a
+	// profile they are not an admin of. The entry is about the profile;
+	// the admin removed is in its details.
+	if req.Viewer.GetId() != req.Admin.GetId() {
+		if profile, err := h.env.Repos.Nodes.Read(req.Actor.GetId()); err != nil {
+			log.Println("actor admin delete: moderation log read failed:", err)
+		} else {
+			details := map[string]any{"admin_id": req.Admin.GetId()}
+			if admin, err := h.env.Repos.Nodes.Read(req.Admin.GetId()); err == nil {
+				details["admin"] = admin.Alias
+			}
+			moderatedBy(h.env, req.Viewer, profile, moderation.AdminRemoved, details)
+		}
 	}
 
 	// publish event

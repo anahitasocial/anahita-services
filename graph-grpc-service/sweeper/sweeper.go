@@ -35,6 +35,7 @@ import (
 	"anahita-libs/data/services"
 	"anahita-libs/event"
 	"graph/data/repositories"
+	"graph/moderated"
 	"graph/purge"
 )
 
@@ -92,7 +93,7 @@ func Run(db *sql.DB, repos *repositories.Repositories, publisher *event.Publishe
 
 	// Requests first. Somebody is waiting on those; nobody is watching the
 	// clock on a grace period that ran out this hour.
-	purged := drainRequests(repos, publisher, files)
+	purged := drainRequests(db, repos, publisher, files)
 
 	// Images uploaded for a post that was never made.
 	Uploads(repos, files)
@@ -162,7 +163,7 @@ func RunRequests(db *sql.DB, repos *repositories.Repositories, publisher *event.
 	}
 	defer release()
 
-	return drainRequests(repos, publisher, files), nil
+	return drainRequests(db, repos, publisher, files), nil
 }
 
 // drainRequests works through the request queue until it is empty, and
@@ -172,7 +173,7 @@ func RunRequests(db *sql.DB, repos *repositories.Repositories, publisher *event.
 // picked up. A request that fails stays queued for its next attempt, and is
 // marked failed after PurgeRequestMaxAttempts — which is what ends the loop
 // when something cannot be purged.
-func drainRequests(repos *repositories.Repositories, publisher *event.Publisher, files services.FilesGRPCInterface) int {
+func drainRequests(db *sql.DB, repos *repositories.Repositories, publisher *event.Publisher, files services.FilesGRPCInterface) int {
 	purged := 0
 
 	for {
@@ -206,6 +207,8 @@ func drainRequests(repos *repositories.Repositories, publisher *event.Publisher,
 			); err != nil {
 				log.Printf("sweeper: audit write for %d failed: %v", request.ActorID, err)
 			}
+			// And in the moderation log, when an administrator asked.
+			moderated.Purged(db, request.ActorID)
 
 			if err := repos.PurgeRequests.MarkDone(request.ID); err != nil {
 				log.Printf("sweeper: marking the request for %d done failed: %v", request.ActorID, err)

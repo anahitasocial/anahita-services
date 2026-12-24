@@ -409,7 +409,7 @@ func (h *locationHandler) Delete(c echo.Context) error {
 		return c.NoContent(http.StatusForbidden)
 	}
 
-	_, err = h.Srv.GraphNodeGRPC.Delete(location.ID)
+	_, err = h.Srv.GraphNodeGRPC.Delete(location.ID, viewer)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)

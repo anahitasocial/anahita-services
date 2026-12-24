@@ -5,6 +5,7 @@ import (
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
 	"anahita-libs/event"
+	"anahita-libs/moderation"
 	"anahita-libs/proto/graphpb"
 	"context"
 	"errors"
@@ -19,6 +20,7 @@ import (
 	features "graph/data/actor_features"
 	"graph/data/repositories"
 	"graph/data/validators"
+	"graph/moderated"
 	"graph/sweeper"
 
 	"github.com/google/uuid"
@@ -467,6 +469,7 @@ func (h *actorHandler) Delete(ctx context.Context, req *graphpb.ActorDeleteReque
 	}
 	h.publishActorLifecycle(
 		event.EventFormatNodeActorDeleted, actor, deletedBy, viewerType)
+	h.moderated(req.Viewer, actor, moderation.ProfileDeleted, nil)
 
 	return &graphpb.ActorDeleteResponse{}, nil
 }
@@ -524,6 +527,7 @@ func (h *actorHandler) Restore(ctx context.Context, req *graphpb.ActorRestoreReq
 	}
 	h.publishActorLifecycle(
 		event.EventFormatNodeActorRestored, node, restoredBy, restoreViewerType)
+	h.moderated(req.Viewer, node, moderation.ProfileRestored, nil)
 
 	return &graphpb.ActorRestoreResponse{Restored: true}, nil
 }
@@ -680,6 +684,9 @@ func (h *actorHandler) RequestPurge(ctx context.Context, req *graphpb.ActorPurge
 			); err != nil {
 				log.Printf("actor purge: recording %d as removed as spam failed: %v", actor.ID, err)
 			}
+			h.moderated(req.Viewer, actor, moderation.RemovedAsSpam, nil)
+		} else if queued {
+			h.moderated(req.Viewer, actor, moderation.PurgeRequested, nil)
 		}
 		if queued {
 			response.Queued++
@@ -877,6 +884,7 @@ func (h *actorHandler) Archive(ctx context.Context, req *graphpb.ActorArchiveReq
 
 	h.publishActorLifecycle(
 		event.EventFormatNodeActorArchived, actor, archivedBy, viewerPersonType(req.Viewer))
+	h.moderated(req.Viewer, actor, moderation.ProfileArchived, nil)
 
 	return &graphpb.ActorArchiveResponse{Archived: true}, nil
 }
@@ -958,19 +966,15 @@ func (h *actorHandler) SetEnabled(ctx context.Context, req *graphpb.ActorSetEnab
 	}
 
 	h.publishActorLifecycle(format, actor, changedBy, viewerPersonType(req.Viewer))
+	if req.Enabled {
+		h.moderated(req.Viewer, actor, moderation.ProfileEnabled, nil)
+	} else {
+		h.moderated(req.Viewer, actor, moderation.ProfileDisabled, nil)
+	}
 
 	return &graphpb.ActorSetEnabledResponse{Changed: true}, nil
 }
 
-// SetFeatured features or unfeatures an actor — the accounts onboarding offers
-// a new member to follow.
-//
-// SUPER ADMINISTRATORS ONLY, and the caller enforces that: this service has no
-// notion of a usertype, as with Purge.
-//
-// No audit entry and no event. Featuring is not a lifecycle change — nothing
-// about the actor's own state moves, and nothing downstream indexes it — and
-// the node_deletion_logs actions are all lifecycle.
 // SetDiscoverable says whether a profile chose to be discovered (roadmap
 // row 185 of anahita-web). Who may is the caller's to decide.
 func (h *actorHandler) SetDiscoverable(ctx context.Context, req *graphpb.ActorSetDiscoverableRequest) (*graphpb.ActorSetDiscoverableResponse, error) {
@@ -1067,6 +1071,14 @@ func (h *actorHandler) announceLapsed(id int64) {
 	}
 }
 
+// SetFeatured features or unfeatures an actor — the accounts onboarding offers
+// a new member to follow.
+//
+// SUPER ADMINISTRATORS ONLY, and the caller enforces that: this service has no
+// notion of a usertype, as with Purge.
+//
+// No event and no node_deletion_logs row: featuring is not a lifecycle
+// change. It is in the moderation log, which says who featured whom.
 func (h *actorHandler) SetFeatured(ctx context.Context, req *graphpb.ActorSetFeaturedRequest) (*graphpb.ActorSetFeaturedResponse, error) {
 
 	actor, err := h.env.Repos.Nodes.Read(req.Id)
@@ -1089,7 +1101,29 @@ func (h *actorHandler) SetFeatured(ctx context.Context, req *graphpb.ActorSetFea
 		return nil, err
 	}
 
+	if changed {
+		action := moderation.ProfileUnfeatured
+		if req.Featured {
+			action = moderation.ProfileFeatured
+		}
+		h.moderated(req.Viewer, actor, action, nil)
+	}
+
 	return &graphpb.ActorSetFeaturedResponse{Changed: changed}, nil
+}
+
+// moderatedBy records in the moderation log what an administrator of the
+// server did to a profile or a post not theirs; anything else, nothing.
+func moderatedBy(env *Env, viewer *graphpb.Viewer, target *entities.AnahitaNode, action string, details map[string]any) {
+	if viewer == nil {
+		return
+	}
+	moderated.Record(env.DB, env.Repos,
+		moderated.By{ID: viewer.Id, PersonType: viewer.PersonType}, target, action, details)
+}
+
+func (h *actorHandler) moderated(viewer *graphpb.Viewer, target *entities.AnahitaNode, action string, details map[string]any) {
+	moderatedBy(h.env, viewer, target, action, details)
 }
 
 // viewerPersonType reads the type off a possibly-absent viewer.

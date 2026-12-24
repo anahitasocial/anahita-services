@@ -6,6 +6,7 @@ import (
 	"log"
 
 	"anahita-libs/constants"
+	"anahita-libs/moderation"
 	"anahita-libs/proto/graphpb"
 
 	"google.golang.org/grpc/codes"
@@ -66,10 +67,14 @@ func (h *actorHandler) SetPersonType(ctx context.Context, req *graphpb.ActorSetP
 		actor, err := h.env.Repos.Nodes.Read(req.Id)
 		if err != nil {
 			log.Println("actor set-person-type: audit read failed:", err)
-		} else if err := h.env.Repos.NodeDeletionLogs.Add(
-			actor.ID, actor.Alias, actor.Type, req.Viewer.Id, personTypeAction(req.PersonType),
-		); err != nil {
-			log.Println("actor set-person-type: audit write failed:", err)
+		} else {
+			if err := h.env.Repos.NodeDeletionLogs.Add(
+				actor.ID, actor.Alias, actor.Type, req.Viewer.Id, personTypeAction(req.PersonType),
+			); err != nil {
+				log.Println("actor set-person-type: audit write failed:", err)
+			}
+			h.moderated(req.Viewer, actor, moderation.AccountTypeChanged,
+				map[string]any{"from": previous, "to": req.PersonType})
 		}
 		log.Printf("actor set-person-type: %d from %s to %s (by person=%d, %s)",
 			req.Id, previous, req.PersonType, req.Viewer.Id, viewerType)

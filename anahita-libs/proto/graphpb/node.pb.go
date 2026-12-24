@@ -2177,8 +2177,11 @@ func (x *NodeAddResponse) GetNode() *Node {
 }
 
 type NodeDeleteRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Who deletes it: an administrator deleting a hashtag or a location is
+	// in the moderation log.
+	Viewer        *Viewer `protobuf:"bytes,2,opt,name=viewer,proto3" json:"viewer,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2218,6 +2221,13 @@ func (x *NodeDeleteRequest) GetId() int64 {
 		return x.Id
 	}
 	return 0
+}
+
+func (x *NodeDeleteRequest) GetViewer() *Viewer {
+	if x != nil {
+		return x.Viewer
+	}
+	return nil
 }
 
 type NodeDeleteResponse struct {
@@ -3728,9 +3738,10 @@ const file_proto_graphpb_node_proto_rawDesc = "" +
 	"\x0eNodeAddRequest\x12\x1f\n" +
 	"\x04node\x18\x01 \x01(\v2\v.graph.NodeR\x04node\"2\n" +
 	"\x0fNodeAddResponse\x12\x1f\n" +
-	"\x04node\x18\x01 \x01(\v2\v.graph.NodeR\x04node\"#\n" +
+	"\x04node\x18\x01 \x01(\v2\v.graph.NodeR\x04node\"J\n" +
 	"\x11NodeDeleteRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\".\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12%\n" +
+	"\x06viewer\x18\x02 \x01(\v2\r.graph.ViewerR\x06viewer\".\n" +
 	"\x12NodeDeleteResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\"[\n" +
 	"\x14NodeClearFileRequest\x12\x0e\n" +
@@ -3942,69 +3953,70 @@ var file_proto_graphpb_node_proto_depIdxs = []int32{
 	0,  // 28: graph.NodeEditResponse.node:type_name -> graph.Node
 	0,  // 29: graph.NodeAddRequest.node:type_name -> graph.Node
 	0,  // 30: graph.NodeAddResponse.node:type_name -> graph.Node
-	51, // 31: graph.NodeCountRequest.viewer:type_name -> graph.Viewer
-	51, // 32: graph.NodeFilterVisibleRequest.viewer:type_name -> graph.Viewer
-	0,  // 33: graph.NodeBatchReadResponse.nodes:type_name -> graph.Node
-	0,  // 34: graph.NodeBatchReadByAliasesResponse.nodes:type_name -> graph.Node
-	0,  // 35: graph.NodeBatchEditRequest.nodes:type_name -> graph.Node
-	51, // 36: graph.NodeBatchEditRequest.viewer:type_name -> graph.Viewer
-	0,  // 37: graph.NodeBatchEditResponse.nodes:type_name -> graph.Node
-	0,  // 38: graph.NodeBatchAddRequest.nodes:type_name -> graph.Node
-	51, // 39: graph.NodeBatchAddRequest.viewer:type_name -> graph.Viewer
-	0,  // 40: graph.NodeBatchAddResponse.nodes:type_name -> graph.Node
-	51, // 41: graph.BrowseMutualConnectionsRequest.viewer:type_name -> graph.Viewer
-	0,  // 42: graph.BrowseMutualConnectionsResponse.nodes:type_name -> graph.Node
-	51, // 43: graph.CountConnectionsRequest.viewer:type_name -> graph.Viewer
-	51, // 44: graph.ReadConnectionStatsRequest.viewer:type_name -> graph.Viewer
-	5,  // 45: graph.NodeService.Browse:input_type -> graph.NodeBrowseRequest
-	7,  // 46: graph.NodeService.Read:input_type -> graph.NodeReadRequest
-	9,  // 47: graph.NodeService.ReadByAlias:input_type -> graph.NodeReadByAliasRequest
-	11, // 48: graph.NodeService.ReadByUUID:input_type -> graph.NodeReadByUUIDRequest
-	13, // 49: graph.NodeService.ReadByURI:input_type -> graph.NodeReadByURIRequest
-	15, // 50: graph.NodeService.UpsertRemote:input_type -> graph.NodeUpsertRemoteRequest
-	17, // 51: graph.NodeService.DeleteRemote:input_type -> graph.NodeDeleteRemoteRequest
-	19, // 52: graph.NodeService.DeleteRemoteActor:input_type -> graph.NodeDeleteRemoteActorRequest
-	21, // 53: graph.NodeService.Edit:input_type -> graph.NodeEditRequest
-	23, // 54: graph.NodeService.Add:input_type -> graph.NodeAddRequest
-	25, // 55: graph.NodeService.Delete:input_type -> graph.NodeDeleteRequest
-	27, // 56: graph.NodeService.ClearFile:input_type -> graph.NodeClearFileRequest
-	29, // 57: graph.NodeService.Count:input_type -> graph.NodeCountRequest
-	31, // 58: graph.NodeService.FilterVisible:input_type -> graph.NodeFilterVisibleRequest
-	33, // 59: graph.NodeService.BatchRead:input_type -> graph.NodeBatchReadRequest
-	35, // 60: graph.NodeService.BatchReadByAliases:input_type -> graph.NodeBatchReadByAliasesRequest
-	37, // 61: graph.NodeService.BatchEdit:input_type -> graph.NodeBatchEditRequest
-	39, // 62: graph.NodeService.BatchAdd:input_type -> graph.NodeBatchAddRequest
-	41, // 63: graph.NodeService.BatchDelete:input_type -> graph.NodeBatchDeleteRequest
-	43, // 64: graph.NodeService.BrowseMutualConnections:input_type -> graph.BrowseMutualConnectionsRequest
-	45, // 65: graph.NodeService.CountConnections:input_type -> graph.CountConnectionsRequest
-	47, // 66: graph.NodeService.ReadConnectionStats:input_type -> graph.ReadConnectionStatsRequest
-	6,  // 67: graph.NodeService.Browse:output_type -> graph.NodeBrowseResponse
-	8,  // 68: graph.NodeService.Read:output_type -> graph.NodeReadResponse
-	10, // 69: graph.NodeService.ReadByAlias:output_type -> graph.NodeReadByAliasResponse
-	12, // 70: graph.NodeService.ReadByUUID:output_type -> graph.NodeReadByUUIDResponse
-	14, // 71: graph.NodeService.ReadByURI:output_type -> graph.NodeReadByURIResponse
-	16, // 72: graph.NodeService.UpsertRemote:output_type -> graph.NodeUpsertRemoteResponse
-	18, // 73: graph.NodeService.DeleteRemote:output_type -> graph.NodeDeleteRemoteResponse
-	20, // 74: graph.NodeService.DeleteRemoteActor:output_type -> graph.NodeDeleteRemoteActorResponse
-	22, // 75: graph.NodeService.Edit:output_type -> graph.NodeEditResponse
-	24, // 76: graph.NodeService.Add:output_type -> graph.NodeAddResponse
-	26, // 77: graph.NodeService.Delete:output_type -> graph.NodeDeleteResponse
-	28, // 78: graph.NodeService.ClearFile:output_type -> graph.NodeClearFileResponse
-	30, // 79: graph.NodeService.Count:output_type -> graph.NodeCountResponse
-	32, // 80: graph.NodeService.FilterVisible:output_type -> graph.NodeFilterVisibleResponse
-	34, // 81: graph.NodeService.BatchRead:output_type -> graph.NodeBatchReadResponse
-	36, // 82: graph.NodeService.BatchReadByAliases:output_type -> graph.NodeBatchReadByAliasesResponse
-	38, // 83: graph.NodeService.BatchEdit:output_type -> graph.NodeBatchEditResponse
-	40, // 84: graph.NodeService.BatchAdd:output_type -> graph.NodeBatchAddResponse
-	42, // 85: graph.NodeService.BatchDelete:output_type -> graph.NodeBatchDeleteResponse
-	44, // 86: graph.NodeService.BrowseMutualConnections:output_type -> graph.BrowseMutualConnectionsResponse
-	46, // 87: graph.NodeService.CountConnections:output_type -> graph.CountConnectionsResponse
-	48, // 88: graph.NodeService.ReadConnectionStats:output_type -> graph.ReadConnectionStatsResponse
-	67, // [67:89] is the sub-list for method output_type
-	45, // [45:67] is the sub-list for method input_type
-	45, // [45:45] is the sub-list for extension type_name
-	45, // [45:45] is the sub-list for extension extendee
-	0,  // [0:45] is the sub-list for field type_name
+	51, // 31: graph.NodeDeleteRequest.viewer:type_name -> graph.Viewer
+	51, // 32: graph.NodeCountRequest.viewer:type_name -> graph.Viewer
+	51, // 33: graph.NodeFilterVisibleRequest.viewer:type_name -> graph.Viewer
+	0,  // 34: graph.NodeBatchReadResponse.nodes:type_name -> graph.Node
+	0,  // 35: graph.NodeBatchReadByAliasesResponse.nodes:type_name -> graph.Node
+	0,  // 36: graph.NodeBatchEditRequest.nodes:type_name -> graph.Node
+	51, // 37: graph.NodeBatchEditRequest.viewer:type_name -> graph.Viewer
+	0,  // 38: graph.NodeBatchEditResponse.nodes:type_name -> graph.Node
+	0,  // 39: graph.NodeBatchAddRequest.nodes:type_name -> graph.Node
+	51, // 40: graph.NodeBatchAddRequest.viewer:type_name -> graph.Viewer
+	0,  // 41: graph.NodeBatchAddResponse.nodes:type_name -> graph.Node
+	51, // 42: graph.BrowseMutualConnectionsRequest.viewer:type_name -> graph.Viewer
+	0,  // 43: graph.BrowseMutualConnectionsResponse.nodes:type_name -> graph.Node
+	51, // 44: graph.CountConnectionsRequest.viewer:type_name -> graph.Viewer
+	51, // 45: graph.ReadConnectionStatsRequest.viewer:type_name -> graph.Viewer
+	5,  // 46: graph.NodeService.Browse:input_type -> graph.NodeBrowseRequest
+	7,  // 47: graph.NodeService.Read:input_type -> graph.NodeReadRequest
+	9,  // 48: graph.NodeService.ReadByAlias:input_type -> graph.NodeReadByAliasRequest
+	11, // 49: graph.NodeService.ReadByUUID:input_type -> graph.NodeReadByUUIDRequest
+	13, // 50: graph.NodeService.ReadByURI:input_type -> graph.NodeReadByURIRequest
+	15, // 51: graph.NodeService.UpsertRemote:input_type -> graph.NodeUpsertRemoteRequest
+	17, // 52: graph.NodeService.DeleteRemote:input_type -> graph.NodeDeleteRemoteRequest
+	19, // 53: graph.NodeService.DeleteRemoteActor:input_type -> graph.NodeDeleteRemoteActorRequest
+	21, // 54: graph.NodeService.Edit:input_type -> graph.NodeEditRequest
+	23, // 55: graph.NodeService.Add:input_type -> graph.NodeAddRequest
+	25, // 56: graph.NodeService.Delete:input_type -> graph.NodeDeleteRequest
+	27, // 57: graph.NodeService.ClearFile:input_type -> graph.NodeClearFileRequest
+	29, // 58: graph.NodeService.Count:input_type -> graph.NodeCountRequest
+	31, // 59: graph.NodeService.FilterVisible:input_type -> graph.NodeFilterVisibleRequest
+	33, // 60: graph.NodeService.BatchRead:input_type -> graph.NodeBatchReadRequest
+	35, // 61: graph.NodeService.BatchReadByAliases:input_type -> graph.NodeBatchReadByAliasesRequest
+	37, // 62: graph.NodeService.BatchEdit:input_type -> graph.NodeBatchEditRequest
+	39, // 63: graph.NodeService.BatchAdd:input_type -> graph.NodeBatchAddRequest
+	41, // 64: graph.NodeService.BatchDelete:input_type -> graph.NodeBatchDeleteRequest
+	43, // 65: graph.NodeService.BrowseMutualConnections:input_type -> graph.BrowseMutualConnectionsRequest
+	45, // 66: graph.NodeService.CountConnections:input_type -> graph.CountConnectionsRequest
+	47, // 67: graph.NodeService.ReadConnectionStats:input_type -> graph.ReadConnectionStatsRequest
+	6,  // 68: graph.NodeService.Browse:output_type -> graph.NodeBrowseResponse
+	8,  // 69: graph.NodeService.Read:output_type -> graph.NodeReadResponse
+	10, // 70: graph.NodeService.ReadByAlias:output_type -> graph.NodeReadByAliasResponse
+	12, // 71: graph.NodeService.ReadByUUID:output_type -> graph.NodeReadByUUIDResponse
+	14, // 72: graph.NodeService.ReadByURI:output_type -> graph.NodeReadByURIResponse
+	16, // 73: graph.NodeService.UpsertRemote:output_type -> graph.NodeUpsertRemoteResponse
+	18, // 74: graph.NodeService.DeleteRemote:output_type -> graph.NodeDeleteRemoteResponse
+	20, // 75: graph.NodeService.DeleteRemoteActor:output_type -> graph.NodeDeleteRemoteActorResponse
+	22, // 76: graph.NodeService.Edit:output_type -> graph.NodeEditResponse
+	24, // 77: graph.NodeService.Add:output_type -> graph.NodeAddResponse
+	26, // 78: graph.NodeService.Delete:output_type -> graph.NodeDeleteResponse
+	28, // 79: graph.NodeService.ClearFile:output_type -> graph.NodeClearFileResponse
+	30, // 80: graph.NodeService.Count:output_type -> graph.NodeCountResponse
+	32, // 81: graph.NodeService.FilterVisible:output_type -> graph.NodeFilterVisibleResponse
+	34, // 82: graph.NodeService.BatchRead:output_type -> graph.NodeBatchReadResponse
+	36, // 83: graph.NodeService.BatchReadByAliases:output_type -> graph.NodeBatchReadByAliasesResponse
+	38, // 84: graph.NodeService.BatchEdit:output_type -> graph.NodeBatchEditResponse
+	40, // 85: graph.NodeService.BatchAdd:output_type -> graph.NodeBatchAddResponse
+	42, // 86: graph.NodeService.BatchDelete:output_type -> graph.NodeBatchDeleteResponse
+	44, // 87: graph.NodeService.BrowseMutualConnections:output_type -> graph.BrowseMutualConnectionsResponse
+	46, // 88: graph.NodeService.CountConnections:output_type -> graph.CountConnectionsResponse
+	48, // 89: graph.NodeService.ReadConnectionStats:output_type -> graph.ReadConnectionStatsResponse
+	68, // [68:90] is the sub-list for method output_type
+	46, // [46:68] is the sub-list for method input_type
+	46, // [46:46] is the sub-list for extension type_name
+	46, // [46:46] is the sub-list for extension extendee
+	0,  // [0:46] is the sub-list for field type_name
 }
 
 func init() { file_proto_graphpb_node_proto_init() }

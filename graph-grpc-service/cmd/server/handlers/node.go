@@ -1,8 +1,10 @@
 package handlers
 
 import (
+	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
+	"anahita-libs/moderation"
 	"anahita-libs/proto/graphpb"
 	"context"
 	"errors"
@@ -201,17 +203,38 @@ func (h *nodeHandler) Add(ctx context.Context, req *graphpb.NodeAddRequest) (*gr
 }
 
 // Delete
+//
+// A hashtag or a location deleted by an administrator is in the moderation
+// log, read before it goes so that its name is kept.
 func (h *nodeHandler) Delete(ctx context.Context, req *graphpb.NodeDeleteRequest) (*graphpb.NodeDeleteResponse, error) {
-	var err error
+	var (
+		err    error
+		node   *entities.AnahitaNode
+		action string
+	)
+	if req.Viewer.GetId() > 0 {
+		if node, err = h.env.Repos.Nodes.Read(req.Id); err == nil {
+			action = tagDeleted[node.Type]
+		}
+	}
 
 	success, err := h.env.Repos.Nodes.Delete(req.Id)
 	if err != nil {
 		return nil, err
 	}
+	if success && action != "" {
+		moderatedBy(h.env, req.Viewer, node, action, nil)
+	}
 
 	return &graphpb.NodeDeleteResponse{
 		Success: success,
 	}, nil
+}
+
+// tagDeleted is the moderation log's action for deleting a tag of each kind.
+var tagDeleted = map[string]string{
+	constants.NodeBaseHashtagEntityType:  moderation.HashtagDeleted,
+	constants.NodeBaseLocationEntityType: moderation.LocationDeleted,
 }
 
 // ClearFile takes an avatar or a cover off a node.

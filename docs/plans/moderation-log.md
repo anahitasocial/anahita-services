@@ -11,7 +11,7 @@ on it.
 | Item | What | Status |
 | --- | --- | --- |
 | 1 | The table, the writer, and what is known already | ✅ |
-| 2 | Accounts, profiles and posts recorded | ⬜ |
+| 2 | Accounts, profiles and posts recorded | ✅ |
 | 3 | Sign-ups, invites, OAuth and reports recorded | ⬜ |
 | 4 | Servers recorded | ⬜ |
 | 5 | Read: `GET /moderation-log` | ⬜ |
@@ -83,6 +83,16 @@ What an administrator does to what is not their own:
 
 A profile's own deletion, archiving or restoring, and a group's admin
 acting in their own group, are not moderation and are not recorded.
+
+Built in graph-grpc-service, which has the database and every request's
+viewer (`graph/moderated`): an entry when the viewer is an administrator,
+and the profile is not theirs, not made by them, and not one they are an
+admin of, nor the post on one. Hashtags and locations are nobody's.
+`NodeDeleteRequest` carries the viewer for them. `profile-purged` is
+written by the sweeper when the purge is done, only after a
+`purge-requested` or `removed-as-spam` entry. `account-type-changed` has
+`from` and `to` in `details`; `rules-set` how many rules; `admin-removed`
+the admin's id and handle; the warnings their kind.
 
 ### 3. Sign-ups, invites, OAuth and reports recorded
 

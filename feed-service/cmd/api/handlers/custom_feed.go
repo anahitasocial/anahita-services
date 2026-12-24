@@ -493,7 +493,7 @@ func (h *customFeedHandler) Delete(c echo.Context) error {
 		return c.NoContent(http.StatusForbidden)
 	}
 
-	if _, err := h.Srv.GraphNodeGRPC.Delete(feed.ID); err != nil {
+	if _, err := h.Srv.GraphNodeGRPC.Delete(feed.ID, viewer); err != nil {
 		log.Println("custom feed: delete:", err)
 		return c.NoContent(http.StatusInternalServerError)
 	}

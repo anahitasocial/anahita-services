@@ -78,7 +78,7 @@ func (g *fakeGraph) Edit(node *entities.AnahitaNode) (*entities.AnahitaNode, err
 	return node, nil
 }
 
-func (g *fakeGraph) Delete(id int64) (bool, error) {
+func (g *fakeGraph) Delete(id int64, viewer *entities.Viewer) (bool, error) {
 	delete(g.nodes, id)
 	kept := g.edges[:0]
 	for _, edge := range g.edges {
