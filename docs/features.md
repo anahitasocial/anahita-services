@@ -104,11 +104,11 @@ is gathered at the end, [for planning](#not-built).
 | Play videos from other servers | yes | Copied here when first played, never streamed from their server ([Videos](videos.md#videos-from-other-servers)) |
 | Adaptive streaming (HLS) | no | |
 | Live streaming | no | |
-| Subtitles and captions | no | |
+| Subtitles and captions | yes | Kept from the video's file or added in the composer, each with its language, and sent with it to the fediverse and Bluesky: [Captions](videos.md#captions) |
 | Automatic captions | no | |
 | Peer-to-peer video delivery | no | |
 | Video chapters | no | |
-| Playlists | no | |
+| Playlists | yes | A collection's audio and video posts, played one after the other in the web app's light box, with Up next: [Playing a collection](collections.md#playing-a-collection) |
 | Podcast feeds | planned | Its feed every episode, with the tags Apple Podcasts and Spotify read; a channel or a kind of profile of its own, to be decided: [Podcasts](plans/podcasts.md) (row 191). A profile's sounds can be followed in a podcast app by its RSS feed already |
 
 ## Interactions
@@ -245,13 +245,12 @@ Every **no** and **planned** above, gathered for planning.
 2. **Posting:** polls; scheduled posts; a post length the operator sets;
    custom emoji.
 3. **Media:** photo filters.
-4. **Video:** adaptive streaming (HLS); captions, and automatic ones; live
-   streaming; chapters; playlists; peer-to-peer delivery.
+4. **Video:** adaptive streaming (HLS); automatic captions; live
+   streaming; chapters; peer-to-peer delivery.
 5. **Interactions:** emoji reactions; downvotes.
 6. **Privacy and safety:** requiring signed fetches (row 157, kept for
    later).
-7. **Moderation:** limiting servers; federating only with a list; appeals
-   (row 158, kept for later).
+7. **Moderation:** appeals (row 158, kept for later).
 8. **Discovery:** a federated timeline; relays.
 9. **Federation:** object integrity proofs; fetching
    missing replies; Diaspora; nomadic identity; Webmentions; ActivityPub's

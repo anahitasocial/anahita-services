@@ -21,10 +21,11 @@ photos is an album already, and is not a collection ([Photos](photos.md)).
 6. [Recorded timelines](#recorded-timelines)
 7. [Narrowing by tags](#narrowing-by-tags)
 8. [Pinned collections](#pinned-collections)
-9. [On other servers](#on-other-servers)
-10. [Routes](#routes)
-11. [Where the code is](#where-the-code-is)
-12. [What is not built](#what-is-not-built)
+9. [Playing a collection](#playing-a-collection)
+10. [On other servers](#on-other-servers)
+11. [Routes](#routes)
+12. [Where the code is](#where-the-code-is)
+13. [What is not built](#what-is-not-built)
 
 ## What a collection is
 
@@ -339,6 +340,23 @@ may not is left out. Apart from the profile's one pinned post
 ([Pinned posts](permissions.md#pinned-posts)), which a collection can
 also be. Other servers are not told: no specification says how.
 
+## Playing a collection
+
+In the web app, a collection that holds audio or video has Play all, a
+play button after the light box's at the foot of its card (roadmap row
+245). Its audio and video posts play one
+after the other in the light box, in its order, each moving on when it
+ends: a video in the light box, a sound in the app's one player at the
+bottom of the screen. Photos and text are not in it; opening a post steps
+through every post of the collection instead. Up next lists what plays,
+numbered, with Shuffle: at the top of the light box's side panel on a
+wide screen, open under the video on a mobile until it is folded to one
+line. Closing the light box ends it.
+
+It stays on this server, and the services have no part in it: the web app
+plays the posts `GET /collections/:id/items` gives it, and nothing is kept
+of what was played. A timeline is not played; it has its own viewer.
+
 ## On other servers
 
 A public collection on its author's own profile goes where their posts
@@ -429,6 +447,5 @@ reference has each, from the code ([curation-service](api/index.html)).
 
 ## What is not built
 
-- Audio albums, an audio post of many recordings, are roadmap row 205.
-- Recording a timeline as it happens, from a custom feed on a schedule, is
-  roadmap row 206.
+- Lessons, a collection followed step by step with quizzes and surveys,
+  are roadmap row 68's, built later on the playlist's player.

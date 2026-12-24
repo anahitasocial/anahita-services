@@ -112,7 +112,8 @@ tell that server who watched. It is copied here, once somebody wants it.
    [Videos](../videos.md#what-is-not-built).
 2. Podcast feeds (RSS with enclosures) of a profile's audio posts: a row of
    its own if asked for.
-3. Waveforms, chapters and playlists.
+3. Chapters. Waveforms came with audio albums (row 205), and playlists
+   with roadmap row 245, in the web app.
 4. Copying a file from elsewhere when the post arrives: decided against, as
    most are never played.
 
