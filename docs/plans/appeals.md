@@ -22,7 +22,7 @@ either way.
 | 4 | Appeals: the table, the routes, `APPEAL_DAYS` | ✅ |
 | 5 | Undoing on accept | ✅ |
 | 6 | Signing in to a disabled account, or one an administrator deleted | ✅ |
-| 7 | Web: Decisions in a person's and a group's settings | ⬜ |
+| 7 | Web: Decisions in a person's and a group's settings | ✅ |
 | 8 | Web: appeals in Administration › Reports | ⬜ |
 | 9 | Groups on the fediverse: a removal told to its author | ⬜ |
 | 10 | Docs | ⬜ |
@@ -263,6 +263,24 @@ Built on 2026-12-24 ([Appealing at sign-in](../signing-in.md#appealing-at-sign-i
 3. The notification kinds `moderated` and `appeal_answered`.
 4. The reason field in the five actions' dialogs: a select of the server's
    rules and a line of words (item 1).
+
+Built on 2026-12-24 (anahita-web `docs/architecture.md`, under
+Administration):
+
+1. **The tab is asked for first:** settings ask for one decision
+   (`limit=1`) and show Decisions only when there is one; an address that
+   names the tab, as the bell's View does, keeps it while that is asked.
+2. **A channel's settings** have it too, before Danger zone, as a group's
+   and an event's do after Reports.
+3. **A profile is named by its name** while it is there: the log keeps its
+   handle, which read badly ("mokbara-at-dawn was archived").
+4. **An answer names its post:** `appealRejectedPostDeleted`,
+   `appealRejectedWarningSet` and `appealAcceptedWarningSet`, so that two
+   answers do not read the same.
+5. **View** in a decision's notification and an answer's leads to the tab.
+6. **The moderation log** says what an appeal was about ("an appeal of the
+   deletion of the post …"), and a person's Delete says an account an
+   administrator deleted is appealed, not restored, when there was a reason.
 
 ### 8. Web: appeals in Administration › Reports
 

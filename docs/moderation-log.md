@@ -123,8 +123,10 @@ They appeal from the list of decisions about them
 ([Appeals](abuse-reports.md#appeals)), and an administrator's answer is
 logged and told them the same two ways. An account turned off or deleted
 appeals on the sign-in page instead
-([Appealing at sign-in](signing-in.md#appealing-at-sign-in)). The web app's
-pages are being built (roadmap row 158).
+([Appealing at sign-in](signing-in.md#appealing-at-sign-in)). In the web
+app the list is Settings › Decisions, a person's, and a group's, an
+event's or a channel's for its admins; the administrators' side is being
+built (roadmap row 158).
 
 ### A post held
 
