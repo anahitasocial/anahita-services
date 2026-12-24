@@ -102,7 +102,8 @@ there are what will go.
    it created. Other people are in the group and other posts carry the tag.
 3. **The audit trail**: who deleted or purged what, and when
    (`node_deletion_logs`), and the purge request, if a super administrator
-   asked for it (`purge_requests`).
+   asked for it (`purge_requests`). What an administrator did is in the
+   [moderation log](moderation-log.md) too, which a purge leaves.
 4. **Abuse cases about it**, closed as `actioned`, `deleted`.
 
 ## Purging now
@@ -175,7 +176,8 @@ deleted account waits, since by the time those run out it may be too late.
    with `too_old`, and the web app offers the action only while it may.
 4. **Recorded** in `node_deletion_logs` as `removed-as-spam` with who decided,
    when it is asked for; the purge then writes its own rows (`purged`,
-   `hard-deleted`).
+   `hard-deleted`). It is in the [moderation log](moderation-log.md) as
+   well.
 5. The answer, and how far it has got, are as for a purge (202 with a
    `batch_id`).
 6. In the web app: **Remove as spam** in the profile's menu, and on a report's

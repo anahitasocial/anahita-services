@@ -159,7 +159,7 @@ is gathered at the end, [for planning](#not-built).
 | Invite links | yes | [Registration](registration.md#invitations) |
 | CAPTCHA on sign up | no | A hidden field and a timing check instead ([Registration](registration.md#protection-against-bots)) |
 | Moderation audit log | yes | What administrators do to profiles, posts, reports, sign-ups and servers, kept for good and read by every administrator: [Moderation log](moderation-log.md) |
-| Appeal moderation decisions | no | On the roadmap, kept for later (row 158) |
+| Appeal moderation decisions | no | Planned next (row 158) |
 | Custom content rules | yes | The server's, a group's and an event's rules |
 
 ## Discovery
@@ -250,7 +250,7 @@ Every **no** and **planned** above, gathered for planning.
 5. **Interactions:** emoji reactions; downvotes.
 6. **Privacy and safety:** requiring signed fetches (row 157, kept for
    later).
-7. **Moderation:** appeals (row 158, kept for later).
+7. **Moderation:** appeals (row 158, planned next).
 8. **Discovery:** a federated timeline; relays.
 9. **Federation:** object integrity proofs; fetching
    missing replies; Diaspora; nomadic identity; Webmentions; ActivityPub's

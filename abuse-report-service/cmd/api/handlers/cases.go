@@ -60,7 +60,7 @@ func caseNodeIDs(list ...*entities.Case) []int64 {
 
 // Browse lists cases of one status, the most recently reported first.
 //
-//	GET /abuse-reports/cases?status=open&reason=spam&limit=20&offset=0
+//	GET /abuse-reports/cases?status=open&reason=spam&limit=20&start=0
 //
 // `reason` is optional: with it, only cases in which somebody gave that
 // reason. A key that is not on the list is not an error. It may be one the

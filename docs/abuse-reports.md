@@ -259,7 +259,7 @@ In the web app, under **Administration › Reports**. The endpoints:
 
 | Endpoint | Does |
 | --- | --- |
-| `GET /abuse-reports/cases?status=open&reason=spam` | Lists cases, the most recently reported first, 20 at a time (`limit`, `offset`). `status` is `open`, `actioned` or `dismissed`. `reason` is optional: with it, only the cases in which somebody gave that reason |
+| `GET /abuse-reports/cases?status=open&reason=spam` | Lists cases, the most recently reported first, 20 at a time (`limit`, `start`). `status` is `open`, `actioned` or `dismissed`. `reason` is optional: with it, only the cases in which somebody gave that reason |
 | `GET /abuse-reports/cases/summary` | `{ "open": n }`, for the number on the Administration menu |
 | `GET /abuse-reports/cases/:id` | The case: what was reported and by whom, each report's reason and details, and the earlier cases the same thing has had |
 | `POST /abuse-reports/cases/:id/resolve` | Closes it: `{ "status": "actioned" or "dismissed", "action": "…", "note": "…" }` |
@@ -323,7 +323,7 @@ reports then stay, naming an account that is only a reserved handle.
 | | Sees |
 | --- | --- |
 | The reporter | That their report was received. Nothing after that |
-| The person reported | Nothing. They are not told of the report, or who made it |
+| The person reported | Nothing of the report, or of who made it. A content warning given from its case tells the post's author ([A warning the administrators gave](content-warnings.md#a-warning-the-administrators-gave)) |
 | Their server, when the reporter ticked to tell it | On the fediverse, the reason and the words, from this server, never who made it. On Bluesky, the same from the reporter's own account, which Bluesky's moderators see |
 | Another server reporting something here | Nothing of what is decided |
 | Administrators and super administrators | Every case, every report, who made it, and where it was sent |

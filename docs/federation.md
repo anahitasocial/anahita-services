@@ -1821,8 +1821,9 @@ A list kept by super administrators (`federation_domain_blocks`), for the
 whole server, of servers refused or limited, each with its `severity`,
 `refuse` or `limit` ([Servers that are limited](#servers-that-are-limited)).
 Each person may also block a server for themselves alone
-([Permissions](permissions.md#blocking-a-server)). A server on the server's
-list:
+([Permissions](permissions.md#blocking-a-server)). Each change to the
+list, and to the profiles refused, is in the
+[moderation log](moderation-log.md). A server on the server's list:
 
 - is not listened to: what it sends is answered `403` before its key is
   even fetched;

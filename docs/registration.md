@@ -122,6 +122,9 @@ address.
 - Rate limits: 30 invitations an hour per sender, and 3 a day to any one
   address.
 
+An administrator's invitations, the requests they decide and the sign-up
+rules they set are in the [moderation log](moderation-log.md).
+
 ## The approval queue
 
 In `approval` mode somebody signing up confirms their email first, and only
