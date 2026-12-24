@@ -882,12 +882,12 @@ that is found by the sweep.
 **A video post goes with its video**, a GIF made into a clip included. Its
 title is the first line of the note, since a note has none of its own. The
 video is listed at `/ap/notes/<uuid>/video`, the largest size no taller
-than 720 and no heavier than 40 MB (`ap.VideoMax`, which Mastodon and
-GoToSocial take of a video from elsewhere unless told otherwise), with its
-poster as its `icon` at `/ap/notes/<uuid>/poster`. Both send a server that
-asks on to storage, as a picture's address does, and only while the post
-goes out. A video with no size that light goes as its words, linking to
-its page. Mastodon shows a video with no sound as a GIF, silently and on a
+than 720 and no heavier than 40 MB (`ap.VideoMax`, which GoToSocial takes
+of a video from elsewhere unless told otherwise; Mastodon takes 99 MB), or,
+when none is, the smallest taller size that is that light, with its poster
+as its `icon` at `/ap/notes/<uuid>/poster`. Both send a server that asks on
+to storage, as a picture's address does, and only while the post goes out.
+A video with no size that light goes as its words, linking to its page. Mastodon shows a video with no sound as a GIF, silently and on a
 loop, so a clip made of a GIF is one there too, with nothing said to make
 it so.
 
@@ -2349,7 +2349,8 @@ and whoever asked is told when it ends.
    profile or a group's does not go.
 3. **Videos.** A video post goes with its video, a GIF made into a clip
    included, and its title as its first line: the largest size no taller
-   than 720 and no heavier than 300 MB, read from storage a part at a time
+   than 720 and no heavier than 300 MB, or, when none is, the smallest
+   taller size that is that light, read from storage a part at a time
    at an address only the services reach and given to Bluesky's video
    service (`video.bsky.app`), which makes it ready to play and gives it to
    the account's server; the post (`app.bsky.embed.video`) is written once

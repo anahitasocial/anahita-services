@@ -77,7 +77,8 @@ For each upload that is all there, one at a time:
 2. Decides what it is; see [below](#what-a-file-has-to-be).
 3. Makes each size, never larger than the video is: H.264 and AAC in an
    MP4 arranged so that it starts playing before all of it has arrived.
-4. Makes the poster, a JPEG of a frame one second in.
+4. Makes the poster, a JPEG of a frame one second in (the middle of a
+   video shorter than two seconds), at most 1280 pixels wide.
 5. Stores them under `assets/v1/video-service/videos/<profile id>/<upload id>/`.
 6. Makes the post, as the person who uploaded it, and marks the upload
    `ready`.
@@ -356,6 +357,7 @@ Kubernetes.
 | `AUDIO_RECORDING` | `on` where the web app may offer to record a sound with the microphone; off unless said, and never where `AUDIO_UPLOADS` is off. Recording people, and posting what one has no right to, are a server's to allow (the user, 2026-11-08): read the [terms](https://github.com/anahitasocial/anahita-web/blob/main/src/statics/legal/tos.md) first. A recording arrives as a file, as one chosen does, so this says what is offered, not what is taken. Read by `auth-service`, which says it in NodeInfo |
 | `AUDIO_MAX_BYTES` | The largest file taken to make an audio post. 500 MB unless said |
 | `AUDIO_MAX_SECONDS` | The longest audio post. `3600`, an hour, unless said |
+| `AUDIO_MAX_FILES` | How many recordings an audio album may hold: 20 unless said, and never more. See [Audio albums](audio.md#audio-albums) |
 | `REMOTE_MEDIA_MAX_BYTES` | The largest file from another network copied here. 100 MB unless said |
 | `REMOTE_MEDIA_MAX_SECONDS` | The longest. `3600`, an hour, unless said |
 | `REMOTE_VIDEO_DAYS` | How many days a copy from another network is kept after it was last played. `7` unless said; `0` keeps them for good |
@@ -394,7 +396,7 @@ it.
 | --- | --- | --- | --- |
 | `assets/v1/video-service/uploads/<person>/<upload>/source` | What was uploaded, kept as `application/octet-stream` whatever it is | The browser, in parts | The worker. **Never a viewer**: no address is signed for one |
 | `assets/v1/video-service/videos/<profile>/<upload>/` | Each size and the poster, or an audio post's `audio.m4a`, `cover.jpg` and its listening cards, `card-<name>.jpg`; while it is sent, `cover-given`, the cover its author chose | The worker | Viewers, as `video/mp4`, `audio/mp4` or `image/jpeg` by its name, whatever it was stored as |
-| `assets/v1/video-service/videos/<profile>/elsewhere-<post>/720.mp4` | The copy of a video from another network | The worker | Viewers, as above, until `REMOTE_VIDEO_DAYS` after it was last played |
+| `assets/v1/video-service/videos/<profile>/elsewhere-<post>/<height>.mp4` | The copy of a video from another network, `720.mp4` or its own height when it is smaller | The worker | Viewers, as above, until `REMOTE_VIDEO_DAYS` after it was last played |
 
 A lifecycle rule on the bucket that aborts unfinished multipart uploads
 after a few days is worth having: the worker aborts the ones it knows of,

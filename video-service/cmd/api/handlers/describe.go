@@ -32,7 +32,9 @@ type VideoFileRequest struct {
 	// The post's id.
 	ID int64 `param:"id"`
 	// Which file: one size of the video, by its height (`720.mp4`), or
-	// `poster.jpg`.
+	// `poster.jpg`; for an audio post `audio.m4a`, `cover.jpg`, `card.jpg`
+	// or `picture.jpg`, and for an album's recordings `audio-N.m4a` and
+	// `cover-N.jpg`.
 	Name string `param:"name"`
 }
 

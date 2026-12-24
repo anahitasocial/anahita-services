@@ -86,9 +86,10 @@ type SentIcon struct {
 	URL       string `json:"url"`
 }
 
-// VideoMax is the heaviest video file sent to other servers: what Mastodon
-// and GoToSocial take of one from elsewhere unless told otherwise is 40 MB
-// and more. A post with no size that light goes as its words and a link.
+// VideoMax is the heaviest video file sent to other servers: what
+// GoToSocial takes of one from elsewhere unless told otherwise is 40 MB, and
+// Mastodon takes 99 MB. A post with no size that light goes as its words and
+// a link.
 const VideoMax = 40 * 1024 * 1024
 
 // WithVideo gives the note the video of the video post it is, at the size
