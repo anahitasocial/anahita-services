@@ -47,6 +47,7 @@ type MediaGRPCInterface interface {
 
 	// DeleteOrHold deletes a post, or says it was held instead (row 158).
 	DeleteOrHold(id int64, viewer *entities.Viewer) (held bool, err error)
+	Release(id int64, viewer *entities.Viewer) (released bool, err error)
 
 	// AddPhotoUpload records an image that has been stored and is in no
 	// post yet, and returns its id.
@@ -372,6 +373,29 @@ func (srv *MediaGRPC) AddThread(parentID int64, parts []*entities.AnahitaNode, v
 		made = append(made, grpcToGraphNode(part))
 	}
 	return made, nil
+}
+
+// Release shows again a post an administrator deleted and that is held,
+// when an appeal of it is accepted (roadmap row 158 of anahita-web): on
+// this server only. True when it is shown now; false when it is gone.
+func (srv *MediaGRPC) Release(id int64, viewer *entities.Viewer) (bool, error) {
+	client, err := srv.getClient()
+	if err != nil {
+		return false, err
+	}
+	if client == nil {
+		return false, nil
+	}
+
+	resp, err := client.Release(context.Background(), &graphpb.MediumReleaseRequest{
+		Id:     id,
+		Viewer: viewerToGrpc(viewer),
+	})
+	if err != nil {
+		return false, err
+	}
+
+	return resp.GetReleased(), nil
 }
 
 // Delete removes a media

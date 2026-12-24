@@ -42,8 +42,8 @@ type AppealAdd struct {
 	Text string `json:"text" validate:"required,max=1000"`
 }
 
-// AppealReject turns an appeal down.
-type AppealReject struct {
+// AppealAnswer accepts an appeal, or turns it down.
+type AppealAnswer struct {
 	// The appeal's id.
 	ID int64 `param:"id"`
 	// What the person who appealed is told, with the answer.

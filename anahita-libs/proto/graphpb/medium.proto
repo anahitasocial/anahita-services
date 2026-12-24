@@ -143,6 +143,21 @@ message MediumDeleteResponse {
     bool held = 2;
 }
 
+// Show again a post an administrator deleted and that is held, when an
+// appeal of it is accepted (roadmap row 158 of anahita-web): on this server
+// only, for other servers were sent the Delete.
+message MediumReleaseRequest {
+    // The post the administrator deleted.
+    int64 id = 1;
+    Viewer viewer = 2;
+}
+
+message MediumReleaseResponse {
+    // True when it is shown now: released, or it was not held and is
+    // there. False when it is gone.
+    bool released = 1;
+}
+
 message MediumPingRequest {
     string message = 1;
 }
@@ -338,6 +353,7 @@ service MediumService {
     rpc Add(MediumAddRequest) returns (MediumAddResponse) {}
     rpc AddThread(MediumThreadAddRequest) returns (MediumThreadAddResponse) {}
     rpc Delete(MediumDeleteRequest) returns (MediumDeleteResponse) {}
+    rpc Release(MediumReleaseRequest) returns (MediumReleaseResponse) {}
     rpc Ping(MediumPingRequest) returns (MediumPingResponse) {}
 
     // Threads. A reply is a note with a parent, added and edited through

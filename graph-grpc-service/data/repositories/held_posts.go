@@ -26,6 +26,9 @@ type HeldPostsRepoInterface interface {
 
 	// Release forgets a hold, its nodes turned on again when on.
 	Release(holdID int64, on bool) error
+
+	// Holds says whether a post is held, the one deleted.
+	Holds(holdID int64) (bool, error)
 }
 
 // NewHeldPostsRepo returns the held posts' repository.
@@ -165,4 +168,18 @@ func (r *heldPostsRepo) Release(holdID int64, on bool) error {
 		return err
 	}
 	return tx.Commit()
+}
+
+const heldPostsHolds = `
+SELECT COUNT(*)
+FROM held_posts
+WHERE hold_id = ?`
+
+func (r *heldPostsRepo) Holds(holdID int64) (bool, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
+	defer cancel()
+
+	var count int
+	err := r.db.QueryRowContext(ctx, heldPostsHolds, holdID).Scan(&count)
+	return count > 0, err
 }

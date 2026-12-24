@@ -7,6 +7,7 @@ import (
 	an_constants "anahita-libs/constants"
 	lib_entities "anahita-libs/data/entities"
 	"anahita-libs/event"
+	"anahita-libs/moderation"
 
 	"auth/constants"
 )
@@ -272,30 +273,37 @@ func (h *accountDeletedHandler) notifyDisabled(personID, decided int64) {
 	}()
 }
 
-// HandleAppealAnswered emails a person their appeal was rejected when
-// their account cannot be signed in to, disabled or deleted, and so the
-// bell cannot tell them (roadmap row 158 of anahita-web). Anybody else
-// reads it there.
+// HandleAppealAnswered emails a person the answer to their appeal when
+// the bell could not tell them (roadmap row 158 of anahita-web): rejected,
+// to an account that cannot be signed in to, disabled or deleted; accepted,
+// to one that was turned off or deleted and is back. Anybody else reads it
+// there.
 func (h *accountDeletedHandler) HandleAppealAnswered(payload *event.EventPayload) error {
 	if payload.Name != event.EventAppealAnswered || payload.ObjectID <= 0 || h.Repos.ModerationLog == nil {
 		return nil
 	}
 	user, err := h.Repos.Users.ReadByID(payload.SubjectID)
-	if err != nil || user == nil || user.Email == "" || user.Enabled {
+	if err != nil || user == nil || user.Email == "" {
 		return nil
 	}
-	status, note, err := h.Repos.ModerationLog.Answer(payload.ObjectID)
+	status, note, action, err := h.Repos.ModerationLog.Answer(payload.ObjectID)
 	if err != nil {
 		log.Printf("an appeal's answer, %d: %v", payload.ObjectID, err)
 		return nil
 	}
-	if status != "rejected" {
+	accountBack := status == "accepted" && payload.TargetID == user.ID &&
+		(action == moderation.ProfileDisabled || action == moderation.ProfileDeleted)
+	if !accountBack && (status != "rejected" || user.Enabled) {
 		return nil
 	}
 	notifyUser := *user
 	go func() {
-		if err := h.Notif.Moderation.EmailAppealRejected(&notifyUser, note); err != nil {
-			log.Println("appeal rejected: notification failed:", err)
+		send := h.Notif.Moderation.EmailAppealRejected
+		if accountBack {
+			send = h.Notif.Moderation.EmailAppealAccepted
+		}
+		if err := send(&notifyUser, note); err != nil {
+			log.Println("an appeal's answer: notification failed:", err)
 		}
 	}()
 	return nil

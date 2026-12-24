@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"log"
 	"time"
 
@@ -71,4 +72,32 @@ func (h *mediumHandler) recountGone(node *entities.AnahitaNode, cited []int64) {
 
 	// And one citer fewer, perhaps, of what it cited.
 	h.recount(cited)
+}
+
+// Release shows again a post an administrator deleted, with what it held,
+// when an appeal of it is accepted (roadmap row 158 of anahita-web): on
+// this server only, for other servers were sent the Delete. The counts
+// come back. abuse-report-service alone calls it, having checked who
+// accepts. True when it is shown now: released, or never held and there;
+// false when it is gone.
+func (h *mediumHandler) Release(ctx context.Context, req *graphpb.MediumReleaseRequest) (*graphpb.MediumReleaseResponse, error) {
+	held, err := h.env.Repos.HeldPosts.Holds(req.Id)
+	if err != nil {
+		return nil, err
+	}
+	node, readErr := h.env.Repos.Nodes.Read(req.Id)
+	live, _ := h.env.Repos.Nodes.Live(req.Id)
+	there := readErr == nil && node != nil && node.ID != 0 && live
+	if !held {
+		return &graphpb.MediumReleaseResponse{Released: there && node.Enabled}, nil
+	}
+	if !there {
+		return &graphpb.MediumReleaseResponse{Released: false}, nil
+	}
+
+	if err := h.env.Repos.HeldPosts.Release(req.Id, true); err != nil {
+		return nil, err
+	}
+	h.recountGone(node, h.citedBy(node.ID))
+	return &graphpb.MediumReleaseResponse{Released: true}, nil
 }

@@ -43,8 +43,10 @@ type AppealsInterface interface {
 	Count(status string) (uint64, error)
 	// Read is one appeal, with its decision.
 	Read(id int64) (*entities.Appeal, error)
-	// Reject answers an open appeal, and reports whether this call did.
+	// Reject and Accept answer an open appeal, and report whether this
+	// call did.
 	Reject(id, decidedBy int64, note string) (bool, error)
+	Accept(id, decidedBy int64, note string) (bool, error)
 
 	// OtherAdministrators is how many administrators and super
 	// administrators there are besides one, on accounts that can be used.
@@ -156,7 +158,7 @@ const (
 
 	// Only an open one: two administrators answering at once, the second
 	// finds it answered.
-	rejectAppeal = `
+	answerAppeal = `
 		UPDATE appeals
 		   SET status     = ?,
 		       decided_by = ?,
@@ -355,11 +357,19 @@ func (r *appeals) Read(id int64) (*entities.Appeal, error) {
 }
 
 func (r *appeals) Reject(id, decidedBy int64, note string) (bool, error) {
+	return r.answer(id, decidedBy, note, constants.AppealStatusRejected)
+}
+
+func (r *appeals) Accept(id, decidedBy int64, note string) (bool, error) {
+	return r.answer(id, decidedBy, note, constants.AppealStatusAccepted)
+}
+
+func (r *appeals) answer(id, decidedBy int64, note, status string) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
-	result, err := r.db.ExecContext(ctx, rejectAppeal,
-		constants.AppealStatusRejected, decidedBy, note, id, constants.AppealStatusOpen)
+	result, err := r.db.ExecContext(ctx, answerAppeal,
+		status, decidedBy, note, id, constants.AppealStatusOpen)
 	if err != nil {
 		return false, err
 	}

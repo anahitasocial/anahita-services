@@ -302,6 +302,19 @@ message ActorArchiveResponse {
     bool archived = 1;
 }
 
+// Undo archiving, when an appeal of it is accepted (roadmap row 158 of
+// anahita-web). For no one else: archiving is otherwise for good.
+message ActorUnarchiveRequest {
+    int64 id = 1;
+    Viewer viewer = 2;
+}
+
+message ActorUnarchiveResponse {
+    // True when it is not archived now: brought back, or it was not. False
+    // when it is gone: deleted or purged.
+    bool unarchived = 1;
+}
+
 // Turn an actor on or off. Reversible, and the counterpart to archiving.
 //
 // Its own RPC rather than a field on Edit, because `enabled` was carrying
@@ -547,6 +560,7 @@ service ActorService {
     rpc MakePublicRegistered(MakePublicRegisteredRequest) returns (PublicAccessCountsResponse) {}
     // Archives an actor. Permanent; destroys nothing. No unarchive by design.
     rpc Archive(ActorArchiveRequest) returns (ActorArchiveResponse) {}
+    rpc Unarchive(ActorUnarchiveRequest) returns (ActorUnarchiveResponse) {}
     // Turns an actor on or off. Reversible.
     rpc SetEnabled(ActorSetEnabledRequest) returns (ActorSetEnabledResponse) {}
     // Features or unfeatures an actor. Super administrators only; the caller

@@ -33,7 +33,7 @@ log is narrowed by.
 | --- | --- |
 | `profiles` | `profile-deleted`, `profile-restored`, `profile-archived`, `profile-disabled`, `profile-enabled`, `purge-requested`, `profile-purged`, `removed-as-spam`, `account-type-changed`, `profile-featured`, `profile-unfeatured`, `rules-set`, `admin-removed`, `sign-in-entry-deleted` |
 | `posts` | `post-deleted`, `warning-set`, `warning-removed`, `hashtag-deleted`, `location-deleted` |
-| `reports` | `case-decided`, `case-reopened`, `appeal-rejected` |
+| `reports` | `case-decided`, `case-reopened`, `appeal-accepted`, `appeal-rejected` |
 | `signups` | `signup-approved`, `signup-declined`, `domain-rule-set`, `domain-rule-removed`, `address-rule-added`, `address-rule-removed`, `invite-sent`, `invite-withdrawn` |
 | `servers` | `server-refused`, `server-limited`, `server-unrefused`, `servers-imported`, `server-allowed`, `server-unallowed`, `allow-only-changed`, `account-refused`, `account-unrefused` |
 | `server` | `oauth-client-added`, `oauth-client-edited`, `oauth-client-deleted`, `oauth-secret-rotated`, `signing-key-changed`, `made-public-registered` |
@@ -147,8 +147,9 @@ time to appeal ends: `APPEAL_DAYS`, 20 unless said
 4. **The sweeper deletes it** once the time is over, and its appeal, if it
    has one, is answered, as the delete would have: a post with its thread, and an answered reply emptied, the replies
    under it shown again. Its files go with the next file sweep.
-5. **An accepted appeal turns it on again,** here only: on other servers
-   it stays deleted (being built, item 5 of the plan).
+5. **An accepted appeal turns it on again,** with what it held, here only:
+   on other servers it stays deleted
+   ([Appeals](abuse-reports.md#appeals)).
 
 A post deleted by its author, or in a group by the group's admins, goes at
 once, as before.

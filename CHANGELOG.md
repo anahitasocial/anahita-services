@@ -38,6 +38,11 @@ Releases before v1.0.17 are described on GitHub, under
   could; the answer is logged, told by an `appeal_answered` notification,
   and emailed to an account turned off or deleted. A held post waits for
   its appeal, and the cases summary counts open appeals (roadmap row 158).
+- Accepting an appeal undoes the decision, then records it: a post an
+  administrator deleted is shown again here, a warning taken off, a profile
+  turned on, restored or brought back from archiving. Nobody answers their
+  own appeal; an account turned off or deleted is emailed that it is back
+  (roadmap row 158).
 
 ### Changed
 

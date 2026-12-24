@@ -311,6 +311,7 @@ archived. Removal as spam cannot be.
 | `POST /abuse-reports/appeals` | `{ "log_id", "text" }`: up to 1,000 characters, within `APPEAL_DAYS` of the decision ([Configuration](configuration.md#appeals)). 400 `appeal_closed` once the time is over; 404 for a decision that is not about the viewer, or cannot be appealed; 409 `appealed_already` |
 | `GET /abuse-reports/appeals?status=open` | For administrators: the appeals of a status, `open`, `accepted` or `rejected`, newest first, each with its decision, who made it, and who appealed |
 | `GET /abuse-reports/appeals/:id` | One appeal, the same |
+| `POST /abuse-reports/appeals/:id/accept` | `{ "note" }`: the decision is undone, then the appeal recorded accepted. 409 `answered_already`; 409 `gone` when what it was about is no longer there to bring back, and the appeal stays open |
 | `POST /abuse-reports/appeals/:id/reject` | `{ "note" }`: the decision stands. 409 `answered_already` |
 
 1. **Who may appeal:** the person a decision is about. A decision about a
@@ -318,17 +319,34 @@ archived. Removal as spam cannot be.
    the list of the person who made it.
 2. **Not the one who decided:** an administrator does not answer an appeal
    of their own decision while there is another administrator (403
-   `own_decision`); each appeal says whether the viewer may, `can_answer`.
-3. **Logged** as `appeal-rejected`, with the decision and the note.
+   `own_decision`), nor their own appeal, made as a group's admin (403
+   `own_appeal`); each appeal says whether the viewer may, `can_answer`.
+3. **Logged** as `appeal-accepted` or `appeal-rejected`, with the decision
+   and the note.
 4. **Told** under the bell, `appeal_answered`, with the note
    ([Notifications](notifications.md)); by email to somebody whose account
-   is turned off or deleted, who cannot read the bell.
+   is turned off or deleted, who cannot read the bell: that it stays so, or
+   that it is back.
 5. **A post held** while its appeal is open stays held past its time, until
    the appeal is answered ([A post held](moderation-log.md#a-post-held)).
 6. **Kept for good,** in `appeals`, as cases are.
 
-Accepting an appeal, which undoes the decision, is being built (item 5 of
-the plan, [Appeals](plans/appeals.md)).
+**Accepting undoes the decision,** through the service that owns what it
+was about, and only then records the appeal accepted: one route does both,
+so that an appeal is never accepted and left undone. Each undoing leaves
+what is undone already as it is, so an accept tried again does no harm.
+
+| Decision | Undone |
+| --- | --- |
+| `post-deleted` | Shown again, with its thread, and the counts with it (`MediumRelease`). On this server only: other servers were sent the Delete |
+| `warning-set` | The warning taken off, and other servers sent the edit |
+| `profile-disabled` | Turned on |
+| `profile-deleted` | Restored, as within the 30 days |
+| `profile-archived` | Archiving undone (`ActorUnarchive`), which nothing else does |
+
+The undoing is logged as it always is, `warning-removed`, `profile-enabled`
+or `profile-restored`, by the administrator who accepted, before
+`appeal-accepted`.
 
 ## When the reported thing is deleted
 

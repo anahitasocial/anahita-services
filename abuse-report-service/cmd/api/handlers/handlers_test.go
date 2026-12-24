@@ -4,6 +4,7 @@ import (
 	"anahita-libs/apidoc"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -341,6 +342,33 @@ func inGroup(n *libs_entities.AnahitaNode) *libs_entities.AnahitaNode {
 type fakeActors struct {
 	libs_services.ActorsGRPCInterface
 	rules map[int64][]string
+	// What an accepted appeal undid, and what is gone.
+	undone []string
+	gone   map[int64]bool
+}
+
+func (f *fakeActors) SetEnabled(id int64, enabled bool, viewer *libs_entities.Viewer) (bool, error) {
+	if f.gone[id] {
+		return false, nil
+	}
+	f.undone = append(f.undone, fmt.Sprintf("enabled %d", id))
+	return true, nil
+}
+
+func (f *fakeActors) Restore(id int64, viewer *libs_entities.Viewer) (bool, error) {
+	if f.gone[id] {
+		return false, nil
+	}
+	f.undone = append(f.undone, fmt.Sprintf("restored %d", id))
+	return true, nil
+}
+
+func (f *fakeActors) Unarchive(id int64, viewer *libs_entities.Viewer) (bool, error) {
+	if f.gone[id] {
+		return false, nil
+	}
+	f.undone = append(f.undone, fmt.Sprintf("unarchived %d", id))
+	return true, nil
 }
 
 func (f *fakeActors) ReadRules(profileID, personID int64) (*graphpb.RulesReadResponse, error) {
@@ -383,6 +411,8 @@ type fixture struct {
 	graph   *fakeGraph
 	appeals *fakeAppeals
 	told    *toldOf
+	actors  *fakeActors
+	media   *fakeMedia
 }
 
 func newFixture(t *testing.T) *fixture {
@@ -408,6 +438,8 @@ func newFixture(t *testing.T) *fixture {
 	cases := newFakeCases()
 	appeals := newFakeAppeals()
 	told := &toldOf{}
+	actors := &fakeActors{rules: map[int64][]string{groupID: {"Be kind", "Tip Guinan"}}, gone: map[int64]bool{}}
+	media := &fakeMedia{nodes: graph.nodes, gone: map[int64]bool{}}
 	e := echo.New()
 	e.Validator = validators.NewRequestValidator(validator.New())
 
@@ -417,7 +449,8 @@ func newFixture(t *testing.T) *fixture {
 		Repos:  &repositories.Repositories{Cases: cases, Appeals: appeals},
 		Srv: &services.Services{
 			GraphNodeGRPC:   graph,
-			ActorsGRPC:      &fakeActors{rules: map[int64][]string{groupID: {"Be kind", "Tip Guinan"}}},
+			ActorsGRPC:      actors,
+			MediaGRPC:       media,
 			SocialgraphGRPC: &fakeSocialgraph{admins: map[int64]int64{groupID: adaID}},
 		},
 		Reasons:   reasons.NewSource(""),
@@ -425,7 +458,7 @@ func newFixture(t *testing.T) *fixture {
 		Publisher: told,
 	}
 
-	return &fixture{t: t, e: e, h: NewHandlers(env), cases: cases, graph: graph, appeals: appeals, told: told}
+	return &fixture{t: t, e: e, h: NewHandlers(env), cases: cases, graph: graph, appeals: appeals, told: told, actors: actors, media: media}
 }
 
 func member(id int64) *libs_entities.Viewer {

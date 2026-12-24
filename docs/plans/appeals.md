@@ -20,7 +20,7 @@ either way.
 | 2 | Telling the person: the bell, and email for a disabled account | ✅ |
 | 3 | A post an administrator deletes is hidden, then swept | ✅ |
 | 4 | Appeals: the table, the routes, `APPEAL_DAYS` | ✅ |
-| 5 | Undoing on accept | ⬜ |
+| 5 | Undoing on accept | ✅ |
 | 6 | Signing in to a disabled account, or one an administrator deleted | ⬜ |
 | 7 | Web: Decisions in a person's and a group's settings | ⬜ |
 | 8 | Web: appeals in Administration › Reports | ⬜ |
@@ -200,6 +200,22 @@ both, so an appeal is never accepted and left undone.
 
 A post whose time ran out while its appeal was open is kept until the
 appeal is answered.
+
+Built on 2026-12-24:
+
+1. **Two new graph calls,** `MediumRelease` and `ActorUnarchive`, each for
+   abuse-report-service alone; the rest are the calls there were
+   (`SetEnabled`, `Restore`, a post's `Edit`).
+2. **`gone`:** when what a decision was about cannot be brought back, a
+   post swept or a profile purged, accept answers 409 `gone` and the
+   appeal stays open, to be rejected.
+3. **Nobody answers their own appeal** (403 `own_appeal`): an
+   administrator may appeal as a group's admin.
+4. **Told by email** that the account is back, when a turned-off or deleted
+   account's appeal is accepted.
+5. **Fixed from item 4:** auth-service listened for the answer in a second
+   `Listen`, which never ran, as the first does not return; one listener
+   now takes both.
 
 ### 6. Signing in to a disabled account, or one an administrator deleted
 

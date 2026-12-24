@@ -203,15 +203,34 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusOK, responses.Appeal{}).
 		Refuses(http.StatusNotFound, "there is no such appeal")
 
+	reports.POST("/appeals/:id/accept", r.handler.Appeals.Accept).
+		Summary("Accept an appeal").
+		Describe("Undoes the decision, then records the appeal accepted: a post deleted is shown "+
+			"again, on this server only, for other servers were sent the Delete; a warning is "+
+			"taken off, and other servers are sent the edit; a profile turned off is turned on, "+
+			"one deleted is restored, one archived is brought back. Whoever appealed is told, "+
+			"with the note.").
+		Viewer(apidoc.Admin).
+		Scope(decide).
+		Takes(&requests.AppealAnswer{}).
+		SendsNothing(http.StatusNoContent, "accepted, and the decision undone").
+		Sends(http.StatusForbidden, libs_responses.Refusal{}, "`own_appeal`, the viewer "+
+			"appealed, as a group's admin; `own_decision`, the viewer made the decision, and "+
+			"another administrator answers it").
+		Refuses(http.StatusNotFound, "there is no such appeal").
+		Sends(http.StatusConflict, libs_responses.Refusal{}, "`answered_already`; or `gone`, "+
+			"what the decision was about is no longer there to bring back")
+
 	reports.POST("/appeals/:id/reject", r.handler.Appeals.Reject).
 		Summary("Reject an appeal").
 		Describe("The decision stands. Whoever appealed is told, with the note.").
 		Viewer(apidoc.Admin).
 		Scope(decide).
-		Takes(&requests.AppealReject{}).
+		Takes(&requests.AppealAnswer{}).
 		SendsNothing(http.StatusNoContent, "rejected").
-		Sends(http.StatusForbidden, libs_responses.Refusal{}, "`own_decision`, the viewer "+
-			"made the decision, and another administrator answers it").
+		Sends(http.StatusForbidden, libs_responses.Refusal{}, "`own_appeal`, the viewer "+
+			"appealed, as a group's admin; `own_decision`, the viewer made the decision, and "+
+			"another administrator answers it").
 		Refuses(http.StatusNotFound, "there is no such appeal").
 		Sends(http.StatusConflict, libs_responses.Refusal{}, "`answered_already`")
 

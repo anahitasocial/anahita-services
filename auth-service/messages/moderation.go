@@ -43,6 +43,15 @@ const (
 	// One verb: the note.
 	AppealNote = "Their answer: \"%s\""
 
+	// An appeal accepted of an account turned off or deleted, which is
+	// back: told by email, as the bell could not tell it.
+	//
+	// Two verbs: given name, the administrators' note (AppealNote) or "".
+	AppealAcceptedSubject     = "Your {{site}} account is back"
+	AppealAcceptedTitle       = "Appeal accepted"
+	AppealAcceptedBody        = "Hello %s, the administrators of {{site}} looked at your appeal again and undid their decision: your account is back, and you can sign in. %s"
+	AppealAcceptedActionLabel = "Sign in"
+
 	// Why, as the administrator gave it: the rule, their words, both or
 	// neither. One verb each.
 	DecisionWhyRule   = "The rule it breaks: \"%s\"."

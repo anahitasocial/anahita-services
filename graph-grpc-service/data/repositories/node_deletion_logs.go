@@ -30,8 +30,10 @@ const (
 	// than its contents — see the note in docs/plans about renaming it to
 	// node_lifecycle_logs while it is still cheap.
 	DeletionActionArchived = "archived"
-	DeletionActionDisabled = "disabled"
-	DeletionActionEnabled  = "enabled"
+	// Archiving undone, by an appeal accepted (roadmap row 158).
+	DeletionActionUnarchived = "unarchived"
+	DeletionActionDisabled   = "disabled"
+	DeletionActionEnabled    = "enabled"
 
 	// A person's type changed, named by the type they were given: who did it
 	// is deleted_by, and the type before is the row before (the user,

@@ -33,6 +33,7 @@ const (
 	ActorService_PublicAccessCounts_FullMethodName     = "/graph.ActorService/PublicAccessCounts"
 	ActorService_MakePublicRegistered_FullMethodName   = "/graph.ActorService/MakePublicRegistered"
 	ActorService_Archive_FullMethodName                = "/graph.ActorService/Archive"
+	ActorService_Unarchive_FullMethodName              = "/graph.ActorService/Unarchive"
 	ActorService_SetEnabled_FullMethodName             = "/graph.ActorService/SetEnabled"
 	ActorService_SetFeatured_FullMethodName            = "/graph.ActorService/SetFeatured"
 	ActorService_SetDiscoverable_FullMethodName        = "/graph.ActorService/SetDiscoverable"
@@ -79,6 +80,7 @@ type ActorServiceClient interface {
 	MakePublicRegistered(ctx context.Context, in *MakePublicRegisteredRequest, opts ...grpc.CallOption) (*PublicAccessCountsResponse, error)
 	// Archives an actor. Permanent; destroys nothing. No unarchive by design.
 	Archive(ctx context.Context, in *ActorArchiveRequest, opts ...grpc.CallOption) (*ActorArchiveResponse, error)
+	Unarchive(ctx context.Context, in *ActorUnarchiveRequest, opts ...grpc.CallOption) (*ActorUnarchiveResponse, error)
 	// Turns an actor on or off. Reversible.
 	SetEnabled(ctx context.Context, in *ActorSetEnabledRequest, opts ...grpc.CallOption) (*ActorSetEnabledResponse, error)
 	// Features or unfeatures an actor. Super administrators only; the caller
@@ -245,6 +247,16 @@ func (c *actorServiceClient) Archive(ctx context.Context, in *ActorArchiveReques
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ActorArchiveResponse)
 	err := c.cc.Invoke(ctx, ActorService_Archive_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *actorServiceClient) Unarchive(ctx context.Context, in *ActorUnarchiveRequest, opts ...grpc.CallOption) (*ActorUnarchiveResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ActorUnarchiveResponse)
+	err := c.cc.Invoke(ctx, ActorService_Unarchive_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -421,6 +433,7 @@ type ActorServiceServer interface {
 	MakePublicRegistered(context.Context, *MakePublicRegisteredRequest) (*PublicAccessCountsResponse, error)
 	// Archives an actor. Permanent; destroys nothing. No unarchive by design.
 	Archive(context.Context, *ActorArchiveRequest) (*ActorArchiveResponse, error)
+	Unarchive(context.Context, *ActorUnarchiveRequest) (*ActorUnarchiveResponse, error)
 	// Turns an actor on or off. Reversible.
 	SetEnabled(context.Context, *ActorSetEnabledRequest) (*ActorSetEnabledResponse, error)
 	// Features or unfeatures an actor. Super administrators only; the caller
@@ -494,6 +507,9 @@ func (UnimplementedActorServiceServer) MakePublicRegistered(context.Context, *Ma
 }
 func (UnimplementedActorServiceServer) Archive(context.Context, *ActorArchiveRequest) (*ActorArchiveResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Archive not implemented")
+}
+func (UnimplementedActorServiceServer) Unarchive(context.Context, *ActorUnarchiveRequest) (*ActorUnarchiveResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Unarchive not implemented")
 }
 func (UnimplementedActorServiceServer) SetEnabled(context.Context, *ActorSetEnabledRequest) (*ActorSetEnabledResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SetEnabled not implemented")
@@ -806,6 +822,24 @@ func _ActorService_Archive_Handler(srv interface{}, ctx context.Context, dec fun
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ActorServiceServer).Archive(ctx, req.(*ActorArchiveRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ActorService_Unarchive_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ActorUnarchiveRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActorServiceServer).Unarchive(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActorService_Unarchive_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActorServiceServer).Unarchive(ctx, req.(*ActorUnarchiveRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1124,6 +1158,10 @@ var ActorService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Archive",
 			Handler:    _ActorService_Archive_Handler,
+		},
+		{
+			MethodName: "Unarchive",
+			Handler:    _ActorService_Unarchive_Handler,
 		},
 		{
 			MethodName: "SetEnabled",

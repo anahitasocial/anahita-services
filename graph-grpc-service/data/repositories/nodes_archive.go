@@ -11,12 +11,12 @@ import (
 //	SetEnabled     — the reversible switch. Suspension, or unpublishing.
 //	ArchiveActor   — permanent. Nothing is destroyed; it stops being pushed.
 //
-// Archive is deliberately one-way. There is no UnarchiveActor here and that is
-// the design, not an omission: the plan settled that archiving is for an actor
-// that is FINISHED — a group whose project ended, a person who has left or
-// died — and an undo would make it the soft option people reach for by
-// mistake. A super administrator who must reverse one has the database; that
-// friction is the point.
+// Archive is deliberately one-way for whoever archives: the plan settled that
+// archiving is for an actor that is FINISHED — a group whose project ended, a
+// person who has left or died — and an undo would make it the soft option
+// people reach for by mistake. UnarchiveActor is for one case alone, an
+// appeal accepted of an administrator's archiving (roadmap row 158 of
+// anahita-web), and no route offers it otherwise.
 
 // ArchiveActor marks an actor archived.
 //
@@ -56,6 +56,41 @@ WHERE id = ? AND archived_at IS NULL AND deleted_at IS NULL;
 	}
 
 	return affected > 0, nil
+}
+
+// UnarchiveActor clears an actor's archiving, when an appeal of it is
+// accepted. False when there was nothing to clear: not archived, or deleted.
+func (r *nodesRepo) UnarchiveActor(id int64) (bool, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
+	defer cancel()
+
+	const query = `
+UPDATE nodes
+SET archived_at = NULL
+WHERE id = ? AND archived_at IS NOT NULL AND deleted_at IS NULL;
+`
+	result, err := r.db.ExecContext(ctx, query, id)
+	if err != nil {
+		return false, err
+	}
+	affected, err := result.RowsAffected()
+	return affected > 0, err
+}
+
+// Live says whether a node is there and not deleted: Read leaves
+// deleted_at out.
+func (r *nodesRepo) Live(id int64) (bool, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
+	defer cancel()
+
+	const query = `
+SELECT COUNT(*)
+FROM nodes
+WHERE id = ? AND deleted_at IS NULL;
+`
+	var count int
+	err := r.db.QueryRowContext(ctx, query, id).Scan(&count)
+	return count > 0, err
 }
 
 // SetEnabled turns an actor on or off. Reversible, and the only thing that

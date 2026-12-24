@@ -199,9 +199,10 @@ func (h *appealsHandler) appeal(c echo.Context, personID int64, req *requests.Ap
 }
 
 // mayAnswer is whether an administrator may answer an appeal: one still
-// open, and not of their own decision while another administrator could.
+// open, not their own appeal, and not of their own decision while another
+// administrator could.
 func (h *appealsHandler) mayAnswer(viewer *libs_entities.Viewer, a *entities.Appeal, others func() int) bool {
-	if a.Status != constants.AppealStatusOpen {
+	if a.Status != constants.AppealStatusOpen || a.PersonID == viewer.ID {
 		return false
 	}
 	if a.Decision == nil || a.Decision.ActorID != viewer.ID {
@@ -323,12 +324,29 @@ func (h *appealsHandler) Read(c echo.Context) error {
 //	403  own_decision: another administrator answers it
 //	409  answered already
 func (h *appealsHandler) Reject(c echo.Context) error {
+	return h.answer(c, false)
+}
+
+// Accept undoes the decision, through the service that owns what it was
+// about, then records the appeal accepted: one route for both, so that an
+// appeal is never accepted and left undone.
+//
+//	POST /abuse-reports/appeals/:id/accept   { note }
+//
+//	204  accepted, and undone
+//	403  own_decision: another administrator answers it
+//	409  answered already; or gone, what it was about is no longer there
+func (h *appealsHandler) Accept(c echo.Context) error {
+	return h.answer(c, true)
+}
+
+func (h *appealsHandler) answer(c echo.Context, accept bool) error {
 	viewer := getViewer(c)
 	if err := h.Perms.CanDecideCases(viewer); err != nil {
 		return c.NoContent(http.StatusForbidden)
 	}
 
-	req := &requests.AppealReject{}
+	req := &requests.AppealAnswer{}
 	if err := c.Bind(req); err != nil {
 		return c.NoContent(http.StatusBadRequest)
 	}
@@ -344,22 +362,94 @@ func (h *appealsHandler) Reject(c echo.Context) error {
 	if a.Status != constants.AppealStatusOpen {
 		return c.JSON(http.StatusConflict, libs_responses.Refusal{Error: "answered_already"})
 	}
+	if a.PersonID == viewer.ID {
+		return c.JSON(http.StatusForbidden, libs_responses.Refusal{Error: "own_appeal"})
+	}
 	if !h.mayAnswer(viewer, a, h.otherAdministrators(viewer.ID)) {
 		return c.JSON(http.StatusForbidden, libs_responses.Refusal{Error: "own_decision"})
 	}
 
-	rejected, err := h.Repos.Appeals.Reject(a.ID, viewer.ID, req.Note)
+	answer, action := h.Repos.Appeals.Reject, moderation.AppealRejected
+	if accept {
+		answer, action = h.Repos.Appeals.Accept, moderation.AppealAccepted
+		undone, err := h.undo(viewer, a.Decision)
+		if err != nil {
+			log.Printf("appeal %d: undoing decision %d: %v", a.ID, a.LogID, err)
+			return c.NoContent(http.StatusInternalServerError)
+		}
+		if !undone {
+			return c.JSON(http.StatusConflict, libs_responses.Refusal{Error: "gone"})
+		}
+	}
+
+	answered, err := answer(a.ID, viewer.ID, req.Note)
 	if err != nil {
-		log.Println("appeal reject:", err)
+		log.Println("appeal answer:", err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	if !rejected {
+	if !answered {
 		return c.JSON(http.StatusConflict, libs_responses.Refusal{Error: "answered_already"})
 	}
 
-	log.Printf("appeal %d: rejected by %d", a.ID, viewer.ID)
-	h.answered(viewer, a, moderation.AppealRejected, req.Note)
+	log.Printf("appeal %d: %s by %d", a.ID, action, viewer.ID)
+	h.answered(viewer, a, action, req.Note)
 	return c.NoContent(http.StatusNoContent)
+}
+
+// enabled says whether a profile is there and on: what an undone disabling
+// or deletion leaves, and a purged profile is not.
+func (h *appealsHandler) enabled(id int64) bool {
+	profile, err := h.Srv.GraphNodeGRPC.Read(id)
+	return err == nil && profile != nil && profile.ID != 0 && profile.Enabled
+}
+
+// undo undoes a decision, as the administrator accepting its appeal: false
+// when what it was about is gone, and nothing can be undone. Each call is
+// one that leaves what is undone already as it is, so that two
+// administrators accepting at once, or an accept tried again, do no harm.
+func (h *appealsHandler) undo(viewer *libs_entities.Viewer, d *entities.Decision) (bool, error) {
+	if d == nil || h.Srv == nil {
+		return false, nil
+	}
+	switch d.Action {
+	case moderation.PostDeleted:
+		// Shown again here; other servers were sent the Delete.
+		return h.Srv.MediaGRPC.Release(d.TargetID, viewer)
+
+	case moderation.WarningSet:
+		post, err := h.Srv.MediaGRPC.Read(d.TargetID, viewer)
+		if err != nil || post == nil || post.ID == 0 {
+			return false, nil
+		}
+		if !post.WarningByModerator {
+			return true, nil
+		}
+		post.Warning, post.WarningText, post.WarningByModerator = "", "", false
+		if _, err := h.Srv.MediaGRPC.Edit(post, viewer); err != nil {
+			return false, err
+		}
+		return true, nil
+
+	case moderation.ProfileDisabled:
+		changed, err := h.Srv.ActorsGRPC.SetEnabled(d.TargetID, true, viewer)
+		if err != nil || changed {
+			return changed, err
+		}
+		// Enabled already, or deleted since, which nothing enables.
+		return h.enabled(d.TargetID), nil
+
+	case moderation.ProfileDeleted:
+		restored, err := h.Srv.ActorsGRPC.Restore(d.TargetID, viewer)
+		if err != nil || restored {
+			return restored, err
+		}
+		// Restored already, or purged.
+		return h.enabled(d.TargetID), nil
+
+	case moderation.ProfileArchived:
+		return h.Srv.ActorsGRPC.Unarchive(d.TargetID, viewer)
+	}
+	return false, nil
 }
 
 // answered logs the answer to an appeal and tells whoever appealed.

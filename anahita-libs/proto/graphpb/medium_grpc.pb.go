@@ -27,6 +27,7 @@ const (
 	MediumService_Add_FullMethodName              = "/graph.MediumService/Add"
 	MediumService_AddThread_FullMethodName        = "/graph.MediumService/AddThread"
 	MediumService_Delete_FullMethodName           = "/graph.MediumService/Delete"
+	MediumService_Release_FullMethodName          = "/graph.MediumService/Release"
 	MediumService_Ping_FullMethodName             = "/graph.MediumService/Ping"
 	MediumService_Thread_FullMethodName           = "/graph.MediumService/Thread"
 	MediumService_HideReply_FullMethodName        = "/graph.MediumService/HideReply"
@@ -55,6 +56,7 @@ type MediumServiceClient interface {
 	Add(ctx context.Context, in *MediumAddRequest, opts ...grpc.CallOption) (*MediumAddResponse, error)
 	AddThread(ctx context.Context, in *MediumThreadAddRequest, opts ...grpc.CallOption) (*MediumThreadAddResponse, error)
 	Delete(ctx context.Context, in *MediumDeleteRequest, opts ...grpc.CallOption) (*MediumDeleteResponse, error)
+	Release(ctx context.Context, in *MediumReleaseRequest, opts ...grpc.CallOption) (*MediumReleaseResponse, error)
 	Ping(ctx context.Context, in *MediumPingRequest, opts ...grpc.CallOption) (*MediumPingResponse, error)
 	// Threads. A reply is a note with a parent, added and edited through
 	// the calls above like any post.
@@ -157,6 +159,16 @@ func (c *mediumServiceClient) Delete(ctx context.Context, in *MediumDeleteReques
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(MediumDeleteResponse)
 	err := c.cc.Invoke(ctx, MediumService_Delete_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mediumServiceClient) Release(ctx context.Context, in *MediumReleaseRequest, opts ...grpc.CallOption) (*MediumReleaseResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MediumReleaseResponse)
+	err := c.cc.Invoke(ctx, MediumService_Release_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -315,6 +327,7 @@ type MediumServiceServer interface {
 	Add(context.Context, *MediumAddRequest) (*MediumAddResponse, error)
 	AddThread(context.Context, *MediumThreadAddRequest) (*MediumThreadAddResponse, error)
 	Delete(context.Context, *MediumDeleteRequest) (*MediumDeleteResponse, error)
+	Release(context.Context, *MediumReleaseRequest) (*MediumReleaseResponse, error)
 	Ping(context.Context, *MediumPingRequest) (*MediumPingResponse, error)
 	// Threads. A reply is a note with a parent, added and edited through
 	// the calls above like any post.
@@ -366,6 +379,9 @@ func (UnimplementedMediumServiceServer) AddThread(context.Context, *MediumThread
 }
 func (UnimplementedMediumServiceServer) Delete(context.Context, *MediumDeleteRequest) (*MediumDeleteResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Delete not implemented")
+}
+func (UnimplementedMediumServiceServer) Release(context.Context, *MediumReleaseRequest) (*MediumReleaseResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Release not implemented")
 }
 func (UnimplementedMediumServiceServer) Ping(context.Context, *MediumPingRequest) (*MediumPingResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Ping not implemented")
@@ -570,6 +586,24 @@ func _MediumService_Delete_Handler(srv interface{}, ctx context.Context, dec fun
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(MediumServiceServer).Delete(ctx, req.(*MediumDeleteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MediumService_Release_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MediumReleaseRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MediumServiceServer).Release(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MediumService_Release_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MediumServiceServer).Release(ctx, req.(*MediumReleaseRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -864,6 +898,10 @@ var MediumService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Delete",
 			Handler:    _MediumService_Delete_Handler,
+		},
+		{
+			MethodName: "Release",
+			Handler:    _MediumService_Release_Handler,
 		},
 		{
 			MethodName: "Ping",

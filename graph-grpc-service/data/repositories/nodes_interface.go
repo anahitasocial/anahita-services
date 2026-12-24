@@ -95,6 +95,10 @@ type NodesRepoInterface interface {
 
 	// ArchiveActor marks an actor archived — permanent, and destroys nothing.
 	ArchiveActor(id int64) (bool, error)
+	// UnarchiveActor undoes it, for an appeal accepted (roadmap row 158).
+	UnarchiveActor(id int64) (bool, error)
+	// Live says whether a node is there and not deleted.
+	Live(id int64) (bool, error)
 
 	// SetEnabled turns an actor on or off. Reversible, and the only thing that
 	// writes that column on its own.

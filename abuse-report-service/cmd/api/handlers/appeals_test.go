@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
@@ -17,6 +18,7 @@ import (
 
 	libs_constants "anahita-libs/constants"
 	libs_entities "anahita-libs/data/entities"
+	libs_services "anahita-libs/data/services"
 	"anahita-libs/event"
 	"anahita-libs/moderation"
 	libs_responses "anahita-libs/responses"
@@ -133,6 +135,44 @@ func (f *fakeAppeals) Reject(id, decidedBy int64, note string) (bool, error) {
 	now := time.Now()
 	a.Status, a.DecidedBy, a.DecidedAt, a.Note = constants.AppealStatusRejected, decidedBy, &now, note
 	return true, nil
+}
+
+func (f *fakeAppeals) Accept(id, decidedBy int64, note string) (bool, error) {
+	a, ok := f.appeals[id]
+	if !ok || a.Status != constants.AppealStatusOpen {
+		return false, nil
+	}
+	now := time.Now()
+	a.Status, a.DecidedBy, a.DecidedAt, a.Note = constants.AppealStatusAccepted, decidedBy, &now, note
+	return true, nil
+}
+
+// fakeMedia shows held posts again and takes warnings off.
+type fakeMedia struct {
+	libs_services.MediaGRPCInterface
+	nodes  map[int64]*libs_entities.AnahitaNode
+	gone   map[int64]bool
+	undone []string
+}
+
+func (f *fakeMedia) Release(id int64, viewer *libs_entities.Viewer) (bool, error) {
+	if f.gone[id] {
+		return false, nil
+	}
+	f.undone = append(f.undone, fmt.Sprintf("released %d", id))
+	return true, nil
+}
+
+func (f *fakeMedia) Read(id int64, viewer *libs_entities.Viewer) (*libs_entities.AnahitaNode, error) {
+	if f.gone[id] {
+		return nil, sql.ErrNoRows
+	}
+	return f.nodes[id], nil
+}
+
+func (f *fakeMedia) Edit(item *libs_entities.AnahitaNode, viewer *libs_entities.Viewer) (*libs_entities.AnahitaNode, error) {
+	f.undone = append(f.undone, fmt.Sprintf("warning %q on %d", item.Warning, item.ID))
+	return item, nil
 }
 
 func (f *fakeAppeals) OtherAdministrators(exceptID int64) (int, error) {
@@ -296,6 +336,23 @@ func TestRejectingAnAppeal(t *testing.T) {
 	}
 }
 
+// An administrator who appealed, as a group's admin, does not answer
+// their own appeal.
+func TestNobodyAnswersTheirOwnAppeal(t *testing.T) {
+	f := newFixture(t)
+	f.appeals.decide(1, otherModeratorID, moderation.ProfileArchived, groupType, groupID, graceID, time.Now())
+	ada := member(adaID)
+	if got := f.appeal(ada, 1, "Bring it back"); got != http.StatusCreated {
+		t.Fatalf("appeal: %d", got)
+	}
+	ada.PersonType = libs_constants.PersonTypeAdmin
+	rec := f.call(http.MethodPost, "/abuse-reports/appeals/1/accept", `{}`, ada, map[string]string{"id": "1"}, f.h.Appeals.Accept)
+	wantStatus(t, rec, http.StatusForbidden)
+	if !strings.Contains(rec.Body.String(), "own_appeal") {
+		t.Errorf("body %s", rec.Body.String())
+	}
+}
+
 // The only administrator answers appeals of their own decisions: nobody
 // else could.
 func TestTheOnlyAdministratorAnswersTheirOwn(t *testing.T) {
@@ -307,4 +364,63 @@ func TestTheOnlyAdministratorAnswersTheirOwn(t *testing.T) {
 	rec := f.call(http.MethodPost, "/abuse-reports/appeals/1/reject", `{}`,
 		admin(), map[string]string{"id": "1"}, f.h.Appeals.Reject)
 	wantStatus(t, rec, http.StatusNoContent)
+}
+
+// Accepting undoes each decision through the service that owns it, then
+// records the appeal accepted, logs and tells it; what is gone cannot be
+// brought back, and the appeal stays open.
+func TestAcceptingAnAppealUndoesTheDecision(t *testing.T) {
+	f := newFixture(t)
+	now := time.Now()
+	warned := f.graph.nodes[noteID]
+	warned.Warning, warned.WarningByModerator = "graphic", true
+	f.appeals.decide(1, moderatorID, moderation.PostDeleted, note, hiddenID, adaID, now)
+	f.appeals.decide(2, moderatorID, moderation.WarningSet, note, noteID, adaID, now)
+	f.appeals.decide(3, moderatorID, moderation.ProfileDisabled, person, adaID, adaID, now)
+	f.appeals.decide(4, moderatorID, moderation.ProfileDeleted, person, graceID, graceID, now)
+	f.appeals.decide(5, moderatorID, moderation.ProfileArchived, groupType, groupID, graceID, now)
+	for id := int64(1); id <= 5; id++ {
+		who := member(adaID)
+		if id == 4 {
+			who = member(graceID)
+		}
+		if got := f.appeal(who, id, "Please look again"); got != http.StatusCreated {
+			t.Fatalf("appeal of %d: %d", id, got)
+		}
+	}
+
+	other := admin()
+	other.ID = otherModeratorID
+	accept := func(id int64) *httptest.ResponseRecorder {
+		return f.call(http.MethodPost, fmt.Sprintf("/abuse-reports/appeals/%d/accept", id), `{"note":"You were right."}`,
+			other, map[string]string{"id": fmt.Sprint(id)}, f.h.Appeals.Accept)
+	}
+
+	f.actors.gone[graceID] = true
+	f.graph.nodes[graceID].Enabled = false
+	rec := accept(4)
+	wantStatus(t, rec, http.StatusConflict)
+	if !strings.Contains(rec.Body.String(), "gone") || f.appeals.appeals[4].Status != constants.AppealStatusOpen {
+		t.Fatalf("a profile purged: %s, %s", rec.Body.String(), f.appeals.appeals[4].Status)
+	}
+	f.actors.gone[graceID] = false
+
+	for id := int64(1); id <= 5; id++ {
+		wantStatus(t, accept(id), http.StatusNoContent)
+		if f.appeals.appeals[id].Status != constants.AppealStatusAccepted {
+			t.Errorf("appeal %d: %s", id, f.appeals.appeals[id].Status)
+		}
+	}
+	undone := append(f.media.undone, f.actors.undone...)
+	want := []string{
+		fmt.Sprintf("released %d", hiddenID), fmt.Sprintf("warning \"\" on %d", noteID),
+		fmt.Sprintf("enabled %d", adaID), fmt.Sprintf("restored %d", graceID), fmt.Sprintf("unarchived %d", groupID),
+	}
+	if strings.Join(undone, ", ") != strings.Join(want, ", ") {
+		t.Errorf("undone %v, want %v", undone, want)
+	}
+	if len(f.told.events) != 5 {
+		t.Errorf("told %d", len(f.told.events))
+	}
+	wantStatus(t, accept(1), http.StatusConflict)
 }

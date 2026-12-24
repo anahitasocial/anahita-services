@@ -33,15 +33,19 @@ func startEventListener(h *handlers.Handlers, cfg *config.Config) error {
 
 	topics := []string{
 		"node.actor.*.*.*.v1",
+		// An appeal answered, for somebody who cannot read the bell
+		// (roadmap row 158 of anahita-web).
+		event.EventAppealAnswered,
 	}
 
-	if err = consumer.Listen(topics, h.AccountDeleted.HandleEvents); err != nil {
-		return err
+	// One listener: Listen does not return while it listens.
+	handle := func(payload *event.EventPayload) error {
+		if payload.Name == event.EventAppealAnswered {
+			return h.AccountDeleted.HandleAppealAnswered(payload)
+		}
+		return h.AccountDeleted.HandleEvents(payload)
 	}
-
-	// An appeal answered, for somebody who cannot read the bell (roadmap
-	// row 158 of anahita-web).
-	if err = consumer.Listen([]string{event.EventAppealAnswered}, h.AccountDeleted.HandleAppealAnswered); err != nil {
+	if err = consumer.Listen(topics, handle); err != nil {
 		return err
 	}
 

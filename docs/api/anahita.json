@@ -10629,6 +10629,88 @@
         "x-viewer": "admin"
       }
     },
+    "/abuse-reports/appeals/{id}/accept": {
+      "post": {
+        "description": "Undoes the decision, then records the appeal accepted: a post deleted is shown again, on this server only, for other servers were sent the Delete; a warning is taken off, and other servers are sent the edit; a profile turned off is turned on, one deleted is restored, one archived is brought back. Whoever appealed is told, with the note.\n\nWho may call it: an administrator, with a token that carries `actors:write`.",
+        "operationId": "postAbuseReportsAppealsByIdAccept",
+        "parameters": [
+          {
+            "description": "The appeal's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "note": {
+                    "description": "What the person who appealed is told, with the answer.",
+                    "maxLength": 2000,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "accepted, and the decision undone"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`own_appeal`, the viewer appealed, as a group's admin; `own_decision`, the viewer made the decision, and another administrator answers it"
+          },
+          "404": {
+            "description": "there is no such appeal"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`answered_already`; or `gone`, what the decision was about is no longer there to bring back"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:write"
+            ]
+          }
+        ],
+        "summary": "Accept an appeal",
+        "tags": [
+          "abuse-report-service"
+        ],
+        "x-handler": "abusereport/cmd/api/handlers.(*appealsHandler).Accept",
+        "x-viewer": "admin"
+      }
+    },
     "/abuse-reports/appeals/{id}/reject": {
       "post": {
         "description": "The decision stands. Whoever appealed is told, with the note.\n\nWho may call it: an administrator, with a token that carries `actors:write`.",
@@ -10680,7 +10762,7 @@
                 }
               }
             },
-            "description": "`own_decision`, the viewer made the decision, and another administrator answers it"
+            "description": "`own_appeal`, the viewer appealed, as a group's admin; `own_decision`, the viewer made the decision, and another administrator answers it"
           },
           "404": {
             "description": "there is no such appeal"

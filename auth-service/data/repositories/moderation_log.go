@@ -24,9 +24,9 @@ type ModerationLogInterface interface {
 	// Why is the reason and the rule an entry keeps, when the administrator
 	// gave them (roadmap row 158 of anahita-web).
 	Why(id int64) (entities.Moderation, error)
-	// Answer is an appeal's status and the administrator's note, from
-	// abuse-report-service's table.
-	Answer(appealID int64) (status, note string, err error)
+	// Answer is an appeal's status, the administrator's note, and the
+	// action of the decision appealed, from abuse-report-service's table.
+	Answer(appealID int64) (status, note, action string, err error)
 }
 
 // ModerationLogFilter narrows the log. Zero values narrow nothing.
@@ -179,15 +179,16 @@ func (r *moderationLog) Why(id int64) (entities.Moderation, error) {
 }
 
 const appealAnswer = `
-SELECT status, note
-FROM appeals
-WHERE id = ?`
+SELECT a.status, a.note, m.action
+FROM appeals a
+JOIN moderation_log m ON m.id = a.log_id
+WHERE a.id = ?`
 
-func (r *moderationLog) Answer(appealID int64) (string, string, error) {
+func (r *moderationLog) Answer(appealID int64) (string, string, string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
-	var status, note string
-	err := r.db.QueryRowContext(ctx, appealAnswer, appealID).Scan(&status, &note)
-	return status, note, err
+	var status, note, action string
+	err := r.db.QueryRowContext(ctx, appealAnswer, appealID).Scan(&status, &note, &action)
+	return status, note, action, err
 }

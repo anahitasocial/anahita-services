@@ -894,6 +894,41 @@ func (h *actorHandler) Archive(ctx context.Context, req *graphpb.ActorArchiveReq
 	return &graphpb.ActorArchiveResponse{Archived: true}, nil
 }
 
+// Unarchive brings back an actor an administrator archived, when an appeal
+// of it is accepted (roadmap row 158 of anahita-web): abuse-report-service
+// alone calls it, having checked who accepts. True when it is not archived
+// now; false when it is gone.
+func (h *actorHandler) Unarchive(ctx context.Context, req *graphpb.ActorUnarchiveRequest) (*graphpb.ActorUnarchiveResponse, error) {
+	actor, err := h.env.Repos.Nodes.Read(req.Id)
+	if err != nil || actor == nil || actor.ID == 0 {
+		return &graphpb.ActorUnarchiveResponse{Unarchived: false}, nil
+	}
+	if live, err := h.env.Repos.Nodes.Live(req.Id); err != nil || !live {
+		return &graphpb.ActorUnarchiveResponse{Unarchived: false}, err
+	}
+	if !strings.HasPrefix(actor.Type, constants.NodeActorPrefixEntityType) {
+		return nil, status.Errorf(codes.InvalidArgument, "unarchive is for actors, not %s", actor.Type)
+	}
+	// Read leaves archived_at out: the update says whether it was set.
+	unarchived, err := h.env.Repos.Nodes.UnarchiveActor(req.Id)
+	if err != nil {
+		return nil, err
+	}
+	if unarchived {
+		var by int64
+		if req.Viewer != nil {
+			by = req.Viewer.Id
+		}
+		if err := h.env.Repos.NodeDeletionLogs.Add(
+			actor.ID, actor.Alias, actor.Type, by, repositories.DeletionActionUnarchived,
+		); err != nil {
+			log.Println("actor unarchive: audit write failed:", err)
+		}
+	}
+	// Not archived now, whether this call cleared it or nobody had.
+	return &graphpb.ActorUnarchiveResponse{Unarchived: true}, nil
+}
+
 // TouchLastVisit records that an actor just signed in.
 //
 // No viewer and no permission check: the caller has already authenticated the

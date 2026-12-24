@@ -96,7 +96,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Run a server</p>
 <ul>
-<li><a href="#abuse-report-service">Abuse reports</a> <span class="count">14</span></li>
+<li><a href="#abuse-report-service">Abuse reports</a> <span class="count">15</span></li>
 </ul>
 <p class="group">Reference</p>
 <ul>
@@ -14985,6 +14985,39 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </table>
 <p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*appealsHandler).Read</code></p>
 </details>
+<details class="route" id="postAbuseReportsAppealsByIdAccept" data-search="post /abuse-reports/appeals/{id}/accept accept an appeal undoes the decision, then records the appeal accepted: a post deleted is shown again, on this server only, for other servers were sent the delete; a warning is taken off, and other servers are sent the edit; a profile turned off is turned on, one deleted is restored, one archived is brought back. whoever appealed is told, with the note.
+
+who may call it: an administrator, with a token that carries `actors:write`.">
+<summary><span class="method post">POST</span> <code class="path">/abuse-reports/appeals/{id}/accept</code> <span class="summary">Accept an appeal</span></summary>
+<div class="description"><p>Undoes the decision, then records the appeal accepted: a post deleted is shown again, on this server only, for other servers were sent the Delete; a warning is taken off, and other servers are sent the edit; a profile turned off is turned on, one deleted is restored, one archived is brought back. Whoever appealed is told, with the note.</p></div>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The appeal&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>note</code></td><td>string</td><td>What the person who appealed is told, with the answer. At most 2000 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>accepted, and the decision undone</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td><code>own_appeal</code>, the viewer appealed, as a group&#39;s admin; <code>own_decision</code>, the viewer made the decision, and another administrator answers it<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">404</td><td>there is no such appeal</td></tr>
+<tr><td class="status s4">409</td><td><code>answered_already</code>; or <code>gone</code>, what the decision was about is no longer there to bring back<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*appealsHandler).Accept</code></p>
+</details>
 <details class="route" id="postAbuseReportsAppealsByIdReject" data-search="post /abuse-reports/appeals/{id}/reject reject an appeal the decision stands. whoever appealed is told, with the note.
 
 who may call it: an administrator, with a token that carries `actors:write`.">
@@ -15011,7 +15044,7 @@ who may call it: an administrator, with a token that carries `actors:write`.">
 <tr><td class="status s2">204</td><td>rejected</td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td><code>own_decision</code>, the viewer made the decision, and another administrator answers it<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">403</td><td><code>own_appeal</code>, the viewer appealed, as a group&#39;s admin; <code>own_decision</code>, the viewer made the decision, and another administrator answers it<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">404</td><td>there is no such appeal</td></tr>
 <tr><td class="status s4">409</td><td><code>answered_already</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>

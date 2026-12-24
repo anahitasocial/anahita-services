@@ -32,6 +32,7 @@ type ActorsGRPCInterface interface {
 
 	// Archive marks an actor archived. Permanent; destroys nothing.
 	Archive(id int64, viewer *entities.Viewer) (bool, error)
+	Unarchive(id int64, viewer *entities.Viewer) (bool, error)
 
 	// SetEnabled turns an actor on or off. Reversible.
 	SetEnabled(id int64, enabled bool, viewer *entities.Viewer) (bool, error)
@@ -583,6 +584,29 @@ func (srv *ActorsGRPC) Archive(id int64, viewer *entities.Viewer) (bool, error) 
 	}
 
 	return resp.Archived, nil
+}
+
+// Unarchive brings back an actor an administrator archived, when an appeal
+// of it is accepted (roadmap row 158 of anahita-web). True when it is not
+// archived now; false when it is gone.
+func (srv *ActorsGRPC) Unarchive(id int64, viewer *entities.Viewer) (bool, error) {
+	client, err := srv.getClient()
+	if err != nil {
+		return false, err
+	}
+	if client == nil {
+		return false, nil
+	}
+
+	resp, err := client.Unarchive(context.Background(), &graphpb.ActorUnarchiveRequest{
+		Id:     id,
+		Viewer: viewerToGrpc(viewer),
+	})
+	if err != nil {
+		return false, err
+	}
+
+	return resp.GetUnarchived(), nil
 }
 
 // SetEnabled turns an actor on or off. Reversible.

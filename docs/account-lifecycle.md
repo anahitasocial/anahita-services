@@ -28,7 +28,7 @@ Its routes are in the API reference: [actor-service](api/index.html#actor-servic
 | | What it does | Undone by | Who may |
 | --- | --- | --- | --- |
 | **Disable** | The account cannot be used or seen. Nothing is removed | Enabling it again | Administrators |
-| **Archive** | The account stops being live: it cannot sign in or post, and it is no longer suggested to anybody. Everything it posted stays readable at the same addresses | Nothing. It is permanent | The person themselves, a group's administrators, or a super administrator |
+| **Archive** | The account stops being live: it cannot sign in or post, and it is no longer suggested to anybody. Everything it posted stays readable at the same addresses | Nothing. It is permanent, but for an accepted appeal of an administrator's archiving ([Appeals](abuse-reports.md#appeals)) | The person themselves, a group's administrators, or a super administrator |
 | **Delete** | The account disappears at once and is purged 30 days later | Restoring it within the 30 days | The person themselves, a group's administrators, or an administrator |
 | **Purge** | Everything the account owned or wrote is removed for good | Nothing | Super administrators, or the 30 days running out |
 
@@ -302,7 +302,7 @@ An administrator can then appoint one of its followers with
 
 | What | Where |
 | --- | --- |
-| Disabling, archiving, deleting and restoring | `actor-service/cmd/api/handlers/person.go` (`SetEnabled`, `Archive`, `Delete`), `group.go` (`Archive`, `Restore`); in the graph, `graph-grpc-service/data/repositories/nodes_archive.go` (`ArchiveActor`, `SetEnabled`) and `nodes_soft_delete.go` (`SoftDeleteActor`, `RestoreActor`) |
+| Disabling, archiving, deleting and restoring | `actor-service/cmd/api/handlers/person.go` (`SetEnabled`, `Archive`, `Delete`), `group.go` (`Archive`, `Restore`); in the graph, `graph-grpc-service/data/repositories/nodes_archive.go` (`ArchiveActor`, `UnarchiveActor`, `SetEnabled`) and `nodes_soft_delete.go` (`SoftDeleteActor`, `RestoreActor`) |
 | Proving who you are again | `actor-service/cmd/api/handlers/step_up.go` (`requireStepUp`) |
 | The only super administrator | `graph-grpc-service/data/repositories/nodes_super_admin.go` (`GuardLastSuperAdmin`) |
 | What a deleted person is emailed, and their sign-in details removed on a purge | `auth-service/cmd/api/handlers/account_deleted.go` (`handlePurged`), `auth-service/cmd/api/notifiers/account_delete.go` |

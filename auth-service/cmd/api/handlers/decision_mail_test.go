@@ -103,3 +103,38 @@ func TestAnAppealAnsweredToAnEnabledAccountSendsNothing(t *testing.T) {
 	})
 	env.Mail.expectNoneMatching(t, "")
 }
+
+// An appeal accepted of an account turned off is emailed: the account is
+// back, and its owner could not read the bell to learn it.
+func TestAnAcceptedAppealOfADisabledAccountIsEmailed(t *testing.T) {
+	user := testUser(t, 21, "naomi@example.com", "correct horse battery staple")
+	user.Enabled = true
+	env := newTestEnv(user)
+	env.Repos.ModerationLog = &fakeModerationLog{status: "accepted", note: "Our mistake.", action: "profile-disabled"}
+	h := newAccountDeletedHandler(env.Env)
+
+	if err := h.HandleAppealAnswered(&event.EventPayload{
+		Name: event.EventAppealAnswered, ObjectID: 4, SubjectID: 21, TargetID: 21, ModerationID: 9,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	sent := env.Mail.waitFor(t, 1)
+	body := fmt.Sprint(sent[0].Data)
+	if !strings.Contains(sent[0].Subject, "is back") || !strings.Contains(body, "Our mistake.") {
+		t.Errorf("subject %q, body %s", sent[0].Subject, body)
+	}
+}
+
+// An appeal accepted of a post is the bell's to tell.
+func TestAnAcceptedAppealOfAPostSendsNothing(t *testing.T) {
+	user := testUser(t, 21, "naomi@example.com", "correct horse battery staple")
+	user.Enabled = true
+	env := newTestEnv(user)
+	env.Repos.ModerationLog = &fakeModerationLog{status: "accepted", action: "post-deleted"}
+	h := newAccountDeletedHandler(env.Env)
+
+	_ = h.HandleAppealAnswered(&event.EventPayload{
+		Name: event.EventAppealAnswered, ObjectID: 4, SubjectID: 21, TargetID: 900, ModerationID: 9,
+	})
+	env.Mail.expectNoneMatching(t, "")
+}

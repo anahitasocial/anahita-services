@@ -82,6 +82,23 @@ func (h *moderationNotifier) EmailAppealRejected(person *auth_entities.User, not
 	)
 }
 
+// EmailAppealAccepted tells a person whose account was turned off or
+// deleted that their appeal was accepted and the account is back.
+func (h *moderationNotifier) EmailAppealAccepted(person *auth_entities.User, note string) error {
+	answer := ""
+	if note = strings.TrimSpace(note); note != "" {
+		answer = fmt.Sprintf(messages.AppealNote, note)
+	}
+	return h.send(
+		person.Email,
+		messages.AppealAcceptedSubject,
+		messages.AppealAcceptedTitle,
+		strings.TrimSpace(fmt.Sprintf(messages.AppealAcceptedBody, person.Name, answer)),
+		messages.AppealAcceptedActionLabel,
+		h.signInURL(),
+	)
+}
+
 func (h *moderationNotifier) signInURL() string {
 	return fmt.Sprintf("%s/oauth/login", h.Config.GetAuthURL())
 }
