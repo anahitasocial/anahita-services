@@ -197,6 +197,10 @@ hashtag's page asks for the hashtag and its posts at once, not one after the
 other. Marked, because a hashtag may be all digits (#2026), which unmarked
 is an id. A location's are by its id alone.
 
+An unlisted post from another server is listed only for somebody who
+follows its author or the profile it is on
+([Federation](federation.md#posts-coming-in)).
+
 Each post listed says, to the viewer alone, whether they liked it,
 reposted it and saved it, as in [search](search.md#what-is-found-at-all)
 and a feed (since v1.13.1).

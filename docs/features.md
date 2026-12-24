@@ -134,7 +134,7 @@ is gathered at the end, [for planning](#not-built).
 | Feature | Anahita | |
 | --- | --- | --- |
 | Followers-only posts | yes | [Privacy](privacy.md) |
-| Unlisted posts | no | Decided against (2026-11-22) |
+| Unlisted posts | respected | One from another server is kept as unlisted, out of where posts are found for whoever does not follow its author ([Federation](federation.md#posts-coming-in)); not offered in the composer (2026-11-22) |
 | Block accounts | yes | |
 | Mute accounts | yes | For a day, a week, a month or until lifted, with their notifications or without ([Permissions](permissions.md#mutes)) |
 | Block whole servers (personal) | yes | Nothing from the server, or one under it, is shown; follows with people there end both ways ([Permissions](permissions.md#blocking-a-server)) |
@@ -235,8 +235,9 @@ Every **no** and **planned** above, gathered for planning.
 
 1. Mastodon's client API: Anahita's apps show all of Anahita, which
    Mastodon's do not have a place for (2026-10-12).
-2. Unlisted posts: Anahita has no public timeline to leave a post out of;
-   a server's timeline is a feed somebody makes (2026-11-22).
+2. Offering unlisted posts: Anahita has no public timeline to leave a post
+   out of; a server's timeline is a feed somebody makes (2026-11-22).
+   Those from other servers are respected.
 
 **Not built, and open to plan:**
 

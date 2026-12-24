@@ -9,7 +9,7 @@ and so shown there. Planned on 2026-12-23. Roadmap row 229 of anahita-web.
 | Item | What | Status |
 | --- | --- | --- |
 | 1 | Marked as unlisted when it arrives | ✅ |
-| 2 | Left out of where posts are found | ⬜ |
+| 2 | Left out of where posts are found | ✅ |
 | 3 | Left out of trending and related posts | ⬜ |
 | 4 | Not gathered into a timeline | ⬜ |
 | 5 | Docs | ⬜ |
@@ -48,7 +48,8 @@ One condition beside `limitedCondition`, in the same places: an unlisted
 post is kept only when the viewer follows its author or the profile it is
 on; never for a visitor. That is custom feeds (and so Explore's Posts
 tab, which leaves out whom the viewer follows), a hashtag's and a
-location's posts, search and What is on. Nothing is joined when the row is
+location's posts, and search. Not What is on: it lists events, and an
+event from another server is a profile, never unlisted. Nothing is joined when the row is
 not unlisted.
 
 These stay as they are: somebody's home page, the author's profile and

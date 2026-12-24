@@ -93,6 +93,7 @@ func (r *graphRepo) BrowseNeighbours(req *graphpb.BrowseNeighboursRequest, viewe
 	query = setLastingMutesQuery(query, req.EdgeTypes)
 	query = setMutedNeighboursQuery(query, req.EdgeTypes, viewer)
 	query = setLimitedNeighboursQuery(query, req.EdgeTypes, viewer)
+	query = setUnlistedNeighboursQuery(query, req.EdgeTypes, viewer)
 	// A hashtag's or a place's posts are a listing (listed.go).
 	query = listedQuery(query)
 	query = setBlockedLikersQuery(query, req.EdgeTypes, req.Direction)
@@ -210,6 +211,7 @@ func (r *graphRepo) CountNeighbours(req *graphpb.BrowseNeighboursRequest, viewer
 	query = setLastingMutesQuery(query, req.EdgeTypes)
 	query = setMutedNeighboursQuery(query, req.EdgeTypes, viewer)
 	query = setLimitedNeighboursQuery(query, req.EdgeTypes, viewer)
+	query = setUnlistedNeighboursQuery(query, req.EdgeTypes, viewer)
 	// A hashtag's or a place's posts are a listing (listed.go).
 	query = listedQuery(query)
 	query = setBlockedLikersQuery(query, req.EdgeTypes, req.Direction)

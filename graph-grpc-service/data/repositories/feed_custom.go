@@ -180,6 +180,7 @@ func (repo *FeedCustomRepo) Browse(def *feeds.Definition, ownerID int64, before 
 	query = SetFeedAccessQuery(query, viewer)
 	query = SetMutedQuery(query, viewer)
 	query = SetLimitedQuery(query, viewer)
+	query = SetUnlistedQuery(query, viewer)
 	query = SetLifecycleQuery(query, viewer)
 	query = SetArchiveQuery(query, viewer)
 

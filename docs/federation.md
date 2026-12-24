@@ -1225,21 +1225,32 @@ not waited for, so a post is there a moment before its pictures are.
 Told of again, its pictures are not fetched again; taken away where it was
 written, what is stored of it is removed.
 
-- **A post its author marked as sensitive keeps its pictures,** behind
-  the warning it is kept with: a Note's `summary` in its author's words,
-  or "Sensitive" ([Content warnings](content-warnings.md#on-the-fediverse-and-bluesky)).
-- **What a post was first kept as, it stays:** a note that later gains a
-  picture is still a note.
-- **Pictures, and a video when it is played.** A video's preview (`icon`)
-  is kept as the post's picture when it has none of its own; the video is
-  copied here the first time somebody plays it, and played from here
-  ([Videos from other servers](videos.md#videos-from-other-servers)), with
-  its captions or subtitles when it came with `subtitleLanguage`: the
-  `text/vtt` Link of each track, or its plain address, as PeerTube has sent
-  both. The
-  post ends with a line leading to its page, `▶ the server's name`, for
-  whatever reads it as words. A sound is led to as that line, until audio
-  (roadmap row 137).
+1. **A post its author marked as sensitive keeps its pictures,** behind
+   the warning it is kept with: a Note's `summary` in its author's words,
+   or "Sensitive" ([Content warnings](content-warnings.md#on-the-fediverse-and-bluesky)).
+2. **What a post was first kept as, it stays:** a note that later gains a
+   picture is still a note.
+3. **An unlisted post stays out of where posts are found** (roadmap row 229
+   of anahita-web). A post addressed to everybody only in `cc`, which the
+   fediverse calls unlisted, is kept with `unlisted` set, and set again by
+   each Update. For anybody who follows neither its author nor the profile
+   it is on, and for visitors, it is left out of custom feeds, Explore's
+   Posts tab among them, a hashtag's and a location's posts, and search
+   (`unlistedCondition`, `graph-grpc-service/data/repositories/unlisted.go`).
+   Somebody's home page, the author's profile, its thread and the post
+   opened by its address show it as any other. Posts kept before this was
+   built are not marked: how they were addressed was not kept. Bluesky has no
+   unlisted posts.
+4. **Pictures, and a video when it is played.** A video's preview (`icon`)
+   is kept as the post's picture when it has none of its own; the video is
+   copied here the first time somebody plays it, and played from here
+   ([Videos from other servers](videos.md#videos-from-other-servers)), with
+   its captions or subtitles when it came with `subtitleLanguage`: the
+   `text/vtt` Link of each track, or its plain address, as PeerTube has sent
+   both. The
+   post ends with a line leading to its page, `▶ the server's name`, for
+   whatever reads it as words. A sound is led to as that line, until audio
+   (roadmap row 137).
 
 **A custom emoji** in a post, or in somebody's name or what they say of
 themselves, is a word between colons with a picture listed beside it. The
