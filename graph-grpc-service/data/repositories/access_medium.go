@@ -131,6 +131,9 @@ func parentPassesMediumGate(viewer *entities.Viewer) sq.Sqlizer {
 		From("nodes AS node").
 		LeftJoin("nodes AS owner ON node.owner_id = owner.id").
 		Where("node.deleted_at IS NULL").
+		// Nor a post turned off: one an administrator deleted, held until
+		// the time to appeal ends (roadmap row 158 of anahita-web).
+		Where("node.enabled = 1").
 		Where(postAccessCondition(viewer)).
 		ToSql()
 	if err != nil {

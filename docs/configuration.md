@@ -32,12 +32,13 @@ On Kubernetes the same variables go in an overlay's `config.env` and
 19. [Mail](#mail)
 20. [Abuse reports](#abuse-reports)
 21. [Account cleanup](#account-cleanup)
-22. [Federation](#federation)
-23. [The web shell](#the-web-shell)
-24. [Photos](#photos)
-25. [Video](#video)
-26. [Download your data](#download-your-data)
-27. [Recording timelines](#recording-timelines)
+22. [Appeals](#appeals)
+23. [Federation](#federation)
+24. [The web shell](#the-web-shell)
+25. [Photos](#photos)
+26. [Video](#video)
+27. [Download your data](#download-your-data)
+28. [Recording timelines](#recording-timelines)
 
 ## Shared
 
@@ -552,6 +553,14 @@ server offers](instance-features.md));
 docker-compose points them at the working tree so an edit shows without a
 rebuild. The last is the weights search orders "Most relevant" by; see
 [Search](search.md#tuning-it).
+
+## Appeals
+
+Read by graph-grpc-service and the account sweeper (roadmap row 158).
+
+| Variable | Value |
+| --- | --- |
+| `APPEAL_DAYS` | How many days a decision of the administrators can be appealed, and how long a post an administrator deleted is held before the sweeper deletes it ([Moderation log](moderation-log.md#a-post-held)). 20 unless said. Each hold keeps the date it reached when it was made: changing it moves only the holds made after |
 
 ## Federation
 

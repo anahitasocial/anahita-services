@@ -45,6 +45,9 @@ type MediaGRPCInterface interface {
 	// Delete removes a media
 	Delete(id int64, viewer *entities.Viewer) error
 
+	// DeleteOrHold deletes a post, or says it was held instead (row 158).
+	DeleteOrHold(id int64, viewer *entities.Viewer) (held bool, err error)
+
 	// AddPhotoUpload records an image that has been stored and is in no
 	// post yet, and returns its id.
 	AddPhotoUpload(upload *entities.PhotoUpload) (int64, error)
@@ -373,21 +376,30 @@ func (srv *MediaGRPC) AddThread(parentID int64, parts []*entities.AnahitaNode, v
 
 // Delete removes a media
 func (srv *MediaGRPC) Delete(id int64, viewer *entities.Viewer) error {
+	_, err := srv.DeleteOrHold(id, viewer)
+	return err
+}
+
+// DeleteOrHold deletes a post, or holds it: when an administrator deletes
+// what is not theirs it is turned off and kept until the time to appeal
+// ends (roadmap row 158 of anahita-web), and held says so. A held post's
+// files are to be kept: the sweeper's file sweep takes them once it goes.
+func (srv *MediaGRPC) DeleteOrHold(id int64, viewer *entities.Viewer) (held bool, err error) {
 	client, err := srv.getClient()
 	if err != nil {
-		return err
+		return false, err
 	}
 	if client == nil {
-		return nil
+		return false, nil
 	}
 
-	_, err = client.Delete(context.Background(), &graphpb.MediumDeleteRequest{
+	resp, err := client.Delete(context.Background(), &graphpb.MediumDeleteRequest{
 		Id:     id,
 		Viewer: viewerToGrpc(viewer),
 	})
 	if err != nil {
-		return err
+		return false, err
 	}
 
-	return nil
+	return resp.GetHeld(), nil
 }

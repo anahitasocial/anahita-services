@@ -542,12 +542,18 @@ func (h *photoHandler) Delete(c echo.Context) error {
 		return an_handlers.RefuseReason(c)
 	}
 
-	if err = h.Srv.MediaGRPC.Delete(medium.ID, viewer); err != nil {
+	held, err := h.Srv.MediaGRPC.DeleteOrHold(medium.ID, viewer)
+	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
 
-	h.deleteStored(medium, files)
+	// Held, an administrator having deleted it, its images stay until it
+	// is swept, for an appeal to bring back (roadmap row 158 of
+	// anahita-web).
+	if !held {
+		h.deleteStored(medium, files)
+	}
 
 	return c.NoContent(http.StatusOK)
 }

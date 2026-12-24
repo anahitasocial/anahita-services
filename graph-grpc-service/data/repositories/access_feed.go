@@ -31,6 +31,11 @@ func SetFeedAccessQuery(sb sq.SelectBuilder, viewer *entities.Viewer) sq.SelectB
 	// listing (listed.go).
 	sb = listedQuery(sb)
 
+	// Nothing turned off, for anybody: a post an administrator deleted is
+	// held until the time to appeal ends (roadmap row 158 of anahita-web),
+	// and gone from every list as if deleted, for the administrators too.
+	sb = sb.Where(sq.Eq{"node.enabled": true})
+
 	if viewer.IsAdmin() {
 		return sb
 	}

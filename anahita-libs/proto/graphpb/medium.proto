@@ -137,6 +137,10 @@ message MediumDeleteRequest {
 
 message MediumDeleteResponse {
     int64 id = 1;
+    // Held, not deleted: an administrator deleted what is not theirs, and
+    // it is kept, turned off, until the time to appeal ends (row 158). Its
+    // files stay until it is swept.
+    bool held = 2;
 }
 
 message MediumPingRequest {

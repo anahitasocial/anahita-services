@@ -428,6 +428,12 @@ func (h *mediumHandler) Delete(ctx context.Context, req *graphpb.MediumDeleteReq
 	// What it cites, read while its edges are still there: they go with it.
 	cited := h.citedBy(node.ID)
 
+	// An administrator deleting what is not theirs holds it, with its
+	// thread, until the time to appeal ends (roadmap row 158).
+	if h.holds(req.Viewer, node) {
+		return h.hold(node, req.Viewer, viewer, cited, answered)
+	}
+
 	// What went, each said to have gone below: a post's thread goes with
 	// it, and each of its parts may have gone to Bluesky or the fediverse
 	// as a post of its own, to be taken back there too.
@@ -446,21 +452,7 @@ func (h *mediumHandler) Delete(ctx context.Context, req *graphpb.MediumDeleteReq
 
 	moderatedBy(h.env, req.Viewer, node, moderation.PostDeleted, nil)
 
-	if node.RootID > 0 {
-		if err := h.env.Repos.Replies.Recount(node.RootID, node.ParentID); err != nil {
-			log.Printf("counting the replies of %d failed: %v", node.RootID, err)
-		}
-	}
-
-	// One quote fewer of what it quoted.
-	if node.QuoteID > 0 {
-		if err := h.env.Repos.Quotes.Recount(node.QuoteID); err != nil {
-			log.Printf("counting the quotes of %d failed: %v", node.QuoteID, err)
-		}
-	}
-
-	// And one citer fewer, perhaps, of what it cited.
-	h.recount(cited)
+	h.recountGone(node, cited)
 
 	// The list of a photo post's images goes with the post, and with each
 	// photo post of its thread. The stored images themselves are removed by

@@ -23,6 +23,7 @@ func NewRepositories(db *sql.DB) *Repositories {
 		LikesRel:           NewLikesRelRepo(db),
 		Nodes:              NewNodesRepo(db),
 		PhotoFiles:         NewPhotoFilesRepo(db),
+		HeldPosts:          NewHeldPostsRepo(db),
 		ProfileRules:       NewProfileRulesRepo(db),
 		PublicAccess:       NewPublicAccessRepo(db),
 		PurgeRequests:      NewPurgeRequestsRepo(db),
@@ -47,18 +48,21 @@ func NewRepositories(db *sql.DB) *Repositories {
 }
 
 type Repositories struct {
-	ActorAdmins        ActorAdminRepoInterface
-	NodeDeletionLogs   NodeDeletionLogsRepoInterface
-	Edges              EdgesRepoInterface
-	Events             EventsRepoInterface
-	FeedActor          FeedActorRepoInterface
-	FeedCustom         FeedCustomRepoInterface
-	FeedLeaders        FeedLeadersRepoInterface
-	Graph              GraphRepoInterface
-	Invites            InvitesRepoInterface
-	LikesRel           LikesRelInterface
-	Nodes              NodesRepoInterface
-	PhotoFiles         PhotoFilesRepoInterface
+	ActorAdmins      ActorAdminRepoInterface
+	NodeDeletionLogs NodeDeletionLogsRepoInterface
+	Edges            EdgesRepoInterface
+	Events           EventsRepoInterface
+	FeedActor        FeedActorRepoInterface
+	FeedCustom       FeedCustomRepoInterface
+	FeedLeaders      FeedLeadersRepoInterface
+	Graph            GraphRepoInterface
+	Invites          InvitesRepoInterface
+	LikesRel         LikesRelInterface
+	Nodes            NodesRepoInterface
+	PhotoFiles       PhotoFilesRepoInterface
+	// HeldPosts are the posts an administrator deleted, kept until the time
+	// to appeal ends (roadmap row 158 of anahita-web).
+	HeldPosts          HeldPostsRepoInterface
 	ProfileRules       ProfileRulesRepoInterface
 	PublicAccess       PublicAccessRepoInterface
 	PurgeRequests      PurgeRequestsRepoInterface

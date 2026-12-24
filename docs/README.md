@@ -57,9 +57,10 @@ The pages, grouped by what they are about, each group in the order to read it.
    13. [Mail](configuration.md#mail)
    14. [Abuse reports](configuration.md#abuse-reports)
    15. [Account cleanup](configuration.md#account-cleanup)
-   16. [The web shell](configuration.md#the-web-shell)
-   17. [Video](configuration.md#video)
-   18. [Download your data](configuration.md#download-your-data)
+   16. [Appeals](configuration.md#appeals)
+   17. [The web shell](configuration.md#the-web-shell)
+   18. [Video](configuration.md#video)
+   19. [Download your data](configuration.md#download-your-data)
 4. [Deploying](deploying.md) — a live server on Kubernetes, on any provider
    1. [What you need](deploying.md#what-you-need)
    2. [How the manifests are laid out](deploying.md#how-the-manifests-are-laid-out)

@@ -368,7 +368,9 @@ placeholder is left where it was, with no text and no name, so the replies
 under it still hang from something. Deleting a post removes its whole thread,
 and each note of it is said to be gone (`node.medium.*.*.deleted.v1`, one
 for each), so that whatever went to Bluesky or the fediverse goes from there
-too.
+too. An administrator deleting what is not theirs holds it instead, with
+its thread, until the time to appeal ends
+([Moderation log](moderation-log.md#a-post-held)).
 
 **Hiding** takes a reply out of the thread for everybody, with everything
 said under it. It is not destroyed and its author is not told. Whoever looks

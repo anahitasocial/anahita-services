@@ -122,6 +122,34 @@ done to, its subject the person it was about.
 Signing in to appeal, and the page to appeal from, are being built (roadmap
 row 158); until then a disabled account cannot sign in.
 
+### A post held
+
+A post or a reply an administrator deletes, when it is not theirs nor in a
+profile they are an admin of, is not deleted at once (roadmap row 158). It
+is turned off, with everything under it, and kept in `held_posts` until the
+time to appeal ends: `APPEAL_DAYS`, 20 unless said
+([Configuration](configuration.md#appeals)).
+
+1. **For everybody, it has gone.** A post turned off is in no list: feeds,
+   a profile's posts, a hashtag's or a location's, search, bookmarks,
+   threads, quotes and reposts; counts leave it out, and reading it is
+   answered 404. Administrators can still read it, for its appeal.
+2. **Other servers are told at once.** Each of its notes is said to be gone
+   (`node.medium.*.*.deleted.v1`), so the fediverse and Bluesky are sent the
+   Delete, as for any delete. An answered reply is held with the replies
+   under it, which are hidden as long, and only it is said to be gone.
+3. **Its files stay.** `MediumDelete` answers `held`, and photo-service,
+   video-service and curation-service then keep the pictures, the video and
+   the recordings; the file sweep leaves them, since their rows are there.
+4. **The sweeper deletes it** once the time is over, as the delete would
+   have: a post with its thread, and an answered reply emptied, the replies
+   under it shown again. Its files go with the next file sweep.
+5. **An accepted appeal turns it on again,** here only: on other servers
+   it stays deleted (being built, item 5 of the plan).
+
+A post deleted by its author, or in a group by the group's admins, goes at
+once, as before.
+
 ## Reading it
 
 For administrators and super administrators, with the `actors:read` scope.
@@ -168,6 +196,7 @@ this was built were not recorded anywhere, and are not in the log.
 | The writer, the actions and their kinds | `anahita-libs/moderation` |
 | Who counts as moderating, for profiles and posts | `graph-grpc-service/moderated` |
 | The decisions that can be appealed, and the event | `anahita-libs/moderation/appeals.go`; `moderatedBy` in `graph-grpc-service/cmd/server/handlers/actor.go` |
+| A post held, and swept | `graph-grpc-service/cmd/server/handlers/medium_hold.go`, `graph-grpc-service/data/repositories/held_posts.go`, `graph-grpc-service/sweeper/held.go`; the table in `migration-job/migrations/20261224000002_held_posts.sql`; `APPEAL_DAYS` in `anahita-libs/constants/appeal_days.go` |
 | Telling them | `notification-service/cmd/api/handlers/event_moderation_decided.go`, `notification-service/data/repositories/decisions.go`; the emails in `auth-service/cmd/api/notifiers/moderation.go` and `auth-service/messages/moderation.go` |
 | The read routes | `auth-service/cmd/api/handlers/moderation_log.go`, `auth-service/data/repositories/moderation_log.go` |
 | The table | `migration-job/migrations/20261224000001_moderation_log.sql` |

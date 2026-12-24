@@ -18,7 +18,7 @@ either way.
 | --- | --- | --- |
 | 1 | A reason with each decision that can be appealed | ✅ |
 | 2 | Telling the person: the bell, and email for a disabled account | ✅ |
-| 3 | A post an administrator deletes is hidden, then swept | ⬜ |
+| 3 | A post an administrator deletes is hidden, then swept | ✅ |
 | 4 | Appeals: the table, the routes, `APPEAL_DAYS` | ⬜ |
 | 5 | Undoing on accept | ⬜ |
 | 6 | Signing in to a disabled account, or one an administrator deleted | ⬜ |
@@ -112,14 +112,17 @@ a purge, an account type, featuring, servers, sign-ups.
 
 1. When the one deleting is moderating (`graph-grpc-service/moderated`), the
    post and its thread are not deleted: `enabled` goes off and a row goes in
-   `held_posts` (`node_id`, `log_id`, `until`).
+   `held_posts` for each (`node_id`, `hold_id`, the post deleted, `log_id`,
+   `appeal_ends_at`).
 2. Everything that reads posts must leave out a post turned off: feeds,
    replies, counts, search, collections, timelines, bookmarks, quotes. Each
    is checked and tested; `access_medium.go` does already.
 3. The deletion event goes out at once, so other servers and Bluesky are
    sent the Delete, and search drops it, as for any delete.
-4. The sweeper deletes what is past `until` with no open appeal, as a
-   delete does now (`DeleteSubtree`).
+4. The sweeper deletes what is past `appeal_ends_at`, as a delete does now
+   (`DeleteSubtree`); an answered reply is emptied, its replies shown again.
+   Leaving out a hold whose appeal is open comes with the appeals table
+   (item 4).
 5. A post deleted by its author, or in a group by the group's admins, goes
    at once, as now.
 

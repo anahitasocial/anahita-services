@@ -268,10 +268,12 @@ func (r *graphRepo) BrowseConnectionNodes(req *graphpb.BrowseConnectionNodesRequ
 // anybody else it has gone, as a deletion "disappears at once"
 // (docs/account-lifecycle.md). Any kind of profile. A disabled one,
 // which "cannot be used or seen", leaves every list. An archived one stays:
-// its archive is readable. In a list of posts the deleted are left out.
+// its archive is readable. In a list of posts the deleted are left out,
+// and those turned off: held, an administrator having deleted them (roadmap
+// row 158 of anahita-web).
 func setLiveNeighboursQuery(query sq.SelectBuilder, edgeTypes []string, viewer *entities.Viewer) sq.SelectBuilder {
 	if !isActorEdges(edgeTypes) {
-		return query.Where("node.deleted_at IS NULL")
+		return query.Where("node.deleted_at IS NULL AND node.enabled = 1")
 	}
 
 	live := sq.Expr("(node.deleted_at IS NULL AND node.enabled = 1)")

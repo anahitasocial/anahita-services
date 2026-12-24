@@ -26,6 +26,12 @@ Releases before v1.0.17 are described on GitHub, under
   say why when the administrators deleted the account or the group
   (roadmap row 158).
 
+- A post or a reply an administrator deletes, when it is not theirs, is
+  held instead: turned off with its thread, gone from every list and sent
+  as a Delete to other servers at once, its files kept, until the time to
+  appeal ends, `APPEAL_DAYS` (20 unless said), when the sweeper deletes it
+  (roadmap row 158).
+
 ### Changed
 
 - A content warning an administrator gives is told as `moderated`, with

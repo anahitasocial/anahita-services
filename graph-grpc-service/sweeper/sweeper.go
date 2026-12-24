@@ -112,6 +112,9 @@ func Run(db *sql.DB, repos *repositories.Repositories, publisher *event.Publishe
 	// Mutes that have ended.
 	Mutes(repos)
 
+	// Posts an administrator deleted, their time to appeal over.
+	Held(repos)
+
 	// The days a deleted profile can be brought back: ACCOUNT_GRACE_DAYS,
 	// the number auth-service tells people (anahita-libs/constants).
 	cutoff := time.Now().UTC().AddDate(0, 0, -constants.AccountGraceDays())

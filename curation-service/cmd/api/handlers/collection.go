@@ -383,12 +383,15 @@ func (h *CollectionHandler) Delete(c echo.Context) error {
 		return an_handlers.RefuseReason(c)
 	}
 
-	if err := h.Srv.MediaGRPC.Delete(collection.ID, viewer); err != nil {
+	held, err := h.Srv.MediaGRPC.DeleteOrHold(collection.ID, viewer)
+	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	// Recorded no more; were it missed, the next gathering finds it gone.
-	if h.Recordings != nil {
+	// Held, an administrator having deleted it, it keeps its recordings
+	// for an appeal to bring back (roadmap row 158 of anahita-web).
+	if h.Recordings != nil && !held {
 		if err := h.Recordings.Delete(collection.ID); err != nil {
 			log.Println(err)
 		}

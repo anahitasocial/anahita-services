@@ -1064,8 +1064,12 @@ func (x *MediumDeleteRequest) GetViewer() *Viewer {
 }
 
 type MediumDeleteResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Held, not deleted: an administrator deleted what is not theirs, and
+	// it is kept, turned off, until the time to appeal ends (row 158). Its
+	// files stay until it is swept.
+	Held          bool `protobuf:"varint,2,opt,name=held,proto3" json:"held,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1105,6 +1109,13 @@ func (x *MediumDeleteResponse) GetId() int64 {
 		return x.Id
 	}
 	return 0
+}
+
+func (x *MediumDeleteResponse) GetHeld() bool {
+	if x != nil {
+		return x.Held
+	}
+	return false
 }
 
 type MediumPingRequest struct {
@@ -2834,9 +2845,10 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\x05parts\x18\x01 \x03(\v2\v.graph.NodeR\x05parts\"L\n" +
 	"\x13MediumDeleteRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12%\n" +
-	"\x06viewer\x18\x02 \x01(\v2\r.graph.ViewerR\x06viewer\"&\n" +
+	"\x06viewer\x18\x02 \x01(\v2\r.graph.ViewerR\x06viewer\":\n" +
 	"\x14MediumDeleteResponse\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"-\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
+	"\x04held\x18\x02 \x01(\bR\x04held\"-\n" +
 	"\x11MediumPingRequest\x12\x18\n" +
 	"\amessage\x18\x01 \x01(\tR\amessage\".\n" +
 	"\x12MediumPingResponse\x12\x18\n" +

@@ -231,9 +231,11 @@ for somebody to look at. Nothing is removed because of one.
 
 The `account-sweeper` job does the purging that is nobody's request: every
 account whose 30 days have run out. It also finishes any requested purge that
-was interrupted, and removes the hashtags and locations no post carries any
+was interrupted, removes the hashtags and locations no post carries any
 more, which is most of what a purge leaves behind
-([When one is no longer used](hashtags.md#when-one-is-no-longer-used)).
+([When one is no longer used](hashtags.md#when-one-is-no-longer-used)), and
+deletes the posts an administrator deleted whose time to appeal is over
+([A post held](moderation-log.md#a-post-held)).
 
 - On Kubernetes it is a CronJob, every ten minutes, and never two at once.
 - With docker-compose it is not started by `make up`. Run it with

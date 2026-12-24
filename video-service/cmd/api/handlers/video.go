@@ -291,12 +291,17 @@ func (h *videoHandler) Delete(c echo.Context) error {
 		return handlers.RefuseReason(c)
 	}
 
-	if err = h.Srv.MediaGRPC.Delete(medium.ID, viewer); err != nil {
+	held, err := h.Srv.MediaGRPC.DeleteOrHold(medium.ID, viewer)
+	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
 
-	h.deleteStored(files)
+	// Held, an administrator having deleted it, its files stay until it is
+	// swept, for an appeal to bring back (roadmap row 158 of anahita-web).
+	if !held {
+		h.deleteStored(files)
+	}
 
 	return c.NoContent(http.StatusOK)
 }
