@@ -2,6 +2,7 @@ package main
 
 import (
 	"anahita-libs/data"
+	"anahita-libs/event"
 	"anahita-libs/server"
 	"anahita-libs/servicecalls"
 	"log"
@@ -53,6 +54,8 @@ func main() {
 		Reasons:   reasons.NewSource(config.GetReasonsPath()),
 		Limiter:   sessions.NewSession(config),
 		Elsewhere: elsewhere,
+		// Connects when it first has an appeal's answer to tell of.
+		Publisher: event.NewLazyPublisher(config),
 	}
 	h := handlers.NewHandlers(hEnv)
 

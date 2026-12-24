@@ -120,7 +120,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	// "summary" before ":id", so it is not read as a case's id.
 	reports.GET("/cases/summary", r.handler.Cases.Summary).
-		Summary("How many cases are open").
+		Summary("How many cases and appeals are open").
 		Viewer(apidoc.Admin).
 		Scope(readCases).
 		Sends(http.StatusOK, responses.CaseSummary{})
@@ -152,6 +152,68 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusNotFound, "there is no such case").
 		Sends(http.StatusConflict, libs_responses.Refusal{}, "`already_open`; or "+
 			"`newer_case_open`, a later case about the same thing is open")
+
+	// --- Appeals ---
+	// The decisions about somebody, and their appeal of one (roadmap row
+	// 158 of anahita-web): for the person, and a group's, an event's or a
+	// channel's admins. Then the administrators' queue of appeals.
+	reports.GET("/decisions", r.handler.Appeals.Decisions).
+		Summary("Decisions about the viewer").
+		Describe("The administrators' decisions that can be appealed, newest first: a post "+
+			"deleted or given a warning, a profile disabled, deleted or archived. The viewer's own, "+
+			"and those about the groups, events and channels they administer, or one of these "+
+			"alone with `profile_id`. Each with the reason, until when it can be appealed "+
+			"(`APPEAL_DAYS`), and its appeal. Never who decided.").
+		Viewer(apidoc.SignedIn).
+		Scope(report).
+		Takes(&requests.DecisionsBrowse{}).
+		Sends(http.StatusOK, libs_responses.List[responses.Decision]{}).
+		Refuses(http.StatusForbidden, "with `profile_id`, the viewer is not one of its admins")
+
+	reports.POST("/appeals", r.handler.Appeals.Add).
+		Summary("Appeal a decision").
+		Describe("Once for each decision, within `APPEAL_DAYS` of it, in up to 1,000 characters. "+
+			"By the person it was about, or for a group, an event or a channel, by one of its "+
+			"admins. The administrators find it beside the reports; an administrator does not "+
+			"answer an appeal of their own decision while there is another.").
+		Viewer(apidoc.SignedIn).
+		Scope(report).
+		Takes(&requests.AppealAdd{}).
+		Sends(http.StatusCreated, responses.AppealAnswer{}).
+		Sends(http.StatusBadRequest, libs_responses.Refusal{}, "`appeal_closed`, the time to "+
+			"appeal is over; or not well formed, without words").
+		Refuses(http.StatusNotFound, "there is no such decision about the viewer, or it cannot "+
+			"be appealed: removal as spam").
+		Sends(http.StatusConflict, libs_responses.Refusal{}, "`appealed_already`")
+
+	reports.GET("/appeals", r.handler.Appeals.Browse).
+		Summary("Appeals").
+		Describe("The appeals of one status, newest first, each with its decision, who made it, "+
+			"and who appealed.").
+		Viewer(apidoc.Admin).
+		Scope(readCases).
+		Takes(&requests.AppealsBrowse{}).
+		Sends(http.StatusOK, libs_responses.List[responses.Appeal]{})
+
+	reports.GET("/appeals/:id", r.handler.Appeals.Read).
+		Summary("One appeal").
+		Viewer(apidoc.Admin).
+		Scope(readCases).
+		Takes(&requests.AppealRead{}).
+		Sends(http.StatusOK, responses.Appeal{}).
+		Refuses(http.StatusNotFound, "there is no such appeal")
+
+	reports.POST("/appeals/:id/reject", r.handler.Appeals.Reject).
+		Summary("Reject an appeal").
+		Describe("The decision stands. Whoever appealed is told, with the note.").
+		Viewer(apidoc.Admin).
+		Scope(decide).
+		Takes(&requests.AppealReject{}).
+		SendsNothing(http.StatusNoContent, "rejected").
+		Sends(http.StatusForbidden, libs_responses.Refusal{}, "`own_decision`, the viewer "+
+			"made the decision, and another administrator answers it").
+		Refuses(http.StatusNotFound, "there is no such appeal").
+		Sends(http.StatusConflict, libs_responses.Refusal{}, "`answered_already`")
 
 	return doc
 }

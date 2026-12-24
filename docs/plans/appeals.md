@@ -19,7 +19,7 @@ either way.
 | 1 | A reason with each decision that can be appealed | ✅ |
 | 2 | Telling the person: the bell, and email for a disabled account | ✅ |
 | 3 | A post an administrator deletes is hidden, then swept | ✅ |
-| 4 | Appeals: the table, the routes, `APPEAL_DAYS` | ⬜ |
+| 4 | Appeals: the table, the routes, `APPEAL_DAYS` | ✅ |
 | 5 | Undoing on accept | ⬜ |
 | 6 | Signing in to a disabled account, or one an administrator deleted | ⬜ |
 | 7 | Web: Decisions in a person's and a group's settings | ⬜ |
@@ -142,8 +142,8 @@ In abuse-report-service, beside cases, in a table of their own:
 
 | Route | Does |
 | --- | --- |
-| `GET /me/decisions` (auth-service) | The decisions about the viewer, newest first, and for a group's admins the group's: each with its reason, until when it can be appealed, and its appeal |
-| `POST /abuse-reports/appeals` | `{ "log_id", "text" }`. 400 past `APPEAL_DAYS` (`appeal_closed`), an action that cannot be appealed (`not_appealable`); 409 when appealed already; 404 when it is not about the viewer |
+| `GET /abuse-reports/decisions` | The decisions about the viewer, newest first, and for a group's admins the group's: each with its reason, until when it can be appealed, and its appeal. `profile_id` for one group's, event's or channel's alone |
+| `POST /abuse-reports/appeals` | `{ "log_id", "text" }`. 400 past `APPEAL_DAYS` (`appeal_closed`); 409 when appealed already (`appealed_already`); 404 when it is not about the viewer, or cannot be appealed |
 | `GET /abuse-reports/appeals?status=open` | For administrators, newest first, `start` and `limit` |
 | `GET /abuse-reports/appeals/:id` | The appeal, its decision, who decided it, and the person |
 | `POST /abuse-reports/appeals/:id/accept` | Undoes it (item 5), then records it |
@@ -159,6 +159,30 @@ In abuse-report-service, beside cases, in a table of their own:
 5. **Counted:** the number on the Administration menu counts open appeals
    with open cases.
 6. **Kept for good,** as cases are.
+
+Built on 2026-12-24, all but accepting, which is item 5:
+
+1. **The decisions are abuse-report-service's,** `GET /abuse-reports/decisions`,
+   not `GET /me/decisions` in auth-service as first planned. The appeals
+   live there, beside them, and the gateway routes `/abuse-reports` already:
+   a new `/me` would have been a new path in nginx, Kubernetes and every
+   recipe, and auth-service reading the appeals table of another service.
+2. **No `not_appealable`:** a decision that cannot be appealed, removal as
+   spam, is answered 404, as one that is not the viewer's.
+3. **A decision about a group, an event or a channel** is in its admins'
+   list, found with `SocialgraphGRPC.Browse`, and not in the list of the
+   person who made it, though the log names them as its subject.
+4. **Counted:** `GET /abuse-reports/cases/summary` adds `appeals`; the web
+   app adds it to the number in item 8.
+5. **Told:** `moderation.appeal.answered.v1`, heard by notification-service
+   (`appeal_answered`, its object the decision, as for `moderated`, with
+   the answer and the note) and by auth-service, which emails the answer to
+   an account turned off or deleted. A `moderated` notification shows the
+   answer too, once there is one.
+6. **The sweeper** leaves a hold whose appeal is open (`heldPostsDue`).
+7. **`APPEAL_DAYS` reaches the services:** item 3 read it, but docker-compose
+   and Kubernetes did not pass it on, so the default always held. It is
+   passed to graph-grpc-service and abuse-report-service now.
 
 ### 5. Undoing on accept
 

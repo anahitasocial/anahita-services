@@ -32,3 +32,20 @@ type CaseResolve struct {
 	// What the administrator wants remembered of it.
 	Note string `json:"note" validate:"max=2000"`
 }
+
+// AppealAdd is somebody asking for a decision about them to be looked at
+// again (roadmap row 158 of anahita-web).
+type AppealAdd struct {
+	// The decision, by its id in the moderation log.
+	LogID int64 `json:"log_id" validate:"required,min=1"`
+	// Why, in their own words.
+	Text string `json:"text" validate:"required,max=1000"`
+}
+
+// AppealReject turns an appeal down.
+type AppealReject struct {
+	// The appeal's id.
+	ID int64 `param:"id"`
+	// What the person who appealed is told, with the answer.
+	Note string `json:"note" validate:"max=2000"`
+}

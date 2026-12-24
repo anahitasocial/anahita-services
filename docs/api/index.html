@@ -96,11 +96,11 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Run a server</p>
 <ul>
-<li><a href="#abuse-report-service">Abuse reports</a> <span class="count">9</span></li>
+<li><a href="#abuse-report-service">Abuse reports</a> <span class="count">14</span></li>
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">237</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">240</span></li>
 </ul>
 </nav>
 <main>
@@ -14910,6 +14910,114 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </table>
 <p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*reportsHandler).Add</code></p>
 </details>
+<details class="route" id="getAbuseReportsAppeals" data-search="get /abuse-reports/appeals appeals the appeals of one status, newest first, each with its decision, who made it, and who appealed.
+
+who may call it: an administrator, with a token that carries `actors:read`.">
+<summary><span class="method get">GET</span> <code class="path">/abuse-reports/appeals</code> <span class="summary">Appeals</span></summary>
+<div class="description"><p>The appeals of one status, newest first, each with its decision, who made it, and who appealed.</p></div>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>status</code></td><td>query</td><td>string</td><td>Which: <code>open</code> (the default), <code>accepted</code> or <code>rejected</code>. One of <code>open</code>, <code>accepted</code>, <code>rejected</code>.</td></tr>
+<tr><td><code>start</code></td><td>query</td><td>integer</td><td>How many to pass over. At least 0.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>The most to send: 20 unless asked, 100 at most. At least 0.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-abusereport.Appeal">abusereport.Appeal</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*appealsHandler).Browse</code></p>
+</details>
+<details class="route" id="postAbuseReportsAppeals" data-search="post /abuse-reports/appeals appeal a decision once for each decision, within `appeal_days` of it, in up to 1,000 characters. by the person it was about, or for a group, an event or a channel, by one of its admins. the administrators find it beside the reports; an administrator does not answer an appeal of their own decision while there is another.
+
+who may call it: somebody signed in, with a token that carries `account:write`.">
+<summary><span class="method post">POST</span> <code class="path">/abuse-reports/appeals</code> <span class="summary">Appeal a decision</span></summary>
+<div class="description"><p>Once for each decision, within <code>APPEAL_DAYS</code> of it, in up to 1,000 characters. By the person it was about, or for a group, an event or a channel, by one of its admins. The administrators find it beside the reports; an administrator does not answer an appeal of their own decision while there is another.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>account:write</code></p>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>log_id</code> <span class="required">always</span></td><td>integer</td><td>The decision, by its id in the moderation log. At least 1.</td></tr>
+<tr><td><code>text</code> <span class="required">always</span></td><td>string</td><td>Why, in their own words. At most 1000 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-abusereport.AppealAnswer">abusereport.AppealAnswer</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>appeal_closed</code>, the time to appeal is over; or not well formed, without words<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>there is no such decision about the viewer, or it cannot be appealed: removal as spam</td></tr>
+<tr><td class="status s4">409</td><td><code>appealed_already</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*appealsHandler).Add</code></p>
+</details>
+<details class="route" id="getAbuseReportsAppealsById" data-search="get /abuse-reports/appeals/{id} one appeal who may call it: an administrator, with a token that carries `actors:read`.">
+<summary><span class="method get">GET</span> <code class="path">/abuse-reports/appeals/{id}</code> <span class="summary">One appeal</span></summary>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The appeal&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-abusereport.Appeal">abusereport.Appeal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>there is no such appeal</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*appealsHandler).Read</code></p>
+</details>
+<details class="route" id="postAbuseReportsAppealsByIdReject" data-search="post /abuse-reports/appeals/{id}/reject reject an appeal the decision stands. whoever appealed is told, with the note.
+
+who may call it: an administrator, with a token that carries `actors:write`.">
+<summary><span class="method post">POST</span> <code class="path">/abuse-reports/appeals/{id}/reject</code> <span class="summary">Reject an appeal</span></summary>
+<div class="description"><p>The decision stands. Whoever appealed is told, with the note.</p></div>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The appeal&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>note</code></td><td>string</td><td>What the person who appealed is told, with the answer. At most 2000 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>rejected</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td><code>own_decision</code>, the viewer made the decision, and another administrator answers it<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">404</td><td>there is no such appeal</td></tr>
+<tr><td class="status s4">409</td><td><code>answered_already</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*appealsHandler).Reject</code></p>
+</details>
 <details class="route" id="getAbuseReportsCases" data-search="get /abuse-reports/cases cases what was reported, one case for each thing, however many reported it.
 
 who may call it: an administrator, with a token that carries `actors:read`.">
@@ -14938,8 +15046,8 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </table>
 <p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*casesHandler).Browse</code></p>
 </details>
-<details class="route" id="getAbuseReportsCasesSummary" data-search="get /abuse-reports/cases/summary how many cases are open who may call it: an administrator, with a token that carries `actors:read`.">
-<summary><span class="method get">GET</span> <code class="path">/abuse-reports/cases/summary</code> <span class="summary">How many cases are open</span></summary>
+<details class="route" id="getAbuseReportsCasesSummary" data-search="get /abuse-reports/cases/summary how many cases and appeals are open who may call it: an administrator, with a token that carries `actors:read`.">
+<summary><span class="method get">GET</span> <code class="path">/abuse-reports/cases/summary</code> <span class="summary">How many cases and appeals are open</span></summary>
 <p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
 <h4>Answers</h4>
 <table class="answers">
@@ -15031,6 +15139,32 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*casesHandler).Resolve</code></p>
+</details>
+<details class="route" id="getAbuseReportsDecisions" data-search="get /abuse-reports/decisions decisions about the viewer the administrators&#39; decisions that can be appealed, newest first: a post deleted or given a warning, a profile disabled, deleted or archived. the viewer&#39;s own, and those about the groups, events and channels they administer, or one of these alone with `profile_id`. each with the reason, until when it can be appealed (`appeal_days`), and its appeal. never who decided.
+
+who may call it: somebody signed in, with a token that carries `account:write`.">
+<summary><span class="method get">GET</span> <code class="path">/abuse-reports/decisions</code> <span class="summary">Decisions about the viewer</span></summary>
+<div class="description"><p>The administrators&#39; decisions that can be appealed, newest first: a post deleted or given a warning, a profile disabled, deleted or archived. The viewer&#39;s own, and those about the groups, events and channels they administer, or one of these alone with <code>profile_id</code>. Each with the reason, until when it can be appealed (<code>APPEAL_DAYS</code>), and its appeal. Never who decided.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>account:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>profile_id</code></td><td>query</td><td>integer</td><td>A group&#39;s, an event&#39;s or a channel&#39;s id, for its decisions alone. Left out, the viewer&#39;s own and those of every profile they administer.</td></tr>
+<tr><td><code>start</code></td><td>query</td><td>integer</td><td>How many to pass over. At least 0.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>The most to send: 20 unless asked, 100 at most. At least 0.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-abusereport.Decision">abusereport.Decision</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>with <code>profile_id</code>, the viewer is not one of its admins</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*appealsHandler).Decisions</code></p>
 </details>
 <details class="route" id="getAbuseReportsProfilesByIdCases" data-search="get /abuse-reports/profiles/{id}/cases a group&#39;s or an event&#39;s reports the cases with a report against a group&#39;s or an event&#39;s rules, newest first, each with those reports: the rule, the reporter&#39;s words and when, never who made them. for its administrators and the server&#39;s. they act on what was reported where it is, by deleting or hiding it, which closes its case; deciding the case stays with the server&#39;s administrators.
 
@@ -16123,6 +16257,41 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
+<div class="route schema" id="schema-abusereport.Appeal" data-search="abusereport.appeal answered_at answered_by can_answer created_at decided_by decision id note person status text">
+<h3>abusereport.Appeal</h3>
+<p>An appeal as an administrator sees it: with the decision, who made it, and who appealed.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>answered_at</code></td><td>time</td><td></td></tr>
+<tr><td><code>answered_by</code></td><td><a href="#schema-NodeItem">NodeItem</a></td><td>Who answered.</td></tr>
+<tr><td><code>can_answer</code> <span class="required">always</span></td><td>boolean</td><td>Whether the viewer may answer it: open, and not of their own decision while another administrator could.</td></tr>
+<tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was made, and when it was answered.</td></tr>
+<tr><td><code>decided_by</code></td><td><a href="#schema-NodeItem">NodeItem</a></td><td>The administrator who made it.</td></tr>
+<tr><td><code>decision</code> <span class="required">always</span></td><td><a href="#schema-abusereport.Decision">abusereport.Decision</a></td><td>The decision appealed.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>What the administrator said with the answer.</td></tr>
+<tr><td><code>person</code></td><td><a href="#schema-NodeItem">NodeItem</a></td><td>Who appealed.</td></tr>
+<tr><td><code>status</code> <span class="required">always</span></td><td>string</td><td><code>open</code>, <code>accepted</code> or <code>rejected</code>.</td></tr>
+<tr><td><code>text</code> <span class="required">always</span></td><td>string</td><td>Their words.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-abusereport.AppealAnswer" data-search="abusereport.appealanswer answered_at created_at id note status text">
+<h3>abusereport.AppealAnswer</h3>
+<p>An appeal as the person who made it sees it.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>answered_at</code></td><td>time</td><td></td></tr>
+<tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was made, and when it was answered.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
+<tr><td><code>note</code></td><td>string</td><td>What the administrator said with the answer.</td></tr>
+<tr><td><code>status</code> <span class="required">always</span></td><td>string</td><td><code>open</code>, <code>accepted</code> or <code>rejected</code>.</td></tr>
+<tr><td><code>text</code> <span class="required">always</span></td><td>string</td><td>Their words.</td></tr>
+</tbody>
+</table>
+</div>
 <div class="route schema" id="schema-abusereport.Case" data-search="abusereport.case decided_at decided_by decision_action decision_note first_reported_at id last_reported_at reasons report_count status target target_gone target_id target_owner target_type written_by">
 <h3>abusereport.Case</h3>
 <p>What an administrator sees of a case in a list.</p>
@@ -16175,13 +16344,35 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-abusereport.CaseSummary" data-search="abusereport.casesummary open">
+<div class="route schema" id="schema-abusereport.CaseSummary" data-search="abusereport.casesummary appeals open">
 <h3>abusereport.CaseSummary</h3>
-<p>How many cases wait to be decided.</p>
+<p>How many cases wait to be decided, and appeals to be answered.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>open</code> <span class="required">always</span></td><td>integer</td><td>How many are open. At least 0.</td></tr>
+<tr><td><code>appeals</code> <span class="required">always</span></td><td>integer</td><td>How many appeals are open (roadmap row 158 of anahita-web). At least 0.</td></tr>
+<tr><td><code>open</code> <span class="required">always</span></td><td>integer</td><td>How many cases are open. At least 0.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-abusereport.Decision" data-search="abusereport.decision action appeal appeal_ends_at can_appeal created_at id reason rule target target_id target_name target_type">
+<h3>abusereport.Decision</h3>
+<p>An administrator&#39;s decision as the person it was about sees it (roadmap row 158 of anahita-web): what was done and why, never who did it.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>action</code> <span class="required">always</span></td><td>string</td><td><code>post-deleted</code>, <code>warning-set</code>, <code>profile-disabled</code>, <code>profile-deleted</code> or <code>profile-archived</code>.</td></tr>
+<tr><td><code>appeal</code></td><td><a href="#schema-abusereport.AppealAnswer">abusereport.AppealAnswer</a></td><td>Its appeal, once there is one.</td></tr>
+<tr><td><code>appeal_ends_at</code> <span class="required">always</span></td><td>time</td><td>Until when it can be appealed (APPEAL_DAYS).</td></tr>
+<tr><td><code>can_appeal</code> <span class="required">always</span></td><td>boolean</td><td>Whether it can be appealed now: in time, and not appealed yet.</td></tr>
+<tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was made.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id in the moderation log.</td></tr>
+<tr><td><code>reason</code></td><td>string</td><td>The administrator&#39;s reason, and the rule broken, when given.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td></td></tr>
+<tr><td><code>target</code></td><td><a href="#schema-NodeItem">NodeItem</a></td><td>It as it is now, absent once it is gone.</td></tr>
+<tr><td><code>target_id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>target_name</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>target_type</code> <span class="required">always</span></td><td>string</td><td>What it was done to: its type, its id, and its name then.</td></tr>
 </tbody>
 </table>
 </div>
@@ -18190,13 +18381,15 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-notification.Decision" data-search="notification.decision action created_at id reason rule target_id target_name target_type">
+<div class="route schema" id="schema-notification.Decision" data-search="notification.decision action appeal appeal_note created_at id reason rule target_id target_name target_type">
 <h3>notification.Decision</h3>
-<p>What the server&#39;s administrators decided, that a notification of type <code>moderated</code> tells of (roadmap row 158 of anahita-web). Who decided is not said.</p>
+<p>What the server&#39;s administrators decided, that a notification of type <code>moderated</code> or <code>appeal_answered</code> tells of (roadmap row 158 of anahita-web). Who decided is not said.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>action</code> <span class="required">always</span></td><td>string</td><td>What was decided: <code>post-deleted</code>, <code>warning-set</code>, <code>profile-disabled</code>, <code>profile-deleted</code> or <code>profile-archived</code>.</td></tr>
+<tr><td><code>appeal</code></td><td>string</td><td>Its appeal, once there is one: <code>open</code>, <code>accepted</code> or <code>rejected</code>.</td></tr>
+<tr><td><code>appeal_note</code></td><td>string</td><td>What the administrator said in answer to it.</td></tr>
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was decided.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id: the entry&#39;s in the moderation log.</td></tr>
 <tr><td><code>reason</code></td><td>string</td><td>Why, in the administrator&#39;s words, when they said.</td></tr>
@@ -18226,7 +18419,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>actions</code></td><td>list of string</td><td>What the viewer can do from it, now: <code>answer_request</code> (accept or decline a request to follow that is still waiting), <code>follow</code> (they do not follow whoever did it), <code>reply</code>. Left out when nothing.</td></tr>
 <tr><td><code>comment_id</code></td><td>integer</td><td>The reply or the repost that holds what was done, where it is not the object: the reply to answer, for a reply.</td></tr>
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was made.</td></tr>
-<tr><td><code>decision</code></td><td><a href="#schema-notification.Decision">notification.Decision</a></td><td>The decision it tells of, for one of type <code>moderated</code>; its object is then the decision&#39;s entry, of type <code>moderation-log</code>.</td></tr>
+<tr><td><code>decision</code></td><td><a href="#schema-notification.Decision">notification.Decision</a></td><td>The decision it tells of, for one of type <code>moderated</code> or <code>appeal_answered</code>; its object is then the decision&#39;s entry, of type <code>moderation-log</code>.</td></tr>
 <tr><td><code>filtered</code></td><td>list of <a href="#schema-FilterMatch">FilterMatch</a></td><td>The reader&#39;s word filters that the post it is about matches, each with the words of it the post has: folded, or its pictures blurred. One a Hide filter matches is not sent (roadmap row 211 of anahita-web).</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
 <tr><td><code>ids</code></td><td>list of integer</td><td>Grouped with it (likes of one post, reposts of one post, follows of one profile): every notification&#39;s id, this one&#39;s first. Reading or deleting it is reading or deleting them all.</td></tr>

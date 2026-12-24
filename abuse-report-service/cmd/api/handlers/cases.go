@@ -128,7 +128,7 @@ func (h *casesHandler) Browse(c echo.Context) error {
 	})
 }
 
-// Summary is how many cases are waiting, for the number on the
+// Summary is how many cases and appeals are waiting, for the number on the
 // administration menu.
 //
 //	GET /abuse-reports/cases/summary
@@ -143,7 +143,12 @@ func (h *casesHandler) Summary(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 
-	return c.JSON(http.StatusOK, responses.CaseSummary{Open: open})
+	appeals, err := h.Repos.Appeals.Count(constants.AppealStatusOpen)
+	if err != nil {
+		log.Println("abuse cases summary: appeals:", err)
+	}
+
+	return c.JSON(http.StatusOK, responses.CaseSummary{Open: open, Appeals: appeals})
 }
 
 func (h *casesHandler) readCase(c echo.Context) (*entities.Case, int) {

@@ -361,6 +361,14 @@ func (f *fakeSocialgraph) Read(actorAID, actorBID int64) (*libs_entities.ActorRe
 	return &libs_entities.ActorRelation{HasAdmin: f.admins[actorAID] == actorBID}, nil
 }
 
+func (f *fakeSocialgraph) Browse(actorAIDs []int64, actorBID int64) (map[int64]*libs_entities.ActorRelation, error) {
+	relations := map[int64]*libs_entities.ActorRelation{}
+	for _, id := range actorAIDs {
+		relations[id], _ = f.Read(id, actorBID)
+	}
+	return relations, nil
+}
+
 func node(id int64, nodeType, name string, createdBy int64) *libs_entities.AnahitaNode {
 	n := libs_entities.NewAnahitaNode()
 	n.ID, n.Type, n.Name, n.CreatedBy = id, nodeType, name, createdBy
@@ -368,11 +376,13 @@ func node(id int64, nodeType, name string, createdBy int64) *libs_entities.Anahi
 }
 
 type fixture struct {
-	t     *testing.T
-	e     *echo.Echo
-	h     *Handlers
-	cases *fakeCases
-	graph *fakeGraph
+	t       *testing.T
+	e       *echo.Echo
+	h       *Handlers
+	cases   *fakeCases
+	graph   *fakeGraph
+	appeals *fakeAppeals
+	told    *toldOf
 }
 
 func newFixture(t *testing.T) *fixture {
@@ -396,23 +406,26 @@ func newFixture(t *testing.T) *fixture {
 	}
 
 	cases := newFakeCases()
+	appeals := newFakeAppeals()
+	told := &toldOf{}
 	e := echo.New()
 	e.Validator = validators.NewRequestValidator(validator.New())
 
 	env := &Env{
 		Config: &config.Config{},
 		Perms:  permissions.NewPermissions(),
-		Repos:  &repositories.Repositories{Cases: cases},
+		Repos:  &repositories.Repositories{Cases: cases, Appeals: appeals},
 		Srv: &services.Services{
 			GraphNodeGRPC:   graph,
 			ActorsGRPC:      &fakeActors{rules: map[int64][]string{groupID: {"Be kind", "Tip Guinan"}}},
 			SocialgraphGRPC: &fakeSocialgraph{admins: map[int64]int64{groupID: adaID}},
 		},
-		Reasons: reasons.NewSource(""),
-		Limiter: &memoryCounter{counts: map[string]int64{}},
+		Reasons:   reasons.NewSource(""),
+		Limiter:   &memoryCounter{counts: map[string]int64{}},
+		Publisher: told,
 	}
 
-	return &fixture{t: t, e: e, h: NewHandlers(env), cases: cases, graph: graph}
+	return &fixture{t: t, e: e, h: NewHandlers(env), cases: cases, graph: graph, appeals: appeals, told: told}
 }
 
 func member(id int64) *libs_entities.Viewer {

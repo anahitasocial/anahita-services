@@ -64,6 +64,24 @@ func (h *moderationNotifier) EmailGroupDeleted(admin *auth_entities.User, groupN
 	)
 }
 
+// EmailAppealRejected tells a person whose account cannot be signed in to
+// that their appeal was rejected, with the administrators' note (roadmap
+// row 158 of anahita-web).
+func (h *moderationNotifier) EmailAppealRejected(person *auth_entities.User, note string) error {
+	answer := ""
+	if note = strings.TrimSpace(note); note != "" {
+		answer = fmt.Sprintf(messages.AppealNote, note)
+	}
+	return h.send(
+		person.Email,
+		messages.AppealRejectedSubject,
+		messages.AppealRejectedTitle,
+		strings.TrimSpace(fmt.Sprintf(messages.AppealRejectedBody, person.Name, answer)),
+		messages.AppealRejectedActionLabel,
+		h.signInURL(),
+	)
+}
+
 func (h *moderationNotifier) signInURL() string {
 	return fmt.Sprintf("%s/oauth/login", h.Config.GetAuthURL())
 }

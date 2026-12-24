@@ -71,6 +71,11 @@ func (h *eventHandler) HandleEvents(payload *event.EventPayload) error {
 		return h.eventModerationDecided(payload)
 	}
 
+	// An administrator answered an appeal: whoever appealed is told.
+	if payload.Name == event.EventAppealAnswered {
+		return h.eventAppealAnswered(payload)
+	}
+
 	// An import from Bluesky ended: whoever asked for it is told.
 	if payload.Name == event.EventBlueskyFollowersImported || payload.Name == event.EventBlueskyFollowsImported {
 		return h.eventBlueskyImported(payload)

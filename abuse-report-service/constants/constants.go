@@ -69,12 +69,25 @@ const (
 	// can read, whatever this one's people speak.
 	ForwardLanguage = "en-GB"
 
+	// An appeal of a decision (roadmap row 158 of anahita-web) is open until
+	// an administrator accepts it, which undoes the decision, or rejects it.
+	AppealStatusOpen     = "open"
+	AppealStatusAccepted = "accepted"
+	AppealStatusRejected = "rejected"
+
+	// AppealTextMaxLength is how much somebody appealing may write: as much
+	// as a report's details.
+	AppealTextMaxLength = 1000
+
 	DefaultBrowseLimit = 20
 	MaxBrowseLimit     = 100
 )
 
 // CaseStatuses are the values a case's status may hold.
 var CaseStatuses = []string{CaseStatusOpen, CaseStatusActioned, CaseStatusDismissed}
+
+// AppealStatuses are the values an appeal's status may hold.
+var AppealStatuses = []string{AppealStatusOpen, AppealStatusAccepted, AppealStatusRejected}
 
 // Actions are the values a decision's action may hold.
 var Actions = []string{

@@ -781,6 +781,8 @@ services:
       replicas: 1
     environment:
       ENV: ${ENV}
+      # How long a decision can be appealed: 20 days unless said.
+      APPEAL_DAYS: ${APPEAL_DAYS:-}
       # Mutual TLS between the services. See docs/configuration.md, Internal calls.
       GRPC_TLS: ${GRPC_TLS:-on}
       # What the installation lets people who are not signed in see, and
@@ -1366,6 +1368,9 @@ services:
       ENV: ${ENV}
       # How long a deleted profile can be brought back: 30 days unless said.
       ACCOUNT_GRACE_DAYS: ${ACCOUNT_GRACE_DAYS:-}
+      # How long a decision can be appealed, and a post an administrator
+      # deleted kept: 20 days unless said.
+      APPEAL_DAYS: ${APPEAL_DAYS:-}
       # How new an account must be to be removed as spam: 30 days unless said.
       SPAM_REMOVAL_MAX_DAYS: ${SPAM_REMOVAL_MAX_DAYS:-}
       # Mutual TLS between the services. See docs/configuration.md, Internal calls.

@@ -2948,6 +2948,104 @@
         ],
         "type": "object"
       },
+      "abusereport.Appeal": {
+        "description": "Appeal is an appeal as an administrator sees it: with the decision, who made it, and who appealed.",
+        "properties": {
+          "answered_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "answered_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who answered."
+          },
+          "can_answer": {
+            "description": "Whether the viewer may answer it: open, and not of their own decision while another administrator could.",
+            "type": "boolean"
+          },
+          "created_at": {
+            "description": "When it was made, and when it was answered.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "decided_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "The administrator who made it."
+          },
+          "decision": {
+            "$ref": "#/components/schemas/abusereport.Decision",
+            "description": "The decision appealed."
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "note": {
+            "description": "What the administrator said with the answer.",
+            "type": "string"
+          },
+          "person": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who appealed."
+          },
+          "status": {
+            "description": "`open`, `accepted` or `rejected`.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Their words.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "text",
+          "created_at",
+          "decision",
+          "can_answer"
+        ],
+        "type": "object"
+      },
+      "abusereport.AppealAnswer": {
+        "description": "AppealAnswer is an appeal as the person who made it sees it.",
+        "properties": {
+          "answered_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "When it was made, and when it was answered.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "note": {
+            "description": "What the administrator said with the answer.",
+            "type": "string"
+          },
+          "status": {
+            "description": "`open`, `accepted` or `rejected`.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Their words.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "text",
+          "created_at"
+        ],
+        "type": "object"
+      },
       "abusereport.Case": {
         "description": "Case is what an administrator sees of a case in a list.",
         "properties": {
@@ -3157,17 +3255,89 @@
         "type": "object"
       },
       "abusereport.CaseSummary": {
-        "description": "CaseSummary is how many cases wait to be decided.",
+        "description": "CaseSummary is how many cases wait to be decided, and appeals to be answered.",
         "properties": {
+          "appeals": {
+            "description": "How many appeals are open (roadmap row 158 of anahita-web).",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
           "open": {
-            "description": "How many are open.",
+            "description": "How many cases are open.",
             "format": "int64",
             "minimum": 0,
             "type": "integer"
           }
         },
         "required": [
-          "open"
+          "open",
+          "appeals"
+        ],
+        "type": "object"
+      },
+      "abusereport.Decision": {
+        "description": "Decision is an administrator's decision as the person it was about sees it (roadmap row 158 of anahita-web): what was done and why, never who did it.",
+        "properties": {
+          "action": {
+            "description": "`post-deleted`, `warning-set`, `profile-disabled`, `profile-deleted` or `profile-archived`.",
+            "type": "string"
+          },
+          "appeal": {
+            "$ref": "#/components/schemas/abusereport.AppealAnswer",
+            "description": "Its appeal, once there is one."
+          },
+          "appeal_ends_at": {
+            "description": "Until when it can be appealed (APPEAL_DAYS).",
+            "format": "date-time",
+            "type": "string"
+          },
+          "can_appeal": {
+            "description": "Whether it can be appealed now: in time, and not appealed yet.",
+            "type": "boolean"
+          },
+          "created_at": {
+            "description": "When it was made.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id in the moderation log.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "reason": {
+            "description": "The administrator's reason, and the rule broken, when given.",
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "It as it is now, absent once it is gone."
+          },
+          "target_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "target_name": {
+            "type": "string"
+          },
+          "target_type": {
+            "description": "What it was done to: its type, its id, and its name then.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "target_type",
+          "target_id",
+          "target_name",
+          "created_at",
+          "appeal_ends_at",
+          "can_appeal"
         ],
         "type": "object"
       },
@@ -8428,10 +8598,18 @@
         "type": "object"
       },
       "notification.Decision": {
-        "description": "Decision is what the server's administrators decided, that a notification of type `moderated` tells of (roadmap row 158 of anahita-web). Who decided is not said.",
+        "description": "Decision is what the server's administrators decided, that a notification of type `moderated` or `appeal_answered` tells of (roadmap row 158 of anahita-web). Who decided is not said.",
         "properties": {
           "action": {
             "description": "What was decided: `post-deleted`, `warning-set`, `profile-disabled`, `profile-deleted` or `profile-archived`.",
+            "type": "string"
+          },
+          "appeal": {
+            "description": "Its appeal, once there is one: `open`, `accepted` or `rejected`.",
+            "type": "string"
+          },
+          "appeal_note": {
+            "description": "What the administrator said in answer to it.",
             "type": "string"
           },
           "created_at": {
@@ -8510,7 +8688,7 @@
           },
           "decision": {
             "$ref": "#/components/schemas/notification.Decision",
-            "description": "The decision it tells of, for one of type `moderated`; its object is then the decision's entry, of type `moderation-log`."
+            "description": "The decision it tells of, for one of type `moderated` or `appeal_answered`; its object is then the decision's entry, of type `moderation-log`."
           },
           "filtered": {
             "description": "The reader's word filters that the post it is about matches, each with the words of it the post has: folded, or its pictures blurred. One a Hide filter matches is not sent (roadmap row 211 of anahita-web).",
@@ -10216,6 +10394,323 @@
         "x-viewer": "signed_in"
       }
     },
+    "/abuse-reports/appeals": {
+      "get": {
+        "description": "The appeals of one status, newest first, each with its decision, who made it, and who appealed.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getAbuseReportsAppeals",
+        "parameters": [
+          {
+            "description": "Which: `open` (the default), `accepted` or `rejected`.",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "open",
+                "accepted",
+                "rejected"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many to pass over.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The most to send: 20 unless asked, 100 at most.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/abusereport.Appeal"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "Appeals",
+        "tags": [
+          "abuse-report-service"
+        ],
+        "x-handler": "abusereport/cmd/api/handlers.(*appealsHandler).Browse",
+        "x-viewer": "admin"
+      },
+      "post": {
+        "description": "Once for each decision, within `APPEAL_DAYS` of it, in up to 1,000 characters. By the person it was about, or for a group, an event or a channel, by one of its admins. The administrators find it beside the reports; an administrator does not answer an appeal of their own decision while there is another.\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "operationId": "postAbuseReportsAppeals",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "log_id": {
+                    "description": "The decision, by its id in the moderation log.",
+                    "format": "int64",
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "text": {
+                    "description": "Why, in their own words.",
+                    "maxLength": 1000,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "log_id",
+                  "text"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/abusereport.AppealAnswer"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`appeal_closed`, the time to appeal is over; or not well formed, without words"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such decision about the viewer, or it cannot be appealed: removal as spam"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`appealed_already`"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "account:write"
+            ]
+          }
+        ],
+        "summary": "Appeal a decision",
+        "tags": [
+          "abuse-report-service"
+        ],
+        "x-handler": "abusereport/cmd/api/handlers.(*appealsHandler).Add",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/abuse-reports/appeals/{id}": {
+      "get": {
+        "description": "Who may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getAbuseReportsAppealsById",
+        "parameters": [
+          {
+            "description": "The appeal's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/abusereport.Appeal"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such appeal"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "One appeal",
+        "tags": [
+          "abuse-report-service"
+        ],
+        "x-handler": "abusereport/cmd/api/handlers.(*appealsHandler).Read",
+        "x-viewer": "admin"
+      }
+    },
+    "/abuse-reports/appeals/{id}/reject": {
+      "post": {
+        "description": "The decision stands. Whoever appealed is told, with the note.\n\nWho may call it: an administrator, with a token that carries `actors:write`.",
+        "operationId": "postAbuseReportsAppealsByIdReject",
+        "parameters": [
+          {
+            "description": "The appeal's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "note": {
+                    "description": "What the person who appealed is told, with the answer.",
+                    "maxLength": 2000,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "rejected"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`own_decision`, the viewer made the decision, and another administrator answers it"
+          },
+          "404": {
+            "description": "there is no such appeal"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`answered_already`"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:write"
+            ]
+          }
+        ],
+        "summary": "Reject an appeal",
+        "tags": [
+          "abuse-report-service"
+        ],
+        "x-handler": "abusereport/cmd/api/handlers.(*appealsHandler).Reject",
+        "x-viewer": "admin"
+      }
+    },
     "/abuse-reports/cases": {
       "get": {
         "description": "What was reported, one case for each thing, however many reported it.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
@@ -10357,7 +10852,7 @@
             ]
           }
         ],
-        "summary": "How many cases are open",
+        "summary": "How many cases and appeals are open",
         "tags": [
           "abuse-report-service"
         ],
@@ -10585,6 +11080,97 @@
         ],
         "x-handler": "abusereport/cmd/api/handlers.(*casesHandler).Resolve",
         "x-viewer": "admin"
+      }
+    },
+    "/abuse-reports/decisions": {
+      "get": {
+        "description": "The administrators' decisions that can be appealed, newest first: a post deleted or given a warning, a profile disabled, deleted or archived. The viewer's own, and those about the groups, events and channels they administer, or one of these alone with `profile_id`. Each with the reason, until when it can be appealed (`APPEAL_DAYS`), and its appeal. Never who decided.\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "operationId": "getAbuseReportsDecisions",
+        "parameters": [
+          {
+            "description": "A group's, an event's or a channel's id, for its decisions alone. Left out, the viewer's own and those of every profile they administer.",
+            "in": "query",
+            "name": "profile_id",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to pass over.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The most to send: 20 unless asked, 100 at most.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/abusereport.Decision"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "with `profile_id`, the viewer is not one of its admins"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "account:write"
+            ]
+          }
+        ],
+        "summary": "Decisions about the viewer",
+        "tags": [
+          "abuse-report-service"
+        ],
+        "x-handler": "abusereport/cmd/api/handlers.(*appealsHandler).Decisions",
+        "x-viewer": "signed_in"
       }
     },
     "/abuse-reports/profiles/{id}/cases": {

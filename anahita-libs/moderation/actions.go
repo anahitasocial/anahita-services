@@ -28,8 +28,10 @@ const (
 	LocationDeleted = "location-deleted"
 
 	// Reports.
-	CaseDecided  = "case-decided"
-	CaseReopened = "case-reopened"
+	CaseDecided    = "case-decided"
+	CaseReopened   = "case-reopened"
+	AppealAccepted = "appeal-accepted"
+	AppealRejected = "appeal-rejected"
 
 	// Sign-ups and invites.
 	SignupApproved     = "signup-approved"
@@ -86,6 +88,7 @@ var kindOf = map[string]string{
 	HashtagDeleted: KindPosts, LocationDeleted: KindPosts,
 
 	CaseDecided: KindReports, CaseReopened: KindReports,
+	AppealAccepted: KindReports, AppealRejected: KindReports,
 
 	SignupApproved: KindSignups, SignupDeclined: KindSignups, DomainRuleSet: KindSignups,
 	DomainRuleRemoved: KindSignups, AddressRuleAdded: KindSignups, AddressRuleRemoved: KindSignups,

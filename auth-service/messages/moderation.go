@@ -31,6 +31,18 @@ const (
 	GroupDeletedByAdministratorsBody        = "Hello %s, the administrators of {{site}} deleted the group \"%s\" that you administer. %s Its posts will be permanently removed when the grace period ends. Until then any of its admins may appeal from the group's settings."
 	GroupDeletedByAdministratorsActionLabel = "Open the group"
 
+	// An appeal rejected, told by email to somebody whose account cannot
+	// be signed in to: disabled, or deleted by the administrators. Anybody
+	// else reads it under the bell.
+	//
+	// Two verbs: given name, the administrators' note (AppealNote) or "".
+	AppealRejectedSubject     = "Your appeal to {{site}} was answered"
+	AppealRejectedTitle       = "Appeal not accepted"
+	AppealRejectedBody        = "Hello %s, the administrators of {{site}} looked at your appeal again, and the decision stands. %s"
+	AppealRejectedActionLabel = "Sign in"
+	// One verb: the note.
+	AppealNote = "Their answer: \"%s\""
+
 	// Why, as the administrator gave it: the rule, their words, both or
 	// neither. One verb each.
 	DecisionWhyRule   = "The rule it breaks: \"%s\"."

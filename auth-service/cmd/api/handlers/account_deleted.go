@@ -272,6 +272,35 @@ func (h *accountDeletedHandler) notifyDisabled(personID, decided int64) {
 	}()
 }
 
+// HandleAppealAnswered emails a person their appeal was rejected when
+// their account cannot be signed in to, disabled or deleted, and so the
+// bell cannot tell them (roadmap row 158 of anahita-web). Anybody else
+// reads it there.
+func (h *accountDeletedHandler) HandleAppealAnswered(payload *event.EventPayload) error {
+	if payload.Name != event.EventAppealAnswered || payload.ObjectID <= 0 || h.Repos.ModerationLog == nil {
+		return nil
+	}
+	user, err := h.Repos.Users.ReadByID(payload.SubjectID)
+	if err != nil || user == nil || user.Email == "" || user.Enabled {
+		return nil
+	}
+	status, note, err := h.Repos.ModerationLog.Answer(payload.ObjectID)
+	if err != nil {
+		log.Printf("an appeal's answer, %d: %v", payload.ObjectID, err)
+		return nil
+	}
+	if status != "rejected" {
+		return nil
+	}
+	notifyUser := *user
+	go func() {
+		if err := h.Notif.Moderation.EmailAppealRejected(&notifyUser, note); err != nil {
+			log.Println("appeal rejected: notification failed:", err)
+		}
+	}()
+	return nil
+}
+
 // why is the reason and the rule the administrators gave for a decision;
 // none when it cannot be read, and the email says they gave none.
 func (h *accountDeletedHandler) why(decided int64) lib_entities.Moderation {

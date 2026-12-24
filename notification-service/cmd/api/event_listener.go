@@ -51,6 +51,8 @@ func startEventListerner(h *handlers.Handlers, config *config.Config) error {
 		// A decision of the administrators that can be appealed (roadmap
 		// row 158 of anahita-web).
 		event.EventModerationDecided,
+		// An appeal of one answered.
+		event.EventAppealAnswered,
 		// A profile's verified domain lapsed (roadmap row 63 of anahita-web).
 		event.EventDomainLapsed,
 		// An import from Bluesky ended, for whoever asked for it.

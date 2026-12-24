@@ -36,10 +36,13 @@ func MapReasons(list []reasons.Reason, language string) []Reason {
 	return mapped
 }
 
-// CaseSummary is how many cases wait to be decided.
+// CaseSummary is how many cases wait to be decided, and appeals to be
+// answered.
 type CaseSummary struct {
-	// How many are open.
+	// How many cases are open.
 	Open uint64 `json:"open"`
+	// How many appeals are open (roadmap row 158 of anahita-web).
+	Appeals uint64 `json:"appeals"`
 }
 
 // ReasonCount is how many reports in a case gave one reason.

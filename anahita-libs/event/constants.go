@@ -57,6 +57,13 @@ const (
 	// person of an account disabled is sent an email.
 	EventModerationDecided = "moderation.decided.v1"
 
+	// An administrator answered an appeal of a decision (roadmap row 158 of
+	// anahita-web): the object is the appeal, of type moderation.TargetAppeal;
+	// the subject the person who appealed; the viewer the administrator;
+	// ModerationID the decision. Whoever appealed is told, under the bell,
+	// and by email when their account cannot be signed in to.
+	EventAppealAnswered = "moderation.appeal.answered.v1"
+
 	// A profile's verified domain lapsed, its proof gone a week (roadmap row
 	// 63 of anahita-web): subject, object and target are the profile, so
 	// that it, or its admins, are told.

@@ -1221,10 +1221,18 @@
         "type": "object"
       },
       "notification.Decision": {
-        "description": "Decision is what the server's administrators decided, that a notification of type `moderated` tells of (roadmap row 158 of anahita-web). Who decided is not said.",
+        "description": "Decision is what the server's administrators decided, that a notification of type `moderated` or `appeal_answered` tells of (roadmap row 158 of anahita-web). Who decided is not said.",
         "properties": {
           "action": {
             "description": "What was decided: `post-deleted`, `warning-set`, `profile-disabled`, `profile-deleted` or `profile-archived`.",
+            "type": "string"
+          },
+          "appeal": {
+            "description": "Its appeal, once there is one: `open`, `accepted` or `rejected`.",
+            "type": "string"
+          },
+          "appeal_note": {
+            "description": "What the administrator said in answer to it.",
             "type": "string"
           },
           "created_at": {
@@ -1303,7 +1311,7 @@
           },
           "decision": {
             "$ref": "#/components/schemas/notification.Decision",
-            "description": "The decision it tells of, for one of type `moderated`; its object is then the decision's entry, of type `moderation-log`."
+            "description": "The decision it tells of, for one of type `moderated` or `appeal_answered`; its object is then the decision's entry, of type `moderation-log`."
           },
           "filtered": {
             "description": "The reader's word filters that the post it is about matches, each with the words of it the post has: folded, or its pictures blurred. One a Hide filter matches is not sent (roadmap row 211 of anahita-web).",

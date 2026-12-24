@@ -30,10 +30,14 @@ type Decision struct {
 	dbTimeout time.Duration
 }
 
+// With its appeal's answer, from abuse-report-service's table: nothing
+// when there is none.
 const readDecisions = `
-SELECT id, action, target_type, COALESCE(target_id, 0), target_name, details, created_at
-FROM moderation_log
-WHERE id IN (%s)`
+SELECT m.id, m.action, m.target_type, COALESCE(m.target_id, 0), m.target_name, m.details, m.created_at,
+       COALESCE(a.status, ''), COALESCE(a.note, '')
+FROM moderation_log m
+LEFT JOIN appeals a ON a.log_id = m.id
+WHERE m.id IN (%s)`
 
 // Read answers the decisions with these ids.
 func (repo *Decision) Read(ids []int64) (map[int64]*entities.Decision, error) {
@@ -62,7 +66,8 @@ func (repo *Decision) Read(ids []int64) (map[int64]*entities.Decision, error) {
 			details  sql.NullString
 		)
 		if err := rows.Scan(&decision.ID, &decision.Action, &decision.TargetType,
-			&decision.TargetID, &decision.TargetName, &details, &decision.CreatedAt); err != nil {
+			&decision.TargetID, &decision.TargetName, &details, &decision.CreatedAt,
+			&decision.AppealStatus, &decision.AppealNote); err != nil {
 			return nil, err
 		}
 		why := moderation.WhyOf(details.String)

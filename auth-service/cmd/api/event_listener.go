@@ -39,6 +39,12 @@ func startEventListener(h *handlers.Handlers, cfg *config.Config) error {
 		return err
 	}
 
+	// An appeal answered, for somebody who cannot read the bell (roadmap
+	// row 158 of anahita-web).
+	if err = consumer.Listen([]string{event.EventAppealAnswered}, h.AccountDeleted.HandleAppealAnswered); err != nil {
+		return err
+	}
+
 	log.Println("Event listener started successfully.")
 
 	return nil

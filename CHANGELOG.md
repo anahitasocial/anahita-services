@@ -31,6 +31,13 @@ Releases before v1.0.17 are described on GitHub, under
   as a Delete to other servers at once, its files kept, until the time to
   appeal ends, `APPEAL_DAYS` (20 unless said), when the sweeper deletes it
   (roadmap row 158).
+- Appeals: the person a decision is about, or a group's admins for the
+  group's, list the decisions (`GET /abuse-reports/decisions`) and appeal
+  one, once, within `APPEAL_DAYS`. Administrators list and read appeals and
+  reject them, never one of their own decision while another administrator
+  could; the answer is logged, told by an `appeal_answered` notification,
+  and emailed to an account turned off or deleted. A held post waits for
+  its appeal, and the cases summary counts open appeals (roadmap row 158).
 
 ### Changed
 

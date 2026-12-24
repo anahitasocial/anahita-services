@@ -4,9 +4,9 @@
 
 On the fediverse and Bluesky, when whoever reports something from another server asks for its own server to be told.
 
-How people report something, how administrators deal with it, and how an
-installation sets the reasons people can choose from. It is all in
-abuse-report-service, under `/abuse-reports`.
+How people report something, how administrators deal with it, how an
+installation sets the reasons people can choose from, and how a decision is
+appealed. It is all in abuse-report-service, under `/abuse-reports`.
 
 Its routes are in the API reference: [abuse-report-service](api/index.html#abuse-report-service).
 
@@ -20,9 +20,10 @@ Its routes are in the API reference: [abuse-report-service](api/index.html#abuse
 6. [Using your own reasons](#using-your-own-reasons)
 7. [Breaking a rule](#breaking-a-rule)
 8. [What administrators do](#what-administrators-do)
-9. [When the reported thing is deleted](#when-the-reported-thing-is-deleted)
-10. [Who sees what](#who-sees-what)
-11. [Where the code is](#where-the-code-is)
+9. [Appeals](#appeals)
+10. [When the reported thing is deleted](#when-the-reported-thing-is-deleted)
+11. [Who sees what](#who-sees-what)
+12. [Where the code is](#where-the-code-is)
 
 ## Reports and cases
 
@@ -260,7 +261,7 @@ In the web app, under **Administration › Reports**. The endpoints:
 | Endpoint | Does |
 | --- | --- |
 | `GET /abuse-reports/cases?status=open&reason=spam` | Lists cases, the most recently reported first, 20 at a time (`limit`, `start`). `status` is `open`, `actioned` or `dismissed`. `reason` is optional: with it, only the cases in which somebody gave that reason |
-| `GET /abuse-reports/cases/summary` | `{ "open": n }`, for the number on the Administration menu |
+| `GET /abuse-reports/cases/summary` | `{ "open": n, "appeals": n }`, the open cases and the open [appeals](#appeals), for the number on the Administration menu |
 | `GET /abuse-reports/cases/:id` | The case: what was reported and by whom, each report's reason and details, and the earlier cases the same thing has had |
 | `POST /abuse-reports/cases/:id/resolve` | Closes it: `{ "status": "actioned" or "dismissed", "action": "…", "note": "…" }` |
 | `POST /abuse-reports/cases/:id/reopen` | Opens a closed case again |
@@ -296,6 +297,39 @@ undid.
 Nobody is emailed about a report. Administrators see the number waiting on
 the Administration menu.
 
+## Appeals
+
+Somebody a decision of the administrators was about may ask, once, for it
+to be looked at again (roadmap row 158). A decision is an entry in the
+[moderation log](moderation-log.md#who-is-told) that can be appealed: a
+post deleted or given a content warning, a profile turned off, deleted or
+archived. Removal as spam cannot be.
+
+| Endpoint | Does |
+| --- | --- |
+| `GET /abuse-reports/decisions` | The decisions about the viewer, newest first, 20 at a time (`limit`, `start`): their own, and those about the groups, events and channels they administer; with `profile_id`, one of these alone (403 when the viewer is not one of its admins). Each with the reason and the rule, `appeal_ends_at`, `can_appeal`, and its `appeal`. Never who decided |
+| `POST /abuse-reports/appeals` | `{ "log_id", "text" }`: up to 1,000 characters, within `APPEAL_DAYS` of the decision ([Configuration](configuration.md#appeals)). 400 `appeal_closed` once the time is over; 404 for a decision that is not about the viewer, or cannot be appealed; 409 `appealed_already` |
+| `GET /abuse-reports/appeals?status=open` | For administrators: the appeals of a status, `open`, `accepted` or `rejected`, newest first, each with its decision, who made it, and who appealed |
+| `GET /abuse-reports/appeals/:id` | One appeal, the same |
+| `POST /abuse-reports/appeals/:id/reject` | `{ "note" }`: the decision stands. 409 `answered_already` |
+
+1. **Who may appeal:** the person a decision is about. A decision about a
+   group, an event or a channel is its admins', any of them, and is not in
+   the list of the person who made it.
+2. **Not the one who decided:** an administrator does not answer an appeal
+   of their own decision while there is another administrator (403
+   `own_decision`); each appeal says whether the viewer may, `can_answer`.
+3. **Logged** as `appeal-rejected`, with the decision and the note.
+4. **Told** under the bell, `appeal_answered`, with the note
+   ([Notifications](notifications.md)); by email to somebody whose account
+   is turned off or deleted, who cannot read the bell.
+5. **A post held** while its appeal is open stays held past its time, until
+   the appeal is answered ([A post held](moderation-log.md#a-post-held)).
+6. **Kept for good,** in `appeals`, as cases are.
+
+Accepting an appeal, which undoes the decision, is being built (item 5 of
+the plan, [Appeals](plans/appeals.md)).
+
 ## When the reported thing is deleted
 
 There is nothing left to decide about something that no longer exists, so its
@@ -326,7 +360,7 @@ reports then stay, naming an account that is only a reserved handle.
 | The person reported | Nothing of the report, or of who made it. A content warning given from its case tells the post's author ([A warning the administrators gave](content-warnings.md#a-warning-the-administrators-gave)) |
 | Their server, when the reporter ticked to tell it | On the fediverse, the reason and the words, from this server, never who made it. On Bluesky, the same from the reporter's own account, which Bluesky's moderators see |
 | Another server reporting something here | Nothing of what is decided |
-| Administrators and super administrators | Every case, every report, who made it, and where it was sent |
+| Administrators and super administrators | Every case, every report, who made it, and where it was sent; every appeal, who made it, and who made the decision |
 
 The network address a report came from is stored with it and is not shown in
 the app. It is blanked 90 days after the report was filed; the report itself
@@ -347,6 +381,7 @@ administrator.
 | The reasons list, and your own | `abuse-report-service/data/reasons/reasons.go` (`BuiltIn`, `Parse`, `Source`), `abuse-report-service/data/reasons/reasons.json`, setting `REASONS_PATH` |
 | What administrators do | `abuse-report-service/cmd/api/handlers/cases.go`, `abuse-report-service/cmd/api/permissions/permissions.go` |
 | Cases and reports | `abuse-report-service/data/repositories/cases.go`, tables `abuse_cases` and `abuse_reports` in `migration-job/schema/init.sql` |
+| Appeals | `abuse-report-service/cmd/api/handlers/appeals.go`, `abuse-report-service/data/repositories/appeals.go`, table `appeals` in `migration-job/migrations/20261224000003_appeals.sql`; tests in `appeals_test.go` and `appeals_integration_test.go` beside them |
 | When the reported thing is deleted | `abuse-report-service/cmd/api/handlers/events.go` (`Handle`) |
 | Blanking network addresses after 90 days | `abuse-report-service/cmd/api/main.go` (`forgetOldAddresses`) |
 | Limits: 20 reports an hour, from a person or a server, 1,000 characters | `abuse-report-service/constants/constants.go` |

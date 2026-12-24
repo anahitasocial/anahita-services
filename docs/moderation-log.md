@@ -33,7 +33,7 @@ log is narrowed by.
 | --- | --- |
 | `profiles` | `profile-deleted`, `profile-restored`, `profile-archived`, `profile-disabled`, `profile-enabled`, `purge-requested`, `profile-purged`, `removed-as-spam`, `account-type-changed`, `profile-featured`, `profile-unfeatured`, `rules-set`, `admin-removed`, `sign-in-entry-deleted` |
 | `posts` | `post-deleted`, `warning-set`, `warning-removed`, `hashtag-deleted`, `location-deleted` |
-| `reports` | `case-decided`, `case-reopened` |
+| `reports` | `case-decided`, `case-reopened`, `appeal-rejected` |
 | `signups` | `signup-approved`, `signup-declined`, `domain-rule-set`, `domain-rule-removed`, `address-rule-added`, `address-rule-removed`, `invite-sent`, `invite-withdrawn` |
 | `servers` | `server-refused`, `server-limited`, `server-unrefused`, `servers-imported`, `server-allowed`, `server-unallowed`, `allow-only-changed`, `account-refused`, `account-unrefused` |
 | `server` | `oauth-client-added`, `oauth-client-edited`, `oauth-client-deleted`, `oauth-secret-rotated`, `signing-key-changed`, `made-public-registered` |
@@ -119,8 +119,11 @@ done to, its subject the person it was about.
    The event of the deletion or the turning off carries the entry's id,
    `moderation_id`, that the email reads the reason from.
 
-Signing in to appeal, and the page to appeal from, are being built (roadmap
-row 158); until then a disabled account cannot sign in.
+They appeal from the list of decisions about them
+([Appeals](abuse-reports.md#appeals)), and an administrator's answer is
+logged and told them the same two ways. Signing in to appeal, for an
+account turned off or deleted, and the web app's pages, are being built
+(roadmap row 158); until then a disabled account cannot sign in.
 
 ### A post held
 
@@ -141,8 +144,8 @@ time to appeal ends: `APPEAL_DAYS`, 20 unless said
 3. **Its files stay.** `MediumDelete` answers `held`, and photo-service,
    video-service and curation-service then keep the pictures, the video and
    the recordings; the file sweep leaves them, since their rows are there.
-4. **The sweeper deletes it** once the time is over, as the delete would
-   have: a post with its thread, and an answered reply emptied, the replies
+4. **The sweeper deletes it** once the time is over, and its appeal, if it
+   has one, is answered, as the delete would have: a post with its thread, and an answered reply emptied, the replies
    under it shown again. Its files go with the next file sweep.
 5. **An accepted appeal turns it on again,** here only: on other servers
    it stays deleted (being built, item 5 of the plan).

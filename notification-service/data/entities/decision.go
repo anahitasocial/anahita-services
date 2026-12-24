@@ -22,4 +22,8 @@ type Decision struct {
 	Rule   string
 	// CreatedAt is when it was decided.
 	CreatedAt time.Time
+	// AppealStatus and AppealNote are its appeal's answer, once there is
+	// one: open, accepted or rejected, and what the administrator said.
+	AppealStatus string
+	AppealNote   string
 }

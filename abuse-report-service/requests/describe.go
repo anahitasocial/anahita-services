@@ -52,3 +52,32 @@ type CaseReopen struct {
 	// The case's id.
 	ID int64 `param:"id"`
 }
+
+// DecisionsBrowse asks for a page of the decisions about the viewer, or
+// about a group, an event or a channel they administer.
+type DecisionsBrowse struct {
+	// A group's, an event's or a channel's id, for its decisions alone.
+	// Left out, the viewer's own and those of every profile they
+	// administer.
+	ProfileID int64 `query:"profile_id"`
+	// How many to pass over.
+	Offset uint64 `query:"start"`
+	// The most to send: 20 unless asked, 100 at most.
+	Limit uint64 `query:"limit"`
+}
+
+// AppealsBrowse asks for a page of appeals.
+type AppealsBrowse struct {
+	// Which: `open` (the default), `accepted` or `rejected`.
+	Status string `query:"status" validate:"omitempty,oneof=open accepted rejected"`
+	// How many to pass over.
+	Offset uint64 `query:"start"`
+	// The most to send: 20 unless asked, 100 at most.
+	Limit uint64 `query:"limit"`
+}
+
+// AppealRead names an appeal.
+type AppealRead struct {
+	// The appeal's id.
+	ID int64 `param:"id"`
+}

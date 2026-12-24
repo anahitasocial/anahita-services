@@ -68,3 +68,38 @@ func TestAGroupDeletedByTheAdministratorsSaysWhy(t *testing.T) {
 		}
 	}
 }
+
+// An appeal rejected is emailed to somebody whose account is disabled,
+// with the note; not to one who can read the bell, nor before an answer.
+func TestARejectedAppealIsEmailedToADisabledAccount(t *testing.T) {
+	user := testUser(t, 21, "naomi@example.com", "correct horse battery staple")
+	user.Enabled = false
+	env := newTestEnv(user)
+	env.Repos.ModerationLog = &fakeModerationLog{status: "rejected", note: "The insults were clear."}
+	h := newAccountDeletedHandler(env.Env)
+
+	if err := h.HandleAppealAnswered(&event.EventPayload{
+		Name: event.EventAppealAnswered, ObjectID: 4, SubjectID: 21, ModerationID: 9,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	sent := env.Mail.waitFor(t, 1)
+	body := fmt.Sprint(sent[0].Data)
+	if !strings.Contains(sent[0].Subject, "appeal") || !strings.Contains(body, "decision stands") ||
+		!strings.Contains(body, "The insults were clear.") {
+		t.Errorf("subject %q, body %s", sent[0].Subject, body)
+	}
+}
+
+func TestAnAppealAnsweredToAnEnabledAccountSendsNothing(t *testing.T) {
+	user := testUser(t, 21, "naomi@example.com", "correct horse battery staple")
+	user.Enabled = true
+	env := newTestEnv(user)
+	env.Repos.ModerationLog = &fakeModerationLog{status: "rejected"}
+	h := newAccountDeletedHandler(env.Env)
+
+	_ = h.HandleAppealAnswered(&event.EventPayload{
+		Name: event.EventAppealAnswered, ObjectID: 4, SubjectID: 21, ModerationID: 9,
+	})
+	env.Mail.expectNoneMatching(t, "")
+}

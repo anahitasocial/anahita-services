@@ -1,0 +1,397 @@
+package handlers
+
+import (
+	"database/sql"
+	"errors"
+	"log"
+	"net/http"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"abusereport/constants"
+	"abusereport/data/entities"
+	"abusereport/data/repositories"
+	"abusereport/requests"
+	"abusereport/responses"
+
+	libs_constants "anahita-libs/constants"
+	libs_entities "anahita-libs/data/entities"
+	"anahita-libs/event"
+	"anahita-libs/moderation"
+	libs_responses "anahita-libs/responses"
+
+	"github.com/labstack/echo/v4"
+)
+
+// appealsHandler is the appeals of the administrators' decisions (roadmap
+// row 158 of anahita-web): the decisions about somebody, an appeal of one,
+// and the administrators' answer.
+type appealsHandler struct {
+	*Env
+}
+
+// page reads start and limit, 20 unless asked and 100 at most.
+func page(c echo.Context) (limit, offset uint64) {
+	limit, _ = strconv.ParseUint(c.QueryParam("limit"), 10, 64)
+	offset, _ = strconv.ParseUint(c.QueryParam("start"), 10, 64)
+	if limit == 0 {
+		limit = constants.DefaultBrowseLimit
+	}
+	if limit > constants.MaxBrowseLimit {
+		limit = constants.MaxBrowseLimit
+	}
+	return limit, offset
+}
+
+// isProfile is whether a decision is about a group, an event or a channel:
+// one its admins see and appeal, not the person who made it.
+func isProfile(targetType string) bool {
+	return strings.HasPrefix(targetType, libs_constants.NodeActorPrefixEntityType) &&
+		targetType != libs_constants.NodeActorPersonEntityType
+}
+
+// administered are those of the given profiles the viewer is an admin of.
+func (h *appealsHandler) administered(viewerID int64, profileIDs []int64) []int64 {
+	if len(profileIDs) == 0 || h.Srv == nil || h.Srv.SocialgraphGRPC == nil {
+		return nil
+	}
+	relations, err := h.Srv.SocialgraphGRPC.Browse(profileIDs, viewerID)
+	if err != nil {
+		log.Println("appeals: whose admin:", err)
+		return nil
+	}
+	var ids []int64
+	for _, id := range profileIDs {
+		if rel := relations[id]; rel != nil && rel.HasAdmin {
+			ids = append(ids, id)
+		}
+	}
+	return ids
+}
+
+// concerns is whether a decision is the viewer's to see and appeal: about
+// them, or about a group, an event or a channel they administer.
+func (h *appealsHandler) concerns(viewerID int64, d *entities.Decision) bool {
+	if isProfile(d.TargetType) {
+		return len(h.administered(viewerID, []int64{d.TargetID})) == 1
+	}
+	return d.SubjectID == viewerID
+}
+
+// Decisions are the decisions about the viewer, and about the groups,
+// events and channels they administer, newest first.
+//
+//	GET /abuse-reports/decisions?profile_id=&start=0&limit=20
+func (h *appealsHandler) Decisions(c echo.Context) error {
+	viewer := getViewer(c)
+	if err := h.Perms.CanReport(viewer); err != nil {
+		return c.NoContent(http.StatusForbidden)
+	}
+	limit, offset := page(c)
+
+	personID := viewer.ID
+	var profiles []int64
+	if raw := c.QueryParam("profile_id"); raw != "" {
+		id, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || id <= 0 {
+			return c.NoContent(http.StatusBadRequest)
+		}
+		if len(h.administered(viewer.ID, []int64{id})) == 0 {
+			return c.NoContent(http.StatusForbidden)
+		}
+		personID, profiles = 0, []int64{id}
+	} else {
+		decided, err := h.Repos.Appeals.DecidedProfiles()
+		if err != nil {
+			log.Println("appeals: decided profiles:", err)
+			return c.NoContent(http.StatusInternalServerError)
+		}
+		profiles = h.administered(viewer.ID, decided)
+	}
+
+	list, total, err := h.Repos.Appeals.Decisions(personID, profiles, limit, offset)
+	if err != nil {
+		log.Println("appeals: decisions:", err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+
+	ids := make([]int64, 0, len(list))
+	for _, d := range list {
+		ids = append(ids, d.TargetID)
+	}
+	mapper := &responses.Mapper{Nodes: h.readNodes(ids)}
+	now := time.Now()
+	items := make([]responses.Decision, 0, len(list))
+	for _, d := range list {
+		items = append(items, mapper.Decision(d, now))
+	}
+
+	return c.JSON(http.StatusOK, libs_responses.List[responses.Decision]{
+		Data:       items,
+		Pagination: libs_responses.Pagination{Limit: limit, Offset: offset, Total: total},
+	})
+}
+
+// Add appeals a decision.
+//
+//	POST /abuse-reports/appeals   { log_id, text }
+//
+//	201  appealed
+//	400  appeal_closed
+//	404  no such decision, one that cannot be appealed, or not the viewer's
+//	409  appealed already
+func (h *appealsHandler) Add(c echo.Context) error {
+	viewer := getViewer(c)
+	if err := h.Perms.CanReport(viewer); err != nil {
+		return c.NoContent(http.StatusForbidden)
+	}
+
+	req := &requests.AppealAdd{}
+	if err := c.Bind(req); err != nil {
+		return c.NoContent(http.StatusBadRequest)
+	}
+	req.Text = strings.TrimSpace(req.Text)
+	if err := c.Validate(req); err != nil {
+		return c.NoContent(http.StatusBadRequest)
+	}
+
+	return h.appeal(c, viewer.ID, req)
+}
+
+// appeal files an appeal for a person, once they are known: signed in, or
+// (item 6) at sign-in to an account they cannot use.
+func (h *appealsHandler) appeal(c echo.Context, personID int64, req *requests.AppealAdd) error {
+	// Anything that is not one of theirs answers as what does not exist,
+	// and so does what cannot be appealed: removal as spam, say.
+	decision, err := h.Repos.Appeals.Decision(req.LogID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return c.NoContent(http.StatusNotFound)
+	}
+	if err != nil {
+		log.Println("appeal: decision:", err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	if !h.concerns(personID, decision) {
+		return c.NoContent(http.StatusNotFound)
+	}
+	if decision.Appeal != nil {
+		return c.JSON(http.StatusConflict, libs_responses.Refusal{Error: "appealed_already"})
+	}
+	if !time.Now().Before(moderation.AppealEndsAt(decision.CreatedAt)) {
+		return c.JSON(http.StatusBadRequest, libs_responses.Refusal{Error: "appeal_closed"})
+	}
+
+	id, err := h.Repos.Appeals.Add(entities.Appeal{LogID: decision.ID, PersonID: personID, Text: req.Text})
+	if errors.Is(err, repositories.ErrAppealed) {
+		return c.JSON(http.StatusConflict, libs_responses.Refusal{Error: "appealed_already"})
+	}
+	if err != nil {
+		log.Println("appeal: add:", err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+
+	log.Printf("appeal %d: of decision %d, by %d", id, decision.ID, personID)
+	return c.JSON(http.StatusCreated, responses.AppealAnswer{
+		ID: id, Status: constants.AppealStatusOpen, Text: req.Text, CreatedAt: time.Now().UTC(),
+	})
+}
+
+// mayAnswer is whether an administrator may answer an appeal: one still
+// open, and not of their own decision while another administrator could.
+func (h *appealsHandler) mayAnswer(viewer *libs_entities.Viewer, a *entities.Appeal, others func() int) bool {
+	if a.Status != constants.AppealStatusOpen {
+		return false
+	}
+	if a.Decision == nil || a.Decision.ActorID != viewer.ID {
+		return true
+	}
+	return others() == 0
+}
+
+// otherAdministrators counts, once, the administrators besides the viewer.
+func (h *appealsHandler) otherAdministrators(viewerID int64) func() int {
+	count, counted := 0, false
+	return func() int {
+		if !counted {
+			var err error
+			if count, err = h.Repos.Appeals.OtherAdministrators(viewerID); err != nil {
+				// Not knowing, the rule holds: somebody else answers.
+				log.Println("appeals: other administrators:", err)
+				count = 1
+			}
+			counted = true
+		}
+		return count
+	}
+}
+
+// appealNodeIDs are the nodes an appeal shows: who appealed, what the
+// decision was about, who made it and who answered.
+func appealNodeIDs(list ...*entities.Appeal) []int64 {
+	var ids []int64
+	for _, a := range list {
+		ids = append(ids, a.PersonID, a.DecidedBy)
+		if a.Decision != nil {
+			ids = append(ids, a.Decision.TargetID, a.Decision.ActorID)
+		}
+	}
+	return ids
+}
+
+// Browse lists appeals of one status, newest first.
+//
+//	GET /abuse-reports/appeals?status=open&start=0&limit=20
+func (h *appealsHandler) Browse(c echo.Context) error {
+	viewer := getViewer(c)
+	if err := h.Perms.CanBrowseCases(viewer); err != nil {
+		return c.NoContent(http.StatusForbidden)
+	}
+
+	status := c.QueryParam("status")
+	if status == "" {
+		status = constants.AppealStatusOpen
+	}
+	if !slices.Contains(constants.AppealStatuses, status) {
+		return c.NoContent(http.StatusBadRequest)
+	}
+	limit, offset := page(c)
+
+	list, err := h.Repos.Appeals.Browse(status, limit, offset)
+	if err != nil {
+		log.Println("appeals browse:", err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	total, err := h.Repos.Appeals.Count(status)
+	if err != nil {
+		log.Println("appeals browse: count:", err)
+	}
+
+	mapper := &responses.Mapper{Nodes: h.readNodes(appealNodeIDs(list...))}
+	others := h.otherAdministrators(viewer.ID)
+	now := time.Now()
+	items := make([]responses.Appeal, 0, len(list))
+	for _, a := range list {
+		items = append(items, mapper.Appeal(a, now, h.mayAnswer(viewer, a, others)))
+	}
+
+	return c.JSON(http.StatusOK, libs_responses.List[responses.Appeal]{
+		Data:       items,
+		Pagination: libs_responses.Pagination{Limit: limit, Offset: offset, Total: total},
+	})
+}
+
+func (h *appealsHandler) readAppeal(c echo.Context) (*entities.Appeal, int) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil || id <= 0 {
+		return nil, http.StatusBadRequest
+	}
+	a, err := h.Repos.Appeals.Read(id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, http.StatusNotFound
+	}
+	if err != nil {
+		log.Println("appeal read:", err)
+		return nil, http.StatusInternalServerError
+	}
+	return a, http.StatusOK
+}
+
+// Read is one appeal, with its decision, who made it, and who appealed.
+//
+//	GET /abuse-reports/appeals/:id
+func (h *appealsHandler) Read(c echo.Context) error {
+	viewer := getViewer(c)
+	if err := h.Perms.CanBrowseCases(viewer); err != nil {
+		return c.NoContent(http.StatusForbidden)
+	}
+	a, status := h.readAppeal(c)
+	if a == nil {
+		return c.NoContent(status)
+	}
+	mapper := &responses.Mapper{Nodes: h.readNodes(appealNodeIDs(a))}
+	return c.JSON(http.StatusOK,
+		mapper.Appeal(a, time.Now(), h.mayAnswer(viewer, a, h.otherAdministrators(viewer.ID))))
+}
+
+// Reject turns an appeal down; the decision stands.
+//
+//	POST /abuse-reports/appeals/:id/reject   { note }
+//
+//	204  rejected
+//	403  own_decision: another administrator answers it
+//	409  answered already
+func (h *appealsHandler) Reject(c echo.Context) error {
+	viewer := getViewer(c)
+	if err := h.Perms.CanDecideCases(viewer); err != nil {
+		return c.NoContent(http.StatusForbidden)
+	}
+
+	req := &requests.AppealReject{}
+	if err := c.Bind(req); err != nil {
+		return c.NoContent(http.StatusBadRequest)
+	}
+	req.Note = strings.TrimSpace(req.Note)
+	if err := c.Validate(req); err != nil {
+		return c.NoContent(http.StatusBadRequest)
+	}
+
+	a, status := h.readAppeal(c)
+	if a == nil {
+		return c.NoContent(status)
+	}
+	if a.Status != constants.AppealStatusOpen {
+		return c.JSON(http.StatusConflict, libs_responses.Refusal{Error: "answered_already"})
+	}
+	if !h.mayAnswer(viewer, a, h.otherAdministrators(viewer.ID)) {
+		return c.JSON(http.StatusForbidden, libs_responses.Refusal{Error: "own_decision"})
+	}
+
+	rejected, err := h.Repos.Appeals.Reject(a.ID, viewer.ID, req.Note)
+	if err != nil {
+		log.Println("appeal reject:", err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	if !rejected {
+		return c.JSON(http.StatusConflict, libs_responses.Refusal{Error: "answered_already"})
+	}
+
+	log.Printf("appeal %d: rejected by %d", a.ID, viewer.ID)
+	h.answered(viewer, a, moderation.AppealRejected, req.Note)
+	return c.NoContent(http.StatusNoContent)
+}
+
+// answered logs the answer to an appeal and tells whoever appealed.
+func (h *appealsHandler) answered(viewer *libs_entities.Viewer, a *entities.Appeal, action, note string) {
+	if h.Repos.ModerationLog != nil {
+		h.Repos.ModerationLog.Log(moderation.Entry{
+			ActorID: viewer.ID, Action: action,
+			TargetType: moderation.TargetAppeal, TargetID: a.ID, TargetName: a.Decision.TargetName,
+			SubjectID: a.PersonID,
+			Details: map[string]any{
+				"log_id": a.LogID, "decision": a.Decision.Action, "note": note,
+			},
+		})
+	}
+
+	if h.Publisher == nil {
+		return
+	}
+	payload := &event.EventPayload{
+		Name:             event.EventAppealAnswered,
+		SourceService:    constants.ServiceName,
+		SubjectID:        a.PersonID,
+		SubjectType:      libs_constants.NodeActorPersonEntityType,
+		ObjectID:         a.ID,
+		ObjectType:       moderation.TargetAppeal,
+		TargetID:         a.Decision.TargetID,
+		TargetType:       a.Decision.TargetType,
+		ViewerID:         viewer.ID,
+		ViewerPersonType: viewer.PersonType,
+		ModerationID:     a.LogID,
+	}
+	if err := h.Publisher.Publish(payload, payload.Name); err != nil {
+		log.Println("announcing an appeal's answer:", err)
+	}
+}

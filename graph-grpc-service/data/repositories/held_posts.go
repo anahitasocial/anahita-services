@@ -20,7 +20,8 @@ type HeldPostsRepoInterface interface {
 	// held before, stays in that hold.
 	Hold(postID, logID int64, until time.Time) ([]*entities.AnahitaNode, error)
 
-	// Due are the holds whose time has run out, the oldest first.
+	// Due are the holds whose time has run out, the oldest first: not
+	// those whose appeal is open.
 	Due(before time.Time, limit int) ([]int64, error)
 
 	// Release forgets a hold, its nodes turned on again when on.
@@ -93,11 +94,19 @@ VALUES
 	return held, nil
 }
 
+// A hold whose appeal is still open is kept until it is answered, past
+// its time (the appeals table, abuse-report-service's).
 const heldPostsDue = `
 SELECT hold_id
 FROM held_posts
 WHERE node_id = hold_id
   AND appeal_ends_at <= ?
+  AND NOT EXISTS (
+        SELECT 1
+        FROM appeals
+        WHERE appeals.log_id = held_posts.log_id
+          AND appeals.status = 'open'
+      )
 ORDER BY appeal_ends_at ASC, hold_id ASC
 LIMIT ?`
 

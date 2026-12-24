@@ -127,3 +127,37 @@ func TestTheSweeperDeletesWhatWasHeldOnceItsTimeIsOver(t *testing.T) {
 		t.Error("the holds left are not the one whose time is not over")
 	}
 }
+
+// A hold whose appeal is open is kept past its time, until the appeal is
+// answered; a rejected one is swept.
+func TestAHoldWithAnOpenAppealIsNotDue(t *testing.T) {
+	db := purgeTestDB(t)
+	seedPurgeFixture(t, db)
+	for _, table := range []string{"held_posts", "appeals"} {
+		if _, err := db.Exec(`DELETE FROM ` + table); err != nil {
+			t.Fatal(err)
+		}
+	}
+	repo := repositories.NewHeldPostsRepo(db)
+	if _, err := repo.Hold(13, 7, time.Now().Add(-time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO appeals (log_id, person_id, text, status, created_at)
+VALUES (7, 1, 'It was on topic', 'open', NOW())`); err != nil {
+		t.Fatal(err)
+	}
+
+	if due, err := repo.Due(time.Now(), 10); err != nil || len(due) != 0 {
+		t.Fatalf("open appeal: due %v %v", due, err)
+	}
+
+	if _, err := db.Exec(`UPDATE appeals SET status = 'rejected' WHERE log_id = 7`); err != nil {
+		t.Fatal(err)
+	}
+	if due, err := repo.Due(time.Now(), 10); err != nil || len(due) != 1 || due[0] != 13 {
+		t.Fatalf("rejected: due %v %v", due, err)
+	}
+	if _, err := db.Exec(`DELETE FROM appeals`); err != nil {
+		t.Fatal(err)
+	}
+}

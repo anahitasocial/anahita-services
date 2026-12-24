@@ -22,6 +22,8 @@ import (
 
 type fakeModerationLog struct {
 	asked *repositories.ModerationLogFilter
+	// An appeal's answer.
+	status, note string
 }
 
 func (f *fakeModerationLog) Log(moderation.Entry) {}
@@ -35,6 +37,10 @@ func (f *fakeModerationLog) Browse(filter repositories.ModerationLogFilter, limi
 }
 
 func (f *fakeModerationLog) Actors() ([]int64, error) { return []int64{42}, nil }
+
+func (f *fakeModerationLog) Answer(appealID int64) (string, string, error) {
+	return f.status, f.note, nil
+}
 
 func (f *fakeModerationLog) Why(id int64) (lib_entities.Moderation, error) {
 	return lib_entities.Moderation{Rule: "Be kind", Reason: "Insults in replies."}, nil

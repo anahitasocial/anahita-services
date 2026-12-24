@@ -59,7 +59,7 @@ type Target struct {
 }
 
 // Decision is what the server's administrators decided, that a
-// notification of type `moderated` tells of (roadmap row 158 of
+// notification of type `moderated` or `appeal_answered` tells of (roadmap row 158 of
 // anahita-web). Who decided is not said.
 type Decision struct {
 	// Its id: the entry's in the moderation log.
@@ -81,6 +81,10 @@ type Decision struct {
 	Rule string `json:"rule,omitempty"`
 	// When it was decided.
 	CreatedAt time.Time `json:"created_at"`
+	// Its appeal, once there is one: `open`, `accepted` or `rejected`.
+	Appeal string `json:"appeal,omitempty"`
+	// What the administrator said in answer to it.
+	AppealNote string `json:"appeal_note,omitempty"`
 }
 
 // NotificationItem is something the viewer is told of.
@@ -106,8 +110,9 @@ type NotificationItem struct {
 	// One a Hide filter matches is not sent (roadmap row 211 of
 	// anahita-web).
 	Filtered []an_entities.FilterMatch `json:"filtered,omitempty"`
-	// The decision it tells of, for one of type `moderated`; its object is
-	// then the decision's entry, of type `moderation-log`.
+	// The decision it tells of, for one of type `moderated` or
+	// `appeal_answered`; its object is then the decision's entry, of type
+	// `moderation-log`.
 	Decision *Decision `json:"decision,omitempty"`
 	// When it was made.
 	CreatedAt time.Time `json:"created_at"`
@@ -280,5 +285,7 @@ func mapDecision(decision *entities.Decision) *Decision {
 		Reason:     decision.Reason,
 		Rule:       decision.Rule,
 		CreatedAt:  decision.CreatedAt,
+		Appeal:     decision.AppealStatus,
+		AppealNote: decision.AppealNote,
 	}
 }

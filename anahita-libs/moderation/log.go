@@ -47,6 +47,7 @@ const (
 	TargetOAuthClient    = "oauth-client"
 	TargetSigningKey     = "signing-key"
 	TargetCase           = "case"
+	TargetAppeal         = "appeal"
 	TargetSignup         = "signup-request"
 	TargetSignInEntry    = "sign-in-entry"
 	TargetSite           = "site"

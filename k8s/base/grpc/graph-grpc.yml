@@ -30,6 +30,14 @@ spec:
                   name: anahita-config
                   key: ACCOUNT_GRACE_DAYS
                   optional: true
+            # How long a decision can be appealed, and a post an administrator
+            # deleted kept: 20 days unless said.
+            - name: APPEAL_DAYS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: APPEAL_DAYS
+                  optional: true
             # How new an account must be to be removed as spam: 30 days unless said.
             - name: SPAM_REMOVAL_MAX_DAYS
               valueFrom:

@@ -29,6 +29,13 @@ spec:
                 configMapKeyRef:
                   name: anahita-config
                   key: ENV
+            # How long a decision can be appealed: 20 days unless said.
+            - name: APPEAL_DAYS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: APPEAL_DAYS
+                  optional: true
             # Mutual TLS on the calls to the gRPC services. Unset means on,
             # except with ENV=dev.
             - name: GRPC_TLS

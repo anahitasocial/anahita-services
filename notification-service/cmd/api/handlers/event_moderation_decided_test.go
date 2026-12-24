@@ -97,3 +97,55 @@ func (a *remoteActors) Read(id int64, viewer *an_entities.Viewer) (*an_entities.
 	}
 	return node, nil
 }
+
+// An appeal's answer is told to whoever appealed, about the profile the
+// decision was about, and never to the administrator who answered.
+func TestAnAppealsAnswerIsToldToWhoeverAppealed(t *testing.T) {
+	const (
+		sheppard, mckay, weir = 1, 2, 3
+		atlantis, entry       = 50, 7
+	)
+	group := "node.actor.group-service.group.v1"
+	actors := &mentionActors{kinds: map[int64]string{
+		sheppard: constants.NodeActorPersonEntityType,
+		mckay:    constants.NodeActorPersonEntityType,
+		atlantis: group,
+	}}
+	tell := func(p *event.EventPayload) []*entities.Notification {
+		t.Helper()
+		kept := &keptNotifications{}
+		h := &eventHandler{Env: &Env{
+			Srv: &services.Services{
+				SocialgraphGRPC: &mutingRelations{},
+				ActorsGRPC:      &remoteActors{mentionActors: actors},
+			},
+			Repos: &repositories.Repositories{Notifications: kept},
+		}}
+		p.Name = event.EventAppealAnswered
+		p.SourceService = "abuse-report-service"
+		p.ObjectType = moderation.TargetAppeal
+		p.ObjectID = 4
+		if err := h.HandleEvents(p); err != nil {
+			t.Fatal(err)
+		}
+		return kept.made
+	}
+
+	made := tell(&event.EventPayload{SubjectID: sheppard, ModerationID: entry,
+		TargetID: 900, TargetType: "node.medium.text-service.note.v1", ViewerID: weir})
+	if len(made) != 1 || made[0].RecipientID != sheppard || made[0].Type != NotificationTypeAppealAnswered ||
+		made[0].Object.ID != entry || made[0].Object.Type != moderation.EntryType || made[0].Subject.ID != sheppard {
+		t.Fatalf("a post's author: %+v", made)
+	}
+
+	made = tell(&event.EventPayload{SubjectID: mckay, ModerationID: entry,
+		TargetID: atlantis, TargetType: group, ViewerID: weir})
+	if len(made) != 1 || made[0].RecipientID != mckay || made[0].Subject.ID != atlantis {
+		t.Fatalf("a group's admin: %+v", made)
+	}
+
+	if made = tell(&event.EventPayload{SubjectID: weir, ModerationID: entry,
+		TargetID: 900, TargetType: "node.medium.text-service.note.v1", ViewerID: weir}); len(made) != 0 {
+		t.Fatalf("the administrator who answered: %+v", made)
+	}
+}
