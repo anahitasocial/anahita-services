@@ -423,7 +423,7 @@ not on the fediverse yet.
 | Followed from elsewhere, with no rules | At once, as a person is, and `Accept` is sent |
 | Followed from elsewhere, with rules | Asked, and the request waits for its admins, who read the rules for whoever asks: somebody elsewhere cannot agree to them here. Accepted, their server is sent `Accept`; declined, `Reject`. A `Follow` sent again while it waits waits as the same request; an `Undo` takes it back |
 | Named in a post here | A link to the group and a `Mention`, as a person is |
-| A post in it | Its author's, when they are on the fediverse: their `Create` to their followers' servers, with the group as its `audience`, in `to` and as a `Mention`; and the group's `Announce` of that `Create`, whole inside it, to the group's followers' servers. A reply in its thread the same way, the group in `cc` |
+| A post in it | Its author's, when they are on the fediverse: their `Create` to their followers' servers, with the group as its `audience`, in `to` and as a `Mention`, its handle at the end of the words unless they name it already; and the group's `Announce` of that `Create`, whole inside it, to the group's followers' servers. A reply in its thread the same way, the group in `cc` |
 | A post in it changed or deleted | The author's `Update` or `Delete` to their followers' servers, and the group's `Announce` of it to the group's, as Lemmy and Pixelfed read a group's. Which group repeated a post is kept (`activitypub_group_announces`), so that its `Delete` is repeated after the post is gone |
 | What stays here | A post by somebody not on the fediverse, a topic, and a collection or a timeline in it; and everything posted in it while the group is off the fediverse or not public |
 | Posted in from elsewhere | A `Note`, a `Page` or an `Article`, NodeBB's topic, that names the group as its `audience`, in `to` or in `cc`, public, from somebody who follows the group, whom it has not blocked, while not only its admins post: kept as the group's, written by them, and repeated by the group to its followers' servers, as they sent it, whole inside its `Announce`. From anybody else it is not kept in the group, and is what it would have been without it: kept on their own profile only when somebody here follows them |
@@ -695,8 +695,10 @@ followers there do (roadmap row 73):
 
 It goes out as any post of theirs goes ([Posts going out](#posts-going-out)),
 with the group as its `audience`, in `to` beside the public, and named as
-mentioned, as Lemmy, Pixelfed and NodeBB find a group's posts and Mastodon
-shows where it was posted. It is sent to their followers' servers and to the
+mentioned, as Lemmy, Pixelfed and NodeBB find a group's posts. Its words end
+with the group's handle as a mention, unless they name the group already:
+Mastodon, which knows no groups, shows a mention only where the words have
+it, and so shows where it was posted. It is sent to their followers' servers and to the
 group's inbox, which repeats it to the group's followers; a change or a
 deletion reaches the group too. Not while the group's server is refused.
 

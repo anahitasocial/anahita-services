@@ -323,9 +323,11 @@ func (n *Note) Answering(what, actor, handle string) *Note {
 // InGroup has the note posted in a group of another server (FEP-1b12;
 // roadmap row 73): the group is its audience and among those it is
 // addressed to, as Lemmy, Pixelfed and NodeBB find a group's posts. A post
-// is addressed to the group and names it as mentioned, so that Mastodon and
-// the like show where it was posted; a reply in the group's thread has it
-// in cc, beside whoever it answers.
+// is addressed to the group and names it as mentioned, at the end of its
+// words too, unless they name it already: Mastodon and the like, which know
+// no groups, show a mention only where the words have it, and so show
+// where it was posted. A reply in the group's thread has it in cc, beside
+// whoever it answers, and its words are left as they are.
 func (n *Note) InGroup(group, handle string) *Note {
 	n.Audience = group
 	if n.InReplyTo != "" {
@@ -337,7 +339,34 @@ func (n *Note) InGroup(group, handle string) *Note {
 	if !slices.Contains(n.To, group) {
 		n.To = append(n.To, group)
 	}
+	if !n.mentions(group) {
+		n.endWithMention(group, handle)
+	}
 	return n.WithPeople([]federation.Named{{Name: handle, Href: group}})
+}
+
+// mentions says whether the note names `actor` as mentioned already.
+func (n *Note) mentions(actor string) bool {
+	for _, tag := range n.Tag {
+		if tag.Type == "Mention" && tag.Href == actor {
+			return true
+		}
+	}
+	return false
+}
+
+// endWithMention ends the post's words with a paragraph that names `actor`,
+// marked up as a mention is in its words (federation.ToHTML), in every
+// language they are in. `handle` is @name@server; the name alone is shown,
+// as Mastodon shows one.
+func (n *Note) endWithMention(actor, handle string) {
+	name, _, _ := strings.Cut(strings.TrimPrefix(handle, "@"), "@")
+	mention := fmt.Sprintf(`<p><span class="h-card"><a href="%s" class="u-url mention">@<span>%s</span></a></span></p>`,
+		html.EscapeString(actor), html.EscapeString(name))
+	n.Content += mention
+	for language, words := range n.ContentMap {
+		n.ContentMap[language] = words + mention
+	}
 }
 
 // WithPeople names who is in a photo or a video as mentioned (roadmap row

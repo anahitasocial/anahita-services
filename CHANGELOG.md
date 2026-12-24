@@ -19,6 +19,13 @@ Releases before v1.0.17 are described on GitHub, under
   licence; the documentation is under Creative Commons Attribution 4.0
   (`LICENSE-DOCS`). The services stay under the AGPL.
 
+### Fixed
+
+- A post in a group, here or on another server, ends with the group's
+  handle when it goes out, unless its words name the group already, so
+  that Mastodon, which knows no groups, shows where it was posted. Replies
+  are sent as before.
+
 ## v1.18.3 Birth, 2026-12-19
 
 ### Upgrading
