@@ -9,6 +9,8 @@ import (
 
 	"auth/config"
 	"auth/data/entities"
+
+	lib_entities "anahita-libs/data/entities"
 	"auth/data/repositories"
 	"auth/data/services"
 	authrequests "auth/requests"
@@ -206,6 +208,16 @@ func everyNotification(n *Notifiers) []struct {
 		}},
 		{"GroupLifecycle.EmailGroupRestored", func() error {
 			return n.GroupLifecycle.EmailGroupRestored(user, "Cycling Club", "cycling-club")
+		}},
+		// Why: a rule and words, words alone, and nothing.
+		{"Moderation.EmailDisabled", func() error {
+			return n.Moderation.EmailDisabled(user, lib_entities.Moderation{Rule: "Be kind", Reason: "Insults in replies."})
+		}},
+		{"Moderation.EmailDeleted", func() error {
+			return n.Moderation.EmailDeleted(user, time.Now(), lib_entities.Moderation{Reason: "Spam"})
+		}},
+		{"Moderation.EmailGroupDeleted", func() error {
+			return n.Moderation.EmailGroupDeleted(user, "Cycling Club", "cycling-club", lib_entities.Moderation{})
 		}},
 		{"WebAuthn.EmailPasskeyAdded", func() error {
 			return n.WebAuthn.EmailPasskeyAdded(user, "iCloud Keychain")

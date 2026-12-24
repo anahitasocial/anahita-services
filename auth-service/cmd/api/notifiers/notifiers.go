@@ -97,6 +97,7 @@ type Notifiers struct {
 	UsernameChange *usernameChangeNotifier
 	Signup         *signupNotifier
 	GroupLifecycle *groupLifecycleNotifier
+	Moderation     *moderationNotifier
 	Reauth         *reauthNotifier
 	Totp           *totpNotifier
 	WebAuthn       *webAuthnNotifier
@@ -112,6 +113,7 @@ func NewNotifiers(env *Env) *Notifiers {
 		UsernameChange: newUsernameChangeNotifier(env),
 		Signup:         newSignupNotifier(env),
 		GroupLifecycle: newGroupLifecycleNotifier(env),
+		Moderation:     newModerationNotifier(env),
 		Reauth:         newReauthNotifier(env),
 		Totp:           newTotpNotifier(env),
 		WebAuthn:       newWebAuthnNotifier(env),

@@ -211,9 +211,13 @@ func (h *mediumHandler) Edit(ctx context.Context, req *graphpb.MediumEditRequest
 	// whether it is published say.
 	h.recountCitedBy(node.ID)
 
-	// A warning the administrators gave it, or took off.
+	// A warning the administrators gave it, or took off. One that was
+	// logged tells its author as a decision (roadmap row 158); one that was
+	// not, given by an administrator who is an admin of the group it is in,
+	// as a warning.
+	var decided int64
 	if warned {
-		moderatedBy(h.env, req.Viewer, node, moderation.WarningSet,
+		decided = moderatedBy(h.env, req.Viewer, node, moderation.WarningSet,
 			map[string]any{"warning": node.Warning})
 	} else if warnedBefore && !node.WarningByModerator {
 		moderatedBy(h.env, req.Viewer, node, moderation.WarningRemoved,
@@ -264,7 +268,7 @@ func (h *mediumHandler) Edit(ctx context.Context, req *graphpb.MediumEditRequest
 		}
 	}()
 
-	if warned {
+	if warned && decided == 0 {
 		go h.announceWarned(node, viewer)
 	}
 

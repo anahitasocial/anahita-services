@@ -48,6 +48,9 @@ func startEventListerner(h *handlers.Handlers, config *config.Config) error {
 		event.RemoteMovedTopic,
 		// A post given a content warning by the administrators.
 		event.EventMediumWarned,
+		// A decision of the administrators that can be appealed (roadmap
+		// row 158 of anahita-web).
+		event.EventModerationDecided,
 		// A profile's verified domain lapsed (roadmap row 63 of anahita-web).
 		event.EventDomainLapsed,
 		// An import from Bluesky ended, for whoever asked for it.

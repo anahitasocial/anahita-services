@@ -61,10 +61,13 @@ archived one stays.
 
 - A **person** restores their account by signing in within 30 days. They are
   emailed when the deletion is scheduled, with the date it becomes final.
+  Deleted by the server's administrators, the email says so, and why, and
+  that they may appeal by signing in ([Moderation log](moderation-log.md#who-is-told)).
 - A **group** cannot sign in, so one of its administrators restores it from
   the group's settings. The group's administrators are emailed when it is
   deleted and when it is restored: each whose own account is enabled, but
-  not the one who did it.
+  not the one who did it. Deleted by the server's administrators, the email
+  says so, and why.
 
 After 30 days the [sweeper](#the-sweeper) purges it.
 

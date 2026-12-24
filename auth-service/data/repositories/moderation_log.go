@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"anahita-libs/data/entities"
 	"anahita-libs/moderation"
 )
 
@@ -20,6 +21,9 @@ type ModerationLogInterface interface {
 	// Actors is who appears in the log as having done something, the most
 	// recent first.
 	Actors() ([]int64, error)
+	// Why is the reason and the rule an entry keeps, when the administrator
+	// gave them (roadmap row 158 of anahita-web).
+	Why(id int64) (entities.Moderation, error)
 }
 
 // ModerationLogFilter narrows the log. Zero values narrow nothing.
@@ -153,4 +157,20 @@ func (r *moderationLog) Actors() ([]int64, error) {
 		ids = append(ids, id)
 	}
 	return ids, rows.Err()
+}
+
+const moderationLogDetails = `
+SELECT details
+FROM moderation_log
+WHERE id = ?`
+
+func (r *moderationLog) Why(id int64) (entities.Moderation, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+
+	var details sql.NullString
+	if err := r.db.QueryRowContext(ctx, moderationLogDetails, id).Scan(&details); err != nil {
+		return entities.Moderation{}, err
+	}
+	return moderation.WhyOf(details.String), nil
 }

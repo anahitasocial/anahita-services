@@ -63,34 +63,41 @@ INSERT INTO moderation_log
 VALUES
   (?, ?, ?, ?, ?, ?, ?, ?)`
 
-// Write keeps an entry, or says why it could not.
-func Write(ctx context.Context, db *sql.DB, entry Entry) error {
+// Write keeps an entry and answers its id, or says why it could not.
+func Write(ctx context.Context, db *sql.DB, entry Entry) (int64, error) {
 	details := ""
 	if len(entry.Details) > 0 {
 		raw, err := json.Marshal(entry.Details)
 		if err != nil {
-			return err
+			return 0, err
 		}
 		details = string(raw)
 	}
-	_, err := db.ExecContext(ctx, insert,
+	result, err := db.ExecContext(ctx, insert,
 		entry.ActorID, entry.Action, entry.TargetType, nullable(entry.TargetID),
 		cut(entry.TargetName), nullable(entry.SubjectID), details, time.Now().UTC())
-	return err
+	if err != nil {
+		return 0, err
+	}
+	return result.LastInsertId()
 }
 
-// Log keeps an entry once the change it records has succeeded. A failure
-// to write is logged, and does not undo the change: the change happened.
-func Log(db *sql.DB, entry Entry) {
+// Log keeps an entry once the change it records has succeeded, and answers
+// its id: 0 when it could not. A failure to write is logged, and does not
+// undo the change: the change happened.
+func Log(db *sql.DB, entry Entry) int64 {
 	if db == nil {
 		log.Printf("moderation log: no database for %s", entry.Action)
-		return
+		return 0
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if err := Write(ctx, db, entry); err != nil {
+	id, err := Write(ctx, db, entry)
+	if err != nil {
 		log.Printf("moderation log: %s on %s %d: %v", entry.Action, entry.TargetType, entry.TargetID, err)
+		return 0
 	}
+	return id
 }
 
 // NameOf is what a node is called, for the log: a profile's handle, a

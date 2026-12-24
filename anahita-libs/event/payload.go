@@ -23,6 +23,11 @@ type EventPayload struct {
 	// as a person's followers on Bluesky are. The rest of what a follow
 	// does is done.
 	Quiet bool `json:"quiet,omitempty"`
+	// ModerationID is the entry in the moderation log of an
+	// administrator's decision, on what a profile's deletion, archiving or
+	// disabling announces (roadmap row 158 of anahita-web): what the email
+	// that tells of it reads the reason from. 0 when it was not one.
+	ModerationID int64 `json:"moderation_id,omitempty"`
 }
 
 // What an event says was done: the word before its version, as "added" in
@@ -40,6 +45,7 @@ const (
 	ActionReminded  = "reminded"
 	ActionDeclined  = "declined"
 	ActionRestored  = "restored"
+	ActionDisabled  = "disabled"
 	ActionSaved     = "saved"
 	ActionRsvp      = "rsvp"
 )

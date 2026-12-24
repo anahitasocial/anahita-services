@@ -90,9 +90,11 @@ who is not the post's author may change any post's, a reply or one from
 another server too, and what they give is marked `warning_by_moderator`.
 Taking it off takes the mark with it.
 
-1. **Its author is told,** by a `medium_warned` notification that no choice
-   turns off and that does not name the administrator
-   ([Notifications](notifications.md)).
+1. **Its author is told,** by a `moderated` notification that no choice
+   turns off, with the reason, and that does not name the administrator
+   ([Moderation log](moderation-log.md#who-is-told)). A warning given by an
+   administrator who is an admin of the group the post is in is not
+   logged, and is told by `medium_warned` ([Notifications](notifications.md)).
 2. **Its author cannot change it or take it off:** they are answered 403
    `warning_not_allowed`, unless they ask for the warning it already has.
    The web app does not offer them the choice on such a post, and they
@@ -259,7 +261,7 @@ this was built keeps what it was kept with until it is next changed there.
 | Sent to the fediverse | `activitypub-service/ap/note.go` (`WithWarning`), its words from `entities.WarningSaid` |
 | Sent to Bluesky | `atproto-service/bsky/outgoing.go` (`WithLabel`), its label from `entities.WarningLabel` |
 | Made with AI | `anahita-libs/data/entities/warning.go` (`WarningAI`, `WarningHides`, `WarningChoiceDefaultFor`); `src/utils/madeWithAI.js` (anahita-web) |
-| A moderator's warning | `anahita-libs/handlers/warning.go` (`IsWarningModerator`, `SetWarningBy`); the event `moderation.medium.warned.v1` from `graph-grpc-service/cmd/server/handlers/medium.go` (`announceWarned`); `notification-service/cmd/api/handlers/event_medium_warned.go`; the reason in `abuse-report-service/data/reasons/reasons.json` |
+| A moderator's warning | `anahita-libs/handlers/warning.go` (`IsWarningModerator`, `SetWarningBy`); the event `moderation.decided.v1`, or `moderation.medium.warned.v1` when it was not logged, from `graph-grpc-service/cmd/server/handlers/medium.go` (`announceWarned`); `notification-service/cmd/api/handlers/event_moderation_decided.go` and `event_medium_warned.go`; the reason in `abuse-report-service/data/reasons/reasons.json` |
 | Each reader's choices | `anahita-libs/data/entities/warning.go` (`WarningChoices`); `graph-grpc-service/data/repositories/content_preferences.go`; `actor-service/cmd/api/handlers/person_content_preferences.go` |
 | The web app | `src/utils/warnings.js`, `src/utils/contentChoices.js`, `src/containers/actors/Settings/ContentChoices.jsx`, `src/components/ContentWarningDialog.jsx`, `ContentWarningButton.jsx`, `WarningCover.jsx`, `src/containers/controls/medium/ContentWarning.jsx` (anahita-web) |
 

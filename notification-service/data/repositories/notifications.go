@@ -7,6 +7,7 @@ import (
 	"time"
 
 	an_const "anahita-libs/constants"
+	"anahita-libs/moderation"
 	"context"
 	"database/sql"
 	"notification/constants"
@@ -92,6 +93,9 @@ func (r *Notification) getBaseSelectQuery() sq.SelectBuilder {
 		// Who, what and where it is about: NULL when there is none, read as 0.
 		"COALESCE(notification.subject_id, 0) AS subject_id",
 		"COALESCE(notification.object_id, 0) AS object_id",
+		// What the object is: a node's type, or a decision's entry in the
+		// moderation log, which is no node (roadmap row 158 of anahita-web).
+		"notification.object_type",
 		"COALESCE(notification.target_id, 0) AS target_id",
 		"COALESCE(notification.comment_id, 0) AS comment_id",
 	}
@@ -189,6 +193,7 @@ func (repo *Notification) Browse(req *requests.NotificationBrowseRequest, viewer
 			&item.IsRead,
 			&item.Subject.ID,
 			&item.Object.ID,
+			&item.Object.Type,
 			&item.Target.ID,
 			&item.CommentID,
 		)
@@ -376,7 +381,7 @@ func (repo *Notification) Add(item *entities.Notification) (int64, error) {
 
 const deleteNotificationsAbout = `
 DELETE FROM notifications
-WHERE object_id = ?
+WHERE (object_id = ? AND object_type <> ?)
     OR comment_id = ?
     OR target_id = ?`
 
@@ -385,7 +390,9 @@ WHERE object_id = ?
 // 2): a post deleted takes its likes, reposts, quotes, mentions and the
 // replies under it; a reply or a repost takes the news of it, kept in
 // comment_id. A notification that leads to nothing is noise. A node's id is
-// the same in every column, so one id finds them all.
+// the same in every column, so one id finds them all. An entry in the
+// moderation log is no node: a decision's notification, whose object it is,
+// is not taken by a node with the same number.
 func (repo *Notification) DeleteAbout(nodeID int64) error {
 	if nodeID <= 0 {
 		return nil
@@ -394,7 +401,7 @@ func (repo *Notification) DeleteAbout(nodeID int64) error {
 	ctx, cancel := context.WithTimeout(context.Background(), repo.dbTimeout)
 	defer cancel()
 
-	_, err := repo.db.ExecContext(ctx, deleteNotificationsAbout, nodeID, nodeID, nodeID)
+	_, err := repo.db.ExecContext(ctx, deleteNotificationsAbout, nodeID, moderation.EntryType, nodeID, nodeID)
 	return err
 }
 
@@ -598,6 +605,7 @@ func (repo *Notification) getItem(q *sq.SelectBuilder) (*entities.Notification, 
 		&item.IsRead,
 		&item.Subject.ID,
 		&item.Object.ID,
+		&item.Object.Type,
 		&item.Target.ID,
 		&item.CommentID,
 	)

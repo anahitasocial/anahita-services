@@ -19,6 +19,18 @@ Releases before v1.0.17 are described on GitHub, under
   breaks, `reason` and `rule` in the body, when what they act on is not
   theirs. Both are kept in the moderation log's details, for appealing
   (roadmap row 158).
+- The person a decision is about is told, with the reason: a `moderated`
+  notification for a post deleted or given a warning, or a profile turned
+  off, deleted or archived, to a group's admins for a group's. A person
+  whose account was turned off is sent an email, and the deletion emails
+  say why when the administrators deleted the account or the group
+  (roadmap row 158).
+
+### Changed
+
+- A content warning an administrator gives is told as `moderated`, with
+  the reason, in place of `medium_warned`, still sent when the warning is
+  not logged (roadmap row 158).
 
 ## v1.18.4 Birth, 2026-12-24
 

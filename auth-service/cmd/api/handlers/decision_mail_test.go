@@ -1,0 +1,70 @@
+package handlers
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+
+	"anahita-libs/event"
+)
+
+// WHAT THIS GUARDS (roadmap row 158 of anahita-web): a decision of the
+// server's administrators is told by email with why. A disabled account
+// cannot read its notifications; a group's admins are told it was the
+// administrators who deleted it, not one of themselves.
+
+func TestADisabledAccountIsToldWhy(t *testing.T) {
+	user := testUser(t, 21, "naomi@example.com", "correct horse battery staple")
+	env := newTestEnv(user)
+	env.Repos.ModerationLog = &fakeModerationLog{}
+	h := newAccountDeletedHandler(env.Env)
+
+	if err := h.HandleEvents(&event.EventPayload{
+		Name:         "node.actor.person.person.disabled.v1",
+		ObjectID:     21,
+		ModerationID: 9,
+	}); err != nil {
+		t.Fatalf("HandleEvents: %v", err)
+	}
+
+	sent := env.Mail.waitFor(t, 1)
+	body := fmt.Sprint(sent[0].Data)
+	if !strings.Contains(sent[0].Subject, "disabled") || !strings.Contains(body, "Insults in replies.") ||
+		!strings.Contains(body, "Be kind") || !strings.Contains(body, "appeal") {
+		t.Errorf("subject %q, body %s", sent[0].Subject, body)
+	}
+}
+
+// Disabled by nobody's decision, as by a person's own deletion: no email
+// from here.
+func TestADisablingThatWasNoDecisionSendsNothing(t *testing.T) {
+	user := testUser(t, 21, "naomi@example.com", "correct horse battery staple")
+	env := newTestEnv(user)
+	h := newAccountDeletedHandler(env.Env)
+
+	_ = h.HandleEvents(&event.EventPayload{Name: "node.actor.person.person.disabled.v1", ObjectID: 21})
+
+	env.Mail.expectNoneMatching(t, "")
+}
+
+func TestAGroupDeletedByTheAdministratorsSaysWhy(t *testing.T) {
+	env, mail := newGroupEnv(t)
+	env.Repos.ModerationLog = &fakeModerationLog{}
+	h := newAccountDeletedHandler(env.Env)
+
+	if err := h.HandleEvents(&event.EventPayload{
+		Name:         "node.actor.group.group.deleted.v1",
+		ObjectID:     4242,
+		ModerationID: 9,
+	}); err != nil {
+		t.Fatalf("HandleEvents: %v", err)
+	}
+
+	for _, m := range mail.waitFor(t, 2) {
+		body := fmt.Sprint(m.Data)
+		if !strings.Contains(m.Subject, "was deleted") || !strings.Contains(body, "the administrators of") ||
+			!strings.Contains(body, "Insults in replies.") {
+			t.Errorf("subject %q, body %s", m.Subject, body)
+		}
+	}
+}

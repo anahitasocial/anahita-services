@@ -31,17 +31,17 @@ func (by By) Administrator() bool {
 		by.PersonType == constants.PersonTypeSuperAdmin)
 }
 
-// Record keeps an entry for what By did to target, when it is moderation.
-// Called once the change has succeeded; a failure is logged and undoes
-// nothing.
-func Record(db *sql.DB, repos *repositories.Repositories, by By, target *entities.AnahitaNode, action string, details map[string]any) {
+// Record keeps an entry for what By did to target, when it is moderation,
+// and answers its id: 0 when nothing was kept. Called once the change has
+// succeeded; a failure is logged and undoes nothing.
+func Record(db *sql.DB, repos *repositories.Repositories, by By, target *entities.AnahitaNode, action string, details map[string]any) int64 {
 	if db == nil || target == nil || !by.Administrator() {
-		return
+		return 0
 	}
 	if !Moderating(repos, by.ID, target) {
-		return
+		return 0
 	}
-	moderation.Log(db, moderation.Entry{
+	return moderation.Log(db, moderation.Entry{
 		ActorID:    by.ID,
 		Action:     action,
 		TargetType: target.Type,

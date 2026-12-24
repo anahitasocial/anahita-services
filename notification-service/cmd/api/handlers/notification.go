@@ -102,7 +102,7 @@ func (h *notificationHandler) Browse(c echo.Context) error {
 				notification.Others[i] = node
 			}
 		}
-		if notification.Object.ID > 0 {
+		if notification.Object.ID > 0 && !isDecision(notification.Object) {
 			if node, ok := nodeIndex[notification.Object.ID]; ok {
 				notification.Object = node
 			}
@@ -121,6 +121,7 @@ func (h *notificationHandler) Browse(c echo.Context) error {
 		resp.Pagination.Total -= uint64(hidden)
 	}
 
+	fillDecisions(h.Env, notifications)
 	batchPresignPaths(h.Env, notifications)
 
 	notificationsResp := &responses.NotificationResponse{}
@@ -220,7 +221,7 @@ func (h *notificationHandler) Edit(c echo.Context) error {
 			notification.Subject = node
 		}
 	}
-	if notification.Object.ID > 0 {
+	if notification.Object.ID > 0 && !isDecision(notification.Object) {
 		if node, ok := nodeIndex[notification.Object.ID]; ok {
 			notification.Object = node
 		}
@@ -230,6 +231,7 @@ func (h *notificationHandler) Edit(c echo.Context) error {
 			notification.Target = node
 		}
 	}
+	fillDecisions(h.Env, []*entities.Notification{notification})
 
 	h.setActions([]*entities.Notification{notification}, viewer)
 
@@ -279,7 +281,11 @@ func (h *notificationHandler) Delete(c echo.Context) error {
 func (h *notificationHandler) keepReadable(items []*entities.Notification, viewer *an_entities.Viewer) ([]*entities.Notification, int) {
 	ids := []int64{}
 	for _, item := range items {
-		ids = append(ids, item.Object.ID, item.CommentID)
+		// A decision, told to whoever it is about, is theirs to read.
+		if !isDecision(item.Object) {
+			ids = append(ids, item.Object.ID)
+		}
+		ids = append(ids, item.CommentID)
 	}
 	readable, err := permissions.CanReadEach(h.Srv.GraphNodeGRPC, ids, viewer)
 	if err != nil {
@@ -290,7 +296,7 @@ func (h *notificationHandler) keepReadable(items []*entities.Notification, viewe
 	kept := make([]*entities.Notification, 0, len(items))
 	gone := []int64{}
 	for _, item := range items {
-		if (item.Object.ID > 0 && !readable[item.Object.ID]) || (item.CommentID > 0 && !readable[item.CommentID]) {
+		if (item.Object.ID > 0 && !isDecision(item.Object) && !readable[item.Object.ID]) || (item.CommentID > 0 && !readable[item.CommentID]) {
 			gone = append(gone, item.ID)
 			continue
 		}

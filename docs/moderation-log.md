@@ -98,6 +98,30 @@ Both may be left out; one too long is answered 400, `reason_invalid`.
 What is said is kept in the entry's `details`, and is what the person it
 was about reads. Anybody else's is dropped.
 
+### Who is told
+
+The five decisions that can be appealed (`moderation.Appealable`):
+`post-deleted`, `warning-set`, `profile-disabled`, `profile-deleted` and
+`profile-archived`. Once one is logged, graph-grpc-service publishes
+`moderation.decided.v1`: its object is the entry, its target what it was
+done to, its subject the person it was about.
+
+1. **Under the bell,** notification-service tells them by a `moderated`
+   notification, with the reason and the rule, and not who decided
+   ([Notifications](notifications.md)). A group's, an event's or a
+   channel's decisions go to its admins. Nobody on another server is told.
+2. **By email,** auth-service tells a person whose account was turned off,
+   who can no longer read the bell: why, and that they may appeal by
+   signing in. A person whose account was deleted, and a group's admins
+   when it was deleted, get the deletion email with why in it, and the
+   line on appealing in place of the one on restoring
+   ([Account lifecycle](account-lifecycle.md#deleting-and-the-30-days)).
+   The event of the deletion or the turning off carries the entry's id,
+   `moderation_id`, that the email reads the reason from.
+
+Signing in to appeal, and the page to appeal from, are being built (roadmap
+row 158); until then a disabled account cannot sign in.
+
 ## Reading it
 
 For administrators and super administrators, with the `actors:read` scope.
@@ -143,5 +167,7 @@ this was built were not recorded anywhere, and are not in the log.
 | --- | --- |
 | The writer, the actions and their kinds | `anahita-libs/moderation` |
 | Who counts as moderating, for profiles and posts | `graph-grpc-service/moderated` |
+| The decisions that can be appealed, and the event | `anahita-libs/moderation/appeals.go`; `moderatedBy` in `graph-grpc-service/cmd/server/handlers/actor.go` |
+| Telling them | `notification-service/cmd/api/handlers/event_moderation_decided.go`, `notification-service/data/repositories/decisions.go`; the emails in `auth-service/cmd/api/notifiers/moderation.go` and `auth-service/messages/moderation.go` |
 | The read routes | `auth-service/cmd/api/handlers/moderation_log.go`, `auth-service/data/repositories/moderation_log.go` |
 | The table | `migration-job/migrations/20261224000001_moderation_log.sql` |

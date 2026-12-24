@@ -372,7 +372,9 @@ func actorLifecycleRoutingKey(format, nodeType, service string) (string, bool) {
 	return fmt.Sprintf(format, srvName, entityName), true
 }
 
-// publishActorLifecycle emits a lifecycle transition for an actor.
+// publishActorLifecycle emits a lifecycle transition for an actor. decided
+// is the entry in the moderation log when it was an administrator's
+// decision, else 0.
 //
 // From HERE rather than from each calling service, because this is where the
 // state actually changes. person-service published its own "deleted" event and
@@ -387,7 +389,7 @@ func actorLifecycleRoutingKey(format, nodeType, service string) (string, bool) {
 // Best-effort and asynchronous. The transition has already committed, and a
 // broker that is down is not a reason to tell the caller their group is still
 // there.
-func (h *actorHandler) publishActorLifecycle(format string, node *entities.AnahitaNode, viewerID int64, viewerType string) {
+func (h *actorHandler) publishActorLifecycle(format string, node *entities.AnahitaNode, viewerID int64, viewerType string, decided int64) {
 	routingKey, ok := actorLifecycleRoutingKey(format, node.Type, node.Service)
 	if !ok {
 		log.Printf("actor lifecycle: cannot derive a routing key from type %q "+
@@ -403,6 +405,7 @@ func (h *actorHandler) publishActorLifecycle(format string, node *entities.Anahi
 		TargetID:         node.ID,
 		ViewerID:         viewerID,
 		ViewerPersonType: viewerType,
+		ModerationID:     decided,
 	}
 
 	go func() {
@@ -467,9 +470,11 @@ func (h *actorHandler) Delete(ctx context.Context, req *graphpb.ActorDeleteReque
 	if req.Viewer != nil {
 		viewerType = req.Viewer.PersonType
 	}
+	// Logged first: an administrator's decision goes with the event, so
+	// that the email that tells of it gives the reason (roadmap row 158).
+	decided := h.moderated(req.Viewer, actor, moderation.ProfileDeleted, nil)
 	h.publishActorLifecycle(
-		event.EventFormatNodeActorDeleted, actor, deletedBy, viewerType)
-	h.moderated(req.Viewer, actor, moderation.ProfileDeleted, nil)
+		event.EventFormatNodeActorDeleted, actor, deletedBy, viewerType, decided)
 
 	return &graphpb.ActorDeleteResponse{}, nil
 }
@@ -526,7 +531,7 @@ func (h *actorHandler) Restore(ctx context.Context, req *graphpb.ActorRestoreReq
 		restoreViewerType = req.Viewer.PersonType
 	}
 	h.publishActorLifecycle(
-		event.EventFormatNodeActorRestored, node, restoredBy, restoreViewerType)
+		event.EventFormatNodeActorRestored, node, restoredBy, restoreViewerType, 0)
 	h.moderated(req.Viewer, node, moderation.ProfileRestored, nil)
 
 	return &graphpb.ActorRestoreResponse{Restored: true}, nil
@@ -882,9 +887,9 @@ func (h *actorHandler) Archive(ctx context.Context, req *graphpb.ActorArchiveReq
 		log.Println("actor archive: audit write failed:", err)
 	}
 
+	decided := h.moderated(req.Viewer, actor, moderation.ProfileArchived, nil)
 	h.publishActorLifecycle(
-		event.EventFormatNodeActorArchived, actor, archivedBy, viewerPersonType(req.Viewer))
-	h.moderated(req.Viewer, actor, moderation.ProfileArchived, nil)
+		event.EventFormatNodeActorArchived, actor, archivedBy, viewerPersonType(req.Viewer), decided)
 
 	return &graphpb.ActorArchiveResponse{Archived: true}, nil
 }
@@ -965,12 +970,12 @@ func (h *actorHandler) SetEnabled(ctx context.Context, req *graphpb.ActorSetEnab
 		log.Println("actor set-enabled: audit write failed:", err)
 	}
 
-	h.publishActorLifecycle(format, actor, changedBy, viewerPersonType(req.Viewer))
+	decision := moderation.ProfileDisabled
 	if req.Enabled {
-		h.moderated(req.Viewer, actor, moderation.ProfileEnabled, nil)
-	} else {
-		h.moderated(req.Viewer, actor, moderation.ProfileDisabled, nil)
+		decision = moderation.ProfileEnabled
 	}
+	decided := h.moderated(req.Viewer, actor, decision, nil)
+	h.publishActorLifecycle(format, actor, changedBy, viewerPersonType(req.Viewer), decided)
 
 	return &graphpb.ActorSetEnabledResponse{Changed: true}, nil
 }
@@ -1113,14 +1118,16 @@ func (h *actorHandler) SetFeatured(ctx context.Context, req *graphpb.ActorSetFea
 }
 
 // moderatedBy records in the moderation log what an administrator of the
-// server did to a profile or a post not theirs; anything else, nothing.
+// server did to a profile or a post not theirs; anything else, nothing. It
+// answers the entry's id, 0 when none was kept.
 //
 // Why, when the administrator said (roadmap row 158), comes with the viewer
 // and goes in the details, as `reason` and `rule`: what the person it was
-// about reads, and appeals.
-func moderatedBy(env *Env, viewer *graphpb.Viewer, target *entities.AnahitaNode, action string, details map[string]any) {
+// about reads, and appeals. A decision that can be appealed is announced,
+// so that they are told.
+func moderatedBy(env *Env, viewer *graphpb.Viewer, target *entities.AnahitaNode, action string, details map[string]any) int64 {
 	if viewer == nil {
-		return
+		return 0
 	}
 	why := entities.Moderation{Reason: viewer.GetModerationReason(), Rule: viewer.GetModerationRule()}
 	if said := why.Details(); len(said) > 0 {
@@ -1131,12 +1138,44 @@ func moderatedBy(env *Env, viewer *graphpb.Viewer, target *entities.AnahitaNode,
 			details[key] = value
 		}
 	}
-	moderated.Record(env.DB, env.Repos,
+	id := moderated.Record(env.DB, env.Repos,
 		moderated.By{ID: viewer.Id, PersonType: viewer.PersonType}, target, action, details)
+	if id > 0 && moderation.Appealable(action) {
+		go announceDecided(env, viewer, target, id)
+	}
+	return id
 }
 
-func (h *actorHandler) moderated(viewer *graphpb.Viewer, target *entities.AnahitaNode, action string, details map[string]any) {
-	moderatedBy(h.env, viewer, target, action, details)
+// announceDecided says an administrator made a decision that can be
+// appealed: the object is its entry in the log.
+func announceDecided(env *Env, viewer *graphpb.Viewer, target *entities.AnahitaNode, entryID int64) {
+	if env.Publisher == nil {
+		return
+	}
+	source := target.Service
+	if source == "" {
+		source = "graph-grpc-service"
+	}
+	payload := &event.EventPayload{
+		Name:             event.EventModerationDecided,
+		SourceService:    source,
+		SubjectID:        moderated.SubjectOf(target),
+		SubjectType:      constants.NodeActorPersonEntityType,
+		ObjectID:         entryID,
+		ObjectType:       moderation.EntryType,
+		TargetID:         target.ID,
+		TargetType:       target.Type,
+		OwnerID:          target.OwnerID,
+		ViewerID:         viewer.Id,
+		ViewerPersonType: viewer.PersonType,
+	}
+	if err := env.Publisher.Publish(payload, payload.Name); err != nil {
+		log.Println("announcing a decision:", err)
+	}
+}
+
+func (h *actorHandler) moderated(viewer *graphpb.Viewer, target *entities.AnahitaNode, action string, details map[string]any) int64 {
+	return moderatedBy(h.env, viewer, target, action, details)
 }
 
 // viewerPersonType reads the type off a possibly-absent viewer.

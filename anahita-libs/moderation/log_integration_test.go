@@ -27,12 +27,15 @@ func TestAnEntryIsKept(t *testing.T) {
 	const name = "social.example (moderation log test)"
 	t.Cleanup(func() { db.Exec(`DELETE FROM moderation_log WHERE target_name = ?`, name) })
 
-	err = Write(context.Background(), db, Entry{
+	id, err := Write(context.Background(), db, Entry{
 		ActorID: 5, Action: ServerLimited, TargetType: TargetServer, TargetName: name,
 		Details: map[string]any{"reason": "Spam"},
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+	if id <= 0 {
+		t.Errorf("the entry's id: got %d", id)
 	}
 	var (
 		action, targetType, details string

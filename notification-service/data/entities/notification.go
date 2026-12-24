@@ -41,10 +41,14 @@ type Notification struct {
 	OthersCount int
 	// The reader's word filters that the post it is about matches (roadmap
 	// row 211 of anahita-web): worked out when it is read, never stored.
-	Filtered  []entities.FilterMatch
+	Filtered []entities.FilterMatch
+	// The decision it tells of, for one whose object is an entry in the
+	// moderation log (roadmap row 158 of anahita-web): read when it is
+	// read, never stored.
+	Decision  *Decision
 	CreatedAt time.Time
-	UpdatedAt   time.Time
-	IsRead      bool
+	UpdatedAt time.Time
+	IsRead    bool
 }
 
 func NewNotification() *Notification {

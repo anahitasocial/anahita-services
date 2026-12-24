@@ -100,7 +100,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">236</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">237</span></li>
 </ul>
 </nav>
 <main>
@@ -18190,6 +18190,23 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
+<div class="route schema" id="schema-notification.Decision" data-search="notification.decision action created_at id reason rule target_id target_name target_type">
+<h3>notification.Decision</h3>
+<p>What the server&#39;s administrators decided, that a notification of type <code>moderated</code> tells of (roadmap row 158 of anahita-web). Who decided is not said.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>action</code> <span class="required">always</span></td><td>string</td><td>What was decided: <code>post-deleted</code>, <code>warning-set</code>, <code>profile-disabled</code>, <code>profile-deleted</code> or <code>profile-archived</code>.</td></tr>
+<tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was decided.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id: the entry&#39;s in the moderation log.</td></tr>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in the administrator&#39;s words, when they said.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The server&#39;s rule it broke, when they chose one.</td></tr>
+<tr><td><code>target_id</code></td><td>integer</td><td>Its id: a post given a warning is there still; one taken down is not.</td></tr>
+<tr><td><code>target_name</code></td><td>string</td><td>What it was called then: a profile&#39;s handle, a post&#39;s title or its opening words.</td></tr>
+<tr><td><code>target_type</code> <span class="required">always</span></td><td>string</td><td>What kind of thing it was done to.</td></tr>
+</tbody>
+</table>
+</div>
 <div class="route schema" id="schema-notification.MarkedRead" data-search="notification.markedread count">
 <h3>notification.MarkedRead</h3>
 <p>How many notifications Mark all read marked.</p>
@@ -18200,7 +18217,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-notification.NotificationItem" data-search="notification.notificationitem actions comment_id created_at filtered id ids is_read object others others_count service subject target type updated_at">
+<div class="route schema" id="schema-notification.NotificationItem" data-search="notification.notificationitem actions comment_id created_at decision filtered id ids is_read object others others_count service subject target type updated_at">
 <h3>notification.NotificationItem</h3>
 <p>Something the viewer is told of.</p>
 <table>
@@ -18209,6 +18226,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>actions</code></td><td>list of string</td><td>What the viewer can do from it, now: <code>answer_request</code> (accept or decline a request to follow that is still waiting), <code>follow</code> (they do not follow whoever did it), <code>reply</code>. Left out when nothing.</td></tr>
 <tr><td><code>comment_id</code></td><td>integer</td><td>The reply or the repost that holds what was done, where it is not the object: the reply to answer, for a reply.</td></tr>
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was made.</td></tr>
+<tr><td><code>decision</code></td><td><a href="#schema-notification.Decision">notification.Decision</a></td><td>The decision it tells of, for one of type <code>moderated</code>; its object is then the decision&#39;s entry, of type <code>moderation-log</code>.</td></tr>
 <tr><td><code>filtered</code></td><td>list of <a href="#schema-FilterMatch">FilterMatch</a></td><td>The reader&#39;s word filters that the post it is about matches, each with the words of it the post has: folded, or its pictures blurred. One a Hide filter matches is not sent (roadmap row 211 of anahita-web).</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
 <tr><td><code>ids</code></td><td>list of integer</td><td>Grouped with it (likes of one post, reposts of one post, follows of one profile): every notification&#39;s id, this one&#39;s first. Reading or deleting it is reading or deleting them all.</td></tr>

@@ -79,10 +79,18 @@ func (h *accountDeletedHandler) HandleEvents(payload *event.EventPayload) error 
 	if parts[3] == "group" {
 		switch action {
 		case event.ActionDeleted:
-			h.notifyGroupAdmins(payload.ObjectID, payload.ViewerID, false)
+			h.notifyGroupAdmins(payload.ObjectID, payload.ViewerID, false, payload.ModerationID)
 		case event.ActionRestored:
-			h.notifyGroupAdmins(payload.ObjectID, payload.ViewerID, true)
+			h.notifyGroupAdmins(payload.ObjectID, payload.ViewerID, true, 0)
 		}
+		return nil
+	}
+
+	// A person the administrators disabled cannot read their notifications:
+	// they are sent an email, with why, and that they may appeal (roadmap
+	// row 158 of anahita-web).
+	if action == event.ActionDisabled && payload.ModerationID > 0 {
+		h.notifyDisabled(payload.ObjectID, payload.ModerationID)
 		return nil
 	}
 
@@ -111,11 +119,21 @@ func (h *accountDeletedHandler) HandleEvents(payload *event.EventPayload) error 
 	// DeletedAt drives the date rather than time.Now(): the event may be
 	// handled late, and a mail naming a purge date a day out from the real
 	// one is worse than no date at all.
+	//
+	// Deleted by the administrators, the email says why, and that signing
+	// in appeals (roadmap row 158 of anahita-web).
 	if user.DeletedAt != nil {
 		deletedAt := *user.DeletedAt
 		notifyUser := *user
+		decided := payload.ModerationID
 		go func() {
-			if err := h.Notif.AccountDelete.EmailScheduled(&notifyUser, deletedAt); err != nil {
+			var err error
+			if decided > 0 {
+				err = h.Notif.Moderation.EmailDeleted(&notifyUser, deletedAt, h.why(decided))
+			} else {
+				err = h.Notif.AccountDelete.EmailScheduled(&notifyUser, deletedAt)
+			}
+			if err != nil {
 				log.Println("account deleted: notification failed:", err)
 			}
 		}()
@@ -149,7 +167,11 @@ func systemViewer() *lib_entities.Viewer {
 // Missing configuration is a no-op rather than a failure. GRAPH_SERVICE_ADDR
 // is optional, and an installation that has not set it should lose this one
 // notification quietly rather than log an error on every group deletion.
-func (h *accountDeletedHandler) notifyGroupAdmins(groupID, byID int64, restored bool) {
+//
+// decided is the administrators' decision in the moderation log, when it
+// was theirs: the email then says so, and why (roadmap row 158 of
+// anahita-web).
+func (h *accountDeletedHandler) notifyGroupAdmins(groupID, byID int64, restored bool, decided int64) {
 	if h.Srv.ActorAdminsGRPC == nil {
 		return
 	}
@@ -189,6 +211,11 @@ func (h *accountDeletedHandler) notifyGroupAdmins(groupID, byID int64, restored 
 		return
 	}
 
+	var why lib_entities.Moderation
+	if decided > 0 {
+		why = h.why(decided)
+	}
+
 	for _, admin := range admins {
 		user, err := h.Repos.Users.ReadByID(admin.ID)
 		if err != nil || user == nil {
@@ -211,10 +238,14 @@ func (h *accountDeletedHandler) notifyGroupAdmins(groupID, byID int64, restored 
 		notifyUser := *user
 		go func() {
 			var err error
-			if restored {
+			switch {
+			case restored:
 				err = h.Notif.GroupLifecycle.EmailGroupRestored(
 					&notifyUser, groupName, groupAlias)
-			} else {
+			case decided > 0:
+				err = h.Notif.Moderation.EmailGroupDeleted(
+					&notifyUser, groupName, groupAlias, why)
+			default:
 				err = h.Notif.GroupLifecycle.EmailGroupDeleted(
 					&notifyUser, groupName, groupAlias)
 			}
@@ -223,6 +254,35 @@ func (h *accountDeletedHandler) notifyGroupAdmins(groupID, byID int64, restored 
 			}
 		}()
 	}
+}
+
+// notifyDisabled tells a person the administrators disabled their account,
+// and why. Never returns an error, as notifyGroupAdmins: mail is not retried.
+func (h *accountDeletedHandler) notifyDisabled(personID, decided int64) {
+	user, err := h.Repos.Users.ReadByID(personID)
+	if err != nil || user == nil || user.Email == "" {
+		// A group or a channel, which has no address of its own.
+		return
+	}
+	notifyUser, why := *user, h.why(decided)
+	go func() {
+		if err := h.Notif.Moderation.EmailDisabled(&notifyUser, why); err != nil {
+			log.Println("account disabled: notification failed:", err)
+		}
+	}()
+}
+
+// why is the reason and the rule the administrators gave for a decision;
+// none when it cannot be read, and the email says they gave none.
+func (h *accountDeletedHandler) why(decided int64) lib_entities.Moderation {
+	if h.Repos == nil || h.Repos.ModerationLog == nil {
+		return lib_entities.Moderation{}
+	}
+	why, err := h.Repos.ModerationLog.Why(decided)
+	if err != nil {
+		log.Printf("a decision's reason, entry %d: %v", decided, err)
+	}
+	return why
 }
 
 // revokeCredentials removes everything the person could sign in or act with.

@@ -49,6 +49,14 @@ const (
 	// any name but deleted for a post to send again.
 	EventMediumWarned = "moderation.medium.warned.v1"
 
+	// An administrator of the server made a decision that can be appealed
+	// (roadmap row 158 of anahita-web; moderation.Appealable): the object
+	// is the entry in the moderation log, of type moderation.EntryType; the
+	// target what it was done to; the subject the person it was about; the
+	// viewer the administrator. Whoever it was about is told, and the
+	// person of an account disabled is sent an email.
+	EventModerationDecided = "moderation.decided.v1"
+
 	// A profile's verified domain lapsed, its proof gone a week (roadmap row
 	// 63 of anahita-web): subject, object and target are the profile, so
 	// that it, or its admins, are told.

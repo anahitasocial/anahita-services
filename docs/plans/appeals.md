@@ -17,7 +17,7 @@ either way.
 | Item | What | Status |
 | --- | --- | --- |
 | 1 | A reason with each decision that can be appealed | ✅ |
-| 2 | Telling the person: the bell, and email for a disabled account | ⬜ |
+| 2 | Telling the person: the bell, and email for a disabled account | ✅ |
 | 3 | A post an administrator deletes is hidden, then swept | ⬜ |
 | 4 | Appeals: the table, the routes, `APPEAL_DAYS` | ⬜ |
 | 5 | Undoing on accept | ⬜ |
@@ -100,8 +100,8 @@ a purge, an account type, featuring, servers, sign-ups.
    choice turns it off, as `medium_warned`, which it replaces. Its link is
    the decision on the Decisions page.
 2. **By email, a disabled account,** which cannot read the bell: auth-service
-   hears the event and sends "Your account on this server is disabled",
-   with the reason and "Sign in to appeal". A profile an administrator
+   hears the event and sends "Your account is disabled", with the
+   reason and a line on appealing by signing in. A profile an administrator
    deleted already gets the deletion email; it gains the reason and the same
    line.
 3. **A group's or an event's,** to its admins, each under their bell. The

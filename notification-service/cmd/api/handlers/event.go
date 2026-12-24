@@ -65,6 +65,12 @@ func (h *eventHandler) HandleEvents(payload *event.EventPayload) error {
 		return h.eventMediumWarned(payload)
 	}
 
+	// The administrators decided something about a person or a profile
+	// here: they, or its admins, are told.
+	if payload.Name == event.EventModerationDecided {
+		return h.eventModerationDecided(payload)
+	}
+
 	// An import from Bluesky ended: whoever asked for it is told.
 	if payload.Name == event.EventBlueskyFollowersImported || payload.Name == event.EventBlueskyFollowsImported {
 		return h.eventBlueskyImported(payload)

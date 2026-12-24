@@ -58,6 +58,31 @@ type Target struct {
 	Title string `json:"title,omitempty"`
 }
 
+// Decision is what the server's administrators decided, that a
+// notification of type `moderated` tells of (roadmap row 158 of
+// anahita-web). Who decided is not said.
+type Decision struct {
+	// Its id: the entry's in the moderation log.
+	ID int64 `json:"id"`
+	// What was decided: `post-deleted`, `warning-set`, `profile-disabled`,
+	// `profile-deleted` or `profile-archived`.
+	Action string `json:"action"`
+	// What kind of thing it was done to.
+	TargetType string `json:"target_type"`
+	// Its id: a post given a warning is there still; one taken down is
+	// not.
+	TargetID int64 `json:"target_id,omitempty"`
+	// What it was called then: a profile's handle, a post's title or its
+	// opening words.
+	TargetName string `json:"target_name,omitempty"`
+	// Why, in the administrator's words, when they said.
+	Reason string `json:"reason,omitempty"`
+	// The server's rule it broke, when they chose one.
+	Rule string `json:"rule,omitempty"`
+	// When it was decided.
+	CreatedAt time.Time `json:"created_at"`
+}
+
 // NotificationItem is something the viewer is told of.
 type NotificationItem struct {
 	// Its id.
@@ -81,6 +106,9 @@ type NotificationItem struct {
 	// One a Hide filter matches is not sent (roadmap row 211 of
 	// anahita-web).
 	Filtered []an_entities.FilterMatch `json:"filtered,omitempty"`
+	// The decision it tells of, for one of type `moderated`; its object is
+	// then the decision's entry, of type `moderation-log`.
+	Decision *Decision `json:"decision,omitempty"`
 	// When it was made.
 	CreatedAt time.Time `json:"created_at"`
 	// When it last changed: when it was read, for one.
@@ -133,6 +161,7 @@ func (r *NotificationResponse) MapNotificationItem(item *entities.Notification) 
 		Target:      r.MapTarget(item.Target),
 		CommentID:   item.CommentID,
 		Filtered:    item.Filtered,
+		Decision:    mapDecision(item.Decision),
 		CreatedAt:   item.CreatedAt,
 		UpdatedAt:   item.UpdatedAt,
 		IsRead:      item.IsRead,
@@ -236,4 +265,20 @@ type TopicChoice struct {
 // Settings are what a person is told about, every kind of thing in order.
 type Settings struct {
 	Topics []TopicChoice `json:"topics"`
+}
+
+func mapDecision(decision *entities.Decision) *Decision {
+	if decision == nil {
+		return nil
+	}
+	return &Decision{
+		ID:         decision.ID,
+		Action:     decision.Action,
+		TargetType: decision.TargetType,
+		TargetID:   decision.TargetID,
+		TargetName: decision.TargetName,
+		Reason:     decision.Reason,
+		Rule:       decision.Rule,
+		CreatedAt:  decision.CreatedAt,
+	}
 }

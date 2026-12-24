@@ -8427,6 +8427,53 @@
         ],
         "type": "object"
       },
+      "notification.Decision": {
+        "description": "Decision is what the server's administrators decided, that a notification of type `moderated` tells of (roadmap row 158 of anahita-web). Who decided is not said.",
+        "properties": {
+          "action": {
+            "description": "What was decided: `post-deleted`, `warning-set`, `profile-disabled`, `profile-deleted` or `profile-archived`.",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "When it was decided.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id: the entry's in the moderation log.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "reason": {
+            "description": "Why, in the administrator's words, when they said.",
+            "type": "string"
+          },
+          "rule": {
+            "description": "The server's rule it broke, when they chose one.",
+            "type": "string"
+          },
+          "target_id": {
+            "description": "Its id: a post given a warning is there still; one taken down is not.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "target_name": {
+            "description": "What it was called then: a profile's handle, a post's title or its opening words.",
+            "type": "string"
+          },
+          "target_type": {
+            "description": "What kind of thing it was done to.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "target_type",
+          "created_at"
+        ],
+        "type": "object"
+      },
       "notification.MarkedRead": {
         "description": "MarkedRead is how many notifications Mark all read marked.",
         "properties": {
@@ -8460,6 +8507,10 @@
             "description": "When it was made.",
             "format": "date-time",
             "type": "string"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/notification.Decision",
+            "description": "The decision it tells of, for one of type `moderated`; its object is then the decision's entry, of type `moderation-log`."
           },
           "filtered": {
             "description": "The reader's word filters that the post it is about matches, each with the words of it the post has: folded, or its pictures blurred. One a Hide filter matches is not sent (roadmap row 211 of anahita-web).",
