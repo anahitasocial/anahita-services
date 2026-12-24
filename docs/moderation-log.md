@@ -125,8 +125,8 @@ logged and told them the same two ways. An account turned off or deleted
 appeals on the sign-in page instead
 ([Appealing at sign-in](signing-in.md#appealing-at-sign-in)). In the web
 app the list is Settings › Decisions, a person's, and a group's, an
-event's or a channel's for its admins; the administrators' side is being
-built (roadmap row 158).
+event's or a channel's for its admins. Administrators answer them in
+Administration › Reports, Show: Appeals.
 
 ### A post held
 

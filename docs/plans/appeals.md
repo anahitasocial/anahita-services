@@ -23,7 +23,7 @@ either way.
 | 5 | Undoing on accept | ✅ |
 | 6 | Signing in to a disabled account, or one an administrator deleted | ✅ |
 | 7 | Web: Decisions in a person's and a group's settings | ✅ |
-| 8 | Web: appeals in Administration › Reports | ⬜ |
+| 8 | Web: appeals in Administration › Reports | ✅ |
 | 9 | Groups on the fediverse: a removal told to its author | ⬜ |
 | 10 | Docs | ⬜ |
 
@@ -278,8 +278,8 @@ Administration):
    `appealRejectedWarningSet` and `appealAcceptedWarningSet`, so that two
    answers do not read the same.
 5. **View** in a decision's notification and an answer's leads to the tab.
-6. **The moderation log** says what an appeal was about ("an appeal of the
-   deletion of the post …"), and a person's Delete says an account an
+6. **The moderation log** says what an appeal was about ("Of a post
+   deleted"), and a person's Delete says an account an
    administrator deleted is appealed, not restored, when there was a reason.
 
 ### 8. Web: appeals in Administration › Reports
@@ -288,6 +288,22 @@ Administration):
    the person's words under it, and Reject, Accept in its action row.
 2. The list scrolls on instead of "Show more" (AGENTS.md rule 9), for
    reports too.
+
+Built on 2026-12-24 (anahita-web `docs/architecture.md`, under Reporting):
+
+1. **Show** is the first of the selects, Reports or Appeals, kept in the
+   address (`?list=appeals`); Status follows it, open, accepted or
+   rejected, and Reason is for reports alone.
+2. **An appeal says what was decided** in a few words ("The deletion of
+   the post …"), then who appealed and who decided, the reason, the
+   person's words, and the answer with its note once there is one.
+3. **Reject and Accept** sit under an open appeal the viewer may answer,
+   each opening a dialog with a note, up to 2,000 letters. Accepting a
+   deleted post says it comes back on this server only. `gone` keeps the
+   dialog open with the reason; an administrator's own decision says
+   another answers it.
+4. **The menu's number** counts open appeals with open reports
+   (`summary.appeals`), and is read again after an answer.
 
 ### 9. Groups on the fediverse
 
