@@ -562,7 +562,7 @@ Read by graph-grpc-service and abuse-report-service (roadmap row 158).
 
 | Variable | Value |
 | --- | --- |
-| `APPEAL_DAYS` | How many days a decision of the administrators can be appealed ([Appeals](abuse-reports.md#appeals)), and how long a post an administrator deleted is held before the sweeper deletes it ([Moderation log](moderation-log.md#a-post-held)). 20 unless said. Each hold keeps the date it reached when it was made: changing it moves only the holds made after |
+| `APPEAL_DAYS` | How many days a decision of the administrators can be appealed ([Appeals](appeals.md)), and how long a post an administrator deleted is held before the sweeper deletes it ([Moderation log](moderation-log.md#a-post-held)). 20 unless said. Each hold keeps the date it reached when it was made: changing it moves only the holds made after |
 
 ## Federation
 

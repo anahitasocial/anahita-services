@@ -124,7 +124,7 @@ done to, its subject the person it was about.
    `moderation_id`, that the email reads the reason from.
 
 They appeal from the list of decisions about them
-([Appeals](abuse-reports.md#appeals)), and an administrator's answer is
+([Appeals](appeals.md)), and an administrator's answer is
 logged and told them the same two ways. An account turned off or deleted
 appeals on the sign-in page instead
 ([Appealing at sign-in](signing-in.md#appealing-at-sign-in)). In the web
@@ -156,7 +156,7 @@ time to appeal ends: `APPEAL_DAYS`, 20 unless said
    under it shown again. Its files go with the next file sweep.
 5. **An accepted appeal turns it on again,** with what it held, here only:
    on other servers it stays deleted
-   ([Appeals](abuse-reports.md#appeals)).
+   ([Appeals](appeals.md)).
 
 A post deleted by its author, or in a group by the group's admins, goes at
 once, as before.

@@ -2,8 +2,8 @@
 
 Asked about by the user on 2026-11-17, and put after the moderation log on
 2026-12-20. Planned on 2026-12-24, with its four decisions settled by the
-user the same day. Roadmap row 158 of anahita-web, built on the
-[moderation log](../moderation-log.md) (row 232), whose entries are the
+user the same day, and built the same day. Roadmap row 158 of anahita-web, built on the
+[moderation log](../../moderation-log.md) (row 232), whose entries are the
 decisions.
 
 Somebody a decision was taken against is told of it, with the reason. They
@@ -26,7 +26,7 @@ either way.
 | 8 | Web: appeals in Administration › Reports | ✅ |
 | 8b | A group the administrators deleted is appealed, not restored by its admins | ✅ |
 | 9 | Groups on the fediverse: a removal told to its author | ✅ |
-| 10 | Docs | ⬜ |
+| 10 | Docs | ✅ |
 
 ## What there is
 
@@ -231,7 +231,7 @@ the same), and only then:
    the restore form, as now.
 3. The appeal is sent on the internal port to abuse-report-service.
 
-Built on 2026-12-24 ([Appealing at sign-in](../signing-in.md#appealing-at-sign-in)):
+Built on 2026-12-24 ([Appealing at sign-in](../../signing-in.md#appealing-at-sign-in)):
 
 1. **One check for the three ways in,** `barredBy`, in the order deleted,
    archived, disabled. The moderation log decides, not
@@ -353,7 +353,7 @@ moderator's removal apart from an author's own delete. So:
 3. **Under the bell,** a choice like any other, unlike `moderated`: the
    group decided, not the server.
 
-Built on 2026-12-24 ([Notifications](../notifications.md), anahita-web
+Built on 2026-12-24 ([Notifications](../../notifications.md), anahita-web
 `docs/architecture.md`):
 
 1. **The graph tells it** (medium `Delete`, `removedByGroup`): when no
@@ -385,3 +385,10 @@ A page of its own, `appeals.md`. Then `moderation-log.md`,
 restoring), `content-warnings.md`, `notifications.md`, `signing-in.md`,
 `configuration.md` (`APPEAL_DAYS`), `features.md` (yes), the API
 reference, web `architecture.md`, and both changelogs.
+
+Done on 2026-12-24: [Appeals](../../appeals.md) is the page, the section
+moved there from `abuse-reports.md`, which keeps a pointer, every link to it
+changed. The other pages were written as each item was built, and read
+again against the code; `content-warnings.md` lost its "appealing is
+planned", and `features.md` says yes. The plan moved to `plans/done/`, and
+roadmap row 158 is ✅.

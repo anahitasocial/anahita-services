@@ -153,7 +153,15 @@ The pages, grouped by what they are about, each group in the order to read it.
    5. [What the web app does](moderation-log.md#what-the-web-app-does)
    6. [Before it was built](moderation-log.md#before-it-was-built)
    7. [Where the code is](moderation-log.md#where-the-code-is)
-8. [Account lifecycle](account-lifecycle.md) — disabling, archiving, deleting, purging, and clearing out unused accounts
+8. [Appeals](appeals.md) — asking once for an administrators' decision to be looked at again, and its answer
+   1. [What can be appealed](appeals.md#what-can-be-appealed)
+   2. [Being told](appeals.md#being-told)
+   3. [Appealing](appeals.md#appealing)
+   4. [Answering](appeals.md#answering)
+   5. [Groups and other servers](appeals.md#groups-and-other-servers)
+   6. [What the web app does](appeals.md#what-the-web-app-does)
+   7. [Where the code is](appeals.md#where-the-code-is)
+9. [Account lifecycle](account-lifecycle.md) — disabling, archiving, deleting, purging, and clearing out unused accounts
    1. [The four states](account-lifecycle.md#the-four-states)
    2. [Deleting and the 30 days](account-lifecycle.md#deleting-and-the-30-days)
    3. [What a purge removes](account-lifecycle.md#what-a-purge-removes)
@@ -163,13 +171,13 @@ The pages, grouped by what they are about, each group in the order to read it.
    7. [The sweeper](account-lifecycle.md#the-sweeper)
    8. [Groups left without an administrator](account-lifecycle.md#groups-left-without-an-administrator)
    9. [Where the code is](account-lifecycle.md#where-the-code-is)
-9. [What a server offers](instance-features.md) — instance.json: the kinds of profile and of post a server offers, and what it leaves out
+10. [What a server offers](instance-features.md) — instance.json: the kinds of profile and of post a server offers, and what it leaves out
    1. [The file](instance-features.md#the-file)
    2. [What follows from it](instance-features.md#what-follows-from-it)
    3. [Video and sound](instance-features.md#video-and-sound)
    4. [Giving a server its own](instance-features.md#giving-a-server-its-own)
    5. [Where the code is](instance-features.md#where-the-code-is)
-10. [The load test](load-test.md) — many sign-ups at once, and the first quarter of an hour of the people they make, tried on the development stack
+11. [The load test](load-test.md) — many sign-ups at once, and the first quarter of an hour of the people they make, tried on the development stack
    1. [What it does](load-test.md#what-it-does)
    2. [Before](load-test.md#before)
    3. [Running it](load-test.md#running-it)
@@ -559,7 +567,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
-| [Appealing a moderation decision](plans/appeals.md) | 158 | planned 2026-12-24, its four decisions settled; next to build |
+| [Appealing a moderation decision](plans/done/appeals.md) | row 158 | done 2026-12-24: the administrators' decisions told with their reason, a post they delete held for `APPEAL_DAYS` (20), one appeal each from Settings › Decisions or the sign-in page, answered in Administration › Reports, an accepted one undoing the decision; a group's removal told to its author, never appealed |
 | [A moderation log](plans/done/moderation-log.md) | row 232 | done 2026-12-24: what administrators do to profiles, posts, reports, sign-ups and servers, kept for good in `moderation_log`, started from what was recorded already; `GET /moderation-log` for every administrator, and a Log tab under Administration |
 | [Unlisted posts from other servers](plans/done/unlisted.md) | row 229 | done 2026-12-24: a post from the fediverse addressed to everybody only in `cc` kept as unlisted; left out of custom feeds, Explore, a hashtag's and a location's posts and search for whoever does not follow its author, and out of trending, related posts and a timeline's gathering for everybody |
 | [Captions and subtitles for videos](plans/done/captions.md) | row 231 | done 2026-12-23: the tracks a video carries kept as WebVTT, caption files added in the composer or later from the post's menu, shown by the browser's own controls; sent to and read from Bluesky and the fediverse, as PeerTube sends them; held to Bluesky's 20,000 bytes where a post goes there |

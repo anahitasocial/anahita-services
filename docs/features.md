@@ -159,7 +159,7 @@ is gathered at the end, [for planning](#not-built).
 | Invite links | yes | [Registration](registration.md#invitations) |
 | CAPTCHA on sign up | no | A hidden field and a timing check instead ([Registration](registration.md#protection-against-bots)) |
 | Moderation audit log | yes | What administrators do to profiles, posts, reports, sign-ups and servers, kept for good and read by every administrator: [Moderation log](moderation-log.md) |
-| Appeal moderation decisions | no | Planned next (row 158) |
+| Appeal moderation decisions | yes | Once for each decision, within `APPEAL_DAYS`, from Settings › Decisions or the sign-in page; answered by an administrator other than the one who decided, an accepted appeal undoing the decision: [Appeals](appeals.md) |
 | Custom content rules | yes | The server's, a group's and an event's rules |
 
 ## Discovery
@@ -250,10 +250,9 @@ Every **no** and **planned** above, gathered for planning.
 5. **Interactions:** emoji reactions; downvotes.
 6. **Privacy and safety:** requiring signed fetches (row 157, kept for
    later).
-7. **Moderation:** appeals (row 158, planned next).
-8. **Discovery:** a federated timeline; relays.
-9. **Federation:** object integrity proofs; fetching
+7. **Discovery:** a federated timeline; relays.
+8. **Federation:** object integrity proofs; fetching
    missing replies; Diaspora; nomadic identity; Webmentions; ActivityPub's
    client-to-server API.
-10. **Apps:** push notifications; webhooks.
+9. **Apps:** push notifications; webhooks.
 11. **Running a server:** PostgreSQL; SQLite.

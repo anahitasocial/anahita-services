@@ -59,7 +59,7 @@ sign-in page does it instead (`/oauth/login/appeal`), with no session made:
    when it will be erased; nothing is erased while its appeal is open.
 3. **The appeal** goes to abuse-report-service on its internal port
    (`servicecalls.AppealsPath`), which keeps it as any appeal, by the same
-   rules ([Appeals](abuse-reports.md#appeals)).
+   rules ([Appeals](appeals.md)).
 4. **A code** is sent to an account an administrator disabled, so that it
    can reach the page too. An account disabled otherwise gets none.
 5. **A passkey** is sent to the same page, or to the restore form.

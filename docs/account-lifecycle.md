@@ -28,7 +28,7 @@ Its routes are in the API reference: [actor-service](api/index.html#actor-servic
 | | What it does | Undone by | Who may |
 | --- | --- | --- | --- |
 | **Disable** | The account cannot be used or seen. Nothing is removed | Enabling it again | Administrators |
-| **Archive** | The account stops being live: it cannot sign in or post, and it is no longer suggested to anybody. Everything it posted stays readable at the same addresses | Nothing. It is permanent, but for an accepted appeal of an administrator's archiving ([Appeals](abuse-reports.md#appeals)) | The person themselves, a group's administrators, or a super administrator |
+| **Archive** | The account stops being live: it cannot sign in or post, and it is no longer suggested to anybody. Everything it posted stays readable at the same addresses | Nothing. It is permanent, but for an accepted appeal of an administrator's archiving ([Appeals](appeals.md)) | The person themselves, a group's administrators, or a super administrator |
 | **Delete** | The account disappears at once and is purged 30 days later | Restoring it within the 30 days | The person themselves, a group's administrators, or an administrator |
 | **Purge** | Everything the account owned or wrote is removed for good | Nothing | Super administrators, or the 30 days running out |
 

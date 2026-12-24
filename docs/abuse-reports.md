@@ -299,62 +299,9 @@ the Administration menu.
 
 ## Appeals
 
-Somebody a decision of the administrators was about may ask, once, for it
-to be looked at again (roadmap row 158). A decision is an entry in the
-[moderation log](moderation-log.md#who-is-told) that can be appealed: a
-post deleted or given a content warning, a profile turned off, deleted or
-archived. Removal as spam cannot be.
-
-| Endpoint | Does |
-| --- | --- |
-| `GET /abuse-reports/decisions` | The decisions about the viewer, newest first, 20 at a time (`limit`, `start`): their own, and those about the groups, events and channels they administer; with `profile_id`, one of these alone (403 when the viewer is not one of its admins). Each with the reason and the rule, `appeal_ends_at`, `can_appeal`, and its `appeal`. Never who decided |
-| `POST /abuse-reports/appeals` | `{ "log_id", "text" }`: up to 1,000 characters, within `APPEAL_DAYS` of the decision ([Configuration](configuration.md#appeals)). 400 `appeal_closed` once the time is over; 404 for a decision that is not about the viewer, or cannot be appealed; 409 `appealed_already` |
-| `GET /abuse-reports/appeals?status=open` | For administrators: the appeals of a status, `open`, `accepted` or `rejected`, newest first, each with its decision, who made it, and who appealed |
-| `GET /abuse-reports/appeals/:id` | One appeal, the same |
-| `POST /abuse-reports/appeals/:id/accept` | `{ "note" }`: the decision is undone, then the appeal recorded accepted. 409 `answered_already`; 409 `gone` when what it was about is no longer there to bring back, and the appeal stays open |
-| `POST /abuse-reports/appeals/:id/reject` | `{ "note" }`: the decision stands. 409 `answered_already` |
-
-1. **Who may appeal:** the person a decision is about. A decision about a
-   group, an event or a channel is its admins', any of them, and is not in
-   the list of the person who made it.
-2. **Not the one who decided:** an administrator does not answer an appeal
-   of their own decision while there is another administrator (403
-   `own_decision`), nor their own appeal, made as a group's admin (403
-   `own_appeal`); each appeal says whether the viewer may, `can_answer`.
-3. **Logged** as `appeal-accepted` or `appeal-rejected`, with the decision
-   and the note.
-4. **Told** under the bell, `appeal_answered`, with the note
-   ([Notifications](notifications.md)); by email to somebody whose account
-   is turned off or deleted, who cannot read the bell: that it stays so, or
-   that it is back.
-5. **A post held** while its appeal is open stays held past its time, until
-   the appeal is answered ([A post held](moderation-log.md#a-post-held)),
-   and so does a deleted account, past its 30 days
-   ([The sweeper](account-lifecycle.md#the-sweeper)).
-6. **At sign-in,** for somebody whose account is turned off, deleted or
-   archived, who cannot sign in to appeal: auth-service hands the appeal to
-   abuse-report-service on its internal port, `POST /internal/appeals`
-   (`servicecalls.AppealsPath`), which keeps the same rules and answers 200
-   with the appeal's id, 404, 409 appealed already, or 410 too late
-   ([Appealing at sign-in](signing-in.md#appealing-at-sign-in)).
-7. **Kept for good,** in `appeals`, as cases are.
-
-**Accepting undoes the decision,** through the service that owns what it
-was about, and only then records the appeal accepted: one route does both,
-so that an appeal is never accepted and left undone. Each undoing leaves
-what is undone already as it is, so an accept tried again does no harm.
-
-| Decision | Undone |
-| --- | --- |
-| `post-deleted` | Shown again, with its thread, and the counts with it (`MediumRelease`). On this server only: other servers were sent the Delete |
-| `warning-set` | The warning taken off, and other servers sent the edit |
-| `profile-disabled` | Turned on |
-| `profile-deleted` | Restored, as within the 30 days |
-| `profile-archived` | Archiving undone (`ActorUnarchive`), which nothing else does |
-
-The undoing is logged as it always is, `warning-removed`, `profile-enabled`
-or `profile-restored`, by the administrator who accepted, before
-`appeal-accepted`.
+Somebody a decision of the administrators was about may ask once for it
+to be looked at again; administrators answer in Administration › Reports,
+Show: Appeals, beside the reports: [Appeals](appeals.md).
 
 ## When the reported thing is deleted
 
@@ -383,7 +330,7 @@ reports then stay, naming an account that is only a reserved handle.
 | | Sees |
 | --- | --- |
 | The reporter | That their report was received. Nothing after that |
-| The person reported | Nothing of the report, or of who made it. A content warning given from its case tells the post's author ([A warning the administrators gave](content-warnings.md#a-warning-the-administrators-gave)) |
+| The person reported | Nothing of the report, or of who made it. A decision taken from its case, a post deleted or given a content warning, a profile turned off, deleted or archived, is told them with its reason, and may be appealed ([Appeals](appeals.md)) |
 | Their server, when the reporter ticked to tell it | On the fediverse, the reason and the words, from this server, never who made it. On Bluesky, the same from the reporter's own account, which Bluesky's moderators see |
 | Another server reporting something here | Nothing of what is decided |
 | Administrators and super administrators | Every case, every report, who made it, and where it was sent; every appeal, who made it, and who made the decision |

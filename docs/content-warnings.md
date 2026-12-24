@@ -98,7 +98,8 @@ Taking it off takes the mark with it.
 2. **Its author cannot change it or take it off:** they are answered 403
    `warning_not_allowed`, unless they ask for the warning it already has.
    The web app does not offer them the choice on such a post, and they
-   cannot report their own post. Appealing is planned (row 158).
+   cannot report their own post. They may appeal it once, and an
+   accepted appeal takes it off ([Appeals](appeals.md)).
 3. **It goes to other servers** as an author's does, and an
    edit there does not take it off here.
 
