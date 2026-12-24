@@ -211,7 +211,7 @@ after that, on a video left paused, follows the path again.
 
 A video's words, captions or subtitles, made elsewhere (in a video editor,
 a captioning tool or by YouTube) and shown here by the browser's own
-controls (anahita-web roadmap row 231, [the plan](plans/captions.md)).
+controls (anahita-web roadmap row 231, [the plan](plans/done/captions.md)).
 Nothing here writes or edits them, and captions and subtitles are not told
 apart: no player asks people to choose between them.
 

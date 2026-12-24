@@ -15,7 +15,10 @@ language. Planned on 2026-12-23. Roadmap row 231 of anahita-web.
 | 4 | Sent to Bluesky with the video | ✅ |
 | 5 | Read from Bluesky | ✅ |
 | 6 | Sent to and read from the fediverse | ✅ |
-| 7 | Docs, the API reference and the recipes | ⬜ |
+| 7 | Docs, the API reference and the recipes | ✅ |
+
+Done on 2026-12-23. The videothèque recipe's "Still to come" loses
+captions with the first release that has them.
 
 Item 2: a file's language is read from its name (`holden.fr.srt`), else
 the post's. After posting, the files are changed from the post's menu
@@ -155,7 +158,7 @@ Settled with the user on 2026-12-23:
 3. **Limits:** the smallest of the networks a post goes to, as a rule for
    every limit ([Limits](#limits)).
 4. **Caption files may be added or removed after posting**, from the
-   post's Edit, as PeerTube allows. Other servers on the fediverse are
+   post's menu (Captions), as PeerTube allows. Other servers on the fediverse are
    sent the change; the copy on Bluesky keeps the captions it was posted
    with, since Bluesky changes nothing of a video after it is posted.
 5. **The fediverse:** PeerTube's `subtitleLanguage`, sent and read on a

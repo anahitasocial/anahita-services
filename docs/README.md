@@ -550,6 +550,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
+| [Captions and subtitles for videos](plans/done/captions.md) | row 231 | done 2026-12-23: the tracks a video carries kept as WebVTT, caption files added in the composer or later from the post's menu, shown by the browser's own controls; sent to and read from Bluesky and the fediverse, as PeerTube sends them; held to Bluesky's 20,000 bytes where a post goes there |
 | [Chosen and limited servers](plans/done/chosen-and-limited-servers.md) | rows 209, 210 | done 2026-12-19: a switch by which this server federates only with the servers on a list, Bluesky one entry; limited servers, whose posts reach only those who follow their profiles and whose follows wait for approval; `silence` read and written as a limit |
 | [Each person's weights for related posts](plans/done/related-weights.md) | row 216 | done 2026-12-13: five of a related post's reasons weighed by each person in the weights dialog, from a Tune button on Related posts; what is found for a post kept once for everybody and ranked for each viewer |
 | [Related posts and similar profiles](plans/done/related.md) | row 215 | done 2026-12-13: related posts of any kind and similar profiles of their own kind, from the graph alone, collected or cited together, rare hashtags, the same location, admins in common; each with its reason, only what anybody may read, kept an hour or a day; liked or followed by the same people still to come |
