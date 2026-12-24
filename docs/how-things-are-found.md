@@ -35,7 +35,10 @@ a tag's posts and suggestions rank, and every one of them says why.
 ## What they share
 
 Every way in walks the same [graph](the-graph.md), over the same edges,
-and reads only what the viewer may see.
+and reads only what the viewer may see. An unlisted post from another
+server is found only by whoever follows its author, and never by
+trending, related posts or a timeline's gathering
+([Federation](federation.md#posts-coming-in)).
 
 | Sign | The edges and columns | Used by |
 | --- | --- | --- |

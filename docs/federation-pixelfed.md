@@ -120,6 +120,11 @@ are the first things to look at.
    | Neither, but a followers collection is | For followers |
    | Neither, and people only | A direct message |
 
+   Anahita reads Public only in `cc` as unlisted, and in both as public,
+   as Mastodon does, and keeps an unlisted post out of where posts are
+   found for whoever does not follow its author
+   ([Federation](federation.md#posts-coming-in)).
+
 3. **Needed:** `published` and `to`. A post without `to` is not shown.
 4. **The words** are cleaned down to `a`, `p`, `span` and `br`.
 5. **A content warning** is `sensitive: true` with the warning in `summary`.

@@ -114,7 +114,9 @@ there, or it came by a relay.
    | Anything else | Direct |
 
    Public may be written in full, as `as:Public` or as `Public`. Profiles
-   named in the audience become quiet mentions.
+   named in the audience become quiet mentions. An unlisted post is kept here as such, out of where posts are found
+   for whoever does not follow its author
+   ([Federation](federation.md#posts-coming-in)).
 3. **Tags.** `Hashtag` by `name`; `Mention` by `href`, the profile's `id`;
    `Emoji` with `name` (`:code:`), `icon.url`, `id` and `updated`.
 4. **The words** keep `p br span a del s pre blockquote code b strong u i em

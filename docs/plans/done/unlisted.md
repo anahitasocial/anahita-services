@@ -12,13 +12,19 @@ and so shown there. Planned on 2026-12-23. Roadmap row 229 of anahita-web.
 | 2 | Left out of where posts are found | ✅ |
 | 3 | Left out of trending and related posts | ✅ |
 | 4 | Not gathered into a timeline | ✅ |
-| 5 | Docs | ⬜ |
+| 5 | Docs | ✅ |
+
+Done on 2026-12-24. Tried on dev: a hashtag's posts with one marked
+unlisted, for a visitor, for somebody not following its author and for a
+follower; a timeline's preview with a post unlisted and its author not
+discoverable. Not tried against a real server on the fediverse sending an
+unlisted post: the inbox's test does that.
 
 ## What there is
 
 | What | Where it stands |
 | --- | --- |
-| How a post is addressed | On the fediverse, `Public` in `to` is public, `Public` only in `cc` unlisted ("quiet public" on Mastodon), the author's followers alone followers-only ([Mastodon](../federation-mastodon.md#posts)) |
+| How a post is addressed | On the fediverse, `Public` in `to` is public, `Public` only in `cc` unlisted ("quiet public" on Mastodon), the author's followers alone followers-only ([Mastodon](../../federation-mastodon.md#posts)) |
 | What is kept | A post addressed to everybody, in `to` or in `cc` (`ReceivedNote.IsPublic` in `activitypub-service/ap/note.go`), kept as public: which of the two it was is not kept |
 | Where posts are found | Custom feeds, Explore's Posts tab among them; a hashtag's and a location's posts; search; What is on; trending; related posts; a timeline's gathering, which reads a custom feed (`curation-service`, `mayGather`) |
 | Row 210's filter | `SetLimitedQuery` in `graph-grpc-service/data/repositories/limited.go`, in each of those but trending and related posts: a limited server's post is kept only for whoever follows its author or the profile it is on, never for a visitor. Related posts leave limited servers out for everybody (`recommendation-service/data/repositories/similar.go`) |

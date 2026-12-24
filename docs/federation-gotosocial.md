@@ -112,7 +112,9 @@ signature (401).
    | Neither, people only | Direct |
 
    Public may be written in full, as `Public` or as `as:Public`. The post
-   itself, not only its `Create`, carries `to` or `cc`.
+   itself, not only its `Create`, carries `to` or `cc`. An unlisted post is kept here as such, out of where posts are found
+   for whoever does not follow its author
+   ([Federation](federation.md#posts-coming-in)).
 3. **Mentions** by `href` (the profile's `id` or `url`); **hashtags** as
    `Hashtag` with a `name` of `#tag`.
 4. **The words** keep paragraphs, line breaks, headings, quotes, lists,
