@@ -113,3 +113,37 @@ func TestAnAddedTrackTakesTheNumberOfItsLanguage(t *testing.T) {
 		t.Fatal("room found in a full list")
 	}
 }
+
+// A track added after posting goes in a file of its own, never over one a
+// track has; the folder is the sizes'.
+func TestATrackAddedLaterHasAFileOfItsOwn(t *testing.T) {
+	video := &Video{Renditions: []Rendition{{Key: "assets/v/9/u/720.mp4"}}}
+	folder := FolderOf(video)
+	if folder != "assets/v/9/u/" {
+		t.Fatalf("folder %q", folder)
+	}
+	captions := []Caption{{Key: folder + "captions-1.vtt"}, {Key: folder + "captions-3.vtt"}}
+	if got := NewCaptionsKey(folder, captions); got != folder+"captions-2.vtt" {
+		t.Fatalf("%q", got)
+	}
+	if got := NewCaptionsKey(folder, nil); got != folder+"captions-1.vtt" {
+		t.Fatalf("%q", got)
+	}
+	if FolderOf(nil) != "" || FolderOf(&Video{}) != "" {
+		t.Fatal("a folder for nothing")
+	}
+}
+
+// A track's address names its file, and finds it again.
+func TestATrackIsFoundByItsFile(t *testing.T) {
+	captions := []Caption{{Lang: "fr", Key: "f/captions-2.vtt"}, {Lang: "de", Key: "f/captions-1.vtt"}}
+	if captions[0].Number() != 2 || (Caption{Key: "f/poster.jpg"}).Number() != 0 {
+		t.Fatal("numbers")
+	}
+	if got, ok := CaptionByFile(captions, "captions-1.vtt"); !ok || got.Lang != "de" {
+		t.Fatalf("%+v %v", got, ok)
+	}
+	if _, ok := CaptionByFile(captions, "captions-3.vtt"); ok {
+		t.Fatal("found what is not there")
+	}
+}

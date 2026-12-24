@@ -1513,7 +1513,7 @@
             "type": "string"
           },
           "url": {
-            "description": "Where it is read from, as WebVTT: a path under the API, answered with the file itself for whoever may see the post.",
+            "description": "Where it is read from, as WebVTT: a path under the API, answered with the file itself for whoever may see the post. Named for its file, so that a track changed after posting has a new one.",
             "type": "string"
           }
         },
@@ -2642,6 +2642,76 @@
           "video-service"
         ],
         "x-handler": "video/cmd/api/handlers.(*videoHandler).EditAccess",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/videos/{id}/captions": {
+      "put": {
+        "description": "Captions or subtitles made elsewhere, for whoever may edit the post. Multipart: `keep`, the numbers of the tracks to keep, from 1, as `captions` lists them; and `file` and `lang`, as many of one as of the other, each a WebVTT or SRT file and its language (BCP 47). One added in a language kept takes its place. Up to 20, 1 MB each: the copy on Bluesky keeps the captions it was posted with. Answers the post.\n\nWho may call it: somebody signed in.",
+        "operationId": "putVideosByIdCaptions",
+        "parameters": [
+          {
+            "description": "The post's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediumNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not change it"
+          },
+          "404": {
+            "description": "no such video"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`not_a_video`: a sound, or a GIF made a clip"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/video.UploadTooLarge"
+                }
+              }
+            },
+            "description": "`captions_too_large`, with `max_bytes`: larger than 1 MB; `not_captions`: neither WebVTT nor SRT; `caption_language`: no language; `too_many_captions`: more than twenty"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a video's caption files",
+        "tags": [
+          "video-service"
+        ],
+        "x-handler": "video/cmd/api/handlers.(*videoHandler).EditCaptions",
         "x-viewer": "signed_in"
       }
     },

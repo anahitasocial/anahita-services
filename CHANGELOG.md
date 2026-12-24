@@ -29,9 +29,13 @@ Releases before v1.0.17 are described on GitHub, under
   of the file's own track in that language. It may be as large as 1 MB,
   or 20,000 bytes in a post that goes to Bluesky; atproto-service's
   `/internal/post-limits` says `caption_max_bytes`.
+- A posted video's caption files may be changed by whoever may edit it:
+  `PUT /videos/:id/captions`, the tracks kept and files added, in one go.
 
 ### Changed
 
+- A caption track's address names the file it is kept in,
+  `captions-<n>.vtt`, not its place in the list.
 - The API reference, `docs/api`, is under the Apache License 2.0, as the
   gRPC definitions are, so that a client made from it may be under any
   licence; the documentation is under Creative Commons Attribution 4.0

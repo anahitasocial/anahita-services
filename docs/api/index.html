@@ -77,7 +77,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <ul>
 <li><a href="#text-service">Notes, articles and topics</a> <span class="count">49</span></li>
 <li><a href="#photo-service">Photo posts</a> <span class="count">16</span></li>
-<li><a href="#video-service">Video and audio posts</a> <span class="count">23</span></li>
+<li><a href="#video-service">Video and audio posts</a> <span class="count">24</span></li>
 <li><a href="#audio">Audio posts</a> <span class="count">1</span></li>
 <li><a href="#collections">Collections</a> <span class="count">24</span></li>
 <li><a href="#timelines">Timelines</a> <span class="count">30</span></li>
@@ -9478,6 +9478,32 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 </table>
 <p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).EditAccess</code></p>
 </details>
+<details class="route" id="putVideosByIdCaptions" data-search="put /videos/{id}/captions change a video&#39;s caption files captions or subtitles made elsewhere, for whoever may edit the post. multipart: `keep`, the numbers of the tracks to keep, from 1, as `captions` lists them; and `file` and `lang`, as many of one as of the other, each a webvtt or srt file and its language (bcp 47). one added in a language kept takes its place. up to 20, 1 mb each: the copy on bluesky keeps the captions it was posted with. answers the post.
+
+who may call it: somebody signed in.">
+<summary><span class="method put">PUT</span> <code class="path">/videos/{id}/captions</code> <span class="summary">Change a video&#39;s caption files</span></summary>
+<div class="description"><p>Captions or subtitles made elsewhere, for whoever may edit the post. Multipart: <code>keep</code>, the numbers of the tracks to keep, from 1, as <code>captions</code> lists them; and <code>file</code> and <code>lang</code>, as many of one as of the other, each a WebVTT or SRT file and its language (BCP 47). One added in a language kept takes its place. Up to 20, 1 MB each: the copy on Bluesky keeps the captions it was posted with. Answers the post.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">404</td><td>no such video</td></tr>
+<tr><td class="status s4">409</td><td><code>not_a_video</code>: a sound, or a GIF made a clip<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td><code>captions_too_large</code>, with <code>max_bytes</code>: larger than 1 MB; <code>not_captions</code>: neither WebVTT nor SRT; <code>caption_language</code>: no language; <code>too_many_captions</code>: more than twenty<div class="body"><a href="#schema-video.UploadTooLarge">video.UploadTooLarge</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>video/cmd/api/handlers.(*videoHandler).EditCaptions</code></p>
+</details>
 <details class="route" id="patchVideosByIdCommentStatus" data-search="patch /videos/{id}/comment-status open or close replies who may call it: somebody signed in, with a token that carries `media:write`.">
 <summary><span class="method patch">PATCH</span> <code class="path">/videos/{id}/comment-status</code> <span class="summary">Open or close replies</span></summary>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>media:write</code></p>
@@ -15787,7 +15813,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>label</code></td><td>string</td><td>What its file named it, when it did (<code>English SDH</code>).</td></tr>
 <tr><td><code>lang</code></td><td>string</td><td>Its language, BCP 47 (<code>en</code>, <code>pt-BR</code>); absent when nobody said.</td></tr>
-<tr><td><code>url</code> <span class="required">always</span></td><td>string</td><td>Where it is read from, as WebVTT: a path under the API, answered with the file itself for whoever may see the post.</td></tr>
+<tr><td><code>url</code> <span class="required">always</span></td><td>string</td><td>Where it is read from, as WebVTT: a path under the API, answered with the file itself for whoever may see the post. Named for its file, so that a track changed after posting has a new one.</td></tr>
 </tbody>
 </table>
 </div>

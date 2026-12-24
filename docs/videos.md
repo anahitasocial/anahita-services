@@ -221,9 +221,10 @@ apart: no player asks people to choose between them.
 | A file added in the composer | A `.vtt` or `.srt` file, with its language, sent while the video is (`POST /videos/uploads/:id/captions`, multipart `file` and `lang`). Checked, made WebVTT in Go (`encode.WebVTT`: a byte order mark dropped, Windows-1252 read as such, SRT's commas made points), and kept beside the upload as `captions-given-<lang>.vtt` until the worker keeps it with the video, in place of a track of the same language the file carries, or after them. Sent again in a language, the last is kept. Its languages wait in the upload's row (`video_uploads.captions`) |
 | How they are made | One ffmpeg pass for each track after the sizes (`-map 0:s:N -c:s webvtt`), since WebVTT holds one track a file (`encode/captions.go`) |
 | Where they are kept | Beside the sizes, `captions-<n>.vtt`, numbered from 1; listed in the post's meta under `video.captions`, each with its language, its name and its size |
+| Changed after posting | By whoever may edit the post, from its menu in the web app (Captions): `PUT /videos/:id/captions`, multipart, `keep`, the numbers of the tracks kept, from 1, in the order `captions` lists them, and `file` and `lang` for each file added, in one go, so the post is edited once. One added in a language kept takes its place. Each new file goes in a `captions-<n>.vtt` no track has, and those let go are removed once the post says so. Held to 1 MB whatever networks the post went to: the copy on Bluesky keeps the captions it was posted with, since Bluesky changes nothing of a video after it is posted |
 | Their language | The track's `language` tag made BCP 47 (`eng` → `en`, `fre` → `fr`), or none when it has none; its name from its `title` tag, when it has one |
 | How many, how large | 20 a video, Bluesky's limit; 1 MB each at most. A track that cannot be made, or is larger, is left out and the video posted without it. A file added is held to the post's limit, below, and refused with 422 past it: `captions_too_large`, with `max_bytes`; `not_captions`, neither WebVTT nor SRT; `caption_language`, with none; `too_many_captions` |
-| How they are read | `GET /videos/:id/files/captions-<n>.vtt`, for whoever may see the post, answered with the file itself (`text/vtt`), not a redirect to storage: the web app reads each track and gives it to the player at an address of the page's own (`blob:`), so the video needs no `crossOrigin` and storage no CORS rule for reading |
+| How they are read | `GET /videos/:id/files/captions-<n>.vtt`, named for the file a track is kept in, not its place, so that a track changed after posting has a new address, for whoever may see the post, answered with the file itself (`text/vtt`), not a redirect to storage: the web app reads each track and gives it to the player at an address of the page's own (`blob:`), so the video needs no `crossOrigin` and storage no CORS rule for reading |
 | In the API's answer | `video.captions`, each `{lang, label, url}`, in the order they are offered |
 
 A post's limit for a caption file is the smallest of the networks it goes
@@ -350,6 +351,7 @@ the uploads'. The worker takes what was posted here first.
 | `POST /videos/uploads/:id/parts` | the uploader | Addresses for some of its parts |
 | `POST /videos/uploads/:id/cover` | the uploader | A sound's cover, before it is complete ([Audio posts](audio.md#covers)) |
 | `POST /videos/uploads/:id/captions` | the uploader | A video's caption file, with its language, before it is complete ([Captions](#captions)) |
+| `PUT /videos/:id/captions` | whoever may edit it | A posted video's caption files: the tracks kept and files added ([Captions](#captions)) |
 | `POST /videos/uploads/:id/complete` | the uploader | All sent: hand it to the worker |
 | `GET /videos/uploads/:id` | the uploader | How it is getting on |
 | `GET /videos/uploads` | signed in | What they have in hand: being sent, being made, or failed in the last day |
@@ -469,8 +471,8 @@ once; each needs processor and working space of its own.
 1. Telling the uploader, by a notification, that a video is ready or has
    failed. The composer asks.
 2. Changing size while playing (HLS), and a choice of poster.
-3. Of captions (roadmap row 231, in progress): caption files changed after
-   posting, captions sent to and read from Bluesky and the fediverse.
+3. Of captions (roadmap row 231, in progress): captions sent to and read
+   from Bluesky and the fediverse.
 4. Sound from other servers played here: phase 3 of
    [Audio and video from everywhere](plans/audio-and-video.md); a sound from
    Mastodon leads to its page until then.

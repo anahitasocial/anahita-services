@@ -1438,7 +1438,7 @@
             "type": "string"
           },
           "url": {
-            "description": "Where it is read from, as WebVTT: a path under the API, answered with the file itself for whoever may see the post.",
+            "description": "Where it is read from, as WebVTT: a path under the API, answered with the file itself for whoever may see the post. Named for its file, so that a track changed after posting has a new one.",
             "type": "string"
           }
         },

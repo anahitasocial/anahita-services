@@ -54,3 +54,19 @@ func TestACaptionFileIsHeldToWhereItsPostGoes(t *testing.T) {
 		t.Errorf("with nobody to ask: %d", got)
 	}
 }
+
+// The tracks kept after posting are named by their numbers, each once and
+// each one the video has; anything else is refused, not guessed at.
+func TestTheTracksKeptAreNumbersTheVideoHas(t *testing.T) {
+	if keep, ok := keptNumbers([]string{"3", " 1"}, 3); !ok || len(keep) != 2 || keep[0] != 3 || keep[1] != 1 {
+		t.Fatalf("%v %v", keep, ok)
+	}
+	if keep, ok := keptNumbers(nil, 3); !ok || len(keep) != 0 {
+		t.Fatal("none kept is all removed")
+	}
+	for _, bad := range [][]string{{"0"}, {"4"}, {"1", "1"}, {"one"}} {
+		if _, ok := keptNumbers(bad, 3); ok {
+			t.Errorf("%v taken", bad)
+		}
+	}
+}

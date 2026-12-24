@@ -10,16 +10,19 @@ language. Planned on 2026-12-23. Roadmap row 231 of anahita-web.
 | Item | What | Status |
 | --- | --- | --- |
 | 1 | Tracks in an uploaded video kept as WebVTT | ✅ |
-| 2 | A caption file added in the composer | ➡️ |
+| 2 | A caption file added in the composer | ✅ |
 | 3 | Served, and shown by the web app's player | ✅ |
 | 4 | Sent to Bluesky with the video | ⬜ |
 | 5 | Read from Bluesky | ⬜ |
 | 6 | Sent to and read from the fediverse | ⬜ |
 | 7 | Docs, the API reference and the recipes | ⬜ |
 
-Item 2: a file added in the composer is built (the language read from the
-file's name, `holden.fr.srt`, else the post's); adding and removing them
-from a post's Edit is next.
+Item 2: a file's language is read from its name (`holden.fr.srt`), else
+the post's. After posting, the files are changed from the post's menu
+(Captions, a dialog), not from its Edit, as a sound's cover and tagged
+people are; held to 1 MB, since edits never reach Bluesky. A track's
+address names its file, not its place, so that a changed track has a new
+one.
 
 What was settled with the user is at the end.
 

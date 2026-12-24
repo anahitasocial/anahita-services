@@ -27,7 +27,8 @@ type VideoCaptions struct {
 	// What its file named it, when it did (`English SDH`).
 	Label string `json:"label,omitempty"`
 	// Where it is read from, as WebVTT: a path under the API, answered
-	// with the file itself for whoever may see the post.
+	// with the file itself for whoever may see the post. Named for its
+	// file, so that a track changed after posting has a new one.
 	URL string `json:"url"`
 }
 
@@ -82,11 +83,11 @@ func NewVideo(node *entities.AnahitaNode) *Video {
 			Type:   videos.MimeVideo,
 		})
 	}
-	for i, caption := range video.Captions {
+	for _, caption := range video.Captions {
 		out.Captions = append(out.Captions, &VideoCaptions{
 			Lang:  caption.Lang,
 			Label: caption.Label,
-			URL:   videos.CaptionsPath(node.ID, i+1),
+			URL:   videos.CaptionsPath(node.ID, caption.Number()),
 		})
 	}
 

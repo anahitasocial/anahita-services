@@ -274,6 +274,22 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	// --- Settings ---
 	// What its author may change of a post besides its words. Every route
 	// needs a token (r.authorize).
+	videos.PUT("/:id/captions", r.handler.Video.EditCaptions, r.authorize).
+		Summary("Change a video's caption files").
+		Describe("Captions or subtitles made elsewhere, for whoever may edit the post. Multipart: "+
+			"`keep`, the numbers of the tracks to keep, from 1, as `captions` lists them; and "+
+			"`file` and `lang`, as many of one as of the other, each a WebVTT or SRT file and its "+
+			"language (BCP 47). One added in a language kept takes its place. Up to 20, 1 MB "+
+			"each: the copy on Bluesky keeps the captions it was posted with. Answers the post.").
+		Viewer(apidoc.SignedIn).
+		Takes(&handlers.CaptionsEditRequest{}).
+		Unbound().
+		Sends(http.StatusOK, responses.MediumNode{}).
+		Refuses(http.StatusForbidden, "the viewer may not change it").
+		Refuses(http.StatusNotFound, "no such video").
+		Sends(http.StatusConflict, responses.Refusal{}, "`not_a_video`: a sound, or a GIF made a clip").
+		Sends(http.StatusUnprocessableEntity, handlers.UploadTooLarge{}, handlers.CaptionsEditWhy)
+
 	videos.PATCH("/:id/access", r.handler.Video.EditAccess, r.authorize).
 		Summary("Change who may see it").
 		Viewer(apidoc.SignedIn).

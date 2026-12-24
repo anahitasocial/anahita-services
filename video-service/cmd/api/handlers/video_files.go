@@ -81,11 +81,12 @@ func (h *videoHandler) File(c echo.Context) error {
 			}
 		}
 	} else if video := videos.FromMeta(medium.Meta); video != nil {
-		if n, ok := videos.CaptionsNumber(name); ok {
-			if n > len(video.Captions) {
+		if _, ok := videos.CaptionsNumber(name); ok {
+			caption, found := videos.CaptionByFile(video.Captions, name)
+			if !found {
 				return c.NoContent(http.StatusNotFound)
 			}
-			return h.captions(c, video.Captions[n-1].Key)
+			return h.captions(c, caption.Key)
 		}
 		if name == "poster.jpg" {
 			key = video.Poster

@@ -55,6 +55,30 @@ func CaptionsKey(folder string, n int) string {
 	return folder + CaptionsFile(n)
 }
 
+// Number is the number of the file a track is kept in, captions-<n>.vtt,
+// which its address is named for: a track changed after posting is a new
+// file, at a new address. 0 for a key that is not one.
+func (c Caption) Number() int {
+	name := c.Key[strings.LastIndex(c.Key, "/")+1:]
+	n, _ := CaptionsNumber(name)
+	return n
+}
+
+// CaptionByFile is the track kept in the file an address names
+// ("captions-3.vtt"), or false.
+func CaptionByFile(captions []Caption, name string) (Caption, bool) {
+	n, ok := CaptionsNumber(name)
+	if !ok {
+		return Caption{}, false
+	}
+	for _, each := range captions {
+		if each.Number() == n {
+			return each, true
+		}
+	}
+	return Caption{}, false
+}
+
 // CaptionsPath is the address a track is asked for at.
 func CaptionsPath(nodeID int64, n int) string {
 	return fmt.Sprintf("%s%d/files/%s", FilesPath, nodeID, CaptionsFile(n))
@@ -145,4 +169,33 @@ func WithCaption(captions []Caption, lang string) int {
 		return 0
 	}
 	return len(captions) + 1
+}
+
+// FolderOf is where a video's files are kept, from its sizes' keys: "" for
+// none.
+func FolderOf(video *Video) string {
+	if video == nil || len(video.Renditions) == 0 {
+		return ""
+	}
+	key := video.Renditions[0].Key
+	at := strings.LastIndex(key, "/")
+	if at < 0 {
+		return ""
+	}
+	return key[:at+1]
+}
+
+// NewCaptionsKey is where a track added after posting is kept: the first
+// captions-<n>.vtt of the folder no track has, so that none is written
+// over while the one before it may still be read.
+func NewCaptionsKey(folder string, captions []Caption) string {
+	used := map[string]bool{}
+	for _, each := range captions {
+		used[each.Key] = true
+	}
+	for n := 1; ; n++ {
+		if key := CaptionsKey(folder, n); !used[key] {
+			return key
+		}
+	}
 }
