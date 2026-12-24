@@ -197,6 +197,30 @@ func (r *Routes) adminRoutes(api *apidoc.Router) {
 		SendsNothing(http.StatusNoContent, "done").
 		Refuses(http.StatusNotFound, "there is no such rule")
 
+	// --- The moderation log ---
+	// What administrators do, kept for good (roadmap row 232 of anahita-web):
+	// every administrator reads the whole of it.
+	moderationLog := api.Group("/moderation-log", r.authorize)
+
+	moderationLog.GET("", h.ModerationLog.Browse).
+		Summary("What administrators have done").
+		Describe("Newest first. Each entry says who did what to what, about whom, and when. "+
+			"What it was done to keeps its name from then; `target.node` is there while it is.").
+		Viewer(apidoc.Admin).
+		Scope(libs_constants.OAuthScopeActorsRead).
+		Takes(&handlers.ModerationLogBrowse{}).
+		Unbound().
+		Sends(http.StatusOK, libs_responses.List[*handlers.ModerationLogItem]{}).
+		Sends(http.StatusBadRequest, refusal, "`kind_unknown`")
+
+	moderationLog.GET("/actors", h.ModerationLog.Actors).
+		Summary("Who appears in the moderation log").
+		Describe("The administrators who have done something in it, the most recent first: "+
+			"for choosing whose actions to read.").
+		Viewer(apidoc.Admin).
+		Scope(libs_constants.OAuthScopeActorsRead).
+		Sends(http.StatusOK, libs_responses.List[*libs_responses.NodeItem]{})
+
 	// --- Accounts ---
 	// The administration list of people and groups, for site cleanup. Every route
 	// needs a token (r.authorize). Super administrators only, enforced in the

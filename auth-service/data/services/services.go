@@ -12,6 +12,7 @@ func NewServices(config *config.Config) *Services {
 		ActorAdminsGRPC: services.NewActorAdminsGRPC(config),
 		ActorsGRPC:      services.NewActorsGRPC(config),
 		GraphGRPC:       services.NewGraphGRPC(config),
+		GraphNodeGRPC:   services.NewGraphNodeGRPC(config),
 	}
 }
 
@@ -39,4 +40,8 @@ type Services struct {
 	// GraphGRPC answers what the instance offers (roadmap row 139), for
 	// NodeInfo.
 	GraphGRPC services.GraphGRPCInterface
+
+	// GraphNodeGRPC reads who and what the moderation log names (roadmap
+	// row 232 of anahita-web).
+	GraphNodeGRPC services.GraphNodeGRPCInterface
 }

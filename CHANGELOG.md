@@ -72,6 +72,11 @@ Releases before v1.0.17 are described on GitHub, under
   allowed and taken off the allowed, the switch for chosen servers only,
   a list of servers imported (one entry, with how many), and accounts
   from other servers refused and let back.
+- `GET /moderation-log` lists the moderation log for administrators,
+  newest first, narrowed by who did it (`actor_id`), a kind of action
+  (`kind`) or who it was about (`subject_id`); `GET
+  /moderation-log/actors` lists who appears in it. nginx sends
+  `/moderation-log` to auth-service.
 
 ### Changed
 

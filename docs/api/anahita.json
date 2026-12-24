@@ -6268,6 +6268,88 @@
         ],
         "type": "object"
       },
+      "auth.ModerationLogItem": {
+        "description": "ModerationLogItem is one entry.",
+        "properties": {
+          "action": {
+            "description": "What was done: `post-deleted`, `server-limited`, and so on.",
+            "type": "string"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Their profile, while it can be read."
+          },
+          "actor_id": {
+            "description": "Who did it; 0 for the server itself.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "description": "When.",
+            "type": "string"
+          },
+          "details": {
+            "description": "What else was kept: a reason, a case's decision, counts."
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "Its kind, as `kind` filters by.",
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Their profile, while it is there: left out once it is deleted."
+          },
+          "subject_id": {
+            "description": "Who it was about, when it was about somebody.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "target": {
+            "$ref": "#/components/schemas/auth.ModerationLogTarget",
+            "description": "What it was done to."
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "kind",
+          "actor_id",
+          "target",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "auth.ModerationLogTarget": {
+        "description": "ModerationLogTarget is what an entry was done to.",
+        "properties": {
+          "id": {
+            "description": "Its id, when it has one.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Its name when it was done: a handle, a domain, a post's opening words.",
+            "type": "string"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "The node, while it is there: what to lead to. Left out once it is gone, and for what is not a node."
+          },
+          "type": {
+            "description": "A node's type, or `server`, `refused-account`, `account-rule`, `invite`, `oauth-client`, `signing-key`, `case`, `signup-request`, `sign-in-entry` or `site`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ],
+        "type": "object"
+      },
       "auth.NodeInfoDocument": {
         "description": "NodeInfoDocument is what the installation is (NodeInfo 2.1).",
         "properties": {
@@ -32151,6 +32233,176 @@
         ],
         "x-handler": "location/cmd/api/handlers.(*inboundHandler).Delete",
         "x-viewer": "signed_in"
+      }
+    },
+    "/moderation-log": {
+      "get": {
+        "description": "Newest first. Each entry says who did what to what, about whom, and when. What it was done to keeps its name from then; `target.node` is there while it is.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getModerationLog",
+        "parameters": [
+          {
+            "description": "Who did it: a person's id.",
+            "in": "query",
+            "name": "actor_id",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "A kind of action: `profiles`, `posts`, `reports`, `signups`, `servers` or `server`.",
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Who it was about: a person's id.",
+            "in": "query",
+            "name": "subject_id",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many, 20 unless asked; 100 at most.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Where the page starts.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/auth.ModerationLogItem"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`kind_unknown`"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "What administrators have done",
+        "tags": [
+          "auth-service"
+        ],
+        "x-handler": "auth/cmd/api/handlers.(*moderationLogHandler).Browse",
+        "x-viewer": "admin"
+      }
+    },
+    "/moderation-log/actors": {
+      "get": {
+        "description": "The administrators who have done something in it, the most recent first: for choosing whose actions to read.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getModerationLogActors",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/NodeItem"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "Who appears in the moderation log",
+        "tags": [
+          "auth-service"
+        ],
+        "x-handler": "auth/cmd/api/handlers.(*moderationLogHandler).Actors",
+        "x-viewer": "admin"
       }
     },
     "/nodeinfo/2.1": {

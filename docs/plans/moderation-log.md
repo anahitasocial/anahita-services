@@ -14,7 +14,7 @@ on it.
 | 2 | Accounts, profiles and posts recorded | ✅ |
 | 3 | Sign-ups, invites, OAuth and reports recorded | ✅ |
 | 4 | Servers recorded | ✅ |
-| 5 | Read: `GET /moderation-log` | ⬜ |
+| 5 | Read: `GET /moderation-log` | ✅ |
 | 6 | Web: the Log tab under Administration | ⬜ |
 | 7 | Docs | ⬜ |
 
@@ -134,7 +134,9 @@ administrator, the whole log, each other's actions included (the user,
    Administration later and for appeals (row 158).
 
 Each entry: `action`, `kind`, `actor` (handle, name, photo, as now),
-`target` (type, id, name), `details`, `created_at`.
+`target` (type, id, name, and `node` while it is there), `subject`
+while it is there, `details`, `created_at`. An unknown `kind` is
+answered `kind_unknown`. nginx sends `/moderation-log` to auth-service.
 
 ### 6. Web: the Log tab under Administration
 

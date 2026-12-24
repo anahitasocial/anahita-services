@@ -66,7 +66,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Accounts and the graph</p>
 <ul>
-<li><a href="#auth-service">Accounts and signing in</a> <span class="count">105</span></li>
+<li><a href="#auth-service">Accounts and signing in</a> <span class="count">107</span></li>
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
@@ -100,7 +100,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">234</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">236</span></li>
 </ul>
 </nav>
 <main>
@@ -3960,6 +3960,50 @@ who may call it: somebody signed in, with a token that carries `actors:write`.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>auth/cmd/api/handlers.(*inviteHandler).Delete</code></p>
+</details>
+<details class="route" id="getModerationLog" data-search="get /moderation-log what administrators have done newest first. each entry says who did what to what, about whom, and when. what it was done to keeps its name from then; `target.node` is there while it is.
+
+who may call it: an administrator, with a token that carries `actors:read`.">
+<summary><span class="method get">GET</span> <code class="path">/moderation-log</code> <span class="summary">What administrators have done</span></summary>
+<div class="description"><p>Newest first. Each entry says who did what to what, about whom, and when. What it was done to keeps its name from then; <code>target.node</code> is there while it is.</p></div>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>actor_id</code></td><td>query</td><td>integer</td><td>Who did it: a person&#39;s id.</td></tr>
+<tr><td><code>kind</code></td><td>query</td><td>string</td><td>A kind of action: <code>profiles</code>, <code>posts</code>, <code>reports</code>, <code>signups</code>, <code>servers</code> or <code>server</code>.</td></tr>
+<tr><td><code>subject_id</code></td><td>query</td><td>integer</td><td>Who it was about: a person&#39;s id.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>How many, 20 unless asked; 100 at most.</td></tr>
+<tr><td><code>start</code></td><td>query</td><td>integer</td><td>Where the page starts.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-auth.ModerationLogItem">auth.ModerationLogItem</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>kind_unknown</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>auth/cmd/api/handlers.(*moderationLogHandler).Browse</code></p>
+</details>
+<details class="route" id="getModerationLogActors" data-search="get /moderation-log/actors who appears in the moderation log the administrators who have done something in it, the most recent first: for choosing whose actions to read.
+
+who may call it: an administrator, with a token that carries `actors:read`.">
+<summary><span class="method get">GET</span> <code class="path">/moderation-log/actors</code> <span class="summary">Who appears in the moderation log</span></summary>
+<div class="description"><p>The administrators who have done something in it, the most recent first: for choosing whose actions to read.</p></div>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-NodeItem">NodeItem</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>auth/cmd/api/handlers.(*moderationLogHandler).Actors</code></p>
 </details>
 <details class="route" id="getNodeinfo21" data-search="get /nodeinfo/2.1 what this installation is (nodeinfo 2.1) the software, the protocols it speaks, whether it takes registrations, and how many people use it. its names are nodeinfo&#39;s, in camelcase.
 
@@ -17108,6 +17152,38 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>keys</code> <span class="required">always</span></td><td>list of map of anything or null</td><td>Each a JSON Web Key: <code>kid</code>, <code>kty</code>, <code>alg</code>, <code>use</code>, <code>n</code> and <code>e</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-auth.ModerationLogItem" data-search="auth.moderationlogitem action actor actor_id created_at details id kind subject subject_id target">
+<h3>auth.ModerationLogItem</h3>
+<p>One entry.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>action</code> <span class="required">always</span></td><td>string</td><td>What was done: <code>post-deleted</code>, <code>server-limited</code>, and so on.</td></tr>
+<tr><td><code>actor</code></td><td><a href="#schema-NodeItem">NodeItem</a></td><td>Their profile, while it can be read.</td></tr>
+<tr><td><code>actor_id</code> <span class="required">always</span></td><td>integer</td><td>Who did it; 0 for the server itself.</td></tr>
+<tr><td><code>created_at</code> <span class="required">always</span></td><td>string</td><td>When.</td></tr>
+<tr><td><code>details</code></td><td>anything</td><td>What else was kept: a reason, a case&#39;s decision, counts.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>kind</code> <span class="required">always</span></td><td>string</td><td>Its kind, as <code>kind</code> filters by.</td></tr>
+<tr><td><code>subject</code></td><td><a href="#schema-NodeItem">NodeItem</a></td><td>Their profile, while it is there: left out once it is deleted.</td></tr>
+<tr><td><code>subject_id</code></td><td>integer</td><td>Who it was about, when it was about somebody.</td></tr>
+<tr><td><code>target</code> <span class="required">always</span></td><td><a href="#schema-auth.ModerationLogTarget">auth.ModerationLogTarget</a></td><td>What it was done to.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-auth.ModerationLogTarget" data-search="auth.moderationlogtarget id name node type">
+<h3>auth.ModerationLogTarget</h3>
+<p>What an entry was done to.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>integer</td><td>Its id, when it has one.</td></tr>
+<tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td>Its name when it was done: a handle, a domain, a post&#39;s opening words.</td></tr>
+<tr><td><code>node</code></td><td><a href="#schema-NodeItem">NodeItem</a></td><td>The node, while it is there: what to lead to. Left out once it is gone, and for what is not a node.</td></tr>
+<tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>A node&#39;s type, or <code>server</code>, <code>refused-account</code>, <code>account-rule</code>, <code>invite</code>, <code>oauth-client</code>, <code>signing-key</code>, <code>case</code>, <code>signup-request</code>, <code>sign-in-entry</code> or <code>site</code>.</td></tr>
 </tbody>
 </table>
 </div>
