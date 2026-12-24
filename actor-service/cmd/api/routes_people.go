@@ -62,7 +62,7 @@ func (r *Routes) peopleRoutes(api *apidoc.Router, s *shared) {
 	// group's delete keys on the id too, so this is the consistent shape as
 	// well as the working one.
 	people.DELETE("/:id", r.handler.Person.Delete, r.authorize).
-		With(s.remove("person", s.personReq.Delete))
+		With(s.remove("person", &requests.ActorModeratedRequest{}))
 
 	people.GET("/:id/deletion-counts", r.handler.Person.DeletionCounts, r.authorize).
 		With(s.counts("person", handlers.PersonDeletionCounts{}))

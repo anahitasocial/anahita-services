@@ -320,7 +320,7 @@ func (h *personHandler) Edit(c echo.Context) error {
 func (h *personHandler) Delete(c echo.Context) error {
 	var (
 		err    error
-		req    = requests.NewPersonRequest().Delete
+		req    = &requests.ActorModeratedRequest{}
 		viewer = getViewer(c)
 	)
 
@@ -393,6 +393,11 @@ func (h *personHandler) Delete(c echo.Context) error {
 	// The credentials row now stays put: it is what the person signs in with to
 	// restore themselves during the grace period. The sweeper removes it when
 	// the window closes.
+	// Why, when an administrator does it to what is not theirs (row 158).
+	if !an_handlers.TakeModeration(viewer, req.Moderation) {
+		return an_handlers.RefuseReason(c)
+	}
+
 	if err = h.Srv.ActorsGRPC.Delete(person.ID, viewer); err != nil {
 		if isLastSuperAdmin(err) {
 			return refuseLastSuperAdmin(c, "delete")
@@ -434,7 +439,7 @@ func (h *personHandler) Delete(c echo.Context) error {
 // There is no unarchive: see the RPC.
 func (h *personHandler) Archive(c echo.Context) error {
 	var (
-		req    = requests.NewPersonRequest().Delete
+		req    = &requests.ActorModeratedRequest{}
 		viewer = getViewer(c)
 	)
 
@@ -467,6 +472,11 @@ func (h *personHandler) Archive(c echo.Context) error {
 	// The same floor deletion has. An archived super administrator cannot sign
 	// in, so archiving the last one locks the site out exactly as deleting
 	// them would.
+
+	// Why, when an administrator does it to what is not theirs (row 158).
+	if !an_handlers.TakeModeration(viewer, req.Moderation) {
+		return an_handlers.RefuseReason(c)
+	}
 
 	archived, err := h.Srv.ActorsGRPC.Archive(person.ID, viewer)
 	if err != nil {
@@ -527,6 +537,11 @@ func (h *personHandler) SetEnabled(c echo.Context) error {
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusNotFound)
+	}
+
+	// Why, when an administrator does it to what is not theirs (row 158).
+	if !an_handlers.TakeModeration(viewer, req.Moderation) {
+		return an_handlers.RefuseReason(c)
 	}
 
 	changed, err := h.Srv.ActorsGRPC.SetEnabled(person.ID, *req.Enabled, viewer)

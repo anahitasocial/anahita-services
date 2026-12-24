@@ -3444,6 +3444,26 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "200": {
             "description": "it will be deleted"
@@ -4021,6 +4041,26 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "200": {
             "description": "archived"
@@ -4233,6 +4273,14 @@
                   "enabled": {
                     "description": "Whether it is shown and may act. Off, it is out of sight until it is turned on again; nothing is deleted.",
                     "type": "boolean"
+                  },
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -5697,6 +5745,26 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "200": {
             "description": "it will be deleted"
@@ -6476,6 +6544,26 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "200": {
             "description": "archived"
@@ -6754,6 +6842,14 @@
                   "enabled": {
                     "description": "Whether it is shown and may act. Off, it is out of sight until it is turned on again; nothing is deleted.",
                     "type": "boolean"
+                  },
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -8204,6 +8300,26 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "200": {
             "description": "it will be deleted"
@@ -8781,6 +8897,26 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "200": {
             "description": "archived"
@@ -8993,6 +9129,14 @@
                   "enabled": {
                     "description": "Whether it is shown and may act. Off, it is out of sight until it is turned on again; nothing is deleted.",
                     "type": "boolean"
+                  },
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -10424,6 +10568,26 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "200": {
             "description": "archived"
@@ -10854,6 +11018,14 @@
                   "enabled": {
                     "description": "Whether it is shown and may act. Off, it is out of sight until it is turned on again; nothing is deleted.",
                     "type": "boolean"
+                  },
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -12279,7 +12451,7 @@
         "operationId": "deletePeopleById",
         "parameters": [
           {
-            "description": "Here, the `id`. The person's id.",
+            "description": "Here, the `id`. The profile's id.",
             "in": "path",
             "name": "username",
             "required": true,
@@ -12289,6 +12461,26 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "200": {
             "description": "it will be deleted"

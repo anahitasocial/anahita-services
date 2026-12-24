@@ -2,6 +2,7 @@ package requests
 
 import (
 	"anahita-libs/constants"
+	"anahita-libs/data/entities"
 	"anahita-libs/policy"
 )
 
@@ -168,6 +169,8 @@ type MediumEditWarningRequest struct {
 	// An `other` warning's words, up to 100 characters. Not read of the
 	// other kinds.
 	WarningText string `json:"warning_text" form:"warning_text" validate:"omitempty,max=400"`
+	// Why, when an administrator gives it to what is not theirs.
+	entities.Moderation
 }
 
 // MediumEditReplyAccessRequest changes who may reply to a post.
@@ -182,6 +185,8 @@ type MediumEditReplyAccessRequest struct {
 type MediumDeleteRequest struct {
 	// The post's id.
 	ID int64 `param:"id"`
+	// Why, when an administrator does it to what is not theirs.
+	entities.Moderation
 }
 
 // MediumPublishRequest publishes a draft: an article or a topic still being

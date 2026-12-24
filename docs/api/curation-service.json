@@ -2278,6 +2278,26 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "200": {
             "description": "it is gone"
@@ -3681,6 +3701,14 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
+                  },
                   "warning": {
                     "description": "Its kind: `adult`, `suggestive`, `graphic`, `nudity`, `other` or `ai` (Made with AI); empty takes it off.",
                     "maxLength": 16,
@@ -4588,6 +4616,26 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "200": {
             "description": "it is gone"
@@ -6255,6 +6303,14 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "reason": {
+                    "description": "Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.",
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "The rule it breaks, its title as the administrator read it, up to 100 characters.",
+                    "type": "string"
+                  },
                   "warning": {
                     "description": "Its kind: `adult`, `suggestive`, `graphic`, `nudity`, `other` or `ai` (Made with AI); empty takes it off.",
                     "maxLength": 16,

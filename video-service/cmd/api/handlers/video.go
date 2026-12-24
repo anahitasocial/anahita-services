@@ -286,6 +286,11 @@ func (h *videoHandler) Delete(c echo.Context) error {
 	// afterwards nothing says which they were.
 	files := videos.FilesOf(medium.Meta)
 
+	// Why, when an administrator deletes what is not theirs (row 158).
+	if !handlers.TakeModeration(viewer, req.Moderation) {
+		return handlers.RefuseReason(c)
+	}
+
 	if err = h.Srv.MediaGRPC.Delete(medium.ID, viewer); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)

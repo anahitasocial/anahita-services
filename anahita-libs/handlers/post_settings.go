@@ -273,6 +273,9 @@ func (s PostSettings) EditWarning(c echo.Context) error {
 	// A site administrator warns as a moderator what they did not write,
 	// on any post; anybody else as whoever may edit it.
 	moderator := IsWarningModerator(post, viewer)
+	if moderator && !TakeModeration(viewer, req.Moderation) {
+		return RefuseReason(c)
+	}
 	if !moderator {
 		if post.RootID > 0 {
 			if _, refused := ReplyRuling(c, s.Thread, post, viewer, permissions.CanEditReply); refused != 0 {

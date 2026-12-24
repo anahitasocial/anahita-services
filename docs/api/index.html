@@ -777,6 +777,14 @@ who may call it: somebody signed in, who has just proved who they are again.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id.</td></tr>
 </tbody>
 </table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+</tbody>
+</table>
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
@@ -865,6 +873,8 @@ who may call it: somebody signed in.">
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is shown and may act. Off, it is out of sight until it is turned on again; nothing is deleted.</td></tr>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -1047,7 +1057,15 @@ who may call it: somebody signed in, who has just proved who they are again.">
 <table>
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>username</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>Here, the <code>id</code>. The person&#39;s id.</td></tr>
+<tr><td><code>username</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>Here, the <code>id</code>. The profile&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -1394,6 +1412,14 @@ who may call it: somebody signed in, who has just proved who they are again.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id.</td></tr>
 </tbody>
 </table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+</tbody>
+</table>
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
@@ -1532,6 +1558,14 @@ who may call it: somebody signed in, who has just proved who they are again.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id.</td></tr>
 </tbody>
 </table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+</tbody>
+</table>
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
@@ -1620,6 +1654,8 @@ who may call it: somebody signed in.">
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is shown and may act. Off, it is out of sight until it is turned on again; nothing is deleted.</td></tr>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -2246,6 +2282,14 @@ who may call it: somebody signed in, who has just proved who they are again.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id.</td></tr>
 </tbody>
 </table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+</tbody>
+</table>
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
@@ -2384,6 +2428,14 @@ who may call it: somebody signed in, who has just proved who they are again.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id.</td></tr>
 </tbody>
 </table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+</tbody>
+</table>
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
@@ -2440,6 +2492,8 @@ who may call it: somebody signed in.">
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is shown and may act. Off, it is out of sight until it is turned on again; nothing is deleted.</td></tr>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -2829,6 +2883,14 @@ who may call it: somebody signed in, who has just proved who they are again.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id.</td></tr>
 </tbody>
 </table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+</tbody>
+</table>
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
@@ -2967,6 +3029,14 @@ who may call it: somebody signed in, who has just proved who they are again.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The profile&#39;s id.</td></tr>
 </tbody>
 </table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+</tbody>
+</table>
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
@@ -3055,6 +3125,8 @@ who may call it: somebody signed in.">
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>enabled</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is shown and may act. Off, it is out of sight until it is turned on again; nothing is deleted.</td></tr>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -7245,6 +7317,14 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
 </tbody>
 </table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+</tbody>
+</table>
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
@@ -7475,7 +7555,17 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
 </tbody>
 </table>
-<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+<tr><td><code>warning</code></td><td>string</td><td>Its kind: <code>adult</code>, <code>suggestive</code>, <code>graphic</code>, <code>nudity</code>, <code>other</code> or <code>ai</code> (Made with AI); empty takes it off. At most 16 characters.</td></tr>
+<tr><td><code>warning_text</code></td><td>string</td><td>An <code>other</code> warning&#39;s words, up to 100 characters. Not read of the other kinds. At most 400 characters.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
@@ -7730,6 +7820,14 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -8178,7 +8276,17 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
 </tbody>
 </table>
-<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+<tr><td><code>warning</code></td><td>string</td><td>Its kind: <code>adult</code>, <code>suggestive</code>, <code>graphic</code>, <code>nudity</code>, <code>other</code> or <code>ai</code> (Made with AI); empty takes it off. At most 16 characters.</td></tr>
+<tr><td><code>warning_text</code></td><td>string</td><td>An <code>other</code> warning&#39;s words, up to 100 characters. Not read of the other kinds. At most 400 characters.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
@@ -8351,6 +8459,14 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -8583,7 +8699,17 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
 </tbody>
 </table>
-<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+<tr><td><code>warning</code></td><td>string</td><td>Its kind: <code>adult</code>, <code>suggestive</code>, <code>graphic</code>, <code>nudity</code>, <code>other</code> or <code>ai</code> (Made with AI); empty takes it off. At most 16 characters.</td></tr>
+<tr><td><code>warning_text</code></td><td>string</td><td>An <code>other</code> warning&#39;s words, up to 100 characters. Not read of the other kinds. At most 400 characters.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
@@ -8762,6 +8888,14 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -9063,7 +9197,17 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
 </tbody>
 </table>
-<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+<tr><td><code>warning</code></td><td>string</td><td>Its kind: <code>adult</code>, <code>suggestive</code>, <code>graphic</code>, <code>nudity</code>, <code>other</code> or <code>ai</code> (Made with AI); empty takes it off. At most 16 characters.</td></tr>
+<tr><td><code>warning_text</code></td><td>string</td><td>An <code>other</code> warning&#39;s words, up to 100 characters. Not read of the other kinds. At most 400 characters.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
@@ -9480,6 +9624,14 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
 </tbody>
 </table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+</tbody>
+</table>
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
@@ -9780,7 +9932,17 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
 </tbody>
 </table>
-<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+<tr><td><code>warning</code></td><td>string</td><td>Its kind: <code>adult</code>, <code>suggestive</code>, <code>graphic</code>, <code>nudity</code>, <code>other</code> or <code>ai</code> (Made with AI); empty takes it off. At most 16 characters.</td></tr>
+<tr><td><code>warning_text</code></td><td>string</td><td>An <code>other</code> warning&#39;s words, up to 100 characters. Not read of the other kinds. At most 400 characters.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
@@ -10058,6 +10220,14 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -10476,7 +10646,17 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
 </tbody>
 </table>
-<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+<tr><td><code>warning</code></td><td>string</td><td>Its kind: <code>adult</code>, <code>suggestive</code>, <code>graphic</code>, <code>nudity</code>, <code>other</code> or <code>ai</code> (Made with AI); empty takes it off. At most 16 characters.</td></tr>
+<tr><td><code>warning_text</code></td><td>string</td><td>An <code>other</code> warning&#39;s words, up to 100 characters. Not read of the other kinds. At most 400 characters.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
@@ -10817,6 +10997,14 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -11327,7 +11515,17 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The post&#39;s id.</td></tr>
 </tbody>
 </table>
-<h4>Takes, as <code>application/json</code> or <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>reason</code></td><td>string</td><td>Why, in a few words, up to 1,000 characters: what the person it is about reads. Kept only from an administrator acting on what is not theirs.</td></tr>
+<tr><td><code>rule</code></td><td>string</td><td>The rule it breaks, its title as the administrator read it, up to 100 characters.</td></tr>
+<tr><td><code>warning</code></td><td>string</td><td>Its kind: <code>adult</code>, <code>suggestive</code>, <code>graphic</code>, <code>nudity</code>, <code>other</code> or <code>ai</code> (Made with AI); empty takes it off. At most 16 characters.</td></tr>
+<tr><td><code>warning_text</code></td><td>string</td><td>An <code>other</code> warning&#39;s words, up to 100 characters. Not read of the other kinds. At most 400 characters.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>

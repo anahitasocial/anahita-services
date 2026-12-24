@@ -16,7 +16,7 @@ either way.
 
 | Item | What | Status |
 | --- | --- | --- |
-| 1 | A reason with each decision that can be appealed | ⬜ |
+| 1 | A reason with each decision that can be appealed | ✅ |
 | 2 | Telling the person: the bell, and email for a disabled account | ⬜ |
 | 3 | A post an administrator deletes is hidden, then swept | ⬜ |
 | 4 | Appeals: the table, the routes, `APPEAL_DAYS` | ⬜ |

@@ -1114,9 +1114,22 @@ func (h *actorHandler) SetFeatured(ctx context.Context, req *graphpb.ActorSetFea
 
 // moderatedBy records in the moderation log what an administrator of the
 // server did to a profile or a post not theirs; anything else, nothing.
+//
+// Why, when the administrator said (roadmap row 158), comes with the viewer
+// and goes in the details, as `reason` and `rule`: what the person it was
+// about reads, and appeals.
 func moderatedBy(env *Env, viewer *graphpb.Viewer, target *entities.AnahitaNode, action string, details map[string]any) {
 	if viewer == nil {
 		return
+	}
+	why := entities.Moderation{Reason: viewer.GetModerationReason(), Rule: viewer.GetModerationRule()}
+	if said := why.Details(); len(said) > 0 {
+		if details == nil {
+			details = map[string]any{}
+		}
+		for key, value := range said {
+			details[key] = value
+		}
 	}
 	moderated.Record(env.DB, env.Repos,
 		moderated.By{ID: viewer.Id, PersonType: viewer.PersonType}, target, action, details)

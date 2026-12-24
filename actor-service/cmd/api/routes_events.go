@@ -7,6 +7,7 @@ import (
 	"actor/responses"
 
 	"anahita-libs/apidoc"
+	"anahita-libs/requests"
 	libs_responses "anahita-libs/responses"
 )
 
@@ -103,7 +104,7 @@ func (r *Routes) eventRoutes(api *apidoc.Router, s *shared) {
 		Refuses(http.StatusNotFound, "there is no such event")
 
 	events.DELETE("/:id", r.handler.Event.Delete, r.authorize).
-		With(s.remove("event", s.actorReq.Delete))
+		With(s.remove("event", &requests.ActorModeratedRequest{}))
 
 	events.GET("/:id/deletion-counts", r.handler.Event.DeletionCounts, r.authorize).
 		With(s.counts("event", handlers.GroupDeletionCounts{}))

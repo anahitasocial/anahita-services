@@ -30,6 +30,11 @@ type Viewer struct {
 	Username      string    `json:"username"`
 	LastVisitedAt time.Time `json:"last_visited_at,omitempty"`
 
+	// Moderation is why an administrator does what this request does, when
+	// they said (roadmap row 158). It goes with the viewer to the graph,
+	// which writes it in the moderation log.
+	Moderation Moderation
+
 	// TOTP fields
 	TotpSecret         string
 	TotpRecoveryCodes  string

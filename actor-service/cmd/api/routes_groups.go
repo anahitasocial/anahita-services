@@ -58,7 +58,7 @@ func (r *Routes) groupRoutes(api *apidoc.Router, s *shared) {
 	// cannot sign in, so this is their equivalent of a person being
 	// restored when they sign in.
 	groups.DELETE("/:id", r.handler.Group.Delete, r.authorize).
-		With(s.remove("group", s.actorReq.Delete))
+		With(s.remove("group", &requests.ActorModeratedRequest{}))
 
 	groups.GET("/:id/deletion-counts", r.handler.Group.DeletionCounts, r.authorize).
 		With(s.counts("group", handlers.GroupDeletionCounts{}))

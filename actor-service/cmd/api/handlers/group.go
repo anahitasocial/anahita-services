@@ -505,7 +505,7 @@ func (h *groupHandler) Restore(c echo.Context) error {
 func (h *groupHandler) Delete(c echo.Context) error {
 	var (
 		err    error
-		req    = requests.NewActorRequest().Delete
+		req    = &requests.ActorModeratedRequest{}
 		viewer = getViewer(c)
 	)
 
@@ -548,6 +548,11 @@ func (h *groupHandler) Delete(c echo.Context) error {
 		return stepUpRefusal(c, err)
 	}
 
+	// Why, when an administrator does it to what is not theirs (row 158).
+	if !an_handlers.TakeModeration(viewer, req.Moderation) {
+		return an_handlers.RefuseReason(c)
+	}
+
 	if err = h.Srv.ActorsGRPC.Delete(actor.ID, viewer); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
@@ -576,7 +581,7 @@ func (h *groupHandler) Delete(c echo.Context) error {
 // their mind in, which is what the step-up and the confirmation are for.
 func (h *groupHandler) Archive(c echo.Context) error {
 	var (
-		req    = requests.NewActorRequest().Delete
+		req    = &requests.ActorModeratedRequest{}
 		viewer = getViewer(c)
 	)
 
@@ -603,6 +608,11 @@ func (h *groupHandler) Archive(c echo.Context) error {
 	if err := h.requireStepUp(viewer.ID); err != nil {
 		log.Println("group archive:", err)
 		return stepUpRefusal(c, err)
+	}
+
+	// Why, when an administrator does it to what is not theirs (row 158).
+	if !an_handlers.TakeModeration(viewer, req.Moderation) {
+		return an_handlers.RefuseReason(c)
 	}
 
 	archived, err := h.Srv.ActorsGRPC.Archive(actor.ID, viewer)
@@ -656,6 +666,11 @@ func (h *groupHandler) SetEnabled(c echo.Context) error {
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusNotFound)
+	}
+
+	// Why, when an administrator does it to what is not theirs (row 158).
+	if !an_handlers.TakeModeration(viewer, req.Moderation) {
+		return an_handlers.RefuseReason(c)
 	}
 
 	changed, err := h.Srv.ActorsGRPC.SetEnabled(actor.ID, *req.Enabled, viewer)

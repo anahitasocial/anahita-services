@@ -386,13 +386,8 @@ func (srv *ActorsGRPC) Delete(id int64, viewer *entities.Viewer) error {
 	}
 
 	_, err = client.Delete(context.Background(), &graphpb.ActorDeleteRequest{
-		Id: id,
-		Viewer: &graphpb.Viewer{
-			Id:         viewer.ID,
-			PersonType: viewer.PersonType,
-			Email:      viewer.Email,
-			Username:   viewer.Username,
-		},
+		Id:     id,
+		Viewer: viewerToGrpc(viewer),
 	})
 	if err != nil {
 		return err
@@ -751,10 +746,12 @@ func viewerToGrpc(viewer *entities.Viewer) *graphpb.Viewer {
 		return &graphpb.Viewer{}
 	}
 	return &graphpb.Viewer{
-		Id:         viewer.ID,
-		PersonType: viewer.PersonType,
-		Email:      viewer.Email,
-		Username:   viewer.Username,
+		Id:               viewer.ID,
+		PersonType:       viewer.PersonType,
+		Email:            viewer.Email,
+		Username:         viewer.Username,
+		ModerationReason: viewer.Moderation.Reason,
+		ModerationRule:   viewer.Moderation.Rule,
 	}
 }
 

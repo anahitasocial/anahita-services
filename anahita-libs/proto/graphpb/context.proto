@@ -38,4 +38,9 @@ message Viewer {
     string client_id = 6;
     bool authenticated = 7;
     bool enabled = 8;
+    // Why an administrator does what this request does to what is not
+    // theirs, for the moderation log and for whoever it is about (roadmap
+    // row 158): a few words, and the rule it breaks. Empty for anything else.
+    string moderation_reason = 9;
+    string moderation_rule = 10;
 }

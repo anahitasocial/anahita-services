@@ -58,7 +58,7 @@ func (r *Routes) channelRoutes(api *apidoc.Router, s *shared) {
 	// --- Deleting a channel ---
 	// Every route needs a token (r.authorize); the handlers check who may.
 	channels.DELETE("/:id", r.handler.Channel.Delete, r.authorize).
-		With(s.remove("channel", s.actorReq.Delete))
+		With(s.remove("channel", &requests.ActorModeratedRequest{}))
 
 	channels.GET("/:id/deletion-counts", r.handler.Channel.DeletionCounts, r.authorize).
 		With(s.counts("channel", handlers.GroupDeletionCounts{}))

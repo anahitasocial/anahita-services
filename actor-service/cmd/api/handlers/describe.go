@@ -2,6 +2,8 @@ package handlers
 
 // What the routes take and send, for the API reference (cmd/api/routes.go).
 
+import "anahita-libs/data/entities"
+
 // EnabledRequest turns a profile on or off.
 type EnabledRequest struct {
 	// The profile's id.
@@ -9,6 +11,8 @@ type EnabledRequest struct {
 	// Whether it is shown and may act. Off, it is out of sight until it is
 	// turned on again; nothing is deleted.
 	Enabled *bool `json:"enabled" validate:"required"`
+	// Why, when an administrator turns it off (row 158).
+	entities.Moderation
 }
 
 // FeaturedRequest features a profile, or stops.

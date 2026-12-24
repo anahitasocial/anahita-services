@@ -10,6 +10,16 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- Deleting a post, giving a content warning, and turning off, deleting or
+  archiving a profile take an administrator's reason and the rule it
+  breaks, `reason` and `rule` in the body, when what they act on is not
+  theirs. Both are kept in the moderation log's details, for appealing
+  (roadmap row 158).
+
 ## v1.18.4 Birth, 2026-12-24
 
 ### Upgrading

@@ -446,7 +446,10 @@ func (r *Route) request(schemas *schemas, rename map[string]string) (params []an
 	var jsonRequired []string
 	formBody := map[string]any{}
 	var formRequired []string
-	hasBody := r.Method == http.MethodPost || r.Method == http.MethodPut || r.Method == http.MethodPatch
+	// A delete may carry a body too, of what may be left out, as an
+	// administrator's reason (row 158); echo reads it as any other.
+	hasBody := r.Method == http.MethodPost || r.Method == http.MethodPut || r.Method == http.MethodPatch ||
+		r.Method == http.MethodDelete
 
 	err = r.eachField(schemas, v, func(f reflect.StructField, value reflect.Value, comment string) error {
 		schema, err := schemas.of(f.Type)
@@ -548,7 +551,11 @@ func (r *Route) request(schemas *schemas, rename map[string]string) (params []an
 		}
 	}
 	if len(content) > 0 {
-		body = map[string]any{"content": content, "required": true}
+		required := true
+		if r.Method == http.MethodDelete || r.optionalBody {
+			required = len(jsonRequired)+len(formRequired) > 0
+		}
+		body = map[string]any{"content": content, "required": required}
 		checked = true
 	}
 	return params, body, checked, nil

@@ -267,7 +267,8 @@ func newShared() *shared {
 				Describe("For good, and nothing is destroyed (account-lifecycle.md).").
 				Viewer(apidoc.SignedIn).
 				StepUp().
-				Takes(actorReq.Delete).
+				Takes(&requests.ActorModeratedRequest{}).
+				OptionalBody().
 				SendsNothing(http.StatusOK, "archived").
 				SendsNothing(http.StatusNoContent, "archived already, or being deleted").
 				Sends(http.StatusForbidden, libs_responses.Refusal{}, stepUp).

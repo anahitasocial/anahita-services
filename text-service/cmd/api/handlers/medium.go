@@ -126,6 +126,11 @@ func (h *mediumHandler) Delete(c echo.Context) error {
 		}
 	}
 
+	// Why, when an administrator deletes what is not theirs (row 158).
+	if !an_handlers.TakeModeration(viewer, req.Moderation) {
+		return an_handlers.RefuseReason(c)
+	}
+
 	if err = h.Srv.MediaGRPC.Delete(medium.ID, viewer); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)

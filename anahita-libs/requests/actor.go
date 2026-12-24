@@ -236,6 +236,15 @@ type ActorDeleteRequest struct {
 	ID int64 `param:"id" validate:"required,numeric"`
 }
 
+// ActorModeratedRequest deletes or archives a profile: what an
+// administrator may do to one not theirs, saying why (roadmap row 158).
+type ActorModeratedRequest struct {
+	// The profile's id.
+	ID int64 `param:"id" validate:"required,numeric"`
+	// Why, when an administrator does it to what is not theirs.
+	entities.Moderation
+}
+
 // ActorEditRepostsOnProfileRequest says whether what a person reposts is
 // also shown among the posts on their profile. People only: nothing else
 // reposts.

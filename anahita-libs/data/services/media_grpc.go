@@ -273,12 +273,7 @@ func (srv *MediaGRPC) Edit(item *entities.AnahitaNode, viewer *entities.Viewer) 
 
 	resp, err := client.Edit(context.Background(), &graphpb.MediumEditRequest{
 		Medium: NodeToGrpc(item),
-		Viewer: &graphpb.Viewer{
-			Id:         viewer.ID,
-			PersonType: viewer.PersonType,
-			Email:      viewer.Email,
-			Username:   viewer.Username,
-		},
+		Viewer: viewerToGrpc(viewer),
 	})
 	if err != nil {
 		return nil, err
@@ -387,13 +382,8 @@ func (srv *MediaGRPC) Delete(id int64, viewer *entities.Viewer) error {
 	}
 
 	_, err = client.Delete(context.Background(), &graphpb.MediumDeleteRequest{
-		Id: id,
-		Viewer: &graphpb.Viewer{
-			Id:         viewer.ID,
-			PersonType: viewer.PersonType,
-			Email:      viewer.Email,
-			Username:   viewer.Username,
-		},
+		Id:     id,
+		Viewer: viewerToGrpc(viewer),
 	})
 	if err != nil {
 		return err

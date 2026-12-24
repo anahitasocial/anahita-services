@@ -293,6 +293,8 @@ type Route struct {
 	// The section that explains it, when it is one of the routes every kind
 	// of thing in a service has: x-shared in the document.
 	sharedWith string
+	// The body may be left out, though it has something in it.
+	optionalBody bool
 }
 
 type answer struct {
@@ -392,6 +394,13 @@ func (r *Route) Media(mediaType string) *Route {
 // a struct: what another server sends to an inbox.
 func (r *Route) TakesBody(body any) *Route {
 	r.body = reflect.TypeOf(body)
+	return r
+}
+
+// OptionalBody says the body may be left out as a whole: everything in it
+// may be, as an administrator's reason (row 158). A delete's is so already.
+func (r *Route) OptionalBody() *Route {
+	r.optionalBody = true
 	return r
 }
 

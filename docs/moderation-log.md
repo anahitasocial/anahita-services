@@ -77,7 +77,7 @@ change happened.
 | `target_id` | Its id, when it has one |
 | `target_name` | Its name at the time, up to 120 characters: a handle, a domain, a post's title or opening words. What it names may be gone later |
 | `subject_id` | The person it was about: the profile itself for a person, who made it for a group or a post, the owner of what was reported. For appeals (roadmap row 158) |
-| `details` | JSON, or empty: a reason, a note, a case's decision, an account type `from` and `to`, counts |
+| `details` | JSON, or empty: a reason, a note, a case's decision, an account type `from` and `to`, counts. `reason` and `rule` are why the administrator said they did it ([Why](#why)) |
 | `created_at` | When |
 
 The table is `moderation_log`. Entries are kept for good, as
@@ -87,6 +87,16 @@ the name the profile had.
 Reopening a report's case clears its decision from the case. The
 `case-reopened` entry keeps the decision it undid: its status, its action,
 its note and who decided it.
+
+### Why
+
+Deleting a post, giving a content warning, and turning off, deleting or
+archiving a profile take why, in the request's body, when an administrator
+does it to what is not theirs (roadmap row 158): `reason`, a few words up
+to 1,000 characters, and `rule`, the rule it breaks, its title up to 100.
+Both may be left out; one too long is answered 400, `reason_invalid`.
+What is said is kept in the entry's `details`, and is what the person it
+was about reads. Anybody else's is dropped.
 
 ## Reading it
 

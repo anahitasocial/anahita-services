@@ -279,8 +279,13 @@ type Viewer struct {
 	ClientId      string                 `protobuf:"bytes,6,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
 	Authenticated bool                   `protobuf:"varint,7,opt,name=authenticated,proto3" json:"authenticated,omitempty"`
 	Enabled       bool                   `protobuf:"varint,8,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Why an administrator does what this request does to what is not
+	// theirs, for the moderation log and for whoever it is about (roadmap
+	// row 158): a few words, and the rule it breaks. Empty for anything else.
+	ModerationReason string `protobuf:"bytes,9,opt,name=moderation_reason,json=moderationReason,proto3" json:"moderation_reason,omitempty"`
+	ModerationRule   string `protobuf:"bytes,10,opt,name=moderation_rule,json=moderationRule,proto3" json:"moderation_rule,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Viewer) Reset() {
@@ -369,6 +374,20 @@ func (x *Viewer) GetEnabled() bool {
 	return false
 }
 
+func (x *Viewer) GetModerationReason() string {
+	if x != nil {
+		return x.ModerationReason
+	}
+	return ""
+}
+
+func (x *Viewer) GetModerationRule() string {
+	if x != nil {
+		return x.ModerationRule
+	}
+	return ""
+}
+
 var File_proto_graphpb_context_proto protoreflect.FileDescriptor
 
 const file_proto_graphpb_context_proto_rawDesc = "" +
@@ -391,7 +410,7 @@ const file_proto_graphpb_context_proto_rawDesc = "" +
 	"\x04type\x18\x02 \x01(\tR\x04type\",\n" +
 	"\x06Source\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
-	"\x04type\x18\x02 \x01(\tR\x04type\"\xe0\x01\n" +
+	"\x04type\x18\x02 \x01(\tR\x04type\"\xb6\x02\n" +
 	"\x06Viewer\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1f\n" +
 	"\vperson_type\x18\x02 \x01(\tR\n" +
@@ -401,7 +420,10 @@ const file_proto_graphpb_context_proto_rawDesc = "" +
 	"\x06scopes\x18\x05 \x03(\tR\x06scopes\x12\x1b\n" +
 	"\tclient_id\x18\x06 \x01(\tR\bclientId\x12$\n" +
 	"\rauthenticated\x18\a \x01(\bR\rauthenticated\x12\x18\n" +
-	"\aenabled\x18\b \x01(\bR\aenabledB\n" +
+	"\aenabled\x18\b \x01(\bR\aenabled\x12+\n" +
+	"\x11moderation_reason\x18\t \x01(\tR\x10moderationReason\x12'\n" +
+	"\x0fmoderation_rule\x18\n" +
+	" \x01(\tR\x0emoderationRuleB\n" +
 	"Z\b/graphpbb\x06proto3"
 
 var (
