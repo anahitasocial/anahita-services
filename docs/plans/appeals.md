@@ -24,7 +24,8 @@ either way.
 | 6 | Signing in to a disabled account, or one an administrator deleted | ⬜ |
 | 7 | Web: Decisions in a person's and a group's settings | ⬜ |
 | 8 | Web: appeals in Administration › Reports | ⬜ |
-| 9 | Docs | ⬜ |
+| 9 | Groups on the fediverse: a removal told to its author | ⬜ |
+| 10 | Docs | ⬜ |
 
 ## What there is
 
@@ -204,7 +205,35 @@ the same), and only then:
 2. The list scrolls on instead of "Show more" (AGENTS.md rule 9), for
    reports too.
 
-### 9. Docs
+### 9. Groups on the fediverse
+
+Appeals cover only what this server's administrators decide. A group's
+admins, here or on another server, decide inside their group; that is not
+appealed here. A group here has only admins from here: its
+`moderators` collection names nobody else.
+
+| Case | What happens |
+| --- | --- |
+| The server's administrators disable, delete or archive a group here | Its admins are told and may appeal (items 2, 4) |
+| The server's administrators delete a post in a group here, written on another server | Hidden here, the Delete sent at once (item 3). Its author is not told and cannot appeal here: they appeal to their own server |
+| A group's admins here delete a post in it | Gone at once, as now; not in the log, and not appealed. Its author, if here, is told: `removed_by_group`, naming the group |
+| A group on another server removes a post made here (an `Announce` of a `Delete`, `removedByGroupThere`) | Gone at once, as now, never through the hiding of item 3; not in the log, and not appealed. Its author is told: `removed_by_group`, naming the group and the reason |
+
+Telling the author is what Lemmy does, for its own communities and for
+others', with the reason (checked in its code, 2026-12-24). Lemmy carries
+the reason in the `Delete`'s `summary`, and a `summary` is what marks a
+moderator's removal apart from an author's own delete. So:
+
+1. **In:** `removedByGroupThere` reads the `summary` and passes it on to
+   the notification.
+2. **Out:** a group here whose admins delete what somebody else wrote sends
+   its `Delete` with a `summary`, "Removed by the group's admins", so a
+   Lemmy server tells its author too. Tried in the federation lab against
+   Lemmy.
+3. **Under the bell,** a choice like any other, unlike `moderated`: the
+   group decided, not the server.
+
+### 10. Docs
 
 A page of its own, `appeals.md`. Then `moderation-log.md`,
 `abuse-reports.md` (Who sees what), `account-lifecycle.md` (signing in,
