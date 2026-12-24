@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"anahita-libs/federation"
+	"anahita-libs/moderation"
 	"anahita-libs/responses"
 	"log"
 	"net/http"
@@ -101,13 +102,15 @@ func (h *Handlers) AddAllow(c echo.Context) error {
 		log.Println("activitypub allows:", err)
 		return refuse(c, http.StatusInternalServerError, "unavailable")
 	}
+	h.serverLogged(viewer.ID, moderation.ServerAllowed, domain, nil)
 	return c.JSON(http.StatusCreated, allow)
 }
 
 // DeleteAllow takes a server off the list; not the last while only the
 // list is federated with.
 func (h *Handlers) DeleteAllow(c echo.Context) error {
-	if !getViewer(c).IsSuperAdmin() {
+	viewer := getViewer(c)
+	if !viewer.IsSuperAdmin() {
 		return c.NoContent(http.StatusForbidden)
 	}
 	domain := repositories.CleanDomain(c.Param("domain"))
@@ -135,6 +138,7 @@ func (h *Handlers) DeleteAllow(c echo.Context) error {
 		log.Println("activitypub allows:", err)
 		return refuse(c, http.StatusInternalServerError, "unavailable")
 	}
+	h.serverLogged(viewer.ID, moderation.ServerUnallowed, domain, nil)
 	return c.NoContent(http.StatusNoContent)
 }
 
@@ -164,5 +168,9 @@ func (h *Handlers) SetOnlyAllowed(c echo.Context) error {
 		log.Println("activitypub allows:", err)
 		return refuse(c, http.StatusInternalServerError, "unavailable")
 	}
+	h.moderated(moderation.Entry{
+		ActorID: viewer.ID, Action: moderation.AllowOnlyChanged,
+		TargetType: moderation.TargetServer, Details: map[string]any{"only": req.Only},
+	})
 	return c.JSON(http.StatusOK, req)
 }

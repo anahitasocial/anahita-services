@@ -41,15 +41,16 @@ type Entry struct {
 
 // What an action may be done to, besides a node.
 const (
-	TargetServer      = "server"
-	TargetAccountRule = "account-rule"
-	TargetInvite      = "invite"
-	TargetOAuthClient = "oauth-client"
-	TargetSigningKey  = "signing-key"
-	TargetCase        = "case"
-	TargetSignup      = "signup-request"
-	TargetSignInEntry = "sign-in-entry"
-	TargetSite        = "site"
+	TargetServer         = "server"
+	TargetAccountRule    = "account-rule"
+	TargetInvite         = "invite"
+	TargetOAuthClient    = "oauth-client"
+	TargetSigningKey     = "signing-key"
+	TargetCase           = "case"
+	TargetSignup         = "signup-request"
+	TargetSignInEntry    = "sign-in-entry"
+	TargetSite           = "site"
+	TargetRefusedAccount = "refused-account"
 )
 
 // nameMax is the most of a name kept, in characters.

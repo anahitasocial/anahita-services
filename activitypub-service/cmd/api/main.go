@@ -2,6 +2,7 @@ package main
 
 import (
 	"anahita-libs/data"
+	"anahita-libs/moderation"
 	"anahita-libs/server"
 	"anahita-libs/servicecalls"
 	"context"
@@ -93,7 +94,10 @@ func main() {
 		Allows:         blocks,
 		// The accounts refused one by one (docs/plans/done/refused-accounts.md).
 		RefusedAccounts: federation.NewRefusedAccounts(db),
-		KnownProfiles:   repositories.NewKnownProfiles(db),
+		ModerationLog: func(entry moderation.Entry) {
+			moderation.Log(db, entry)
+		},
+		KnownProfiles: repositories.NewKnownProfiles(db),
 		PhotoPostsOf: func(ownerID int64) ([]int64, error) {
 			return federation.PhotoPostsOf(db, ownerID)
 		},

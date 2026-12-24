@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"anahita-libs/moderation"
 	"anahita-libs/responses"
 	"context"
 	"net/http"
@@ -126,6 +127,9 @@ type Env struct {
 	// The accounts refused one by one, on this network and Bluesky
 	// (docs/plans/done/refused-accounts.md).
 	RefusedAccounts federation.RefusedAccountsInterface
+	// Keeps an entry in the moderation log (roadmap row 232 of
+	// anahita-web). Nil keeps none, in tests.
+	ModerationLog func(entry moderation.Entry)
 	// Who from other networks is kept here, for administrators to see.
 	KnownProfiles repositories.KnownProfilesInterface
 	// The photo posts of somebody from elsewhere, removed with their pictures
@@ -174,6 +178,22 @@ type Handlers struct {
 
 func NewHandlers(env *Env) *Handlers {
 	return &Handlers{Env: env, addresses: ap.Addresses{Site: env.Site}}
+}
+
+// moderated keeps an entry in the moderation log, once what it records has
+// succeeded.
+func (h *Handlers) moderated(entry moderation.Entry) {
+	if h.ModerationLog != nil {
+		h.ModerationLog(entry)
+	}
+}
+
+// serverLogged is an entry about a server, by its name.
+func (h *Handlers) serverLogged(by int64, action, domain string, details map[string]any) {
+	h.moderated(moderation.Entry{
+		ActorID: by, Action: action,
+		TargetType: moderation.TargetServer, TargetName: domain, Details: details,
+	})
 }
 
 func getViewer(c echo.Context) *entities.Viewer {

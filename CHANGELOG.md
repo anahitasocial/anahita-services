@@ -68,6 +68,10 @@ Releases before v1.0.17 are described on GitHub, under
   signing keys turned on or off, a sign-in ended by an administrator,
   everything public made for members only, and report cases decided and
   reopened. Reopening a case keeps the decision it undid there.
+- The moderation log also has servers refused, limited, let back,
+  allowed and taken off the allowed, the switch for chosen servers only,
+  a list of servers imported (one entry, with how many), and accounts
+  from other servers refused and let back.
 
 ### Changed
 

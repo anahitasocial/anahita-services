@@ -3,6 +3,7 @@ package handlers
 import (
 	"anahita-libs/apidoc"
 	"anahita-libs/federation"
+	"anahita-libs/moderation"
 	"bytes"
 	"fmt"
 	"io"
@@ -171,6 +172,12 @@ func (h *Handlers) ImportBlocks(c echo.Context) error {
 		answer.Already.Count += lost
 	}
 	answer.Applied = true
+	// One entry for the whole list, with how many of each.
+	h.moderated(moderation.Entry{
+		ActorID: viewer.ID, Action: moderation.ServersImported,
+		TargetType: moderation.TargetServer,
+		Details:    map[string]any{"refused": answer.New.Count, "limited": answer.Limit.Count},
+	})
 	return c.JSON(http.StatusOK, answer)
 }
 

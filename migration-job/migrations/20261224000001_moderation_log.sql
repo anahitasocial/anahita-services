@@ -12,7 +12,8 @@ CREATE TABLE moderation_log (
     -- so a new one is a code change, not an ALTER.
     `action` varchar(48) NOT NULL,
     -- What it was done to: a node's type, or server, account-rule, invite,
-    -- oauth-client, signing-key, case, signup-request, sign-in-entry, site.
+    -- oauth-client, signing-key, case, signup-request, sign-in-entry, site,
+    -- refused-account.
     `target_type` varchar(64) NOT NULL DEFAULT '',
     `target_id` bigint unsigned DEFAULT NULL,
     `target_name` varchar(255) NOT NULL DEFAULT '',

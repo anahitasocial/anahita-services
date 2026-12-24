@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"anahita-libs/federation"
+	"anahita-libs/moderation"
 	"anahita-libs/responses"
 	"log"
 	"net/http"
@@ -113,12 +114,22 @@ func (h *Handlers) AddBlock(c echo.Context) error {
 		log.Println("activitypub blocks:", err)
 		return refuse(c, http.StatusInternalServerError, "unavailable")
 	}
+	action := moderation.ServerRefused
+	if severity == federation.SeverityLimit {
+		action = moderation.ServerLimited
+	}
+	details := map[string]any{}
+	if reason != "" {
+		details["reason"] = reason
+	}
+	h.serverLogged(viewer.ID, action, domain, details)
 	return c.JSON(http.StatusCreated, block)
 }
 
 // DeleteBlock stops refusing or limiting a server.
 func (h *Handlers) DeleteBlock(c echo.Context) error {
-	if !getViewer(c).IsSuperAdmin() {
+	viewer := getViewer(c)
+	if !viewer.IsSuperAdmin() {
 		return c.NoContent(http.StatusForbidden)
 	}
 	domain := repositories.CleanDomain(c.Param("domain"))
@@ -129,5 +140,6 @@ func (h *Handlers) DeleteBlock(c echo.Context) error {
 		log.Println("activitypub blocks:", err)
 		return refuse(c, http.StatusInternalServerError, "unavailable")
 	}
+	h.serverLogged(viewer.ID, moderation.ServerUnrefused, domain, nil)
 	return c.NoContent(http.StatusNoContent)
 }

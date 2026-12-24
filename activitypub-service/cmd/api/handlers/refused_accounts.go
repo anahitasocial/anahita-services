@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"anahita-libs/moderation"
 	"context"
 	"encoding/json"
 	"errors"
@@ -129,6 +130,8 @@ func (h *Handlers) RefuseAccount(c echo.Context) error {
 		return refuse(c, http.StatusInternalServerError, "unavailable")
 	}
 
+	h.accountLogged(viewer.ID, moderation.AccountRefused, added, reason)
+
 	// What is here of it goes. On the fediverse at once; on Bluesky,
 	// atproto-service finds it on the list within a minute.
 	if added.Network == federation.NetworkActivityPub {
@@ -246,7 +249,8 @@ func (h *Handlers) resolveBlueskyHandle(ctx context.Context, handle string) (str
 // LetAccountBack stops refusing an account. What was removed does not
 // come back; the account can be looked up and followed again.
 func (h *Handlers) LetAccountBack(c echo.Context) error {
-	if !getViewer(c).IsAdmin() {
+	viewer := getViewer(c)
+	if !viewer.IsAdmin() {
 		return c.NoContent(http.StatusForbidden)
 	}
 	id, _ := strconv.ParseInt(c.Param("id"), 10, 64)
@@ -265,7 +269,29 @@ func (h *Handlers) LetAccountBack(c echo.Context) error {
 		log.Println("refused accounts:", err)
 		return refuse(c, http.StatusInternalServerError, "unavailable")
 	}
+	h.accountLogged(viewer.ID, moderation.AccountUnrefused, account, "")
 	return c.NoContent(http.StatusNoContent)
+}
+
+// accountLogged is an entry about an account from another server, by its
+// handle, with its network and address in the details.
+func (h *Handlers) accountLogged(by int64, action string, account *federation.RefusedAccount, reason string) {
+	if account == nil {
+		return
+	}
+	name := account.Handle
+	if name == "" {
+		name = account.Identifier
+	}
+	details := map[string]any{"network": account.Network, "identifier": account.Identifier}
+	if reason != "" {
+		details["reason"] = reason
+	}
+	h.moderated(moderation.Entry{
+		ActorID: by, Action: action,
+		TargetType: moderation.TargetRefusedAccount, TargetID: account.ID, TargetName: name,
+		Details: details,
+	})
 }
 
 // removePhotoPosts removes somebody's photo posts from elsewhere with what

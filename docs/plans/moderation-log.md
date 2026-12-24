@@ -13,7 +13,7 @@ on it.
 | 1 | The table, the writer, and what is known already | ✅ |
 | 2 | Accounts, profiles and posts recorded | ✅ |
 | 3 | Sign-ups, invites, OAuth and reports recorded | ✅ |
-| 4 | Servers recorded | ⬜ |
+| 4 | Servers recorded | ✅ |
 | 5 | Read: `GET /moderation-log` | ⬜ |
 | 6 | Web: the Log tab under Administration | ⬜ |
 | 7 | Docs | ⬜ |
@@ -52,7 +52,7 @@ No service lists any of these records; reading them takes SQL.
    | `id` | |
    | `actor_id` | The administrator who did it; 0 for the server itself |
    | `action` | A short fixed word, `post-deleted`, `server-limited`: a varchar, so a new one is a code change, not an ALTER |
-   | `target_type` | What it was done to: a node's type, or `server`, `account-rule`, `invite`, `oauth-client`, `signing-key`, `case`, `site` |
+   | `target_type` | What it was done to: a node's type, or `server`, `refused-account`, `account-rule`, `invite`, `oauth-client`, `signing-key`, `case`, `signup-request`, `sign-in-entry`, `site` |
    | `target_id` | Its id, when it has one |
    | `target_name` | Its name at the time: a handle, a domain, a post's opening words. The thing may be gone later |
    | `subject_id` | The person it was about: a post's author, the profile itself. For appeals (row 158), which list a person's decisions |
@@ -114,6 +114,10 @@ activitypub-service: `server-refused`, `server-limited`,
 `server-unrefused`, `servers-imported` (one entry, with how many),
 `server-allowed`, `server-unallowed`, `allow-only-changed`,
 `account-refused`, `account-unrefused`.
+
+A server is named by its domain (`target_type` `server`); an account by
+its handle (`refused-account`), with its network and address in
+`details`. A limit or a refusal keeps its reason.
 
 ### 5. Read: `GET /moderation-log`
 
