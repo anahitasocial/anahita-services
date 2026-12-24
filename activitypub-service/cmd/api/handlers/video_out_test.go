@@ -212,3 +212,45 @@ func TestAnAudioAlbumsRecordingsAreGiven(t *testing.T) {
 		t.Errorf("of a post for followers: %d", code)
 	}
 }
+
+// A video's captions go with it as PeerTube sends them, each at its own
+// address, by the file it is kept in, given while the post goes out
+// (anahita-web row 231); a file it has not, or a post closed to its
+// followers, nothing.
+func TestAVideosCaptionsGoWithIt(t *testing.T) {
+	w := notesWorld()
+	anasVideo(w, false)
+	post := w.note()
+	video := videos.FromMeta(post.Meta)
+	video.Captions = []videos.Caption{{Lang: "fr", Key: videoFolder + "captions-2.vtt"}}
+	post.Meta, _ = videos.IntoMeta(post.Meta, video)
+	w.h.Files = &fakeFiles{stored: map[string]int{}}
+
+	if err := w.h.HandleEvent(videoMade(noteID)); err != nil {
+		t.Fatal(err)
+	}
+	object, _ := w.queue.sent[0].payload["object"].(map[string]any)
+	tracks, _ := object["subtitleLanguage"].([]any)
+	if len(tracks) != 1 {
+		t.Fatalf("subtitleLanguage %v", object["subtitleLanguage"])
+	}
+	track, _ := tracks[0].(map[string]any)
+	links, _ := track["url"].([]any)
+	link, _ := links[0].(map[string]any)
+	if track["identifier"] != "fr" || track["name"] != "French" || link["mediaType"] != "text/vtt" ||
+		!strings.HasSuffix(link["href"].(string), "/ap/notes/"+noteUUID+"/captions/2.vtt") {
+		t.Errorf("track %v", track)
+	}
+
+	rec := w.get(w.h.Captions, "/", "uuid", noteUUID, "file", "2.vtt")
+	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "https://storage.example/"+videoFolder+"captions-2.vtt?signed" {
+		t.Errorf("the track: %d %q", rec.Code, rec.Header().Get("Location"))
+	}
+	if code := w.get(w.h.Captions, "/", "uuid", noteUUID, "file", "1.vtt").Code; code != http.StatusNotFound {
+		t.Errorf("a file it has not: %d", code)
+	}
+	post.Access = "followers"
+	if code := w.get(w.h.Captions, "/", "uuid", noteUUID, "file", "2.vtt").Code; code != http.StatusNotFound {
+		t.Errorf("of a post for followers: %d", code)
+	}
+}

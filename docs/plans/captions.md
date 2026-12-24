@@ -14,7 +14,7 @@ language. Planned on 2026-12-23. Roadmap row 231 of anahita-web.
 | 3 | Served, and shown by the web app's player | ✅ |
 | 4 | Sent to Bluesky with the video | ✅ |
 | 5 | Read from Bluesky | ✅ |
-| 6 | Sent to and read from the fediverse | ⬜ |
+| 6 | Sent to and read from the fediverse | ✅ |
 | 7 | Docs, the API reference and the recipes | ⬜ |
 
 Item 2: a file's language is read from its name (`holden.fr.srt`), else
@@ -23,6 +23,11 @@ the post's. After posting, the files are changed from the post's menu
 people are; held to 1 MB, since edits never reach Bluesky. A track's
 address names its file, not its place, so that a changed track has a new
 one.
+
+Item 6: each track's `url` is a list of Links, as PeerTube sends it now;
+read also as a plain address, as it sent it before. A track is fetched
+from any server not refused here, since a server may keep its files with
+another.
 
 What was settled with the user is at the end.
 
@@ -134,7 +139,7 @@ Bluesky when it is larger than 20,000 bytes.
 
 - Out: PeerTube's `subtitleLanguage` on the attachment's note, each track
   `{identifier: lang, name, url}`, the address at
-  `/ap/notes/<uuid>/captions-<n>.vtt`, sent on to storage as the video's
+  `/ap/notes/<uuid>/captions/<n>.vtt`, sent on to storage as the video's
   is.
 - In: a `subtitleLanguage` on a post read here, kept and fetched as for
   Bluesky.

@@ -179,8 +179,8 @@ func (w *Worker) makeElsewhere(ctx context.Context, post *entities.AnahitaNode, 
 }
 
 // keepElsewhereCaptions fetches the captions or subtitles of a video from
-// elsewhere with it (roadmap row 231 of anahita-web), from the same
-// server, each checked and made WebVTT as a file added here is, and keeps
+// elsewhere with it (roadmap row 231 of anahita-web), from any server
+// not refused here, each checked and made WebVTT as a file added here is, and keeps
 // them beside the copy, for as long as it is kept. One that cannot be
 // fetched or read is left out; only a failure to store one fails the copy.
 func (w *Worker) keepElsewhereCaptions(ctx context.Context, post *entities.AnahitaNode, elsewhere *videos.Elsewhere, dir, folder string, video *videos.Video) error {
@@ -188,6 +188,9 @@ func (w *Worker) keepElsewhereCaptions(ctx context.Context, post *entities.Anahi
 		n := videos.WithCaption(video.Captions, track.Lang)
 		if n == 0 {
 			break
+		}
+		if w.Refused != nil && w.Refused(track.Host()) {
+			continue
 		}
 		local := filepath.Join(dir, "captions-elsewhere")
 		if err := w.fetchElsewhereUpTo(ctx, track.Source, local, videos.CaptionMaxBytes); err != nil {

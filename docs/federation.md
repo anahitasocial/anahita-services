@@ -891,6 +891,16 @@ A video with no size that light goes as its words, linking to its page. Mastodon
 loop, so a clip made of a GIF is one there too, with nothing said to make
 it so.
 
+**A video's captions or subtitles go with it** (roadmap row 231 of
+anahita-web; [Videos](videos.md#captions)), as PeerTube sends them:
+`subtitleLanguage` on the note, each track an `identifier`, its language,
+a `name` in English, and a `url`, a Link of `text/vtt` at
+`/ap/notes/<uuid>/captions/<n>.vtt`, named for the file it is kept in and
+sent on to storage as the video is. A track with no language is left out.
+The context names them as PeerTube's does, from schema.org. Mastodon,
+GoToSocial and Pixelfed leave them out; Anahita servers and PeerTube read
+them. When they are changed, the post goes again as an Update.
+
 **An audio post goes with its sound,** as Mastodon's `Audio` attachment
 (`audio/mp4`) at `/ap/notes/<uuid>/video`, its square picture as its
 `icon` at `/videos/<id>/files/picture.jpg` on the API (its cover, the
@@ -1223,7 +1233,10 @@ written, what is stored of it is removed.
 - **Pictures, and a video when it is played.** A video's preview (`icon`)
   is kept as the post's picture when it has none of its own; the video is
   copied here the first time somebody plays it, and played from here
-  ([Videos from other servers](videos.md#videos-from-other-servers)). The
+  ([Videos from other servers](videos.md#videos-from-other-servers)), with
+  its captions or subtitles when it came with `subtitleLanguage`: the
+  `text/vtt` Link of each track, or its plain address, as PeerTube has sent
+  both. The
   post ends with a line leading to its page, `▶ the server's name`, for
   whatever reads it as words. A sound is led to as that line, until audio
   (roadmap row 137).

@@ -618,6 +618,11 @@ func (h *Handlers) storeAs(ownerID, createdBy int64, note *ap.ReceivedNote, pare
 		}
 		if media.IsAudio() {
 			elsewhere.Kind = videos.ElsewhereAudio
+		} else {
+			// Its captions or subtitles, as an Anahita server or PeerTube
+			// sends them, fetched with it when it is copied here (roadmap
+			// row 231).
+			elsewhere.Captions = note.Captions()
 		}
 		node.Meta = videos.WithElsewhere(nil, elsewhere)
 	}

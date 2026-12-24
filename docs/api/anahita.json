@@ -3911,6 +3911,26 @@
         ],
         "type": "object"
       },
+      "activitypub.Link": {
+        "description": "Link is the address of a file, and what it is.",
+        "properties": {
+          "href": {
+            "type": "string"
+          },
+          "mediaType": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "mediaType",
+          "href"
+        ],
+        "type": "object"
+      },
       "activitypub.Members": {
         "description": "Members is a short list named in full: a group's moderators.",
         "properties": {
@@ -4065,6 +4085,13 @@
           "sensitive": {
             "description": "Its content warning (roadmap row 122): sensitive, which has what it carries blurred; and, for a post of words alone, the warning as its Summary, which Mastodon shows to be clicked past.",
             "type": "boolean"
+          },
+          "subtitleLanguage": {
+            "description": "A video's captions or subtitles, as PeerTube sends them (captions.go).",
+            "items": {
+              "$ref": "#/components/schemas/activitypub.SentCaption"
+            },
+            "type": "array"
           },
           "summary": {
             "type": "string"
@@ -4351,6 +4378,32 @@
           "origin_domain",
           "url",
           "locked"
+        ],
+        "type": "object"
+      },
+      "activitypub.SentCaption": {
+        "description": "SentCaption is one track, as it is sent.",
+        "properties": {
+          "identifier": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "items": {
+              "$ref": "#/components/schemas/activitypub.Link"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "identifier",
+          "name",
+          "url"
         ],
         "type": "object"
       },
@@ -13324,6 +13377,52 @@
           "activitypub-service"
         ],
         "x-handler": "activitypub/cmd/api/handlers.(*Handlers).Note",
+        "x-viewer": "anyone"
+      }
+    },
+    "/ap/notes/{uuid}/captions/{file}": {
+      "get": {
+        "description": "For a server that was sent the post: a redirect to one of its WebVTT tracks in storage, as `subtitleLanguage` names it, `<n>.vtt` (roadmap row 231 of anahita-web).\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getApNotesByUuidCaptionsByFile",
+        "parameters": [
+          {
+            "description": "The post's UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Its file: `<n>.vtt`, as subtitleLanguage names it.",
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "the file is at the address in Location"
+          },
+          "404": {
+            "description": "there is no such track of a post that went out"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A video's captions",
+        "tags": [
+          "activitypub-service"
+        ],
+        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).Captions",
         "x-viewer": "anyone"
       }
     },

@@ -166,3 +166,12 @@ func TestOnlyUsableTracksFromElsewhere(t *testing.T) {
 		t.Fatal("tracks of nothing")
 	}
 }
+
+// A track's language is named in English, as PeerTube names one.
+func TestCaptionName(t *testing.T) {
+	for lang, want := range map[string]string{"fr": "French", "pt-BR": "Brazilian Portuguese", "en": "English"} {
+		if got := CaptionName(lang); got != want {
+			t.Errorf("%s: %q", lang, got)
+		}
+	}
+}

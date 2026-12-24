@@ -235,6 +235,16 @@ func (r *Routes) serverRoutes(api *apidoc.Router) {
 		SendsNothing(http.StatusFound, "the file is at the address in Location").
 		Refuses(http.StatusNotFound, "there is no such video of a post that went out")
 
+	ap_.GET("/notes/:uuid/captions/:file", r.handler.Captions, r.setViewer).
+		Summary("A video's captions").
+		Describe("For a server that was sent the post: a redirect to one of its WebVTT tracks in "+
+			"storage, as `subtitleLanguage` names it, `<n>.vtt` (roadmap row 231 of anahita-web).").
+		Viewer(apidoc.Anyone).
+		Takes(&handlers.NoteCaptionsRef{}).
+		Unbound().
+		SendsNothing(http.StatusFound, "the file is at the address in Location").
+		Refuses(http.StatusNotFound, "there is no such track of a post that went out")
+
 	ap_.GET("/notes/:uuid/recordings/:position", r.handler.Recording, r.setViewer).
 		Summary("One recording of an audio album").
 		Describe("For a server that was sent the post: a redirect to the file in storage. "+

@@ -44,6 +44,11 @@ var noteContext = []any{
 		"exifData":      exifContext["exifData"],
 		"PropertyValue": exifContext["PropertyValue"],
 		"value":         exifContext["value"],
+		// A video's captions or subtitles, as PeerTube declares them
+		// (captions.go).
+		"sc":               "http://schema.org/",
+		"subtitleLanguage": "sc:subtitleLanguage",
+		"identifier":       "sc:identifier",
 		// Where a picture's subject is, as Mastodon declares it.
 		"toot":       "http://joinmastodon.org/ns#",
 		"focalPoint": map[string]string{"@container": "@list", "@id": "toot:focalPoint"},

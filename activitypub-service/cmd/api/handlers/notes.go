@@ -392,7 +392,10 @@ func (h *Handlers) described(note, author *entities.AnahitaNode, answering *answ
 	// its title above its words, since a note has no title of its own.
 	if note.Type == videos.NodeType {
 		if video := videos.FromMeta(note.Meta); video != nil {
-			sent.WithVideo(h.addresses, note, video, video.Shared(ap.VideoMax))
+			if file := video.Shared(ap.VideoMax); file != nil {
+				sent.WithVideo(h.addresses, note, video, file)
+				sent.WithCaptions(h.addresses, note, video)
+			}
 		}
 		if title := strings.TrimSpace(note.Name); title != "" {
 			sent.Content = "<p>" + html.EscapeString(title) + "</p>" + sent.Content
@@ -455,6 +458,21 @@ func (h *Handlers) Recording(c echo.Context) error {
 	return h.videoFile(c, func(meta []byte) string {
 		if audio := videos.AudioFromMeta(meta); audio != nil && position < len(audio.Album) {
 			return audio.Album[position].Key
+		}
+		return ""
+	})
+}
+
+// Captions sends a server that asks for one of a video post's tracks to
+// where it is (roadmap row 231 of anahita-web), by the file it is kept in:
+// "3.vtt".
+func (h *Handlers) Captions(c echo.Context) error {
+	name := "captions-" + c.Param("file")
+	return h.videoFile(c, func(meta []byte) string {
+		if video := videos.FromMeta(meta); video != nil {
+			if caption, ok := videos.CaptionByFile(video.Captions, name); ok {
+				return caption.Key
+			}
 		}
 		return ""
 	})

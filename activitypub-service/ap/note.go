@@ -58,6 +58,8 @@ type Note struct {
 	// The group of another server it is posted in, by its address
 	// (FEP-1b12; roadmap row 73).
 	Audience string `json:"audience,omitempty"`
+	// A video's captions or subtitles, as PeerTube sends them (captions.go).
+	SubtitleLanguage []SentCaption `json:"subtitleLanguage,omitempty"`
 }
 
 // SentPicture is one picture of a post, as it is sent: where to fetch it,
@@ -513,6 +515,8 @@ type ReceivedNote struct {
 	// The replies to it, as its server lists them: an address, or a
 	// collection given whole (roadmap row 217).
 	Replies json.RawMessage `json:"replies"`
+	// A video's captions or subtitles, as PeerTube sends them (captions.go).
+	SubtitleLanguage json.RawMessage `json:"subtitleLanguage"`
 	// Read because another post quotes it: what it quotes in turn is not
 	// read, only found among what is kept already.
 	ForAQuote bool `json:"-"`

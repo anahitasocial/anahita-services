@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"golang.org/x/text/language"
+	"golang.org/x/text/language/display"
 )
 
 // Captions and subtitles of a video (roadmap row 231 of anahita-web): its
@@ -198,4 +199,18 @@ func NewCaptionsKey(folder string, captions []Caption) string {
 			return key
 		}
 	}
+}
+
+// CaptionName is a track's language by its English name, as PeerTube
+// names one ("French", "Brazilian Portuguese"), or its tag when it has
+// none.
+func CaptionName(lang string) string {
+	tag, err := language.Parse(lang)
+	if err != nil {
+		return lang
+	}
+	if name := display.English.Tags().Name(tag); name != "" {
+		return name
+	}
+	return lang
 }

@@ -30,6 +30,14 @@ type NoteRecordingRef struct {
 	Position int `param:"position"`
 }
 
+// NoteCaptionsRef names one track of a video post's captions.
+type NoteCaptionsRef struct {
+	// The post's UUID.
+	UUID string `param:"uuid"`
+	// Its file: `<n>.vtt`, as subtitleLanguage names it.
+	File string `param:"file"`
+}
+
 // NotePictureRef names one picture of a photo post.
 type NotePictureRef struct {
 	// The post's UUID.

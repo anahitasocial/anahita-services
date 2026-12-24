@@ -87,7 +87,17 @@ func usableAddress(address string) bool {
 
 // Host is the server the file is fetched from.
 func (e *Elsewhere) Host() string {
-	parsed, err := url.Parse(e.Source)
+	return hostOf(e.Source)
+}
+
+// Host is the server the track is fetched from, which may not be the
+// video's own: a server may keep its files with another.
+func (c ElsewhereCaption) Host() string {
+	return hostOf(c.Source)
+}
+
+func hostOf(address string) string {
+	parsed, err := url.Parse(address)
 	if err != nil {
 		return ""
 	}

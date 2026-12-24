@@ -35,6 +35,10 @@ Releases before v1.0.17 are described on GitHub, under
   a language and no larger than 20,000 bytes, up to 20.
 - A video from Bluesky plays here with its captions or subtitles, fetched
   with it when it is first played and kept as long as its copy.
+- A video goes to the fediverse with its captions or subtitles, as
+  PeerTube sends them (`subtitleLanguage`, each track at
+  `/ap/notes/<uuid>/captions/<n>.vtt`), and a video from the fediverse
+  plays here with those it came with.
 
 ### Changed
 

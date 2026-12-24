@@ -90,7 +90,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Fediverse and Bluesky</p>
 <ul>
-<li><a href="#activitypub-service">The fediverse</a> <span class="count">44</span></li>
+<li><a href="#activitypub-service">The fediverse</a> <span class="count">45</span></li>
 <li><a href="#atproto-service">Bluesky</a> <span class="count">12</span></li>
 <li><a href="#syndication-service">Channels</a> <span class="count">19</span></li>
 </ul>
@@ -100,7 +100,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">232</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">234</span></li>
 </ul>
 </nav>
 <main>
@@ -13463,6 +13463,29 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).Note</code></p>
 </details>
+<details class="route" id="getApNotesByUuidCaptionsByFile" data-search="get /ap/notes/{uuid}/captions/{file} a video&#39;s captions for a server that was sent the post: a redirect to one of its webvtt tracks in storage, as `subtitlelanguage` names it, `&lt;n&gt;.vtt` (roadmap row 231 of anahita-web).
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/ap/notes/{uuid}/captions/{file}</code> <span class="summary">A video&#39;s captions</span></summary>
+<div class="description"><p>For a server that was sent the post: a redirect to one of its WebVTT tracks in storage, as <code>subtitleLanguage</code> names it, <code>&lt;n&gt;.vtt</code> (roadmap row 231 of anahita-web).</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>uuid</code> <span class="required">required</span></td><td>path</td><td>string</td><td>The post&#39;s UUID.</td></tr>
+<tr><td><code>file</code> <span class="required">required</span></td><td>path</td><td>string</td><td>Its file: <code>&lt;n&gt;.vtt</code>, as subtitleLanguage names it.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s3">302</td><td>the file is at the address in Location</td></tr>
+<tr><td class="status s4">404</td><td>there is no such track of a post that went out</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).Captions</code></p>
+</details>
 <details class="route" id="getApNotesByUuidPicturesByPosition" data-search="get /ap/notes/{uuid}/pictures/{position} a picture of a post for a server that was sent the post: a redirect to the picture in storage.
 
 who may call it: anyone, signed in or not.">
@@ -16236,6 +16259,18 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
+<div class="route schema" id="schema-activitypub.Link" data-search="activitypub.link href mediatype type">
+<h3>activitypub.Link</h3>
+<p>The address of a file, and what it is.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>href</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>mediaType</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+</tbody>
+</table>
+</div>
 <div class="route schema" id="schema-activitypub.Members" data-search="activitypub.members @context id ordereditems totalitems type">
 <h3>activitypub.Members</h3>
 <p>A short list named in full: a group&#39;s moderators.</p>
@@ -16275,7 +16310,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-activitypub.Note" data-search="activitypub.note @context _misskey_quote attachment attributedto audience cc content contentmap id image inreplyto interactionpolicy location name published quote quoteauthorization quoteuri sensitive summary tag to type updated url">
+<div class="route schema" id="schema-activitypub.Note" data-search="activitypub.note @context _misskey_quote attachment attributedto audience cc content contentmap id image inreplyto interactionpolicy location name published quote quoteauthorization quoteuri sensitive subtitlelanguage summary tag to type updated url">
 <h3>activitypub.Note</h3>
 <p>A post, as it is sent to and read from another server.</p>
 <table>
@@ -16300,6 +16335,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>quoteAuthorization</code></td><td>string</td><td></td></tr>
 <tr><td><code>quoteUri</code></td><td>string</td><td></td></tr>
 <tr><td><code>sensitive</code></td><td>boolean</td><td>Its content warning (roadmap row 122): sensitive, which has what it carries blurred; and, for a post of words alone, the warning as its Summary, which Mastodon shows to be clicked past.</td></tr>
+<tr><td><code>subtitleLanguage</code></td><td>list of <a href="#schema-activitypub.SentCaption">activitypub.SentCaption</a></td><td>A video&#39;s captions or subtitles, as PeerTube sends them (captions.go).</td></tr>
 <tr><td><code>summary</code></td><td>string</td><td></td></tr>
 <tr><td><code>tag</code></td><td>list of <a href="#schema-activitypub.Tag">activitypub.Tag</a></td><td></td></tr>
 <tr><td><code>to</code> <span class="required">always</span></td><td>list of string or null</td><td></td></tr>
@@ -16418,6 +16454,18 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>The type of a person on the fediverse, or of a group (roadmap row 73).</td></tr>
 <tr><td><code>uri</code> <span class="required">always</span></td><td>string</td><td>Their address between servers, and the server it is on.</td></tr>
 <tr><td><code>url</code> <span class="required">always</span></td><td>string</td><td>Their page on their own server.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-activitypub.SentCaption" data-search="activitypub.sentcaption identifier name url">
+<h3>activitypub.SentCaption</h3>
+<p>One track, as it is sent.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>identifier</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+<tr><td><code>url</code> <span class="required">always</span></td><td>list of <a href="#schema-activitypub.Link">activitypub.Link</a> or null</td><td></td></tr>
 </tbody>
 </table>
 </div>

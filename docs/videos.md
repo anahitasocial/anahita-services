@@ -228,6 +228,8 @@ apart: no player asks people to choose between them.
 | In the API's answer | `video.captions`, each `{lang, label, url}`, in the order they are offered |
 | From Bluesky | With the copy of a video from there, fetched when it is first played and kept as long as it is ([Videos from other servers](#videos-from-other-servers)). Only posts read after this was built know where theirs are |
 | To Bluesky | With the video, each track with a language and no larger than 20,000 bytes, in the embed's `captions` ([Federation](federation.md)); the copy there keeps them when they are changed here |
+| To the fediverse | With the video, as PeerTube sends them: `subtitleLanguage` on the note, each track with a language, its name and its file at `/ap/notes/<uuid>/captions/<n>.vtt`, sent on to storage while the post goes out ([Federation](federation.md#posts-going-out)). Changed here, they go again with the post. Read by Anahita servers and PeerTube; other servers on the fediverse leave them out |
+| From the fediverse | A post's `subtitleLanguage`, from an Anahita server or PeerTube, kept and fetched with the copy of its video as Bluesky's are. A track on a server refused here is left out |
 
 A post's limit for a caption file is the smallest of the networks it goes
 to: 20,000 bytes, Bluesky's, where it goes to Bluesky, and 1 MB where it
@@ -334,8 +336,10 @@ that server who watched.
 3. **The copy goes into the post** as a video posted here is (`video` in
    the API), and plays the same way; the post's picture is its poster.
    Its captions or subtitles come with it: a Bluesky video's `captions`,
-   each a language and a file on the author's server, are fetched with it
-   (`getBlob`, at most 1 MB each, up to 20), checked and made WebVTT as a
+   each a language and a file on the author's server (`getBlob`), or a
+   fediverse post's `subtitleLanguage`, each a language and the address of
+   a WebVTT file, are fetched with it (at most 1 MB each, up to 20, none
+   from a server refused here), checked and made WebVTT as a
    file added here is, and kept beside it as `captions-<n>.vtt`; one that
    cannot be had or read is left out ([Captions](#captions)).
 4. **Kept for `REMOTE_VIDEO_DAYS`** after it was last played, seven unless
@@ -468,6 +472,7 @@ once; each needs processor and working space of its own.
 | What a file is, how long it runs, and the sizes made | `video-service/encode/encode.go` (`Container`, `ParseProbe`, `Plan`, `PlanAnimation`), tested in `encode_test.go` and `encode_ffmpeg_test.go` |
 | The uploads | `video-service/data/repositories/uploads.go`, table `video_uploads`, tested in `uploads_integration_test.go` |
 | Where large files may be written and read | `file-grpc-service/data/services/uploads.go` (`UploadsPrefix`, `WorkerPrefix`) |
+| Captions | `video-service/encode/captions.go` (tested in `captions_test.go`), `video-service/cmd/api/handlers/video_captions.go`, `anahita-libs/videos/captions.go`; to and from Bluesky, `atproto-service/cmd/api/handlers/out_media.go` and `atproto-service/bsky/content.go`; to and from the fediverse, `activitypub-service/ap/captions.go` |
 | Audio posts | `video-service/encode/audio.go` (tested in `audio_test.go`), `video-service/worker/worker.go` (`makeAudio`), `anahita-libs/videos/audio.go`; the kind of upload in `video_uploads.kind` |
 | Videos from other servers | `video-service/cmd/api/handlers/elsewhere.go`, `video-service/worker/elsewhere.go` (tested in `elsewhere_test.go`), `video-service/data/repositories/elsewhere.go`, table `media_elsewhere`; what a post says of one, `anahita-libs/videos/elsewhere.go`; kept when a post arrives by `atproto-service/cmd/api/handlers/elsewhere.go` and `activitypub-service/cmd/api/handlers/inbox.go` |
 | Settings | `video-service/config/config.go`, `anahita-libs/videos/settings.go` |
@@ -478,10 +483,8 @@ once; each needs processor and working space of its own.
 1. Telling the uploader, by a notification, that a video is ready or has
    failed. The composer asks.
 2. Changing size while playing (HLS), and a choice of poster.
-3. Of captions (roadmap row 231, in progress): captions sent to and read
-   from the fediverse.
-4. Sound from other servers played here: phase 3 of
+3. Sound from other servers played here: phase 3 of
    [Audio and video from everywhere](plans/audio-and-video.md); a sound from
    Mastodon leads to its page until then.
-5. Animated WebP, until ffmpeg reads one; and keeping what is see-through in
+4. Animated WebP, until ffmpeg reads one; and keeping what is see-through in
    a GIF (WebM with transparency, or keeping the picture as it was).
