@@ -125,7 +125,8 @@ what the most profiles used lately, and how many (`profiles`, shown as
    when it is followed don't trend that day.
 3. **Public only:** posts anybody may see, on profiles anybody may see, and
    public profiles, so what trends says nothing about what is kept from
-   view.
+   view. Not an unlisted post from another server, whose author asked to be
+   left out ([Federation](federation.md#posts-coming-in)).
 4. **Over a window** the installation chooses (`TRENDING_WINDOW`, see
    [Configuration](configuration.md#trending)): daily where it federates,
    monthly where only its own members post. A window with fewer than ten is

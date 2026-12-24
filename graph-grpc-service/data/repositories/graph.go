@@ -666,7 +666,8 @@ func trendingCutoff(window string) time.Time {
 // by when it was written, not when it came here, so that a profile's older
 // posts fetched when it is followed do not trend that day; and only what
 // anybody may see counts, so that what trends says nothing of what is kept
-// from view (the user, 2026-10-17).
+// from view (the user, 2026-10-17). Not an unlisted post, whose author
+// asked that it be left out of where posts are found (roadmap row 229).
 //
 // The edge's own date comes first, though a post counts by when it was
 // written: a post's tag is never older than the post, so every use that
@@ -679,6 +680,7 @@ const trendingUse = `edge.created_at > ?
   AND tagged.enabled = 1
   AND tagged.deleted_at IS NULL
   AND tagged.access = 'public'
+  AND tagged.unlisted = 0
   AND (tagged_owner.id IS NULL OR tagged_owner.access IS NULL OR tagged_owner.access = 'public')
   AND (
     (tagged.type LIKE 'node.medium.%' AND tagged.draft = 0 AND tagged.created_at > ?)

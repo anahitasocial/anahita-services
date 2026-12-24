@@ -41,7 +41,8 @@ Releases before v1.0.17 are described on GitHub, under
 - A post from the fediverse addressed to everybody only in `cc`, which
   the fediverse calls unlisted, is kept as such: left out of custom feeds,
   Explore, a hashtag's and a location's posts, and search for anybody who
-  does not follow its author or the profile it is on.
+  does not follow its author or the profile it is on, and out of trending
+  and related posts.
 - A video goes to the fediverse with its captions or subtitles, as
   PeerTube sends them (`subtitleLanguage`, each track at
   `/ap/notes/<uuid>/captions/<n>.vtt`), and a video from the fediverse

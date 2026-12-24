@@ -1236,8 +1236,9 @@ written, what is stored of it is removed.
    each Update. For anybody who follows neither its author nor the profile
    it is on, and for visitors, it is left out of custom feeds, Explore's
    Posts tab among them, a hashtag's and a location's posts, and search
-   (`unlistedCondition`, `graph-grpc-service/data/repositories/unlisted.go`).
-   Somebody's home page, the author's profile, its thread and the post
+   (`unlistedCondition`, `graph-grpc-service/data/repositories/unlisted.go`);
+   for everybody, from trending and related posts, which are worked out
+   once for all. Somebody's home page, the author's profile, its thread and the post
    opened by its address show it as any other. Posts kept before this was
    built are not marked: how they were addressed was not kept. Bluesky has no
    unlisted posts.

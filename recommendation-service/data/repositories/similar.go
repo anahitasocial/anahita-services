@@ -31,8 +31,9 @@ import (
 const somebody = `'node.actor.person-service.person.v1', 'node.actor.activitypub-service.person.v1', 'node.actor.atproto-service.person.v1'`
 
 // A post that may be related to another: open, published, there, not a
-// reply, where it was posted there and in use, and neither its writer nor
-// where it was posted a person who chose not to be discovered. One NOT
+// reply, not unlisted (roadmap row 229 of anahita-web), where it was
+// posted there and in use, and neither its writer nor where it was posted
+// a person who chose not to be discovered. One NOT
 // EXISTS for each, each a lookup of one row: one for both, with
 // `xw.id IN (x.owner_id, x.created_by)`, was planned again as a range scan
 // for every post looked at, and took seconds on banu.io (2026-12-13).
@@ -41,6 +42,7 @@ var relatedPost = `x.type LIKE 'node.medium.%'
   AND x.access IN ('public', 'registered')
   AND x.enabled = 1
   AND x.draft = 0
+  AND x.unlisted = 0
   AND x.deleted_at IS NULL
   AND (x.parent_id IS NULL OR x.parent_id = 0)
   AND EXISTS (
