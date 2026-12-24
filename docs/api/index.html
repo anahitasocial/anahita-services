@@ -66,7 +66,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Accounts and the graph</p>
 <ul>
-<li><a href="#auth-service">Accounts and signing in</a> <span class="count">107</span></li>
+<li><a href="#auth-service">Accounts and signing in</a> <span class="count">109</span></li>
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
@@ -4270,11 +4270,11 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>auth/cmd/api/handlers.(*oauthHandler).ReadLogin</code></p>
 </details>
-<details class="route" id="postOauthLogin" data-search="post /oauth/login sign in with a password for an account with two-factor authentication, on to the page for the passcode. for one being deleted, the page that offers to restore it.
+<details class="route" id="postOauthLogin" data-search="post /oauth/login sign in with a password for an account with two-factor authentication, on to the page for the passcode. for one its owner is deleting, the page that offers to restore it; for one an administrator disabled, deleted or archived, the page that offers to appeal.
 
 who may call it: anyone, signed in or not.">
 <summary><span class="method post">POST</span> <code class="path">/oauth/login</code> <span class="summary">Sign in with a password</span></summary>
-<div class="description"><p>For an account with two-factor authentication, on to the page for the passcode. For one being deleted, the page that offers to restore it.</p></div>
+<div class="description"><p>For an account with two-factor authentication, on to the page for the passcode. For one its owner is deleting, the page that offers to restore it; for one an administrator disabled, deleted or archived, the page that offers to appeal.</p></div>
 <p class="who"><strong>Who:</strong> anyone, signed in or not</p>
 <h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
 <table>
@@ -4288,11 +4288,49 @@ who may call it: anyone, signed in or not.">
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
-<tr><td class="status s2">200</td><td>the page again, saying what was wrong, or the page that offers to restore the account<div class="body">string <span class="media">text/html</span></div></td></tr>
+<tr><td class="status s2">200</td><td>the page again, saying what was wrong, or the page that offers to restore the account, or to appeal<div class="body">string <span class="media">text/html</span></div></td></tr>
 <tr><td class="status s3">302</td><td>on to where the person was going: back to the authorization that sent them to sign in, or to the web app; or on to the page for the passcode</td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>auth/cmd/api/handlers.(*oauthHandler).AddCredentials</code></p>
+</details>
+<details class="route" id="getOauthLoginAppeal" data-search="get /oauth/login/appeal the page that offers to appeal a decision the decision that keeps the account out, its reason, and the appeal: the box to make one while there is time, or the appeal and its answer.
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/oauth/login/appeal</code> <span class="summary">The page that offers to appeal a decision</span></summary>
+<div class="description"><p>The decision that keeps the account out, its reason, and the appeal: the box to make one while there is time, or the appeal and its answer.</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>the page<div class="body">string <span class="media">text/html</span></div></td></tr>
+<tr><td class="status s3">302</td><td>back to the sign-in page, when no password or code was just given for such an account</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>auth/cmd/api/handlers.(*oauthHandler).ReadAppeal</code></p>
+</details>
+<details class="route" id="postOauthLoginAppeal" data-search="post /oauth/login/appeal appeal a decision at sign-in handed to abuse-report-service, which keeps it as any appeal. one for each decision, up to 1,000 characters, within `appeal_days` of it.
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method post">POST</span> <code class="path">/oauth/login/appeal</code> <span class="summary">Appeal a decision at sign-in</span></summary>
+<div class="description"><p>Handed to abuse-report-service, which keeps it as any appeal. One for each decision, up to 1,000 characters, within <code>APPEAL_DAYS</code> of it.</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes, as <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>csrf_token</code></td><td>string</td><td>The token the page was given, which proves the form is this site&#39;s.</td></tr>
+<tr><td><code>text</code></td><td>string</td><td>Why the decision should be undone, up to 1,000 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>the page with the appeal, or again saying what was wrong<div class="body">string <span class="media">text/html</span></div></td></tr>
+<tr><td class="status s3">302</td><td>back to the sign-in page, when no password or code was just given for such an account</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>auth/cmd/api/handlers.(*oauthHandler).AddAppeal</code></p>
 </details>
 <details class="route" id="getOauthLoginCode" data-search="get /oauth/login/code the page that asks who is signing in with a code who may call it: anyone, signed in or not.">
 <summary><span class="method get">GET</span> <code class="path">/oauth/login/code</code> <span class="summary">The page that asks who is signing in with a code</span></summary>
@@ -4449,7 +4487,7 @@ who may call it: anyone, signed in or not.">
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
-<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-auth.PasskeySignedIn">auth.PasskeySignedIn</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s2">200</td><td>where to go: on, or to the page that offers to restore the account, or to appeal<div class="body"><a href="#schema-auth.PasskeySignedIn">auth.PasskeySignedIn</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td><code>ceremony_expired</code>: it was begun too long ago, or not at all<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">401</td><td><code>assertion_failed</code>: the passkey was not accepted<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>

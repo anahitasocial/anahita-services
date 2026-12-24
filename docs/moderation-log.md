@@ -121,9 +121,10 @@ done to, its subject the person it was about.
 
 They appeal from the list of decisions about them
 ([Appeals](abuse-reports.md#appeals)), and an administrator's answer is
-logged and told them the same two ways. Signing in to appeal, for an
-account turned off or deleted, and the web app's pages, are being built
-(roadmap row 158); until then a disabled account cannot sign in.
+logged and told them the same two ways. An account turned off or deleted
+appeals on the sign-in page instead
+([Appealing at sign-in](signing-in.md#appealing-at-sign-in)). The web app's
+pages are being built (roadmap row 158).
 
 ### A post held
 

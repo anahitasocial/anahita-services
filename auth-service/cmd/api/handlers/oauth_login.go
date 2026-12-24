@@ -131,51 +131,31 @@ func (h *oauthHandler) AddCredentials(c echo.Context) error {
 	// The password was right, so what was counted was not guessing.
 	h.rateLimitReset(rateLimitScopeLoginIdentifier, throttleKey)
 
-	// Scheduled for deletion, and the password was right. Offer it back.
+	// An account that cannot be used, and the password was right: deleted,
+	// archived or disabled (barredBy, oauth_appeal.go).
 	//
-	// This is the whole recovery path: deletion clears Enabled, so without this
-	// branch a person who changed their mind would meet the same "Invalid email
-	// or password" as everybody else and have no way to reach their own
-	// account.
+	// AFTER the password check, deliberately. Saying "this account is
+	// scheduled for deletion", or "disabled", to anyone who types an address
+	// would turn it into a directory of accounts in trouble. Behind the
+	// password, the person has already proved it is theirs.
 	//
-	// AFTER the password check, deliberately. Saying "this account is scheduled
-	// for deletion" to anyone who types an address would turn the grace period
-	// into a directory of accounts on their way out — and a deleted account is
-	// a softer target than a live one, since nobody is reading its mail. Behind
-	// the password, the person has already proved it is theirs.
-	if user.DeletedAt != nil {
-		log.Printf("login: account scheduled for deletion, offering restore (user=%d)", user.ID)
-		return h.renderRestoreForm(c, user)
-	}
-
-	// Archived accounts cannot sign in, and never will again.
+	// Deleted by its owner, it is offered back: deletion clears Enabled, so
+	// without this a person who changed their mind would meet "Invalid email
+	// or password" and have no way to reach their own account.
 	//
-	// Archiving does NOT clear `enabled` — that column means one thing now, and
-	// piling a fourth meaning onto it is what this whole separation exists to
-	// undo — so the refusal has to be its own check. Without it an archived
-	// person would sign in normally, which for a memorialised account means
-	// somebody signing in as the dead.
+	// Disabled, deleted or archived by an administrator, the page says so,
+	// with the reason, and offers an appeal (anahita-web row 158): not the
+	// restore form, for the decision was not the owner's to undo.
 	//
-	// A specific message rather than the generic one, and that is safe here for
-	// the same reason the deletion branch above is: this is BEHIND the password
-	// check, so the reader has already proved the account is theirs. It is also
-	// necessary — unlike a disabled account there is no appeal and no waiting
-	// it out, so "invalid email or password" would send somebody to reset a
-	// password that was never the problem.
-	if user.ArchivedAt != nil {
-		log.Printf("login: rejected archived account (user=%d)", user.ID)
-		return h.renderLoginError(c,
-			"This account has been archived. Its posts remain readable, but it "+
-				"can no longer be signed in to. Contact support if you believe "+
-				"this is a mistake.")
-	}
-
-	// Disabled accounts return the same generic message intentionally.
-	// Distinguishing "disabled" from "wrong password" enables account
-	// enumeration against any leaked credential dump.
-	if !user.Enabled {
-		log.Printf("login: rejected disabled user (user=%d)", user.ID)
-		return h.renderLoginError(c, "Invalid email or password.")
+	// Archived otherwise, it is told plainly: there is no waiting it out, so
+	// "invalid email or password" would send somebody to reset a password
+	// that was never the problem. Archiving does NOT clear `enabled`, so the
+	// refusal has its own check.
+	//
+	// Disabled otherwise, the same generic message as a wrong password, so
+	// that a leaked credential dump cannot be checked against it.
+	if bar, standing := h.barredBy(user); bar != notBarred {
+		return h.answerBarred(c, user, bar, standing, "Invalid email or password.")
 	}
 
 	// An unverified address cannot sign in.

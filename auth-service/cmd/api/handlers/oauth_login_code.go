@@ -241,12 +241,16 @@ func (h *oauthHandler) sendLoginCode(identifier, channel string) int64 {
 		return 0
 	}
 
-	// A disabled account cannot sign in by any means, so it gets no code.
-	// A deleted or archived one does: the code proves who is asking, and
-	// what happens next is decided when it is checked.
-	if !user.Enabled {
-		log.Printf("login code: not sent to a disabled account (user=%d)", user.ID)
-		return 0
+	// A disabled account gets no code, unless an administrator disabled
+	// it: then the code is the way to the appeal (anahita-web row 158). A
+	// deleted or archived one does, which deleting, for it turns off
+	// enabled, kept from it until then: the code proves who is asking, and
+	// what happens next is decided when it is checked (barredBy).
+	if !user.Enabled && user.DeletedAt == nil {
+		if bar, _ := h.barredBy(user); bar != barredByDecision {
+			log.Printf("login code: not sent to a disabled account (user=%d)", user.ID)
+			return 0
+		}
 	}
 
 	token, err := h.issueCode(codeRequest{
@@ -378,23 +382,9 @@ func (h *oauthHandler) AddLoginCodeVerify(c echo.Context) error {
 // admitAfterCode applies the same gates, in the same order, as a correct
 // password does in AddCredentials.
 func (h *oauthHandler) admitAfterCode(c echo.Context, user *entities.User) error {
-	if !user.Enabled {
-		log.Printf("login code verify: rejected disabled account (user=%d)", user.ID)
-		return h.renderLoginError(c,
+	if bar, standing := h.barredBy(user); bar != notBarred {
+		return h.answerBarred(c, user, bar, standing,
 			"We could not sign you in. Contact support if this continues.")
-	}
-
-	if user.DeletedAt != nil {
-		log.Printf("login code verify: account scheduled for deletion, offering restore (user=%d)", user.ID)
-		return h.renderRestoreForm(c, user)
-	}
-
-	if user.ArchivedAt != nil {
-		log.Printf("login code verify: rejected archived account (user=%d)", user.ID)
-		return h.renderLoginError(c,
-			"This account has been archived. Its posts remain readable, but it "+
-				"can no longer be signed in to. Contact support if you believe "+
-				"this is a mistake.")
 	}
 
 	// The code arrived at the account's address and came back, which is all

@@ -1,0 +1,66 @@
+{{define "title"}}Appeal{{end}}
+
+{{define "content"}}
+<div class="card">
+    {{template "logo" .}}
+
+    <hr class="divider">
+
+    {{if eq .Action "profile-deleted"}}
+    <h2>Your account was deleted</h2>
+    <p>The administrators of this server deleted it.</p>
+    {{else if eq .Action "profile-archived"}}
+    <h2>Your account was archived</h2>
+    <p>The administrators of this server archived it. Its posts can still be read.</p>
+    {{else}}
+    <h2>Your account is disabled</h2>
+    <p>The administrators of this server disabled it.</p>
+    {{end}}
+
+    {{if .Rule}}<p><strong>Rule:</strong> {{.Rule}}</p>{{end}}
+    {{if .Reason}}<p><strong>Why:</strong> {{.Reason}}</p>{{end}}
+
+    {{if eq .Appeal "open"}}
+    <p><strong>Your appeal:</strong> {{.AppealText}}</p>
+    <p>The administrators will answer it. Sign in again to see their answer.</p>
+    {{if .PurgeDate}}<p>Nothing is erased while your appeal waits.</p>{{end}}
+    {{else if eq .Appeal "rejected"}}
+    <p><strong>Your appeal:</strong> {{.AppealText}}</p>
+    <p>Your appeal was not accepted.</p>
+    {{if .AppealNote}}<p><strong>Their answer:</strong> {{.AppealNote}}</p>{{end}}
+    {{if .PurgeDate}}<p>Your account will be erased on <strong>{{.PurgeDate}}</strong>.</p>{{end}}
+    {{else if eq .Appeal "accepted"}}
+    <p>Your appeal was accepted. Sign in again.</p>
+    {{else if .Open}}
+    {{if .PurgeDate}}<p>Your account will be erased on <strong>{{.PurgeDate}}</strong>, unless your appeal is accepted.</p>{{end}}
+
+    {{if .Error}}
+    <div class="error-message" role="alert">{{.Error}}</div>
+    {{end}}
+
+    <form method="POST" action="/oauth/login/appeal" novalidate>
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+
+        <div class="text-field">
+            <textarea
+                id="text"
+                name="text"
+                placeholder=" "
+                required
+                maxlength="1000"
+                rows="4"
+            >{{.Text}}</textarea>
+            <label for="text">Why it should be undone</label>
+        </div>
+        <span class="helper-text">At most 1,000 characters. You can appeal once, until {{.EndsOn}}.</span>
+
+        <button type="submit" class="btn btn-primary">Appeal</button>
+    </form>
+    {{else}}
+    <p>The time to appeal ended on {{.EndsOn}}.</p>
+    {{if .PurgeDate}}<p>Your account will be erased on <strong>{{.PurgeDate}}</strong>.</p>{{end}}
+    {{end}}
+
+    <p class="footer-text"><a href="/oauth/login" class="text-link">Back to sign in</a></p>
+</div>
+{{end}}

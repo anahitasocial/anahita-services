@@ -166,8 +166,9 @@ spec:
     name: anahita-grpc
     kind: Issuer
 ---
-# abuse-report-service answers activitypub-service on port 8443, with a
-# report another server sent (roadmap row 177), and calls the gRPC
+# abuse-report-service answers on port 8443 activitypub-service, with a
+# report another server sent (roadmap row 177), and auth-service, with an
+# appeal made at sign-in (anahita-web row 158); and it calls the gRPC
 # services: its certificate serves both ways.
 apiVersion: cert-manager.io/v1
 kind: Certificate

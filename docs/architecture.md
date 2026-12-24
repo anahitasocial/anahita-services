@@ -34,7 +34,8 @@ guard what the services answer one another on port 8443, never routed by
 the gateway (`anahita-libs/servicecalls`): activitypub-service and
 atproto-service find somebody or a post on another server for an import,
 and send a report on to another server; abuse-report-service takes a
-report another server sent; and atproto-service tells text-, photo- and
+report another server sent, and an appeal auth-service was handed at
+sign-in ([Appealing at sign-in](signing-in.md#appealing-at-sign-in)); and atproto-service tells text-, photo- and
 video-service how long a profile's posts may be: 300 where it has a Bluesky
 account connected ([Federation](federation.md#a-profiles-posts-held-to-300)).
 

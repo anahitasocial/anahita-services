@@ -31,8 +31,40 @@ Its routes are in the API reference: [auth-service](api/index.html#auth-service)
 | Emailed code | `/oauth/login/code` | Two-factor, if the account has it |
 
 All three end the same way, and all three apply the same rules to the account
-once it has been proved: a deleted account is offered its restore, an archived
-or disabled one is refused.
+once it has been proved, in this order (`barredBy`):
+
+| The account | What the page does |
+| --- | --- |
+| Disabled, deleted or archived by an administrator, the decision standing | Says so, with the reason and the rule, and offers an appeal ([Appealing at sign-in](#appealing-at-sign-in)) |
+| Deleted by its owner | Offers to restore it |
+| Archived otherwise | Says it was archived |
+| Disabled otherwise | "Invalid email or password.", as for a wrong password |
+
+None of them is told anything before the password, the code or the passkey
+is right.
+
+### Appealing at sign-in
+
+Somebody whose account an administrator disabled, deleted or archived
+cannot sign in, and so cannot appeal from their settings as others do. The
+sign-in page does it instead (`/oauth/login/appeal`), with no session made:
+
+1. **The decision stands** when it is the latest of its kind and its undoing
+   in the moderation log: `profile-disabled` with no `profile-enabled`
+   since, `profile-deleted` with no `profile-restored` since. A deletion or
+   an archiving must also be as recent as the one the account carries.
+2. **The page** shows the decision, its reason and rule, and one box, until
+   `APPEAL_DAYS` after the decision. Once there is an appeal, it shows the
+   appeal, then the administrators' answer. A deleted account's page says
+   when it will be erased; nothing is erased while its appeal is open.
+3. **The appeal** goes to abuse-report-service on its internal port
+   (`servicecalls.AppealsPath`), which keeps it as any appeal, by the same
+   rules ([Appeals](abuse-reports.md#appeals)).
+4. **A code** is sent to an account an administrator disabled, so that it
+   can reach the page too. An account disabled otherwise gets none.
+5. **A passkey** is sent to the same page, or to the restore form.
+6. **The password reset pages** say which waits at sign-in, a restore or an
+   appeal.
 
 **Where a passkey is accepted.** A passkey belongs to the server's domain (its
 relying party: `DOMAIN_NAME` in production, `localhost` on a dev stack), and
@@ -237,6 +269,8 @@ sent none either.
 | Code lifetimes | `auth-service/constants/token.go` (`TokenExpiryTimeOTP`, `TokenExpiryTimeCode`) |
 | Limits | `auth-service/cmd/api/handlers/rate_limit.go` (`rateLimits`) |
 | The form token | `auth-service/cmd/api/handlers/form_csrf.go` |
+| What an account that cannot be used is shown | `auth-service/cmd/api/handlers/oauth_appeal.go` (`barredBy`, `answerBarred`), `auth-service/data/repositories/moderation_log.go` (`Standing`) |
 | A deleted account offered its restore | `auth-service/cmd/api/handlers/oauth_restore.go` |
+| Appealing at sign-in | `auth-service/cmd/api/handlers/oauth_appeal.go` (`ReadAppeal`, `AddAppeal`), `web/templates/account_appeal.html`; in abuse-report-service, `cmd/api/handlers/internal.go` (`addAppeal`) |
 | Resetting a forgotten password | `auth-service/cmd/api/handlers/password_reset_code.go`, `password_reset_code_test.go` |
 | Changing an email address | `auth-service/cmd/api/handlers/email_change.go`, `email_change_test.go` |

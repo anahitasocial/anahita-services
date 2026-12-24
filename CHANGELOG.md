@@ -43,12 +43,30 @@ Releases before v1.0.17 are described on GitHub, under
   turned on, restored or brought back from archiving. Nobody answers their
   own appeal; an account turned off or deleted is emailed that it is back
   (roadmap row 158).
+- Signing in to an account an administrator turned off, deleted or archived
+  shows the decision and its reason, once the password, the code or the
+  passkey is right, and offers an appeal there: auth-service hands it to
+  abuse-report-service on its internal port. The sweeper keeps a deleted
+  account whose appeal is open until it is answered (roadmap row 158).
 
 ### Changed
+
+- An account an administrator deleted is no longer restored by signing in:
+  its owner is offered an appeal instead, and the password reset pages say
+  so (roadmap row 158).
 
 - A content warning an administrator gives is told as `moderated`, with
   the reason, in place of `medium_warned`, still sent when the warning is
   not logged (roadmap row 158).
+
+### Fixed
+
+- A passkey no longer signs in an archived account; it checked only
+  whether the account was turned off.
+- Signing in with a code to an account being deleted offers to restore it,
+  as the password does; no code was sent to one before.
+- A text box on the sign-in pages is outlined as a one-line field is, so
+  its label no longer sits over what is typed.
 
 ## v1.18.4 Birth, 2026-12-24
 

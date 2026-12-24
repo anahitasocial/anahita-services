@@ -21,7 +21,7 @@ either way.
 | 3 | A post an administrator deletes is hidden, then swept | ✅ |
 | 4 | Appeals: the table, the routes, `APPEAL_DAYS` | ✅ |
 | 5 | Undoing on accept | ✅ |
-| 6 | Signing in to a disabled account, or one an administrator deleted | ⬜ |
+| 6 | Signing in to a disabled account, or one an administrator deleted | ✅ |
 | 7 | Web: Decisions in a person's and a group's settings | ⬜ |
 | 8 | Web: appeals in Administration › Reports | ⬜ |
 | 9 | Groups on the fediverse: a removal told to its author | ⬜ |
@@ -229,6 +229,29 @@ the same), and only then:
    the same page, not the restore form. Deleted by the person themselves:
    the restore form, as now.
 3. The appeal is sent on the internal port to abuse-report-service.
+
+Built on 2026-12-24 ([Appealing at sign-in](../signing-in.md#appealing-at-sign-in)):
+
+1. **One check for the three ways in,** `barredBy`, in the order deleted,
+   archived, disabled. The moderation log decides, not
+   `node_deletion_logs`: its entry is the decision appealed, and it is
+   already the one the emails read.
+2. **Archived too:** a profile an administrator archived gets the same page.
+   An account archived otherwise is told so, as before.
+3. **`POST /internal/appeals`** on abuse-report-service's internal port,
+   with the same rules as the signed-in route; 410 when the time is over.
+4. **The sweeper waits** for an open appeal of an administrator's deletion,
+   past the 30 days, as it does for a held post.
+5. **A code** now goes to an account an administrator disabled, and to one
+   being deleted, which none went to before, as deleting turns off
+   `enabled`.
+6. **Fixed on the way:** a passkey signed an archived account in, as the
+   passkey checked only `enabled`; and a code never reached the restore
+   form, as it checked `enabled` first.
+7. **The password reset pages** say an appeal waits at sign-in, not a
+   restore, for an account an administrator deleted.
+8. **A textarea on the sign-in pages** is outlined as an input is, so that
+   its label no longer sits over what is typed (the sign-up form's too).
 
 ### 7. Web: Decisions
 

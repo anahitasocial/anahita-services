@@ -159,10 +159,25 @@ func (h *oauthHandler) AddPasskeyLoginFinish(c echo.Context) error {
 
 	// Account-state gates. Same set the password path applies in
 	// AddCredentials, re-run here because a passkey login skips that
-	// handler entirely — a disabled account must not slip through
-	// just because it took the other door.
-	if !user.Enabled {
-		log.Printf("passkey: rejected disabled person (person=%d)", user.ID)
+	// handler entirely — a disabled or archived account must not slip
+	// through just because it took the other door. The page for an
+	// appeal or a restore is opened by address, as the script expects.
+	switch bar, standing := h.barredBy(user); bar {
+	case notBarred:
+	case barredByDecision:
+		log.Printf("passkey: a decision stands, offering an appeal (person=%d log=%d)", user.ID, standing.LogID)
+		if _, err := h.Session.Add(c, sessionKeyPendingAppeal, user.Email); err != nil {
+			return c.NoContent(http.StatusInternalServerError)
+		}
+		return c.JSON(http.StatusOK, &PasskeySignedIn{RedirectTo: "/oauth/login/appeal"})
+	case barredDeleted:
+		log.Printf("passkey: account scheduled for deletion, offering restore (person=%d)", user.ID)
+		if _, err := h.Session.Add(c, sessionKeyPendingRestore, user.Email); err != nil {
+			return c.NoContent(http.StatusInternalServerError)
+		}
+		return c.JSON(http.StatusOK, &PasskeySignedIn{RedirectTo: "/oauth/login/restore"})
+	default:
+		log.Printf("passkey: rejected an account that cannot be used (person=%d)", user.ID)
 		return refuse(c, http.StatusUnauthorized, "assertion_failed",
 			"That passkey wasn't accepted. Try again, or sign in with your password.")
 	}

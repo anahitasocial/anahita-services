@@ -55,3 +55,12 @@ type OAuthLoginTotp struct {
 	// The token the page was given, which proves the form is this site's.
 	CSRFToken string `form:"csrf_token"`
 }
+
+// OAuthLoginAppeal is an appeal made at sign-in, by somebody whose account
+// an administrator disabled, deleted or archived (anahita-web row 158).
+type OAuthLoginAppeal struct {
+	// Why the decision should be undone, up to 1,000 characters.
+	Text string `form:"text"`
+	// The token the page was given, which proves the form is this site's.
+	CSRFToken string `form:"csrf_token"`
+}

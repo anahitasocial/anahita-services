@@ -271,12 +271,7 @@ func (h *passwordHandler) resetFormAfterCode(c echo.Context) error {
 	// Somebody resetting the password of an account that is scheduled for
 	// deletion is usually trying to get back in to restore it. Say so here,
 	// where they will read it.
-	if user.DeletedAt != nil {
-		data["ScheduledForDeletion"] = true
-		data["PurgeDate"] = user.DeletedAt.
-			AddDate(0, 0, constants.AccountGraceDays()).
-			Format("2 January 2006")
-	}
+	h.deletionNotice(user, data)
 
 	return h.renderTemplate(c, "password_reset.html", data)
 }

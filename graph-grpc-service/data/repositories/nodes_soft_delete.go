@@ -111,6 +111,10 @@ WHERE id = ? AND deleted_at IS NOT NULL;
 // kept for its answers is marked deleted too (emptyRemoteNote), and is not
 // an account to purge.
 //
+// Nor one an administrator deleted whose appeal is still open (anahita-web
+// row 158): it waits for the answer, past the grace period if need be, as a
+// held post does (heldPostsDue).
+//
 // The sweeper's queue. Ordered oldest first so a backlog drains in the order it
 // accumulated, and limited so one run cannot take the database down with it.
 func (r *nodesRepo) BrowseDeletedBefore(cutoff time.Time, limit uint64) ([]int64, error) {
@@ -125,6 +129,14 @@ WHERE deleted_at IS NOT NULL
   AND purged_at IS NULL
   AND type LIKE 'node.actor.%'
   AND uri IS NULL
+  AND NOT EXISTS (
+        SELECT 1
+        FROM appeals
+        JOIN moderation_log ON moderation_log.id = appeals.log_id
+        WHERE appeals.status = 'open'
+          AND moderation_log.target_id = nodes.id
+          AND moderation_log.action = 'profile-deleted'
+      )
 ORDER BY deleted_at ASC
 LIMIT ?;
 `

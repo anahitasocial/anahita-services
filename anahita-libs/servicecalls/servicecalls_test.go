@@ -90,6 +90,40 @@ func TestAServerReportComesBack(t *testing.T) {
 	}
 }
 
+// An appeal made at sign-in comes back as its id, or as why it was not
+// filed: not the person's, appealed already, or too late.
+func TestAnAppealComesBack(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST "+AppealsPath, func(w http.ResponseWriter, r *http.Request) {
+		var appeal Appeal
+		_ = json.NewDecoder(r.Body).Decode(&appeal)
+		switch appeal.LogID {
+		case 1:
+			Answer(w, http.StatusOK, 4, "")
+		case 2:
+			Answer(w, http.StatusConflict, 0, "appealed_already")
+		case 3:
+			Answer(w, http.StatusGone, 0, "appeal_closed")
+		default:
+			Answer(w, http.StatusNotFound, 0, "not_found")
+		}
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+	host, port, _ := net.SplitHostPort(server.Listener.Addr().String())
+	client := &Client{http: &http.Client{Timeout: time.Second}, scheme: "http", port: port}
+	ctx := context.Background()
+
+	if id, err := client.AddAppeal(ctx, host, Appeal{LogID: 1, PersonID: 5, Text: "It was a quote."}); err != nil || id != 4 {
+		t.Errorf("filed: %d %v", id, err)
+	}
+	for logID, want := range map[int64]error{2: ErrAppealed, 3: ErrClosed, 9: ErrNotFound} {
+		if _, err := client.AddAppeal(ctx, host, Appeal{LogID: logID, PersonID: 5, Text: "Again."}); !errors.Is(err, want) {
+			t.Errorf("log %d: %v, want %v", logID, err, want)
+		}
+	}
+}
+
 // How long a profile's posts may be comes back as the service said, and a
 // service that cannot say is an error, never a limit.
 func TestAPostLimitComesBack(t *testing.T) {

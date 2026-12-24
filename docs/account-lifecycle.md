@@ -61,15 +61,17 @@ archived one stays.
 
 - A **person** restores their account by signing in within 30 days. They are
   emailed when the deletion is scheduled, with the date it becomes final.
-  Deleted by the server's administrators, the email says so, and why, and
-  that they may appeal by signing in ([Moderation log](moderation-log.md#who-is-told)).
+  Deleted by the server's administrators, it is not theirs to restore: the
+  email says so, and why, and signing in offers an appeal in place of the
+  restore ([Appealing at sign-in](signing-in.md#appealing-at-sign-in)).
 - A **group** cannot sign in, so one of its administrators restores it from
   the group's settings. The group's administrators are emailed when it is
   deleted and when it is restored: each whose own account is enabled, but
   not the one who did it. Deleted by the server's administrators, the email
   says so, and why.
 
-After 30 days the [sweeper](#the-sweeper) purges it.
+After 30 days the [sweeper](#the-sweeper) purges it, unless an appeal of an
+administrator's deletion is still open: then it waits for the answer.
 
 ## What a purge removes
 
@@ -230,7 +232,8 @@ for somebody to look at. Nothing is removed because of one.
 ## The sweeper
 
 The `account-sweeper` job does the purging that is nobody's request: every
-account whose 30 days have run out. It also finishes any requested purge that
+account whose 30 days have run out, but for one whose appeal is open. It
+also finishes any requested purge that
 was interrupted, removes the hashtags and locations no post carries any
 more, which is most of what a purge leaves behind
 ([When one is no longer used](hashtags.md#when-one-is-no-longer-used)), and

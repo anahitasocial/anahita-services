@@ -47,13 +47,14 @@ func (r *Routes) signInRoutes(api *apidoc.Router) {
 	oauth.POST("/login", h.OAuth.AddCredentials).
 		Summary("Sign in with a password").
 		Describe("For an account with two-factor authentication, on to the page for the passcode. "+
-			"For one being deleted, the page that offers to restore it.").
+			"For one its owner is deleting, the page that offers to restore it; for one an "+
+			"administrator disabled, deleted or archived, the page that offers to appeal.").
 		Viewer(apidoc.Anyone).
 		Media("text/html").
 		Takes(requests.NewOAuthLoginRequest().Login).
 		Unbound().
 		Sends(http.StatusOK, page, "the page again, saying what was wrong, or the page that "+
-			"offers to restore the account").
+			"offers to restore the account, or to appeal").
 		SendsNothing(http.StatusFound, signedIn+"; or on to the page for the passcode")
 
 	// Signing in with an emailed code in place of the password. Public for
@@ -133,7 +134,8 @@ func (r *Routes) signInRoutes(api *apidoc.Router) {
 			"passcode follows: the gesture that unlocked the passkey is the second factor.").
 		Viewer(apidoc.Anyone).
 		TakesBody(json.RawMessage{}).
-		Sends(http.StatusOK, handlers.PasskeySignedIn{}).
+		Sends(http.StatusOK, handlers.PasskeySignedIn{},
+			"where to go: on, or to the page that offers to restore the account, or to appeal").
 		Sends(http.StatusBadRequest, refusal,
 			"`ceremony_expired`: it was begun too long ago, or not at all").
 		Sends(http.StatusUnauthorized, refusal, "`assertion_failed`: the passkey was not accepted")
@@ -159,6 +161,32 @@ func (r *Routes) signInRoutes(api *apidoc.Router) {
 		Sends(http.StatusOK, page, "a page that says it was restored, or why not").
 		SendsNothing(http.StatusFound,
 			"back to the sign-in page, when no password was just given for such an account")
+
+	// Appealing at sign-in (anahita-web row 158), reached only from the
+	// password, the code or a passkey, on an account an administrator
+	// disabled, deleted or archived. No session is made: the appeal is all
+	// the page does.
+	oauth.GET("/login/appeal", h.OAuth.ReadAppeal).
+		Summary("The page that offers to appeal a decision").
+		Describe("The decision that keeps the account out, its reason, and the appeal: the box "+
+			"to make one while there is time, or the appeal and its answer.").
+		Viewer(apidoc.Anyone).
+		Media("text/html").
+		Sends(http.StatusOK, page, "the page").
+		SendsNothing(http.StatusFound,
+			"back to the sign-in page, when no password or code was just given for such an account")
+
+	oauth.POST("/login/appeal", h.OAuth.AddAppeal).
+		Summary("Appeal a decision at sign-in").
+		Describe("Handed to abuse-report-service, which keeps it as any appeal. One for each "+
+			"decision, up to 1,000 characters, within `APPEAL_DAYS` of it.").
+		Viewer(apidoc.Anyone).
+		Media("text/html").
+		Takes(&requests.OAuthLoginAppeal{}).
+		Unbound().
+		Sends(http.StatusOK, page, "the page with the appeal, or again saying what was wrong").
+		SendsNothing(http.StatusFound,
+			"back to the sign-in page, when no password or code was just given for such an account")
 
 	// --- Authorizing an app ---
 	// The OAuth 2.0 authorization endpoint, and the page that asks whether to

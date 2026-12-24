@@ -161,3 +161,94 @@ VALUES (7, 1, 'It was on topic', 'open', NOW())`); err != nil {
 		t.Fatal(err)
 	}
 }
+
+// An account an administrator deleted, whose appeal is open, waits for the
+// answer before it is purged, past its grace period if need be.
+func TestAnAccountWithAnOpenAppealIsNotPurged(t *testing.T) {
+	db := purgeTestDB(t)
+	seedPurgeFixture(t, db)
+	for _, stmt := range []string{
+		`DELETE FROM appeals`,
+		`DELETE FROM moderation_log WHERE id = 70`,
+		`INSERT INTO moderation_log (id, actor_id, action, target_type, target_id, target_name, subject_id, details, created_at)
+VALUES (70, 3, 'profile-deleted', 'node.actor.person-service.person.v1', 1, 'Ada', 1, '{}', NOW())`,
+		`INSERT INTO appeals (log_id, person_id, text, status, created_at)
+VALUES (70, 1, 'Not mine to lose', 'open', NOW())`,
+	} {
+		if _, err := db.Exec(stmt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Cleanup(func() {
+		_, _ = db.Exec(`DELETE FROM appeals`)
+		_, _ = db.Exec(`DELETE FROM moderation_log WHERE id = 70`)
+	})
+	repos := repositories.NewRepositories(db)
+	if _, err := repos.Nodes.SoftDeleteActor(1); err != nil {
+		t.Fatal(err)
+	}
+
+	later := time.Now().Add(24 * time.Hour)
+	if queue, err := repos.Nodes.BrowseDeletedBefore(later, 10); err != nil || len(queue) != 0 {
+		t.Fatalf("open appeal: queue %v %v", queue, err)
+	}
+
+	if _, err := db.Exec(`UPDATE appeals SET status = 'rejected' WHERE log_id = 70`); err != nil {
+		t.Fatal(err)
+	}
+	if queue, err := repos.Nodes.BrowseDeletedBefore(later, 10); err != nil || len(queue) != 1 || queue[0] != 1 {
+		t.Fatalf("rejected: queue %v %v", queue, err)
+	}
+}
+
+// What an accepted appeal undoes, against MySQL: an archived profile is
+// brought back, a held post's hold is found, and a deleted profile is not
+// live (anahita-web row 158, item 5).
+func TestWhatAnAcceptedAppealUndoes(t *testing.T) {
+	db := purgeTestDB(t)
+	seedPurgeFixture(t, db)
+	if _, err := db.Exec(`DELETE FROM held_posts`); err != nil {
+		t.Fatal(err)
+	}
+	repos := repositories.NewRepositories(db)
+
+	if ok, err := repos.Nodes.ArchiveActor(2); err != nil || !ok {
+		t.Fatalf("archive: %v %v", ok, err)
+	}
+	if ok, err := repos.Nodes.UnarchiveActor(2); err != nil || !ok {
+		t.Fatalf("unarchive: %v %v", ok, err)
+	}
+	if ok, err := repos.Nodes.UnarchiveActor(2); err != nil || ok {
+		t.Errorf("unarchive twice: %v %v", ok, err)
+	}
+	if n := count(t, db, `SELECT COUNT(*) FROM nodes WHERE id = 2 AND archived_at IS NULL`); n != 1 {
+		t.Error("still archived")
+	}
+
+	if live, err := repos.Nodes.Live(1); err != nil || !live {
+		t.Fatalf("live: %v %v", live, err)
+	}
+	if _, err := repos.Nodes.SoftDeleteActor(1); err != nil {
+		t.Fatal(err)
+	}
+	if live, err := repos.Nodes.Live(1); err != nil || live {
+		t.Errorf("deleted, live: %v %v", live, err)
+	}
+
+	held := repositories.NewHeldPostsRepo(db)
+	if holds, err := held.Holds(13); err != nil || holds {
+		t.Fatalf("nothing held: %v %v", holds, err)
+	}
+	if _, err := held.Hold(13, 7, time.Now().Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if holds, err := held.Holds(13); err != nil || !holds {
+		t.Fatalf("held: %v %v", holds, err)
+	}
+	if err := held.Release(13, true); err != nil {
+		t.Fatal(err)
+	}
+	if holds, err := held.Holds(13); err != nil || holds {
+		t.Errorf("released: %v %v", holds, err)
+	}
+}

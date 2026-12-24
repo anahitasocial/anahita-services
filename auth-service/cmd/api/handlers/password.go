@@ -124,12 +124,7 @@ func (h *passwordHandler) ResetForm(c echo.Context) error {
 		for key, value := range h.firstRulesData(c, user) {
 			data[key] = value
 		}
-		if user.DeletedAt != nil {
-			data["ScheduledForDeletion"] = true
-			data["PurgeDate"] = user.DeletedAt.
-				AddDate(0, 0, constants.AccountGraceDays()).
-				Format("2 January 2006")
-		}
+		h.deletionNotice(user, data)
 	}
 
 	return h.renderTemplate(c, "password_reset.html", data)
@@ -381,12 +376,7 @@ func (h *passwordHandler) applyReset(
 	// signing in is what restores the account — so the notice and the action
 	// it calls for are in the same place.
 	successData := map[string]any{}
-	if user.DeletedAt != nil {
-		successData["ScheduledForDeletion"] = true
-		successData["PurgeDate"] = user.DeletedAt.
-			AddDate(0, 0, constants.AccountGraceDays()).
-			Format("2 January 2006")
-	}
+	h.deletionNotice(user, successData)
 
 	return h.renderTemplate(c, "password_reset_success.html", successData)
 }

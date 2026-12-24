@@ -1,12 +1,21 @@
 package services
 
 import (
+	"log"
+
 	"anahita-libs/data/services"
 	"auth/config"
 )
 
 func NewServices(config *config.Config) *Services {
+	appeals, err := NewAppeals(config.AbuseReportHost)
+	if err != nil {
+		// Without it, an appeal at sign-in says it could not be sent;
+		// everything else works.
+		log.Println("appeals: no client for abuse-report-service:", err)
+	}
 	return &Services{
+		Appeals:         appeals,
 		FilesGRPC:       services.NewFilesGRPC(config),
 		MailGRPC:        services.NewMailGRPC(config),
 		ActorAdminsGRPC: services.NewActorAdminsGRPC(config),
@@ -44,4 +53,8 @@ type Services struct {
 	// GraphNodeGRPC reads who and what the moderation log names (roadmap
 	// row 232 of anahita-web).
 	GraphNodeGRPC services.GraphNodeGRPCInterface
+
+	// Appeals hands abuse-report-service an appeal made at sign-in
+	// (anahita-web row 158), on the internal port.
+	Appeals AppealsInterface
 }

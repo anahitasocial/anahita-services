@@ -10,6 +10,7 @@ import (
 
 	"abusereport/constants"
 	"abusereport/data/entities"
+	"abusereport/requests"
 
 	"anahita-libs/ratelimit"
 	"anahita-libs/servicecalls"
@@ -24,11 +25,52 @@ var serverReportLimit = ratelimit.Limit{Max: constants.ServerReportsPerHour, Win
 // Routes are what the installation's own services ask of this one, on
 // servicecalls.Port, which the gateway never routes: a report another
 // server sent, about something here (roadmap row 177), from
-// activitypub-service, which has checked who sent it.
+// activitypub-service, which has checked who sent it; and an appeal made at
+// sign-in (anahita-web row 158), from auth-service, which has checked the
+// password or the code.
 func (h *internalHandler) Routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST "+servicecalls.AbuseReportsPath, h.addFromServer)
+	mux.HandleFunc("POST "+servicecalls.AppealsPath, h.addAppeal)
 	return mux
+}
+
+// addAppeal files an appeal made on the sign-in page by somebody who cannot
+// sign in: their account disabled, or deleted, by an administrator. The
+// same rules as an appeal made signed in (appealsHandler.file).
+//
+//	200  filed, { id }: the appeal
+//	400  no decision, nobody, or words too long or none
+//	404  not a decision about them, or one that cannot be appealed
+//	409  appealed already
+//	410  the time to appeal is over
+func (h *internalHandler) addAppeal(w http.ResponseWriter, r *http.Request) {
+	var sent servicecalls.Appeal
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&sent); err != nil {
+		servicecalls.Answer(w, http.StatusBadRequest, 0, "malformed")
+		return
+	}
+	text := strings.TrimSpace(sent.Text)
+	if sent.LogID <= 0 || sent.PersonID <= 0 || text == "" ||
+		utf8.RuneCountInString(text) > constants.AppealTextMaxLength {
+		servicecalls.Answer(w, http.StatusBadRequest, 0, "malformed")
+		return
+	}
+
+	id, status, reason := (&appealsHandler{h.Env}).file(sent.PersonID,
+		&requests.AppealAdd{LogID: sent.LogID, Text: text})
+	switch status {
+	case http.StatusCreated:
+		servicecalls.Answer(w, http.StatusOK, id, "")
+	case http.StatusBadRequest:
+		// appeal_closed: the one 400 file answers. Gone, on this port,
+		// where 400 is a call that makes no sense.
+		servicecalls.Answer(w, http.StatusGone, 0, reason)
+	case http.StatusNotFound:
+		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+	default:
+		servicecalls.Answer(w, status, 0, reason)
+	}
 }
 
 // addFromServer adds a report from another server, as a person's is added:

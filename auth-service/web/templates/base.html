@@ -68,12 +68,33 @@
             margin-bottom: 16px;
         }
 
+        /* Outlined as an input is, so that what is typed starts where the
+           label sits and never under it. */
         .text-field textarea {
             width: 100%;
             box-sizing: border-box;
             font-family: inherit;
             resize: vertical;
             min-height: 96px;
+            padding: 18.5px 14px;
+            border: 1px solid var(--mui-outline);
+            border-radius: 4px;
+            font-size: 1rem;
+            line-height: 1.43;
+            color: var(--mui-text-primary);
+            background-color: transparent;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .text-field textarea:hover:not(:focus) {
+            border-color: var(--mui-outline-hover);
+        }
+
+        .text-field textarea:focus {
+            border-color: var(--mui-primary-main);
+            border-width: 2px;
+            padding: 17.5px 13px;
         }
 
         .text-field input {
@@ -130,6 +151,7 @@
             transform: translate(-4px, -26px) scale(0.75);
         }
 
+        .text-field textarea:focus + label,
         .text-field input:focus + label {
             color: var(--mui-primary-main);
         }

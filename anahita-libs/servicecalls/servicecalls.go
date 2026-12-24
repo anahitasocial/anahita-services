@@ -4,8 +4,10 @@
 // another server and keep it (roadmap row 124), abuse-report-service
 // asking them to send a report on to that server (row 177), and
 // activitypub-service telling abuse-report-service of a report another
-// server sent here (row 177), and the services that take posts asking
-// atproto-service how long a profile's posts may be (anahita-web row 224).
+// server sent here (row 177), the services that take posts asking
+// atproto-service how long a profile's posts may be (anahita-web row 224),
+// and auth-service handing abuse-report-service an appeal made at sign-in
+// to an account that cannot be used (anahita-web row 158).
 //
 // On a port of its own, Port, which the gateway never routes, so nothing
 // from outside reaches it; and with TLS on, as everywhere but development,
@@ -46,6 +48,10 @@ const (
 	// AbuseReportsPath is abuse-report-service's: a report from another
 	// server, about something here, added as anybody's is (row 177).
 	AbuseReportsPath = "/internal/abuse-reports"
+	// AppealsPath is abuse-report-service's too: an appeal of a decision
+	// about a person who cannot sign in, disabled or deleted by an
+	// administrator, made on the sign-in page (anahita-web row 158).
+	AppealsPath = "/internal/appeals"
 	// PostLimitsPath is how long a profile's posts may be, and how large
 	// their videos' caption files, where a network it posts to takes less
 	// than the installation does: atproto-service says 300 letters and
@@ -68,6 +74,15 @@ type ServerReport struct {
 	TargetID int64  `json:"target_id"`
 	Server   string `json:"server"`
 	Content  string `json:"content"`
+}
+
+// Appeal is an appeal made at sign-in: the decision, by its id in the
+// moderation log, the person appealing, whose password or code was just
+// checked, and their words.
+type Appeal struct {
+	LogID    int64  `json:"log_id"`
+	PersonID int64  `json:"person_id"`
+	Text     string `json:"text"`
 }
 
 // Report is what is sent on: the post or profile reported, the words, and
@@ -108,6 +123,10 @@ var (
 	ErrFailed = errors.New("failed")
 	// ErrTooMany: the caller, or whoever it speaks for, asked too often.
 	ErrTooMany = errors.New("too many")
+	// ErrAppealed: the decision has been appealed already, once being all.
+	ErrAppealed = errors.New("appealed already")
+	// ErrClosed: the time to appeal the decision is over.
+	ErrClosed = errors.New("appeal closed")
 )
 
 // Serve answers handler on Port, and returns only if it cannot.
@@ -311,6 +330,43 @@ func (c *Client) AddServerReport(ctx context.Context, host string, report Server
 		return 0, ErrNotFound
 	case http.StatusTooManyRequests:
 		return 0, ErrTooMany
+	default:
+		return 0, fmt.Errorf("%w: %s", ErrFailed, res.Status)
+	}
+}
+
+// AddAppeal asks abuse-report-service, at host, to file an appeal made at
+// sign-in; the appeal's id.
+func (c *Client) AddAppeal(ctx context.Context, host string, appeal Appeal) (int64, error) {
+	body, err := json.Marshal(appeal)
+	if err != nil {
+		return 0, err
+	}
+	address := fmt.Sprintf("%s://%s:%s%s", c.scheme, host, c.port, AppealsPath)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, address, bytes.NewReader(body))
+	if err != nil {
+		return 0, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	res, err := c.http.Do(req)
+	if err != nil {
+		return 0, fmt.Errorf("%w: %v", ErrFailed, err)
+	}
+	defer res.Body.Close()
+
+	switch res.StatusCode {
+	case http.StatusOK:
+		var found Found
+		if err := json.NewDecoder(res.Body).Decode(&found); err != nil || found.ID == 0 {
+			return 0, fmt.Errorf("%w: an answer with no id", ErrFailed)
+		}
+		return found.ID, nil
+	case http.StatusNotFound:
+		return 0, ErrNotFound
+	case http.StatusConflict:
+		return 0, ErrAppealed
+	case http.StatusGone:
+		return 0, ErrClosed
 	default:
 		return 0, fmt.Errorf("%w: %s", ErrFailed, res.Status)
 	}

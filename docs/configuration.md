@@ -115,9 +115,11 @@ abuse-report-service, to send a report to the server of what was reported
 ([Abuse reports](abuse-reports.md#telling-its-own-server), row 177). Both
 callers find them at `ACTIVITYPUB_INTERNAL_HOST` and `ATPROTO_INTERNAL_HOST`,
 `activitypub-service` and `atproto-service` unless set.
-`abuse-report-service` answers there too, activitypub-service with a
+`abuse-report-service` answers there too: activitypub-service, with a
 report another server sent
-([Abuse reports](abuse-reports.md#reports-from-other-servers)), found at
+([Abuse reports](abuse-reports.md#reports-from-other-servers)), and
+auth-service, with an appeal made at sign-in
+([Appealing at sign-in](signing-in.md#appealing-at-sign-in)). Both find it at
 `ABUSE_REPORT_INTERNAL_HOST`, `abuse-report-service` unless set. With
 `GRPC_TLS` off they answer plain HTTP there. Their certificates name them, and the
 development certificate is made again by `scripts/grpc-certs-init.sh` when

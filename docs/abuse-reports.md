@@ -328,8 +328,16 @@ archived. Removal as spam cannot be.
    is turned off or deleted, who cannot read the bell: that it stays so, or
    that it is back.
 5. **A post held** while its appeal is open stays held past its time, until
-   the appeal is answered ([A post held](moderation-log.md#a-post-held)).
-6. **Kept for good,** in `appeals`, as cases are.
+   the appeal is answered ([A post held](moderation-log.md#a-post-held)),
+   and so does a deleted account, past its 30 days
+   ([The sweeper](account-lifecycle.md#the-sweeper)).
+6. **At sign-in,** for somebody whose account is turned off, deleted or
+   archived, who cannot sign in to appeal: auth-service hands the appeal to
+   abuse-report-service on its internal port, `POST /internal/appeals`
+   (`servicecalls.AppealsPath`), which keeps the same rules and answers 200
+   with the appeal's id, 404, 409 appealed already, or 410 too late
+   ([Appealing at sign-in](signing-in.md#appealing-at-sign-in)).
+7. **Kept for good,** in `appeals`, as cases are.
 
 **Accepting undoes the decision,** through the service that owns what it
 was about, and only then records the appeal accepted: one route does both,
@@ -399,7 +407,7 @@ administrator.
 | The reasons list, and your own | `abuse-report-service/data/reasons/reasons.go` (`BuiltIn`, `Parse`, `Source`), `abuse-report-service/data/reasons/reasons.json`, setting `REASONS_PATH` |
 | What administrators do | `abuse-report-service/cmd/api/handlers/cases.go`, `abuse-report-service/cmd/api/permissions/permissions.go` |
 | Cases and reports | `abuse-report-service/data/repositories/cases.go`, tables `abuse_cases` and `abuse_reports` in `migration-job/schema/init.sql` |
-| Appeals | `abuse-report-service/cmd/api/handlers/appeals.go`, `abuse-report-service/data/repositories/appeals.go`, table `appeals` in `migration-job/migrations/20261224000003_appeals.sql`; tests in `appeals_test.go` and `appeals_integration_test.go` beside them |
+| Appeals | `abuse-report-service/cmd/api/handlers/appeals.go`, `abuse-report-service/data/repositories/appeals.go`, table `appeals` in `migration-job/migrations/20261224000003_appeals.sql`; tests in `appeals_test.go` and `appeals_integration_test.go` beside them; made at sign-in, `cmd/api/handlers/internal.go` (`addAppeal`) and `anahita-libs/servicecalls` (`AddAppeal`) |
 | When the reported thing is deleted | `abuse-report-service/cmd/api/handlers/events.go` (`Handle`) |
 | Blanking network addresses after 90 days | `abuse-report-service/cmd/api/main.go` (`forgetOldAddresses`) |
 | Limits: 20 reports an hour, from a person or a server, 1,000 characters | `abuse-report-service/constants/constants.go` |

@@ -583,6 +583,8 @@ type testEnv struct {
 	Passkeys *fakeWebAuthnCredentials
 	Sess     *fakeSession
 	Mail     *fakeMail
+	Log      *fakeModerationLog
+	Appeals  *fakeAppealsService
 }
 
 // newTestEnv wires an Env out of doubles.
@@ -608,9 +610,12 @@ func newTestEnv(users ...*entities.User) *testEnv {
 		Passkeys: &fakeWebAuthnCredentials{},
 		Sess:     newFakeSession(),
 		Mail:     &fakeMail{},
+		Log:      &fakeModerationLog{},
+		Appeals:  &fakeAppealsService{},
 	}
 
 	repos := &repositories.Repositories{
+		ModerationLog:       te.Log,
 		Users:               te.Users,
 		Tokens:              te.Tokens,
 		AuthLogs:            te.AuthLogs,
@@ -618,7 +623,7 @@ func newTestEnv(users ...*entities.User) *testEnv {
 		WebAuthnCredentials: te.Passkeys,
 	}
 
-	srv := &services.Services{MailGRPC: te.Mail, ActorsGRPC: &fakeActors{}}
+	srv := &services.Services{MailGRPC: te.Mail, ActorsGRPC: &fakeActors{}, Appeals: te.Appeals}
 
 	te.Env = &Env{
 		Config:  cfg,

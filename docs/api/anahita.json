@@ -36714,7 +36714,7 @@
         "x-viewer": "anyone"
       },
       "post": {
-        "description": "For an account with two-factor authentication, on to the page for the passcode. For one being deleted, the page that offers to restore it.\n\nWho may call it: anyone, signed in or not.",
+        "description": "For an account with two-factor authentication, on to the page for the passcode. For one its owner is deleting, the page that offers to restore it; for one an administrator disabled, deleted or archived, the page that offers to appeal.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "postOauthLogin",
         "requestBody": {
           "content": {
@@ -36784,7 +36784,7 @@
                 }
               }
             },
-            "description": "the page again, saying what was wrong, or the page that offers to restore the account"
+            "description": "the page again, saying what was wrong, or the page that offers to restore the account, or to appeal"
           },
           "302": {
             "description": "on to where the person was going: back to the authorization that sent them to sign in, or to the web app; or on to the page for the passcode"
@@ -36801,6 +36801,105 @@
           "auth-service"
         ],
         "x-handler": "auth/cmd/api/handlers.(*oauthHandler).AddCredentials",
+        "x-viewer": "anyone"
+      }
+    },
+    "/oauth/login/appeal": {
+      "get": {
+        "description": "The decision that keeps the account out, its reason, and the appeal: the box to make one while there is time, or the appeal and its answer.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getOauthLoginAppeal",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "the page"
+          },
+          "302": {
+            "description": "back to the sign-in page, when no password or code was just given for such an account"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The page that offers to appeal a decision",
+        "tags": [
+          "auth-service"
+        ],
+        "x-handler": "auth/cmd/api/handlers.(*oauthHandler).ReadAppeal",
+        "x-viewer": "anyone"
+      },
+      "post": {
+        "description": "Handed to abuse-report-service, which keeps it as any appeal. One for each decision, up to 1,000 characters, within `APPEAL_DAYS` of it.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "postOauthLoginAppeal",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "csrf_token": {
+                    "description": "The token the page was given, which proves the form is this site's.",
+                    "type": "string"
+                  },
+                  "text": {
+                    "description": "Why the decision should be undone, up to 1,000 characters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "csrf_token": {
+                    "description": "The token the page was given, which proves the form is this site's.",
+                    "type": "string"
+                  },
+                  "text": {
+                    "description": "Why the decision should be undone, up to 1,000 characters.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "the page with the appeal, or again saying what was wrong"
+          },
+          "302": {
+            "description": "back to the sign-in page, when no password or code was just given for such an account"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Appeal a decision at sign-in",
+        "tags": [
+          "auth-service"
+        ],
+        "x-handler": "auth/cmd/api/handlers.(*oauthHandler).AddAppeal",
         "x-viewer": "anyone"
       }
     },
@@ -37231,7 +37330,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "where to go: on, or to the page that offers to restore the account, or to appeal"
           },
           "400": {
             "content": {

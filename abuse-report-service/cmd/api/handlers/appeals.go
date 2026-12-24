@@ -161,41 +161,55 @@ func (h *appealsHandler) Add(c echo.Context) error {
 }
 
 // appeal files an appeal for a person, once they are known: signed in, or
-// (item 6) at sign-in to an account they cannot use.
+// at sign-in to an account they cannot use (internal.go).
 func (h *appealsHandler) appeal(c echo.Context, personID int64, req *requests.AppealAdd) error {
-	// Anything that is not one of theirs answers as what does not exist,
-	// and so does what cannot be appealed: removal as spam, say.
+	id, status, reason := h.file(personID, req)
+	switch {
+	case status == http.StatusCreated:
+		return c.JSON(http.StatusCreated, responses.AppealAnswer{
+			ID: id, Status: constants.AppealStatusOpen, Text: req.Text, CreatedAt: time.Now().UTC(),
+		})
+	case reason != "":
+		return c.JSON(status, libs_responses.Refusal{Error: reason})
+	default:
+		return c.NoContent(status)
+	}
+}
+
+// file files an appeal and answers its id and 201, or the status and the
+// reason it was not: 404 for a decision that is not the person's, or
+// cannot be appealed (removal as spam, say), as for one that does not
+// exist; 409 appealed_already; 400 appeal_closed.
+func (h *appealsHandler) file(personID int64, req *requests.AppealAdd) (int64, int, string) {
 	decision, err := h.Repos.Appeals.Decision(req.LogID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.NoContent(http.StatusNotFound)
+		return 0, http.StatusNotFound, ""
 	}
 	if err != nil {
 		log.Println("appeal: decision:", err)
-		return c.NoContent(http.StatusInternalServerError)
+		return 0, http.StatusInternalServerError, ""
 	}
 	if !h.concerns(personID, decision) {
-		return c.NoContent(http.StatusNotFound)
+		return 0, http.StatusNotFound, ""
 	}
 	if decision.Appeal != nil {
-		return c.JSON(http.StatusConflict, libs_responses.Refusal{Error: "appealed_already"})
+		return 0, http.StatusConflict, "appealed_already"
 	}
 	if !time.Now().Before(moderation.AppealEndsAt(decision.CreatedAt)) {
-		return c.JSON(http.StatusBadRequest, libs_responses.Refusal{Error: "appeal_closed"})
+		return 0, http.StatusBadRequest, "appeal_closed"
 	}
 
 	id, err := h.Repos.Appeals.Add(entities.Appeal{LogID: decision.ID, PersonID: personID, Text: req.Text})
 	if errors.Is(err, repositories.ErrAppealed) {
-		return c.JSON(http.StatusConflict, libs_responses.Refusal{Error: "appealed_already"})
+		return 0, http.StatusConflict, "appealed_already"
 	}
 	if err != nil {
 		log.Println("appeal: add:", err)
-		return c.NoContent(http.StatusInternalServerError)
+		return 0, http.StatusInternalServerError, ""
 	}
 
 	log.Printf("appeal %d: of decision %d, by %d", id, decision.ID, personID)
-	return c.JSON(http.StatusCreated, responses.AppealAnswer{
-		ID: id, Status: constants.AppealStatusOpen, Text: req.Text, CreatedAt: time.Now().UTC(),
-	})
+	return id, http.StatusCreated, ""
 }
 
 // mayAnswer is whether an administrator may answer an appeal: one still
