@@ -41,3 +41,22 @@ func TestUnlistedNeighboursAreTagsAlone(t *testing.T) {
 		t.Errorf("a list of followers is narrowed:\n%s", followers)
 	}
 }
+
+// A timeline gathers neither an unlisted post nor one by somebody on
+// another server who did not choose to be discovered, whoever its maker
+// follows: nothing of the viewer is asked.
+func TestAGatheringLeavesOutWhatAskedToBe(t *testing.T) {
+	sqlText, args, err := setGatheredQuery(sq.Select("node.id").From("nodes AS node")).ToSql()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"node.unlisted = 0", "gathered_author.id = node.created_by",
+		"gathered_author.origin_domain IS NOT NULL", "gathered_author.discoverable = 0"} {
+		if !strings.Contains(sqlText, want) {
+			t.Errorf("the query lacks %q:\n%s", want, sqlText)
+		}
+	}
+	if len(args) != 0 {
+		t.Errorf("args %v", args)
+	}
+}

@@ -48,7 +48,13 @@ func (h *feedCustomHandler) Browse(ctx context.Context, req *graphpb.FeedCustomB
 		before = feeds.Cursor{CreatedAt: time.Unix(req.BeforeTime, 0).UTC(), ID: req.BeforeId}
 	}
 
-	results, err := h.env.Repos.FeedCustom.Browse(def, req.OwnerId, before, req.Limit, viewer)
+	browse := h.env.Repos.FeedCustom.Browse
+	// A timeline's gathering, read by others (roadmap row 229 of
+	// anahita-web).
+	if req.GetGathering() {
+		browse = h.env.Repos.FeedCustom.Gather
+	}
+	results, err := browse(def, req.OwnerId, before, req.Limit, viewer)
 	if err != nil {
 		// Too much to look through in the time a query is given: said as
 		// such, so the editor can ask for the feed to be narrowed.

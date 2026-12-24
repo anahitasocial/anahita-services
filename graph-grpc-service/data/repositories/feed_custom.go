@@ -27,6 +27,10 @@ type FeedCustomRepoInterface interface {
 	// Browse returns a page of the feed owned by ownerID, older than the
 	// cursor, as viewer may see it.
 	Browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
+	// Gather is Browse for a timeline's gathering, which others read: what
+	// another server's author asked to be left out of is left out, even
+	// when the timeline's maker follows them (setGatheredQuery).
+	Gather(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
 }
 
 func NewFeedCustomRepo(db *sql.DB) FeedCustomRepoInterface {
@@ -147,6 +151,14 @@ const feedCustomOlder = `(
 )`
 
 func (repo *FeedCustomRepo) Browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+	return repo.browse(def, ownerID, before, limit, viewer, false)
+}
+
+func (repo *FeedCustomRepo) Gather(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+	return repo.browse(def, ownerID, before, limit, viewer, true)
+}
+
+func (repo *FeedCustomRepo) browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer, gathering bool) ([]*entities.AnahitaNode, error) {
 	if viewer == nil {
 		viewer = entities.NewViewer()
 	}
@@ -183,6 +195,9 @@ func (repo *FeedCustomRepo) Browse(def *feeds.Definition, ownerID int64, before 
 	query = SetUnlistedQuery(query, viewer)
 	query = SetLifecycleQuery(query, viewer)
 	query = SetArchiveQuery(query, viewer)
+	if gathering {
+		query = setGatheredQuery(query)
+	}
 
 	if !before.IsZero() {
 		query = query.Where(feedCustomOlder, before.CreatedAt, before.CreatedAt, before.ID)

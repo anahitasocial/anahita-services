@@ -1238,7 +1238,8 @@ written, what is stored of it is removed.
    Posts tab among them, a hashtag's and a location's posts, and search
    (`unlistedCondition`, `graph-grpc-service/data/repositories/unlisted.go`);
    for everybody, from trending and related posts, which are worked out
-   once for all. Somebody's home page, the author's profile, its thread and the post
+   once for all, and from what a timeline gathers
+   ([Collections](collections.md#recorded-timelines)). Somebody's home page, the author's profile, its thread and the post
    opened by its address show it as any other. Posts kept before this was
    built are not marked: how they were addressed was not kept. Bluesky has no
    unlisted posts.

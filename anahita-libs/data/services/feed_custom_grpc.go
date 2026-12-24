@@ -25,6 +25,11 @@ type FeedCustomGRPCInterface interface {
 	// Browse returns a page of the feed def describes, owned by ownerID,
 	// older than the cursor, as viewer may see it.
 	Browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer, place string) ([]*entities.AnahitaNode, error)
+	// Gather is Browse for a timeline's gathering, which others read: what
+	// another server's author asked to be left out of is left out,
+	// whoever the timeline's maker follows (roadmap row 229 of
+	// anahita-web).
+	Gather(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
 }
 
 func NewFeedCustomGRPC(config FeedCustomGRPCConfigInterface) FeedCustomGRPCInterface {
@@ -48,6 +53,14 @@ func (srv *FeedCustomGRPC) getClient() (graphpb.FeedCustomServiceClient, error) 
 }
 
 func (srv *FeedCustomGRPC) Browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer, place string) ([]*entities.AnahitaNode, error) {
+	return srv.browse(def, ownerID, before, limit, viewer, place, false)
+}
+
+func (srv *FeedCustomGRPC) Gather(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+	return srv.browse(def, ownerID, before, limit, viewer, "", true)
+}
+
+func (srv *FeedCustomGRPC) browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer, place string, gathering bool) ([]*entities.AnahitaNode, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return nil, err
@@ -58,6 +71,7 @@ func (srv *FeedCustomGRPC) Browse(def *feeds.Definition, ownerID int64, before f
 		OwnerId:    ownerID,
 		Limit:      limit,
 		Place:      place,
+		Gathering:  gathering,
 		Viewer: &graphpb.Viewer{
 			Id:         viewer.ID,
 			PersonType: viewer.PersonType,

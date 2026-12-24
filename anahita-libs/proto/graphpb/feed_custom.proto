@@ -26,6 +26,11 @@ message FeedCustomBrowseRequest {
     // "public" for Explore, "" for none, as when a collection is gathered
     // from it (roadmap row 211 of anahita-web).
     string place = 7;
+    // A timeline's gathering, which others read: an unlisted post, or one
+    // by somebody on another server who did not choose to be discovered,
+    // is left out, whoever the timeline's maker follows (roadmap row 229
+    // of anahita-web).
+    bool gathering = 8;
 }
 
 message FeedCustomBrowseResponse {

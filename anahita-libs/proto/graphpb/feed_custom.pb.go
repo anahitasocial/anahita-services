@@ -40,7 +40,12 @@ type FeedCustomBrowseRequest struct {
 	// Where it is read, for the viewer's word filters: "home" for a feed,
 	// "public" for Explore, "" for none, as when a collection is gathered
 	// from it (roadmap row 211 of anahita-web).
-	Place         string `protobuf:"bytes,7,opt,name=place,proto3" json:"place,omitempty"`
+	Place string `protobuf:"bytes,7,opt,name=place,proto3" json:"place,omitempty"`
+	// A timeline's gathering, which others read: an unlisted post, or one
+	// by somebody on another server who did not choose to be discovered,
+	// is left out, whoever the timeline's maker follows (roadmap row 229
+	// of anahita-web).
+	Gathering     bool `protobuf:"varint,8,opt,name=gathering,proto3" json:"gathering,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -124,6 +129,13 @@ func (x *FeedCustomBrowseRequest) GetPlace() string {
 	return ""
 }
 
+func (x *FeedCustomBrowseRequest) GetGathering() bool {
+	if x != nil {
+		return x.Gathering
+	}
+	return false
+}
+
 type FeedCustomBrowseResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Nodes         []*Node                `protobuf:"bytes,1,rep,name=nodes,proto3" json:"nodes,omitempty"`
@@ -172,7 +184,7 @@ var File_proto_graphpb_feed_custom_proto protoreflect.FileDescriptor
 
 const file_proto_graphpb_feed_custom_proto_rawDesc = "" +
 	"\n" +
-	"\x1fproto/graphpb/feed_custom.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x18proto/graphpb/node.proto\"\xe5\x01\n" +
+	"\x1fproto/graphpb/feed_custom.proto\x12\x05graph\x1a\x1bproto/graphpb/context.proto\x1a\x18proto/graphpb/node.proto\"\x83\x02\n" +
 	"\x17FeedCustomBrowseRequest\x12\x1e\n" +
 	"\n" +
 	"definition\x18\x01 \x01(\tR\n" +
@@ -183,7 +195,8 @@ const file_proto_graphpb_feed_custom_proto_rawDesc = "" +
 	"\tbefore_id\x18\x04 \x01(\x03R\bbeforeId\x12\x14\n" +
 	"\x05limit\x18\x05 \x01(\x04R\x05limit\x12%\n" +
 	"\x06viewer\x18\x06 \x01(\v2\r.graph.ViewerR\x06viewer\x12\x14\n" +
-	"\x05place\x18\a \x01(\tR\x05place\"=\n" +
+	"\x05place\x18\a \x01(\tR\x05place\x12\x1c\n" +
+	"\tgathering\x18\b \x01(\bR\tgathering\"=\n" +
 	"\x18FeedCustomBrowseResponse\x12!\n" +
 	"\x05nodes\x18\x01 \x03(\v2\v.graph.NodeR\x05nodes2^\n" +
 	"\x11FeedCustomService\x12I\n" +

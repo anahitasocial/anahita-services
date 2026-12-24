@@ -228,12 +228,16 @@ It is sent to `POST /timelines/:owner_id/` with the rest, as JSON:
    its maker likes, years: the window is read only until it finds more
    than a timeline holds.
 3. **As its maker may see them,** read as a feed is, by the graph
-   (`FeedCustomService.Browse`), a page of 40 at a time from the end back
+   (`FeedCustomService.Browse`, with `gathering`), a page of 40 at a time from the end back
    to the start; then, of those, **the profile's own and what is public**
    (the user, 2026-12-16; `mayGather`): any post on the profile the
    timeline is on, whoever may see it, so a private group's or event's
    timeline holds its own private posts and a person's their own; any
-   other only when the post and the profile it is on are both public. A
+   other only when the post and the profile it is on are both public.
+   Never an unlisted post from another server, nor a post by somebody on
+   another server who did not choose to be discovered, whoever the maker
+   follows, for a timeline is read by others (roadmap row 229 of
+   anahita-web; [Federation](federation.md#posts-coming-in)). A
    post put in by hand is its maker's choice, as before. Its readers then
    see each post only where they could see it anyway
    ([Who sees what](#who-sees-what)). `POST /timelines/generate/preview`

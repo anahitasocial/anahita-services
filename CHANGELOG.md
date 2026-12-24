@@ -43,6 +43,9 @@ Releases before v1.0.17 are described on GitHub, under
   Explore, a hashtag's and a location's posts, and search for anybody who
   does not follow its author or the profile it is on, and out of trending
   and related posts.
+- A timeline gathers neither an unlisted post from another server nor a
+  post by somebody there who did not choose to be discovered, whoever its
+  maker follows. Posts put in by hand are as they were.
 - A video goes to the fediverse with its captions or subtitles, as
   PeerTube sends them (`subtitleLanguage`, each track at
   `/ap/notes/<uuid>/captions/<n>.vtt`), and a video from the fediverse

@@ -16,8 +16,16 @@ import (
 // fakeFeed is the graph's custom feed: posts, newest first, each page older
 // than the cursor, as feed_custom.go reads them.
 type fakeFeed struct {
-	posts []*entities.AnahitaNode
-	reads int
+	posts    []*entities.AnahitaNode
+	reads    int
+	gathered int
+}
+
+// Gather is how a timeline reads it (roadmap row 229 of anahita-web).
+func (f *fakeFeed) Gather(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64,
+	viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+	f.gathered++
+	return f.Browse(def, ownerID, before, limit, viewer, "")
 }
 
 func (f *fakeFeed) Browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64,
@@ -78,7 +86,7 @@ func TestAGeneratedTimelineIsWhatWasPostedBetweenTheTimes(t *testing.T) {
 	reply.RootID = 4
 	collection := posted(6, opening.Add(4*time.Hour))
 	collection.Type = constants.NodeMediumCollectionType
-	h, _ := generateWorld(
+	h, feed := generateWorld(
 		posted(7, closing.Add(time.Minute)), // after the end
 		collection,
 		reply,
@@ -97,6 +105,11 @@ func TestAGeneratedTimelineIsWhatWasPostedBetweenTheTimes(t *testing.T) {
 	}
 	if len(ids) != 2 || ids[0] != 2 || ids[1] != 3 {
 		t.Fatalf("gathered %v, want [2 3]", ids)
+	}
+	// Read as a gathering, so that what another server's author asked to
+	// be left out of is (roadmap row 229 of anahita-web).
+	if feed.gathered == 0 || feed.gathered != feed.reads {
+		t.Errorf("read %d times, %d of them as a gathering", feed.reads, feed.gathered)
 	}
 }
 

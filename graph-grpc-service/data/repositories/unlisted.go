@@ -45,3 +45,24 @@ func setUnlistedNeighboursQuery(query sq.SelectBuilder, edgeTypes []string, view
 	}
 	return SetUnlistedQuery(query, viewer)
 }
+
+// gatheredCondition is what a timeline may gather (roadmap row 229 of
+// anahita-web): not an unlisted post, nor a post by somebody on another
+// server who did not choose to be discovered, as Explore and a feed of
+// Discoverable only leave out. A timeline is read by others, so the
+// maker's follows change nothing. A post put in by hand is the maker's
+// choice, and is not asked about.
+const gatheredCondition = `node.unlisted = 0
+  AND NOT EXISTS (
+    SELECT 1
+    FROM nodes AS gathered_author
+    WHERE gathered_author.id = node.created_by
+      AND gathered_author.origin_domain IS NOT NULL
+      AND gathered_author.discoverable = 0
+  )`
+
+// setGatheredQuery leaves out of a timeline's gathering what may not be
+// gathered. The row is aliased `node`.
+func setGatheredQuery(sb sq.SelectBuilder) sq.SelectBuilder {
+	return sb.Where(gatheredCondition)
+}

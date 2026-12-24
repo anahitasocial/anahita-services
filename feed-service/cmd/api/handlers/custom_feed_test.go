@@ -266,6 +266,10 @@ type fakeFeedReader struct {
 	err    error
 }
 
+func (r *fakeFeedReader) Gather(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+	return r.Browse(def, ownerID, before, limit, viewer, "")
+}
+
 func (r *fakeFeedReader) Browse(def *feeds.Definition, ownerID int64, before feeds.Cursor, limit uint64, viewer *entities.Viewer, place string) ([]*entities.AnahitaNode, error) {
 	r.asked++
 	r.def = def

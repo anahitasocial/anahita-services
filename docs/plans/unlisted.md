@@ -11,7 +11,7 @@ and so shown there. Planned on 2026-12-23. Roadmap row 229 of anahita-web.
 | 1 | Marked as unlisted when it arrives | ✅ |
 | 2 | Left out of where posts are found | ✅ |
 | 3 | Left out of trending and related posts | ✅ |
-| 4 | Not gathered into a timeline | ⬜ |
+| 4 | Not gathered into a timeline | ✅ |
 | 5 | Docs | ⬜ |
 
 ## What there is
