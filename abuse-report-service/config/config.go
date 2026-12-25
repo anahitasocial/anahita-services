@@ -1,6 +1,8 @@
 package config
 
 import (
+	"anahita-libs/constants"
+	"anahita-libs/getenv"
 	"anahita-libs/settings"
 	"errors"
 	"log"
@@ -22,6 +24,15 @@ type Config struct {
 	// another server (roadmap row 177). Their service names unless set.
 	ActivityPubHost string
 	ATProtoHost     string
+	// Where message-service answers them, with the messages a person
+	// reports (anahita-web row 123).
+	MessageHost string
+
+	// The server's key, which seals the messages copied into a report: the
+	// same as message-service's. Unset, messages cannot be reported.
+	CryptBackend  string
+	CryptLocalKey string
+	AwsKmsKeyId   string
 }
 
 func NewConfig() *Config {
@@ -31,6 +42,10 @@ func NewConfig() *Config {
 		ReasonsPath:     os.Getenv("REASONS_PATH"),
 		ActivityPubHost: hostOr("ACTIVITYPUB_INTERNAL_HOST", "activitypub-service"),
 		ATProtoHost:     hostOr("ATPROTO_INTERNAL_HOST", "atproto-service"),
+		MessageHost:     hostOr("MESSAGE_INTERNAL_HOST", "message-service"),
+		CryptBackend:    getenv.String("CRYPT_BACKEND", constants.CryptBackendLocal),
+		CryptLocalKey:   os.Getenv("CRYPT_LOCAL_KEY"),
+		AwsKmsKeyId:     os.Getenv("AWS_KMS_KEY_ID"),
 	}
 
 	return config
@@ -56,6 +71,18 @@ func (config *Config) MustValidate() {
 
 func (config *Config) GetDomainName() string {
 	return config.DomainName
+}
+
+func (config *Config) GetCryptBackend() string  { return config.CryptBackend }
+func (config *Config) GetCryptLocalKey() string { return config.CryptLocalKey }
+func (config *Config) GetAwsKmsKeyId() string   { return config.AwsKmsKeyId }
+
+// CanSeal is whether the server's key is given: messages can be reported.
+func (config *Config) CanSeal() bool {
+	if config.CryptBackend == constants.CryptBackendKMS {
+		return config.AwsKmsKeyId != ""
+	}
+	return config.CryptLocalKey != ""
 }
 
 func (config *Config) GetReasonsPath() string {

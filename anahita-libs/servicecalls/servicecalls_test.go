@@ -155,3 +155,38 @@ func TestAPostLimitComesBack(t *testing.T) {
 		t.Errorf("a service that cannot say: %v, want ErrFailed", err)
 	}
 }
+
+// The messages somebody reports come back opened, or as why they cannot.
+func TestReportedMessagesComeBack(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST "+MessagesPath, func(w http.ResponseWriter, r *http.Request) {
+		var asked MessagesAsked
+		_ = json.NewDecoder(r.Body).Decode(&asked)
+		switch asked.ConversationID {
+		case 1:
+			AnswerExcerpt(w, Excerpt{AuthorID: 9, Messages: []ExcerptMessage{
+				{ID: 3, AuthorID: 9, Text: "Engage.", Picked: true},
+			}})
+		case 2:
+			Answer(w, http.StatusBadRequest, 0, "mixed")
+		default:
+			Answer(w, http.StatusNotFound, 0, "not_found")
+		}
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+	host, port, _ := net.SplitHostPort(server.Listener.Addr().String())
+	client := &Client{http: &http.Client{Timeout: time.Second}, scheme: "http", port: port}
+	ctx := context.Background()
+
+	excerpt, err := client.Messages(ctx, host, MessagesAsked{ReporterID: 5, ConversationID: 1, MessageIDs: []int64{3}})
+	if err != nil || excerpt.AuthorID != 9 || len(excerpt.Messages) != 1 || !excerpt.Messages[0].Picked {
+		t.Errorf("found: %+v %v", excerpt, err)
+	}
+	if _, err := client.Messages(ctx, host, MessagesAsked{ConversationID: 2}); !errors.Is(err, ErrMixed) {
+		t.Errorf("mixed: %v", err)
+	}
+	if _, err := client.Messages(ctx, host, MessagesAsked{ConversationID: 3}); !errors.Is(err, ErrNotFound) {
+		t.Errorf("not found: %v", err)
+	}
+}

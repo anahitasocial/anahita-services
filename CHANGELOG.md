@@ -27,6 +27,15 @@ Releases before v1.0.17 are described on GitHub, under
   once more before they see Messages, for their tokens keep the scopes
   they were given. Run `make migration` (or the migration job), and give
   message-service the same `CRYPT_LOCAL_KEY` as auth-service.
+- Reporting messages: a report of a person carries the messages picked,
+  the five before them and those between, copied into the report, sealed
+  under the server's key, and read by the administrators alone.
+  **Upgrading:** one migration adds `abuse_reports.messages`; give
+  abuse-report-service the same `CRYPT_LOCAL_KEY` too. On Kubernetes
+  message-service has a certificate of its own, `anahita-grpc-message`,
+  issued by cert-manager when `k8s/base/grpc-tls.yml` is applied; in
+  docker-compose, `make up` makes the development certificate again to
+  name it.
 
 ### Fixed
 

@@ -24,7 +24,7 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | --- | --- | --- |
 | 1 | Found on FediDB | ✅ 2026-11-03: banu.io and Anahita listed |
 | 2 | FediDB's feature list answered | ✅ 2026-11-03: [Features](../features.md) |
-| 3 | Messages here, in `message-service` | 🚧 the service, its API and its docs (2026-12-25); reports, the download, purging and the web app to come |
+| 3 | Messages here, in `message-service` | 🚧 the service, its API and its docs, reports (2026-12-25); the download, purging and the web app to come |
 | 4 | Messages with the fediverse, in `activitypub-service` | ⬜ |
 | 5 | Messages with Bluesky, in `atproto-service` | ⬜ |
 | 6 | Encrypted conversations, end to end, between people on Anahita | ⬜ when an operator asks for it (2026-12-24) |
@@ -146,9 +146,9 @@ code stays in the services that are theirs.
    not encrypted end to end says so, with who can read it: the
    administrators of this server, and of the other's server.
 7. **Safety.** A message can be reported. The person reporting picks the
-   messages; those, and up to five before them, are copied into the report,
-   and that is all an administrator sees of a conversation: nobody browses
-   conversations (the user, 2026-12-25).
+   messages; those, up to five before them and up to 20 between them,
+   are copied into the report, and that is all an administrator sees of a
+   conversation: nobody browses conversations (the user, 2026-12-25).
 8. **Kept, and deleted.** Deleting a message deletes it for everybody where
    the network allows it, and says so where it does not (Bluesky). Messages
    are in the download of somebody's data.

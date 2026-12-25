@@ -1134,6 +1134,9 @@ CREATE TABLE IF NOT EXISTS abuse_reports (
     `created_at` datetime NOT NULL,
     `updated_at` datetime NOT NULL,
     `created_ip` varchar(45) NOT NULL DEFAULT '',
+    -- The messages reported, and the five before them, as JSON sealed
+    -- under the server's key (anahita-web row 123); NULL for anything else.
+    `messages` mediumtext NULL,
     PRIMARY KEY (`id`),
     -- One report per person, or per server, per case. Reporting again
     -- changes the reason and the details of the one they have.

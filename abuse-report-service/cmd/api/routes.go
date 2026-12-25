@@ -67,7 +67,10 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 				"the fediverse is reported there too, by this server, as a `Flag` with the reason "+
 				"in English and the reporter's words, never their name; one from Bluesky, to "+
 				"Bluesky's moderators from the reporter's own connected account, which they see "+
-				"(`forwarded_to` is then `bsky.app`).").
+				"(`forwarded_to` is then `bsky.app`). With `messages`, the target is a person on "+
+				"this server and the messages are theirs, at most 10 picked in a conversation the "+
+				"viewer is in: those and the five before them are copied into the report, sealed "+
+				"under the server's key, for the administrators alone ([Messages](messages.md)).").
 			Viewer(apidoc.SignedIn).
 			Scope(report).
 			Takes(&requests.ReportAdd{}).
@@ -80,9 +83,14 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 				"`details_required`, the reason needs the reporter's own words; `rule_required`, "+
 				"`rule` is empty; `rule_not_applicable`, it is not one of that profile's rules, "+
 				"or the thing is not in that profile; `forward_not_possible`, it is not from "+
-				"another server; or not well formed, without a body").
-			Refuses(http.StatusNotFound, "there is no such thing that the viewer can see").
-			Refuses(http.StatusTooManyRequests, "too many reports in the last hour")
+				"another server; `messages_not_applicable`, messages with a target that is not a "+
+				"person here, or with `forward`; `messages_not_theirs`, the messages picked are "+
+				"not all the target's; or not well formed, without a body").
+			Refuses(http.StatusNotFound, "there is no such thing that the viewer can see, or no "+
+				"such messages in a conversation the viewer is in").
+			Refuses(http.StatusTooManyRequests, "too many reports in the last hour").
+			Refuses(http.StatusServiceUnavailable, "the messages could not be read or kept: "+
+				"message-service is off, or no server key is given")
 	}
 
 	reports.POST("", r.handler.Reports.Add).With(add)

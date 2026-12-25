@@ -9,6 +9,7 @@ import (
 
 	libs_entities "anahita-libs/data/entities"
 	libs_responses "anahita-libs/responses"
+	"anahita-libs/servicecalls"
 )
 
 // Reason is one entry of the list a reporter chooses from, in their language.
@@ -126,6 +127,26 @@ type Report struct {
 	CreatedAt time.Time `json:"created_at"`
 	// When it was last changed: a second report by the same person updates it.
 	UpdatedAt time.Time `json:"updated_at"`
+	// The messages reported, picked by the reporter, with the five before
+	// them, oldest first (anahita-web row 123); left out for anything else.
+	Messages []ReportedMessage `json:"messages,omitempty"`
+}
+
+// ReportedMessage is one message copied into a report.
+type ReportedMessage struct {
+	// Its id in message-service.
+	ID int64 `json:"id"`
+	// Who wrote it.
+	Author   *libs_responses.NodeItem `json:"author,omitempty"`
+	AuthorID int64                    `json:"author_id"`
+	// Its words.
+	Text string `json:"text,omitempty"`
+	// The post it shared.
+	PostID int64 `json:"post_id,omitempty"`
+	// Whether the reporter picked it; the others came before.
+	Picked bool `json:"picked"`
+	// When it was written.
+	CreatedAt time.Time `json:"created_at"`
 }
 
 // Reported is the answer to a report: where it was sent on as well, when
@@ -268,6 +289,24 @@ func (m *Mapper) Case(c *entities.Case, counts []entities.ReasonCount) Case {
 		}
 	}
 
+	return mapped
+}
+
+// Messages are the messages copied into a report, opened, with their
+// authors.
+func (m *Mapper) Messages(list []servicecalls.ExcerptMessage) []ReportedMessage {
+	mapped := make([]ReportedMessage, 0, len(list))
+	for _, item := range list {
+		mapped = append(mapped, ReportedMessage{
+			ID:        item.ID,
+			Author:    m.node(item.AuthorID),
+			AuthorID:  item.AuthorID,
+			Text:      item.Text,
+			PostID:    item.PostID,
+			Picked:    item.Picked,
+			CreatedAt: item.CreatedAt,
+		})
+	}
 	return mapped
 }
 

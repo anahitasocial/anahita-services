@@ -7,6 +7,7 @@ import (
 	"anahita-libs/crypt"
 	"anahita-libs/data"
 	"anahita-libs/server"
+	"anahita-libs/servicecalls"
 	"anahita-libs/sessions"
 	"message/cmd/api/handlers"
 	"message/config"
@@ -51,6 +52,14 @@ func main() {
 	})
 
 	NewRoutes(h, authorize).Init(e)
+
+	// The messages somebody reports, for abuse-report-service, on a port
+	// the gateway never routes.
+	go func() {
+		if err := servicecalls.Serve(h.Internal.Routes()); err != nil {
+			log.Println("servicecalls:", err)
+		}
+	}()
 
 	// Served until told to stop, then stopped gracefully.
 	server.Run(e)

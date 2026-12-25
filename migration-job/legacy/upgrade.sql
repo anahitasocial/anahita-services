@@ -2922,3 +2922,8 @@ CREATE TABLE message_settings (
     `updated_at` datetime NOT NULL,
     PRIMARY KEY (`person_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- The messages a person reports, and the five before them, sealed in the
+-- report (anahita-web row 123).
+ALTER TABLE abuse_reports
+    ADD COLUMN `messages` mediumtext NULL AFTER `created_ip`;

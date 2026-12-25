@@ -3,6 +3,8 @@ package handlers
 import (
 	"context"
 
+	"anahita-libs/crypt"
+
 	"abusereport/cmd/api/permissions"
 	"abusereport/config"
 	"abusereport/data/reasons"
@@ -33,6 +35,17 @@ type Env struct {
 	// Publisher tells of an appeal's answer (roadmap row 158 of
 	// anahita-web). Nil sends nothing.
 	Publisher Announcer
+	// Messages reads the messages somebody reports, from message-service
+	// (anahita-web row 123).
+	Messages MessageReader
+	// Seal keeps the copy of them, under the server's key. Nil when the
+	// key is not given: messages cannot be reported.
+	Seal crypt.Crypt
+}
+
+// MessageReader reads the messages a person reports, as they read them.
+type MessageReader interface {
+	Messages(ctx context.Context, host string, asked servicecalls.MessagesAsked) (servicecalls.Excerpt, error)
 }
 
 // Announcer sends an event to the bus.

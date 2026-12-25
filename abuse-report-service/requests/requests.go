@@ -17,6 +17,18 @@ type ReportAdd struct {
 	// Forward sends it on as well, to the server of the post or profile
 	// reported, when it is from another server (roadmap row 177).
 	Forward bool `json:"forward"`
+	// The messages reported, with a person as the target: the ones picked,
+	// all theirs, in one conversation the reporter is in (anahita-web row
+	// 123). The five before them go with them.
+	Messages *MessagesPicked `json:"messages"`
+}
+
+// MessagesPicked is the messages a person picked to report.
+type MessagesPicked struct {
+	// The conversation.
+	ConversationID int64 `json:"conversation_id" validate:"required,min=1"`
+	// The messages, at most 10.
+	IDs []int64 `json:"ids" validate:"required,min=1,max=10,dive,min=1"`
 }
 
 // CaseResolve closes a case. Status is "actioned" or "dismissed"; Action says

@@ -120,7 +120,10 @@ report another server sent
 ([Abuse reports](abuse-reports.md#reports-from-other-servers)), and
 auth-service, with an appeal made at sign-in
 ([Appealing at sign-in](signing-in.md#appealing-at-sign-in)). Both find it at
-`ABUSE_REPORT_INTERNAL_HOST`, `abuse-report-service` unless set. With
+`ABUSE_REPORT_INTERNAL_HOST`, `abuse-report-service` unless set.
+`message-service` answers there abuse-report-service, with the messages
+somebody reports ([Messages](messages.md#reports)), at
+`MESSAGE_INTERNAL_HOST`, `message-service` unless set. With
 `GRPC_TLS` off they answer plain HTTP there. Their certificates name them, and the
 development certificate is made again by `scripts/grpc-certs-init.sh` when
 it does not name every service.
@@ -335,7 +338,8 @@ Read by auth-service.
 ## OAuth signing and encryption
 
 Read by auth-service; the four `CRYPT_` settings by activitypub-service,
-atproto-service and message-service too.
+atproto-service and message-service too, and by abuse-report-service,
+which cannot take a report of messages without them.
 
 | Variable | Value |
 | --- | --- |

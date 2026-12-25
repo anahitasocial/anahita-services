@@ -101,7 +101,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">248</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">250</span></li>
 </ul>
 </nav>
 <main>
@@ -15222,11 +15222,11 @@ who may call it: somebody signed in.">
 <h2>Abuse reports <code>abuse-report-service</code></h2>
 <p class="federated">On the fediverse and Bluesky.</p>
 <p>Reporting a post, a reply or a profile, and the administrators&#39; queue of what was reported. Optional: an installation may not run it (<a href="../abuse-reports.md">abuse-reports.md</a>).</p>
-<details class="route" id="postAbuseReports" data-search="post /abuse-reports report something nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. a thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. twenty reports an hour at most. with `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server&#39;s (`rule_profile_id` 0, from `get /site`) or those of the group or event it is in, or is (its id). with `forward`, a post or a profile from another server on the fediverse is reported there too, by this server, as a `flag` with the reason in english and the reporter&#39;s words, never their name; one from bluesky, to bluesky&#39;s moderators from the reporter&#39;s own connected account, which they see (`forwarded_to` is then `bsky.app`).
+<details class="route" id="postAbuseReports" data-search="post /abuse-reports report something nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. a thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. twenty reports an hour at most. with `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server&#39;s (`rule_profile_id` 0, from `get /site`) or those of the group or event it is in, or is (its id). with `forward`, a post or a profile from another server on the fediverse is reported there too, by this server, as a `flag` with the reason in english and the reporter&#39;s words, never their name; one from bluesky, to bluesky&#39;s moderators from the reporter&#39;s own connected account, which they see (`forwarded_to` is then `bsky.app`). with `messages`, the target is a person on this server and the messages are theirs, at most 10 picked in a conversation the viewer is in: those and the five before them are copied into the report, sealed under the server&#39;s key, for the administrators alone ([messages](messages.md)).
 
 who may call it: somebody signed in, with a token that carries `account:write`.">
 <summary><span class="method post">POST</span> <code class="path">/abuse-reports</code> <span class="summary">Report something</span></summary>
-<div class="description"><p>Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With <code>reason_key</code> <code>rule</code>, it breaks one of the rules everybody ticked, named by its title in <code>rule</code>: the server&#39;s (<code>rule_profile_id</code> 0, from <code>GET /site</code>) or those of the group or event it is in, or is (its id). With <code>forward</code>, a post or a profile from another server on the fediverse is reported there too, by this server, as a <code>Flag</code> with the reason in English and the reporter&#39;s words, never their name; one from Bluesky, to Bluesky&#39;s moderators from the reporter&#39;s own connected account, which they see (<code>forwarded_to</code> is then <code>bsky.app</code>).</p></div>
+<div class="description"><p>Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With <code>reason_key</code> <code>rule</code>, it breaks one of the rules everybody ticked, named by its title in <code>rule</code>: the server&#39;s (<code>rule_profile_id</code> 0, from <code>GET /site</code>) or those of the group or event it is in, or is (its id). With <code>forward</code>, a post or a profile from another server on the fediverse is reported there too, by this server, as a <code>Flag</code> with the reason in English and the reporter&#39;s words, never their name; one from Bluesky, to Bluesky&#39;s moderators from the reporter&#39;s own connected account, which they see (<code>forwarded_to</code> is then <code>bsky.app</code>). With <code>messages</code>, the target is a person on this server and the messages are theirs, at most 10 picked in a conversation the viewer is in: those and the five before them are copied into the report, sealed under the server&#39;s key, for the administrators alone (<a href="../messages.md">Messages</a>).</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>account:write</code></p>
 <h4>Takes, as <code>application/json</code></h4>
 <table>
@@ -15234,6 +15234,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>details</code></td><td>string</td><td>What the reporter adds in their own words. Needed where the reason says so. At most 1000 characters.</td></tr>
 <tr><td><code>forward</code></td><td>boolean</td><td>Forward sends it on as well, to the server of the post or profile reported, when it is from another server (roadmap row 177).</td></tr>
+<tr><td><code>messages</code></td><td><a href="#schema-abusereport.MessagesPicked">abusereport.MessagesPicked</a></td><td>The messages reported, with a person as the target: the ones picked, all theirs, in one conversation the reporter is in (anahita-web row 123). The five before them go with them.</td></tr>
 <tr><td><code>reason_key</code> <span class="required">always</span></td><td>string</td><td>Why, by the reason&#39;s key (GET /abuse-reports/reasons). At most 64 characters.</td></tr>
 <tr><td><code>rule</code></td><td>string</td><td>With reason_key &#34;rule&#34;: the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the server&#39;s, or the group or event the reported thing belongs to (roadmap row 102, part 6). At most 100 characters.</td></tr>
 <tr><td><code>rule_profile_id</code></td><td>integer</td><td> At least 0.</td></tr>
@@ -15245,20 +15246,21 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td class="status s2">200</td><td>the viewer had reported it already; their report was updated<div class="body"><a href="#schema-abusereport.Reported">abusereport.Reported</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s2">201</td><td>reported; <code>forwarded_to</code> is where it was sent on as well, with <code>forward</code>, and empty when it was not, or could not be<div class="body"><a href="#schema-abusereport.Reported">abusereport.Reported</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">400</td><td><code>own_content</code>, it is the viewer&#39;s own; <code>reason_not_applicable</code>, the reason is not for this kind of thing; <code>details_required</code>, the reason needs the reporter&#39;s own words; <code>rule_required</code>, <code>rule</code> is empty; <code>rule_not_applicable</code>, it is not one of that profile&#39;s rules, or the thing is not in that profile; <code>forward_not_possible</code>, it is not from another server; or not well formed, without a body<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>own_content</code>, it is the viewer&#39;s own; <code>reason_not_applicable</code>, the reason is not for this kind of thing; <code>details_required</code>, the reason needs the reporter&#39;s own words; <code>rule_required</code>, <code>rule</code> is empty; <code>rule_not_applicable</code>, it is not one of that profile&#39;s rules, or the thing is not in that profile; <code>forward_not_possible</code>, it is not from another server; <code>messages_not_applicable</code>, messages with a target that is not a person here, or with <code>forward</code>; <code>messages_not_theirs</code>, the messages picked are not all the target&#39;s; or not well formed, without a body<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
-<tr><td class="status s4">404</td><td>there is no such thing that the viewer can see</td></tr>
+<tr><td class="status s4">404</td><td>there is no such thing that the viewer can see, or no such messages in a conversation the viewer is in</td></tr>
 <tr><td class="status s4">429</td><td>too many reports in the last hour</td></tr>
+<tr><td class="status s5">503</td><td>the messages could not be read or kept: message-service is off, or no server key is given</td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*reportsHandler).Add</code></p>
 </details>
-<details class="route" id="postAbuseReports2" data-search="post /abuse-reports/ report something nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. a thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. twenty reports an hour at most. with `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server&#39;s (`rule_profile_id` 0, from `get /site`) or those of the group or event it is in, or is (its id). with `forward`, a post or a profile from another server on the fediverse is reported there too, by this server, as a `flag` with the reason in english and the reporter&#39;s words, never their name; one from bluesky, to bluesky&#39;s moderators from the reporter&#39;s own connected account, which they see (`forwarded_to` is then `bsky.app`).
+<details class="route" id="postAbuseReports2" data-search="post /abuse-reports/ report something nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. a thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. twenty reports an hour at most. with `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server&#39;s (`rule_profile_id` 0, from `get /site`) or those of the group or event it is in, or is (its id). with `forward`, a post or a profile from another server on the fediverse is reported there too, by this server, as a `flag` with the reason in english and the reporter&#39;s words, never their name; one from bluesky, to bluesky&#39;s moderators from the reporter&#39;s own connected account, which they see (`forwarded_to` is then `bsky.app`). with `messages`, the target is a person on this server and the messages are theirs, at most 10 picked in a conversation the viewer is in: those and the five before them are copied into the report, sealed under the server&#39;s key, for the administrators alone ([messages](messages.md)).
 
 who may call it: somebody signed in, with a token that carries `account:write`.">
 <summary><span class="method post">POST</span> <code class="path">/abuse-reports/</code> <span class="summary">Report something</span></summary>
-<div class="description"><p>Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With <code>reason_key</code> <code>rule</code>, it breaks one of the rules everybody ticked, named by its title in <code>rule</code>: the server&#39;s (<code>rule_profile_id</code> 0, from <code>GET /site</code>) or those of the group or event it is in, or is (its id). With <code>forward</code>, a post or a profile from another server on the fediverse is reported there too, by this server, as a <code>Flag</code> with the reason in English and the reporter&#39;s words, never their name; one from Bluesky, to Bluesky&#39;s moderators from the reporter&#39;s own connected account, which they see (<code>forwarded_to</code> is then <code>bsky.app</code>).</p></div>
+<div class="description"><p>Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With <code>reason_key</code> <code>rule</code>, it breaks one of the rules everybody ticked, named by its title in <code>rule</code>: the server&#39;s (<code>rule_profile_id</code> 0, from <code>GET /site</code>) or those of the group or event it is in, or is (its id). With <code>forward</code>, a post or a profile from another server on the fediverse is reported there too, by this server, as a <code>Flag</code> with the reason in English and the reporter&#39;s words, never their name; one from Bluesky, to Bluesky&#39;s moderators from the reporter&#39;s own connected account, which they see (<code>forwarded_to</code> is then <code>bsky.app</code>). With <code>messages</code>, the target is a person on this server and the messages are theirs, at most 10 picked in a conversation the viewer is in: those and the five before them are copied into the report, sealed under the server&#39;s key, for the administrators alone (<a href="../messages.md">Messages</a>).</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>account:write</code></p>
 <h4>Takes, as <code>application/json</code></h4>
 <table>
@@ -15266,6 +15268,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>details</code></td><td>string</td><td>What the reporter adds in their own words. Needed where the reason says so. At most 1000 characters.</td></tr>
 <tr><td><code>forward</code></td><td>boolean</td><td>Forward sends it on as well, to the server of the post or profile reported, when it is from another server (roadmap row 177).</td></tr>
+<tr><td><code>messages</code></td><td><a href="#schema-abusereport.MessagesPicked">abusereport.MessagesPicked</a></td><td>The messages reported, with a person as the target: the ones picked, all theirs, in one conversation the reporter is in (anahita-web row 123). The five before them go with them.</td></tr>
 <tr><td><code>reason_key</code> <span class="required">always</span></td><td>string</td><td>Why, by the reason&#39;s key (GET /abuse-reports/reasons). At most 64 characters.</td></tr>
 <tr><td><code>rule</code></td><td>string</td><td>With reason_key &#34;rule&#34;: the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the server&#39;s, or the group or event the reported thing belongs to (roadmap row 102, part 6). At most 100 characters.</td></tr>
 <tr><td><code>rule_profile_id</code></td><td>integer</td><td> At least 0.</td></tr>
@@ -15277,11 +15280,12 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td class="status s2">200</td><td>the viewer had reported it already; their report was updated<div class="body"><a href="#schema-abusereport.Reported">abusereport.Reported</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s2">201</td><td>reported; <code>forwarded_to</code> is where it was sent on as well, with <code>forward</code>, and empty when it was not, or could not be<div class="body"><a href="#schema-abusereport.Reported">abusereport.Reported</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">400</td><td><code>own_content</code>, it is the viewer&#39;s own; <code>reason_not_applicable</code>, the reason is not for this kind of thing; <code>details_required</code>, the reason needs the reporter&#39;s own words; <code>rule_required</code>, <code>rule</code> is empty; <code>rule_not_applicable</code>, it is not one of that profile&#39;s rules, or the thing is not in that profile; <code>forward_not_possible</code>, it is not from another server; or not well formed, without a body<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>own_content</code>, it is the viewer&#39;s own; <code>reason_not_applicable</code>, the reason is not for this kind of thing; <code>details_required</code>, the reason needs the reporter&#39;s own words; <code>rule_required</code>, <code>rule</code> is empty; <code>rule_not_applicable</code>, it is not one of that profile&#39;s rules, or the thing is not in that profile; <code>forward_not_possible</code>, it is not from another server; <code>messages_not_applicable</code>, messages with a target that is not a person here, or with <code>forward</code>; <code>messages_not_theirs</code>, the messages picked are not all the target&#39;s; or not well formed, without a body<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
-<tr><td class="status s4">404</td><td>there is no such thing that the viewer can see</td></tr>
+<tr><td class="status s4">404</td><td>there is no such thing that the viewer can see, or no such messages in a conversation the viewer is in</td></tr>
 <tr><td class="status s4">429</td><td>too many reports in the last hour</td></tr>
+<tr><td class="status s5">503</td><td>the messages could not be read or kept: message-service is off, or no server key is given</td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>abusereport/cmd/api/handlers.(*reportsHandler).Add</code></p>
@@ -16785,6 +16789,17 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
+<div class="route schema" id="schema-abusereport.MessagesPicked" data-search="abusereport.messagespicked conversation_id ids">
+<h3>abusereport.MessagesPicked</h3>
+<p>The messages a person picked to report.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>conversation_id</code> <span class="required">always</span></td><td>integer</td><td>The conversation.</td></tr>
+<tr><td><code>ids</code> <span class="required">always</span></td><td>list of integer or null</td><td>The messages, at most 10.</td></tr>
+</tbody>
+</table>
+</div>
 <div class="route schema" id="schema-abusereport.ProfileCase" data-search="abusereport.profilecase id last_reported_at reports status target target_gone target_id target_type">
 <h3>abusereport.ProfileCase</h3>
 <p>A case as a group&#39;s or an event&#39;s administrators see it (roadmap row 102, part 6b): what was reported and the reports against its rules, never who made them, nor the site&#39;s decision notes.</p>
@@ -16839,7 +16854,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-abusereport.Report" data-search="abusereport.report created_at details forwarded_at forwarded_to id reason_key reason_label reporter reporter_id reporter_server rule rule_profile rule_profile_id updated_at">
+<div class="route schema" id="schema-abusereport.Report" data-search="abusereport.report created_at details forwarded_at forwarded_to id messages reason_key reason_label reporter reporter_id reporter_server rule rule_profile rule_profile_id updated_at">
 <h3>abusereport.Report</h3>
 <p>One person&#39;s report, as an administrator sees it.</p>
 <table>
@@ -16850,6 +16865,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>forwarded_at</code></td><td>time</td><td></td></tr>
 <tr><td><code>forwarded_to</code></td><td>string</td><td>Where the reporter sent it on as well, and when: the server of what was reported, or bsky.app (roadmap row 177).</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
+<tr><td><code>messages</code></td><td>list of <a href="#schema-abusereport.ReportedMessage">abusereport.ReportedMessage</a></td><td>The messages reported, picked by the reporter, with the five before them, oldest first (anahita-web row 123); left out for anything else.</td></tr>
 <tr><td><code>reason_key</code> <span class="required">always</span></td><td>string</td><td>The reason given.</td></tr>
 <tr><td><code>reason_label</code> <span class="required">always</span></td><td>string</td><td>What it is called.</td></tr>
 <tr><td><code>reporter</code></td><td><a href="#schema-NodeItem">NodeItem</a></td><td>Who reported it.</td></tr>
@@ -16869,6 +16885,22 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>forwarded_to</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-abusereport.ReportedMessage" data-search="abusereport.reportedmessage author author_id created_at id picked post_id text">
+<h3>abusereport.ReportedMessage</h3>
+<p>One message copied into a report.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>author</code></td><td><a href="#schema-NodeItem">NodeItem</a></td><td>Who wrote it.</td></tr>
+<tr><td><code>author_id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was written.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id in message-service.</td></tr>
+<tr><td><code>picked</code> <span class="required">always</span></td><td>boolean</td><td>Whether the reporter picked it; the others came before.</td></tr>
+<tr><td><code>post_id</code></td><td>integer</td><td>The post it shared.</td></tr>
+<tr><td><code>text</code></td><td>string</td><td>Its words.</td></tr>
 </tbody>
 </table>
 </div>

@@ -325,9 +325,10 @@ five, under Profiles.
    4. [Kept encrypted](messages.md#kept-encrypted)
    5. [Reading, leaving and deleting](messages.md#reading-leaving-and-deleting)
    6. [Blocks](messages.md#blocks)
-   7. [A server without messages](messages.md#a-server-without-messages)
-   8. [Limits and settings](messages.md#limits-and-settings)
-   9. [Where the code is](messages.md#where-the-code-is)
+   7. [Reports](messages.md#reports)
+   8. [A server without messages](messages.md#a-server-without-messages)
+   9. [Limits and settings](messages.md#limits-and-settings)
+   10. [Where the code is](messages.md#where-the-code-is)
 
 ### Posts
 

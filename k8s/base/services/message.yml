@@ -21,6 +21,10 @@ spec:
           ports:
             - name: http
               containerPort: 80
+            # The messages somebody reports, for abuse-report-service
+            # (servicecalls), never routed by the gateway.
+            - name: internal
+              containerPort: 8443
           env:
             - name: ENV
               valueFrom:
@@ -194,11 +198,11 @@ spec:
               mountPath: /run/secrets/mysql-ca
               readOnly: true
       volumes:
-        # The certificate this service presents when it calls a gRPC
-        # service, from k8s/base/grpc-tls.yml.
+        # Its own certificate, from k8s/base/grpc-tls.yml: presented when
+        # it calls a gRPC service, and when it answers on port 8443.
         - name: grpc-tls
           secret:
-            secretName: anahita-grpc-client
+            secretName: anahita-grpc-message
         # The authority MySQL's certificate is checked against, from an
         # overlay (MYSQL_TLS_CA=/run/secrets/mysql-ca/ca.crt). None here.
         - name: mysql-ca
@@ -217,3 +221,6 @@ spec:
     - name: http
       port: 80
       targetPort: http
+    - name: internal
+      port: 8443
+      targetPort: internal

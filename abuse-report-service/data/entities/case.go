@@ -44,6 +44,9 @@ type Report struct {
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 	CreatedIP   string
+	// The messages reported, and those before them, sealed under the
+	// server's key; "" for anything else (anahita-web row 123).
+	Messages string
 }
 
 // ReasonCount is how many reports in a case gave one reason.

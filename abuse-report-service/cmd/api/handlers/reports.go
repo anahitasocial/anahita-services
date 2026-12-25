@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"anahita-libs/responses"
+	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"strconv"
@@ -28,7 +30,15 @@ var reportLimit = ratelimit.Limit{Max: constants.ReportsPerHour, Window: time.Ho
 
 // Add files the viewer's report against a node.
 //
-//	POST /abuse-reports   { target_id, reason_key, details, rule, rule_profile_id, forward }
+//	POST /abuse-reports   { target_id, reason_key, details, rule, rule_profile_id, forward, messages }
+//
+// With messages, { conversation_id, ids }, the target is a person, and the
+// messages are theirs, picked in a conversation the reporter is in: those,
+// and the five before them, are copied into the report, sealed, for the
+// administrators (anahita-web row 123). Refused with
+// messages_not_applicable (400) for any other target or with forward, with
+// messages_not_theirs (400) when they are not all the target's, and 503
+// when they cannot be read or kept.
 //
 //	201  reported
 //	200  the viewer had already reported it; their report was updated
@@ -117,6 +127,17 @@ func (h *reportsHandler) Add(c echo.Context) error {
 		report.ReasonKey = reason.Key
 	}
 
+	if req.Messages != nil {
+		sealed, status, refusal := h.reportedMessages(c, req, node, viewer.ID)
+		if status != 0 {
+			if refusal == "" {
+				return c.NoContent(status)
+			}
+			return c.JSON(status, responses.Refusal{Error: refusal})
+		}
+		report.Messages = sealed
+	}
+
 	// Sent on only what can be: a post or a profile from the fediverse.
 	host := ""
 	if req.Forward {
@@ -145,6 +166,48 @@ func (h *reportsHandler) Add(c echo.Context) error {
 		answer.ForwardedTo = h.forward(c, host, node, report, caseID, viewer.ID)
 	}
 	return c.JSON(status, answer)
+}
+
+// reportedMessages reads the messages a person reports from
+// message-service, and seals them for the report; a status and a refusal
+// when they cannot be.
+func (h *reportsHandler) reportedMessages(c echo.Context, req *requests.ReportAdd,
+	node *libs_entities.AnahitaNode, reporterID int64) (string, int, string) {
+	if !node.IsPerson() || node.IsRemote() || req.Forward {
+		return "", http.StatusBadRequest, "messages_not_applicable"
+	}
+	if h.Messages == nil || h.Seal == nil {
+		log.Println("abuse report: messages cannot be reported: no server key (CRYPT_LOCAL_KEY) given")
+		return "", http.StatusServiceUnavailable, ""
+	}
+	excerpt, err := h.Messages.Messages(c.Request().Context(), h.Config.MessageHost, servicecalls.MessagesAsked{
+		ReporterID:     reporterID,
+		ConversationID: req.Messages.ConversationID,
+		MessageIDs:     req.Messages.IDs,
+	})
+	switch {
+	case errors.Is(err, servicecalls.ErrNotFound):
+		return "", http.StatusNotFound, ""
+	case errors.Is(err, servicecalls.ErrMixed):
+		return "", http.StatusBadRequest, "messages_not_theirs"
+	case err != nil:
+		log.Println("abuse report: could not read the messages reported:", err)
+		return "", http.StatusServiceUnavailable, ""
+	}
+	if excerpt.AuthorID != node.ID {
+		return "", http.StatusBadRequest, "messages_not_theirs"
+	}
+
+	plain, err := json.Marshal(excerpt.Messages)
+	if err != nil {
+		return "", http.StatusInternalServerError, ""
+	}
+	sealed, err := h.Seal.Encrypt(string(plain))
+	if err != nil {
+		log.Println("abuse report: could not seal the messages reported:", err)
+		return "", http.StatusServiceUnavailable, ""
+	}
+	return sealed, 0, ""
 }
 
 // forwardHost is the service that sends a report of a node on, or "" when

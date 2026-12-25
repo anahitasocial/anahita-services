@@ -65,6 +65,17 @@ const (
 	MaxPageSize = 100
 )
 
+// A report (docs/messages.md#reports).
+const (
+	// The messages one report may pick, at most.
+	ReportMaxPicked = 10
+	// The messages before the first one picked that go with them.
+	ReportBefore = 5
+	// The messages between the first picked and the last, at most: the
+	// answers in between, so that nothing is read out of its place.
+	ReportBetween = 20
+)
+
 // How often one person may write. Counted in Valkey (anahita-libs/ratelimit).
 const (
 	// Conversations begun, an hour: each may put a request before somebody.

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"anahita-libs/crypt"
 	"anahita-libs/data"
 	"anahita-libs/event"
 	"anahita-libs/server"
@@ -56,6 +57,18 @@ func main() {
 		Elsewhere: elsewhere,
 		// Connects when it first has an appeal's answer to tell of.
 		Publisher: event.NewLazyPublisher(config),
+		// The messages somebody reports, from message-service (anahita-web
+		// row 123).
+		Messages: elsewhere,
+	}
+	// Their copy is sealed under the server's key; without it, messages
+	// cannot be reported, and the rest goes on.
+	if config.CanSeal() {
+		if hEnv.Seal, err = crypt.NewCrypt(config); err != nil {
+			log.Fatalf("the server's key: %v", err)
+		}
+	} else {
+		log.Println("abuse report: no server key (CRYPT_LOCAL_KEY): messages cannot be reported")
 	}
 	h := handlers.NewHandlers(hEnv)
 

@@ -161,6 +161,33 @@ spec:
                   name: anahita-config
                   key: REASONS_PATH
                   optional: true
+            # The server's key, which seals the messages copied into a report
+            # (anahita-web row 123): the same as message-service's. Unset,
+            # messages cannot be reported.
+            - name: CRYPT_BACKEND
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: CRYPT_BACKEND
+                  optional: true
+            - name: CRYPT_LOCAL_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: anahita-secrets
+                  key: CRYPT_LOCAL_KEY
+                  optional: true
+            - name: AWS_KMS_KEY_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: AWS_KMS_KEY_ID
+                  optional: true
+            - name: CRYPT_KMS_REGION
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: CRYPT_KMS_REGION
+                  optional: true
           readinessProbe:
             httpGet:
               path: /ping

@@ -14,8 +14,8 @@ set -eu
 
 DIR="${GRPC_CERTS_DIR:-./grpc-certs}"
 # The services answering: gRPC, and the internal HTTP calls of
-# anahita-libs/servicecalls (roadmap rows 124 and 177).
-SERVICES="graph-grpc-service file-grpc-service mail-grpc-service activitypub-service atproto-service abuse-report-service"
+# anahita-libs/servicecalls (roadmap rows 124 and 177, and anahita-web row 123).
+SERVICES="graph-grpc-service file-grpc-service mail-grpc-service activitypub-service atproto-service abuse-report-service message-service"
 
 # Whether the certificate there names every service: one made before a
 # service was added is made again.

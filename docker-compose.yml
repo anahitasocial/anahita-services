@@ -869,6 +869,11 @@ services:
       # built into the service is used. To use your own, mount the file and
       # name it here. See docs/abuse-reports.md.
       REASONS_PATH: ${REASONS_PATH:-}
+      # The server's key, which seals the messages copied into a report:
+      # the same as message-service's. Unset, messages cannot be reported.
+      CRYPT_BACKEND: ${CRYPT_BACKEND}
+      CRYPT_LOCAL_KEY: ${CRYPT_LOCAL_KEY}
+      AWS_KMS_KEY_ID: ${AWS_KMS_KEY_ID}
     volumes:
       - ./grpc-certs:/run/secrets/grpc:ro
     networks:

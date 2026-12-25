@@ -1634,6 +1634,32 @@
         ],
         "type": "object"
       },
+      "abusereport.MessagesPicked": {
+        "description": "MessagesPicked is the messages a person picked to report.",
+        "properties": {
+          "conversation_id": {
+            "description": "The conversation.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "ids": {
+            "description": "The messages, at most 10.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "conversation_id",
+          "ids"
+        ],
+        "type": "object"
+      },
       "abusereport.ProfileCase": {
         "description": "ProfileCase is a case as a group's or an event's administrators see it (roadmap row 102, part 6b): what was reported and the reports against its rules, never who made them, nor the site's decision notes.",
         "properties": {
@@ -1789,6 +1815,13 @@
             "format": "int64",
             "type": "integer"
           },
+          "messages": {
+            "description": "The messages reported, picked by the reporter, with the five before them, oldest first (anahita-web row 123); left out for anything else.",
+            "items": {
+              "$ref": "#/components/schemas/abusereport.ReportedMessage"
+            },
+            "type": "array"
+          },
           "reason_key": {
             "description": "The reason given.",
             "type": "string"
@@ -1849,6 +1882,49 @@
           "forwarded_to"
         ],
         "type": "object"
+      },
+      "abusereport.ReportedMessage": {
+        "description": "ReportedMessage is one message copied into a report.",
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who wrote it."
+          },
+          "author_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "description": "When it was written.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id in message-service.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "picked": {
+            "description": "Whether the reporter picked it; the others came before.",
+            "type": "boolean"
+          },
+          "post_id": {
+            "description": "The post it shared.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "text": {
+            "description": "Its words.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "author_id",
+          "picked",
+          "created_at"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -1873,7 +1949,7 @@
   "paths": {
     "/abuse-reports": {
       "post": {
-        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id). With `forward`, a post or a profile from another server on the fediverse is reported there too, by this server, as a `Flag` with the reason in English and the reporter's words, never their name; one from Bluesky, to Bluesky's moderators from the reporter's own connected account, which they see (`forwarded_to` is then `bsky.app`).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id). With `forward`, a post or a profile from another server on the fediverse is reported there too, by this server, as a `Flag` with the reason in English and the reporter's words, never their name; one from Bluesky, to Bluesky's moderators from the reporter's own connected account, which they see (`forwarded_to` is then `bsky.app`). With `messages`, the target is a person on this server and the messages are theirs, at most 10 picked in a conversation the viewer is in: those and the five before them are copied into the report, sealed under the server's key, for the administrators alone ([Messages](messages.md)).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
         "operationId": "postAbuseReports",
         "requestBody": {
           "content": {
@@ -1888,6 +1964,10 @@
                   "forward": {
                     "description": "Forward sends it on as well, to the server of the post or profile reported, when it is from another server (roadmap row 177).",
                     "type": "boolean"
+                  },
+                  "messages": {
+                    "$ref": "#/components/schemas/abusereport.MessagesPicked",
+                    "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one conversation the reporter is in (anahita-web row 123). The five before them go with them."
                   },
                   "reason_key": {
                     "description": "Why, by the reason's key (GET /abuse-reports/reasons).",
@@ -1950,7 +2030,7 @@
                 }
               }
             },
-            "description": "`own_content`, it is the viewer's own; `reason_not_applicable`, the reason is not for this kind of thing; `details_required`, the reason needs the reporter's own words; `rule_required`, `rule` is empty; `rule_not_applicable`, it is not one of that profile's rules, or the thing is not in that profile; `forward_not_possible`, it is not from another server; or not well formed, without a body"
+            "description": "`own_content`, it is the viewer's own; `reason_not_applicable`, the reason is not for this kind of thing; `details_required`, the reason needs the reporter's own words; `rule_required`, `rule` is empty; `rule_not_applicable`, it is not one of that profile's rules, or the thing is not in that profile; `forward_not_possible`, it is not from another server; `messages_not_applicable`, messages with a target that is not a person here, or with `forward`; `messages_not_theirs`, the messages picked are not all the target's; or not well formed, without a body"
           },
           "401": {
             "description": "no token, or one that has expired"
@@ -1959,10 +2039,13 @@
             "description": "the viewer may not do this"
           },
           "404": {
-            "description": "there is no such thing that the viewer can see"
+            "description": "there is no such thing that the viewer can see, or no such messages in a conversation the viewer is in"
           },
           "429": {
             "description": "too many reports in the last hour"
+          },
+          "503": {
+            "description": "the messages could not be read or kept: message-service is off, or no server key is given"
           }
         },
         "security": [
@@ -1982,7 +2065,7 @@
     },
     "/abuse-reports/": {
       "post": {
-        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id). With `forward`, a post or a profile from another server on the fediverse is reported there too, by this server, as a `Flag` with the reason in English and the reporter's words, never their name; one from Bluesky, to Bluesky's moderators from the reporter's own connected account, which they see (`forwarded_to` is then `bsky.app`).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id). With `forward`, a post or a profile from another server on the fediverse is reported there too, by this server, as a `Flag` with the reason in English and the reporter's words, never their name; one from Bluesky, to Bluesky's moderators from the reporter's own connected account, which they see (`forwarded_to` is then `bsky.app`). With `messages`, the target is a person on this server and the messages are theirs, at most 10 picked in a conversation the viewer is in: those and the five before them are copied into the report, sealed under the server's key, for the administrators alone ([Messages](messages.md)).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
         "operationId": "postAbuseReports2",
         "requestBody": {
           "content": {
@@ -1997,6 +2080,10 @@
                   "forward": {
                     "description": "Forward sends it on as well, to the server of the post or profile reported, when it is from another server (roadmap row 177).",
                     "type": "boolean"
+                  },
+                  "messages": {
+                    "$ref": "#/components/schemas/abusereport.MessagesPicked",
+                    "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one conversation the reporter is in (anahita-web row 123). The five before them go with them."
                   },
                   "reason_key": {
                     "description": "Why, by the reason's key (GET /abuse-reports/reasons).",
@@ -2059,7 +2146,7 @@
                 }
               }
             },
-            "description": "`own_content`, it is the viewer's own; `reason_not_applicable`, the reason is not for this kind of thing; `details_required`, the reason needs the reporter's own words; `rule_required`, `rule` is empty; `rule_not_applicable`, it is not one of that profile's rules, or the thing is not in that profile; `forward_not_possible`, it is not from another server; or not well formed, without a body"
+            "description": "`own_content`, it is the viewer's own; `reason_not_applicable`, the reason is not for this kind of thing; `details_required`, the reason needs the reporter's own words; `rule_required`, `rule` is empty; `rule_not_applicable`, it is not one of that profile's rules, or the thing is not in that profile; `forward_not_possible`, it is not from another server; `messages_not_applicable`, messages with a target that is not a person here, or with `forward`; `messages_not_theirs`, the messages picked are not all the target's; or not well formed, without a body"
           },
           "401": {
             "description": "no token, or one that has expired"
@@ -2068,10 +2155,13 @@
             "description": "the viewer may not do this"
           },
           "404": {
-            "description": "there is no such thing that the viewer can see"
+            "description": "there is no such thing that the viewer can see, or no such messages in a conversation the viewer is in"
           },
           "429": {
             "description": "too many reports in the last hour"
+          },
+          "503": {
+            "description": "the messages could not be read or kept: message-service is off, or no server key is given"
           }
         },
         "security": [

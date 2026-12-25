@@ -24,9 +24,10 @@ The routes are in the API reference:
 4. [Kept encrypted](#kept-encrypted)
 5. [Reading, leaving and deleting](#reading-leaving-and-deleting)
 6. [Blocks](#blocks)
-7. [A server without messages](#a-server-without-messages)
-8. [Limits and settings](#limits-and-settings)
-9. [Where the code is](#where-the-code-is)
+7. [Reports](#reports)
+8. [A server without messages](#a-server-without-messages)
+9. [Limits and settings](#limits-and-settings)
+10. [Where the code is](#where-the-code-is)
 
 ## Who may message whom
 
@@ -119,6 +120,26 @@ from beginning. In a conversation of two it stops anybody writing in it. In
 one of more, what the person blocked writes is left out of what the one who
 blocked reads.
 
+## Reports
+
+Somebody in a conversation, a request included, reports another person's
+messages by picking them, at most 10, all that person's: `POST
+/abuse-reports` with the person's id and `"messages": { "conversation_id",
+"ids" }` ([Abuse reports](abuse-reports.md#reporting-something)).
+
+1. **What goes in the report:** the messages picked, the five before the
+   first of them, and those between the first and the last, up to 20, as
+   the reporter reads them. abuse-report-service asks message-service for
+   them on port 8443, never routed by the gateway
+   (`servicecalls.MessagesPath`).
+2. **Kept as a copy,** sealed under the server's key, in the report
+   (`abuse_reports.messages`): what was reported stays when the messages
+   are deleted.
+3. **Only the administrators read it,** in the case, with who wrote each
+   message and which were picked. That is all anybody sees of a
+   conversation: nobody browses conversations.
+4. **The person reported is not told,** as with any report.
+
 ## A server without messages
 
 message-service is optional. A server without it scales it to none and says
@@ -160,4 +181,5 @@ messages.
 | Sealing and the keys kept open | `message-service/seal/seal.go`; `anahita-libs/crypt/keys.go` |
 | The tables | `migration-job/migrations/20261225000001_messages.sql` |
 | The scopes | `anahita-libs/constants/oauth_scopes.go`; `migration-job/migrations/20261225000002_messages_scopes.sql` |
+| Reports | `message-service/cmd/api/handlers/internal.go`; `abuse-report-service/cmd/api/handlers/reports.go` (`reportedMessages`) |
 | Whether a server has messages | `graph-grpc-service/data/actor_features/instance.go` (`ServicesOff`), `auth-service/cmd/api/handlers/node_info.go` |

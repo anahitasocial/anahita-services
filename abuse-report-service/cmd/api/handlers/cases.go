@@ -4,6 +4,7 @@ import (
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/moderation"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
@@ -16,6 +17,8 @@ import (
 	"abusereport/data/repositories"
 	"abusereport/requests"
 	"abusereport/responses"
+
+	"anahita-libs/servicecalls"
 
 	libs_responses "anahita-libs/responses"
 
@@ -199,8 +202,15 @@ func (h *casesHandler) Read(c echo.Context) error {
 	}
 
 	ids := caseNodeIDs(append([]*entities.Case{item}, previous...)...)
+	opened := map[int64][]servicecalls.ExcerptMessage{}
 	for _, report := range reports {
 		ids = append(ids, report.ReporterID, report.RuleProfileID)
+		if messages := h.openMessages(report); messages != nil {
+			opened[report.ID] = messages
+			for _, message := range messages {
+				ids = append(ids, message.AuthorID)
+			}
+		}
 	}
 	mapper := h.mapper(c, ids)
 
@@ -228,13 +238,40 @@ func (h *casesHandler) Read(c echo.Context) error {
 		Previous: make([]responses.Case, 0, len(previous)),
 	}
 	for _, report := range reports {
-		detail.Reports = append(detail.Reports, mapper.Report(report))
+		mapped := mapper.Report(report)
+		if messages, ok := opened[report.ID]; ok {
+			mapped.Messages = mapper.Messages(messages)
+		}
+		detail.Reports = append(detail.Reports, mapped)
 	}
 	for _, earlier := range previous {
 		detail.Previous = append(detail.Previous, mapper.Case(earlier, counts))
 	}
 
 	return c.JSON(http.StatusOK, detail)
+}
+
+// openMessages opens the messages copied into a report; nil when it has
+// none, or they cannot be opened, which is said in the log.
+func (h *casesHandler) openMessages(report *entities.Report) []servicecalls.ExcerptMessage {
+	if report.Messages == "" {
+		return nil
+	}
+	if h.Seal == nil {
+		log.Printf("abuse case read: report %d has messages, and no server key is given to open them", report.ID)
+		return nil
+	}
+	plain, err := h.Seal.Decrypt(report.Messages)
+	if err != nil {
+		log.Printf("abuse case read: could not open the messages of report %d: %v", report.ID, err)
+		return nil
+	}
+	var messages []servicecalls.ExcerptMessage
+	if err := json.Unmarshal([]byte(plain), &messages); err != nil {
+		log.Printf("abuse case read: the messages of report %d: %v", report.ID, err)
+		return nil
+	}
+	return messages
 }
 
 // Resolve closes an open case.

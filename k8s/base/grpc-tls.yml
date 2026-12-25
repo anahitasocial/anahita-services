@@ -193,6 +193,32 @@ spec:
     name: anahita-grpc
     kind: Issuer
 ---
+# message-service answers on port 8443 abuse-report-service, with the
+# messages somebody reports (anahita-web row 123); and it calls the gRPC
+# services: its certificate serves both ways.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: anahita-grpc-message
+spec:
+  secretName: anahita-grpc-message
+  commonName: message-service
+  dnsNames:
+    - message-service
+    - message-service.anahita.svc
+    - message-service.anahita.svc.cluster.local
+  usages:
+    - server auth
+    - client auth
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: anahita-grpc
+    kind: Issuer
+---
 # What every caller presents.
 apiVersion: cert-manager.io/v1
 kind: Certificate

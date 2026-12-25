@@ -119,7 +119,8 @@ const (
 		) VALUES (?, ?, NULLIF(?, 0), ?, 0, NOW(), NOW())`
 
 	// One report per person, or per server, per case: a second one
-	// replaces the reason and the details of the first.
+	// replaces the reason and the details of the first, and its messages
+	// when it brings some.
 	upsertReport = `
 		INSERT INTO abuse_reports (
 			case_id,
@@ -131,13 +132,15 @@ const (
 			rule_profile_id,
 			created_at,
 			updated_at,
-			created_ip
-		) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW(), ?)
+			created_ip,
+			messages
+		) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW(), ?, NULLIF(?, ''))
 		ON DUPLICATE KEY UPDATE
 			reason_key      = VALUES(reason_key),
 			details         = VALUES(details),
 			rule_title      = VALUES(rule_title),
 			rule_profile_id = VALUES(rule_profile_id),
+			messages        = COALESCE(VALUES(messages), messages),
 			updated_at      = NOW()`
 
 	// Where a report was sent on, and when: the latest time, if it is sent
@@ -250,7 +253,8 @@ const (
 		       forwarded_at,
 		       created_at,
 		       updated_at,
-		       created_ip
+		       created_ip,
+		       COALESCE(messages, '')
 		  FROM abuse_reports
 		 WHERE case_id = ?
 		 ORDER BY created_at, id`
@@ -431,7 +435,7 @@ func (r *cases) addReport(target entities.Case, report entities.Report) (int64, 
 	// for a row it changed, and 0 for one it found identical.
 	result, err := tx.ExecContext(ctx, upsertReport,
 		caseID, report.ReporterID, report.ReporterServer, report.ReasonKey, report.Details,
-		report.RuleTitle, report.RuleProfileID, report.CreatedIP)
+		report.RuleTitle, report.RuleProfileID, report.CreatedIP, report.Messages)
 	if err != nil {
 		return 0, false, err
 	}
@@ -584,7 +588,7 @@ func (r *cases) BrowseReports(caseID int64) ([]*entities.Report, error) {
 		if err := rows.Scan(&report.ID, &report.CaseID, &report.ReporterID, &report.ReporterServer, &report.ReasonKey,
 			&report.Details, &report.RuleTitle, &report.RuleProfileID,
 			&report.ForwardedTo, &report.ForwardedAt,
-			&report.CreatedAt, &report.UpdatedAt, &report.CreatedIP); err != nil {
+			&report.CreatedAt, &report.UpdatedAt, &report.CreatedIP, &report.Messages); err != nil {
 			return nil, err
 		}
 		list = append(list, report)

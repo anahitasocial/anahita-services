@@ -41,6 +41,8 @@ type Handlers struct {
 	Conversation *ConversationHandler
 	Message      *MessageHandler
 	Settings     *SettingsHandler
+	// What the installation's own services ask, on servicecalls.Port.
+	Internal *InternalHandler
 }
 
 func NewHandlers(env *Env) *Handlers {
@@ -48,6 +50,7 @@ func NewHandlers(env *Env) *Handlers {
 		Conversation: &ConversationHandler{Env: env},
 		Message:      &MessageHandler{Env: env},
 		Settings:     &SettingsHandler{Env: env},
+		Internal:     &InternalHandler{Env: env},
 	}
 }
 

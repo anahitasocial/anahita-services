@@ -6,8 +6,10 @@
 // activitypub-service telling abuse-report-service of a report another
 // server sent here (row 177), the services that take posts asking
 // atproto-service how long a profile's posts may be (anahita-web row 224),
-// and auth-service handing abuse-report-service an appeal made at sign-in
-// to an account that cannot be used (anahita-web row 158).
+// auth-service handing abuse-report-service an appeal made at sign-in
+// to an account that cannot be used (anahita-web row 158), and
+// abuse-report-service asking message-service for the messages somebody
+// reports (anahita-web row 123).
 //
 // On a port of its own, Port, which the gateway never routes, so nothing
 // from outside reaches it; and with TLS on, as everywhere but development,
@@ -58,7 +60,37 @@ const (
 	// 20,000 bytes for a profile with a Bluesky account connected
 	// (anahita-web rows 224 and 231).
 	PostLimitsPath = "/internal/post-limits"
+	// MessagesPath is message-service's: the messages a person reports, and
+	// the few before them, opened, as that person reads them (anahita-web
+	// row 123).
+	MessagesPath = "/internal/messages"
 )
+
+// MessagesAsked is what is asked for: who reports, in which conversation,
+// and the messages they picked.
+type MessagesAsked struct {
+	ReporterID     int64   `json:"reporter_id"`
+	ConversationID int64   `json:"conversation_id"`
+	MessageIDs     []int64 `json:"message_ids"`
+}
+
+// Excerpt is the answer: whose messages were picked, and those messages
+// with the few before them, oldest first.
+type Excerpt struct {
+	AuthorID int64            `json:"author_id"`
+	Messages []ExcerptMessage `json:"messages"`
+}
+
+// ExcerptMessage is one message of an excerpt: its words, the post it
+// shared, and whether the reporter picked it.
+type ExcerptMessage struct {
+	ID        int64     `json:"id"`
+	AuthorID  int64     `json:"author_id"`
+	Text      string    `json:"text,omitempty"`
+	PostID    int64     `json:"post_id,omitempty"`
+	Picked    bool      `json:"picked,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
+}
 
 // PostLimit is the answer: the most characters a profile's post may have,
 // and the most bytes a caption file of its videos may, each 0 where
@@ -127,6 +159,8 @@ var (
 	ErrAppealed = errors.New("appealed already")
 	// ErrClosed: the time to appeal the decision is over.
 	ErrClosed = errors.New("appeal closed")
+	// ErrMixed: the messages picked are not all one other person's.
+	ErrMixed = errors.New("not one author")
 )
 
 // Serve answers handler on Port, and returns only if it cannot.
@@ -369,5 +403,49 @@ func (c *Client) AddAppeal(ctx context.Context, host string, appeal Appeal) (int
 		return 0, ErrClosed
 	default:
 		return 0, fmt.Errorf("%w: %s", ErrFailed, res.Status)
+	}
+}
+
+// AnswerExcerpt writes the messages asked for.
+func AnswerExcerpt(w http.ResponseWriter, excerpt Excerpt) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_ = json.NewEncoder(w).Encode(excerpt)
+}
+
+// Messages asks message-service, at host, for the messages a person
+// reports: ErrNotFound when they are not that person's to report, in a
+// conversation they are in, and ErrMixed when they are not all one other
+// person's.
+func (c *Client) Messages(ctx context.Context, host string, asked MessagesAsked) (Excerpt, error) {
+	body, err := json.Marshal(asked)
+	if err != nil {
+		return Excerpt{}, err
+	}
+	address := fmt.Sprintf("%s://%s:%s%s", c.scheme, host, c.port, MessagesPath)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, address, bytes.NewReader(body))
+	if err != nil {
+		return Excerpt{}, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	res, err := c.http.Do(req)
+	if err != nil {
+		return Excerpt{}, fmt.Errorf("%w: %v", ErrFailed, err)
+	}
+	defer res.Body.Close()
+
+	switch res.StatusCode {
+	case http.StatusOK:
+		var excerpt Excerpt
+		if err := json.NewDecoder(res.Body).Decode(&excerpt); err != nil || excerpt.AuthorID == 0 {
+			return Excerpt{}, fmt.Errorf("%w: an answer with no author", ErrFailed)
+		}
+		return excerpt, nil
+	case http.StatusNotFound:
+		return Excerpt{}, ErrNotFound
+	case http.StatusBadRequest:
+		return Excerpt{}, ErrMixed
+	default:
+		return Excerpt{}, fmt.Errorf("%w: %s", ErrFailed, res.Status)
 	}
 }
