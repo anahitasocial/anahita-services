@@ -21,7 +21,7 @@
 // lines of a post, a small picture, the first page of a list, and no
 // comments. Enough for a shared link to say what it leads to.
 //
-// "registered" is for a school, a company or a private community that wants
+// "registered" is for a university department, a company or a private community that wants
 // nothing new to be readable by people who are not signed in. It governs what
 // is WRITTEN from now on: posts, profiles and groups can no longer be made
 // public, and new accounts start as registered. What is already public stays

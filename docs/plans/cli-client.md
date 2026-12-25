@@ -15,7 +15,7 @@ run commands, can use it as easily as a person can.
 
 **What people will use it for** (the user, 2026-12-21):
 
-1. **Reading and posting on a poor connection.** A rural school, a field
+1. **Reading and posting on a poor connection.** A rural college, a field
    researcher on satellite, or somebody on a metered mobile plan reads the
    feed and replies in a few kilobytes: text only, kept pages,
    `--offline`, and an outbox that sends once the connection is back.

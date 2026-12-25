@@ -148,7 +148,7 @@ has it. Waits for item 43.
 ## Open science and the knowledge graph
 
 Asked for by the user on 2026-10-29: scientific and knowledge-graph uses,
-for the research groups, libraries, schools and newsrooms Anahita is made
+for the research groups, libraries, universities and newsrooms Anahita is made
 for. Anahita began as tools for open learning and open science (item 50),
 and everything in it already sits on one graph ([the-graph.md](../the-graph.md)):
 people, groups, events and posts are nodes, and a post citing another is an

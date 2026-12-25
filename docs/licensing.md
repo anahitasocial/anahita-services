@@ -21,8 +21,8 @@ what count.
 
 ## Running a server
 
-Nothing is owed for running Anahita as it comes: a school, a newsroom or a
-group of friends can install it, use it and charge for hosting it, and
+Nothing is owed for running Anahita as it comes: a university department, a newsroom
+or a group of friends can install it, use it and charge for hosting it, and
 publish nothing.
 
 A server that **changes the services** and lets people use them over the

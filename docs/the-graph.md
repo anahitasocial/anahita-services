@@ -28,7 +28,7 @@ Each arrow is an edge; the dashed one is the post's owner_id.](images/graph.svg)
 
 ## Why one graph
 
-A school's community holds people, groups, events, notes, articles, photos
+A university department's community holds people, groups, events, notes, articles, photos
 and videos, and they are all connected: who follows what, who is in which
 photo, which article cites which note, which posts are about `#seeds`. Kept
 as one graph, each of these is read, permitted, searched and suggested in

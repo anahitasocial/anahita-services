@@ -2,8 +2,8 @@
 
 [Documentation](README.md) › Setting up
 
-The pages to read, in order, to put an Anahita server on the web: for a school,
-a newsroom, a library, a research group, a non-profit or any community of
+The pages to read, in order, to put an Anahita server on the web: for a college or
+a university, a newsroom, a library, a research group, a non-profit or any community of
 your own. The web app is a separate repository, anahita-web; its pages are
 linked where they come in.
 

@@ -14,7 +14,7 @@
 // interest: each like, save, reply or follow counts by when it happened,
 // halved every HalfLifeDays, so that a guide from years ago that people
 // still save stands as high as a post from this week. A newsroom may set a
-// month; a library, a school or a research group a year, or 0 for never.
+// month; a library, a department or a research group a year, or 0 for never.
 //
 // The weights are the operator's, in a JSON file (SEARCH_RANKING_PATH,
 // graph-grpc-defaults/search_ranking.json in the image). It is read again

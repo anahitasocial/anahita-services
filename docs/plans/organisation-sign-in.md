@@ -27,9 +27,9 @@ existing creds and methods of authentication to log in their anahita
 accounts."
 
 Anahita can supply an identity today: auth-service is an OpenID Connect
-provider, which apps sign in with. It cannot take one. A school district, a
-university or a company has its accounts already, in a directory or a
-provider of its own, and with several Anahita servers, one for each school
+provider, which apps sign in with. It cannot take one. A university or a
+company has its accounts already, in a directory or a
+provider of its own, and with several Anahita servers, one for each faculty
 or team, wants one account for all of them: "one anahita server can be an
 identity supplier and a number of other anahita servers can be consumers of
 the anahita supplier" (the user, 2026-11-30).
@@ -39,8 +39,8 @@ the anahita supplier" (the user, 2026-11-30).
 1. **It is signing in.** Each server that takes an identity makes an
    account of its own, linked to it by the supplier's address and its name
    for the person (`iss` and `sub`).
-2. **It is not one profile across servers.** @ana@school-one.example and
-   @ana@school-two.example are two profiles to the fediverse and the
+2. **It is not one profile across servers.** @ana@arts.university.example and
+   @ana@science.university.example are two profiles to the fediverse and the
    Atmosphere, each with its own followers and posts.
 3. **It takes identities by the standards organisations use:** OpenID
    Connect, CAS and LDAP, and SAML 2.0 when an organisation asks for it. An

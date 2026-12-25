@@ -99,5 +99,5 @@ Every default is the installation's to change:
 | Suggestions: the score of each reason and its most | `recommendation-service/constants`, in the code: a change is a new build |
 | Trending: the window | `TRENDING_WINDOW` ([Configuration](configuration.md#trending)) |
 
-A newsroom may want interest to fade in a month; a library, a school or a
+A newsroom may want interest to fade in a month; a library, a department or a
 research group in a year or more, or never.

@@ -38,5 +38,5 @@ without changing the code.
    on its About page, and the rules a new group starts from:
    [Rules and promises](configuration.md#rules-and-promises).
 
-Not written yet: starting configurations for kinds of server (a school, a
-newsroom, a library), planned in [recipes.md](plans/recipes.md).
+Not written yet: starting configurations for kinds of server (a university
+department, a newsroom, a library), planned in [recipes.md](plans/recipes.md).

@@ -1,8 +1,10 @@
 # Why Anahita
 
 Anahita is a social software platform organizations use to foster community
-engagement in settings such as schools, newsrooms, libraries, university
-research groups, or non-governmental organizations.
+engagement in settings such as colleges and universities, newsrooms,
+libraries, research groups, or non-governmental organizations. In higher
+education it is for academic departments, professors and researchers, and
+adult education, not for students' own social life.
 
 Anahita servers communicate with each other and the global network of
 social networks, blogs, and online forums that utilize either ActivityPub or
@@ -36,7 +38,7 @@ Five choices, each a rule for whoever changes the code.
    like; a view is not, because nobody chose to be seen viewing. Who may
    see what is each person's choice: see [Privacy](privacy.md).
 4. **Old and useful counts as much as new.** A community builds knowledge
-   as well as news: a school's notes, a library's guides, a research group's
+   as well as news: a department's notes, a library's guides, a research group's
    findings stay useful for years. Nothing is pushed down only for being
    old, and how fast interest fades is the operator's choice. See
    [How things are found](how-things-are-found.md).

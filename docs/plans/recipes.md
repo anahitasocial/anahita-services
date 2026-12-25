@@ -40,8 +40,8 @@ microservices architecture.")
 ## Decisions
 
 1. **Recipes by purpose,** not by kind of organisation (the user,
-   2026-11-07). Whether a server is open or for its members only, as a school or
-   a company needs, is one choice inside any recipe.
+   2026-11-07). Whether a server is open or for its members only, as a university
+   department or a company needs, is one choice inside any recipe.
 2. **Their own repository, `anahita-recipes`,** on anahitasocial, public
    (settled 2026-10-26). **Each recipe a directory that stands alone**
    (the user, 2026-11-08): copied out on its own, it is a whole server, with
@@ -113,7 +113,7 @@ microservices architecture.")
 | **videotheque** | Video first: a grid of thumbnails, larger uploads, the video worker given more; replies under videos, and no notes, from v1.2.8 (the user, 2026-11-15); no photo posts, so photo-service is not run | Adaptive streaming (HLS); captions came in v1.18.4, playlists with the web app's row 245 | Written 2026-11-09 with what is built, its home page and these gaps to come |
 | **rendez-vous** | What is on, first; groups as the organisers | A calendar to subscribe to (iCal). No tickets: nothing is sold | Written 2026-11-09 with what is built, its home page and these gaps to come |
 | **forum** | People and groups; topics, and the replies under them (the user, 2026-11-15): groups as boards, made by anybody signed in (`GROUPS_FROM`, from 2026-11-16); notes, articles, photo posts, events and websites off; no videos, GIFs or sound; neither photo-service nor video-service runs | The topics, latest reply first, as its home | Written 2026-11-15 on v1.2.9, its home page to come |
-| **quartier** | People, channels and events; notes, photos and videos (the user, 2026-11-16): a channel for each of its local shops, businesses and facilities, the café, the clinic, the library, the school, the park, each posting its news and hosting its events, and reading its website's feed; neighbourhoods follow each other over federation. Groups, articles, topics and sound off; everything runs | A directory of channels by kind; opening hours in a channel's About card: each when a neighbourhood asks | Written 2026-11-16 on v1.3.6 |
+| **quartier** | People, channels and events; notes, photos and videos (the user, 2026-11-16): a channel for each of its local shops, businesses and facilities, the café, the clinic, the library, the park, each posting its news and hosting its events, and reading its website's feed; neighbourhoods follow each other over federation. Groups, articles, topics and sound off; everything runs | A directory of channels by kind; opening hours in a channel's About card: each when a neighbourhood asks | Written 2026-11-16 on v1.3.6 |
 | **revue** | Research papers first, for an academic department: papers with their data, the citations between them, venues that review papers from other servers; channels, websites, videos, GIFs and sound off; GROBID, `paper-service`, `paper-worker` and `review-service` run ([revue.md](revue.md)) | Research papers (row 237), peer review (row 242) | To be decided (2026-12-21) |
 | **php-migration** | Moving a server from Anahita PHP: row 92, made simple from what was done for banu.io. The move alone: the new server is made first with `classique`, and the old one moved into it (the user, 2026-11-08). Archive the old server and prove the archive; copy the files to a new bucket; `upgrade.sql`; check; the old server retired. One `make` target a step, each one that changes anything shown first with nothing changed (`tidy`, then `tidy-apply`, as banu.io does). Examples of thinning a server, from banu.io's `migration/` (the user, 2026-11-08): inactive accounts purged but a list kept; old posts by kind and date; posts whose author is gone; photos moved to another profile with their files; groups purged; then the file sweep. Each counts first and keeps a copy of what it removes | Each step tried on a copy | First |
 
@@ -195,9 +195,10 @@ docs/providers.md       where a recipe runs, tried and untried
 4. **A Recipes page on anahita.io:** half a session.
 5. **`journal`, `videotheque`, `rendez-vous`, then `galerie` and `forum`:** each with its gaps weighed first. **Written 2026-11-09**, `galerie` on 2026-11-14, `forum` on 2026-11-15 and `quartier` on 2026-11-16, with what is built (the user, 2026-11-09: "Let's do it"): each offers its kinds and runs only what it needs, and its README says what is still to come, its home page (the rest of row 139) and the gaps above.
 6. **Recipes for organisations, through 2027** (the user, 2026-11-08):
-   schools, newsrooms, libraries, research groups and non-profits, each
+   colleges and universities, newsrooms, libraries, research groups and
+   non-profits, each
    built on a purpose recipe, with its own configuration, privacy defaults
-   and a web app made to look like it: a school's home page, a newsroom's
+   and a web app made to look like it: a department's home page, a newsroom's
    front page. They wait for row 139's home pages, themes and layouts, for
    server-wide privacy defaults (gap 3), and for what each needs of its own,
    licences on posts for research (anahita-web's row 70). Their names are

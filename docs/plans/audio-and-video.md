@@ -25,7 +25,7 @@ A post from another server with a video shows its poster and leads to
 the video on its own server (2026-11-08), and a sound only leads there.
 People follow people for what they post, and a video they cannot watch
 here is half a post. Sound is the one kind of post Anahita has none of, and
-the one schools, libraries and newsrooms make most after writing: lectures,
+the one universities, libraries and newsrooms make most after writing: lectures,
 readings, interviews, podcasts.
 
 ## What there is now

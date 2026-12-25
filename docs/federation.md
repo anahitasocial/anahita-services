@@ -1943,8 +1943,8 @@ the table themselves, by its `severity` key. Limiting Bluesky is limiting
 ## Only chosen servers
 
 A switch, off by default, by which this server federates only with the
-servers on a list (roadmap row 209 of anahita-web), for a school or an
-organisation that wants a closed circle. Kept by super administrators, in
+servers on a list (roadmap row 209 of anahita-web), for a university
+department or an organisation that wants a closed circle. Kept by super administrators, in
 `federation_domain_allows`, and the switch in `federation_settings`
 (`allow_only`, `on` or `off`).
 

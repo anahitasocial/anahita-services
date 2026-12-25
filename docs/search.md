@@ -93,7 +93,7 @@ first two.
 
 ## Old and useful counts as much as new
 
-Anahita is for building knowledge as well as for news: a school's notes, a
+Anahita is for building knowledge as well as for news: a department's notes, a
 library's guides, a research group's findings stay useful for years. So
 nothing is pushed down for being old. What may fade is **interest**: each
 like, save, reply or follow is counted by when it happened, halved every
@@ -106,7 +106,7 @@ like, save, reply or follow is counted by when it happened, halved every
   old.
 
 By default it is 365 days. A newsroom may want a month; a library, a
-school or a research group a year or more, or 0.
+department or a research group a year or more, or 0.
 
 ## Tuning it
 

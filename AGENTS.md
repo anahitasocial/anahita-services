@@ -121,7 +121,8 @@ check what is found against the code and the logs before acting on it.
 6. Old and useful counts as much as new: nothing is pushed down only for
    being old, and how fast the past fades is the operator's choice.
 7. The breadth (groups, events, articles, custom feeds) is the product, for
-   schools, newsrooms, libraries, research groups and non-profits.
+   colleges and universities, newsrooms, libraries, research groups and
+   non-profits.
 8. Email is off unless a person turns it on. A notification is marked sent
    before its email goes; a failed send never resends the batch; mail has a
    server-wide off switch.
