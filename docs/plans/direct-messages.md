@@ -24,7 +24,7 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | --- | --- | --- |
 | 1 | Found on FediDB | ✅ 2026-11-03: banu.io and Anahita listed |
 | 2 | FediDB's feature list answered | ✅ 2026-11-03: [Features](../features.md) |
-| 3 | Messages here, in `message-service` | ⬜ |
+| 3 | Messages here, in `message-service` | 🚧 the service, its API and its docs (2026-12-25); notifications, reports, the download, purging and the web app to come |
 | 4 | Messages with the fediverse, in `activitypub-service` | ⬜ |
 | 5 | Messages with Bluesky, in `atproto-service` | ⬜ |
 | 6 | Encrypted conversations, end to end, between people on Anahita | ⬜ when an operator asks for it (2026-12-24) |

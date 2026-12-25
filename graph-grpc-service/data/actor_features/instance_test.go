@@ -204,3 +204,29 @@ func TestAGalleryOffersPhotosAndRepliesAlone(t *testing.T) {
 		t.Error("want replies and no notes")
 	}
 }
+
+// A service switched off is said, by name, beside the kinds: messages,
+// which have no kind of profile or post (roadmap row 123 of anahita-web).
+// One not listed, or listed and on, is not.
+func TestServicesSwitchedOffAreSaid(t *testing.T) {
+	dir := sitesFeatures(t, `[
+		{ "service": "message-service", "enabled": false },
+		{ "service": "video-service", "enabled": false },
+		{ "service": "text-service", "node_types": ["note"] }
+	]`)
+	instance, err := NewFeatureLoader(dir).Instance()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if off := instance.ServicesOff(); !slices.Equal(off, []string{"message-service", "video-service"}) {
+		t.Fatalf("off: %v", off)
+	}
+
+	none, err := NewFeatureLoader(sitesFeatures(t, "")).Instance()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if off := none.ServicesOff(); len(off) != 0 {
+		t.Fatalf("with no file, off: %v", off)
+	}
+}

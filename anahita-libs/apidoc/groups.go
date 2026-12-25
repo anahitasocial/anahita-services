@@ -26,6 +26,7 @@ var Groups = []Group{
 		"socialgraph-service",
 		"identity-image-service",
 		"notification-service",
+		"message-service",
 		"recommendation-service",
 		"import-export-service",
 	}},

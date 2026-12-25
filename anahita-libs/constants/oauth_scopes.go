@@ -40,6 +40,10 @@ const (
 	OAuthScopeAccountWrite       = "account:write"
 	OAuthScopeOAuthRead          = "oauth:read"
 	OAuthScopeOAuthWrite         = "oauth:write"
+	// Direct messages (anahita-web roadmap row 123): a family of their
+	// own, so that no app given anything else reads them.
+	OAuthScopeMessagesRead  = "messages:read"
+	OAuthScopeMessagesWrite = "messages:write"
 )
 
 // OAuthScopesWithheldWhenMoved are not in the tokens of somebody who moved
@@ -51,6 +55,7 @@ var OAuthScopesWithheldWhenMoved = []string{
 	OAuthScopeLikesWrite,
 	OAuthScopeSocialgraphWrite,
 	OAuthScopeTaxonomyWrite,
+	OAuthScopeMessagesWrite,
 }
 
 // OAuthScopeDefinition describes a single scope: who can grant it, who
@@ -190,6 +195,16 @@ var OAuthScopeDefinitions = map[string]OAuthScopeDefinition{
 	OAuthScopeTaxonomyWrite: {
 		Scope:       OAuthScopeTaxonomyWrite,
 		Description: "Create and edit hashtags and locations",
+	},
+
+	// Messages — a person's own conversations, and nobody else's.
+	OAuthScopeMessagesRead: {
+		Scope:       OAuthScopeMessagesRead,
+		Description: "Read your messages",
+	},
+	OAuthScopeMessagesWrite: {
+		Scope:       OAuthScopeMessagesWrite,
+		Description: "Send, accept, and delete your messages",
 	},
 
 	// Account — the person's own security surface: password, TOTP,

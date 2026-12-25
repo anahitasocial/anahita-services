@@ -334,7 +334,8 @@ Read by auth-service.
 
 ## OAuth signing and encryption
 
-Read by auth-service.
+Read by auth-service; the four `CRYPT_` settings by activitypub-service,
+atproto-service and message-service too.
 
 | Variable | Value |
 | --- | --- |
@@ -344,13 +345,14 @@ Read by auth-service.
 | `OAUTH_SEED_CLIENT_PATH` | First-party clients seeded at first boot. See [Seeding clients](oauth.md#seeding-clients) |
 | `OAUTH_KEY_LIFETIME_DAYS` | Optional, not in `docker-compose.yml`. Signing key rotation, default `90` |
 | `CRYPT_BACKEND` | Encryption of secrets at rest: `local` (default) or `kms` |
-| `CRYPT_LOCAL_KEY` | Key for `local`: exactly 32 characters. Keep it out of the database and its backups. activitypub-service keeps every person's signing key under it too, and atproto-service the Bluesky tokens of connected accounts, so both must be given the same value: see [Federation](federation.md#signing-keys-and-signed-requests) |
+| `CRYPT_LOCAL_KEY` | Key for `local`: exactly 32 characters. Keep it out of the database and its backups. activitypub-service keeps every person's signing key under it too, message-service each conversation's key ([Messages](messages.md#kept-encrypted)), and atproto-service the Bluesky tokens of connected accounts, so both must be given the same value: see [Federation](federation.md#signing-keys-and-signed-requests) |
 | `AWS_KMS_KEY_ID` | Key for `kms` |
 | `CRYPT_KMS_REGION` | Region of that KMS key. Optional: defaults to the AWS region in the environment (`AWS_DEFAULT_REGION`) |
 | `MAX_DB_CONNECTIONS` | Optional database pool size |
 
-**What is encrypted at rest.** Two-factor (TOTP) secrets, and the private half
-of a locally stored token signing key. Both use `CRYPT_BACKEND`. With the
+**What is encrypted at rest.** Two-factor (TOTP) secrets, the private half
+of a locally stored token signing key, and messages, under a key for each
+conversation. Both use `CRYPT_BACKEND`. With the
 signing key sealed, reading the database is not enough to mint tokens: the
 reader also needs `CRYPT_LOCAL_KEY` (or access to the KMS key).
 
@@ -361,7 +363,8 @@ first time auth-service starts, and the log says how many were.
 signing key and refuses to start, and existing TOTP secrets become unreadable.
 To recover sign-in, delete the rows in `oauth_signing_keys` and restart: a new
 key is created, and everybody signs in again. People with two-factor turned on
-need it reset by an administrator.
+need it reset by an administrator. Messages are lost with the key: no
+conversation can be opened again.
 
 ## Storage
 

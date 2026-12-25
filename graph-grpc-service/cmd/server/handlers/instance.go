@@ -15,13 +15,19 @@ import (
 
 // ReadInstance says what the instance offers (roadmap row 139): the kinds
 // of profile that may be made and of post that may be written, from
-// instance.json and VIDEO_UPLOADS and AUDIO_UPLOADS.
+// instance.json and VIDEO_UPLOADS and AUDIO_UPLOADS; and the services it
+// switches off, as message-service.
 func (h *graphHandler) ReadInstance(ctx context.Context, req *graphpb.ReadInstanceRequest) (*graphpb.ReadInstanceResponse, error) {
-	profiles, posts, err := features.NewFeatureLoader(h.env.Config.GetActorFeaturesPath()).Offered()
+	loader := features.NewFeatureLoader(h.env.Config.GetActorFeaturesPath())
+	profiles, posts, err := loader.Offered()
 	if err != nil {
 		return nil, err
 	}
-	return &graphpb.ReadInstanceResponse{Profiles: profiles, Posts: posts}, nil
+	instance, err := loader.Instance()
+	if err != nil {
+		return nil, err
+	}
+	return &graphpb.ReadInstanceResponse{Profiles: profiles, Posts: posts, ServicesOff: instance.ServicesOff()}, nil
 }
 
 // refuseUnoffered refuses a post made here of a kind the instance does not

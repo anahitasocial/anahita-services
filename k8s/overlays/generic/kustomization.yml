@@ -133,3 +133,6 @@ images:
   - name: anahita/curation-service
     newName: ghcr.io/anahitasocial/curation-service
     newTag: latest
+  - name: anahita/message-service
+    newName: ghcr.io/anahitasocial/message-service
+    newTag: latest

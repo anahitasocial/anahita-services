@@ -161,7 +161,7 @@ type NodeInfoDocument struct {
 	OpenRegistrations bool `json:"openRegistrations"`
 	// How much it is used.
 	Usage nodeInfoUsage `json:"usage"`
-	// What the web app reads of the installation: `nodeName`, `nodeDescription`, `logoUrl`, `registrationMode`, `approvalRequired`, `invitationsAccepted`, `invitesFrom`, `groupsFrom`, `eventsFrom`, `channelsFrom`, `locationsFrom`, `minContentAccess`, `readAccess`, `networks`, `photoMaxFiles`, `siteRules`, `spamRemovalMaxDays`, `accountGraceDays`, `videoUploads`, `videoMaxBytes`, `videoMaxSeconds`, `animationMaxBytes`, `animationMaxSeconds`, `audioMaxBytes`, `audioMaxSeconds`, `audioMaxFiles`, `audioUploads`, `audioRecording`, `postMaxLength`, `postLinkLength`, `offers` (what the server offers: `profiles` and `posts`), `stats` (what the server holds and handles, counted every hour: `people`, `groups`, `events` and `eventsComingUp`, here (`local`) and from other servers (`fediverse`, and `bluesky` for people); `activeMonth`, `local` and `elsewhere`; `nodes` and `edges`; `lastMonth`, its `items` and what was sent to the `fediverse` and to `bluesky`; and `countedAt`. Left out on a server closed to anybody not signed in), `termsOfServiceUrl`, `privacyPolicyUrl`, and the support contacts `supportEmail`, `supportPhone` and `supportWebsite`.
+	// What the web app reads of the installation: `nodeName`, `nodeDescription`, `logoUrl`, `registrationMode`, `approvalRequired`, `invitationsAccepted`, `invitesFrom`, `groupsFrom`, `eventsFrom`, `channelsFrom`, `locationsFrom`, `minContentAccess`, `readAccess`, `networks`, `photoMaxFiles`, `siteRules`, `spamRemovalMaxDays`, `accountGraceDays`, `videoUploads`, `videoMaxBytes`, `videoMaxSeconds`, `animationMaxBytes`, `animationMaxSeconds`, `audioMaxBytes`, `audioMaxSeconds`, `audioMaxFiles`, `audioUploads`, `audioRecording`, `postMaxLength`, `postLinkLength`, `offers` (what the server offers: `profiles` and `posts`, and `messages`, false where instance.json switches message-service off), `stats` (what the server holds and handles, counted every hour: `people`, `groups`, `events` and `eventsComingUp`, here (`local`) and from other servers (`fediverse`, and `bluesky` for people); `activeMonth`, `local` and `elsewhere`; `nodes` and `edges`; `lastMonth`, its `items` and what was sent to the `fediverse` and to `bluesky`; and `countedAt`. Left out on a server closed to anybody not signed in), `termsOfServiceUrl`, `privacyPolicyUrl`, and the support contacts `supportEmail`, `supportPhone` and `supportWebsite`.
 	Metadata map[string]any `json:"metadata"`
 }
 
@@ -381,11 +381,15 @@ func (h *nodeInfoHandler) Read(c echo.Context) error {
 	}
 	// The kinds of profile that may be made and of post that may be
 	// written, by their short names; left out where the graph did not say,
-	// and the web app then offers everything.
+	// and the web app then offers everything. And whether there are
+	// messages (roadmap row 123 of anahita-web): the web app shows them
+	// only where this says true, so that a server older than them shows
+	// none.
 	if offered != nil {
 		document.Metadata["offers"] = map[string]any{
 			"profiles": offered.Profiles,
 			"posts":    offered.Posts,
+			"messages": offered.OffersService(an_constants.MessageService),
 		}
 	}
 	if stats := h.serverStats(); stats != nil {

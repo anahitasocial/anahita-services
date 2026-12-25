@@ -1,0 +1,57 @@
+package main
+
+import (
+	"log"
+
+	"anahita-libs/constants"
+	"anahita-libs/crypt"
+	"anahita-libs/data"
+	"anahita-libs/server"
+	"anahita-libs/sessions"
+	"message/cmd/api/handlers"
+	"message/config"
+	"message/data/repositories"
+	"message/data/services"
+	"message/seal"
+
+	_ "github.com/go-sql-driver/mysql"
+)
+
+func main() {
+	config := config.NewConfig()
+	if err := config.Validate(); err != nil {
+		log.Fatalf("config validation failed: %v", err)
+	}
+
+	// The server's key, which seals each conversation's: refused at boot
+	// when it cannot be had, never in the middle of a message.
+	serverKey, err := crypt.NewCrypt(config)
+	if err != nil {
+		log.Fatalf("the server's key: %v", err)
+	}
+
+	e := server.New(config.IsDev(), constants.RequestBodyMaxSizeLimit)
+
+	// Who asks, from the token: every route needs one.
+	authorize, _ := server.SignIn(config)
+
+	db, err := data.Open(config.GetDSN(), data.Pool{MaxOpen: 5, MaxIdle: 2})
+	if err != nil {
+		log.Fatalf("could not connect to the database: %v", err)
+	}
+	defer db.Close()
+
+	h := handlers.NewHandlers(&handlers.Env{
+		Config:        config,
+		Srv:           services.NewServices(config),
+		Conversations: repositories.NewConversations(db),
+		Settings:      repositories.NewSettings(db),
+		Keys:          seal.NewKeyring(serverKey),
+		Limiter:       sessions.NewSession(config),
+	})
+
+	NewRoutes(h, authorize).Init(e)
+
+	// Served until told to stop, then stopped gracefully.
+	server.Run(e)
+}

@@ -1,0 +1,1212 @@
+{
+  "components": {
+    "schemas": {
+      "ActorBrief": {
+        "description": "ActorBrief is an actor named beside something else: who invited, who was invited, what they were invited to. Enough to show a picture and a name and to lead to the profile, and nothing of the profile itself.",
+        "properties": {
+          "alias": {
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
+            "type": "string"
+          },
+          "avatar_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "Its picture, in each size there is: `small`, `medium`, `large`, `square`.",
+            "type": "object"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "A profile's name, or a post's title where it has one.",
+            "type": "string"
+          },
+          "type": {
+            "description": "What kind of thing it is: `node.actor.<service>.person.v1`, `...group.v1`, `...event.v1`, or a post's kind.",
+            "type": "string"
+          },
+          "verified": {
+            "description": "Whether the profile proved it holds a domain, by a TXT record.",
+            "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "type": "object"
+      },
+      "Image": {
+        "description": "Image is one size of a picture.",
+        "properties": {
+          "focal_point": {
+            "description": "Where its subject is, [x, y], each from -1 to 1, across and up, as Mastodon's focalPoint: whatever cuts the picture to a shape of its own keeps it in view (roadmap row 136 of anahita-web). Left out for the middle.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "size": {
+            "$ref": "#/components/schemas/ImageSize",
+            "description": "How big it is."
+          },
+          "url": {
+            "description": "Where it is read from.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "size"
+        ],
+        "type": "object"
+      },
+      "ImageSize": {
+        "description": "ImageSize is how big an image is.",
+        "properties": {
+          "height": {
+            "description": "In pixels.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "width": {
+            "description": "In pixels.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "width",
+          "height"
+        ],
+        "type": "object"
+      },
+      "Pagination": {
+        "description": "Pagination is where a page is among everything there is to list.",
+        "properties": {
+          "has_more": {
+            "description": "Whether there is a page after this one, for a list not counted (the home feed, a profile's): set only there, and left out of the others.",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "The most a page holds: what was asked for as `limit`.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "offset": {
+            "description": "How many come before this page: what was asked for as `start`.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total": {
+            "description": "How many there are in all. 0 for a list too costly to count, which says `has_more` instead.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "offset",
+          "limit",
+          "total"
+        ],
+        "type": "object"
+      },
+      "Refusal": {
+        "description": "Refusal is why a request was refused, where the answer says: most refusals have no body, and some send this.",
+        "properties": {
+          "description": {
+            "description": "The same in words, for whoever is building a client.",
+            "type": "string"
+          },
+          "error": {
+            "description": "Why, as a code a client can tell apart: `language_invalid`, `quote_not_allowed` and so on. Each route lists its own.",
+            "type": "string"
+          },
+          "reason": {
+            "description": "What lies behind it, where one code has several causes: why a post may not be quoted, for one.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "message.ConversationResponse": {
+        "description": "ConversationResponse is a conversation, as the viewer sees it.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "last_message": {
+            "$ref": "#/components/schemas/message.MessageResponse",
+            "description": "Its newest message the viewer may see."
+          },
+          "network": {
+            "description": "The network it is on: `activitypub`, here and the fediverse, or `atproto`, Bluesky.",
+            "type": "string"
+          },
+          "people": {
+            "description": "Everybody else in it, but those who left.",
+            "items": {
+              "$ref": "#/components/schemas/ActorBrief"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "state": {
+            "description": "Where the viewer stands in it: `accepted`, or `request`, waiting for them to accept.",
+            "type": "string"
+          },
+          "unread": {
+            "description": "Whether it has a message from somebody else the viewer has not read.",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "description": "When its newest message was written.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "network",
+          "state",
+          "people",
+          "unread",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "message.MessageResponse": {
+        "description": "MessageResponse is one message.",
+        "properties": {
+          "author_id": {
+            "description": "Who wrote it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "conversation_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "post": {
+            "$ref": "#/components/schemas/message.SharedPost",
+            "description": "The post it shares, by id and kind: read by each reader with their own permissions, through the post's own route."
+          },
+          "text": {
+            "description": "Its words; links in them are links, with no preview.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "conversation_id",
+          "author_id",
+          "text",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "message.MessagesResponse": {
+        "description": "MessagesResponse is a page of messages, newest first.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/message.MessageResponse"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "has_more": {
+            "description": "Whether there are older ones: ask with `before` the last one's id.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data",
+          "has_more"
+        ],
+        "type": "object"
+      },
+      "message.PostRef": {
+        "description": "PostRef names a post by its id.",
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "message.SettingsResponse": {
+        "description": "SettingsResponse is who may message the viewer.",
+        "properties": {
+          "allow": {
+            "description": "Their choice.",
+            "type": "string"
+          },
+          "choices": {
+            "description": "Every choice, in the order they are offered.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "allow",
+          "choices"
+        ],
+        "type": "object"
+      },
+      "message.SharedPost": {
+        "description": "SharedPost is a post shared in a message: read by each reader with their own permissions, never copied (plans/direct-messages.md, Part 3).",
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "type": "object"
+      },
+      "message.UnreadResponse": {
+        "description": "UnreadResponse is what waits for the viewer.",
+        "properties": {
+          "conversations": {
+            "description": "Conversations with a message they have not read.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "requests": {
+            "description": "Requests waiting for them to accept or decline.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "conversations",
+          "requests"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "description": "An access token from auth-service (docs/oauth.md).",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Direct messages between people here: conversations of two, or of a few, each message kept encrypted under its conversation's own key (messages.md). Who may write to somebody is their choice; anybody else's message waits as a request.",
+    "license": {
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
+    },
+    "title": "Messages",
+    "version": "dev"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/messages/conversations": {
+      "get": {
+        "description": "Newest message first, each with the others in it and its newest message. `state=request` lists the requests waiting for the viewer instead.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
+        "operationId": "getMessagesConversations",
+        "parameters": [
+          {
+            "description": "`accepted`, those they are in, the default; or `request`, those waiting for them to accept.",
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "enum": [
+                "accepted",
+                "request"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many to leave out, and how many to send: 30 unless said, at most 100.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/message.ConversationResponse"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:read"
+            ]
+          }
+        ],
+        "summary": "The viewer's conversations",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Browse",
+        "x-viewer": "signed_in"
+      },
+      "post": {
+        "description": "Begins a conversation with one to nine people here, with its first message; when there is one with exactly these people already, writes in it (200). Each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. A block either way, or somebody who takes no messages, refuses the whole. 20 new conversations an hour.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesConversations",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "people": {
+                    "description": "The people to write to, here, besides the viewer: one to nine.",
+                    "items": {
+                      "format": "int64",
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "maxItems": 9,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "post": {
+                    "$ref": "#/components/schemas/message.PostRef",
+                    "description": "A post shared, which the writer may see: each reader sees it as they may, never a copy."
+                  },
+                  "text": {
+                    "description": "Its words, up to 1,000 characters. May be left out when it shares a post.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "people"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.ConversationResponse"
+                }
+              }
+            },
+            "description": "written in the conversation there is"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.ConversationResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "cannot_message"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "people_not_found; length; post_not_found"
+          },
+          "429": {
+            "description": "the viewer began 20 conversations in the last hour"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Write to people",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Add",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/conversations/{id}": {
+      "get": {
+        "description": "Without its messages, which are read with `GET /messages/conversations/{id}/messages`.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
+        "operationId": "getMessagesConversationsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.ConversationResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "the viewer is not in it, or declined or left it"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:read"
+            ]
+          }
+        ],
+        "summary": "One conversation",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Read",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/conversations/{id}/accept": {
+      "post": {
+        "description": "The viewer is in the conversation from now, and is told of each message.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesConversationsByIdAccept",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "accepted"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "409": {
+            "description": "it is not a request"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Accept a request",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Accept",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/conversations/{id}/decline": {
+      "post": {
+        "description": "Gone from the viewer's list, and nothing more of it reaches them. Whoever wrote is not told.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesConversationsByIdDecline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "declined"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "409": {
+            "description": "it is not a request"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Decline a request",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Decline",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/conversations/{id}/leave": {
+      "post": {
+        "description": "Nothing more of it reaches the viewer. Once nobody is in it, it is deleted, with its key, so that its messages can never be read again, in backups too.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesConversationsByIdLeave",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "left"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "409": {
+            "description": "the viewer has not accepted it"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Leave a conversation",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Leave",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/conversations/{id}/messages": {
+      "get": {
+        "description": "Newest first, but those of anybody the viewer blocks; `before` a message's id for the page before it.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
+        "operationId": "getMessagesConversationsByIdMessages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only those before this message, for the next page back.",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "30 unless said, at most 100.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.MessagesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:read"
+            ]
+          }
+        ],
+        "summary": "A conversation's messages",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*MessageHandler).Browse",
+        "x-viewer": "signed_in"
+      },
+      "post": {
+        "description": "Words, up to 1,000 characters, a post shared, or both. Answering a request accepts it. In a conversation of two, a block either way refuses it. 30 a minute.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesConversationsByIdMessages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "post": {
+                    "$ref": "#/components/schemas/message.PostRef",
+                    "description": "A post shared, which the writer may see: each reader sees it as they may, never a copy."
+                  },
+                  "text": {
+                    "description": "Its words, up to 1,000 characters. May be left out when it shares a post.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.MessageResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "cannot_message"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "length; post_not_found"
+          },
+          "429": {
+            "description": "the viewer wrote 30 messages in the last minute"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Write in a conversation",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*MessageHandler).Add",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/conversations/{id}/messages/{message_id}": {
+      "delete": {
+        "description": "One of the viewer's own, for everybody.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "deleteMessagesConversationsByIdMessagesByMessageId",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "deleted"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "somebody else wrote it"
+          },
+          "404": {
+            "description": "there is no such message in a conversation the viewer is in"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Delete a message",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*MessageHandler).Delete",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/conversations/{id}/read": {
+      "post": {
+        "description": "As far as a message. The viewer's alone: nobody else is told.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesConversationsByIdRead",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "message_id": {
+                    "description": "The newest message read.",
+                    "format": "int64",
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "message_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "marked"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Mark as read",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).MarkRead",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/settings": {
+      "get": {
+        "description": "Who may call it: somebody signed in, with a token that carries `messages:read`.",
+        "operationId": "getMessagesSettings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.SettingsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:read"
+            ]
+          }
+        ],
+        "summary": "Who may message the viewer",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*SettingsHandler).Read",
+        "x-viewer": "signed_in"
+      },
+      "put": {
+        "description": "Conversations they are in already stay as they are.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "putMessagesSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "allow": {
+                    "description": "`following`, people they follow (the default); `following_followers`, and their followers; `anyone`; or `nobody`. Anybody else's message waits as a request, but with `nobody`.",
+                    "enum": [
+                      "following",
+                      "following_followers",
+                      "anyone",
+                      "nobody"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "allow"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.SettingsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Choose who may message the viewer",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*SettingsHandler).Edit",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/unread": {
+      "get": {
+        "description": "How many conversations have a message the viewer has not read, and how many requests wait for them.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
+        "operationId": "getMessagesUnread",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.UnreadResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:read"
+            ]
+          }
+        ],
+        "summary": "What waits",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Unread",
+        "x-viewer": "signed_in"
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "An installation's API",
+      "url": "https://{host}",
+      "variables": {
+        "host": {
+          "default": "api.example.org",
+          "description": "Where the installation's API is"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "description": "Messages",
+      "name": "message-service",
+      "x-federated": []
+    }
+  ]
+}

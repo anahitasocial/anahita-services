@@ -369,6 +369,13 @@ func (srv *GraphGRPC) TrendingItems(req *GraphTrendingRequest) ([]*TrendingItem,
 type Offered struct {
 	Profiles []string
 	Posts    []string
+	// The services switched off, by name: "message-service".
+	ServicesOff []string
+}
+
+// OffersService is whether a service is offered: not switched off.
+func (o *Offered) OffersService(name string) bool {
+	return o == nil || !slices.Contains(o.ServicesOff, name)
 }
 
 // OffersProfile is whether a kind of profile may be made: a person always.
@@ -392,7 +399,7 @@ func (srv *GraphGRPC) ReadInstance() (*Offered, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Offered{Profiles: r.GetProfiles(), Posts: r.GetPosts()}, nil
+	return &Offered{Profiles: r.GetProfiles(), Posts: r.GetPosts(), ServicesOff: r.GetServicesOff()}, nil
 }
 
 // ServerStats is what the server holds and handles (roadmap row 233 of

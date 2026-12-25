@@ -12,6 +12,22 @@ Releases before v1.0.17 are described on GitHub, under
 
 ## Embryo
 
+### Added
+
+- Messages, between people on this server (roadmap row 123, phase 1): a
+  new service, `message-service`, at `/messages/`. Conversations of two
+  and of up to 10 people, text and links and shared posts, requests from
+  people one does not follow, and who may message each person, by their
+  own setting (people they follow, by default). Each conversation has a
+  key of its own, sealed under `CRYPT_LOCAL_KEY` or the KMS key. A server
+  can switch it off in `instance.json`; NodeInfo says so in
+  `metadata.offers.messages`.
+- The OAuth scopes `messages:read` and `messages:write`, added to Anahita
+  Web and Anahita Mobile by a migration. **Upgrading:** people sign in
+  once more before they see Messages, for their tokens keep the scopes
+  they were given. Run `make migration` (or the migration job), and give
+  message-service the same `CRYPT_LOCAL_KEY` as auth-service.
+
 ### Fixed
 
 - `APPEAL_DAYS` reaches auth-service, so the sign-in page gives the same

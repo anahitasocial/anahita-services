@@ -1,0 +1,79 @@
+// Package constants holds what message-service decides by: who may be in a
+// conversation, how long a message is, and how often one may write
+// (docs/messages.md; anahita-web roadmap row 123).
+package constants
+
+import (
+	"time"
+
+	libs "anahita-libs/constants"
+)
+
+const MessageService = libs.MessageService
+
+// The network a conversation is on, never both (plans/direct-messages.md,
+// Part 4). Phase 1 makes only the first, among people here.
+const (
+	NetworkActivityPub = "activitypub"
+	NetworkATProto     = "atproto"
+)
+
+// Where somebody stands in a conversation.
+const (
+	// In it: told of each message.
+	StateAccepted = "accepted"
+	// Asked to be in it by somebody their choice leaves out: they read it,
+	// and accept or decline. Nobody else knows they read it.
+	StateRequest = "request"
+	// Declined the request: it is gone from their list, and nothing more of
+	// it reaches them.
+	StateDeclined = "declined"
+	// Left it: nothing more of it reaches them.
+	StateLeft = "left"
+)
+
+// Who may message somebody (Settings › Privacy). Anybody else's message
+// waits as a request, but with AllowNobody, which takes none.
+const (
+	// People they follow: the default (the user, 2026-12-25).
+	AllowFollowing = "following"
+	// People they follow, and their followers.
+	AllowFollowingFollowers = "following_followers"
+	AllowAnyone             = "anyone"
+	AllowNobody             = "nobody"
+
+	AllowDefault = AllowFollowing
+)
+
+// Allows is every choice, in the order they are offered.
+var Allows = []string{AllowFollowing, AllowFollowingFollowers, AllowAnyone, AllowNobody}
+
+// What seals a message's body: its conversation's key. An encrypted
+// conversation's, MLS, would be another (plans/direct-messages.md, Part 5).
+const SealConversation = "conversation"
+
+const (
+	// The most people in a conversation begun here, whoever began it
+	// among them (the user, 2026-12-25).
+	MaxPeople = 10
+	// The longest message, in characters: Bluesky's chat's, so that a
+	// conversation on either network takes the same.
+	MaxLength = 1000
+	// A page of messages, and of conversations.
+	PageSize = 30
+	// A page asked for, at most.
+	MaxPageSize = 100
+)
+
+// How often one person may write. Counted in Valkey (anahita-libs/ratelimit).
+const (
+	// Conversations begun, an hour: each may put a request before somebody.
+	ConversationsPerHour   = 20
+	RateLimitConversations = "message_conversations"
+	// Messages sent, a minute.
+	MessagesPerMinute = 30
+	RateLimitMessages = "message_messages"
+
+	ConversationsWindow = time.Hour
+	MessagesWindow      = time.Minute
+)

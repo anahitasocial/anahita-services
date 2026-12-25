@@ -91,6 +91,23 @@ func (in *Instance) OffersService(service string) bool {
 	return !ok || listed.Enabled == nil || *listed.Enabled
 }
 
+// ServicesOff is the services instance.json switches off, in order of
+// their names: what NodeInfo says is not offered beside the kinds
+// (message-service, roadmap row 123 of anahita-web).
+func (in *Instance) ServicesOff() []string {
+	off := []string{}
+	if in == nil {
+		return off
+	}
+	for name, listed := range in.services {
+		if listed.Enabled != nil && !*listed.Enabled {
+			off = append(off, name)
+		}
+	}
+	slices.Sort(off)
+	return off
+}
+
 // Offers is whether a kind of a service is offered: the service is, and
 // its kinds are not listed or the kind is among them. A reply is a kind of
 // text-service's of its own, offered where it is listed or where notes are,

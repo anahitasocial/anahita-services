@@ -27,6 +27,8 @@
                 "taxonomy:write",
                 "account:read",
                 "account:write",
+                "messages:read",
+                "messages:write",
                 "oauth:read",
                 "oauth:write"
             ],
@@ -62,7 +64,9 @@
                 "notifications:write",
                 "taxonomy:write",
                 "account:read",
-                "account:write"
+                "account:write",
+                "messages:read",
+                "messages:write"
             ],
             "token_expiry": 900,
             "confidential": false,

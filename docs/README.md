@@ -318,6 +318,16 @@ five, under Profiles.
    6. [The parts](imports.md#the-parts)
    7. [Where the code is](imports.md#where-the-code-is)
    8. [What is not built](imports.md#what-is-not-built)
+7. [Messages](messages.md) — conversations between people on this server: who may message whom, requests, and how they are kept encrypted
+   1. [Who may message whom](messages.md#who-may-message-whom)
+   2. [Conversations and requests](messages.md#conversations-and-requests)
+   3. [What a message holds](messages.md#what-a-message-holds)
+   4. [Kept encrypted](messages.md#kept-encrypted)
+   5. [Reading, leaving and deleting](messages.md#reading-leaving-and-deleting)
+   6. [Blocks](messages.md#blocks)
+   7. [A server without messages](messages.md#a-server-without-messages)
+   8. [Limits and settings](messages.md#limits-and-settings)
+   9. [Where the code is](messages.md#where-the-code-is)
 
 ### Posts
 

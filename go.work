@@ -18,6 +18,7 @@ use (
 	./link-preview-service
 	./location-service
 	./mail-grpc-service
+	./message-service
 	./notification-service
 	./photo-service
 	./recommendation-service

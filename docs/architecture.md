@@ -56,6 +56,7 @@ react. Event names are versioned constants in `anahita-libs/event`, shaped
 | `photo-service` | 8085 | — | Photos |
 | `curation-service` | 8083 | — | Collections: posts gathered and put in order ([Collections](collections.md)) |
 | `hashtag-service` | 8086 | — | Hashtags |
+| `message-service` | 8108 | — | Direct messages between people on this server, kept encrypted ([Messages](messages.md)) |
 | `location-service` | 8087 | — | Locations and geocoding |
 | `notification-service` | 8091 | 50057 | Notifications |
 | `socialgraph-service` | 8092 | — | Follow, block, subscribe relationships |
@@ -103,6 +104,7 @@ Kubernetes, where the Ingress sends everything to it
 | `/people/`, `/groups/`, `/events/` | `actor-service` |
 | `/photos/` | `photo-service` |
 | `/collections/` | `curation-service` |
+| `/messages/` | `message-service` |
 | `/videos/` | `video-service` |
 | `/.well-known/webfinger`, `/.well-known/host-meta`, `/inbox`, `/ap/`, `/activitypub/` | `activitypub-service` |
 | `/atproto/` | `atproto-service` |

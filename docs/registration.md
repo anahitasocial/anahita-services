@@ -412,7 +412,7 @@ servers read, and the web app reads it too.
 | `invitesFrom`, `groupsFrom`, `eventsFrom`, `channelsFrom`, `locationsFrom` | The least account type that may invite, or make a group, an event, a channel or a location |
 | `readAccess`, `minContentAccess` | What somebody not signed in may read, `public`, `preview` or `registered`, and the widest audience anything new may have ([Privacy](privacy.md#what-the-installation-allows)) |
 | `networks` | `activitypub`, `atproto`, or both |
-| `offers` | The kinds of profile and of post the server offers, `profiles` and `posts` ([What a server offers](instance-features.md)) |
+| `offers` | The kinds of profile and of post the server offers, `profiles` and `posts`, and `messages`, whether message-service is on ([What a server offers](instance-features.md)) |
 | `photoMaxFiles`, `postMaxLength`, `postLinkLength` | The most pictures in one post; a post's longest text, and what a link counts for in it |
 | `videoUploads`, `videoMaxBytes`, `videoMaxSeconds`, `animationMaxBytes`, `animationMaxSeconds` | Whether videos may be posted, and how big and long a video and an animation may be |
 | `audioUploads`, `audioRecording`, `audioMaxBytes`, `audioMaxSeconds`, `audioMaxFiles` | Whether sound may be posted and recorded, how big and long, and the most recordings in an album |

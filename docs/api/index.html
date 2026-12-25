@@ -70,6 +70,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
+<li><a href="#message-service">Messages</a> <span class="count">13</span></li>
 <li><a href="#recommendation-service">Recommendations</a> <span class="count">9</span></li>
 <li><a href="#import-export-service">Data exports and imports</a> <span class="count">10</span></li>
 </ul>
@@ -100,7 +101,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">241</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">248</span></li>
 </ul>
 </nav>
 <main>
@@ -6846,6 +6847,343 @@ who may call it: somebody signed in, with a token that carries `notifications:wr
 </tbody>
 </table>
 <p class="handler">Answered by <code>notification/cmd/api/handlers.(*notificationHandler).Delete</code></p>
+</details>
+</section>
+<section id="message-service" class="service">
+<p class="group">Accounts and the graph</p>
+<h2>Messages <code>message-service</code></h2>
+<p class="federated">Stays on this server.</p>
+<p>Direct messages between people here: conversations of two, or of a few, each message kept encrypted under its conversation&#39;s own key (<a href="../messages.md">messages.md</a>). Who may write to somebody is their choice; anybody else&#39;s message waits as a request.</p>
+<details class="route" id="getMessagesConversations" data-search="get /messages/conversations the viewer&#39;s conversations newest message first, each with the others in it and its newest message. `state=request` lists the requests waiting for the viewer instead.
+
+who may call it: somebody signed in, with a token that carries `messages:read`.">
+<summary><span class="method get">GET</span> <code class="path">/messages/conversations</code> <span class="summary">The viewer&#39;s conversations</span></summary>
+<div class="description"><p>Newest message first, each with the others in it and its newest message. <code>state=request</code> lists the requests waiting for the viewer instead.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>state</code></td><td>query</td><td>string</td><td><code>accepted</code>, those they are in, the default; or <code>request</code>, those waiting for them to accept. One of <code>accepted</code>, <code>request</code>.</td></tr>
+<tr><td><code>start</code></td><td>query</td><td>integer</td><td>How many to leave out, and how many to send: 30 unless said, at most 100. At least 0.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td> At least 0. At most 100.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-message.ConversationResponse">message.ConversationResponse</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Browse</code></p>
+</details>
+<details class="route" id="postMessagesConversations" data-search="post /messages/conversations write to people begins a conversation with one to nine people here, with its first message; when there is one with exactly these people already, writes in it (200). each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. a block either way, or somebody who takes no messages, refuses the whole. 20 new conversations an hour.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/conversations</code> <span class="summary">Write to people</span></summary>
+<div class="description"><p>Begins a conversation with one to nine people here, with its first message; when there is one with exactly these people already, writes in it (200). Each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. A block either way, or somebody who takes no messages, refuses the whole. 20 new conversations an hour.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>people</code> <span class="required">always</span></td><td>list of integer</td><td>The people to write to, here, besides the viewer: one to nine. At least 1 of them. At most 9 of them.</td></tr>
+<tr><td><code>post</code></td><td><a href="#schema-message.PostRef">message.PostRef</a></td><td>A post shared, which the writer may see: each reader sees it as they may, never a copy.</td></tr>
+<tr><td><code>text</code></td><td>string</td><td>Its words, up to 1,000 characters. May be left out when it shares a post.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>written in the conversation there is<div class="body"><a href="#schema-message.ConversationResponse">message.ConversationResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-message.ConversationResponse">message.ConversationResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>cannot_message<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>people_not_found; length; post_not_found<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the viewer began 20 conversations in the last hour</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Add</code></p>
+</details>
+<details class="route" id="getMessagesConversationsById" data-search="get /messages/conversations/{id} one conversation without its messages, which are read with `get /messages/conversations/{id}/messages`.
+
+who may call it: somebody signed in, with a token that carries `messages:read`.">
+<summary><span class="method get">GET</span> <code class="path">/messages/conversations/{id}</code> <span class="summary">One conversation</span></summary>
+<div class="description"><p>Without its messages, which are read with <code>GET /messages/conversations/{id}/messages</code>.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.ConversationResponse">message.ConversationResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it, or declined or left it</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Read</code></p>
+</details>
+<details class="route" id="postMessagesConversationsByIdAccept" data-search="post /messages/conversations/{id}/accept accept a request the viewer is in the conversation from now, and is told of each message.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/conversations/{id}/accept</code> <span class="summary">Accept a request</span></summary>
+<div class="description"><p>The viewer is in the conversation from now, and is told of each message.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>accepted</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>it is not a request</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Accept</code></p>
+</details>
+<details class="route" id="postMessagesConversationsByIdDecline" data-search="post /messages/conversations/{id}/decline decline a request gone from the viewer&#39;s list, and nothing more of it reaches them. whoever wrote is not told.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/conversations/{id}/decline</code> <span class="summary">Decline a request</span></summary>
+<div class="description"><p>Gone from the viewer&#39;s list, and nothing more of it reaches them. Whoever wrote is not told.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>declined</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>it is not a request</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Decline</code></p>
+</details>
+<details class="route" id="postMessagesConversationsByIdLeave" data-search="post /messages/conversations/{id}/leave leave a conversation nothing more of it reaches the viewer. once nobody is in it, it is deleted, with its key, so that its messages can never be read again, in backups too.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/conversations/{id}/leave</code> <span class="summary">Leave a conversation</span></summary>
+<div class="description"><p>Nothing more of it reaches the viewer. Once nobody is in it, it is deleted, with its key, so that its messages can never be read again, in backups too.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>left</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>the viewer has not accepted it</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Leave</code></p>
+</details>
+<details class="route" id="getMessagesConversationsByIdMessages" data-search="get /messages/conversations/{id}/messages a conversation&#39;s messages newest first, but those of anybody the viewer blocks; `before` a message&#39;s id for the page before it.
+
+who may call it: somebody signed in, with a token that carries `messages:read`.">
+<summary><span class="method get">GET</span> <code class="path">/messages/conversations/{id}/messages</code> <span class="summary">A conversation&#39;s messages</span></summary>
+<div class="description"><p>Newest first, but those of anybody the viewer blocks; <code>before</code> a message&#39;s id for the page before it.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+<tr><td><code>before</code></td><td>query</td><td>integer</td><td>Only those before this message, for the next page back.</td></tr>
+<tr><td><code>limit</code></td><td>query</td><td>integer</td><td>30 unless said, at most 100. At least 0. At most 100.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.MessagesResponse">message.MessagesResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*MessageHandler).Browse</code></p>
+</details>
+<details class="route" id="postMessagesConversationsByIdMessages" data-search="post /messages/conversations/{id}/messages write in a conversation words, up to 1,000 characters, a post shared, or both. answering a request accepts it. in a conversation of two, a block either way refuses it. 30 a minute.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/conversations/{id}/messages</code> <span class="summary">Write in a conversation</span></summary>
+<div class="description"><p>Words, up to 1,000 characters, a post shared, or both. Answering a request accepts it. In a conversation of two, a block either way refuses it. 30 a minute.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>post</code></td><td><a href="#schema-message.PostRef">message.PostRef</a></td><td>A post shared, which the writer may see: each reader sees it as they may, never a copy.</td></tr>
+<tr><td><code>text</code></td><td>string</td><td>Its words, up to 1,000 characters. May be left out when it shares a post.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-message.MessageResponse">message.MessageResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>cannot_message<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">422</td><td>length; post_not_found<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the viewer wrote 30 messages in the last minute</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*MessageHandler).Add</code></p>
+</details>
+<details class="route" id="deleteMessagesConversationsByIdMessagesByMessageId" data-search="delete /messages/conversations/{id}/messages/{message_id} delete a message one of the viewer&#39;s own, for everybody.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method delete">DELETE</span> <code class="path">/messages/conversations/{id}/messages/{message_id}</code> <span class="summary">Delete a message</span></summary>
+<div class="description"><p>One of the viewer&#39;s own, for everybody.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+<tr><td><code>message_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>deleted</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>somebody else wrote it</td></tr>
+<tr><td class="status s4">404</td><td>there is no such message in a conversation the viewer is in</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*MessageHandler).Delete</code></p>
+</details>
+<details class="route" id="postMessagesConversationsByIdRead" data-search="post /messages/conversations/{id}/read mark as read as far as a message. the viewer&#39;s alone: nobody else is told.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/conversations/{id}/read</code> <span class="summary">Mark as read</span></summary>
+<div class="description"><p>As far as a message. The viewer&#39;s alone: nobody else is told.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>message_id</code> <span class="required">always</span></td><td>integer</td><td>The newest message read. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>marked</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).MarkRead</code></p>
+</details>
+<details class="route" id="getMessagesSettings" data-search="get /messages/settings who may message the viewer who may call it: somebody signed in, with a token that carries `messages:read`.">
+<summary><span class="method get">GET</span> <code class="path">/messages/settings</code> <span class="summary">Who may message the viewer</span></summary>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.SettingsResponse">message.SettingsResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*SettingsHandler).Read</code></p>
+</details>
+<details class="route" id="putMessagesSettings" data-search="put /messages/settings choose who may message the viewer conversations they are in already stay as they are.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method put">PUT</span> <code class="path">/messages/settings</code> <span class="summary">Choose who may message the viewer</span></summary>
+<div class="description"><p>Conversations they are in already stay as they are.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>allow</code> <span class="required">always</span></td><td>string</td><td><code>following</code>, people they follow (the default); <code>following_followers</code>, and their followers; <code>anyone</code>; or <code>nobody</code>. Anybody else&#39;s message waits as a request, but with <code>nobody</code>. One of <code>following</code>, <code>following_followers</code>, <code>anyone</code>, <code>nobody</code>.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.SettingsResponse">message.SettingsResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*SettingsHandler).Edit</code></p>
+</details>
+<details class="route" id="getMessagesUnread" data-search="get /messages/unread what waits how many conversations have a message the viewer has not read, and how many requests wait for them.
+
+who may call it: somebody signed in, with a token that carries `messages:read`.">
+<summary><span class="method get">GET</span> <code class="path">/messages/unread</code> <span class="summary">What waits</span></summary>
+<div class="description"><p>How many conversations have a message the viewer has not read, and how many requests wait for them.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.UnreadResponse">message.UnreadResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Unread</code></p>
 </details>
 </section>
 <section id="recommendation-service" class="service">
@@ -17653,7 +17991,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>metadata</code> <span class="required">always</span></td><td>map of anything or null</td><td>What the web app reads of the installation: <code>nodeName</code>, <code>nodeDescription</code>, <code>logoUrl</code>, <code>registrationMode</code>, <code>approvalRequired</code>, <code>invitationsAccepted</code>, <code>invitesFrom</code>, <code>groupsFrom</code>, <code>eventsFrom</code>, <code>channelsFrom</code>, <code>locationsFrom</code>, <code>minContentAccess</code>, <code>readAccess</code>, <code>networks</code>, <code>photoMaxFiles</code>, <code>siteRules</code>, <code>spamRemovalMaxDays</code>, <code>accountGraceDays</code>, <code>videoUploads</code>, <code>videoMaxBytes</code>, <code>videoMaxSeconds</code>, <code>animationMaxBytes</code>, <code>animationMaxSeconds</code>, <code>audioMaxBytes</code>, <code>audioMaxSeconds</code>, <code>audioMaxFiles</code>, <code>audioUploads</code>, <code>audioRecording</code>, <code>postMaxLength</code>, <code>postLinkLength</code>, <code>offers</code> (what the server offers: <code>profiles</code> and <code>posts</code>), <code>stats</code> (what the server holds and handles, counted every hour: <code>people</code>, <code>groups</code>, <code>events</code> and <code>eventsComingUp</code>, here (<code>local</code>) and from other servers (<code>fediverse</code>, and <code>bluesky</code> for people); <code>activeMonth</code>, <code>local</code> and <code>elsewhere</code>; <code>nodes</code> and <code>edges</code>; <code>lastMonth</code>, its <code>items</code> and what was sent to the <code>fediverse</code> and to <code>bluesky</code>; and <code>countedAt</code>. Left out on a server closed to anybody not signed in), <code>termsOfServiceUrl</code>, <code>privacyPolicyUrl</code>, and the support contacts <code>supportEmail</code>, <code>supportPhone</code> and <code>supportWebsite</code>.</td></tr>
+<tr><td><code>metadata</code> <span class="required">always</span></td><td>map of anything or null</td><td>What the web app reads of the installation: <code>nodeName</code>, <code>nodeDescription</code>, <code>logoUrl</code>, <code>registrationMode</code>, <code>approvalRequired</code>, <code>invitationsAccepted</code>, <code>invitesFrom</code>, <code>groupsFrom</code>, <code>eventsFrom</code>, <code>channelsFrom</code>, <code>locationsFrom</code>, <code>minContentAccess</code>, <code>readAccess</code>, <code>networks</code>, <code>photoMaxFiles</code>, <code>siteRules</code>, <code>spamRemovalMaxDays</code>, <code>accountGraceDays</code>, <code>videoUploads</code>, <code>videoMaxBytes</code>, <code>videoMaxSeconds</code>, <code>animationMaxBytes</code>, <code>animationMaxSeconds</code>, <code>audioMaxBytes</code>, <code>audioMaxSeconds</code>, <code>audioMaxFiles</code>, <code>audioUploads</code>, <code>audioRecording</code>, <code>postMaxLength</code>, <code>postLinkLength</code>, <code>offers</code> (what the server offers: <code>profiles</code> and <code>posts</code>, and <code>messages</code>, false where instance.json switches message-service off), <code>stats</code> (what the server holds and handles, counted every hour: <code>people</code>, <code>groups</code>, <code>events</code> and <code>eventsComingUp</code>, here (<code>local</code>) and from other servers (<code>fediverse</code>, and <code>bluesky</code> for people); <code>activeMonth</code>, <code>local</code> and <code>elsewhere</code>; <code>nodes</code> and <code>edges</code>; <code>lastMonth</code>, its <code>items</code> and what was sent to the <code>fediverse</code> and to <code>bluesky</code>; and <code>countedAt</code>. Left out on a server closed to anybody not signed in), <code>termsOfServiceUrl</code>, <code>privacyPolicyUrl</code>, and the support contacts <code>supportEmail</code>, <code>supportPhone</code> and <code>supportWebsite</code>.</td></tr>
 <tr><td><code>openRegistrations</code> <span class="required">always</span></td><td>boolean</td><td>Whether anybody may sign up without being invited or approved.</td></tr>
 <tr><td><code>protocols</code> <span class="required">always</span></td><td>list of string or null</td><td>What it speaks with other servers: <code>activitypub</code>, when it federates.</td></tr>
 <tr><td><code>services</code> <span class="required">always</span></td><td><a href="#schema-auth.nodeInfoServices">auth.nodeInfoServices</a></td><td>What it bridges to: nothing.</td></tr>
@@ -18449,6 +18787,92 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>profiles</code></td><td>integer</td><td>In a trending list: how many profiles used it in the window, each once: the writers of posts tied to it, and the profiles tagged with it. At least 0.</td></tr>
 <tr><td><code>state_province</code></td><td>string</td><td>Its state or province.</td></tr>
 <tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>Always a place&#39;s type.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.ConversationResponse" data-search="message.conversationresponse created_at id last_message network people state unread updated_at">
+<h3>message.ConversationResponse</h3>
+<p>A conversation, as the viewer sees it.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td></td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>last_message</code></td><td><a href="#schema-message.MessageResponse">message.MessageResponse</a></td><td>Its newest message the viewer may see.</td></tr>
+<tr><td><code>network</code> <span class="required">always</span></td><td>string</td><td>The network it is on: <code>activitypub</code>, here and the fediverse, or <code>atproto</code>, Bluesky.</td></tr>
+<tr><td><code>people</code> <span class="required">always</span></td><td>list of <a href="#schema-ActorBrief">ActorBrief</a> or null</td><td>Everybody else in it, but those who left.</td></tr>
+<tr><td><code>state</code> <span class="required">always</span></td><td>string</td><td>Where the viewer stands in it: <code>accepted</code>, or <code>request</code>, waiting for them to accept.</td></tr>
+<tr><td><code>unread</code> <span class="required">always</span></td><td>boolean</td><td>Whether it has a message from somebody else the viewer has not read.</td></tr>
+<tr><td><code>updated_at</code></td><td>time</td><td>When its newest message was written.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.MessageResponse" data-search="message.messageresponse author_id conversation_id created_at id post text">
+<h3>message.MessageResponse</h3>
+<p>One message.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>author_id</code> <span class="required">always</span></td><td>integer</td><td>Who wrote it.</td></tr>
+<tr><td><code>conversation_id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td></td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>post</code></td><td><a href="#schema-message.SharedPost">message.SharedPost</a></td><td>The post it shares, by id and kind: read by each reader with their own permissions, through the post&#39;s own route.</td></tr>
+<tr><td><code>text</code> <span class="required">always</span></td><td>string</td><td>Its words; links in them are links, with no preview.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.MessagesResponse" data-search="message.messagesresponse data has_more">
+<h3>message.MessagesResponse</h3>
+<p>A page of messages, newest first.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>data</code> <span class="required">always</span></td><td>list of <a href="#schema-message.MessageResponse">message.MessageResponse</a> or null</td><td></td></tr>
+<tr><td><code>has_more</code> <span class="required">always</span></td><td>boolean</td><td>Whether there are older ones: ask with <code>before</code> the last one&#39;s id.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.PostRef" data-search="message.postref id">
+<h3>message.PostRef</h3>
+<p>PostRef names a post by its id.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.SettingsResponse" data-search="message.settingsresponse allow choices">
+<h3>message.SettingsResponse</h3>
+<p>Who may message the viewer.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>allow</code> <span class="required">always</span></td><td>string</td><td>Their choice.</td></tr>
+<tr><td><code>choices</code> <span class="required">always</span></td><td>list of string or null</td><td>Every choice, in the order they are offered.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.SharedPost" data-search="message.sharedpost id type">
+<h3>message.SharedPost</h3>
+<p>A post shared in a message: read by each reader with their own permissions, never copied (plans/direct-messages.md, Part 3).</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.UnreadResponse" data-search="message.unreadresponse conversations requests">
+<h3>message.UnreadResponse</h3>
+<p>What waits for the viewer.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>conversations</code> <span class="required">always</span></td><td>integer</td><td>Conversations with a message they have not read. At least 0.</td></tr>
+<tr><td><code>requests</code> <span class="required">always</span></td><td>integer</td><td>Requests waiting for them to accept or decline. At least 0.</td></tr>
 </tbody>
 </table>
 </div>

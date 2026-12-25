@@ -1,0 +1,257 @@
+// Package handlers answers message-service's routes (docs/messages.md).
+package handlers
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"log"
+	"net/http"
+	"strconv"
+	"unicode/utf8"
+
+	an_entities "anahita-libs/data/entities"
+	libs_services "anahita-libs/data/services"
+	an_mw "anahita-libs/middleware"
+	"anahita-libs/permissions"
+	"anahita-libs/ratelimit"
+	"anahita-libs/responses"
+	"message/config"
+	"message/constants"
+	"message/data/entities"
+	"message/data/repositories"
+	"message/data/services"
+	"message/seal"
+
+	"github.com/labstack/echo/v4"
+)
+
+type Env struct {
+	Config        *config.Config
+	Srv           *services.Services
+	Conversations repositories.ConversationsInterface
+	Settings      repositories.SettingsInterface
+	// Each conversation's key, opened and kept.
+	Keys *seal.Keyring
+	// Counts conversations begun and messages sent.
+	Limiter ratelimit.Counter
+}
+
+type Handlers struct {
+	Conversation *ConversationHandler
+	Message      *MessageHandler
+	Settings     *SettingsHandler
+}
+
+func NewHandlers(env *Env) *Handlers {
+	return &Handlers{
+		Conversation: &ConversationHandler{Env: env},
+		Message:      &MessageHandler{Env: env},
+		Settings:     &SettingsHandler{Env: env},
+	}
+}
+
+// Refusals a client can tell apart.
+const (
+	// Nobody named can be written to: not a person here, or gone.
+	RefusedPeople = "people_not_found"
+	// One of them takes no messages from the viewer: their choice, or a
+	// block either way. Which is not said.
+	RefusedCannotMessage = "cannot_message"
+	// The message says nothing, or more than 1,000 characters.
+	RefusedLength = "length"
+	// The post shared is not there, or the viewer may not see it.
+	RefusedPost = "post_not_found"
+)
+
+var refusedDescriptions = map[string]string{
+	RefusedPeople:        "somebody named is not a person on this server",
+	RefusedCannotMessage: "somebody named does not take messages from the viewer",
+	RefusedLength:        "a message has words, a post, or both, and at most 1,000 characters",
+	RefusedPost:          "the post is not there, or the viewer may not see it",
+}
+
+func refuse(c echo.Context, status int, code string) error {
+	return c.JSON(status, responses.Refusal{Error: code, Description: refusedDescriptions[code]})
+}
+
+func getViewer(c echo.Context) *an_entities.Viewer {
+	return an_mw.GetViewer(c)
+}
+
+// limited counts one more against a limit, and says whether it is passed.
+func (env *Env) limited(scope string, viewer *an_entities.Viewer, limit ratelimit.Limit) bool {
+	if env.Limiter == nil {
+		return false
+	}
+	exceeded, _ := ratelimit.Check(env.Limiter, scope, idString(viewer.ID), limit)
+	return exceeded
+}
+
+// body checks and reads what a message says: its words, and the post it
+// shares, which the viewer must be able to see. "" and nil, or a refusal.
+func (env *Env) body(fields MessageFields, viewer *an_entities.Viewer) (entities.Body, string) {
+	length := utf8.RuneCountInString(fields.Text)
+	if length > constants.MaxLength || (length == 0 && fields.Post == nil) {
+		return entities.Body{}, RefusedLength
+	}
+	body := entities.Body{Text: fields.Text}
+	if fields.Post != nil {
+		post, err := env.Srv.MediaGRPC.Read(fields.Post.ID, viewer)
+		if err != nil || post == nil || post.ID == 0 || !permissions.CanReadByID(env.Srv.GraphNodeGRPC, post.ID, viewer) {
+			return entities.Body{}, RefusedPost
+		}
+		body.Post = &entities.SharedPost{ID: post.ID, Type: post.Type}
+	}
+	return body, ""
+}
+
+// conversation is one the viewer is in, accepted or asked, and where they
+// stand; 404 for anybody else, and for one they declined or left.
+func (env *Env) conversation(ctx context.Context, id int64, viewer *an_entities.Viewer) (*entities.Conversation, *entities.Member, int) {
+	c, err := env.Conversations.Read(ctx, id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil, http.StatusNotFound
+	}
+	if err != nil {
+		log.Println(err)
+		return nil, nil, http.StatusInternalServerError
+	}
+	member := c.Member(viewer.ID)
+	if member == nil || (member.State != constants.StateAccepted && member.State != constants.StateRequest) {
+		return nil, nil, http.StatusNotFound
+	}
+	return c, member, 0
+}
+
+// relation is the graph's relation of a to b; nil when it cannot be read.
+func (env *Env) relation(a, b int64) *an_entities.ActorRelation {
+	rel, err := env.Srv.SocialgraphGRPC.Read(a, b)
+	if err != nil {
+		log.Printf("relation of %d to %d: %v", a, b, err)
+		return nil
+	}
+	return rel
+}
+
+// hidden is who, in a conversation of more than two, the viewer blocks:
+// their messages are left out of what the viewer reads. In a conversation
+// of two a block stops it instead (MessageHandler.Add).
+func (env *Env) hidden(c *entities.Conversation, viewer *an_entities.Viewer) map[int64]bool {
+	hidden := map[int64]bool{}
+	if len(c.Members) <= 2 {
+		return hidden
+	}
+	for _, m := range c.Members {
+		if m.PersonID == viewer.ID {
+			continue
+		}
+		if rel := env.relation(viewer.ID, m.PersonID); rel != nil && rel.IsBlocking {
+			hidden[m.PersonID] = true
+		}
+	}
+	return hidden
+}
+
+// open opens a message; nil when it cannot be, which is said in the log.
+func (env *Env) open(c *entities.Conversation, m *entities.Message) *MessageResponse {
+	key, err := env.Keys.Key(c)
+	if err != nil {
+		log.Println(err)
+		return nil
+	}
+	body, err := seal.Open(key, m)
+	if err != nil {
+		log.Println(err)
+		return nil
+	}
+	return &MessageResponse{
+		ID:             m.ID,
+		ConversationID: m.ConversationID,
+		AuthorID:       m.AuthorID,
+		Text:           body.Text,
+		Post:           body.Post,
+		CreatedAt:      m.CreatedAt,
+	}
+}
+
+// people reads everybody in these conversations, with their pictures.
+func (env *Env) people(list []*entities.Conversation, viewer *an_entities.Viewer) map[int64]*an_entities.AnahitaNode {
+	ids := []int64{}
+	seen := map[int64]bool{}
+	for _, c := range list {
+		for _, m := range c.Members {
+			if !seen[m.PersonID] {
+				seen[m.PersonID] = true
+				ids = append(ids, m.PersonID)
+			}
+		}
+	}
+	byID := map[int64]*an_entities.AnahitaNode{}
+	if len(ids) == 0 {
+		return byID
+	}
+	nodes, err := env.Srv.ActorsGRPC.BatchRead(&libs_services.ActorGRPCBatchReadRequest{IDs: ids}, viewer)
+	if err != nil {
+		log.Println(err)
+		return byID
+	}
+	avatars := []an_entities.AnahitaNodeAvatarInterface{}
+	for _, node := range nodes {
+		byID[node.ID] = node
+		avatars = append(avatars, node)
+	}
+	libs_services.BatchPresignAvatar(env.Srv.FilesGRPC, avatars)
+	return byID
+}
+
+// response is a conversation as the viewer sees it.
+func (env *Env) response(ctx context.Context, c *entities.Conversation, viewer *an_entities.Viewer,
+	people map[int64]*an_entities.AnahitaNode) *ConversationResponse {
+	member := c.Member(viewer.ID)
+	r := &ConversationResponse{
+		ID:        c.ID,
+		Network:   c.Network,
+		CreatedAt: c.CreatedAt,
+		People:    []*responses.ActorBrief{},
+	}
+	if member != nil {
+		r.State = member.State
+	}
+	for _, m := range c.Members {
+		if m.PersonID == viewer.ID || m.State == constants.StateLeft {
+			continue
+		}
+		person := people[m.PersonID]
+		if person == nil {
+			person = &an_entities.AnahitaNode{ID: m.PersonID}
+		}
+		r.People = append(r.People, responses.NewActorBrief(person))
+	}
+
+	// The newest message the viewer may see: past those of anybody they
+	// block, in a conversation of more than two.
+	if c.LastMessageID > 0 {
+		hidden := env.hidden(c, viewer)
+		page, err := env.Conversations.Messages(ctx, c.ID, 0, uint64(len(hidden)+1))
+		if err != nil {
+			log.Println(err)
+		}
+		for _, m := range page {
+			if !hidden[m.AuthorID] {
+				r.LastMessage = env.open(c, m)
+				break
+			}
+		}
+		at := c.LastMessageAt
+		r.UpdatedAt = &at
+		if member != nil && c.LastMessageID > member.LastReadID && r.LastMessage != nil && r.LastMessage.AuthorID != viewer.ID {
+			r.Unread = true
+		}
+	}
+	return r
+}
+
+func idString(id int64) string {
+	return "person:" + strconv.FormatInt(id, 10)
+}

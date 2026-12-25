@@ -1285,9 +1285,13 @@ func (*ReadInstanceRequest) Descriptor() ([]byte, []int) {
 }
 
 type ReadInstanceResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Profiles      []string               `protobuf:"bytes,1,rep,name=profiles,proto3" json:"profiles,omitempty"`
-	Posts         []string               `protobuf:"bytes,2,rep,name=posts,proto3" json:"posts,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Profiles []string               `protobuf:"bytes,1,rep,name=profiles,proto3" json:"profiles,omitempty"`
+	Posts    []string               `protobuf:"bytes,2,rep,name=posts,proto3" json:"posts,omitempty"`
+	// The services instance.json switches off, by name ("message-service"):
+	// what is offered besides kinds of profile and post (anahita-web
+	// roadmap row 123).
+	ServicesOff   []string `protobuf:"bytes,3,rep,name=services_off,json=servicesOff,proto3" json:"services_off,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1332,6 +1336,13 @@ func (x *ReadInstanceResponse) GetProfiles() []string {
 func (x *ReadInstanceResponse) GetPosts() []string {
 	if x != nil {
 		return x.Posts
+	}
+	return nil
+}
+
+func (x *ReadInstanceResponse) GetServicesOff() []string {
+	if x != nil {
+		return x.ServicesOff
 	}
 	return nil
 }
@@ -1801,10 +1812,11 @@ const file_proto_graphpb_graph_proto_rawDesc = "" +
 	"\rProfilesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x03R\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x04R\x05value:\x028\x01\"\x15\n" +
-	"\x13ReadInstanceRequest\"H\n" +
+	"\x13ReadInstanceRequest\"k\n" +
 	"\x14ReadInstanceResponse\x12\x1a\n" +
 	"\bprofiles\x18\x01 \x03(\tR\bprofiles\x12\x14\n" +
-	"\x05posts\x18\x02 \x03(\tR\x05posts\"\x18\n" +
+	"\x05posts\x18\x02 \x03(\tR\x05posts\x12!\n" +
+	"\fservices_off\x18\x03 \x03(\tR\vservicesOff\"\x18\n" +
 	"\x16ReadServerStatsRequest\"\xd5\x05\n" +
 	"\x17ReadServerStatsResponse\x12!\n" +
 	"\fpeople_local\x18\x01 \x01(\x04R\vpeopleLocal\x12)\n" +

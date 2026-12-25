@@ -169,6 +169,10 @@ message ReadInstanceRequest {}
 message ReadInstanceResponse {
     repeated string profiles = 1;
     repeated string posts = 2;
+    // The services instance.json switches off, by name ("message-service"):
+    // what is offered besides kinds of profile and post (anahita-web
+    // roadmap row 123).
+    repeated string services_off = 3;
 }
 
 // What the server holds and handles (roadmap row 233 of anahita-web), for

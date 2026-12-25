@@ -381,6 +381,51 @@ services:
       anahita-network:
         ipv4_address: 172.20.1.5
 
+# message-service - direct messages between people here, each kept
+# encrypted under its conversation's own key. Optional: see
+# docs/messages.md.
+  message-service:
+    build:
+      context: .
+      dockerfile: ./dockerfiles/message-service.dockerfile
+    restart: always
+    ports:
+      - "8108:80"
+    depends_on:
+      - file-grpc-service
+      - graph-grpc-service
+    deploy:
+      mode: replicated
+      replicas: 1
+    environment:
+      ENV: ${ENV}
+      # Mutual TLS between the services. See docs/configuration.md, Internal calls.
+      GRPC_TLS: ${GRPC_TLS:-on}
+      SITE_READ_ACCESS: ${SITE_READ_ACCESS:-}
+      MIN_CONTENT_ACCESS: ${MIN_CONTENT_ACCESS:-}
+      AMQP_ADDR: ${AMQP_ADDR}
+      SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
+      DOMAIN_NAME: ${DOMAIN_NAME}
+      VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
+      VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD:-}
+      FILE_SERVICE_ADDR: "file-grpc-service:50051"
+      GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
+      OAUTH_ISSUER: ${OAUTH_ISSUER}
+      OAUTH_JWKS_URL: ${OAUTH_JWKS_URL:-http://auth-service:80/.well-known/jwks.json}
+      DSN: ${DSN}
+      # The server's key, which seals each conversation's key: the same as
+      # auth-service's. See docs/configuration.md, OAuth signing and encryption.
+      CRYPT_BACKEND: ${CRYPT_BACKEND}
+      CRYPT_LOCAL_KEY: ${CRYPT_LOCAL_KEY}
+      AWS_KMS_KEY_ID: ${AWS_KMS_KEY_ID}
+    volumes:
+      - ./grpc-certs:/run/secrets/grpc:ro
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.71
+
 # photo-service - handles photos
   photo-service:
     build:

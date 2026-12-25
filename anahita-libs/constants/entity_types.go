@@ -11,6 +11,10 @@ const (
 	// The `service` of a collection's node: posts gathered and put in
 	// order by somebody (docs/plans/done/collections.md, roadmap row 66).
 	CurationService = "curation-service"
+	// Direct messages (anahita-web roadmap row 123): not a node's service,
+	// but one a server may leave out in instance.json, and the source of
+	// what tells somebody of a message.
+	MessageService = "message-service"
 
 	// Node Types
 	NodeActorPrefixEntityType  = "node.actor."

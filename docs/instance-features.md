@@ -85,10 +85,13 @@ everything, as no file does.
 4. **Posts from other servers are shown as they are:** an article from the
    fediverse still shows in a feed. This is about what is made here.
 5. **NodeInfo says what is offered,** in `metadata.offers`:
-   `{"profiles": ["person", "group"], "posts": ["note", "photo"]}`. The web
-   app follows it: its menu (Groups, Events, Channels), a group's and a
-   channel's Events tab, the recommendations' tabs, and the buttons that
-   make a group, an event or a channel.
+   `{"profiles": ["person", "group"], "posts": ["note", "photo"], "messages": true}`.
+   The web app follows it: its menu (Groups, Events, Channels, Messages), a
+   group's and a channel's Events tab, the recommendations' tabs, and the
+   buttons that make a group, an event or a channel. `messages` is false
+   where the file has `{ "service": "message-service", "enabled": false }`:
+   graph-grpc-service says which services are switched off
+   (`services_off` in `ReadInstance`), and the web app shows no Messages.
 
 ## Video and sound
 
