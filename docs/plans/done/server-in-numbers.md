@@ -2,14 +2,15 @@
 
 Asked for by the user on 2026-12-19, after `make stats` on banu.io, and
 placed after appeals on 2026-12-20. Roadmap row 233 of anahita-web. Planned
-on 2026-12-24, its two open choices settled by the user the same day.
+on 2026-12-24, its two open choices settled by the user the same day, and
+built the same day.
 
 A server with few people of its own may be busy with many elsewhere: banu.io
 keeps nine people and over a thousand from other servers. NodeInfo's `usage`
 says only the first. This row says the rest, for every Anahita server, in
 NodeInfo and on the default Home.
 
-It is not row 171, [A server in numbers](public-numbers.md) for the
+It is not row 171, [A server in numbers](../public-numbers.md) for the
 operator, with the cost: that one stays planned. This one says no cost and
 no machine's figures, only what the server holds and handles.
 
@@ -17,10 +18,10 @@ no machine's figures, only what the server holds and handles.
 
 | Item | What | Status |
 | --- | --- | --- |
-| 1 | The graph counts, every hour | ⬜ |
-| 2 | NodeInfo: `metadata.stats` | ⬜ |
-| 3 | Web: This server in numbers, on the default Home | ⬜ |
-| 4 | Docs | ⬜ |
+| 1 | The graph counts, every hour | ✅ |
+| 2 | NodeInfo: `metadata.stats` | ✅ |
+| 3 | Web: This server in numbers, on the default Home | ✅ |
+| 4 | Docs | ✅ |
 
 ## Contents
 
@@ -112,6 +113,25 @@ follows go after 30 days, as banu.io's `make stats` says of itself.
 `registration.md` (NodeInfo), `how-things-are-found.md` if it says what
 the Home shows, the API reference, web `architecture.md` (the Home), both
 changelogs. Then the plan moves to `plans/done/`.
+
+## Built
+
+Built on 2026-12-24 ([NodeInfo, Its numbers](../../registration.md#its-numbers),
+anahita-web `docs/architecture.md`):
+
+1. **The graph** counts in `data/repositories/server_stats.go`, one query
+   for the profiles, then events coming up, people active elsewhere, and
+   the plain counts; `cmd/server/handlers/server_stats.go` keeps the last
+   count and answers `ReadServerStats`, counted at start and every hour.
+   An integration test seeds every kind.
+2. **NodeInfo** adds `stats`, left out for `readAccess` `registered`, and
+   before the first count; `preview` shows it, unlike `protocols`. On dev
+   it agreed with the rows in MySQL and with `usage`.
+3. **The Home:** the five lines, two to a row from a tablet up. The line
+   of people active was shortened to "12 active this month, 14 on other
+   servers", so that it does not wrap on a mobile. Where a server says no
+   numbers, the top keeps its people and posts.
+4. **banu.io**, invite-only but open to read, shows them (the user asked).
 
 ## Not in this plan
 
