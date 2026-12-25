@@ -39,8 +39,12 @@ var (
 // already encrypted has to be re-encrypted, or in the case of TOTP
 // secrets, re-enrolled.
 type localCrypt struct {
-	aead cipher.AEAD
+	aead    cipher.AEAD
+	version string
 }
+
+// Version names the key (keys.go).
+func (crypt *localCrypt) Version() string { return crypt.version }
 
 // NewLocalCrypt returns a Crypt backed by the given AES-256 key, which
 // must be exactly LocalCryptKeySize bytes.
@@ -62,7 +66,7 @@ func NewLocalCrypt(key string) (Crypt, error) {
 		return nil, fmt.Errorf("crypt: could not create GCM: %w", err)
 	}
 
-	return &localCrypt{aead: aead}, nil
+	return &localCrypt{aead: aead, version: localVersion(key)}, nil
 }
 
 // Encrypt returns base64(nonce || ciphertext || tag). A fresh random

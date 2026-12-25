@@ -60,6 +60,9 @@ type kmsCrypt struct {
 	client      *kms.Client
 }
 
+// Version names the key (keys.go): its id, which is no secret.
+func (crypt *kmsCrypt) Version() string { return "kms:" + crypt.awsKmsKeyId }
+
 // Encrypt encrypts the given text using AWS KMS
 func (crypt *kmsCrypt) Encrypt(text string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), kmsTimeout)
