@@ -106,7 +106,8 @@ stolen disk or backup, not from the server's administrators.
 1. **What is unread** is the viewer's alone (`POST
    /messages/conversations/{id}/read`); nobody is told that a message was
    read. `GET /messages/unread` counts the conversations with something
-   unread and the requests waiting.
+   unread and the requests waiting. That count is how somebody is told
+   of a new message: it makes no notification, and is never emailed.
 2. **Leaving** takes somebody out of a conversation; the others no longer
    see them in it. Nobody is told.
 3. **Deleting a message** deletes one's own, for everybody.

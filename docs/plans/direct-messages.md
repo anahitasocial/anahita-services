@@ -24,7 +24,7 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | --- | --- | --- |
 | 1 | Found on FediDB | ✅ 2026-11-03: banu.io and Anahita listed |
 | 2 | FediDB's feature list answered | ✅ 2026-11-03: [Features](../features.md) |
-| 3 | Messages here, in `message-service` | 🚧 the service, its API and its docs (2026-12-25); notifications, reports, the download, purging and the web app to come |
+| 3 | Messages here, in `message-service` | 🚧 the service, its API and its docs (2026-12-25); reports, the download, purging and the web app to come |
 | 4 | Messages with the fediverse, in `activitypub-service` | ⬜ |
 | 5 | Messages with Bluesky, in `atproto-service` | ⬜ |
 | 6 | Encrypted conversations, end to end, between people on Anahita | ⬜ when an operator asks for it (2026-12-24) |
@@ -152,8 +152,10 @@ code stays in the services that are theirs.
 8. **Kept, and deleted.** Deleting a message deletes it for everybody where
    the network allows it, and says so where it does not (Bluesky). Messages
    are in the download of somebody's data.
-9. **Told.** A new message is a notification of its own, grouped by
-   conversation, and never emailed.
+9. **Told.** By the count of unread conversations on Messages, and only
+   there: a new message is not a notification, so nothing is said twice,
+   and who messages whom stays out of the notifications (the user,
+   2026-12-25). Never emailed.
 10. **Seen.** One list of conversations, whatever their network. A
     conversation's bubbles are tinted by its network, lightly; its header
     shows the network's icon and name, so that colour is never the only
@@ -339,7 +341,7 @@ written protocol; if Sup takes up MLS over ActivityPub,
 
 | Phase | What | Sessions |
 | --- | --- | --- |
-| 1 | `message-service`: messages here, text and links, consent and requests, notifications, reports, kept encrypted under a key for each conversation; sharing a post; the web app's list and conversations; optional in the recipes | 4–5 |
+| 1 | `message-service`: messages here, text and links, consent and requests, the unread count, reports, kept encrypted under a key for each conversation; sharing a post; the web app's list and conversations; optional in the recipes | 4–5 |
 | 2 | The fediverse: private mentions in and out | 2 |
 | 3 | Bluesky: its chat in and out, and connecting again with messages allowed | 2–3 |
 | 4 | Encrypted conversations, end to end, between people on Anahita, its design written first | 10–15 |
