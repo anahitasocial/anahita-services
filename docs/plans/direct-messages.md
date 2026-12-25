@@ -94,18 +94,42 @@ code stays in the services that are theirs.
 
 1. **A conversation** is between two people, or a few, and is on one
    network: see [Part 4](#part-4-the-two-networks). Each message is seen
-   only by those in it.
-2. **Consent first.** Who may message somebody is their choice: anyone,
-   people they follow, people who follow them, or nobody. A message from
-   anybody else waits as a request, which they accept or decline. Blocks
-   apply either way.
+   only by those in it. One begun here has at most 10 people, as a group
+   message is in Discord and Slack: a conversation, not a community, which
+   a group is (the user, 2026-12-25). Nobody is added after it begins;
+   anybody may leave.
+2. **Consent first.** Who may message somebody is their own choice, in
+   Settings › Privacy (the user, 2026-12-25):
+
+   | Choice | Who may message them |
+   | --- | --- |
+   | 1. People I follow | The default |
+   | 2. People I follow and my followers | Turned on by the person, never assumed |
+   | 3. Anyone | |
+   | 4. Nobody | No requests either |
+
+   Following somebody never lets one message them, so nobody can follow a
+   person and then write to them. A message from anybody the choice leaves
+   out waits as a request, which they accept or decline. Blocks apply
+   either way.
 3. **Kept encrypted.** Every message, on either network, is stored
-   encrypted under the key that already keeps the Bluesky tokens
-   (`CRYPT_LOCAL_KEY`), so that a backup or a copy of the database cannot
-   be read. Each message records the version of the key that sealed it,
-   so that the key can be changed and the old messages sealed again in
-   the background. The key lives outside the database, in the environment
-   or a Kubernetes secret, and there is nothing new to set up. The server
+   encrypted, so that a backup or a copy of the database cannot be read.
+   Each conversation has a key of its own, made when it begins, which
+   seals its messages; that key is kept in the conversation's row, sealed
+   under the server's key, the one that already keeps the Bluesky tokens
+   (`CRYPT_LOCAL_KEY`, or KMS), with the version of the server's key that
+   sealed it (the user, 2026-12-25). So:
+
+   | What | Why |
+   | --- | --- |
+   | 1. A conversation everybody has left loses its key | Its messages can never be read again, in old backups too |
+   | 2. The server's key is changed | Only each conversation's key is sealed again, in the background, not every message |
+   | 3. A server on KMS | Asks KMS once for each conversation opened, not for each message |
+
+   Each message is also bound to its conversation and its author as it is
+   sealed, so that nobody's words can be moved under another's name. The server's key lives outside the database, in the
+   environment or a Kubernetes secret, and there is nothing new to set
+   up. The server
    can still read the messages while it runs; only
    [Part 5](#part-5-encryption) stops that. The copy on the other's server
    is theirs to keep, and the conversation says so. Kept encrypted all the
@@ -121,8 +145,10 @@ code stays in the services that are theirs.
 6. **Said plainly:** where a message is written, a conversation that is
    not encrypted end to end says so, with who can read it: the
    administrators of this server, and of the other's server.
-7. **Safety.** A message can be reported; what an administrator sees of a
-   conversation, and when, is written down before it is built.
+7. **Safety.** A message can be reported. The person reporting picks the
+   messages; those, and up to five before them, are copied into the report,
+   and that is all an administrator sees of a conversation: nobody browses
+   conversations (the user, 2026-12-25).
 8. **Kept, and deleted.** Deleting a message deletes it for everybody where
    the network allows it, and says so where it does not (Bluesky). Messages
    are in the download of somebody's data.
@@ -133,16 +159,22 @@ code stays in the services that are theirs.
     shows the network's icon and name, so that colour is never the only
     sign. A conversation encrypted end to end shows a lock and
     "Encrypted" there.
-11. **Pictures and videos** in a conversation that is not encrypted end to
-    end are stored as other files are: encrypted at rest by the store
-    (`STORAGE_SSE`, SSE-S3 on AWS) and read through signed addresses that
-    stop working after a while. That keeps them from a stolen disk and
-    from anybody without an address, not from somebody holding the
-    bucket's keys; each is also sealed with this server's key before it is
-    stored, and served through the service that holds that key, not
-    straight from the store. In a conversation encrypted end to end they
-    are encrypted on the device ([Part 5](#part-5-encryption)).
-12. **Optional.** `message-service` is optional in the recipes: a server
+11. **Text and links only,** and kept that way (the user, 2026-12-25): no
+    pictures, videos or sounds in a message. A link is a link, with no
+    preview: a preview would have the server visit what a private message
+    holds.
+12. **Sharing a post.** A post's Share menu has Send, to a conversation or
+    to somebody, with a line of one's own if one likes. The message holds
+    the post's address; the app shows it as the post's card, its author,
+    its first picture and its opening, read by each reader with their own
+    permissions. Nothing is copied into the message, so somebody who may
+    not see the post sees "A post you can't see", and a deleted post's
+    card goes with it. A post from another server that this server keeps
+    is shown the same way; any other address stays a link.
+13. **To be decided:** beginning a group or an event from a conversation of
+    several, its people invited to it. An idea of the user's
+    (2026-12-25), planned later.
+14. **Optional.** `message-service` is optional in the recipes: a server
     that leaves it out has no messages, and says nothing of them.
 
 ## Part 4: the two networks
@@ -173,11 +205,9 @@ two. It is roadmap row 230, its scope to be decided.
 3. **Groups** are loose on the fediverse: there is no conversation object,
    each note names its people, and somebody added later does not see what
    came before.
-4. **Pictures and videos** go out as attachments the other server fetches
-   and keeps as it likes. Whether the servers that matter sign that fetch
-   is tried in the lab: if they do, a conversation's files answer only
-   signed fetches from its own servers; if not, they are at addresses that
-   cannot be guessed, as other servers do it.
+4. **Text and links only,** as here: nothing goes out attached. A private
+   mention that comes in with a picture is kept as its text, with a line
+   that a picture was left out and a link to it on its own server.
 
 ### Bluesky
 
@@ -195,9 +225,9 @@ passes the request on to `did:web:api.bsky.chat`.
    when not.
 3. **What Bluesky's chat allows** is what such a conversation has: a
    message up to 1,000 characters; deleting it for oneself alone; groups of
-   up to 50, joined by a link, without pictures (since 2026-06). Which
-   pictures and videos a conversation of two takes is checked against
-   Bluesky's chat API when phase 3 begins.
+   up to 50, joined by a link, without pictures (since 2026-06). A group
+   larger than 10 that somebody here is in is shown whole: the 10 is for
+   those begun here. Text and links only, as everywhere.
 4. **Bluesky's own settings** for who may message somebody are theirs to
    keep; Anahita's apply on top of them.
 
@@ -254,10 +284,8 @@ cannot read.
    (`MLS_128_MLKEM768X25519_CHACHA20POLY1305_SHA384_MLDSA44`), if OpenMLS
    has it by then, as [Post-quantum](../post-quantum.md) has it for the
    rest.
-5. **Pictures and videos** are encrypted on the device with a key of their
-   own, which travels inside the MLS message; the server stores only what
-   it cannot read. So the device makes the preview, and a video goes as
-   it was recorded, with a limit on its size, not through `video-service`.
+5. **Text and links only,** as in [Part 3](#part-3-messages): nothing
+   attached, so nothing to encrypt beside the messages.
 6. **No falling back.** When somebody in a conversation cannot have
    encryption end to end (their server does not have it), the
    conversation says so and asks before it sends without it.
@@ -311,7 +339,7 @@ written protocol; if Sup takes up MLS over ActivityPub,
 
 | Phase | What | Sessions |
 | --- | --- | --- |
-| 1 | `message-service`: messages here, consent and requests, notifications, reports, kept encrypted under this server's key; the web app's list and conversations; optional in the recipes | 4–5 |
+| 1 | `message-service`: messages here, text and links, consent and requests, notifications, reports, kept encrypted under a key for each conversation; sharing a post; the web app's list and conversations; optional in the recipes | 4–5 |
 | 2 | The fediverse: private mentions in and out | 2 |
 | 3 | Bluesky: its chat in and out, and connecting again with messages allowed | 2–3 |
 | 4 | Encrypted conversations, end to end, between people on Anahita, its design written first | 10–15 |
