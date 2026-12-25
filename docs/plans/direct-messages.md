@@ -10,7 +10,7 @@ user: "we need to list Anahita on FediDB and also I like to run a check with
 you against their feature matrix."
 
 Planned again by the user on 2026-12-20: messaging that works with both
-networks, the fediverse and Bluesky (the Atmosphere), each conversation's
+networks, the fediverse and Bluesky (the Atmosphere), each chat's
 network shown in the colour of its bubbles, and encryption end to end
 where it can be had.
 
@@ -24,13 +24,13 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | --- | --- | --- |
 | 1 | Found on FediDB | ✅ 2026-11-03: banu.io and Anahita listed |
 | 2 | FediDB's feature list answered | ✅ 2026-11-03: [Features](../features.md) |
-| 3 | Messages here, in `message-service` | 🚧 the service, its API and its docs, reports, the download and purging (2026-12-25); the web app to come |
+| 3 | Messages here, in `message-service` | 🚧 the service, its API and its docs, reports, the download and purging (2026-12-25); chats shaped as groups in waiting, and becoming a group, replanned the same day; the web app to come |
 | 4 | Messages with the fediverse, in `activitypub-service` | ⬜ |
 | 5 | Messages with Bluesky, in `atproto-service` | ⬜ |
-| 6 | Encrypted conversations, end to end, between people on Anahita | ⬜ when an operator asks for it (2026-12-24) |
+| 6 | Encrypted chats, end to end, between people on Anahita | ⬜ when an operator asks for it (2026-12-24) |
 | 7 | Sup | ➖ left out (2026-12-24); looked at again when its version 1 is out, open, with a written protocol |
 | 8 | Germ | ➖ left out until it has a fuller specification (2026-12-20) |
-| 9 | Conversations that mix the two networks | ➡️ roadmap row 230 |
+| 9 | Chats that mix the two networks | ➡️ roadmap row 230 |
 | 10 | Messages optional in the recipes | ⬜ with item 3 |
 
 ## Contents
@@ -92,13 +92,35 @@ which knows no network. The two network services are its adapters
 ([Part 4](#part-4-the-two-networks)), so that ActivityPub and AT Protocol
 code stays in the services that are theirs.
 
-1. **A conversation** is between two people, or a few, and is on one
-   network: see [Part 4](#part-4-the-two-networks). Each message is seen
-   only by those in it. One begun here has at most 10 people, as a group
-   message is in Discord and Slack: a conversation, not a community, which
-   a group is (the user, 2026-12-25). Nobody is added after it begins;
-   anybody may leave.
-2. **Consent first.** Who may message somebody is their own choice, in
+**A chat is a group in waiting** (the user, 2026-12-25): a small private
+group, locked to messaging, whose messages are encrypted. It is shaped
+like a group, with followers and admins, so that it can become one; it is
+kept apart from the graph until it does. "Chat" is the word for it, in the
+code and in what people read, and the people in it are its
+**followers**, never members.
+
+1. **A chat.** Writing to somebody begins a chat. A chat of two has two
+   followers, and one admin, the one who began it; one of three or more
+   may have a name and a photo. A chat has at most 10 followers, as a
+   group message in Discord and Slack: a conversation, not a community,
+   which a group is (the user, 2026-12-25). It may have several admins,
+   who add and remove followers, make others admins, and rename it. A chat
+   follows nobody. Anybody may leave; when the last admin leaves, the
+   follower there longest becomes one. Writing again to the same person
+   opens the chat of two already there.
+2. **Kept apart from the graph.** A chat, its followers, its admins and its
+   messages are in `message-service` alone, not in the graph, until it
+   becomes a group (item 17). So nothing that lists profiles can show one:
+   search, Explore, NodeInfo, the lists of whom somebody follows, the
+   admins of a profile, and federation never see it, with no rule in each
+   of them to keep it out. Following and admins are written again there,
+   small: a chat's followers with a role, admin or follower
+   (`chat_followers`).
+3. **Its address, and an invite.** A chat has an address, which only its
+   followers can open. An admin may make an invite link, with a code in
+   it, to send to somebody; whoever opens it asks to join, and an admin
+   accepts. Making a new link ends the old one.
+4. **Consent first.** Who may message somebody is their own choice, in
    Settings › Privacy (the user, 2026-12-25):
 
    | Choice | Who may message them |
@@ -109,101 +131,145 @@ code stays in the services that are theirs.
    | 4. Nobody | No requests either |
 
    Following somebody never lets one message them, so nobody can follow a
-   person and then write to them. A message from anybody the choice leaves
-   out waits as a request, which they accept or decline. Blocks apply
-   either way.
-3. **Kept encrypted.** Every message, on either network, is stored
+   person and then write to them. A chat begun, or a follower added, by
+   anybody the choice leaves out waits as a request, which they accept or
+   decline. Blocks apply either way.
+5. **Kept encrypted.** Every message, on either network, is stored
    encrypted, so that a backup or a copy of the database cannot be read.
-   Each conversation has a key of its own, made when it begins, which
-   seals its messages; that key is kept in the conversation's row, sealed
-   under the server's key, the one that already keeps the Bluesky tokens
-   (`CRYPT_LOCAL_KEY`, or KMS), with the version of the server's key that
-   sealed it (the user, 2026-12-25). So:
+   Each chat has a key of its own, made when it begins, which seals its
+   messages; that key is kept in the chat's row, sealed under the server's
+   key, the one that already keeps the Bluesky tokens (`CRYPT_LOCAL_KEY`,
+   or KMS), with the version of the server's key that sealed it (the user,
+   2026-12-25). So:
 
    | What | Why |
    | --- | --- |
-   | 1. A conversation everybody has left loses its key | Its messages can never be read again, in old backups too |
-   | 2. The server's key is changed | Only each conversation's key is sealed again, in the background, not every message |
-   | 3. A server on KMS | Asks KMS once for each conversation opened, not for each message |
+   | 1. A chat everybody has left loses its key | Its messages can never be read again, in old backups too |
+   | 2. The server's key is changed | Only each chat's key is sealed again, in the background, not every message |
+   | 3. A server on KMS | Asks KMS once for each chat opened, not for each message |
 
-   Each message is also bound to its conversation and its author as it is
-   sealed, so that nobody's words can be moved under another's name. The server's key lives outside the database, in the
-   environment or a Kubernetes secret, and there is nothing new to set
-   up. The server
-   can still read the messages while it runs; only
-   [Part 5](#part-5-encryption) stops that. The copy on the other's server
-   is theirs to keep, and the conversation says so. Kept encrypted all the
-   same (the user, 2026-12-24): many conversations never leave this
-   server, a stolen backup is the commonest leak, and it is this server's
-   copy its operator answers for.
-4. **One shape for both kinds.** A message's body is stored as a sealed
+   Each message is also bound to its chat and its author as it is sealed,
+   so that nobody's words can be moved under another's name. The server's
+   key lives outside the database, in the environment or a Kubernetes
+   secret, and there is nothing new to set up. The server can still read
+   the messages while it runs; only [Part 5](#part-5-encryption) stops
+   that. The copy on the other's server is theirs to keep, and the chat
+   says so. Kept encrypted all the same (the user, 2026-12-24): many chats
+   never leave this server, a stolen backup is the commonest leak, and it
+   is this server's copy its operator answers for.
+6. **One shape for both kinds.** A message's body is stored as a sealed
    payload with what seals it: this server's key, or MLS. Phase 4, if it
    comes, adds the second kind beside the first, with nothing to migrate;
    nothing else of it is designed before then.
-5. **Not searched on the server.** What is stored encrypted cannot be
+7. **Not searched on the server.** What is stored encrypted cannot be
    searched there; searching messages, if it comes, is on the device.
-6. **Said plainly:** where a message is written, a conversation that is
-   not encrypted end to end says so, with who can read it: the
-   administrators of this server, and of the other's server.
-7. **Safety.** A message can be reported. The person reporting picks the
+8. **Said plainly:** where a message is written, a chat that is not
+   encrypted end to end says so, with who can read it: the administrators
+   of this server, and of the other's server.
+9. **Safety.** A message can be reported. The person reporting picks the
    messages; those, up to five before them and up to 20 between them,
    are copied into the report, and that is all an administrator sees of a
-   conversation: nobody browses conversations (the user, 2026-12-25).
-8. **Kept, and deleted.** Deleting a message deletes it for everybody where
-   the network allows it, and says so where it does not (Bluesky).
-   1. **The download** of somebody's data holds each conversation they
-      are in, and always their own messages in it. Somebody else's go in
-      only when that person allows it, by a setting of their own, beside
-      who may message them: "Include my messages in other people's
-      downloads", **off by default**, given once, in advance, for every
-      conversation; nobody is asked when they join one (the user,
-      2026-12-25). Where messages are left out, the conversation keeps its
-      order and says whose are not included, so that nothing is read out
-      of its place. A request never answered is left out. A report's copy
-      is not a download, and is not affected.
-   2. **Purging an account** deletes its messages for everybody and its
-      settings; a conversation with nobody left in it goes with its key.
-      A copy in a report stays, as a case outlives what it was about.
-   3. **No archive:** leaving a conversation takes it out of one's list.
-   4. **No deletion by age yet.** When deleting old posts automatically is
-      built ([Deleting old posts](old-posts.md)), messages join it, kept
-      unless the person says otherwise; messages that disappear on a timer
-      wait until somebody asks.
-9. **Told.** By the count of unread conversations on Messages, and only
-   there: a new message is not a notification, so nothing is said twice,
-   and who messages whom stays out of the notifications (the user,
-   2026-12-25). Never emailed.
-10. **Seen.** One list of conversations, whatever their network. A
-    conversation's bubbles are tinted by its network, lightly; its header
-    shows the network's icon and name, so that colour is never the only
-    sign. A conversation encrypted end to end shows a lock and
-    "Encrypted" there.
-11. **Text and links only,** and kept that way (the user, 2026-12-25): no
+   chat: nobody browses chats (the user, 2026-12-25).
+10. **Kept, and deleted.** Deleting a message deletes it for everybody
+    where the network allows it, and says so where it does not (Bluesky).
+    1. **The download** of somebody's data holds each chat they follow,
+       and always their own messages in it. Somebody else's go in only
+       when that person allows it, by a setting of their own, beside who
+       may message them: "Include my messages in other people's
+       downloads", **off by default**, given once, in advance, for every
+       chat; nobody is asked when they join one (the user, 2026-12-25).
+       Where messages are left out, the chat keeps its order and says
+       whose are not included, so that nothing is read out of its place.
+       A request never answered is left out. A report's copy is not a
+       download, and is not affected.
+    2. **Purging an account** deletes its messages for everybody and its
+       settings; a chat with no followers left goes with its key. A copy
+       in a report stays, as a case outlives what it was about.
+    3. **No archive:** leaving a chat takes it out of one's list.
+    4. **No deletion by age yet.** When deleting old posts automatically
+       is built ([Deleting old posts](old-posts.md)), messages join it,
+       kept unless the person says otherwise.
+    5. **Disappearing messages, later,** designed with deleting old posts
+       (the user, 2026-12-25): the chat holds the timer, not each message;
+       a message past it is no longer shown, and one sweep a day deletes
+       what has passed, messages and old posts alike.
+11. **Told.** By the count of unread chats on Messages, and only there: a
+    new message is not a notification, so nothing is said twice, and who
+    messages whom stays out of the notifications (the user, 2026-12-25).
+    Never emailed.
+12. **Live.** In phase 1 the web app asks: every few seconds for the chat
+    that is open, every 30 to 60 seconds for the count, and not at all
+    while its tab is hidden. Later, if asking costs too much, the server
+    pushes them (server-sent events, `GET /messages/stream`, over Valkey).
+    Nobody is shown as typing, nor told when a message was read.
+13. **Seen.** One list of chats, whatever their network. A chat's bubbles
+    are tinted by its network, lightly; its header shows the network's
+    icon and name, so that colour is never the only sign. A chat encrypted
+    end to end shows a lock and "Encrypted" there.
+14. **Text and links only,** and kept that way (the user, 2026-12-25): no
     pictures, videos or sounds in a message. A link is a link, with no
     preview: a preview would have the server visit what a private message
     holds.
-12. **Sharing a post.** A post's Share menu has Send, to a conversation or
-    to somebody, with a line of one's own if one likes. The message holds
+15. **Sharing a post.** A post's Share menu has Send, to a chat or to
+    somebody, with a line of one's own if one likes. The message holds
     the post's address; the app shows it as the post's card, its author,
     its first picture and its opening, read by each reader with their own
     permissions. Nothing is copied into the message, so somebody who may
     not see the post sees "A post you can't see", and a deleted post's
     card goes with it. A post from another server that this server keeps
     is shown the same way; any other address stays a link.
-13. **To be decided:** beginning a group or an event from a conversation of
-    several, its people invited to it. An idea of the user's
-    (2026-12-25), planned later.
-14. **Optional.** `message-service` is optional in the recipes: a server
+16. **Suggested to each other.** Followers of the same chat may be
+    suggested to each other as people to follow (the user, 2026-12-25):
+    `recommendation-service` asks `message-service`, inside the cluster.
+    The chat is never given as the reason.
+17. **Becoming a group.** An admin may make a chat of this server's
+    people a group (the user, 2026-12-25). Its followers stay its
+    followers, its admins its admins, and its name and photo go with it.
+    1. **Told first, a day ahead.** Everybody in the chat is told in the
+       chat, and it changes 24 hours later (the user, 2026-12-25). Until
+       then any one follower may stop it, and anybody may leave, or take
+       their own messages out of what is kept.
+    2. **Kept or deleted.** The admin chooses what becomes of the
+       messages. Kept, they become one topic in the new group, the first
+       message, with the rest as its replies, each its own author's, in
+       order; seen by the group's followers and admins alone (`followers`),
+       with replies closed (`nobody`). They are made by the service, so a
+       message of 1,000 characters is kept whole as a reply. They are no
+       longer encrypted, as no post is, and the chat says so before.
+       Followers who join the group later read them too, and the chat says
+       that as well. Deleted, they go with the chat's key.
+    3. **The topic stays with the followers.** Its audience is set on the
+       topic itself, `followers`, so it stays so whatever becomes of the
+       group (the user, 2026-12-25): a post is never seen more widely than
+       its group, nor more widely than its own audience. Nobody can change
+       it, admins included, where any other post's audience can be.
+    4. **Private, and kept so.** The group can be seen by its followers
+       alone (`followers`), and it stays so: making it public would show
+       its followers to people they never chose, so it needs their
+       consent, asked in a way of its own for groups, not yet designed.
+       Until then the group's Access cannot be changed. Being private, it
+       stays out of search and suggestions for anybody who does not follow
+       it, as every followers-only group does, with nothing new to build
+       (the user, 2026-12-25).
+    5. **Then the graph.** Only now is it a profile: the group is made in
+       the graph, its follows and admins with it, and the chat is gone
+       from `message-service`, its key with it.
+18. **To be decided:** an event from a chat, its followers invited to it
+    (the user, 2026-12-25). A private group that federates, or is seen as
+    a chat on other servers: a roadmap row of its own, after phase 2. Who
+    may see something by a list of people, rather than an audience: not
+    now.
+19. **Optional.** `message-service` is optional in the recipes: a server
     that leaves it out has no messages, and says nothing of them.
 
 ## Part 4: the two networks
 
-**One network for each conversation** (the user, 2026-12-20). There are
+**One network for each chat** (the user, 2026-12-20). There are
 two kinds, never both in one:
 
 | Kind | Who can be in it | Carried by | Encrypted end to end |
 | --- | --- | --- | --- |
-| **Anahita and the fediverse** | People here, on other Anahita servers, and on other ActivityPub servers | ActivityPub, by `activitypub-service` | When it is begun as an encrypted conversation, everybody in it on Anahita ([Part 5](#part-5-encryption)) |
+| **Anahita and the fediverse** | People here, on other Anahita servers, and on other ActivityPub servers | ActivityPub, by `activitypub-service` | When it is begun as an encrypted chat, everybody in it on Anahita ([Part 5](#part-5-encryption)) |
 | **Anahita and Bluesky** | People here who have connected Bluesky, each through their own account, and people on Bluesky | Bluesky's chat, by `atproto-service` | No |
 
 Mixing them would make Anahita a bridge that speaks for people on the
@@ -219,7 +285,7 @@ two. It is roadmap row 230, its scope to be decided.
    a note addressed only to the people it names, which Mastodon and nearly
    every server show as a direct message.
 2. **In:** a note addressed to nobody but named people, somebody here among
-   them, lands as a message in the conversation it answers, or begins one,
+   them, lands as a message in the chat it answers, or begins one,
    where today it is dropped.
 3. **Groups** are loose on the fediverse: there is no conversation object,
    each note names its people, and somebody added later does not see what
@@ -242,7 +308,7 @@ passes the request on to `did:web:api.bsky.chat`.
    each connected account's log of what has changed
    (`chat.bsky.convo.getLog`), often while somebody is looking and seldom
    when not.
-3. **What Bluesky's chat allows** is what such a conversation has: a
+3. **What Bluesky's chat allows** is what a chat there has: a
    message up to 1,000 characters; deleting it for oneself alone; groups of
    up to 50, joined by a link, without pictures (since 2026-06). A group
    larger than 10 that somebody here is in is shown whole: the 10 is for
@@ -259,8 +325,8 @@ chat is not encrypted end to end, nor can anything else be read in
 Bluesky's app.
 
 **A choice, and built when it is asked for** (the user, 2026-12-24).
-Somebody starting a conversation with people on Anahita may make it an
-**encrypted conversation**; the others stay as
+Somebody starting a chat with people on Anahita may make it an
+**encrypted chat**; the others stay as
 [Part 3](#part-3-messages) has them. Only those who choose it meet keys on
 each device, a lost mobile and a backup passphrase, and a college can
 still follow up a report of harassment in the rest. Phase 4 is built when
@@ -297,7 +363,7 @@ cannot read.
 3. **Trusting the keys,** the draft's weak point: it leaves a choice
    between trusting the server, a central authority, or checking by hand.
    Anahita shows a safety number for each pair of people, to compare face
-   to face, and says plainly in the conversation when somebody's key
+   to face, and says plainly in the chat when somebody's key
    changes.
 4. **Post-quantum:** the hybrid suite MLS is adding
    (`MLS_128_MLKEM768X25519_CHACHA20POLY1305_SHA384_MLDSA44`), if OpenMLS
@@ -305,13 +371,13 @@ cannot read.
    rest.
 5. **Text and links only,** as in [Part 3](#part-3-messages): nothing
    attached, so nothing to encrypt beside the messages.
-6. **No falling back.** When somebody in a conversation cannot have
+6. **No falling back.** When somebody in a chat cannot have
    encryption end to end (their server does not have it), the
-   conversation says so and asks before it sends without it.
+   chat says so and asks before it sends without it.
 7. **Said plainly:** the web app comes from the server it keeps the
    messages from, a known limit of encryption in a web app; a mobile app
    (`anahita-mobile`) does better.
-8. **Reports** of an encrypted conversation carry only what the person who
+8. **Reports** of an encrypted chat carry only what the person who
    reports chooses to send, decrypted on their device.
 9. **Germ** (https://github.com/germ-network/autonomous-comm-protocol)
    brings messages encrypted end to end to Bluesky on MLS, and has an
@@ -345,7 +411,7 @@ written protocol; if Sup takes up MLS over ActivityPub,
 
 ## Out of scope
 
-1. Conversations that mix the fediverse and Bluesky: roadmap row 230.
+1. Chats that mix the fediverse and Bluesky: roadmap row 230.
 2. Germ, for now ([Part 5](#part-5-encryption)).
 3. Sup, for now ([Part 6](#part-6-sup)).
 4. Mastodon's client API as a whole.
@@ -358,10 +424,10 @@ written protocol; if Sup takes up MLS over ActivityPub,
 
 | Phase | What | Sessions |
 | --- | --- | --- |
-| 1 | `message-service`: messages here, text and links, consent and requests, the unread count, reports, kept encrypted under a key for each conversation; sharing a post; the web app's list and conversations; optional in the recipes | 4–5 |
+| 1 | `message-service`: chats with followers and admins, an invite link, text and links, consent and requests, the unread count, reports, kept encrypted under a key for each chat; sharing a post; becoming a group; the web app's list and chats; optional in the recipes | 5–6 |
 | 2 | The fediverse: private mentions in and out | 2 |
 | 3 | Bluesky: its chat in and out, and connecting again with messages allowed | 2–3 |
-| 4 | Encrypted conversations, end to end, between people on Anahita, its design written first | 10–15 |
+| 4 | Encrypted chats, end to end, between people on Anahita, its design written first | 10–15 |
 
 Phases 1 to 3 are built now and can be released on their own. Phase 4
 waits until an operator asks for it, and the user says when.
