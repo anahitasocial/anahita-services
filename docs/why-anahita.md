@@ -4,7 +4,7 @@ Anahita is a social software platform organizations use to foster community
 engagement in settings such as colleges and universities, newsrooms,
 libraries, research groups, or non-governmental organizations. In higher
 education it is for academic departments, professors and researchers, and
-adult education, not for students' own social life.
+adult education.
 
 Anahita servers communicate with each other and the global network of
 social networks, blogs, and online forums that utilize either ActivityPub or
@@ -15,9 +15,10 @@ moderation policies. Key concepts in Anahita's design philosophy include:
 ## Contents
 
 1. [The principles](#the-principles)
-2. [Two networks, not a third](#two-networks-not-a-third)
-3. [Everything is a node](#everything-is-a-node)
-4. [Further reading](#further-reading)
+2. [In higher education](#in-higher-education)
+3. [Two networks, not a third](#two-networks-not-a-third)
+4. [Everything is a node](#everything-is-a-node)
+5. [Further reading](#further-reading)
 
 ## The principles
 
@@ -50,6 +51,29 @@ Each has a cost. A chronological feed asks people to choose whom to follow
 with care. Without tracking, there is less to tell an operator how the server
 is used. Without ranking by engagement, a lively post does not reach
 strangers on its own. These are costs Anahita chooses to pay.
+
+## In higher education
+
+Anahita is for the people who teach and do research in colleges and
+universities, and for adult education.
+
+What a department does with it:
+
+1. **Its news and events.** A channel posts as the department, and events
+   say what is on: seminars, defences, open days.
+2. **Research in progress.** A research group writes notes and articles,
+   cites its own and others' work, and gathers what it learns in
+   collections.
+3. **Lectures and readings.** Audio and video with captions, and reading
+   lists kept as collections.
+4. **Continuing and adult education.** A group for each course or cohort,
+   and an event for each session.
+5. **Colleagues elsewhere.** Professors and researchers follow, and are
+   followed by, colleagues on other servers.
+6. **A closed circle.** A server for its members only
+   ([Privacy of the installation](configuration.md#privacy-of-the-installation)),
+   or one that federates only with partner universities
+   ([Only chosen servers](federation.md#only-chosen-servers)).
 
 ## Two networks, not a third
 
