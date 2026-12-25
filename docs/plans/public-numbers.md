@@ -1,4 +1,4 @@
-# A server in numbers (roadmap row 171)
+# A server's numbers and cost (roadmap row 171)
 
 Asked for by the user on 2026-11-22, after counting banu.io: 29,224 nodes
 and 10,917 edges, about a thousand arriving a day, for nine people, on one
