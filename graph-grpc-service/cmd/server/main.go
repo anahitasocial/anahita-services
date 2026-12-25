@@ -74,6 +74,11 @@ func main() {
 	// request that added to them, under the sweeper's own lock. See
 	// actorHandler.RequestPurge.
 
+	// The server's numbers, for NodeInfo (roadmap row 233 of anahita-web):
+	// counted now and every hour, in memory, by each copy for itself. A few
+	// counts an hour, unlike a sweep, which must run once.
+	go handlers.KeepCounting(hEnv)
+
 	// start the gRPC server
 	if err := startGrpcServer(h); err != nil {
 		log.Fatalf("Failed to serve: %v", err)

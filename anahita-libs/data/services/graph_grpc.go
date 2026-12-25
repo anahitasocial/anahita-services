@@ -40,6 +40,9 @@ type GraphGRPCInterface interface {
 	TrendingItems(req *GraphTrendingRequest) ([]*TrendingItem, error)
 	// ReadInstance is what the instance offers (roadmap row 139).
 	ReadInstance() (*Offered, error)
+	// ReadServerStats is what the server holds and handles, as the graph
+	// last counted it (roadmap row 233 of anahita-web).
+	ReadServerStats() (*ServerStats, error)
 	// SuggestCollections is which of a profile's collections suit a post,
 	// the best first (roadmap row 66).
 	SuggestCollections(ownerID, postID int64, nodeType string, viewer *entities.Viewer, limit uint32) ([]int64, error)
@@ -390,6 +393,56 @@ func (srv *GraphGRPC) ReadInstance() (*Offered, error) {
 		return nil, err
 	}
 	return &Offered{Profiles: r.GetProfiles(), Posts: r.GetPosts()}, nil
+}
+
+// ServerStats is what the server holds and handles (roadmap row 233 of
+// anahita-web), for NodeInfo's metadata.stats. Local is this server's;
+// Fediverse and Bluesky are those it keeps from other servers.
+type ServerStats struct {
+	PeopleLocal, PeopleFediverse, PeopleBluesky          uint64
+	GroupsLocal, GroupsFediverse                         uint64
+	EventsLocal, EventsFediverse                         uint64
+	EventsComingUpLocal, EventsComingUpFediverse         uint64
+	ActiveMonthLocal, ActiveMonthElsewhere               uint64
+	Nodes, Edges                                         uint64
+	LastMonthItems, LastMonthFediverse, LastMonthBluesky uint64
+	// When it was counted; zero before the first count.
+	CountedAt time.Time
+}
+
+// ReadServerStats implements GraphGRPCInterface. With no graph to ask, or
+// before its first count, nil.
+func (srv *GraphGRPC) ReadServerStats() (*ServerStats, error) {
+	client, err := srv.getClient()
+	if err != nil || client == nil {
+		return nil, err
+	}
+	r, err := client.ReadServerStats(context.Background(), &graphpb.ReadServerStatsRequest{})
+	if err != nil {
+		return nil, err
+	}
+	if r.GetCountedAt() == 0 {
+		return nil, nil
+	}
+	return &ServerStats{
+		PeopleLocal:             r.GetPeopleLocal(),
+		PeopleFediverse:         r.GetPeopleFediverse(),
+		PeopleBluesky:           r.GetPeopleBluesky(),
+		GroupsLocal:             r.GetGroupsLocal(),
+		GroupsFediverse:         r.GetGroupsFediverse(),
+		EventsLocal:             r.GetEventsLocal(),
+		EventsFediverse:         r.GetEventsFediverse(),
+		EventsComingUpLocal:     r.GetEventsComingUpLocal(),
+		EventsComingUpFediverse: r.GetEventsComingUpFediverse(),
+		ActiveMonthLocal:        r.GetActiveMonthLocal(),
+		ActiveMonthElsewhere:    r.GetActiveMonthElsewhere(),
+		Nodes:                   r.GetNodes(),
+		Edges:                   r.GetEdges(),
+		LastMonthItems:          r.GetLastMonthItems(),
+		LastMonthFediverse:      r.GetLastMonthFediverse(),
+		LastMonthBluesky:        r.GetLastMonthBluesky(),
+		CountedAt:               time.Unix(r.GetCountedAt(), 0).UTC(),
+	}, nil
 }
 
 // SuggestCollections implements GraphGRPCInterface. With no graph to ask,

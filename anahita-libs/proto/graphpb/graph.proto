@@ -171,6 +171,33 @@ message ReadInstanceResponse {
     repeated string posts = 2;
 }
 
+// What the server holds and handles (roadmap row 233 of anahita-web), for
+// NodeInfo's metadata.stats: counted every hour by the graph, never on a
+// request. Here (local) and of other servers, by network; active this
+// month; everything kept; and the last 30 days' items and what was sent.
+// counted_at is when, in seconds since 1970; 0 before the first count.
+message ReadServerStatsRequest {}
+
+message ReadServerStatsResponse {
+    uint64 people_local = 1;
+    uint64 people_fediverse = 2;
+    uint64 people_bluesky = 3;
+    uint64 groups_local = 4;
+    uint64 groups_fediverse = 5;
+    uint64 events_local = 6;
+    uint64 events_fediverse = 7;
+    uint64 events_coming_up_local = 8;
+    uint64 events_coming_up_fediverse = 9;
+    uint64 active_month_local = 10;
+    uint64 active_month_elsewhere = 11;
+    uint64 nodes = 12;
+    uint64 edges = 13;
+    uint64 last_month_items = 14;
+    uint64 last_month_fediverse = 15;
+    uint64 last_month_bluesky = 16;
+    int64 counted_at = 17;
+}
+
 // Which of a profile's collections suit a post, for Add to collection
 // (docs/plans/done/collections.md, decision 52): those holding posts with its
 // hashtags first, then those holding its author's posts, the viewer's most
@@ -200,4 +227,5 @@ service GraphService {
     rpc Trending(TrendingRequest) returns (TrendingResponse);
     rpc ReadInstance(ReadInstanceRequest) returns (ReadInstanceResponse);
     rpc SuggestCollections(SuggestCollectionsRequest) returns (SuggestCollectionsResponse);
+    rpc ReadServerStats(ReadServerStatsRequest) returns (ReadServerStatsResponse);
 }
