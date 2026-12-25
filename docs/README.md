@@ -567,6 +567,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
+| [A server in numbers](plans/server-in-numbers.md) | 233 | planned 2026-12-24, its two choices settled; next to build |
 | [Appealing a moderation decision](plans/done/appeals.md) | row 158 | done 2026-12-24: the administrators' decisions told with their reason, a post they delete held for `APPEAL_DAYS` (20), one appeal each from Settings › Decisions or the sign-in page, answered in Administration › Reports, an accepted one undoing the decision; a group's removal told to its author, never appealed |
 | [A moderation log](plans/done/moderation-log.md) | row 232 | done 2026-12-24: what administrators do to profiles, posts, reports, sign-ups and servers, kept for good in `moderation_log`, started from what was recorded already; `GET /moderation-log` for every administrator, and a Log tab under Administration |
 | [Unlisted posts from other servers](plans/done/unlisted.md) | row 229 | done 2026-12-24: a post from the fediverse addressed to everybody only in `cc` kept as unlisted; left out of custom feeds, Explore, a hashtag's and a location's posts and search for whoever does not follow its author, and out of trending, related posts and a timeline's gathering for everybody |
