@@ -150,8 +150,25 @@ code stays in the services that are theirs.
    are copied into the report, and that is all an administrator sees of a
    conversation: nobody browses conversations (the user, 2026-12-25).
 8. **Kept, and deleted.** Deleting a message deletes it for everybody where
-   the network allows it, and says so where it does not (Bluesky). Messages
-   are in the download of somebody's data.
+   the network allows it, and says so where it does not (Bluesky).
+   1. **The download** of somebody's data holds each conversation they
+      are in, and always their own messages in it. Somebody else's go in
+      only when that person allows it, by a setting of their own, beside
+      who may message them: "Include my messages in other people's
+      downloads", **off by default**, given once, in advance, for every
+      conversation; nobody is asked when they join one (the user,
+      2026-12-25). Where messages are left out, the conversation keeps its
+      order and says whose are not included, so that nothing is read out
+      of its place. A request never answered is left out. A report's copy
+      is not a download, and is not affected.
+   2. **Purging an account** deletes its messages for everybody and its
+      settings; a conversation with nobody left in it goes with its key.
+      A copy in a report stays, as a case outlives what it was about.
+   3. **No archive:** leaving a conversation takes it out of one's list.
+   4. **No deletion by age yet.** When deleting old posts automatically is
+      built ([Deleting old posts](old-posts.md)), messages join it, kept
+      unless the person says otherwise; messages that disappear on a timer
+      wait until somebody asks.
 9. **Told.** By the count of unread conversations on Messages, and only
    there: a new message is not a notification, so nothing is said twice,
    and who messages whom stays out of the notifications (the user,
