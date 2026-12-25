@@ -8801,7 +8801,7 @@
         "type": "object"
       },
       "message.SettingsResponse": {
-        "description": "SettingsResponse is who may message the viewer.",
+        "description": "SettingsResponse is who may message the viewer, and whether their messages go in other people's downloads.",
         "properties": {
           "allow": {
             "description": "Their choice.",
@@ -8816,10 +8816,15 @@
               "array",
               "null"
             ]
+          },
+          "in_downloads": {
+            "description": "Whether the messages they write go in the downloads of the others in their conversations; false unless they said so.",
+            "type": "boolean"
           }
         },
         "required": [
           "allow",
+          "in_downloads",
           "choices"
         ],
         "type": "object"
@@ -34194,7 +34199,7 @@
             ]
           }
         ],
-        "summary": "Who may message the viewer",
+        "summary": "Who may message the viewer, and whether their messages go in downloads",
         "tags": [
           "message-service"
         ],
@@ -34202,7 +34207,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "Conversations they are in already stay as they are.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "description": "`allow`, `in_downloads` or both; what is left out stays as it was, and with neither the answer is 400. Conversations they are in already stay as they are. `in_downloads` lets the messages they write go in the downloads of the others in their conversations; it is false, and they are left out there, unless they say so.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
         "operationId": "putMessagesSettings",
         "requestBody": {
           "content": {
@@ -34218,11 +34223,12 @@
                       "nobody"
                     ],
                     "type": "string"
+                  },
+                  "in_downloads": {
+                    "description": "Whether the messages they write go in the downloads of the others in their conversations; false, the default, leaves them out there.",
+                    "type": "boolean"
                   }
                 },
-                "required": [
-                  "allow"
-                ],
                 "type": "object"
               }
             }
@@ -34241,7 +34247,7 @@
             "description": "OK"
           },
           "400": {
-            "description": "the request is not well formed, or a value in it is not one it may be"
+            "description": "neither choice, or one that is not offered"
           },
           "401": {
             "description": "no token, or one that has expired"
@@ -34257,7 +34263,7 @@
             ]
           }
         ],
-        "summary": "Choose who may message the viewer",
+        "summary": "Choose who may message the viewer, and whether their messages go in downloads",
         "tags": [
           "message-service"
         ],

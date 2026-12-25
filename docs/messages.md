@@ -25,9 +25,10 @@ The routes are in the API reference:
 5. [Reading, leaving and deleting](#reading-leaving-and-deleting)
 6. [Blocks](#blocks)
 7. [Reports](#reports)
-8. [A server without messages](#a-server-without-messages)
-9. [Limits and settings](#limits-and-settings)
-10. [Where the code is](#where-the-code-is)
+8. [Downloads and purging](#downloads-and-purging)
+9. [A server without messages](#a-server-without-messages)
+10. [Limits and settings](#limits-and-settings)
+11. [Where the code is](#where-the-code-is)
 
 ## Who may message whom
 
@@ -140,6 +141,28 @@ messages by picking them, at most 10, all that person's: `POST
    conversation: nobody browses conversations.
 4. **The person reported is not told,** as with any report.
 
+## Downloads and purging
+
+1. **In a download** ([Download your data](data-export.md)): each
+   conversation somebody took part in, a request never answered left out,
+   with their own messages always. Somebody else's go in only where that
+   person allows it, with `in_downloads` in their settings: **off by
+   default**, set once, for every conversation. Nobody is asked when they
+   join one. Where messages are left out, the download keeps their place
+   and says whose they were: "Not included: 2 messages from Dax, who
+   chose not to". The import-export worker asks message-service for them
+   on port 8443 (`servicecalls.ConversationsPath`,
+   `ConversationMessagesPath`); they are opened there, and are not
+   encrypted in the archive, which is the person's own copy.
+2. **Purging an account** ([Account lifecycle](account-lifecycle.md))
+   deletes every message it wrote, for everybody, takes it out of every
+   conversation, and deletes its settings. A conversation with nobody left
+   in it goes, with its key. message-service hears the purge
+   (`node.actor.person-service.person.purged.v1`). A copy of its messages
+   in a report stays, as a case outlives what it was about.
+3. **No archive, and no deletion by age.** Leaving a conversation takes it
+   out of one's list. Messages are not deleted for being old.
+
 ## A server without messages
 
 message-service is optional. A server without it scales it to none and says
@@ -162,6 +185,11 @@ that it shows none on a server older than them.
 | Conversations begun | 20 an hour, for each person |
 | Messages written | 30 a minute, for each person |
 
+Each person's settings, `GET` and `PUT /messages/settings`: `allow`, who
+may message them ([Who may message whom](#who-may-message-whom)), and
+`in_downloads`, whether their messages go in other people's downloads,
+false unless they say so.
+
 message-service reads `DSN`, Valkey's settings (for the counts), the
 graph's and the file service's addresses, and the server's key:
 `CRYPT_BACKEND`, `CRYPT_LOCAL_KEY`, `AWS_KMS_KEY_ID` and `CRYPT_KMS_REGION`,
@@ -181,5 +209,7 @@ messages.
 | Sealing and the keys kept open | `message-service/seal/seal.go`; `anahita-libs/crypt/keys.go` |
 | The tables | `migration-job/migrations/20261225000001_messages.sql` |
 | The scopes | `anahita-libs/constants/oauth_scopes.go`; `migration-job/migrations/20261225000002_messages_scopes.sql` |
+| Downloads | `message-service/cmd/api/handlers/internal.go` (`conversationMessages`); `import-export-service/archive/messages.go`, `import-export-service/worker/messages.go` |
+| Purging | `message-service/cmd/api/handlers/events.go`; `message-service/data/repositories/conversations.go` (`Purge`) |
 | Reports | `message-service/cmd/api/handlers/internal.go`; `abuse-report-service/cmd/api/handlers/reports.go` (`reportedMessages`) |
 | Whether a server has messages | `graph-grpc-service/data/actor_features/instance.go` (`ServicesOff`), `auth-service/cmd/api/handlers/node_info.go` |

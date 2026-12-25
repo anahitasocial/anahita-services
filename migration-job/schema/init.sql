@@ -2053,6 +2053,9 @@ CREATE TABLE IF NOT EXISTS message_settings (
     `person_id` bigint unsigned NOT NULL,
     -- 'following', 'following_followers', 'anyone' or 'nobody'.
     `allow` varchar(24) NOT NULL,
+    -- Whether their messages go in the downloads of the others in their
+    -- conversations: not unless they say so.
+    `in_downloads` tinyint(1) NOT NULL DEFAULT 0,
     `updated_at` datetime NOT NULL,
     PRIMARY KEY (`person_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

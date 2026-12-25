@@ -33,6 +33,12 @@ func main() {
 	}
 
 	transfers := services.NewFileTransfersGRPC(config)
+	// The installation's own calls: imports, and conversations for a
+	// download (anahita-web row 123).
+	calls, err := servicecalls.NewClient(time.Minute)
+	if err != nil {
+		log.Fatalf("the certificates for calling the other services: %v", err)
+	}
 	w := &worker.Worker{
 		Exports: repositories.NewExports(db),
 		Source: &worker.GraphSource{
@@ -43,6 +49,12 @@ func main() {
 			Edges:   services.NewGraphEdgeGRPC(config),
 			// The servers each person blocked (roadmap row 152).
 			ServerBlocks: services.NewSocialgraphServerBlockGRPC(config),
+		},
+		Messages: &worker.MessageSource{
+			Calls:    calls,
+			Host:     hostOr("MESSAGE_INTERNAL_HOST", "message-service"),
+			Instance: services.NewGraphGRPC(config),
+			Graph:    services.NewGraphNodeGRPC(config),
 		},
 		Files:     &worker.StoredFiles{Transfers: transfers},
 		Transfers: transfers,
@@ -58,10 +70,6 @@ func main() {
 	defer stop()
 
 	// Imports, beside the exports (roadmap row 124): a line a second.
-	calls, err := servicecalls.NewClient(time.Minute)
-	if err != nil {
-		log.Fatalf("the certificates for calling the other services: %v", err)
-	}
 	importer := &worker.Importer{
 		Imports: repositories.NewImports(db),
 		Acts: &worker.GraphActs{

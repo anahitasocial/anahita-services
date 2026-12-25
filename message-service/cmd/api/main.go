@@ -53,6 +53,13 @@ func main() {
 
 	NewRoutes(h, authorize).Init(e)
 
+	// A person purged takes their messages with them.
+	go func() {
+		if err := listen(h, config); err != nil {
+			log.Panic(err)
+		}
+	}()
+
 	// The messages somebody reports, for abuse-report-service, on a port
 	// the gateway never routes.
 	go func() {

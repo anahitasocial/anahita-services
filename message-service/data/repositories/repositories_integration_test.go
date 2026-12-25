@@ -189,13 +189,19 @@ func TestSettings(t *testing.T) {
 	if allow, _ := r.Allow(ctx, naomi); allow != constants.AllowFollowing {
 		t.Fatalf("default %q", allow)
 	}
-	if err := r.Edit(ctx, naomi, constants.AllowNobody); err != nil {
+	if in, _ := r.InDownloads(ctx, []int64{naomi}); in[naomi] {
+		t.Fatal("in other people's downloads by default")
+	}
+	if err := r.Edit(ctx, naomi, Setting{Allow: constants.AllowNobody}); err != nil {
 		t.Fatal(err)
 	}
-	_ = r.Edit(ctx, naomi, constants.AllowAnyone)
+	_ = r.Edit(ctx, naomi, Setting{Allow: constants.AllowAnyone, InDownloads: true})
 	allows, err := r.Allows(ctx, []int64{naomi, amos})
 	if err != nil || allows[naomi] != constants.AllowAnyone || allows[amos] != constants.AllowFollowing {
 		t.Fatalf("allows %v: %v", allows, err)
+	}
+	if in, _ := r.InDownloads(ctx, []int64{naomi, amos}); !in[naomi] || in[amos] {
+		t.Fatalf("in downloads %v", in)
 	}
 	_ = r.Delete(ctx, naomi)
 	if allow, _ := r.Allow(ctx, naomi); allow != constants.AllowFollowing {

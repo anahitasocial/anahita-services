@@ -38,8 +38,10 @@ type Remover interface {
 
 // Worker does the work on one export at a time.
 type Worker struct {
-	Exports   repositories.ExportsInterface
-	Source    archive.Source
+	Exports repositories.ExportsInterface
+	Source  archive.Source
+	// Their conversations, from message-service; nil for none.
+	Messages  archive.MessageSource
 	Files     archive.Files
 	Transfers services.FileTransfersInterface
 	Remover   Remover
@@ -125,6 +127,7 @@ func (w *Worker) make(ctx context.Context, export *repositories.Export, key stri
 
 	builder := &archive.Builder{
 		Source:   w.Source,
+		Messages: w.Messages,
 		Files:    w.Files,
 		WebURL:   w.WebURL,
 		SiteName: w.SiteName,

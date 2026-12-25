@@ -3,7 +3,10 @@ package handlers
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"net/http"
+	"net/http/httptest"
+	"strconv"
 	"testing"
 	"time"
 
@@ -113,5 +116,78 @@ func TestAReportCarriesWhatWasPickedAndFiveBefore(t *testing.T) {
 		if _, status, _ := h.excerpt(ctx, asked); status == http.StatusOK {
 			t.Errorf("%s: answered", name)
 		}
+	}
+}
+
+func (s *stored) MessagesAfter(_ context.Context, _, afterID int64, limit uint64) ([]*entities.Message, error) {
+	list := []*entities.Message{}
+	for _, m := range s.messages {
+		if m.ID > afterID && uint64(len(list)) < limit {
+			list = append(list, m)
+		}
+	}
+	return list, nil
+}
+
+// choices is who lets their messages go in other people's downloads.
+type choices struct {
+	repositories.SettingsInterface
+	in map[int64]bool
+}
+
+func (c *choices) InDownloads(_ context.Context, ids []int64) (map[int64]bool, error) {
+	return c.in, nil
+}
+
+// THE RULE THIS GUARDS: a download holds one's own messages always, and
+// somebody else's only by their choice; theirs are withheld otherwise, in
+// their place, with no words.
+func TestADownloadHoldsOthersMessagesOnlyByTheirChoice(t *testing.T) {
+	server, _ := crypt.NewLocalCrypt("0123456789abcdef0123456789abcdef")
+	keys := seal.NewKeyring(server)
+	sealed, version, key, _ := keys.New()
+	const naomi, amos = 10, 20
+	c := &entities.Conversation{ID: 1, SealedKey: sealed, KeyVersion: version, Members: []*entities.Member{
+		{PersonID: naomi, State: constants.StateAccepted},
+		{PersonID: amos, State: constants.StateAccepted},
+	}}
+	repo := &stored{c: c}
+	for i, author := range []int64{naomi, amos, naomi} {
+		body, _ := seal.Seal(key, c.ID, author, entities.Body{Text: "words"})
+		repo.messages = append(repo.messages, &entities.Message{ID: int64(i + 1), ConversationID: 1, AuthorID: author, Body: body})
+	}
+	settings := &choices{in: map[int64]bool{}}
+	h := &InternalHandler{Env: &Env{Conversations: repo, Settings: settings, Keys: keys}}
+
+	read := func(person int64) []servicecalls.ExcerptMessage {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodGet, servicecalls.ConversationMessagesPath+
+			"?person_id="+strconv.FormatInt(person, 10)+"&conversation_id=1&after=0", nil)
+		h.Routes().ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("answered %d: %s", rec.Code, rec.Body.String())
+		}
+		var list []servicecalls.ExcerptMessage
+		_ = json.Unmarshal(rec.Body.Bytes(), &list)
+		return list
+	}
+
+	list := read(naomi)
+	if len(list) != 3 || list[0].Text != "words" || !list[1].Withheld || list[1].Text != "" || list[2].Text != "words" {
+		t.Fatalf("Naomi's download, Amos not asked: %+v", list)
+	}
+	settings.in[amos] = true
+	if list := read(naomi); list[1].Withheld || list[1].Text != "words" {
+		t.Errorf("Amos allowed it: %+v", list[1])
+	}
+	if list := read(amos); !list[0].Withheld || list[1].Withheld {
+		t.Errorf("Amos's download, Naomi not asked: %+v", list)
+	}
+
+	rec := httptest.NewRecorder()
+	h.Routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, servicecalls.ConversationMessagesPath+"?person_id=30&conversation_id=1", nil))
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("somebody not in it: %d", rec.Code)
 	}
 }

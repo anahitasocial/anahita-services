@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"sort"
+	"strconv"
 
 	an_entities "anahita-libs/data/entities"
 	"anahita-libs/servicecalls"
@@ -21,11 +22,118 @@ type InternalHandler struct {
 	*Env
 }
 
-// Routes are abuse-report-service asking for the messages somebody reports.
+// Routes are abuse-report-service asking for the messages somebody
+// reports, and import-export-worker for a person's conversations, for
+// their download.
 func (h *InternalHandler) Routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST "+servicecalls.MessagesPath, h.reported)
+	mux.HandleFunc("GET "+servicecalls.ConversationsPath, h.conversations)
+	mux.HandleFunc("GET "+servicecalls.ConversationMessagesPath, h.conversationMessages)
 	return mux
+}
+
+// number is a whole number from the query, 0 when there is none.
+func number(r *http.Request, name string) int64 {
+	n, _ := strconv.ParseInt(r.URL.Query().Get(name), 10, 64)
+	return max(n, 0)
+}
+
+// pageOf is the limit asked for, at most MaxPageSize.
+func pageOf(r *http.Request) uint64 {
+	limit := number(r, "limit")
+	if limit <= 0 || limit > constants.MaxPageSize {
+		limit = constants.MaxPageSize
+	}
+	return uint64(limit)
+}
+
+// conversations answers a page of the conversations a person is in, for
+// their download: those they took part in, not a request they never
+// answered, nor one they declined or left.
+func (h *InternalHandler) conversations(w http.ResponseWriter, r *http.Request) {
+	person := number(r, "person_id")
+	if person == 0 {
+		servicecalls.Answer(w, http.StatusBadRequest, 0, "malformed")
+		return
+	}
+	list, err := h.Conversations.Browse(r.Context(), person, constants.StateAccepted, pageOf(r), uint64(number(r, "offset")))
+	if err != nil {
+		log.Println(err)
+		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
+		return
+	}
+	answer := make([]servicecalls.Conversation, 0, len(list))
+	for _, c := range list {
+		people := []int64{}
+		for _, m := range c.Members {
+			if m.PersonID != person {
+				people = append(people, m.PersonID)
+			}
+		}
+		answer = append(answer, servicecalls.Conversation{
+			ID: c.ID, Network: c.Network, People: people, CreatedAt: c.CreatedAt,
+		})
+	}
+	servicecalls.AnswerJSON(w, answer)
+}
+
+// conversationMessages answers a page of a conversation's messages, oldest
+// first, for a person's download: their own always; somebody else's only
+// when that person lets theirs go in other people's downloads, and
+// otherwise withheld, its words and its post left out; and none of
+// anybody the person blocks, whose messages they do not read.
+func (h *InternalHandler) conversationMessages(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	person := &an_entities.Viewer{ID: number(r, "person_id")}
+	if person.ID == 0 {
+		servicecalls.Answer(w, http.StatusBadRequest, 0, "malformed")
+		return
+	}
+	c, member, status := h.conversation(ctx, number(r, "conversation_id"), person)
+	if c == nil || member.State != constants.StateAccepted {
+		if status == 0 {
+			status = http.StatusNotFound
+		}
+		servicecalls.Answer(w, status, 0, "not_found")
+		return
+	}
+	page, err := h.Conversations.MessagesAfter(ctx, c.ID, number(r, "after"), pageOf(r))
+	if err != nil {
+		log.Println(err)
+		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
+		return
+	}
+	allowed, err := h.Settings.InDownloads(ctx, c.PersonIDs())
+	if err != nil {
+		log.Println(err)
+		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
+		return
+	}
+	hidden := h.hidden(c, person)
+
+	answer := make([]servicecalls.ExcerptMessage, 0, len(page))
+	for _, m := range page {
+		if hidden[m.AuthorID] {
+			continue
+		}
+		item := servicecalls.ExcerptMessage{ID: m.ID, AuthorID: m.AuthorID, CreatedAt: m.CreatedAt}
+		if m.AuthorID != person.ID && !allowed[m.AuthorID] {
+			item.Withheld = true
+			answer = append(answer, item)
+			continue
+		}
+		opened := h.open(c, m)
+		if opened == nil {
+			continue
+		}
+		item.Text = opened.Text
+		if opened.Post != nil {
+			item.PostID = opened.Post.ID
+		}
+		answer = append(answer, item)
+	}
+	servicecalls.AnswerJSON(w, answer)
 }
 
 // reported answers the messages a person picked to report, up to

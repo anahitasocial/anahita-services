@@ -36,6 +36,12 @@ Releases before v1.0.17 are described on GitHub, under
   issued by cert-manager when `k8s/base/grpc-tls.yml` is applied; in
   docker-compose, `make up` makes the development certificate again to
   name it.
+- Messages in a person's download: each conversation they took part in,
+  their own messages always, and somebody else's only where that person
+  allows it with `in_downloads`, a new setting of theirs, off by default;
+  where they are left out, the download says so in their place. Purging
+  an account deletes its messages and its settings for messages.
+  **Upgrading:** one migration adds `message_settings.in_downloads`.
 
 ### Fixed
 

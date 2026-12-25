@@ -103,6 +103,9 @@ type Builder struct {
 	Site site.Addresses
 	// The site's name, for the page's heading.
 	SiteName string
+	// Where their conversations are read from; nil for none (anahita-web
+	// row 123).
+	Messages MessageSource
 	// Asked now and then: true to give up.
 	Stopped func() bool
 	Now     func() time.Time
@@ -112,6 +115,8 @@ type Builder struct {
 type Summary struct {
 	Posts int
 	Files int
+	// Messages, theirs and those of the others in their conversations.
+	Messages int
 	// Files a post names that storage did not have. Left out, and counted,
 	// so that one missing picture does not cost somebody their archive.
 	Missing int
@@ -401,6 +406,10 @@ func (b *Builder) Write(ctx context.Context, w io.Writer, personID int64) (*Summ
 	}
 	page.BlockedServers = servers
 	if err := writeJSON(z, "data/blocked_servers.json", servers); err != nil {
+		return nil, err
+	}
+
+	if err := b.writeMessages(z, personID, page, summary); err != nil {
 		return nil, err
 	}
 

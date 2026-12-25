@@ -30,7 +30,9 @@ type pageData struct {
 	BlockedServers []string
 	Liked          []*Ref
 	Saved          []*Ref
-	Summary        *Summary
+	// Their conversations, with the messages in them (anahita-web row 123).
+	Conversations []*Conversation
+	Summary       *Summary
 }
 
 // Profile is the profile as it is in data/profile.json.
@@ -231,13 +233,14 @@ anywhere: it works with no connection.
   outbox.json          the posts, as ActivityStreams: the form other
                        fediverse software reads
   media/               the pictures and videos posted, in a folder for each
-                       post, and the profile's own pictures
+                       post, and the profile's own pictures%s
 
 %d posts and %d files. %s
 
 What other people wrote is not here, apart from the names of what was
-replied to, reposted, liked and saved. Posts that were removed are not here.
-`, name, page.Site, page.Made.Format("2 January 2006, 15:04 UTC"), page.Summary.Posts, page.Summary.Files, missing(page.Summary))
+replied to, reposted, liked and saved, and the messages of those who let
+theirs go in other people's downloads. Posts that were removed are not here.
+`, name, page.Site, page.Made.Format("2 January 2006, 15:04 UTC"), messageFiles(page), page.Summary.Posts, page.Summary.Files, missing(page.Summary))
 }
 
 func missing(summary *Summary) string {
@@ -294,6 +297,7 @@ var pageTemplate = template.Must(template.New("index").Funcs(template.FuncMap{
   <nav>
     <a href="#posts">Posts</a><a href="#following">Following</a><a href="#followers">Followers</a>
     <a href="#liked">Liked</a><a href="#saved">Saved</a><a href="#blocked">Blocked</a><a href="#muted">Muted</a>
+    {{if .Conversations}}<a href="#messages">Messages</a>{{end}}
   </nav>
 </header>
 
@@ -328,6 +332,28 @@ var pageTemplate = template.Must(template.New("index").Funcs(template.FuncMap{
 <h2 id="saved">Saved ({{len .Saved}})</h2>{{template "refs" .Saved}}
 <h2 id="blocked">Blocked ({{len .Blocked}})</h2>{{template "refs" .Blocked}}
 <h2 id="muted">Muted ({{len .Muted}})</h2>{{template "refs" .Muted}}
+
+{{if .Conversations}}
+<h2 id="messages">Messages ({{len .Conversations}} conversations)</h2>
+<p class="muted">Your own messages, and those of the people who let theirs go in other people's downloads.</p>
+{{range .Conversations}}
+<article>
+  <h3 dir="auto">{{.Names}}</h3>
+  {{range .Lines}}
+    {{if .Message}}
+    <p dir="auto"><span class="muted">{{template "author" .Message.Author}} · {{date .Message.CreatedAt}}</span><br>
+      {{.Message.Text}}
+      {{if .Message.Post}}<br><a href="{{.Message.Post.URL}}">{{if .Message.Post.Name}}{{.Message.Post.Name}}{{else}}A post{{end}}</a>{{end}}
+      {{if .Message.SharedHidden}}<br><span class="muted">A post you can't see</span>{{end}}</p>
+    {{else}}
+    <p class="muted">Not included: {{.Withheld}} {{if eq .Withheld 1}}message{{else}}messages{{end}} from {{template "author" .Author}}, who chose not to</p>
+    {{end}}
+  {{end}}
+</article>
+{{end}}
+{{end}}
+
+{{define "author"}}{{if .Name}}{{.Name}}{{else if .Alias}}@{{.Alias}}{{else}}Somebody no longer here{{end}}{{end}}
 </main>
 </body>
 </html>
@@ -339,4 +365,19 @@ func writePage(z *zip.Writer, page *pageData) error {
 		return err
 	}
 	return pageTemplate.Execute(out, page)
+}
+
+// messageFiles is what README.txt says of the conversations, when there
+// are any.
+func messageFiles(page *pageData) string {
+	if len(page.Conversations) == 0 {
+		return ""
+	}
+	return fmt.Sprintf(`
+  data/conversations.json  the %d conversations you are in, and who else is
+                       in each
+  data/messages.ndjson the %d messages in them, one on each line: yours,
+                       and those of the people who let theirs go in other
+                       people's downloads; of anybody else, only that a
+                       message was there`, len(page.Conversations), page.Summary.Messages)
 }

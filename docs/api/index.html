@@ -7132,8 +7132,8 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).MarkRead</code></p>
 </details>
-<details class="route" id="getMessagesSettings" data-search="get /messages/settings who may message the viewer who may call it: somebody signed in, with a token that carries `messages:read`.">
-<summary><span class="method get">GET</span> <code class="path">/messages/settings</code> <span class="summary">Who may message the viewer</span></summary>
+<details class="route" id="getMessagesSettings" data-search="get /messages/settings who may message the viewer, and whether their messages go in downloads who may call it: somebody signed in, with a token that carries `messages:read`.">
+<summary><span class="method get">GET</span> <code class="path">/messages/settings</code> <span class="summary">Who may message the viewer, and whether their messages go in downloads</span></summary>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
 <h4>Answers</h4>
 <table class="answers">
@@ -7145,24 +7145,25 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*SettingsHandler).Read</code></p>
 </details>
-<details class="route" id="putMessagesSettings" data-search="put /messages/settings choose who may message the viewer conversations they are in already stay as they are.
+<details class="route" id="putMessagesSettings" data-search="put /messages/settings choose who may message the viewer, and whether their messages go in downloads `allow`, `in_downloads` or both; what is left out stays as it was, and with neither the answer is 400. conversations they are in already stay as they are. `in_downloads` lets the messages they write go in the downloads of the others in their conversations; it is false, and they are left out there, unless they say so.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
-<summary><span class="method put">PUT</span> <code class="path">/messages/settings</code> <span class="summary">Choose who may message the viewer</span></summary>
-<div class="description"><p>Conversations they are in already stay as they are.</p></div>
+<summary><span class="method put">PUT</span> <code class="path">/messages/settings</code> <span class="summary">Choose who may message the viewer, and whether their messages go in downloads</span></summary>
+<div class="description"><p><code>allow</code>, <code>in_downloads</code> or both; what is left out stays as it was, and with neither the answer is 400. Conversations they are in already stay as they are. <code>in_downloads</code> lets the messages they write go in the downloads of the others in their conversations; it is false, and they are left out there, unless they say so.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes, as <code>application/json</code></h4>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>allow</code> <span class="required">always</span></td><td>string</td><td><code>following</code>, people they follow (the default); <code>following_followers</code>, and their followers; <code>anyone</code>; or <code>nobody</code>. Anybody else&#39;s message waits as a request, but with <code>nobody</code>. One of <code>following</code>, <code>following_followers</code>, <code>anyone</code>, <code>nobody</code>.</td></tr>
+<tr><td><code>allow</code></td><td>string</td><td><code>following</code>, people they follow (the default); <code>following_followers</code>, and their followers; <code>anyone</code>; or <code>nobody</code>. Anybody else&#39;s message waits as a request, but with <code>nobody</code>. One of <code>following</code>, <code>following_followers</code>, <code>anyone</code>, <code>nobody</code>.</td></tr>
+<tr><td><code>in_downloads</code></td><td>boolean</td><td>Whether the messages they write go in the downloads of the others in their conversations; false, the default, leaves them out there.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.SettingsResponse">message.SettingsResponse</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">400</td><td>neither choice, or one that is not offered</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
 </tbody>
@@ -18875,14 +18876,15 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.SettingsResponse" data-search="message.settingsresponse allow choices">
+<div class="route schema" id="schema-message.SettingsResponse" data-search="message.settingsresponse allow choices in_downloads">
 <h3>message.SettingsResponse</h3>
-<p>Who may message the viewer.</p>
+<p>Who may message the viewer, and whether their messages go in other people&#39;s downloads.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>allow</code> <span class="required">always</span></td><td>string</td><td>Their choice.</td></tr>
 <tr><td><code>choices</code> <span class="required">always</span></td><td>list of string or null</td><td>Every choice, in the order they are offered.</td></tr>
+<tr><td><code>in_downloads</code> <span class="required">always</span></td><td>boolean</td><td>Whether the messages they write go in the downloads of the others in their conversations; false unless they said so.</td></tr>
 </tbody>
 </table>
 </div>

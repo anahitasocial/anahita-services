@@ -123,7 +123,8 @@ auth-service, with an appeal made at sign-in
 `ABUSE_REPORT_INTERNAL_HOST`, `abuse-report-service` unless set.
 `message-service` answers there abuse-report-service, with the messages
 somebody reports ([Messages](messages.md#reports)), at
-`MESSAGE_INTERNAL_HOST`, `message-service` unless set. With
+`MESSAGE_INTERNAL_HOST`, `message-service` unless set; so does
+`import-export-worker`, for the conversations in a download. With
 `GRPC_TLS` off they answer plain HTTP there. Their certificates name them, and the
 development certificate is made again by `scripts/grpc-certs-init.sh` when
 it does not name every service.

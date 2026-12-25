@@ -54,6 +54,13 @@ type ConversationsInterface interface {
 	// DeleteMessage deletes a message, and makes the one before it the
 	// conversation's newest.
 	DeleteMessage(ctx context.Context, m *entities.Message) error
+
+	// MessagesAfter is a page of a conversation's messages, oldest first,
+	// those after afterID: for a download.
+	MessagesAfter(ctx context.Context, conversationID, afterID int64, limit uint64) ([]*entities.Message, error)
+	// Purge takes a purged person out of every conversation and deletes
+	// every message they wrote; the conversations they were in.
+	Purge(ctx context.Context, personID int64) ([]int64, error)
 }
 
 type conversations struct {
@@ -426,19 +433,119 @@ func (r *conversations) DeleteMessage(ctx context.Context, m *entities.Message) 
 	if _, err := tx.ExecContext(ctx, deleteMessage, m.ID); err != nil {
 		return err
 	}
-	var newestID int64
-	var newestAt time.Time
-	err = tx.QueryRowContext(ctx, selectNewest, m.ConversationID).Scan(&newestID, &newestAt)
-	switch {
-	case errors.Is(err, sql.ErrNoRows):
-		_, err = tx.ExecContext(ctx, updateLastMessageNone, m.ConversationID)
-	case err == nil:
-		_, err = tx.ExecContext(ctx, updateLastMessage, newestID, newestAt, m.ConversationID)
-	}
-	if err != nil {
+	if err := newest(ctx, tx, m.ConversationID); err != nil {
 		return err
 	}
 	return tx.Commit()
+}
+
+// newest makes a conversation's newest message the one it says, after
+// messages were deleted.
+func newest(ctx context.Context, tx *sql.Tx, conversationID int64) error {
+	var newestID int64
+	var newestAt time.Time
+	err := tx.QueryRowContext(ctx, selectNewest, conversationID).Scan(&newestID, &newestAt)
+	switch {
+	case errors.Is(err, sql.ErrNoRows):
+		_, err = tx.ExecContext(ctx, updateLastMessageNone, conversationID)
+	case err == nil:
+		_, err = tx.ExecContext(ctx, updateLastMessage, newestID, newestAt, conversationID)
+	}
+	return err
+}
+
+const selectMessagesAfter = `
+	SELECT` + messageColumns + `
+	FROM messages
+	WHERE conversation_id = ?
+		AND id > ?
+	ORDER BY id
+	LIMIT ?`
+
+func (r *conversations) MessagesAfter(ctx context.Context, conversationID, afterID int64, limit uint64) ([]*entities.Message, error) {
+	rows, err := r.db.QueryContext(ctx, selectMessagesAfter, conversationID, afterID, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	list := []*entities.Message{}
+	for rows.Next() {
+		m, err := scanMessage(rows)
+		if err != nil {
+			return nil, err
+		}
+		list = append(list, m)
+	}
+	return list, rows.Err()
+}
+
+// selectConversationsOf is every conversation somebody is in, whatever
+// their state.
+const selectConversationsOf = `
+	SELECT
+		conversation_id
+	FROM conversation_members
+	WHERE person_id = ?`
+
+// deleteMessagesBy deletes a few thousand of somebody's messages at a
+// time, so that no lock is held long.
+const deleteMessagesBy = `
+	DELETE FROM messages
+	WHERE author_id = ?
+	LIMIT 5000`
+
+const deleteMemberships = `
+	DELETE FROM conversation_members
+	WHERE person_id = ?`
+
+func (r *conversations) Purge(ctx context.Context, personID int64) ([]int64, error) {
+	rows, err := r.db.QueryContext(ctx, selectConversationsOf, personID)
+	if err != nil {
+		return nil, err
+	}
+	ids := []int64{}
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	for {
+		result, err := r.db.ExecContext(ctx, deleteMessagesBy, personID)
+		if err != nil {
+			return nil, err
+		}
+		if n, _ := result.RowsAffected(); n == 0 {
+			break
+		}
+	}
+	if _, err := r.db.ExecContext(ctx, deleteMemberships, personID); err != nil {
+		return nil, err
+	}
+
+	// What each conversation shows as its newest, now theirs are gone.
+	for _, id := range ids {
+		tx, err := r.db.BeginTx(ctx, nil)
+		if err != nil {
+			return nil, err
+		}
+		if err := newest(ctx, tx, id); err != nil {
+			_ = tx.Rollback()
+			return nil, err
+		}
+		if err := tx.Commit(); err != nil {
+			return nil, err
+		}
+	}
+	return ids, nil
 }
 
 const selectMembers = `

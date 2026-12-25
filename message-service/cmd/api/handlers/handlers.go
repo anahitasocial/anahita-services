@@ -43,6 +43,8 @@ type Handlers struct {
 	Settings     *SettingsHandler
 	// What the installation's own services ask, on servicecalls.Port.
 	Internal *InternalHandler
+	// What the other services tell of: a person purged.
+	Events *EventsHandler
 }
 
 func NewHandlers(env *Env) *Handlers {
@@ -51,6 +53,7 @@ func NewHandlers(env *Env) *Handlers {
 		Message:      &MessageHandler{Env: env},
 		Settings:     &SettingsHandler{Env: env},
 		Internal:     &InternalHandler{Env: env},
+		Events:       &EventsHandler{Env: env},
 	}
 }
 

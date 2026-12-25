@@ -92,7 +92,10 @@ underneath either:
 7. its sign-in details, sessions, passkeys and sign-in history;
 8. the invitations it sent that nobody used, and the signup request it began
    as, where signing up needed approval;
-9. the abuse reports it filed.
+9. the abuse reports it filed;
+10. every message it wrote, for everybody, its place in each conversation,
+    and its settings for messages; a conversation with nobody left in it
+    goes too ([Messages](messages.md#downloads-and-purging)).
 
 The numbers other people see are counted again afterwards: the follower and
 following counts of everybody it was connected to, and the like, reply and
@@ -112,7 +115,8 @@ there are what will go.
    (`node_deletion_logs`), and the purge request, if a super administrator
    asked for it (`purge_requests`). What an administrator did is in the
    [moderation log](moderation-log.md) too, which a purge leaves.
-4. **Abuse cases about it**, closed as `actioned`, `deleted`.
+4. **Abuse cases about it**, closed as `actioned`, `deleted`, with the
+   copy of any messages reported in them.
 
 ## Purging now
 

@@ -190,3 +190,42 @@ func TestReportedMessagesComeBack(t *testing.T) {
 		t.Errorf("not found: %v", err)
 	}
 }
+
+// A person's conversations, and a page of messages, come back as asked.
+func TestConversationsComeBack(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET "+ConversationsPath, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("person_id") != "5" || r.URL.Query().Get("offset") != "100" {
+			Answer(w, http.StatusNotFound, 0, "not_found")
+			return
+		}
+		AnswerJSON(w, []Conversation{{ID: 1, Network: "activitypub", People: []int64{9}}})
+	})
+	mux.HandleFunc("GET "+ConversationMessagesPath, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("after") != "3" {
+			Answer(w, http.StatusBadGateway, 0, "failed")
+			return
+		}
+		AnswerJSON(w, []ExcerptMessage{{ID: 4, AuthorID: 9, Withheld: true}})
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+	host, port, _ := net.SplitHostPort(server.Listener.Addr().String())
+	client := &Client{http: &http.Client{Timeout: time.Second}, scheme: "http", port: port}
+	ctx := context.Background()
+
+	list, err := client.Conversations(ctx, host, 5, 100, 100)
+	if err != nil || len(list) != 1 || list[0].People[0] != 9 {
+		t.Errorf("conversations: %+v %v", list, err)
+	}
+	if _, err := client.Conversations(ctx, host, 6, 0, 100); !errors.Is(err, ErrNotFound) {
+		t.Errorf("nobody: %v", err)
+	}
+	messages, err := client.ConversationMessages(ctx, host, 5, 1, 3, 100)
+	if err != nil || len(messages) != 1 || !messages[0].Withheld {
+		t.Errorf("messages: %+v %v", messages, err)
+	}
+	if _, err := client.ConversationMessages(ctx, host, 5, 1, 0, 100); !errors.Is(err, ErrFailed) {
+		t.Errorf("failed: %v", err)
+	}
+}

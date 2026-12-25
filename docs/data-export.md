@@ -32,6 +32,7 @@ The same download is read back in by another Anahita: [Bring your lists in](impo
 | `import-export-worker` | Makes each archive, stores it, and deletes the ones that have been kept their time. Answers no requests |
 | `data_exports` | One row for each request: the request, the work on it, and the record of it |
 | `graph-grpc-service` | `BrowseAuthored`, the list of everything one person wrote |
+| `message-service` | The conversations somebody is in, and their messages, on port 8443 (`servicecalls`): none where `instance.json` switches it off ([Messages](messages.md#downloads-and-purging)) |
 | `file-grpc-service` | Keeps archives under `assets/v1/export-service/` (the service's name until 2026-11-08), and only ever sends one as a file to save |
 
 One module, `import-export-service`, with two programs and two images, as the
@@ -69,6 +70,7 @@ Where the request came from, its address and browser, is kept on the row.
 | `actor.json`, `outbox.json` | The profile and the posts as ActivityStreams, the form other fediverse software reads. What was not public is addressed to nobody |
 | `media/<post id>/` | Each post's pictures at the largest size kept, a video at its largest size, an article's cover |
 | `media/profile/` | The avatar and the cover |
+| `data/conversations.json`, `data/messages.ndjson` | The conversations they are in, with who else is in each, and their messages, one on each line, oldest first: their own, and somebody else's only where that person lets theirs go in other people's downloads; of anybody else, only who wrote one and when (`withheld`). A post shared is named where they may see it. Only when there are any ([Messages](messages.md#downloads-and-purging)) |
 
 Every name and every post is somebody's text, and is written into the page
 as text: the page is made with a template that escapes all of it.
@@ -87,7 +89,8 @@ as text: the page is made with a template that escapes all of it.
 ## What is not
 
 1. **What other people wrote.** A reply names the post it answers and a
-   repost the post it reposts; neither holds it.
+   repost the post it reposts; neither holds it. Their messages are the
+   exception, where they let them go in other people's downloads.
 2. **What was removed.** It is gone for its author too.
 3. **The account**: the email address, sign-ins, passkeys. Those are
    auth-service's, which this does not read.
@@ -155,6 +158,7 @@ it, and anybody else is told there is none.
 | `PUBLIC_WEB_URL` | Worker: the server's address, for the links in an archive back to where each thing is |
 | `SITE_NAME` | Worker: the server's name, for the page's heading. `Anahita` unless said |
 | `EXPORT_WORK_DIR` | Worker: where an archive is made before it is stored. `/work` in the image. Needs room for the largest one |
+| `MESSAGE_INTERNAL_HOST` | Worker: where message-service answers on port 8443. `message-service` unless said |
 
 ## Running it, and not running it
 

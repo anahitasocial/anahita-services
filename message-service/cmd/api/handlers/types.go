@@ -77,12 +77,17 @@ type ReadRequest struct {
 	MessageID int64 `json:"message_id" validate:"required,numeric,min=1"`
 }
 
-// SettingsEditRequest chooses who may message the viewer.
+// SettingsEditRequest chooses who may message the viewer, and whether
+// their messages go in other people's downloads. What is left out stays
+// as it was.
 type SettingsEditRequest struct {
 	// `following`, people they follow (the default);
 	// `following_followers`, and their followers; `anyone`; or `nobody`.
 	// Anybody else's message waits as a request, but with `nobody`.
-	Allow string `json:"allow" validate:"required,oneof=following following_followers anyone nobody"`
+	Allow string `json:"allow" validate:"omitempty,oneof=following following_followers anyone nobody"`
+	// Whether the messages they write go in the downloads of the others in
+	// their conversations; false, the default, leaves them out there.
+	InDownloads *bool `json:"in_downloads"`
 }
 
 // --- What they send ---
@@ -136,10 +141,14 @@ type UnreadResponse struct {
 	Requests uint64 `json:"requests"`
 }
 
-// SettingsResponse is who may message the viewer.
+// SettingsResponse is who may message the viewer, and whether their
+// messages go in other people's downloads.
 type SettingsResponse struct {
 	// Their choice.
 	Allow string `json:"allow"`
+	// Whether the messages they write go in the downloads of the others in
+	// their conversations; false unless they said so.
+	InDownloads bool `json:"in_downloads"`
 	// Every choice, in the order they are offered.
 	Choices []string `json:"choices"`
 }

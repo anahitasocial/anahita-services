@@ -9,7 +9,8 @@
 // auth-service handing abuse-report-service an appeal made at sign-in
 // to an account that cannot be used (anahita-web row 158), and
 // abuse-report-service asking message-service for the messages somebody
-// reports (anahita-web row 123).
+// reports (anahita-web row 123), and import-export-worker asking it for a
+// person's conversations, for their download.
 //
 // On a port of its own, Port, which the gateway never routes, so nothing
 // from outside reaches it; and with TLS on, as everywhere but development,
@@ -64,7 +65,23 @@ const (
 	// the few before them, opened, as that person reads them (anahita-web
 	// row 123).
 	MessagesPath = "/internal/messages"
+	// ConversationsPath is message-service's too: a page of the
+	// conversations a person is in, for their download.
+	ConversationsPath = "/internal/conversations"
+	// ConversationMessagesPath is a page of one of them's messages, oldest
+	// first, opened, with those of anybody who keeps theirs out of other
+	// people's downloads withheld.
+	ConversationMessagesPath = "/internal/conversation-messages"
 )
+
+// Conversation is one conversation a person is in: its network, the
+// others in it, and when it began.
+type Conversation struct {
+	ID        int64     `json:"id"`
+	Network   string    `json:"network"`
+	People    []int64   `json:"people"`
+	CreatedAt time.Time `json:"created_at"`
+}
 
 // MessagesAsked is what is asked for: who reports, in which conversation,
 // and the messages they picked.
@@ -81,14 +98,17 @@ type Excerpt struct {
 	Messages []ExcerptMessage `json:"messages"`
 }
 
-// ExcerptMessage is one message of an excerpt: its words, the post it
-// shared, and whether the reporter picked it.
+// ExcerptMessage is one message, as another service is given it: its
+// words and the post it shared; in a report, whether the reporter picked
+// it; in a download, whether its author kept it out (Withheld, with no
+// words and no post).
 type ExcerptMessage struct {
 	ID        int64     `json:"id"`
 	AuthorID  int64     `json:"author_id"`
 	Text      string    `json:"text,omitempty"`
 	PostID    int64     `json:"post_id,omitempty"`
 	Picked    bool      `json:"picked,omitempty"`
+	Withheld  bool      `json:"withheld,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
@@ -447,5 +467,64 @@ func (c *Client) Messages(ctx context.Context, host string, asked MessagesAsked)
 		return Excerpt{}, ErrMixed
 	default:
 		return Excerpt{}, fmt.Errorf("%w: %s", ErrFailed, res.Status)
+	}
+}
+
+// AnswerJSON writes what was asked for.
+func AnswerJSON(w http.ResponseWriter, value any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_ = json.NewEncoder(w).Encode(value)
+}
+
+// Conversations asks message-service, at host, for a page of the
+// conversations a person is in.
+func (c *Client) Conversations(ctx context.Context, host string, personID int64, offset, limit uint64) ([]Conversation, error) {
+	query := url.Values{
+		"person_id": {fmt.Sprint(personID)},
+		"offset":    {fmt.Sprint(offset)},
+		"limit":     {fmt.Sprint(limit)},
+	}
+	list := []Conversation{}
+	return list, c.get(ctx, host, ConversationsPath, query, &list)
+}
+
+// ConversationMessages asks message-service, at host, for a page of a
+// conversation's messages, oldest first, after afterID, as the person may
+// have them in their download.
+func (c *Client) ConversationMessages(ctx context.Context, host string, personID, conversationID, afterID int64, limit uint64) ([]ExcerptMessage, error) {
+	query := url.Values{
+		"person_id":       {fmt.Sprint(personID)},
+		"conversation_id": {fmt.Sprint(conversationID)},
+		"after":           {fmt.Sprint(afterID)},
+		"limit":           {fmt.Sprint(limit)},
+	}
+	list := []ExcerptMessage{}
+	return list, c.get(ctx, host, ConversationMessagesPath, query, &list)
+}
+
+// get asks for something and reads the answer into into.
+func (c *Client) get(ctx context.Context, host, path string, query url.Values, into any) error {
+	address := fmt.Sprintf("%s://%s:%s%s?%s", c.scheme, host, c.port, path, query.Encode())
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
+	if err != nil {
+		return err
+	}
+	res, err := c.http.Do(req)
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrFailed, err)
+	}
+	defer res.Body.Close()
+
+	switch res.StatusCode {
+	case http.StatusOK:
+		if err := json.NewDecoder(res.Body).Decode(into); err != nil {
+			return fmt.Errorf("%w: %v", ErrFailed, err)
+		}
+		return nil
+	case http.StatusNotFound:
+		return ErrNotFound
+	default:
+		return fmt.Errorf("%w: %s", ErrFailed, res.Status)
 	}
 }

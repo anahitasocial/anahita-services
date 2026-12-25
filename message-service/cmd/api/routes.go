@@ -165,18 +165,22 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	// --- Settings ---
 
 	g.GET("/settings", h.Settings.Read, canRead).
-		Summary("Who may message the viewer").
+		Summary("Who may message the viewer, and whether their messages go in downloads").
 		Viewer(apidoc.SignedIn).
 		Scope(read).
 		Sends(http.StatusOK, handlers.SettingsResponse{})
 
 	g.PUT("/settings", h.Settings.Edit, canWrite).
-		Summary("Choose who may message the viewer").
-		Describe("Conversations they are in already stay as they are.").
+		Summary("Choose who may message the viewer, and whether their messages go in downloads").
+		Describe("`allow`, `in_downloads` or both; what is left out stays as it was, and with "+
+			"neither the answer is 400. Conversations they are in already stay as they are. "+
+			"`in_downloads` lets the messages they write go in the downloads of the others in "+
+			"their conversations; it is false, and they are left out there, unless they say so.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
 		Takes(&handlers.SettingsEditRequest{}).
-		Sends(http.StatusOK, handlers.SettingsResponse{})
+		Sends(http.StatusOK, handlers.SettingsResponse{}).
+		Refuses(http.StatusBadRequest, "neither choice, or one that is not offered")
 
 	return doc
 }
