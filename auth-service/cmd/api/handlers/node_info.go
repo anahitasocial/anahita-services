@@ -11,6 +11,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"time"
 
 	"auth/data/repositories"
 
@@ -160,7 +161,7 @@ type NodeInfoDocument struct {
 	OpenRegistrations bool `json:"openRegistrations"`
 	// How much it is used.
 	Usage nodeInfoUsage `json:"usage"`
-	// What the web app reads of the installation: `nodeName`, `nodeDescription`, `logoUrl`, `registrationMode`, `approvalRequired`, `invitationsAccepted`, `invitesFrom`, `groupsFrom`, `eventsFrom`, `channelsFrom`, `locationsFrom`, `minContentAccess`, `readAccess`, `networks`, `photoMaxFiles`, `siteRules`, `spamRemovalMaxDays`, `accountGraceDays`, `videoUploads`, `videoMaxBytes`, `videoMaxSeconds`, `animationMaxBytes`, `animationMaxSeconds`, `audioMaxBytes`, `audioMaxSeconds`, `audioUploads`, `audioRecording`, `postMaxLength`, `postLinkLength`, `offers` (what the server offers: `profiles` and `posts`), `termsOfServiceUrl`, `privacyPolicyUrl`, and the support contacts `supportEmail`, `supportPhone` and `supportWebsite`.
+	// What the web app reads of the installation: `nodeName`, `nodeDescription`, `logoUrl`, `registrationMode`, `approvalRequired`, `invitationsAccepted`, `invitesFrom`, `groupsFrom`, `eventsFrom`, `channelsFrom`, `locationsFrom`, `minContentAccess`, `readAccess`, `networks`, `photoMaxFiles`, `siteRules`, `spamRemovalMaxDays`, `accountGraceDays`, `videoUploads`, `videoMaxBytes`, `videoMaxSeconds`, `animationMaxBytes`, `animationMaxSeconds`, `audioMaxBytes`, `audioMaxSeconds`, `audioMaxFiles`, `audioUploads`, `audioRecording`, `postMaxLength`, `postLinkLength`, `offers` (what the server offers: `profiles` and `posts`), `stats` (what the server holds and handles, counted every hour: `people`, `groups`, `events` and `eventsComingUp`, here (`local`) and from other servers (`fediverse`, and `bluesky` for people); `activeMonth`, `local` and `elsewhere`; `nodes` and `edges`; `lastMonth`, its `items` and what was sent to the `fediverse` and to `bluesky`; and `countedAt`. Left out on a server closed to anybody not signed in), `termsOfServiceUrl`, `privacyPolicyUrl`, and the support contacts `supportEmail`, `supportPhone` and `supportWebsite`.
 	Metadata map[string]any `json:"metadata"`
 }
 
@@ -387,7 +388,41 @@ func (h *nodeInfoHandler) Read(c echo.Context) error {
 			"posts":    offered.Posts,
 		}
 	}
+	if stats := h.serverStats(); stats != nil {
+		document.Metadata["stats"] = stats
+	}
 	return c.JSON(http.StatusOK, document)
+}
+
+// serverStats is what the server holds and handles, as the graph last
+// counted it, for metadata.stats (roadmap row 233 of anahita-web): `usage`
+// says only this server's own people, and a server with few may be busy
+// with many elsewhere. Nil, and left out, on a server closed to anybody not
+// signed in, and when the graph did not answer or has not counted yet:
+// best-effort, as usage is.
+func (h *nodeInfoHandler) serverStats() map[string]any {
+	if policy.SiteReadAccess() == policy.ReadRegistered || h.Srv == nil || h.Srv.GraphGRPC == nil {
+		return nil
+	}
+	s, err := h.Srv.GraphGRPC.ReadServerStats()
+	if err != nil {
+		log.Println("nodeinfo: could not ask the server's numbers:", err)
+		return nil
+	}
+	if s == nil {
+		return nil
+	}
+	return map[string]any{
+		"people":         map[string]uint64{"local": s.PeopleLocal, "fediverse": s.PeopleFediverse, "bluesky": s.PeopleBluesky},
+		"groups":         map[string]uint64{"local": s.GroupsLocal, "fediverse": s.GroupsFediverse},
+		"events":         map[string]uint64{"local": s.EventsLocal, "fediverse": s.EventsFediverse},
+		"eventsComingUp": map[string]uint64{"local": s.EventsComingUpLocal, "fediverse": s.EventsComingUpFediverse},
+		"activeMonth":    map[string]uint64{"local": s.ActiveMonthLocal, "elsewhere": s.ActiveMonthElsewhere},
+		"nodes":          s.Nodes,
+		"edges":          s.Edges,
+		"lastMonth":      map[string]uint64{"items": s.LastMonthItems, "fediverse": s.LastMonthFediverse, "bluesky": s.LastMonthBluesky},
+		"countedAt":      s.CountedAt.Format(time.RFC3339),
+	}
 }
 
 // The protocols an installation can be said to speak.

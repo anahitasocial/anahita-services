@@ -402,18 +402,45 @@ servers read, and the web app reads it too.
    from it that the server is part of the fediverse, of Bluesky, or both.
 3. `openRegistrations` — true in `open` and `approval`. The web app shows its
    "Create account" button from this.
-4. `metadata` — `nodeName`, `registrationMode`, `approvalRequired`,
-   `invitationsAccepted`, `termsOfServiceUrl`, `privacyPolicyUrl`,
-   `supportEmail`, `supportPhone`, `supportWebsite` and `nodeDescription`.
-   Also `invitesFrom`, `groupsFrom`, `eventsFrom` and `locationsFrom`, the
-   least role that may invite, create a group, create an event or add a
-   location; `photoMaxFiles`, the most
-   pictures in one post; `videoUploads`, `videoMaxBytes` and
-   `videoMaxSeconds`, whether videos may be posted and how big; and
-   `readAccess`, `public`, `preview` or `registered`: what somebody who is not
-   signed in may read, and `minContentAccess`, the widest audience anything new may be
-   given (see
-   [Privacy](privacy.md#what-the-installation-allows)).
+4. `metadata` — what the web app reads of the server, in the table below.
+5. `metadata.stats` — what the server holds and handles, below.
+
+| `metadata` | Says |
+| --- | --- |
+| `nodeName`, `nodeDescription`, `logoUrl` | The server's name, its description and its logo |
+| `registrationMode`, `approvalRequired`, `invitationsAccepted` | How people join ([The approval queue](#the-approval-queue), [Invitations](#invitations)) |
+| `invitesFrom`, `groupsFrom`, `eventsFrom`, `channelsFrom`, `locationsFrom` | The least account type that may invite, or make a group, an event, a channel or a location |
+| `readAccess`, `minContentAccess` | What somebody not signed in may read, `public`, `preview` or `registered`, and the widest audience anything new may have ([Privacy](privacy.md#what-the-installation-allows)) |
+| `networks` | `activitypub`, `atproto`, or both |
+| `offers` | The kinds of profile and of post the server offers, `profiles` and `posts` ([What a server offers](instance-features.md)) |
+| `photoMaxFiles`, `postMaxLength`, `postLinkLength` | The most pictures in one post; a post's longest text, and what a link counts for in it |
+| `videoUploads`, `videoMaxBytes`, `videoMaxSeconds`, `animationMaxBytes`, `animationMaxSeconds` | Whether videos may be posted, and how big and long a video and an animation may be |
+| `audioUploads`, `audioRecording`, `audioMaxBytes`, `audioMaxSeconds`, `audioMaxFiles` | Whether sound may be posted and recorded, how big and long, and the most recordings in an album |
+| `siteRules`, `spamRemovalMaxDays`, `accountGraceDays` | Whether people agree to the server's rules; how far back removal as spam reaches; how long a deleted profile can be restored |
+| `termsOfServiceUrl`, `privacyPolicyUrl`, `supportEmail`, `supportPhone`, `supportWebsite` | The server's terms and policy, and how to reach it |
+
+### Its numbers
+
+`usage` says this server's own people and posts, as the standard has it and
+FediDB reads it. A server with few people of its own may be busy with many
+elsewhere, so `metadata.stats` says the rest (roadmap row 233):
+
+| `metadata.stats` | Counted |
+| --- | --- |
+| `people`, `groups`, `events` | Here (`local`), live, and kept from other servers (`fediverse`, and `bluesky` for people), not deleted |
+| `eventsComingUp` | The same events, not cancelled, whose start is still to come |
+| `activeMonth` | People here who visited in the last 30 days (`local`), and people of other servers whose posts reached this server in them (`elsewhere`) |
+| `nodes`, `edges` | Everything kept |
+| `lastMonth` | Nodes and edges made in the last 30 days (`items`), posts sent to the fediverse, and things written to Bluesky |
+| `countedAt` | When it was counted |
+
+graph-grpc-service counts them when it starts and every hour after, never
+on a request, and auth-service asks for the last count
+(`ReadServerStats`). Counts alone: nothing names or picks out anybody, and
+every live profile counts, whoever may see it. What is still here is what
+is counted: what was sent is counted by what is kept of it. Left out on a
+server closed to anybody not signed in (`readAccess` `registered`), and
+until the first count. The web app shows five of them on its default Home.
 
 ## The first super administrator
 

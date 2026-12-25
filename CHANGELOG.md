@@ -54,6 +54,12 @@ Releases before v1.0.17 are described on GitHub, under
   ninth choice, `removals`. A group here sends its admins' removal with
   the `summary` "Removed by the group's admins", which Lemmy gives its
   author (roadmap row 158).
+- NodeInfo says the server's numbers under `metadata.stats`: people,
+  groups and events here and on other servers, events coming up, people
+  active this month, nodes and edges, and the last 30 days' items and what
+  was sent, counted every hour by graph-grpc-service (`ReadServerStats`).
+  `usage` stays this server's own. A server closed to anybody not signed
+  in says none (roadmap row 233).
 
 ### Changed
 

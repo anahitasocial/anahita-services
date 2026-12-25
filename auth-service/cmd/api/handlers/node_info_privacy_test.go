@@ -34,6 +34,9 @@ func nodeInfoMetadata(t *testing.T) map[string]any {
 
 	te := newTestEnv()
 	te.Repos.Users = usersWithUsage{}
+	if graph != nil {
+		te.Srv.GraphGRPC = graph
+	}
 
 	e := echo.New()
 	rec := httptest.NewRecorder()
