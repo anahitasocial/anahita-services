@@ -77,6 +77,12 @@ spec:
                   name: anahita-config
                   key: VALKEY_TLS
                   optional: true
+            - name: VALKEY_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: VALKEY_DB
+                  optional: true
             # The authority Valkey is checked against, beside the public
             # ones; unset, the installation's own (anahita-libs/sessions).
             - name: VALKEY_TLS_CA

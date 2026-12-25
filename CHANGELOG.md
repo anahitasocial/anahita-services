@@ -10,6 +10,22 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+- `APPEAL_DAYS` reaches auth-service, so the sign-in page gives the same
+  last day to appeal as the rest of the server; before, it said 20 days
+  whatever the setting was.
+- Settings the docs describe but the deployment files never passed now
+  reach the services that read them, in `docker-compose.yml` and the
+  Kubernetes base: `VALKEY_DB`, `ANIMATION_MAX_BYTES`,
+  `ANIMATION_MAX_SECONDS`, `REMOTE_MEDIA_MAX_BYTES`,
+  `REMOTE_MEDIA_MAX_SECONDS`, `REMOTE_VIDEO_DAYS`,
+  `EXPLORE_PROFILES_MIN_FOLLOWERS`, `EXPLORE_POSTS_MIN_REACTIONS`,
+  `ATPROTO_FOLLOWERS_MOST` and `ACTIVITYPUB_HTTP_SIGNATURES`. Left unset,
+  nothing changes.
+
 ## v1.19.0 Birth, 2026-12-24
 
 ### Added

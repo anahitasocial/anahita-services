@@ -44,6 +44,13 @@ spec:
                 configMapKeyRef:
                   name: anahita-config
                   key: ENV
+            # The most of a Bluesky account's followers brought here: 1,000 unless said.
+            - name: ATPROTO_FOLLOWERS_MOST
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: ATPROTO_FOLLOWERS_MOST
+                  optional: true
             # Mutual TLS on the calls to the gRPC services. Unset means on,
             # except with ENV=dev.
             - name: GRPC_TLS
@@ -101,6 +108,12 @@ spec:
                 configMapKeyRef:
                   name: anahita-config
                   key: VALKEY_TLS
+                  optional: true
+            - name: VALKEY_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: VALKEY_DB
                   optional: true
             # The authority Valkey is checked against, beside the public
             # ones; unset, the installation's own (anahita-libs/sessions).

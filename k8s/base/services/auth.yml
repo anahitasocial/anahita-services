@@ -34,6 +34,13 @@ spec:
                   name: anahita-config
                   key: SPAM_REMOVAL_MAX_DAYS
                   optional: true
+            # How long a decision can be appealed: 20 days unless said.
+            - name: APPEAL_DAYS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: APPEAL_DAYS
+                  optional: true
             - name: ENV
               valueFrom:
                 configMapKeyRef:
@@ -115,6 +122,12 @@ spec:
                 configMapKeyRef:
                   name: anahita-config
                   key: VALKEY_TLS
+                  optional: true
+            - name: VALKEY_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: VALKEY_DB
                   optional: true
             # The authority Valkey is checked against, beside the public
             # ones; unset, the installation's own (anahita-libs/sessions).
@@ -400,6 +413,19 @@ spec:
                 configMapKeyRef:
                   name: anahita-config
                   key: VIDEO_MAX_SECONDS
+                  optional: true
+            # The largest and longest GIF taken: 25 MB and 30 seconds unless said.
+            - name: ANIMATION_MAX_BYTES
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: ANIMATION_MAX_BYTES
+                  optional: true
+            - name: ANIMATION_MAX_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: ANIMATION_MAX_SECONDS
                   optional: true
             - name: INVITE_PENDING_MAX
               valueFrom:

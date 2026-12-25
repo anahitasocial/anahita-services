@@ -81,6 +81,8 @@ services:
       ACCOUNT_GRACE_DAYS: ${ACCOUNT_GRACE_DAYS:-}
       # How new an account must be to be removed as spam: 30 days unless said.
       SPAM_REMOVAL_MAX_DAYS: ${SPAM_REMOVAL_MAX_DAYS:-}
+      # How long a decision can be appealed: 20 days unless said.
+      APPEAL_DAYS: ${APPEAL_DAYS:-}
       # How many images a photo post may hold: 20 unless fewer. See docs/configuration.md.
       PHOTO_MAX_FILES: ${PHOTO_MAX_FILES:-}
       # Whether everybody ticks the site's rules: on unless off. See docs/configuration.md.
@@ -107,6 +109,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ${VALKEY_PASSWORD:-}
       DOMAIN_NAME: ${DOMAIN_NAME}
       SITE_NAME: ${SITE_NAME:-}
@@ -193,6 +196,9 @@ services:
       AUDIO_MAX_FILES: ${AUDIO_MAX_FILES:-}
       VIDEO_MAX_BYTES: ${VIDEO_MAX_BYTES:-}
       VIDEO_MAX_SECONDS: ${VIDEO_MAX_SECONDS:-}
+      # The largest and longest GIF taken: 25 MB and 30 seconds unless said.
+      ANIMATION_MAX_BYTES: ${ANIMATION_MAX_BYTES:-}
+      ANIMATION_MAX_SECONDS: ${ANIMATION_MAX_SECONDS:-}
       # How many invitations one person may have OUTSTANDING at once. A slot
       # frees when one is accepted, expires, or is revoked. Defaults to 5 for
       # members and 100 for administrators.
@@ -251,6 +257,8 @@ services:
       replicas: 1
     environment:
       ENV: ${ENV}
+      # How many followers a profile needs to be on Explore: 3 unless said.
+      EXPLORE_PROFILES_MIN_FOLLOWERS: ${EXPLORE_PROFILES_MIN_FOLLOWERS:-}
       # Mutual TLS between the services. See docs/configuration.md, Internal calls.
       GRPC_TLS: ${GRPC_TLS:-on}
       # What the installation lets people who are not signed in see, and
@@ -262,6 +270,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -316,6 +325,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -354,6 +364,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -398,6 +409,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -441,6 +453,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -486,6 +499,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -530,6 +544,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -571,6 +586,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -609,6 +625,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -649,6 +666,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -753,6 +771,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -795,6 +814,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -840,6 +860,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -881,6 +902,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -918,6 +940,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
       OAUTH_ISSUER: ${OAUTH_ISSUER}
@@ -998,6 +1021,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -1013,6 +1037,9 @@ services:
       AUDIO_MAX_FILES: ${AUDIO_MAX_FILES:-}
       VIDEO_MAX_BYTES: ${VIDEO_MAX_BYTES:-}
       VIDEO_MAX_SECONDS: ${VIDEO_MAX_SECONDS:-}
+      # The largest and longest GIF taken: 25 MB and 30 seconds unless said.
+      ANIMATION_MAX_BYTES: ${ANIMATION_MAX_BYTES:-}
+      ANIMATION_MAX_SECONDS: ${ANIMATION_MAX_SECONDS:-}
       VIDEO_DAILY_UPLOADS: ${VIDEO_DAILY_UPLOADS:-}
     volumes:
       - ./grpc-certs:/run/secrets/grpc:ro
@@ -1041,6 +1068,13 @@ services:
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
       VIDEO_MAX_BYTES: ${VIDEO_MAX_BYTES:-}
       VIDEO_MAX_SECONDS: ${VIDEO_MAX_SECONDS:-}
+      # Videos from other servers: the largest, the longest, and days kept.
+      REMOTE_MEDIA_MAX_BYTES: ${REMOTE_MEDIA_MAX_BYTES:-}
+      REMOTE_MEDIA_MAX_SECONDS: ${REMOTE_MEDIA_MAX_SECONDS:-}
+      REMOTE_VIDEO_DAYS: ${REMOTE_VIDEO_DAYS:-}
+      # The largest and longest GIF taken: 25 MB and 30 seconds unless said.
+      ANIMATION_MAX_BYTES: ${ANIMATION_MAX_BYTES:-}
+      ANIMATION_MAX_SECONDS: ${ANIMATION_MAX_SECONDS:-}
       # The sizes each video is made in, by height.
       VIDEO_RENDITIONS: ${VIDEO_RENDITIONS:-}
     volumes:
@@ -1075,6 +1109,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -1279,6 +1314,8 @@ services:
       replicas: 1
     environment:
       ENV: ${ENV}
+      # How many reactions a post needs to be on Explore's Posts: 1 unless said.
+      EXPLORE_POSTS_MIN_REACTIONS: ${EXPLORE_POSTS_MIN_REACTIONS:-}
       # Mutual TLS between the services. See docs/configuration.md, Internal calls.
       GRPC_TLS: ${GRPC_TLS:-on}
       # What the installation lets people who are not signed in see, and
@@ -1291,6 +1328,7 @@ services:
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       FILE_SERVICE_ADDR: "file-grpc-service:50051"
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
@@ -1415,6 +1453,8 @@ services:
       replicas: 1
     environment:
       ENV: ${ENV}
+      # How requests to other servers are signed: cavage unless said.
+      ACTIVITYPUB_HTTP_SIGNATURES: ${ACTIVITYPUB_HTTP_SIGNATURES:-}
       # How many images a photo post may hold: 20 unless fewer. See docs/configuration.md.
       PHOTO_MAX_FILES: ${PHOTO_MAX_FILES:-}
       # Mutual TLS between the services. See docs/configuration.md, Internal calls.
@@ -1425,6 +1465,7 @@ services:
       DSN: ${DSN}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
       # Where the pictures of people on other servers are kept, once copied.
@@ -1499,6 +1540,8 @@ services:
       # only one that is federates. See docs/privacy.md.
       SITE_READ_ACCESS: ${SITE_READ_ACCESS:-}
       ENV: ${ENV}
+      # The most of a Bluesky account's followers brought here: 1,000 unless said.
+      ATPROTO_FOLLOWERS_MOST: ${ATPROTO_FOLLOWERS_MOST:-}
       # How many images a photo post may hold: 20 unless fewer. See docs/configuration.md.
       PHOTO_MAX_FILES: ${PHOTO_MAX_FILES:-}
       # Mutual TLS between the services. See docs/configuration.md, Internal calls.
@@ -1506,6 +1549,7 @@ services:
       DSN: ${DSN}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
       VALKEY_PASSWORD: ""
       GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
       # Where the pictures of people on Bluesky are kept, once copied.

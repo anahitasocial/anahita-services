@@ -25,6 +25,13 @@ spec:
                 configMapKeyRef:
                   name: anahita-config
                   key: ENV
+            # How many followers a profile needs to be on Explore: 3 unless said.
+            - name: EXPLORE_PROFILES_MIN_FOLLOWERS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: EXPLORE_PROFILES_MIN_FOLLOWERS
+                  optional: true
             # Mutual TLS on the calls to the gRPC services. Unset means on,
             # except with ENV=dev.
             - name: GRPC_TLS
@@ -62,6 +69,12 @@ spec:
                 configMapKeyRef:
                   name: anahita-config
                   key: VALKEY_TLS
+                  optional: true
+            - name: VALKEY_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: VALKEY_DB
                   optional: true
             # The authority Valkey is checked against, beside the public
             # ones; unset, the installation's own (anahita-libs/sessions).

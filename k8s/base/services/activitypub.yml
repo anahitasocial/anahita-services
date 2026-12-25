@@ -29,6 +29,13 @@ spec:
                 configMapKeyRef:
                   name: anahita-config
                   key: ENV
+            # How requests to other servers are signed: cavage unless said.
+            - name: ACTIVITYPUB_HTTP_SIGNATURES
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: ACTIVITYPUB_HTTP_SIGNATURES
+                  optional: true
             # How many images a photo post may hold: 20 unless fewer.
             - name: PHOTO_MAX_FILES
               valueFrom:
@@ -107,6 +114,12 @@ spec:
                 configMapKeyRef:
                   name: anahita-config
                   key: VALKEY_TLS
+                  optional: true
+            - name: VALKEY_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: VALKEY_DB
                   optional: true
             # The authority Valkey is checked against, beside the public
             # ones; unset, the installation's own (anahita-libs/sessions).

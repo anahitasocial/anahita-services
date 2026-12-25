@@ -71,6 +71,38 @@ spec:
                   name: anahita-config
                   key: VIDEO_MAX_SECONDS
                   optional: true
+            # Videos from other servers: the largest, the longest, and days kept.
+            - name: REMOTE_MEDIA_MAX_BYTES
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: REMOTE_MEDIA_MAX_BYTES
+                  optional: true
+            - name: REMOTE_MEDIA_MAX_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: REMOTE_MEDIA_MAX_SECONDS
+                  optional: true
+            - name: REMOTE_VIDEO_DAYS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: REMOTE_VIDEO_DAYS
+                  optional: true
+            # The largest and longest GIF taken: 25 MB and 30 seconds unless said.
+            - name: ANIMATION_MAX_BYTES
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: ANIMATION_MAX_BYTES
+                  optional: true
+            - name: ANIMATION_MAX_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: ANIMATION_MAX_SECONDS
+                  optional: true
             # The sizes each video is made in, by height.
             - name: VIDEO_RENDITIONS
               valueFrom:
