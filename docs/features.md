@@ -119,7 +119,7 @@ is gathered at the end, [for planning](#not-built).
 | Boosts | yes | Reposts |
 | Emoji reactions | no | |
 | Downvotes | no | |
-| Direct messages | partly | Between people on this server and with the fediverse, as private mentions, in chats of up to ten ([Messages](messages.md)); with Bluesky through each person's connected account in the services, the web app's part next ([Direct messages](plans/direct-messages.md)) |
+| Direct messages | yes | Between people on this server, with the fediverse, as private mentions, and with Bluesky, through each person's own connected account, in chats of up to ten begun here ([Messages](messages.md)) |
 | Approve followers manually | yes | Follow requests |
 | Follow hashtags | yes | And locations |
 | Lists | planned | Kept for later: [Lists of profiles](plans/lists.md), shared across Anahita servers and Bluesky (row 189). Custom feeds hold up to 100 chosen profiles until then ([Custom feeds](feeds.md)) |
@@ -222,13 +222,12 @@ Every **no** and **planned** above, gathered for planning.
 
 **Planned,** each with its plan:
 
-1. Direct messages with Bluesky: [Direct messages](plans/direct-messages.md)
-2. Translating posts: [Translation](plans/translation.md)
-3. An official mobile app, Anahita Mobile
-4. Deleting old posts automatically: [Deleting old posts](plans/old-posts.md)
-5. Lists of profiles: [Lists](plans/lists.md)
-6. Podcast feeds: [Podcasts](plans/podcasts.md)
-7. Signing in with an organisation's accounts:
+1. Translating posts: [Translation](plans/translation.md)
+2. An official mobile app, Anahita Mobile
+3. Deleting old posts automatically: [Deleting old posts](plans/old-posts.md)
+4. Lists of profiles: [Lists](plans/lists.md)
+5. Podcast feeds: [Podcasts](plans/podcasts.md)
+6. Signing in with an organisation's accounts:
    [Signing in with an organisation's accounts](plans/organisation-sign-in.md)
 
 **Decided against, or put off, with why:**

@@ -26,7 +26,7 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | 2 | FediDB's feature list answered | ✅ 2026-11-03: [Features](../features.md) |
 | 3 | Messages here, in `message-service` | ✅ the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name, a photo and an invite link (2026-12-25); becoming a group (2026-12-26); the web app, in anahita-web's Embryo: the list, chats, requests, details, the settings, Send in a message and making a group (2026-12-26); the "New messages" line, Remove for me, mentions in a chat of several, replies, reactions and an emoji button on a desktop (2026-12-26); docs checked against the code (2026-12-26); released in v1.20.0 (2026-12-26). Not built: suggesting a chat's followers to each other (decision 16), left for later |
 | 4 | Messages with the fediverse, in `activitypub-service` | ✅ the services, in Embryo: out and in, deletions, consent, the tables, NodeInfo's `encryptedAtRest`, tests and docs (2026-12-26); the web app, in anahita-web's Embryo: the marks of where a chat reaches, quieter bubbles, the line about their copy (2026-12-26). Tried with Mastodon from dev, both ways, deletions too (2026-12-26); another server's `encryptedAtRest` read from its NodeInfo, its people's bubbles drawn as this server's (2026-12-26). Tried against GoToSocial in the federation lab: out, in, threaded both ways, a photo as its 📎 line, deletions both ways, its NodeInfo read (2026-12-26). To be released |
-| 5 | Messages with Bluesky, in `atproto-service` | ⬜ begun 2026-12-26. Decided by the user: each conversation with its last 50 messages on connecting, then live from either app; only Remove in a Bluesky chat, for Bluesky deletes for the writer alone; group chats somebody here is in shown and written in, groups and their links made in Bluesky's app; chats kept, read only, when the account is disconnected or its password does not allow messages. Done (2026-12-26): whether an app password allows messages, read from its token, and the card's Allow messages; Bluesky's chat calls (`bsky/chat.go`); chats in: message-service's internal paths, and atproto-service reading each account's chats, their last 50 messages then its log, every 10 minutes or 15 seconds while Anahita is open ([Messages](../messages.md#bluesky)); chats out: a message sent at once as the writer's account, kept only once Bluesky has it, and Remove, read, accept, decline and leave said to Bluesky; beginning a chat of two here, and a profile's Message for people on Bluesky; the web app's chats on Bluesky (anahita-web `Chat.jsx`, `NewChat.jsx`). To do: tried live against Bluesky, with a test account |
+| 5 | Messages with Bluesky, in `atproto-service` | ✅ built 2026-12-26, in both repositories' Embryo, as the user decided that day: each chat with its last 50 messages on connecting, then live from either app, every 10 minutes or 15 seconds while Anahita is open; written in as each person's own account, a message kept only once Bluesky has it; only Remove, for Bluesky deletes for the writer alone; groups read and written, made and managed in Bluesky's app; a chat of two begun here; chats kept, read only, after a disconnect ([Messages](../messages.md#bluesky)). Left: trying it live against Bluesky, with a test account |
 | 6 | Encrypted chats, end to end, between people on Anahita | ⬜ when an operator asks for it (2026-12-24) |
 | 7 | Sup | ➖ left out (2026-12-24); looked at again when its version 1 is out, open, with a written protocol |
 | 8 | Germ | ➖ left out until it has a fuller specification (2026-12-20) |
@@ -66,9 +66,11 @@ here cannot write to each other at all.
    ([cli-client.md](cli-client.md)).
 3. **A Bluesky account is connected with an app password**
    ([Federation](../federation.md)). Bluesky asks, when one is made,
-   whether it may read and send messages; those made for Anahita so far
-   were not asked to.
-4. **There are no messages.** Nor a post seen only by those it mentions.
+   whether it may read and send messages; the Bluesky card says whether
+   it does, and connects again with one that does.
+4. **Messages are built:** between people here, with the fediverse as
+   private mentions, and with Bluesky through each person's own account
+   ([Messages](../messages.md)); see Status for what is left.
 
 ## Part 1: found on FediDB
 

@@ -2571,8 +2571,9 @@ and whoever asked is told when it ends.
     are renewed, and kept (`atproto_accounts.messages`). Without it, a
     person's card says their Bluesky chats are not reached, with **Allow
     messages**, which connects the same account again with a new app
-    password; nothing else changes. Their chats in Messages are
-    [Messages](messages.md)' (roadmap row 123, phase 5).
+    password; nothing else changes. With it, their chats on Bluesky are
+    read into Messages and written in from there, as their account
+    ([Messages](messages.md#bluesky); roadmap row 123, phase 5).
 
 | Request | Does |
 | --- | --- |
