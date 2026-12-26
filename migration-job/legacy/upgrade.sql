@@ -2857,8 +2857,8 @@ CREATE TABLE group_removals (
     KEY `idx_group_removals_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- 20261225000001_messages, 20261225000005_chats and
--- 20261225000006_chat_avatar: direct messages. The PHP site had none.
+-- 20261225000001_messages, 20261225000005_chats, 20261225000006_chat_avatar
+-- and 20261225000007_chat_group: direct messages. The PHP site had none.
 -- Chats: a group in waiting, of two people or a few, on one network
 -- (plans/direct-messages.md, Part 3). Kept here, apart from the graph,
 -- until one becomes a group.
@@ -2891,6 +2891,12 @@ CREATE TABLE chats (
     `invite_code` varchar(32) DEFAULT NULL,
     -- The admin who made it.
     `invite_by` bigint unsigned DEFAULT NULL,
+    -- Becoming a group (plans/direct-messages.md, Part 3, item 17): the
+    -- admin who asked, when, and whether its messages are kept, as a
+    -- topic, or deleted. NULL when nobody asked, or it was stopped.
+    `group_asked_by` bigint unsigned DEFAULT NULL,
+    `group_asked_at` datetime DEFAULT NULL,
+    `group_keep` tinyint(1) NOT NULL DEFAULT 0,
     -- Its newest message, for the list of chats and what is unread.
     `last_message_id` bigint unsigned NOT NULL DEFAULT 0,
     `last_message_at` datetime DEFAULT NULL,
@@ -2910,6 +2916,9 @@ CREATE TABLE chat_followers (
     -- (asked to join by its invite link, waiting for an admin),
     -- 'declined', 'left' or 'removed' (by an admin).
     `state` varchar(16) NOT NULL,
+    -- 1 when they took their own messages out of what is kept as the chat
+    -- becomes a group.
+    `kept_out` tinyint(1) NOT NULL DEFAULT 0,
     -- The newest message they have read: theirs alone, never shown to
     -- the others.
     `last_read_id` bigint unsigned NOT NULL DEFAULT 0,

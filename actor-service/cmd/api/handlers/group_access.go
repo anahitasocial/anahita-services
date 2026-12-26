@@ -41,6 +41,13 @@ func (h *groupHandler) EditAccess(c echo.Context) error {
 		return c.NoContent(http.StatusForbidden)
 	}
 
+	// A group made of a chat stays private: making it public asks its
+	// followers' consent, which no workflow asks yet (plans/direct-messages.md,
+	// Part 3, item 17).
+	if permissions.FromChat(actor.Meta) && req.Access != an_constants.AnahitaAccessFollowers {
+		return c.JSON(http.StatusForbidden, responses.Refusal{Error: permissions.ChatArchiveRefusal})
+	}
+
 	// An installation that allows nothing new to be public does not let a
 	// profile be made public either. One that already is may stay so.
 	if !policy.MayChangeAccess(actor.Access, req.Access) {

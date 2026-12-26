@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	an_entities "anahita-libs/data/entities"
@@ -188,6 +189,8 @@ func (env *Env) open(c *entities.Chat, m *entities.Message) *MessageResponse {
 		AuthorID:  m.AuthorID,
 		Text:      body.Text,
 		Post:      body.Post,
+		Notice:    body.Notice,
+		Keep:      body.Keep,
 		CreatedAt: m.CreatedAt,
 	}
 }
@@ -239,6 +242,7 @@ func (env *Env) response(ctx context.Context, c *entities.Chat, viewer *an_entit
 		r.Role = follower.Role
 	}
 	r.Avatar = env.avatarURLs(c)
+	r.Group = groupSeen(c, viewer, time.Now().UTC())
 	admin := c.IsAdmin(viewer.ID)
 	if admin {
 		r.InviteCode = c.InviteCode

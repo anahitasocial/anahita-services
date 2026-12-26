@@ -190,6 +190,10 @@ func (h *mediumHandler) onAfterFetchedWith(c echo.Context, item *entities.Anahit
 	// that will be accepted.
 	if item.Authorized.Edit {
 		item.Authorized.Audiences = permissions.MediumAudiences(mediumAccessCtx)
+		// A chat's kept messages: who may see them is not offered.
+		if permissions.IsChatArchive(item) {
+			item.Authorized.Audiences = nil
+		}
 	}
 	item.Authorized.Delete, _ = h.Perms.Medium.CanDelete(mediumAccessCtx)
 	item.Authorized.Administration, _ = h.Perms.Medium.CanAdministrate(mediumAccessCtx)

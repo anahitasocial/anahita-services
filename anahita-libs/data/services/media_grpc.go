@@ -41,6 +41,11 @@ type MediaGRPCInterface interface {
 	// AddThread makes a thread's parts in one go. partFiles are the images
 	// of the parts that are photo posts, by their place in the thread.
 	AddThread(parentID int64, parts []*entities.AnahitaNode, viewer *entities.Viewer, locationIDs []int64, partFiles map[int]ThreadPartFiles) ([]*entities.AnahitaNode, error)
+	// AddArchive makes posts in one go, all or none, each after the first
+	// answering the first, or each answering parentID when it is not 0;
+	// and tells nobody: a chat's messages kept as it becomes a group
+	// (anahita-web roadmap row 123). Up to constants.ArchivePartsMax.
+	AddArchive(parentID int64, parts []*entities.AnahitaNode, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
 
 	// Delete removes a media
 	Delete(id int64, viewer *entities.Viewer) error
@@ -324,6 +329,40 @@ func (srv *MediaGRPC) AddWithLocations(item *entities.AnahitaNode, viewer *entit
 	}
 
 	return grpcToGraphNode(resp.Medium), nil
+}
+
+// AddArchive makes posts in one go, flat and quiet (MediaGRPCInterface).
+func (srv *MediaGRPC) AddArchive(parentID int64, parts []*entities.AnahitaNode, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+	client, err := srv.getClient()
+	if err != nil {
+		return nil, err
+	}
+	if client == nil {
+		return nil, nil
+	}
+	req := &graphpb.MediumThreadAddRequest{
+		ParentId: parentID,
+		Viewer: &graphpb.Viewer{
+			Id:         viewer.ID,
+			PersonType: viewer.PersonType,
+			Email:      viewer.Email,
+			Username:   viewer.Username,
+		},
+		Flat:  true,
+		Quiet: true,
+	}
+	for _, part := range parts {
+		req.Parts = append(req.Parts, NodeToGrpc(part))
+	}
+	resp, err := client.AddThread(context.Background(), req)
+	if err != nil {
+		return nil, err
+	}
+	made := make([]*entities.AnahitaNode, 0, len(resp.Parts))
+	for _, part := range resp.Parts {
+		made = append(made, grpcToGraphNode(part))
+	}
+	return made, nil
 }
 
 // AddThread makes several posts in one go, all or none (roadmap row 101).

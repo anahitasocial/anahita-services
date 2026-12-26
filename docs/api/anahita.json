@@ -8701,6 +8701,10 @@
               "null"
             ]
           },
+          "group": {
+            "$ref": "#/components/schemas/message.GroupResponse",
+            "description": "Where it stands in becoming a group; left out when nobody asked."
+          },
           "id": {
             "format": "int64",
             "type": "integer"
@@ -8803,6 +8807,69 @@
         ],
         "type": "object"
       },
+      "message.GroupMovedResponse": {
+        "description": "GroupMovedResponse is the group a chat became.",
+        "properties": {
+          "group_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "topic_id": {
+            "description": "The topic its messages were kept in; 0 when they were not.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "group_id"
+        ],
+        "type": "object"
+      },
+      "message.GroupResponse": {
+        "description": "GroupResponse is where a chat stands in becoming a group.",
+        "properties": {
+          "asked_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "asked_by": {
+            "description": "The admin who asked, and when.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "keep": {
+            "description": "Whether its messages are kept.",
+            "type": "boolean"
+          },
+          "kept_out": {
+            "description": "Whether the viewer took their own messages out of what is kept.",
+            "type": "boolean"
+          },
+          "lapses_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ready_at": {
+            "description": "When its admins may go on, and when, if none has, it lapses.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "stage": {
+            "description": "`waiting`, through the day any follower may stop it; or `ready`, while its admins may go on.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage",
+          "asked_by",
+          "asked_at",
+          "ready_at",
+          "lapses_at",
+          "keep",
+          "kept_out"
+        ],
+        "type": "object"
+      },
       "message.InviteResponse": {
         "description": "InviteResponse is a chat's invite link: its code, for whoever makes it, or what the link shows whoever opens it.",
         "properties": {
@@ -8852,6 +8919,13 @@
           "id": {
             "format": "int64",
             "type": "integer"
+          },
+          "keep": {
+            "type": "boolean"
+          },
+          "notice": {
+            "description": "A notice the chat shows in place of words, in the name of whoever did it: `group_asked`, an admin asked to make it a group, with `keep`, whether its messages are kept; `group_stopped`, somebody stopped it.",
+            "type": "string"
           },
           "post": {
             "$ref": "#/components/schemas/message.SharedPost",
@@ -15480,7 +15554,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -15572,7 +15646,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -16067,7 +16141,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -18467,6 +18541,10 @@
                     "description": "Whether it is enabled.",
                     "type": "boolean"
                   },
+                  "from_chat": {
+                    "description": "A group only: made to take a chat in (anahita-web roadmap row 123). It is seen by its followers alone, and stays so: Access is not asked, and cannot be changed.",
+                    "type": "boolean"
+                  },
                   "name": {
                     "description": "Its name.",
                     "maxLength": 64,
@@ -18506,6 +18584,10 @@
                   "enabled": {
                     "default": true,
                     "description": "Whether it is enabled.",
+                    "type": "boolean"
+                  },
+                  "from_chat": {
+                    "description": "A group only: made to take a chat in (anahita-web roadmap row 123). It is seen by its followers alone, and stays so: Access is not asked, and cannot be changed.",
                     "type": "boolean"
                   },
                   "name": {
@@ -28334,6 +28416,10 @@
                     "description": "Whether it is enabled.",
                     "type": "boolean"
                   },
+                  "from_chat": {
+                    "description": "A group only: made to take a chat in (anahita-web roadmap row 123). It is seen by its followers alone, and stays so: Access is not asked, and cannot be changed.",
+                    "type": "boolean"
+                  },
                   "name": {
                     "description": "Its name.",
                     "maxLength": 64,
@@ -28373,6 +28459,10 @@
                   "enabled": {
                     "default": true,
                     "description": "Whether it is enabled.",
+                    "type": "boolean"
+                  },
+                  "from_chat": {
+                    "description": "A group only: made to take a chat in (anahita-web roadmap row 123). It is seen by its followers alone, and stays so: Access is not asked, and cannot be changed.",
                     "type": "boolean"
                   },
                   "name": {
@@ -28924,7 +29014,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it; it was made of a chat and stays its followers': `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such profile"
@@ -34443,6 +34533,295 @@
         "x-viewer": "signed_in"
       }
     },
+    "/messages/chats/{id}/group": {
+      "delete": {
+        "description": "Any follower's through the day after it was asked; its admins' after that. Everybody is told in the chat.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "deleteMessagesChatsByIdGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "stopped"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the day has passed and the viewer is not one of its admins, or they are only asked"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "409": {
+            "description": "nobody asked"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Stop a chat becoming a group",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).GroupStop",
+        "x-viewer": "signed_in"
+      },
+      "post": {
+        "description": "An admin's, in a chat of three or more: `keep`, whether its messages are kept, as a topic in the group its followers alone see, with no replies, or deleted. Everybody is told in the chat; for a day any follower may stop it, and anybody may take their own messages out of what is kept. Then its admins may go on, for seven days, after which it lapses.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesChatsByIdGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "keep": {
+                    "description": "Whether its messages are kept, as a topic in the group its followers alone see, with no replies; or deleted.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "keep"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.ChatResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer is not one of its admins"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "409": {
+            "description": "it is asked already"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "direct"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Ask to make a chat a group",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).GroupAsk",
+        "x-viewer": "signed_in"
+      },
+      "put": {
+        "description": "The last step, for an admin once the day has passed: `group_id` is the group they made for it, through POST /groups with `from_chat`. Its messages, if kept, become a topic in the group and its replies, oldest first, each its own author's, without anybody's who took theirs out; its admins become the group's admins and its followers follow the group, and the chat is deleted. If the messages cannot be kept, nothing is done.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "putMessagesChatsByIdGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "group_id": {
+                    "description": "The group, made by the viewer through POST /groups with from_chat.",
+                    "format": "int64",
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "group_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.GroupMovedResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer is not one of its admins"
+          },
+          "404": {
+            "description": "the viewer is not in it, or there is no such group"
+          },
+          "409": {
+            "description": "it is not ready to become a group, or the group was not made for it: `group_unsuited`"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Move a chat into its group",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).GroupMove",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/chats/{id}/group/kept-out": {
+      "put": {
+        "description": "`out`, true to take them out, false to put them back, while a chat whose messages are kept is becoming a group.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "putMessagesChatsByIdGroupKeptOut",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "out": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "out"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.ChatResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer is only asked"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "409": {
+            "description": "nobody asked, or its messages are not kept"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Take one's own messages out of what is kept",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).GroupKeepOut",
+        "x-viewer": "signed_in"
+      }
+    },
     "/messages/chats/{id}/invite": {
       "delete": {
         "description": "Who may call it: somebody signed in, with a token that carries `messages:write`.",
@@ -35724,7 +36103,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -35909,7 +36288,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -36798,7 +37177,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -52883,7 +53262,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -52975,7 +53354,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -53470,7 +53849,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"

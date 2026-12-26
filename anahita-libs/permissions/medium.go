@@ -163,6 +163,48 @@ func WithFromFeed(meta json.RawMessage) json.RawMessage {
 // ChannelFeedItemRefusal is why changing a channel's own post is refused.
 const ChannelFeedItemRefusal = "follows_its_website"
 
+// FromChatMetaKey marks a topic made of a chat's messages as the chat
+// became a group, and a group made of a chat (anahita-web roadmap row 123,
+// plans/direct-messages.md, Part 3, item 17).
+const FromChatMetaKey = "from_chat"
+
+// ChatArchiveRefusal is why changing who may see or answer a chat's kept
+// messages, or who may see a group made of a chat, is refused.
+const ChatArchiveRefusal = "kept_for_its_followers"
+
+// FromChat says whether a node's meta marks it as made of a chat.
+func FromChat(meta json.RawMessage) bool {
+	var fields map[string]json.RawMessage
+	if len(meta) == 0 || json.Unmarshal(meta, &fields) != nil {
+		return false
+	}
+	return string(fields[FromChatMetaKey]) == "true"
+}
+
+// WithFromChat marks a node as made of a chat, beside what its meta holds.
+func WithFromChat(meta json.RawMessage) json.RawMessage {
+	fields := map[string]json.RawMessage{}
+	if len(meta) > 0 {
+		_ = json.Unmarshal(meta, &fields)
+		if fields == nil {
+			fields = map[string]json.RawMessage{}
+		}
+	}
+	fields[FromChatMetaKey] = json.RawMessage("true")
+	out, err := json.Marshal(fields)
+	if err != nil {
+		return meta
+	}
+	return out
+}
+
+// IsChatArchive says whether a post is the topic a chat's messages were
+// kept as: seen by its group's followers alone, with no replies, and kept
+// so, whoever asks, admins included.
+func IsChatArchive(medium *entities.AnahitaNode) bool {
+	return medium != nil && medium.RootID == 0 && medium.ParentID == 0 && FromChat(medium.Meta)
+}
+
 // CanEdit returns true if the viewer is allowed to edit the medium node
 func (m *MediumPermissions) CanEdit(ctx *MediumAccessContext) (bool, error) {
 	if !ctx.Viewer.HasScope(constants.OAuthScopeMediaWrite) {

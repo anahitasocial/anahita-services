@@ -29,6 +29,11 @@ type Chat struct {
 	// none.
 	InviteCode string
 	InviteBy   int64
+	// Becoming a group: the admin who asked, and when; 0 and zero when
+	// nobody asked, or it was stopped. Whether its messages are kept.
+	GroupAskedBy int64
+	GroupAskedAt time.Time
+	GroupKeep    bool
 	// Its newest message; 0 and zero before the first.
 	LastMessageID int64
 	LastMessageAt time.Time
@@ -46,6 +51,9 @@ type Follower struct {
 	// constants.StateAccepted, StateRequest, StateAsking, StateDeclined,
 	// StateLeft or StateRemoved.
 	State string
+	// Whether they took their own messages out of what is kept when the
+	// chat becomes a group.
+	KeptOut bool
 	// The newest message they read: theirs alone.
 	LastReadID int64
 	JoinedAt   time.Time
@@ -65,6 +73,23 @@ func (c *Chat) Follower(personID int64) *Follower {
 func (c *Chat) IsAdmin(personID int64) bool {
 	f := c.Follower(personID)
 	return f != nil && f.Role == constants.RoleAdmin && f.State == constants.StateAccepted
+}
+
+// GroupStage is where the chat stands in becoming a group, at a time:
+// "" when nobody asked, or the go-ahead lapsed; GroupWaiting through the
+// day any follower may stop it; GroupReady while its admins may go on.
+func (c *Chat) GroupStage(now time.Time) string {
+	if c.GroupAskedBy == 0 || c.GroupAskedAt.IsZero() {
+		return ""
+	}
+	ready := c.GroupAskedAt.Add(constants.GroupNotice)
+	switch {
+	case now.Before(ready):
+		return constants.GroupWaiting
+	case now.Before(ready.Add(constants.GroupLapse)):
+		return constants.GroupReady
+	}
+	return ""
 }
 
 // Present is how many are in it, or asked to be, or asking: those its
@@ -104,6 +129,11 @@ type Message struct {
 type Body struct {
 	Text string      `json:"text"`
 	Post *SharedPost `json:"post,omitempty"`
+	// A notice the chat shows, written by the service in the name of
+	// whoever did it, in place of words: constants.Notice….
+	Notice string `json:"notice,omitempty"`
+	// With NoticeGroupAsked, whether the messages are kept.
+	Keep bool `json:"keep,omitempty"`
 }
 
 // SharedPost is a post shared in a message: read by each reader with their

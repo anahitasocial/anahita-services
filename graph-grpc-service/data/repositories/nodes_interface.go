@@ -80,6 +80,9 @@ type NodesRepoInterface interface {
 	// first a reply to the one before (roadmap row 101); with the images of
 	// the parts that are photo posts, by their place (row 143).
 	AddThread(parent *entities.AnahitaNode, parts []*entities.AnahitaNode, files map[int]PartFiles) ([]*entities.AnahitaNode, error)
+	// AddFlatThread is AddThread with every part answering the same post:
+	// parent, or else the first part (anahita-web roadmap row 123).
+	AddFlatThread(parent *entities.AnahitaNode, parts []*entities.AnahitaNode) ([]*entities.AnahitaNode, error)
 
 	// BatchDelete removes multiple nodes based on the provided delete request and viewer context.
 	BatchDelete(ids []int64) (bool, error)

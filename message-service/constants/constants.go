@@ -69,6 +69,29 @@ const (
 	AvatarMaxStored = 4*1024*1024 - 64*1024
 )
 
+// Becoming a group (plans/direct-messages.md, Part 3, item 17).
+const (
+	// The day after an admin asks, through which any follower may stop it.
+	GroupNotice = 24 * time.Hour
+	// How long its admins may go on after that day, before it lapses and
+	// is asked for again.
+	GroupLapse = 7 * 24 * time.Hour
+
+	GroupWaiting = "waiting"
+	GroupReady   = "ready"
+)
+
+// Notices a chat shows, each a message written by the service in the name
+// of whoever did it. Never in a download, nor in a report: they are not
+// anybody's words.
+const (
+	// An admin asked to make it a group; Keep says whether its messages
+	// are kept.
+	NoticeGroupAsked = "group_asked"
+	// Somebody stopped it.
+	NoticeGroupStopped = "group_stopped"
+)
+
 // AvatarSize is one size a chat's photo is stored in: as wide as Width,
 // and square when Square.
 type AvatarSize struct {

@@ -28,6 +28,10 @@ const (
 	// ThreadPartsMax is how many posts a thread written in one go may have
 	// (the user, 2026-10-19; roadmap row 101).
 	ThreadPartsMax = 10
+	// ArchivePartsMax is how many posts one quiet thread may have: a
+	// chat's messages kept as it becomes a group, sent a few hundred at a
+	// time (anahita-web roadmap row 123).
+	ArchivePartsMax = 500
 
 	// A place's name.
 	PlaceNameMax = 100

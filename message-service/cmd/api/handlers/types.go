@@ -58,6 +58,35 @@ type RoleRequest struct {
 	Role     string `json:"role" validate:"required,oneof=admin follower"`
 }
 
+// GroupAskRequest asks to make a chat a group.
+type GroupAskRequest struct {
+	ID int64 `param:"id" validate:"required,numeric,min=1"`
+	// Whether its messages are kept, as a topic in the group its
+	// followers alone see, with no replies; or deleted.
+	Keep *bool `json:"keep" validate:"required"`
+}
+
+// GroupMoveRequest moves a chat into the group made for it.
+type GroupMoveRequest struct {
+	ID int64 `param:"id" validate:"required,numeric,min=1"`
+	// The group, made by the viewer through POST /groups with from_chat.
+	GroupID int64 `json:"group_id" validate:"required,numeric,min=1"`
+}
+
+// GroupMovedResponse is the group a chat became.
+type GroupMovedResponse struct {
+	GroupID int64 `json:"group_id"`
+	// The topic its messages were kept in; 0 when they were not.
+	TopicID int64 `json:"topic_id,omitempty"`
+}
+
+// KeepOutRequest takes the viewer's own messages out of what is kept, or
+// puts them back.
+type KeepOutRequest struct {
+	ID  int64 `param:"id" validate:"required,numeric,min=1"`
+	Out *bool `json:"out" validate:"required"`
+}
+
 // InviteRequest names an invite link by its code.
 type InviteRequest struct {
 	Code string `param:"code" validate:"required,max=32"`
@@ -151,6 +180,8 @@ type ChatResponse struct {
 	Followers []*FollowerResponse `json:"followers"`
 	// Its invite link's code, for its admins, when it has one.
 	InviteCode string `json:"invite_code,omitempty"`
+	// Where it stands in becoming a group; left out when nobody asked.
+	Group *GroupResponse `json:"group,omitempty"`
 	// Whether it has a message from somebody else the viewer has not read.
 	Unread bool `json:"unread"`
 	// Its newest message the viewer may see.
@@ -158,6 +189,23 @@ type ChatResponse struct {
 	CreatedAt   time.Time        `json:"created_at"`
 	// When its newest message was written.
 	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
+// GroupResponse is where a chat stands in becoming a group.
+type GroupResponse struct {
+	// `waiting`, through the day any follower may stop it; or `ready`,
+	// while its admins may go on.
+	Stage string `json:"stage"`
+	// The admin who asked, and when.
+	AskedBy int64     `json:"asked_by"`
+	AskedAt time.Time `json:"asked_at"`
+	// When its admins may go on, and when, if none has, it lapses.
+	ReadyAt time.Time `json:"ready_at"`
+	Lapses  time.Time `json:"lapses_at"`
+	// Whether its messages are kept.
+	Keep bool `json:"keep"`
+	// Whether the viewer took their own messages out of what is kept.
+	KeptOut bool `json:"kept_out"`
 }
 
 // FollowerResponse is somebody in a chat.
@@ -197,8 +245,14 @@ type MessageResponse struct {
 	Text string `json:"text"`
 	// The post it shares, by id and kind: read by each reader with their
 	// own permissions, through the post's own route.
-	Post      *entities.SharedPost `json:"post,omitempty"`
-	CreatedAt time.Time            `json:"created_at"`
+	Post *entities.SharedPost `json:"post,omitempty"`
+	// A notice the chat shows in place of words, in the name of whoever
+	// did it: `group_asked`, an admin asked to make it a group, with
+	// `keep`, whether its messages are kept; `group_stopped`, somebody
+	// stopped it.
+	Notice    string    `json:"notice,omitempty"`
+	Keep      bool      `json:"keep,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 // MessagesResponse is a page of messages, newest first.

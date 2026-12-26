@@ -2046,7 +2046,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -2138,7 +2138,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -2633,7 +2633,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -3736,7 +3736,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -3921,7 +3921,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -4810,7 +4810,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -5919,7 +5919,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -6011,7 +6011,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"
@@ -6506,7 +6506,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such post"

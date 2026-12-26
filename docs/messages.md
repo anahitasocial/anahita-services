@@ -25,15 +25,16 @@ The routes are in the API reference:
 1. [Who may message whom](#who-may-message-whom)
 2. [Chats and requests](#chats-and-requests)
 3. [Admins, and the invite link](#admins-and-the-invite-link)
-4. [What a message holds](#what-a-message-holds)
-5. [Kept encrypted](#kept-encrypted)
-6. [Reading, leaving and deleting](#reading-leaving-and-deleting)
-7. [Blocks](#blocks)
-8. [Reports](#reports)
-9. [Downloads and purging](#downloads-and-purging)
-10. [A server without messages](#a-server-without-messages)
-11. [Limits and settings](#limits-and-settings)
-12. [Where the code is](#where-the-code-is)
+4. [Becoming a group](#becoming-a-group)
+5. [What a message holds](#what-a-message-holds)
+6. [Kept encrypted](#kept-encrypted)
+7. [Reading, leaving and deleting](#reading-leaving-and-deleting)
+8. [Blocks](#blocks)
+9. [Reports](#reports)
+10. [Downloads and purging](#downloads-and-purging)
+11. [A server without messages](#a-server-without-messages)
+12. [Limits and settings](#limits-and-settings)
+13. [Where the code is](#where-the-code-is)
 
 ## Who may message whom
 
@@ -109,6 +110,52 @@ What a chat's admins may do, in a chat of three or more:
    `avatar_urls`: addresses that last a short while, to its followers
    alone. The invite link never shows it. A new photo, taking it away, and
    a chat deleted remove the old one from storage.
+
+## Becoming a group
+
+A chat of three or more may become a group, a private one, when its
+followers do not stop it. Most stay chats. It is kept in message-service
+until then, and is nothing in the graph
+([the plan, Part 3, item 17](plans/direct-messages.md#part-3-messages)).
+
+| Step | Who | Route |
+| --- | --- | --- |
+| 1. Ask, choosing whether its messages are kept (`keep`) | An admin | `POST /messages/chats/{id}/group` |
+| 2. Stop it, through the day after it was asked | Any follower | `DELETE /messages/chats/{id}/group` |
+| 3. Take one's own messages out of what is kept, or put them back | Any follower | `PUT /messages/chats/{id}/group/kept-out` |
+| 4. Stop it, once the day is out | An admin | `DELETE /messages/chats/{id}/group` |
+| 5. Make the group, as any group is made, with `from_chat` | An admin | `POST /groups/` |
+| 6. Move the chat into it | The same admin | `PUT /messages/chats/{id}/group` |
+
+1. **Where it stands** is the chat's `group`: `stage` is `waiting` through
+   the day, then `ready` for seven days (`ready_at`, `lapses_at`), after
+   which it lapses and may be asked again. Asking and stopping each write
+   a notice in the chat (a message with `notice`, `group_asked` or
+   `group_stopped`, in the name of whoever did it), so everybody in it
+   knows. Notices are left out of reports and downloads.
+2. **The group** is made by actor-service, with what it asks of any group
+   ([Groups](groups.md)), and `from_chat` true: it is its followers'
+   alone (`followers`), whatever `access` says, and that cannot be
+   changed (`PATCH /groups/{id}/access` answers 403,
+   `kept_for_its_followers`). Being private, it is in nobody's search or
+   suggestions but its followers'. The web app fills in the chat's name
+   and photo, and the admin changes what they like.
+3. **Moving the chat** takes a group the viewer made, with `from_chat`,
+   since the chat was asked, and followed by nobody else yet
+   (`group_unsuited` otherwise). Its admins become the group's admins and
+   its followers follow the group, quietly; then the chat is deleted, with
+   its key, its photo and its messages.
+4. **Messages kept** become a topic in the group and its replies, oldest
+   first, each keeping when it was sent: the first message the topic, named
+   for the group, and each other its author's reply. They are no longer
+   encrypted, and whoever follows the group later reads them too; the chat
+   says so when it is asked. Notices, a shared post (only the words are
+   kept), and the messages of anybody who took theirs out or left are not
+   kept. The topic is its followers' alone and answered by nobody: who may
+   see it, open replies or reply cannot be changed, by anybody (403,
+   `kept_for_its_followers`). The graph writes up to 500 at a time, all or
+   none (`MediaGRPC.AddArchive`), and tells nobody; if a part cannot be
+   written, what was written is deleted and the chat stays as it was.
 
 ## What a message holds
 
@@ -255,8 +302,9 @@ messages.
 | Chats, requests, messages | `message-service/cmd/api/handlers/` |
 | Admins, followers and the invite link | `message-service/cmd/api/handlers/followers.go` |
 | A chat's photo | `message-service/cmd/api/handlers/avatar.go` |
+| Becoming a group | `message-service/cmd/api/handlers/group.go`, `group_move.go`; `actor-service/cmd/api/handlers/group.go` (`from_chat`), `group_access.go`; `anahita-libs/permissions/medium.go` (`FromChat`, `IsChatArchive`); `graph-grpc-service/cmd/server/handlers/medium_thread_add.go` (`flat`, `quiet`) |
 | Sealing and the keys kept open | `message-service/seal/seal.go`; `anahita-libs/crypt/keys.go` |
-| The tables | `migration-job/migrations/20261225000001_messages.sql`, `20261225000005_chats.sql` (conversations made chats), `20261225000006_chat_avatar.sql` |
+| The tables | `migration-job/migrations/20261225000001_messages.sql`, `20261225000005_chats.sql` (conversations made chats), `20261225000006_chat_avatar.sql`, `20261225000007_chat_group.sql` |
 | The scopes | `anahita-libs/constants/oauth_scopes.go`; `migration-job/migrations/20261225000002_messages_scopes.sql` |
 | Downloads | `message-service/cmd/api/handlers/internal.go` (`chatMessages`); `import-export-service/archive/messages.go`, `import-export-service/worker/messages.go` |
 | Purging | `message-service/cmd/api/handlers/events.go`; `message-service/data/repositories/chats.go` (`Purge`) |

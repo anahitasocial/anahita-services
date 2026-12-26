@@ -229,6 +229,10 @@ type ActorAddRequest struct {
 	// Who can see it. Left out, only its administrators, until they open it
 	// from its settings.
 	Access string `form:"access" validate:"omitempty,oneof=public registered followers admins"`
+	// A group only: made to take a chat in (anahita-web roadmap row 123).
+	// It is seen by its followers alone, and stays so: Access is not
+	// asked, and cannot be changed.
+	FromChat bool `form:"from_chat" validate:"omitempty"`
 }
 
 type ActorDeleteRequest struct {

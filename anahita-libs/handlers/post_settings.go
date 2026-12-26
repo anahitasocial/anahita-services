@@ -172,6 +172,10 @@ func (s PostSettings) EditAccess(c echo.Context) error {
 	if post.RootID == 0 && permissions.IsChannelFeedItem(post) {
 		return c.JSON(http.StatusForbidden, responses.Refusal{Error: permissions.ChannelFeedItemRefusal})
 	}
+	// A chat's kept messages stay with its group's followers.
+	if permissions.IsChatArchive(post) {
+		return c.JSON(http.StatusForbidden, responses.Refusal{Error: permissions.ChatArchiveRefusal})
+	}
 	ctx, answered := s.mayEdit(c, post, viewer)
 	if ctx == nil {
 		return answered
@@ -201,6 +205,9 @@ func (s PostSettings) EditCommentStatus(c echo.Context) error {
 	if post == nil {
 		return answered
 	}
+	if permissions.IsChatArchive(post) {
+		return c.JSON(http.StatusForbidden, responses.Refusal{Error: permissions.ChatArchiveRefusal})
+	}
 	SetRepliesOpen(post, req.Status)
 	return s.saved(c, post, viewer)
 }
@@ -222,6 +229,9 @@ func (s PostSettings) EditReplyAccess(c echo.Context) error {
 	post, _, answered := s.editable(c, req.ID, viewer)
 	if post == nil {
 		return answered
+	}
+	if permissions.IsChatArchive(post) {
+		return c.JSON(http.StatusForbidden, responses.Refusal{Error: permissions.ChatArchiveRefusal})
 	}
 	SetReplyAccess(post, replyAccess)
 	return s.saved(c, post, viewer)

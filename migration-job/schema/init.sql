@@ -2024,6 +2024,12 @@ CREATE TABLE IF NOT EXISTS chats (
     `invite_code` varchar(32) DEFAULT NULL,
     -- The admin who made it.
     `invite_by` bigint unsigned DEFAULT NULL,
+    -- Becoming a group (plans/direct-messages.md, Part 3, item 17): the
+    -- admin who asked, when, and whether its messages are kept, as a
+    -- topic, or deleted. NULL when nobody asked, or it was stopped.
+    `group_asked_by` bigint unsigned DEFAULT NULL,
+    `group_asked_at` datetime DEFAULT NULL,
+    `group_keep` tinyint(1) NOT NULL DEFAULT 0,
     -- Its newest message, for the list of chats and what is unread.
     `last_message_id` bigint unsigned NOT NULL DEFAULT 0,
     `last_message_at` datetime DEFAULT NULL,
@@ -2043,6 +2049,9 @@ CREATE TABLE IF NOT EXISTS chat_followers (
     -- (asked to join by its invite link, waiting for an admin),
     -- 'declined', 'left' or 'removed' (by an admin).
     `state` varchar(16) NOT NULL,
+    -- 1 when they took their own messages out of what is kept as the chat
+    -- becomes a group.
+    `kept_out` tinyint(1) NOT NULL DEFAULT 0,
     -- The newest message they have read: theirs alone, never shown to
     -- the others.
     `last_read_id` bigint unsigned NOT NULL DEFAULT 0,

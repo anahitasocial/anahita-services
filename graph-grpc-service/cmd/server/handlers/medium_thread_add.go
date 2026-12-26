@@ -22,8 +22,14 @@ import (
 // so a thread is never left half made, and announced in order once all are
 // there, each with its place in the thread.
 func (h *mediumHandler) AddThread(ctx context.Context, req *graphpb.MediumThreadAddRequest) (*graphpb.MediumThreadAddResponse, error) {
-	if len(req.Parts) == 0 || len(req.Parts) > constants.ThreadPartsMax {
-		return nil, status.Errorf(codes.InvalidArgument, "a thread has 1 to %d parts", constants.ThreadPartsMax)
+	most := constants.ThreadPartsMax
+	if req.Quiet {
+		// A chat's messages kept as it becomes a group (anahita-web
+		// roadmap row 123): read already, so nobody is told again.
+		most = constants.ArchivePartsMax
+	}
+	if len(req.Parts) == 0 || len(req.Parts) > most {
+		return nil, status.Errorf(codes.InvalidArgument, "a thread has 1 to %d parts", most)
 	}
 
 	viewer := entities.NewViewer()
@@ -103,7 +109,16 @@ func (h *mediumHandler) AddThread(ctx context.Context, req *graphpb.MediumThread
 		files[position] = repositories.PartFiles{Files: set, UploadIDs: each.GetUploadIds()}
 	}
 
-	made, err := h.env.Repos.Nodes.AddThread(parent, parts, files)
+	var made []*entities.AnahitaNode
+	var err error
+	if req.Flat {
+		if len(files) > 0 {
+			return nil, status.Error(codes.InvalidArgument, "a flat thread has no images")
+		}
+		made, err = h.env.Repos.Nodes.AddFlatThread(parent, parts)
+	} else {
+		made, err = h.env.Repos.Nodes.AddThread(parent, parts, files)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -113,21 +128,27 @@ func (h *mediumHandler) AddThread(ctx context.Context, req *graphpb.MediumThread
 		h.tagLocations(made[0], req.LocationIds, viewer.ID)
 	}
 
-	// Each part is one more reply to the one before it, and to the root.
+	// Each part is one more reply to the one it answers, and to the root:
+	// counted once for each, however many parts answer it.
+	counted := map[[2]int64]bool{}
 	for _, part := range made {
-		if part.RootID > 0 {
+		pair := [2]int64{part.RootID, part.ParentID}
+		if part.RootID > 0 && !counted[pair] {
+			counted[pair] = true
 			if err := h.env.Repos.Replies.Recount(part.RootID, part.ParentID); err != nil {
 				log.Printf("counting the replies of %d failed: %v", part.RootID, err)
 			}
 		}
 	}
 
-	// Announced in order, one after another.
-	go func() {
-		for position, part := range made {
-			h.announceAdded(part, viewer, position+1)
-		}
-	}()
+	// Announced in order, one after another; a quiet thread not at all.
+	if !req.Quiet {
+		go func() {
+			for position, part := range made {
+				h.announceAdded(part, viewer, position+1)
+			}
+		}()
+	}
 
 	response := &graphpb.MediumThreadAddResponse{}
 	for _, part := range made {

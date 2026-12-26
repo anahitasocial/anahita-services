@@ -54,6 +54,13 @@ type ChatsInterface interface {
 	Rename(ctx context.Context, chatID int64, name string) error
 	// SetAvatar names a chat's photo; "" for none.
 	SetAvatar(ctx context.Context, chatID int64, filename string) error
+	// AskGroup records that an admin asked to make a chat a group, and
+	// whether its messages are kept; 0 stops it. Either way, nobody has
+	// taken their messages out any more.
+	AskGroup(ctx context.Context, chatID, by int64, keep bool) error
+	// KeepOut takes a follower's messages out of what is kept, or puts
+	// them back.
+	KeepOut(ctx context.Context, chatID, personID int64, out bool) error
 	// SetInvite gives a chat an invite link's code, made by an admin; ""
 	// and 0 for none.
 	SetInvite(ctx context.Context, chatID int64, inviteCode string, by int64) error
@@ -62,6 +69,9 @@ type ChatsInterface interface {
 	// DeleteIfEmpty deletes a chat nobody is in any more, its key
 	// and its messages with it, and reports whether it did.
 	DeleteIfEmpty(ctx context.Context, chatID int64) (bool, error)
+	// Delete deletes a chat that became a group, its key, its followers
+	// and its messages with it.
+	Delete(ctx context.Context, chatID int64) error
 
 	// AddMessage adds a message to a chat, which it makes the
 	// newest.
@@ -194,6 +204,9 @@ const chatColumns = `
 	c.started_by,
 	COALESCE(c.invite_code, ''),
 	COALESCE(c.invite_by, 0),
+	COALESCE(c.group_asked_by, 0),
+	c.group_asked_at,
+	c.group_keep,
 	c.last_message_id,
 	c.last_message_at,
 	c.created_at`
@@ -406,6 +419,44 @@ func (r *chats) SetAvatar(ctx context.Context, chatID int64, filename string) er
 	return err
 }
 
+const updateGroupAsked = `
+	UPDATE chats
+	SET group_asked_by = NULLIF(?, 0),
+		group_asked_at = IF(? = 0, NULL, UTC_TIMESTAMP()),
+		group_keep = ?
+	WHERE id = ?`
+
+const updateKeptOutAll = `
+	UPDATE chat_followers
+	SET kept_out = 0
+	WHERE chat_id = ?`
+
+func (r *chats) AskGroup(ctx context.Context, chatID, by int64, keep bool) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, updateGroupAsked, by, by, keep && by != 0, chatID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, updateKeptOutAll, chatID); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+const updateKeptOut = `
+	UPDATE chat_followers
+	SET kept_out = ?
+	WHERE chat_id = ?
+		AND person_id = ?`
+
+func (r *chats) KeepOut(ctx context.Context, chatID, personID int64, out bool) error {
+	_, err := r.db.ExecContext(ctx, updateKeptOut, out, chatID, personID)
+	return err
+}
+
 const updateInvite = `
 	UPDATE chats
 	SET invite_code = NULLIF(?, ''),
@@ -471,6 +522,20 @@ func (r *chats) DeleteIfEmpty(ctx context.Context, chatID int64) (bool, error) {
 		}
 	}
 	return true, tx.Commit()
+}
+
+func (r *chats) Delete(ctx context.Context, chatID int64) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for _, query := range []string{deleteMessages, deleteFollowers, deleteChat} {
+		if _, err := tx.ExecContext(ctx, query, chatID); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
 }
 
 const insertMessage = `
@@ -715,6 +780,7 @@ const selectFollowers = `
 		person_id,
 		role,
 		state,
+		kept_out,
 		last_read_id,
 		joined_at
 	FROM chat_followers
@@ -739,7 +805,7 @@ func (r *chats) withFollowers(ctx context.Context, list []*entities.Chat) error 
 	defer rows.Close()
 	for rows.Next() {
 		m := &entities.Follower{}
-		if err := rows.Scan(&m.ChatID, &m.PersonID, &m.Role, &m.State, &m.LastReadID, &m.JoinedAt); err != nil {
+		if err := rows.Scan(&m.ChatID, &m.PersonID, &m.Role, &m.State, &m.KeptOut, &m.LastReadID, &m.JoinedAt); err != nil {
 			return err
 		}
 		if c := byID[m.ChatID]; c != nil {
@@ -755,13 +821,15 @@ type scanner interface {
 
 func scanChat(row scanner) (*entities.Chat, error) {
 	c := &entities.Chat{}
-	var lastAt sql.NullTime
+	var lastAt, askedAt sql.NullTime
 	err := row.Scan(&c.ID, &c.Network, &c.Direct, &c.Name, &c.AvatarFilename, &c.SealedKey, &c.KeyVersion, &c.StartedBy,
-		&c.InviteCode, &c.InviteBy, &c.LastMessageID, &lastAt, &c.CreatedAt)
+		&c.InviteCode, &c.InviteBy, &c.GroupAskedBy, &askedAt, &c.GroupKeep,
+		&c.LastMessageID, &lastAt, &c.CreatedAt)
 	if err != nil {
 		return nil, err
 	}
 	c.LastMessageAt = lastAt.Time
+	c.GroupAskedAt = askedAt.Time
 	return c, nil
 }
 

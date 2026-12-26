@@ -117,12 +117,16 @@ func newPostDocs() postDocs {
 	// given, is what a setting that is not well formed is refused with.
 	setting := func(summary string, takes any, bad string) func(*apidoc.Route) {
 		return func(route *apidoc.Route) {
+			forbidden := "the viewer may not change it"
+			if _, quote := takes.(*libs_requests.MediumEditQuotePolicyRequest); !quote {
+				forbidden = "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`"
+			}
 			route.Summary(summary).
 				Viewer(apidoc.SignedIn).
 				Scope(write).
 				Takes(takes).
 				Sends(http.StatusOK, responses.MediumNode{}).
-				Refuses(http.StatusForbidden, "the viewer may not change it").
+				Refuses(http.StatusForbidden, forbidden).
 				Refuses(http.StatusNotFound, "there is no such post").
 				Sends(http.StatusUnprocessableEntity, responses.Refusal{}, reply)
 			if bad != "" {
@@ -138,7 +142,7 @@ func newPostDocs() postDocs {
 			Scope(write).
 			Takes(media.EditAccess).
 			Sends(http.StatusOK, responses.MediumNode{}).
-			Refuses(http.StatusForbidden, "the viewer may not change it").
+			Refuses(http.StatusForbidden, "the viewer may not change it, or it holds a chat's messages, kept for its group's followers: `kept_for_its_followers`").
 			Refuses(http.StatusNotFound, "there is no such post").
 			Sends(http.StatusUnprocessableEntity, responses.AudienceRefusal{},
 				"`access_not_allowed`, with the audiences it may have; or "+reply+", without them")

@@ -86,7 +86,8 @@ func (r *Routes) groupRoutes(api *apidoc.Router, s *shared) {
 	// is public: no token is needed, and when one is sent the caller is
 	// known (r.setViewer). Every other route needs a token (r.authorize).
 	groups.PATCH("/:id/access", r.handler.Group.EditAccess, r.authorize).
-		With(s.access(s.actorReq.EditAccess, responses.GroupNode{}))
+		With(s.access(s.actorReq.EditAccess, responses.GroupNode{})).
+		Refuses(http.StatusForbidden, "it was made of a chat and stays its followers': `kept_for_its_followers`")
 
 	groups.PATCH("/:id/graph-access", r.handler.Group.EditGraphAccess, r.authorize).
 		With(s.graphAccess(responses.GroupNode{}))

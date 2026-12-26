@@ -193,6 +193,17 @@ type PartFiles struct {
 // that order. A part that is a photo post has its images set in the same
 // transaction (roadmap row 143), so no part is left without them.
 func (r *nodesRepo) AddThread(parent *entities.AnahitaNode, parts []*entities.AnahitaNode, files map[int]PartFiles) ([]*entities.AnahitaNode, error) {
+	return r.addThread(parent, parts, files, false)
+}
+
+// AddFlatThread is AddThread with every part answering the same post, as a
+// topic's replies do: `parent`, or else the first part. A chat's messages
+// kept as it becomes a group (anahita-web roadmap row 123).
+func (r *nodesRepo) AddFlatThread(parent *entities.AnahitaNode, parts []*entities.AnahitaNode) ([]*entities.AnahitaNode, error) {
+	return r.addThread(parent, parts, nil, true)
+}
+
+func (r *nodesRepo) addThread(parent *entities.AnahitaNode, parts []*entities.AnahitaNode, files map[int]PartFiles, flat bool) ([]*entities.AnahitaNode, error) {
 	if len(parts) == 0 {
 		return nil, nil
 	}
@@ -231,7 +242,9 @@ func (r *nodesRepo) AddThread(parent *entities.AnahitaNode, parts []*entities.An
 			}
 		}
 		ids = append(ids, id)
-		before = part
+		if !flat || before == nil {
+			before = part
+		}
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, err

@@ -70,7 +70,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
-<li><a href="#message-service">Messages</a> <span class="count">23</span></li>
+<li><a href="#message-service">Messages</a> <span class="count">27</span></li>
 <li><a href="#recommendation-service">Recommendations</a> <span class="count">9</span></li>
 <li><a href="#import-export-service">Data exports and imports</a> <span class="count">10</span></li>
 </ul>
@@ -101,7 +101,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">252</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">254</span></li>
 </ul>
 </nav>
 <main>
@@ -1134,6 +1134,7 @@ who may call it: somebody signed in.">
 <tr><td><code>access</code></td><td>string</td><td>Who can see it. Left out, only its administrators, until they open it from its settings. One of <code>public</code>, <code>registered</code>, <code>followers</code>, <code>admins</code>.</td></tr>
 <tr><td><code>body</code></td><td>string</td><td>What it says of itself. At most 500 characters.</td></tr>
 <tr><td><code>enabled</code></td><td>boolean</td><td>Whether it is enabled. <code>true</code> unless given.</td></tr>
+<tr><td><code>from_chat</code></td><td>boolean</td><td>A group only: made to take a chat in (anahita-web roadmap row 123). It is seen by its followers alone, and stays so: Access is not asked, and cannot be changed.</td></tr>
 <tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td>Its name. At most 64 characters.</td></tr>
 <tr><td><code>website_url</code></td><td>string (uri)</td><td>One link on the profile. A bare <code>example.com</code> is taken as https. At most 255 characters.</td></tr>
 </tbody>
@@ -1460,7 +1461,7 @@ who may call it: somebody signed in.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-actor.GroupNode">actor.GroupNode</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it; it was made of a chat and stays its followers&#39;: <code>kept_for_its_followers</code></td></tr>
 <tr><td class="status s4">404</td><td>there is no such profile</td></tr>
 </tbody>
 </table>
@@ -2744,6 +2745,7 @@ who may call it: somebody signed in.">
 <tr><td><code>access</code></td><td>string</td><td>Who can see it. Left out, only its administrators, until they open it from its settings. One of <code>public</code>, <code>registered</code>, <code>followers</code>, <code>admins</code>.</td></tr>
 <tr><td><code>body</code></td><td>string</td><td>What it says of itself. At most 500 characters.</td></tr>
 <tr><td><code>enabled</code></td><td>boolean</td><td>Whether it is enabled. <code>true</code> unless given.</td></tr>
+<tr><td><code>from_chat</code></td><td>boolean</td><td>A group only: made to take a chat in (anahita-web roadmap row 123). It is seen by its followers alone, and stays so: Access is not asked, and cannot be changed.</td></tr>
 <tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td>Its name. At most 64 characters.</td></tr>
 <tr><td><code>website_url</code></td><td>string (uri)</td><td>One link on the profile. A bare <code>example.com</code> is taken as https. At most 255 characters.</td></tr>
 </tbody>
@@ -7168,6 +7170,132 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).FollowerRole</code></p>
 </details>
+<details class="route" id="postMessagesChatsByIdGroup" data-search="post /messages/chats/{id}/group ask to make a chat a group an admin&#39;s, in a chat of three or more: `keep`, whether its messages are kept, as a topic in the group its followers alone see, with no replies, or deleted. everybody is told in the chat; for a day any follower may stop it, and anybody may take their own messages out of what is kept. then its admins may go on, for seven days, after which it lapses.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/group</code> <span class="summary">Ask to make a chat a group</span></summary>
+<div class="description"><p>An admin&#39;s, in a chat of three or more: <code>keep</code>, whether its messages are kept, as a topic in the group its followers alone see, with no replies, or deleted. Everybody is told in the chat; for a day any follower may stop it, and anybody may take their own messages out of what is kept. Then its admins may go on, for seven days, after which it lapses.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>keep</code> <span class="required">always</span></td><td>boolean</td><td>Whether its messages are kept, as a topic in the group its followers alone see, with no replies; or deleted.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.ChatResponse">message.ChatResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>it is asked already</td></tr>
+<tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).GroupAsk</code></p>
+</details>
+<details class="route" id="putMessagesChatsByIdGroup" data-search="put /messages/chats/{id}/group move a chat into its group the last step, for an admin once the day has passed: `group_id` is the group they made for it, through post /groups with `from_chat`. its messages, if kept, become a topic in the group and its replies, oldest first, each its own author&#39;s, without anybody&#39;s who took theirs out; its admins become the group&#39;s admins and its followers follow the group, and the chat is deleted. if the messages cannot be kept, nothing is done.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method put">PUT</span> <code class="path">/messages/chats/{id}/group</code> <span class="summary">Move a chat into its group</span></summary>
+<div class="description"><p>The last step, for an admin once the day has passed: <code>group_id</code> is the group they made for it, through POST /groups with <code>from_chat</code>. Its messages, if kept, become a topic in the group and its replies, oldest first, each its own author&#39;s, without anybody&#39;s who took theirs out; its admins become the group&#39;s admins and its followers follow the group, and the chat is deleted. If the messages cannot be kept, nothing is done.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>group_id</code> <span class="required">always</span></td><td>integer</td><td>The group, made by the viewer through POST /groups with from_chat. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.GroupMovedResponse">message.GroupMovedResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it, or there is no such group</td></tr>
+<tr><td class="status s4">409</td><td>it is not ready to become a group, or the group was not made for it: <code>group_unsuited</code></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).GroupMove</code></p>
+</details>
+<details class="route" id="deleteMessagesChatsByIdGroup" data-search="delete /messages/chats/{id}/group stop a chat becoming a group any follower&#39;s through the day after it was asked; its admins&#39; after that. everybody is told in the chat.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method delete">DELETE</span> <code class="path">/messages/chats/{id}/group</code> <span class="summary">Stop a chat becoming a group</span></summary>
+<div class="description"><p>Any follower&#39;s through the day after it was asked; its admins&#39; after that. Everybody is told in the chat.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>stopped</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the day has passed and the viewer is not one of its admins, or they are only asked</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>nobody asked</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).GroupStop</code></p>
+</details>
+<details class="route" id="putMessagesChatsByIdGroupKeptOut" data-search="put /messages/chats/{id}/group/kept-out take one&#39;s own messages out of what is kept `out`, true to take them out, false to put them back, while a chat whose messages are kept is becoming a group.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method put">PUT</span> <code class="path">/messages/chats/{id}/group/kept-out</code> <span class="summary">Take one&#39;s own messages out of what is kept</span></summary>
+<div class="description"><p><code>out</code>, true to take them out, false to put them back, while a chat whose messages are kept is becoming a group.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>out</code> <span class="required">always</span></td><td>boolean</td><td></td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.ChatResponse">message.ChatResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer is only asked</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>nobody asked, or its messages are not kept</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).GroupKeepOut</code></p>
+</details>
 <details class="route" id="postMessagesChatsByIdInvite" data-search="post /messages/chats/{id}/invite make a chat&#39;s invite link an admin&#39;s, in place of the link it had, which stops working. whoever opens it asks to join, and an admin accepts them, or not. its admins see the code with the chat.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
@@ -8020,7 +8148,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it, or it holds a chat&#39;s messages, kept for its group&#39;s followers: <code>kept_for_its_followers</code></td></tr>
 <tr><td class="status s4">404</td><td>there is no such post</td></tr>
 <tr><td class="status s4">422</td><td><code>access_not_allowed</code>, with the audiences it may have; or <code>reply_follows_its_thread</code>: a reply has no setting of its own; its thread decides, without them<div class="body"><a href="#schema-AudienceRefusal">AudienceRefusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -8050,7 +8178,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it, or it holds a chat&#39;s messages, kept for its group&#39;s followers: <code>kept_for_its_followers</code></td></tr>
 <tr><td class="status s4">404</td><td>there is no such post</td></tr>
 <tr><td class="status s4">422</td><td><code>reply_follows_its_thread</code>: a reply has no setting of its own; its thread decides<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -8195,7 +8323,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td><code>reply_access_invalid</code>, or not well formed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it, or it holds a chat&#39;s messages, kept for its group&#39;s followers: <code>kept_for_its_followers</code></td></tr>
 <tr><td class="status s4">404</td><td>there is no such post</td></tr>
 <tr><td class="status s4">422</td><td><code>reply_follows_its_thread</code>: a reply has no setting of its own; its thread decides<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -8525,7 +8653,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it, or it holds a chat&#39;s messages, kept for its group&#39;s followers: <code>kept_for_its_followers</code></td></tr>
 <tr><td class="status s4">404</td><td>there is no such post</td></tr>
 <tr><td class="status s4">422</td><td><code>access_not_allowed</code>, with the audiences it may have; or <code>reply_follows_its_thread</code>: a reply has no setting of its own; its thread decides, without them<div class="body"><a href="#schema-AudienceRefusal">AudienceRefusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -8581,7 +8709,7 @@ who may call it: anyone, signed in or not.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it, or it holds a chat&#39;s messages, kept for its group&#39;s followers: <code>kept_for_its_followers</code></td></tr>
 <tr><td class="status s4">404</td><td>there is no such post</td></tr>
 <tr><td class="status s4">422</td><td><code>reply_follows_its_thread</code>: a reply has no setting of its own; its thread decides<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -8849,7 +8977,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td><code>reply_access_invalid</code>, or not well formed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it, or it holds a chat&#39;s messages, kept for its group&#39;s followers: <code>kept_for_its_followers</code></td></tr>
 <tr><td class="status s4">404</td><td>there is no such post</td></tr>
 <tr><td class="status s4">422</td><td><code>reply_follows_its_thread</code>: a reply has no setting of its own; its thread decides<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -9164,7 +9292,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it, or it holds a chat&#39;s messages, kept for its group&#39;s followers: <code>kept_for_its_followers</code></td></tr>
 <tr><td class="status s4">404</td><td>there is no such post</td></tr>
 <tr><td class="status s4">422</td><td><code>access_not_allowed</code>, with the audiences it may have; or <code>reply_follows_its_thread</code>: a reply has no setting of its own; its thread decides, without them<div class="body"><a href="#schema-AudienceRefusal">AudienceRefusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -9194,7 +9322,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it, or it holds a chat&#39;s messages, kept for its group&#39;s followers: <code>kept_for_its_followers</code></td></tr>
 <tr><td class="status s4">404</td><td>there is no such post</td></tr>
 <tr><td class="status s4">422</td><td><code>reply_follows_its_thread</code>: a reply has no setting of its own; its thread decides<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -9339,7 +9467,7 @@ who may call it: somebody signed in, with a token that carries `media:write`.">
 <tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-MediumNode">MediumNode</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td><code>reply_access_invalid</code>, or not well formed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
-<tr><td class="status s4">403</td><td>the viewer may not change it</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not change it, or it holds a chat&#39;s messages, kept for its group&#39;s followers: <code>kept_for_its_followers</code></td></tr>
 <tr><td class="status s4">404</td><td>there is no such post</td></tr>
 <tr><td class="status s4">422</td><td><code>reply_follows_its_thread</code>: a reply has no setting of its own; its thread decides<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -19106,7 +19234,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.ChatResponse" data-search="message.chatresponse avatar_urls created_at direct followers id invite_code last_message name network role state unread updated_at">
+<div class="route schema" id="schema-message.ChatResponse" data-search="message.chatresponse avatar_urls created_at direct followers group id invite_code last_message name network role state unread updated_at">
 <h3>message.ChatResponse</h3>
 <p>A chat, as the viewer sees it.</p>
 <table>
@@ -19116,6 +19244,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td></td></tr>
 <tr><td><code>direct</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is a chat of two, to which nobody is added.</td></tr>
 <tr><td><code>followers</code> <span class="required">always</span></td><td>list of <a href="#schema-message.FollowerResponse">message.FollowerResponse</a> or null</td><td>Everybody else in it, and those asked to be; those asking to join by its invite link only for its admins.</td></tr>
+<tr><td><code>group</code></td><td><a href="#schema-message.GroupResponse">message.GroupResponse</a></td><td>Where it stands in becoming a group; left out when nobody asked.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
 <tr><td><code>invite_code</code></td><td>string</td><td>Its invite link&#39;s code, for its admins, when it has one.</td></tr>
 <tr><td><code>last_message</code></td><td><a href="#schema-message.MessageResponse">message.MessageResponse</a></td><td>Its newest message the viewer may see.</td></tr>
@@ -19146,6 +19275,33 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
+<div class="route schema" id="schema-message.GroupMovedResponse" data-search="message.groupmovedresponse group_id topic_id">
+<h3>message.GroupMovedResponse</h3>
+<p>The group a chat became.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>group_id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>topic_id</code></td><td>integer</td><td>The topic its messages were kept in; 0 when they were not.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.GroupResponse" data-search="message.groupresponse asked_at asked_by keep kept_out lapses_at ready_at stage">
+<h3>message.GroupResponse</h3>
+<p>Where a chat stands in becoming a group.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>asked_at</code> <span class="required">always</span></td><td>time</td><td></td></tr>
+<tr><td><code>asked_by</code> <span class="required">always</span></td><td>integer</td><td>The admin who asked, and when.</td></tr>
+<tr><td><code>keep</code> <span class="required">always</span></td><td>boolean</td><td>Whether its messages are kept.</td></tr>
+<tr><td><code>kept_out</code> <span class="required">always</span></td><td>boolean</td><td>Whether the viewer took their own messages out of what is kept.</td></tr>
+<tr><td><code>lapses_at</code> <span class="required">always</span></td><td>time</td><td></td></tr>
+<tr><td><code>ready_at</code> <span class="required">always</span></td><td>time</td><td>When its admins may go on, and when, if none has, it lapses.</td></tr>
+<tr><td><code>stage</code> <span class="required">always</span></td><td>string</td><td><code>waiting</code>, through the day any follower may stop it; or <code>ready</code>, while its admins may go on.</td></tr>
+</tbody>
+</table>
+</div>
 <div class="route schema" id="schema-message.InviteResponse" data-search="message.inviteresponse chat_id code followers name state">
 <h3>message.InviteResponse</h3>
 <p>A chat&#39;s invite link: its code, for whoever makes it, or what the link shows whoever opens it.</p>
@@ -19160,7 +19316,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.MessageResponse" data-search="message.messageresponse author_id chat_id created_at id post text">
+<div class="route schema" id="schema-message.MessageResponse" data-search="message.messageresponse author_id chat_id created_at id keep notice post text">
 <h3>message.MessageResponse</h3>
 <p>One message.</p>
 <table>
@@ -19170,6 +19326,8 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>chat_id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td></td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>keep</code></td><td>boolean</td><td></td></tr>
+<tr><td><code>notice</code></td><td>string</td><td>A notice the chat shows in place of words, in the name of whoever did it: <code>group_asked</code>, an admin asked to make it a group, with <code>keep</code>, whether its messages are kept; <code>group_stopped</code>, somebody stopped it.</td></tr>
 <tr><td><code>post</code></td><td><a href="#schema-message.SharedPost">message.SharedPost</a></td><td>The post it shares, by id and kind: read by each reader with their own permissions, through the post&#39;s own route.</td></tr>
 <tr><td><code>text</code> <span class="required">always</span></td><td>string</td><td>Its words; links in them are links, with no preview.</td></tr>
 </tbody>

@@ -24,7 +24,7 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | --- | --- | --- |
 | 1 | Found on FediDB | ✅ 2026-11-03: banu.io and Anahita listed |
 | 2 | FediDB's feature list answered | ✅ 2026-11-03: [Features](../features.md) |
-| 3 | Messages here, in `message-service` | 🚧 the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name, a photo and an invite link (2026-12-25); becoming a group, and the web app to come |
+| 3 | Messages here, in `message-service` | 🚧 the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name, a photo and an invite link (2026-12-25); becoming a group (2026-12-26); the web app to come |
 | 4 | Messages with the fediverse, in `activitypub-service` | ⬜ |
 | 5 | Messages with Bluesky, in `atproto-service` | ⬜ |
 | 6 | Encrypted chats, end to end, between people on Anahita | ⬜ when an operator asks for it (2026-12-24) |
@@ -236,9 +236,10 @@ code and in what people read, and the people in it are its
        with what becomes of the messages, and nothing changes for 24 hours
        (the user, 2026-12-25). Until then any one follower may stop it,
        and anybody may leave, or take their own messages out of what is
-       kept. When the day has passed, the admins are told in the chat that
-       they may go on; if none does within seven days, it lapses, and is
-       asked for again, since the chat's followers may have changed.
+       kept. When the day has passed, the chat shows its admins that they
+       may go on (its `group` is `ready`: nothing runs on a clock); if
+       none does within seven days, it lapses, and is asked for again,
+       since the chat's followers may have changed.
     3. **Kept or deleted.** Kept, the messages become one topic in the new
        group, the first message, with the rest as its replies, each its
        own author's, in order; seen by the group's followers and admins
@@ -268,8 +269,12 @@ code and in what people read, and the people in it are its
        it, as every followers-only group does, with nothing new to build
        (the user, 2026-12-25).
     6. **Then the graph.** Only at Create is it a profile: the group is
-       made in the graph, its follows and admins with it, and the chat is
-       gone from `message-service`, its key with it.
+       made by actor-service as any group is (`POST /groups/` with
+       `from_chat`), then the chat moves into it (`PUT
+       /messages/chats/{id}/group`): its messages kept, if they are, its
+       admins and follows with it, and the chat gone from
+       `message-service`, its key with it
+       ([Messages](../messages.md#becoming-a-group)).
 18. **To be decided:** an event from a chat, its followers invited to it
     (the user, 2026-12-25). A private group that federates, or is seen as
     a chat on other servers: a roadmap row of its own, after phase 2. Who

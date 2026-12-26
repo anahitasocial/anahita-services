@@ -3325,6 +3325,10 @@
                     "description": "Whether it is enabled.",
                     "type": "boolean"
                   },
+                  "from_chat": {
+                    "description": "A group only: made to take a chat in (anahita-web roadmap row 123). It is seen by its followers alone, and stays so: Access is not asked, and cannot be changed.",
+                    "type": "boolean"
+                  },
                   "name": {
                     "description": "Its name.",
                     "maxLength": 64,
@@ -3364,6 +3368,10 @@
                   "enabled": {
                     "default": true,
                     "description": "Whether it is enabled.",
+                    "type": "boolean"
+                  },
+                  "from_chat": {
+                    "description": "A group only: made to take a chat in (anahita-web roadmap row 123). It is seen by its followers alone, and stays so: Access is not asked, and cannot be changed.",
                     "type": "boolean"
                   },
                   "name": {
@@ -8023,6 +8031,10 @@
                     "description": "Whether it is enabled.",
                     "type": "boolean"
                   },
+                  "from_chat": {
+                    "description": "A group only: made to take a chat in (anahita-web roadmap row 123). It is seen by its followers alone, and stays so: Access is not asked, and cannot be changed.",
+                    "type": "boolean"
+                  },
                   "name": {
                     "description": "Its name.",
                     "maxLength": 64,
@@ -8062,6 +8074,10 @@
                   "enabled": {
                     "default": true,
                     "description": "Whether it is enabled.",
+                    "type": "boolean"
+                  },
+                  "from_chat": {
+                    "description": "A group only: made to take a chat in (anahita-web roadmap row 123). It is seen by its followers alone, and stays so: Access is not asked, and cannot be changed.",
                     "type": "boolean"
                   },
                   "name": {
@@ -8613,7 +8629,7 @@
             "description": "no token, or one that has expired"
           },
           "403": {
-            "description": "the viewer may not change it"
+            "description": "the viewer may not change it; it was made of a chat and stays its followers': `kept_for_its_followers`"
           },
           "404": {
             "description": "there is no such profile"

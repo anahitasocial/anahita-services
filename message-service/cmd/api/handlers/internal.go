@@ -117,14 +117,15 @@ func (h *InternalHandler) chatMessages(w http.ResponseWriter, r *http.Request) {
 		if hidden[m.AuthorID] {
 			continue
 		}
+		// A notice is nobody's words, and is left out.
+		opened := h.open(c, m)
+		if opened == nil || opened.Notice != "" {
+			continue
+		}
 		item := servicecalls.ExcerptMessage{ID: m.ID, AuthorID: m.AuthorID, CreatedAt: m.CreatedAt}
 		if m.AuthorID != person.ID && !allowed[m.AuthorID] {
 			item.Withheld = true
 			answer = append(answer, item)
-			continue
-		}
-		opened := h.open(c, m)
-		if opened == nil {
 			continue
 		}
 		item.Text = opened.Text
@@ -238,7 +239,8 @@ func (h *InternalHandler) excerpt(ctx context.Context, asked servicecalls.Messag
 	excerpt := servicecalls.Excerpt{AuthorID: author, Messages: []servicecalls.ExcerptMessage{}}
 	for _, m := range list {
 		opened := h.open(c, m)
-		if opened == nil {
+		// A notice is nobody's words, and is left out.
+		if opened == nil || opened.Notice != "" {
 			continue
 		}
 		item := servicecalls.ExcerptMessage{

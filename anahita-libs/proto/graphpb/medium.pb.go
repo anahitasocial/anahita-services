@@ -835,7 +835,14 @@ type MediumThreadAddRequest struct {
 	LocationIds []int64                `protobuf:"varint,4,rep,packed,name=location_ids,json=locationIds,proto3" json:"location_ids,omitempty"`
 	// The images of the parts that are photo posts (roadmap row 143), set
 	// before any part is announced.
-	PartFiles     []*ThreadPartFiles `protobuf:"bytes,5,rep,name=part_files,json=partFiles,proto3" json:"part_files,omitempty"`
+	PartFiles []*ThreadPartFiles `protobuf:"bytes,5,rep,name=part_files,json=partFiles,proto3" json:"part_files,omitempty"`
+	// Every part after the first answers the first, as a topic's replies
+	// do; or, with parent_id, every part answers it. Not a chain.
+	Flat bool `protobuf:"varint,6,opt,name=flat,proto3" json:"flat,omitempty"`
+	// Nobody is told of any part, and up to ArchivePartsMax parts are
+	// taken: a chat's messages kept as it becomes a group (anahita-web
+	// roadmap row 123), which were read already.
+	Quiet         bool `protobuf:"varint,7,opt,name=quiet,proto3" json:"quiet,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -903,6 +910,20 @@ func (x *MediumThreadAddRequest) GetPartFiles() []*ThreadPartFiles {
 		return x.PartFiles
 	}
 	return nil
+}
+
+func (x *MediumThreadAddRequest) GetFlat() bool {
+	if x != nil {
+		return x.Flat
+	}
+	return false
+}
+
+func (x *MediumThreadAddRequest) GetQuiet() bool {
+	if x != nil {
+		return x.Quiet
+	}
+	return false
 }
 
 // The images of one part of a thread: its place in the thread, from 0, and
@@ -2930,14 +2951,16 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\x06viewer\x18\x02 \x01(\v2\r.graph.ViewerR\x06viewer\x12!\n" +
 	"\flocation_ids\x18\x03 \x03(\x03R\vlocationIds\"8\n" +
 	"\x11MediumAddResponse\x12#\n" +
-	"\x06medium\x18\x01 \x01(\v2\v.graph.NodeR\x06medium\"\xd9\x01\n" +
+	"\x06medium\x18\x01 \x01(\v2\v.graph.NodeR\x06medium\"\x83\x02\n" +
 	"\x16MediumThreadAddRequest\x12\x1b\n" +
 	"\tparent_id\x18\x01 \x01(\x03R\bparentId\x12!\n" +
 	"\x05parts\x18\x02 \x03(\v2\v.graph.NodeR\x05parts\x12%\n" +
 	"\x06viewer\x18\x03 \x01(\v2\r.graph.ViewerR\x06viewer\x12!\n" +
 	"\flocation_ids\x18\x04 \x03(\x03R\vlocationIds\x125\n" +
 	"\n" +
-	"part_files\x18\x05 \x03(\v2\x16.graph.ThreadPartFilesR\tpartFiles\"t\n" +
+	"part_files\x18\x05 \x03(\v2\x16.graph.ThreadPartFilesR\tpartFiles\x12\x12\n" +
+	"\x04flat\x18\x06 \x01(\bR\x04flat\x12\x14\n" +
+	"\x05quiet\x18\a \x01(\bR\x05quiet\"t\n" +
 	"\x0fThreadPartFiles\x12\x1a\n" +
 	"\bposition\x18\x01 \x01(\x05R\bposition\x12&\n" +
 	"\x05files\x18\x02 \x03(\v2\x10.graph.PhotoFileR\x05files\x12\x1d\n" +

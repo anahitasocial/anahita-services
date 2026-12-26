@@ -303,6 +303,13 @@ func (h *groupHandler) Add(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 
+	// A group to take a chat in is its followers' alone, whatever was asked
+	// (plans/direct-messages.md, Part 3, item 17).
+	fromChat := req.FromChat && h.nodeType == an_constants.NodeActorGroupEntityType
+	if fromChat {
+		req.Access = an_constants.AnahitaAccessFollowers
+	}
+
 	access, allowed := newGroupAccess(req.Access)
 	if !allowed {
 		log.Printf("refused: this installation does not allow a group to be made %q", req.Access)
@@ -319,6 +326,9 @@ func (h *groupHandler) Add(c echo.Context) error {
 	actor.Body = req.Body
 	actor.WebsiteURL = req.WebsiteURL
 	actor.Enabled = req.Enabled
+	if fromChat {
+		actor.Meta = permissions.WithFromChat(actor.Meta)
+	}
 
 	actor, status := h.create(actor, viewer, false)
 	if status != 0 {

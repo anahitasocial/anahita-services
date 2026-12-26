@@ -204,6 +204,61 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusNotFound, "no chat has this link").
 		Refuses(http.StatusTooManyRequests, "the viewer began or asked to join 20 chats in the last hour")
 
+	g.POST("/chats/:id/group", h.Chat.GroupAsk, canWrite).
+		Summary("Ask to make a chat a group").
+		Describe("An admin's, in a chat of three or more: `keep`, whether its messages are kept, "+
+			"as a topic in the group its followers alone see, with no replies, or deleted. Everybody "+
+			"is told in the chat; for a day any follower may stop it, and anybody may take their "+
+			"own messages out of what is kept. Then its admins may go on, for seven days, after "+
+			"which it lapses.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.GroupAskRequest{}).
+		Sends(http.StatusOK, handlers.ChatResponse{}).
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedDirect).
+		Refuses(http.StatusForbidden, "the viewer is not one of its admins").
+		Refuses(http.StatusConflict, "it is asked already").
+		Refuses(http.StatusNotFound, "the viewer is not in it")
+
+	g.DELETE("/chats/:id/group", h.Chat.GroupStop, canWrite).
+		Summary("Stop a chat becoming a group").
+		Describe("Any follower's through the day after it was asked; its admins' after that. "+
+			"Everybody is told in the chat.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.ChatRequest{}).
+		SendsNothing(http.StatusNoContent, "stopped").
+		Refuses(http.StatusForbidden, "the day has passed and the viewer is not one of its admins, or they are only asked").
+		Refuses(http.StatusConflict, "nobody asked").
+		Refuses(http.StatusNotFound, "the viewer is not in it")
+
+	g.PUT("/chats/:id/group/kept-out", h.Chat.GroupKeepOut, canWrite).
+		Summary("Take one's own messages out of what is kept").
+		Describe("`out`, true to take them out, false to put them back, while a chat whose "+
+			"messages are kept is becoming a group.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.KeepOutRequest{}).
+		Sends(http.StatusOK, handlers.ChatResponse{}).
+		Refuses(http.StatusForbidden, "the viewer is only asked").
+		Refuses(http.StatusConflict, "nobody asked, or its messages are not kept").
+		Refuses(http.StatusNotFound, "the viewer is not in it")
+
+	g.PUT("/chats/:id/group", h.Chat.GroupMove, canWrite).
+		Summary("Move a chat into its group").
+		Describe("The last step, for an admin once the day has passed: `group_id` is the group "+
+			"they made for it, through POST /groups with `from_chat`. Its messages, if kept, become "+
+			"a topic in the group and its replies, oldest first, each its own author's, without "+
+			"anybody's who took theirs out; its admins become the group's admins and its followers "+
+			"follow the group, and the chat is deleted. If the messages cannot be kept, nothing is done.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.GroupMoveRequest{}).
+		Sends(http.StatusOK, handlers.GroupMovedResponse{}).
+		Refuses(http.StatusForbidden, "the viewer is not one of its admins").
+		Refuses(http.StatusConflict, "it is not ready to become a group, or the group was not made for it: `group_unsuited`").
+		Refuses(http.StatusNotFound, "the viewer is not in it, or there is no such group")
+
 	g.POST("/chats/:id/accept", h.Chat.Accept, canWrite).
 		Summary("Accept a request").
 		Describe("The viewer is in the chat from now, and is told of each message.").
