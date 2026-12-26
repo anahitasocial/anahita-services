@@ -24,14 +24,14 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | --- | --- | --- |
 | 1 | Found on FediDB | ✅ 2026-11-03: banu.io and Anahita listed |
 | 2 | FediDB's feature list answered | ✅ 2026-11-03: [Features](../features.md) |
-| 3 | Messages here, in `message-service` | 🚧 the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name, a photo and an invite link (2026-12-25); becoming a group (2026-12-26); the web app, in anahita-web's Embryo: the list, chats, requests, details, the settings, Send in a message and making a group (2026-12-26); the recipes next (item 10) |
+| 3 | Messages here, in `message-service` | ✅ the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name, a photo and an invite link (2026-12-25); becoming a group (2026-12-26); the web app, in anahita-web's Embryo: the list, chats, requests, details, the settings, Send in a message and making a group (2026-12-26); the "New messages" line, Remove for me, mentions in a chat of several, replies, reactions and an emoji button on a desktop (2026-12-26); docs checked against the code (2026-12-26). Not built: suggesting a chat's followers to each other (decision 16), left for later |
 | 4 | Messages with the fediverse, in `activitypub-service` | ⬜ |
 | 5 | Messages with Bluesky, in `atproto-service` | ⬜ |
 | 6 | Encrypted chats, end to end, between people on Anahita | ⬜ when an operator asks for it (2026-12-24) |
 | 7 | Sup | ➖ left out (2026-12-24); looked at again when its version 1 is out, open, with a written protocol |
 | 8 | Germ | ➖ left out until it has a fuller specification (2026-12-20) |
 | 9 | Chats that mix the two networks | ➡️ roadmap row 230 |
-| 10 | Messages optional in the recipes | ⬜ with item 3 |
+| 10 | Messages optional in the recipes | ⬜ in the release commit: classique, café, rendez-vous and forum (the user, 2026-12-26) |
 
 ## Contents
 
@@ -212,7 +212,15 @@ code and in what people read, and the people in it are its
 13. **Seen.** One list of chats, whatever their network. A chat's bubbles
     are tinted by its network, lightly; its header shows the network's
     icon and name, so that colour is never the only sign. A chat encrypted
-    end to end shows a lock and "Encrypted" there.
+    end to end shows a lock and "Encrypted" there. Bubbles in the primary
+    colour are for this server, and for other Anahita servers that say in
+    their NodeInfo that they keep messages encrypted; any other server's,
+    an Anahita server's that does not say so among them, are quieter, and
+    a lock in the header and a line at the top of the chat say it in words
+    (the user, 2026-12-26). Another Anahita server is taken at its word
+    (NodeInfo's `metadata`, as `messages.encrypted_at_rest`): anybody can
+    run changed software. Built with item 4, when such a chat can first
+    be; phase 1 has this server's alone.
 14. **Text and links only,** and kept that way (the user, 2026-12-25): no
     pictures, videos or sounds in a message. A link is a link, with no
     preview: a preview would have the server visit what a private message

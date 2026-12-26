@@ -12,9 +12,9 @@ from the graph, so nothing that lists profiles ever shows one. Who may
 write to somebody is their own choice; anybody else's message waits as a
 request. Every message is kept encrypted, under a key of its chat's own.
 This page covers who may message whom, chats and requests, admins and the
-invite link, what a message holds, how it is kept, reading and leaving,
-blocks, reports, downloads, a server without messages, the settings, and
-where the code is.
+invite link, becoming a group, what a message holds, how it is kept,
+reading and leaving, mentions, blocks, reports, downloads, a server without
+messages, the settings, and where the code is.
 
 The routes are in the API reference:
 [message-service](api/index.html#message-service). The plan is
@@ -366,11 +366,14 @@ messages.
 | The routes | `message-service/cmd/api/routes.go` |
 | Who may message whom | `message-service/cmd/api/handlers/consent.go` |
 | Chats, requests, messages | `message-service/cmd/api/handlers/` |
+| Replies and reactions | `message-service/cmd/api/handlers/reactions.go` (`ReactionHandler`, `decorate`); `message-service/seal/seal.go` (`SealReaction`) |
+| Removing a message from one's view | `message-service/cmd/api/handlers/messages.go` (`Remove`) |
+| Mentions | `message-service/cmd/api/handlers/mentions.go`; `notification-service/cmd/api/handlers/event_chat.go` |
 | Admins, followers and the invite link | `message-service/cmd/api/handlers/followers.go` |
 | A chat's photo | `message-service/cmd/api/handlers/avatar.go` |
 | Becoming a group | `message-service/cmd/api/handlers/group.go`, `group_move.go`; `actor-service/cmd/api/handlers/group.go` (`from_chat`), `group_access.go`; `anahita-libs/permissions/medium.go` (`FromChat`, `IsChatArchive`); `graph-grpc-service/cmd/server/handlers/medium_thread_add.go` (`flat`, `quiet`) |
 | Sealing and the keys kept open | `message-service/seal/seal.go`; `anahita-libs/crypt/keys.go` |
-| The tables | `migration-job/migrations/20261225000001_messages.sql`, `20261225000005_chats.sql` (conversations made chats), `20261225000006_chat_avatar.sql`, `20261225000007_chat_group.sql` |
+| The tables | `migration-job/migrations/20261225000001_messages.sql`, `20261225000005_chats.sql` (conversations made chats), `20261225000006_chat_avatar.sql`, `20261225000007_chat_group.sql`, `20261226000001_message_removals.sql`, `20261226000002_message_reactions.sql` |
 | The scopes | `anahita-libs/constants/oauth_scopes.go`; `migration-job/migrations/20261225000002_messages_scopes.sql` |
 | Downloads | `message-service/cmd/api/handlers/internal.go` (`chatMessages`); `import-export-service/archive/messages.go`, `import-export-service/worker/messages.go` |
 | Purging | `message-service/cmd/api/handlers/events.go`; `message-service/data/repositories/chats.go` (`Purge`) |
