@@ -58393,7 +58393,8 @@
       "description": "Messages",
       "name": "message-service",
       "x-federated": [
-        "fediverse"
+        "fediverse",
+        "bluesky"
       ]
     },
     {

@@ -6861,8 +6861,8 @@ who may call it: somebody signed in, with a token that carries `notifications:wr
 <section id="message-service" class="service">
 <p class="group">Accounts and the graph</p>
 <h2>Messages <code>message-service</code></h2>
-<p class="federated">On the fediverse; not on Bluesky.</p>
-<p>Direct messages between people here, and with people on other ActivityPub servers as private mentions: chats of two, or of up to 10 with admins and an invite link, each message kept encrypted under its chat&#39;s own key (<a href="../messages.md">messages.md</a>). Who may write to somebody is their choice; anybody else&#39;s message waits as a request.</p>
+<p class="federated">On the fediverse and Bluesky.</p>
+<p>Direct messages between people here, with people on other ActivityPub servers as private mentions, and with people on Bluesky through each person&#39;s own connected account: chats of two, or of up to 10 with admins and an invite link, each message kept encrypted under its chat&#39;s own key (<a href="../messages.md">messages.md</a>). Who may write to somebody is their choice; anybody else&#39;s message waits as a request.</p>
 <details class="route" id="getMessagesChats" data-search="get /messages/chats the viewer&#39;s chats newest message first, each with the others in it and its newest message. `state=request` lists the requests waiting for the viewer instead; `with=` a person&#39;s id, the viewer&#39;s chat of two with them alone, if there is one they have not left.
 
 who may call it: somebody signed in, with a token that carries `messages:read`.">
