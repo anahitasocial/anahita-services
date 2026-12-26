@@ -159,7 +159,8 @@ func localPresent(chat *entities.Chat) []int64 {
 // with people on other servers, or taken back: the writer, the chat and
 // the message, never the words, which it asks for (internal.go).
 func (env *Env) sent(name string, chat *entities.Chat, messageID, writer int64) {
-	if env.Announcer == nil || chat == nil || !chat.Remote() {
+	// A chat on Bluesky is sent there as it is written (bluesky_out.go).
+	if env.Announcer == nil || chat == nil || !chat.Remote() || onBluesky(chat) {
 		return
 	}
 	if err := env.Announcer.Publish(&event.EventPayload{

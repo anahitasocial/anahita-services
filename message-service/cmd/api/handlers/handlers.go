@@ -47,6 +47,9 @@ type Env struct {
 	// Tells atproto-service that somebody has Anahita open
 	// (bluesky_looking.go). None in a test.
 	Looking BlueskyLooking
+	// Sends what is written in a chat on Bluesky there, and says what
+	// else is done in one (bluesky_out.go). None in a test.
+	Bluesky BlueskyChats
 }
 
 type Handlers struct {
@@ -102,30 +105,30 @@ const (
 	RefusedFederation = "not_federating"
 	// A chat with people on other servers never becomes a group.
 	RefusedRemote = "remote"
-	// A chat on Bluesky is read here, and written in Bluesky's app, until
-	// messages to Bluesky are built (roadmap row 123, phase 5).
+	// What Bluesky's app manages in a chat on Bluesky is not done here:
+	// its people, its name and links, reactions; and a message there is
+	// removed, never deleted (roadmap row 123, phase 5).
 	RefusedBluesky = "bluesky"
+	// Writing in a chat on Bluesky needs one's own Bluesky account,
+	// connected with an app password that allows direct messages.
+	RefusedBlueskyAccount = "bluesky_account"
+	// The message could not reach the other network, and was not kept.
+	RefusedNotSent = "not_sent"
 )
 
-// readOnly says whether a chat is read here and not written in: a chat on
-// Bluesky, until what is written here goes to Bluesky. Nothing is
-// written, reacted, deleted or changed in it; leaving, accepting,
-// declining, reading and removing a message for oneself stay, as they
-// change only the viewer's own view.
-func readOnly(chat *entities.Chat) bool {
-	return chat != nil && chat.Network == constants.NetworkATProto
-}
-
 var refusedDescriptions = map[string]string{
-	RefusedPeople:        "somebody named is not a person here or on the fediverse",
-	RefusedCannotMessage: "somebody named does not take messages from the viewer",
-	RefusedLength:        "a message has words, a post, or both, and at most 1,000 characters",
-	RefusedPost:          "the post is not there, or the viewer may not see it",
-	RefusedName:          "a name has at most 100 characters, and a chat of two has none",
-	RefusedDirect:        "a chat of two has nobody added to it, no name and no invite link",
-	RefusedFull:          "a chat has at most 10 people in it",
-	RefusedFederation:    "everybody here in a chat with people on other servers has turned on the fediverse",
-	RefusedRemote:        "a chat with people on other servers never becomes a group",
+	RefusedPeople:         "somebody named is not a person here or on the fediverse",
+	RefusedCannotMessage:  "somebody named does not take messages from the viewer",
+	RefusedLength:         "a message has words, a post, or both, and at most 1,000 characters",
+	RefusedPost:           "the post is not there, or the viewer may not see it",
+	RefusedName:           "a name has at most 100 characters, and a chat of two has none",
+	RefusedDirect:         "a chat of two has nobody added to it, no name and no invite link",
+	RefusedFull:           "a chat has at most 10 people in it",
+	RefusedFederation:     "everybody here in a chat with people on other servers has turned on the fediverse",
+	RefusedRemote:         "a chat with people on other servers never becomes a group",
+	RefusedBluesky:        "a chat on Bluesky is managed in Bluesky's app, and a message in it is removed, not deleted",
+	RefusedBlueskyAccount: "writing in a chat on Bluesky needs a Bluesky account connected with an app password that allows direct messages",
+	RefusedNotSent:        "the message could not reach the other network, and was not kept",
 }
 
 func refuse(c echo.Context, status int, code string) error {

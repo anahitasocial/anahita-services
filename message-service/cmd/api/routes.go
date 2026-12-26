@@ -341,10 +341,12 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Describe("Words, up to 1,000 characters, a post shared, or both; `reply_to` quotes a "+
 			"message of the chat above it. Answering a request accepts it. In a chat of two, a "+
 			"block either way refuses it. In a chat of several, `@alias` of somebody in it tells "+
-			"them, never the words. 30 a minute.").
+			"them, never the words. In a chat on Bluesky it goes there at once, as the viewer's "+
+			"own Bluesky account, and is kept only once it is there. 30 a minute.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
-		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBlueskyAccount).
+		Sends(http.StatusBadGateway, responses.Refusal{}, handlers.RefusedNotSent).
 		Takes(&handlers.MessageAddRequest{}).
 		Sends(http.StatusCreated, handlers.MessageResponse{}).
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedLength, handlers.RefusedPost, handlers.RefusedReply).
@@ -367,12 +369,13 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Summary("Remove a message for oneself").
 		Describe("Somebody else's, from an account the viewer did not want to hear from: gone "+
 			"from the viewer's own view of the chat, and from their download. The others still "+
-			"see it, and its author is not told. One's own is deleted instead.").
+			"see it, and its author is not told. One's own is deleted instead, but in a chat on "+
+			"Bluesky, where any message is removed, and Bluesky is told.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
 		Takes(&handlers.MessageRequest{}).
 		SendsNothing(http.StatusNoContent, "removed").
-		Refuses(http.StatusConflict, "the viewer wrote it: delete it instead").
+		Refuses(http.StatusConflict, "the viewer wrote it, in a chat not on Bluesky: delete it instead").
 		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer reads")
 
 	g.PUT("/chats/:id/messages/:message_id/reaction", h.Reaction.Add, canWrite).

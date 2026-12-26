@@ -107,6 +107,13 @@ const (
 	// open, and their chats on Bluesky are read at once, and often while
 	// they do (`person_id`).
 	BlueskyLookingPath = "/internal/bluesky-looking"
+	// BlueskySendsPath is atproto-service's too: a message written here in
+	// a chat on Bluesky, sent there at once as its author's account.
+	BlueskySendsPath = "/internal/bluesky-sends"
+	// BlueskyChatActionsPath is atproto-service's too: what a person here
+	// did in a chat on Bluesky that Bluesky keeps for them as well: accept
+	// it, leave it, read it, remove a message from their own view.
+	BlueskyChatActionsPath = "/internal/bluesky-chat-actions"
 )
 
 // BlueskyMessage is a message from a chat on Bluesky, as the account of
@@ -143,6 +150,52 @@ type BlueskyRemoval struct {
 	MessageID int64 `json:"message_id"`
 	PersonID  int64 `json:"person_id"`
 }
+
+// BlueskySend is a message written here in a chat on Bluesky: its words,
+// the post it shares, its author, and the message it answers.
+type BlueskySend struct {
+	MessageID int64  `json:"message_id"`
+	ChatID    int64  `json:"chat_id"`
+	AuthorID  int64  `json:"author_id"`
+	Text      string `json:"text"`
+	PostID    int64  `json:"post_id,omitempty"`
+	ReplyTo   int64  `json:"reply_to,omitempty"`
+}
+
+// Why a message written here was not sent to Bluesky (BlueskySent).
+const (
+	// The author has no Bluesky account connected here that allows
+	// direct messages.
+	BlueskyNoAccount = "no_account"
+	// Bluesky refuses: a block, the others' choice of who may message
+	// them, or a chat that is locked.
+	BlueskyRefused = "refused"
+	// Longer than Bluesky takes.
+	BlueskyTooLong = "too_long"
+)
+
+// BlueskySent is the answer: nothing when it was sent, or why not.
+type BlueskySent struct {
+	Refused string `json:"refused,omitempty"`
+}
+
+// BlueskyChatAction is what a person here did in a chat on Bluesky:
+// "accept", "leave", "read" (up to MessageID) or "remove" (MessageID,
+// from their own view).
+type BlueskyChatAction struct {
+	ChatID    int64  `json:"chat_id"`
+	PersonID  int64  `json:"person_id"`
+	Action    string `json:"action"`
+	MessageID int64  `json:"message_id,omitempty"`
+}
+
+// The actions of BlueskyChatAction.
+const (
+	BlueskyAccept = "accept"
+	BlueskyLeave  = "leave"
+	BlueskyRead   = "read"
+	BlueskyRemove = "remove"
+)
 
 // OutgoingMessage is a message to send: its words, the post it shares, who
 // wrote it, the others in its chat, here and elsewhere, the message it
@@ -721,6 +774,20 @@ func (c *Client) AddBlueskyRemoval(ctx context.Context, host string, removal Blu
 func (c *Client) EditBlueskyLooking(ctx context.Context, host string, personID int64) error {
 	query := url.Values{"person_id": {fmt.Sprint(personID)}}
 	return c.send(ctx, http.MethodPost, host, BlueskyLookingPath, query, nil, nil)
+}
+
+// AddBlueskySend asks atproto-service, at host, to send a message written
+// here to its chat on Bluesky, and says whether it was, or why not.
+func (c *Client) AddBlueskySend(ctx context.Context, host string, message BlueskySend) (BlueskySent, error) {
+	var sent BlueskySent
+	err := c.send(ctx, http.MethodPost, host, BlueskySendsPath, nil, message, &sent)
+	return sent, err
+}
+
+// AddBlueskyChatAction tells atproto-service, at host, what a person here
+// did in a chat on Bluesky, for Bluesky to keep too.
+func (c *Client) AddBlueskyChatAction(ctx context.Context, host string, action BlueskyChatAction) error {
+	return c.send(ctx, http.MethodPost, host, BlueskyChatActionsPath, nil, action, nil)
 }
 
 // send makes a call with a method, a query and a JSON body, either of

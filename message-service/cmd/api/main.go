@@ -61,6 +61,7 @@ func main() {
 		Announcer: event.NewLazyPublisher(config),
 		Calls:     calls,
 		Looking:   calls,
+		Bluesky:   calls,
 	})
 
 	NewRoutes(h, authorize).Init(e)

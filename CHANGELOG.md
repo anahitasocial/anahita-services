@@ -10,6 +10,24 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- Chats on Bluesky are answered from Messages: a message written in one
+  goes to Bluesky at once, as the writer's own account, and is kept only
+  once it is there; one that does not go is refused, saying why (409
+  `bluesky_account`, 403 `cannot_message`, 422 `length`, 502
+  `not_sent`). Removing a message, reading, accepting, declining and
+  leaving a chat on Bluesky are done on Bluesky too.
+
+### Changed
+
+- In a chat on Bluesky, any message, one's own too, is removed from one's
+  own view, as Bluesky does; Delete is refused there, as are a group's
+  people, its name and links, and reactions, which Bluesky's app manages
+  (409 `bluesky`).
+
 ## v1.21.2 Birth, 2026-12-26
 
 ### Upgrading

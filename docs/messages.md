@@ -4,8 +4,9 @@
 
 On the fediverse; not on Bluesky yet: messages are between people here,
 and with people on other ActivityPub servers, other Anahita servers among
-them, as private mentions. Chats on Bluesky are read in, and cannot be
-answered from here yet (roadmap row 123, phase 5).
+them, as private mentions. Chats on Bluesky are read in and answered from
+here; beginning one with somebody on Bluesky is not built yet (roadmap row
+123, phase 5).
 
 Direct messages between two people, or a few, in chats of their own. A
 chat is a small private group, kept for messages: its people are its
@@ -401,13 +402,11 @@ fediverse on (`servicecalls.FederatingPath`), at
 Bluesky keeps its chats itself, in a service of its own, reached through
 each account's server. A person here whose Bluesky account is connected
 with an app password that allows direct messages has their chats there
-read in, as that account (atproto-service, `chats_in.go`). Answering
-them from here is not built yet: a chat on Bluesky is read here, and
-written in Bluesky's app. Until it is, message-service refuses to write,
-react, delete or change anything in one, with 409 `bluesky`, so that
-nothing looks sent that never left; reading it, leaving it, accepting or
-declining it, and removing a message from one's own view still work, as
-they change only one's own view.
+read in, as that account (atproto-service, `chats_in.go`), and is
+written in from here (`chats_out.go`). Beginning a chat with somebody on
+Bluesky from here is not built yet. What Bluesky's app manages is not
+done here: a group's people, its name and links, and reactions are
+refused, with 409 `bluesky`.
 
 1. **Which accounts.** Whether an app password allows messages is read
    from each token Bluesky gives (`atproto_accounts.messages`), and said
@@ -450,6 +449,24 @@ they change only one's own view.
 9. **Disconnected,** an account's chats stay here, read only. Connected
    again with messages, they are read again from their recent past, and
    nothing comes twice.
+10. **Writing.** A message written here goes to Bluesky at once, as the
+    writer's own account, answering the message it answers there; a post
+    it shares goes as its address, when anybody may read it. It is kept
+    here only once Bluesky has it, and is known as the same message when
+    the log tells of it. One that does not go is not kept, and its
+    writer is told why: no account that allows messages (409
+    `bluesky_account`), Bluesky's refusal, a block or the other's choice
+    (403 `cannot_message`), longer than Bluesky's 1,000 characters (422
+    `length`), or Bluesky out of reach (502 `not_sent`). The internal path
+    is `servicecalls.BlueskySendsPath`.
+11. **Remove, not Delete.** Bluesky deletes a message for its writer
+    alone, so a message in a chat on Bluesky is never deleted here, and
+    any message, one's own too, is removed from one's own view.
+12. **Said to Bluesky too.** Removing a message, reading a chat,
+    accepting it, and declining or leaving it, which Bluesky counts as one,
+    are done here first, then on Bluesky as the person's account, beside
+    the answer (`servicecalls.BlueskyChatActionsPath`). What does not reach
+    Bluesky is in atproto-service's log.
 
 atproto-service finds message-service at `MESSAGE_INTERNAL_HOST`;
 message-service finds atproto-service at `ATPROTO_INTERNAL_HOST`

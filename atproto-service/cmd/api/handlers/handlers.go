@@ -139,11 +139,12 @@ type Env struct {
 	// Where how far each import from Bluesky has got is kept: Valkey. Nil
 	// keeps nothing, and the imports go on all the same.
 	Progress ProgressStore
-	// Chats on Bluesky, read into Messages here (chats_in.go): where how
+	// Chats on Bluesky, read into Messages here and written in from it
+	// (chats_in.go, chats_out.go): where how
 	// far each account's were read is kept, what reads them, and
 	// message-service, at its host. Nil where chats are not read.
 	Chats        repositories.ChatsInterface
-	Chat         ChatReader
+	Chat         BlueskyChat
 	MessageCalls MessageCaller
 	MessagesHost string
 	// The most followers on Bluesky brought here in one go

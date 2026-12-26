@@ -28,7 +28,7 @@ func (h *ChatHandler) administered(c echo.Context, id int64) (*entities.Chat, in
 	if status != 0 {
 		return nil, status, ""
 	}
-	if readOnly(chat) {
+	if onBluesky(chat) {
 		return nil, http.StatusConflict, RefusedBluesky
 	}
 	if !chat.IsAdmin(viewer.ID) {

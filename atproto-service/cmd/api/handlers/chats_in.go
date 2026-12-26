@@ -345,7 +345,10 @@ func (h *Handlers) bringChatMessage(ctx context.Context, account *repositories.A
 		}
 	}
 
+	// Not while a message written here is being sent: it may be this one.
+	claimsHeld.Lock()
 	claimed, err := h.Chats.Claim(convoID, m.ID)
+	claimsHeld.Unlock()
 	if err != nil || !claimed {
 		return err
 	}

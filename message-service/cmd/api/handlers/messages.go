@@ -9,6 +9,7 @@ import (
 	"anahita-libs/event"
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/ratelimit"
+	"anahita-libs/servicecalls"
 	"message/constants"
 	"message/data/entities"
 	"message/seal"
@@ -77,10 +78,6 @@ func (h *MessageHandler) Add(c echo.Context) error {
 	if status != 0 {
 		return c.NoContent(status)
 	}
-	if readOnly(chat) {
-		return refuse(c, http.StatusConflict, RefusedBluesky)
-	}
-
 	body, refused := h.body(req.MessageFields, viewer)
 	if refused != "" {
 		return refuse(c, http.StatusUnprocessableEntity, refused)
@@ -148,6 +145,16 @@ func (h *MessageHandler) Add(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	// On Bluesky, as the author's own account; kept here only once it is
+	// there.
+	if onBluesky(chat) {
+		if status, refused := h.toBluesky(ctx, chat, m, body); status != 0 {
+			if err := h.Chats.DeleteMessage(ctx, m); err != nil {
+				log.Printf("message: taking back %d, not sent: %v", m.ID, err)
+			}
+			return refuse(c, status, refused)
+		}
+	}
 	_ = h.Chats.MarkRead(ctx, chat.ID, viewer.ID, m.ID)
 	go h.mention(chat, body.Text, viewer)
 	h.sent(event.EventChatSent, chat, m.ID, viewer.ID)
@@ -177,7 +184,7 @@ func (h *MessageHandler) Delete(c echo.Context) error {
 	if status != 0 {
 		return c.NoContent(status)
 	}
-	if readOnly(chat) {
+	if onBluesky(chat) {
 		return refuse(c, http.StatusConflict, RefusedBluesky)
 	}
 	m, err := h.Chats.Message(ctx, req.MessageID)
@@ -201,7 +208,8 @@ func (h *MessageHandler) Delete(c echo.Context) error {
 
 // Remove takes somebody else's message out of the viewer's own view of the
 // chat: from an account they did not want to hear from. The others still
-// see it, and its author is not told. One's own is deleted instead.
+// see it, and its author is not told. One's own is deleted instead, but in
+// a chat on Bluesky, where any message is removed, and Bluesky is told.
 func (h *MessageHandler) Remove(c echo.Context) error {
 	viewer := getViewer(c)
 	req := &MessageRequest{}
@@ -221,12 +229,13 @@ func (h *MessageHandler) Remove(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	if m.AuthorID == viewer.ID {
+	if m.AuthorID == viewer.ID && !onBluesky(chat) {
 		return c.NoContent(http.StatusConflict)
 	}
 	if err := h.Chats.AddRemoval(ctx, viewer.ID, m); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	h.tellBluesky(chat, viewer.ID, servicecalls.BlueskyRemove, m.ID)
 	return c.NoContent(http.StatusNoContent)
 }

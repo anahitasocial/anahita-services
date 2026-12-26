@@ -33,6 +33,12 @@ type fakeChatReader struct {
 	// The app password does not allow messages.
 	noMessages bool
 	asked      int
+	// What was written: each message sent, and each thing done, as
+	// "accept convo", "read convo m2".
+	sent []bsky.ChatMessage
+	done []string
+	// Why Bluesky refuses what is sent, by its name; "" takes it.
+	refuse string
 }
 
 func (f *fakeChatReader) check(token string) error {
@@ -101,6 +107,46 @@ func (f *fakeChatReader) ChatMessages(_ context.Context, _, token, convoID, _ st
 		messages = messages[:limit]
 	}
 	return messages, "", nil
+}
+
+func (f *fakeChatReader) SendChat(_ context.Context, _, token, convoID, text, replyTo string) (*bsky.ChatMessage, error) {
+	if err := f.check(token); err != nil {
+		return nil, err
+	}
+	if f.refuse != "" {
+		return nil, &bsky.Refused{Status: 400, Name: f.refuse}
+	}
+	m := bsky.ChatMessage{Type: bsky.ChatMessageView, ID: fmt.Sprintf("sent%d", len(f.sent)+1), Text: text}
+	if replyTo != "" {
+		m.ReplyTo = &struct {
+			Type string `json:"$type"`
+			ID   string `json:"id"`
+		}{ID: replyTo}
+	}
+	f.sent = append(f.sent, m)
+	f.done = append(f.done, "send "+convoID)
+	return &m, nil
+}
+
+func (f *fakeChatReader) did(token string, what ...string) error {
+	if err := f.check(token); err != nil {
+		return err
+	}
+	f.done = append(f.done, strings.TrimSpace(strings.Join(what, " ")))
+	return nil
+}
+
+func (f *fakeChatReader) DeleteChatForSelf(_ context.Context, _, token, convoID, messageID string) error {
+	return f.did(token, "remove", convoID, messageID)
+}
+func (f *fakeChatReader) AcceptConvo(_ context.Context, _, token, convoID string) error {
+	return f.did(token, "accept", convoID)
+}
+func (f *fakeChatReader) LeaveConvo(_ context.Context, _, token, convoID string) error {
+	return f.did(token, "leave", convoID)
+}
+func (f *fakeChatReader) ReadConvo(_ context.Context, _, token, convoID, messageID string) error {
+	return f.did(token, "read", convoID, messageID)
 }
 
 // fakeMessageCalls is message-service.
@@ -190,6 +236,17 @@ func (f *fakeChats) EditClaim(convoID, bskyID string, messageID int64) error {
 }
 func (f *fakeChats) MessageOf(convoID, bskyID string) (int64, error) {
 	return f.messages[convoID+"/"+bskyID], nil
+}
+func (f *fakeChats) BlueskyIDOf(messageID int64) (string, error) {
+	if messageID <= 0 {
+		return "", nil
+	}
+	for key, id := range f.messages {
+		if id == messageID {
+			return key[strings.Index(key, "/")+1:], nil
+		}
+	}
+	return "", nil
 }
 func (f *fakeChats) Log(personID int64) (*repositories.ChatLog, error) {
 	if f.logs[personID] == nil {

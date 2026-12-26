@@ -6,6 +6,7 @@ import (
 
 	"anahita-libs/event"
 	an_handlers "anahita-libs/handlers"
+	"anahita-libs/servicecalls"
 	"message/constants"
 
 	"github.com/labstack/echo/v4"
@@ -53,6 +54,12 @@ func (h *ChatHandler) answer(c echo.Context, from, to string) error {
 	if to == constants.StateLeft {
 		go h.tell(event.EventChatLeft, chat, viewer.ID)
 	}
+	// On Bluesky, declining a chat is leaving it.
+	if to == constants.StateAccepted {
+		h.tellBluesky(chat, viewer.ID, servicecalls.BlueskyAccept, 0)
+	} else {
+		h.tellBluesky(chat, viewer.ID, servicecalls.BlueskyLeave, 0)
+	}
 	if to == constants.StateLeft && follower.Role == constants.RoleAdmin {
 		// Somebody who comes back is not an admin again; and a chat left
 		// without one has the follower there longest made one.
@@ -96,6 +103,7 @@ func (h *ChatHandler) MarkRead(c echo.Context) error {
 	// Read further: being mentioned there is news no more.
 	if read > follower.LastReadID {
 		go h.tell(event.EventChatRead, chat, viewer.ID)
+		h.tellBluesky(chat, viewer.ID, servicecalls.BlueskyRead, read)
 	}
 	return c.NoContent(http.StatusNoContent)
 }

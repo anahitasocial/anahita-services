@@ -43,6 +43,9 @@ type ChatsInterface interface {
 	EditClaim(convoID, bskyID string, messageID int64) error
 	// MessageOf is the message here a message on Bluesky became, or 0.
 	MessageOf(convoID, bskyID string) (int64, error)
+	// BlueskyIDOf is the message on Bluesky a message here is, or "":
+	// what is removed, or read up to, here is said to Bluesky by it.
+	BlueskyIDOf(messageID int64) (string, error)
 	// Log is how far an account's chats have been read: made, due at
 	// once, when it was not there.
 	Log(personID int64) (*ChatLog, error)
@@ -185,6 +188,28 @@ func (repo *Chats) MessageOf(convoID, bskyID string) (int64, error) {
 		return 0, nil
 	}
 	return messageID, err
+}
+
+const bskyOfMessage = `
+SELECT bsky_id
+FROM atproto_chat_messages
+WHERE message_id = ?
+LIMIT 1`
+
+func (repo *Chats) BlueskyIDOf(messageID int64) (string, error) {
+	// 0 is every message claimed and not brought yet.
+	if messageID <= 0 {
+		return "", nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+
+	var bskyID string
+	err := repo.db.QueryRowContext(ctx, bskyOfMessage, messageID).Scan(&bskyID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return bskyID, err
 }
 
 const addChatLog = `
