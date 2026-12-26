@@ -188,6 +188,10 @@ type ChatResponse struct {
 	Group *GroupResponse `json:"group,omitempty"`
 	// Whether it has a message from somebody else the viewer has not read.
 	Unread bool `json:"unread"`
+	// The newest message the viewer has read, 0 when none: theirs alone,
+	// for a line above what is new to them, and never told to the others
+	// (Nobody is tracked).
+	ReadMessageID int64 `json:"read_message_id"`
 	// Its newest message the viewer may see.
 	LastMessage *MessageResponse `json:"last_message,omitempty"`
 	CreatedAt   time.Time        `json:"created_at"`

@@ -204,7 +204,9 @@ stolen disk or backup, not from the server's administrators.
 
 1. **What is unread** is the viewer's alone (`POST
    /messages/chats/{id}/read`); nobody is told that a message was
-   read. `GET /messages/unread` counts the chats with something
+   read. A chat says how far its reader has read (`read_message_id`),
+   to them alone, so that an app draws a line above what is new.
+   `GET /messages/unread` counts the chats with something
    unread, the requests waiting, and the people asking to join the chats
    one is an admin of. That count is how somebody is told
    of a new message: it makes no notification, and is never emailed.

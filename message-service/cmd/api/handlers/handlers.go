@@ -313,6 +313,9 @@ func (env *Env) response(ctx context.Context, c *entities.Chat, viewer *an_entit
 		if follower != nil && c.LastMessageID > follower.LastReadID && r.LastMessage != nil && r.LastMessage.AuthorID != viewer.ID {
 			r.Unread = true
 		}
+		if follower != nil {
+			r.ReadMessageID = follower.LastReadID
+		}
 	}
 	return r
 }

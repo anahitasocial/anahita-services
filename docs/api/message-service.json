@@ -152,6 +152,11 @@
             "description": "The network it is on: `activitypub`, here and the fediverse, or `atproto`, Bluesky.",
             "type": "string"
           },
+          "read_message_id": {
+            "description": "The newest message the viewer has read, 0 when none: theirs alone, for a line above what is new to them, and never told to the others (Nobody is tracked).",
+            "format": "int64",
+            "type": "integer"
+          },
           "role": {
             "description": "The viewer's role in it: `admin` or `follower`.",
             "type": "string"
@@ -178,6 +183,7 @@
           "role",
           "followers",
           "unread",
+          "read_message_id",
           "created_at"
         ],
         "type": "object"
