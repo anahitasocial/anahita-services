@@ -6974,6 +6974,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">422</td><td>name; direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
@@ -7026,6 +7027,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">413</td><td>file_too_large<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">415</td><td>file_unsupported<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
@@ -7051,6 +7053,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
@@ -7110,6 +7113,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>cannot_message<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">422</td><td>people_not_found; full; direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td>the viewer began or added to 20 chats in the last hour</td></tr>
 </tbody>
@@ -7138,7 +7142,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it, or the person is not</td></tr>
-<tr><td class="status s4">409</td><td>it is the viewer, who leaves instead</td></tr>
+<tr><td class="status s4">409</td><td>bluesky; or, without a body: it is the viewer, who leaves instead<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
@@ -7173,7 +7177,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it, or the person is not</td></tr>
-<tr><td class="status s4">409</td><td>it would leave the chat with no admin</td></tr>
+<tr><td class="status s4">409</td><td>bluesky; or, without a body: it would leave the chat with no admin<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
@@ -7207,7 +7211,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
-<tr><td class="status s4">409</td><td>it is asked already</td></tr>
+<tr><td class="status s4">409</td><td>bluesky; or, without a body: it is asked already<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
@@ -7241,7 +7245,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it, or there is no such group</td></tr>
-<tr><td class="status s4">409</td><td>it is not ready to become a group, or the group was not made for it: <code>group_unsuited</code></td></tr>
+<tr><td class="status s4">409</td><td>bluesky; or, without a body: it is not ready to become a group, or the group was not made for it: <code>group_unsuited</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).GroupMove</code></p>
@@ -7326,6 +7330,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
@@ -7349,6 +7354,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
@@ -7437,6 +7443,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>cannot_message<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">422</td><td>length; post_not_found; reply_not_found<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td>the viewer wrote 30 messages in the last minute</td></tr>
 </tbody>
@@ -7465,6 +7472,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>somebody else wrote it</td></tr>
 <tr><td class="status s4">404</td><td>there is no such message in a chat the viewer is in</td></tr>
+<tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*MessageHandler).Delete</code></p>
@@ -7498,6 +7506,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
 <tr><td class="status s4">404</td><td>there is no such message in a chat the viewer reads</td></tr>
+<tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">422</td><td>emoji<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
@@ -7522,6 +7531,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
 <tr><td class="status s4">404</td><td>there is no such message in a chat the viewer reads</td></tr>
+<tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ReactionHandler).Delete</code></p>

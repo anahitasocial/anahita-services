@@ -403,7 +403,11 @@ each account's server. A person here whose Bluesky account is connected
 with an app password that allows direct messages has their chats there
 read in, as that account (atproto-service, `chats_in.go`). Answering
 them from here is not built yet: a chat on Bluesky is read here, and
-written in Bluesky's app.
+written in Bluesky's app. Until it is, message-service refuses to write,
+react, delete or change anything in one, with 409 `bluesky`, so that
+nothing looks sent that never left; reading it, leaving it, accepting or
+declining it, and removing a message from one's own view still work, as
+they change only one's own view.
 
 1. **Which accounts.** Whether an app password allows messages is read
    from each token Bluesky gives (`atproto_accounts.messages`), and said

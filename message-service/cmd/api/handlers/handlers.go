@@ -102,7 +102,19 @@ const (
 	RefusedFederation = "not_federating"
 	// A chat with people on other servers never becomes a group.
 	RefusedRemote = "remote"
+	// A chat on Bluesky is read here, and written in Bluesky's app, until
+	// messages to Bluesky are built (roadmap row 123, phase 5).
+	RefusedBluesky = "bluesky"
 )
+
+// readOnly says whether a chat is read here and not written in: a chat on
+// Bluesky, until what is written here goes to Bluesky. Nothing is
+// written, reacted, deleted or changed in it; leaving, accepting,
+// declining, reading and removing a message for oneself stay, as they
+// change only the viewer's own view.
+func readOnly(chat *entities.Chat) bool {
+	return chat != nil && chat.Network == constants.NetworkATProto
+}
 
 var refusedDescriptions = map[string]string{
 	RefusedPeople:        "somebody named is not a person here or on the fediverse",

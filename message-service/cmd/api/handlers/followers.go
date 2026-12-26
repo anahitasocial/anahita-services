@@ -28,6 +28,9 @@ func (h *ChatHandler) administered(c echo.Context, id int64) (*entities.Chat, in
 	if status != 0 {
 		return nil, status, ""
 	}
+	if readOnly(chat) {
+		return nil, http.StatusConflict, RefusedBluesky
+	}
 	if !chat.IsAdmin(viewer.ID) {
 		return nil, http.StatusForbidden, ""
 	}

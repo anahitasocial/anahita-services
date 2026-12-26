@@ -77,6 +77,9 @@ func (h *MessageHandler) Add(c echo.Context) error {
 	if status != 0 {
 		return c.NoContent(status)
 	}
+	if readOnly(chat) {
+		return refuse(c, http.StatusConflict, RefusedBluesky)
+	}
 
 	body, refused := h.body(req.MessageFields, viewer)
 	if refused != "" {
@@ -173,6 +176,9 @@ func (h *MessageHandler) Delete(c echo.Context) error {
 	chat, _, status := h.chat(ctx, req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
+	}
+	if readOnly(chat) {
+		return refuse(c, http.StatusConflict, RefusedBluesky)
 	}
 	m, err := h.Chats.Message(ctx, req.MessageID)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && m.ChatID != chat.ID) {

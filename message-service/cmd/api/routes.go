@@ -86,6 +86,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Describe("An admin's: `name`, up to 100 characters, or \"\" for none. A chat of two has none.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.ChatEditRequest{}).
 		Sends(http.StatusOK, handlers.ChatResponse{}).
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedName, handlers.RefusedDirect).
@@ -99,6 +100,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"a profile photo is. Seen by its followers alone, at addresses that last a short while.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.ChatRequest{}).
 		Sends(http.StatusOK, handlers.ChatResponse{}).
 		Sends(http.StatusBadRequest, responses.Refusal{}, handlers.RefusedFileRequired, handlers.RefusedFileUnreadable).
@@ -112,6 +114,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Summary("Take a chat's photo away").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.ChatRequest{}).
 		SendsNothing(http.StatusNoContent, "taken away, or there was none").
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedDirect).
@@ -128,6 +131,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"they join; what came before stays the others' alone.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.FollowersAddRequest{}).
 		Sends(http.StatusOK, handlers.ChatResponse{}).
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{},
@@ -142,6 +146,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"instead. Nothing more of it reaches them, and they are not told.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.FollowerRequest{}).
 		SendsNothing(http.StatusNoContent, "taken out").
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedDirect).
@@ -154,6 +159,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Describe("An admin's, for somebody in it. A chat keeps at least one admin.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.RoleRequest{}).
 		Sends(http.StatusOK, handlers.ChatResponse{}).
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedDirect).
@@ -168,6 +174,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"the chat.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.ChatRequest{}).
 		Sends(http.StatusCreated, handlers.InviteResponse{}).
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedDirect).
@@ -178,6 +185,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Summary("End a chat's invite link").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.ChatRequest{}).
 		SendsNothing(http.StatusNoContent, "ended").
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedDirect).
@@ -216,6 +224,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"which it lapses.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.GroupAskRequest{}).
 		Sends(http.StatusOK, handlers.ChatResponse{}).
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedDirect).
@@ -256,6 +265,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"follow the group, and the chat is deleted. If the messages cannot be kept, nothing is done.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.GroupMoveRequest{}).
 		Sends(http.StatusOK, handlers.GroupMovedResponse{}).
 		Refuses(http.StatusForbidden, "the viewer is not one of its admins").
@@ -334,6 +344,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"them, never the words. 30 a minute.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.MessageAddRequest{}).
 		Sends(http.StatusCreated, handlers.MessageResponse{}).
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedLength, handlers.RefusedPost, handlers.RefusedReply).
@@ -346,6 +357,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Describe("One of the viewer's own, for everybody.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.MessageRequest{}).
 		SendsNothing(http.StatusNoContent, "deleted").
 		Refuses(http.StatusForbidden, "somebody else wrote it").
@@ -370,6 +382,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"(`reactions`). Anybody's message, one's own too.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.ReactionAddRequest{}).
 		SendsNothing(http.StatusNoContent, "reacted").
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedEmoji).
@@ -379,6 +392,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Summary("Take one's reaction off a message").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.MessageRequest{}).
 		SendsNothing(http.StatusNoContent, "taken off, or there was none").
 		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer reads")

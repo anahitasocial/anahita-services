@@ -96,6 +96,9 @@ func (h *ReactionHandler) Add(c echo.Context) error {
 	if status != 0 {
 		return c.NoContent(status)
 	}
+	if readOnly(chat) {
+		return refuse(c, http.StatusConflict, RefusedBluesky)
+	}
 	m, status := h.reactable(ctx, chat, req.MessageID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
@@ -129,6 +132,9 @@ func (h *ReactionHandler) Delete(c echo.Context) error {
 	chat, _, status := h.ours(ctx, req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
+	}
+	if readOnly(chat) {
+		return refuse(c, http.StatusConflict, RefusedBluesky)
 	}
 	if _, status := h.reactable(ctx, chat, req.MessageID, viewer); status != 0 {
 		return c.NoContent(status)

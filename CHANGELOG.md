@@ -33,7 +33,9 @@ Releases before v1.0.17 are described on GitHub, under
 - Chats on Bluesky come into Messages for each person whose connected
   account allows messages: each with its last 50 messages, then what
   changes in either app, every 10 minutes, or every 15 seconds while they
-  have Anahita open. Answering them from here comes next. atproto-service
+  have Anahita open. Answering them from here comes next: until then a
+  chat on Bluesky is read only here, and writing, reacting, deleting or
+  changing anything in it is refused (409 `bluesky`). atproto-service
   finds message-service at `MESSAGE_INTERNAL_HOST`, and message-service
   finds atproto-service at `ATPROTO_INTERNAL_HOST`.
 

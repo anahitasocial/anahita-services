@@ -34103,6 +34103,16 @@
           "404": {
             "description": "the viewer is not in it"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -34212,6 +34222,16 @@
           "404": {
             "description": "the viewer is not in it"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -34281,6 +34301,16 @@
           },
           "404": {
             "description": "the viewer is not in it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky"
           },
           "413": {
             "content": {
@@ -34451,6 +34481,16 @@
           "404": {
             "description": "the viewer is not in it"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -34523,7 +34563,14 @@
             "description": "the viewer is not in it, or the person is not"
           },
           "409": {
-            "description": "it is the viewer, who leaves instead"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky; or, without a body: it is the viewer, who leaves instead"
           },
           "422": {
             "content": {
@@ -34623,7 +34670,14 @@
             "description": "the viewer is not in it, or the person is not"
           },
           "409": {
-            "description": "it would leave the chat with no admin"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky; or, without a body: it would leave the chat with no admin"
           },
           "422": {
             "content": {
@@ -34759,7 +34813,14 @@
             "description": "the viewer is not in it"
           },
           "409": {
-            "description": "it is asked already"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky; or, without a body: it is asked already"
           },
           "422": {
             "content": {
@@ -34846,7 +34907,14 @@
             "description": "the viewer is not in it, or there is no such group"
           },
           "409": {
-            "description": "it is not ready to become a group, or the group was not made for it: `group_unsuited`"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky; or, without a body: it is not ready to become a group, or the group was not made for it: `group_unsuited`"
           }
         },
         "security": [
@@ -34972,6 +35040,16 @@
           "404": {
             "description": "the viewer is not in it"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -35034,6 +35112,16 @@
           },
           "404": {
             "description": "the viewer is not in it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky"
           },
           "422": {
             "content": {
@@ -35257,6 +35345,16 @@
           "404": {
             "description": "the viewer is not in it"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -35327,6 +35425,16 @@
           },
           "404": {
             "description": "there is no such message in a chat the viewer is in"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky"
           }
         },
         "security": [
@@ -35385,6 +35493,16 @@
           },
           "404": {
             "description": "there is no such message in a chat the viewer reads"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky"
           }
         },
         "security": [
@@ -35460,6 +35578,16 @@
           },
           "404": {
             "description": "there is no such message in a chat the viewer reads"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky"
           },
           "422": {
             "content": {
