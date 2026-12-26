@@ -20,6 +20,10 @@ Releases before v1.0.17 are described on GitHub, under
   `bluesky_account`, 403 `cannot_message`, 422 `length`, 502
   `not_sent`). Removing a message, reading, accepting, declining and
   leaving a chat on Bluesky are done on Bluesky too.
+- A chat with somebody on Bluesky begins in Messages, as the writer's own
+  account, if Bluesky lets it: a chat of two, in their chat on Bluesky.
+  `GET /messages/people/{id}` asks Bluesky too, for a profile's Message.
+  Somebody on Bluesky with anybody else is refused (422 `bluesky_alone`).
 
 ### Changed
 

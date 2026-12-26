@@ -2,13 +2,20 @@ package handlers
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"log"
 	"net/http"
 	"time"
 
+	an_entities "anahita-libs/data/entities"
+	"anahita-libs/ratelimit"
 	"anahita-libs/servicecalls"
 	"message/constants"
 	"message/data/entities"
+	"message/seal"
+
+	"github.com/labstack/echo/v4"
 )
 
 // Chats on Bluesky, written in here (roadmap row 123, phase 5). A message
@@ -25,6 +32,7 @@ import (
 type BlueskyChats interface {
 	AddBlueskySend(ctx context.Context, host string, message servicecalls.BlueskySend) (servicecalls.BlueskySent, error)
 	AddBlueskyChatAction(ctx context.Context, host string, action servicecalls.BlueskyChatAction) error
+	ReadBlueskyConvo(ctx context.Context, host string, asked servicecalls.BlueskyConvoAsked) (servicecalls.BlueskyConvo, error)
 }
 
 // blueskySendTime is how long sending a message to Bluesky may take
@@ -38,13 +46,15 @@ func onBluesky(chat *entities.Chat) bool {
 
 // toBluesky sends a message, kept here already, to its chat on Bluesky,
 // and says why not, when it did not go: a status and what is refused.
-func (env *Env) toBluesky(ctx context.Context, chat *entities.Chat, m *entities.Message, body entities.Body) (int, string) {
+// convoID is the chat on Bluesky of a chat begun here with this message.
+func (env *Env) toBluesky(ctx context.Context, chat *entities.Chat, m *entities.Message, body entities.Body, convoID string) (int, string) {
 	if env.Bluesky == nil || env.Config == nil {
 		return http.StatusConflict, RefusedBlueskyAccount
 	}
 	message := servicecalls.BlueskySend{
 		MessageID: m.ID,
 		ChatID:    chat.ID,
+		ConvoID:   convoID,
 		AuthorID:  m.AuthorID,
 		Text:      body.Text,
 		ReplyTo:   body.ReplyTo,
@@ -88,4 +98,103 @@ func (env *Env) tellBluesky(chat *entities.Chat, personID int64, action string, 
 			log.Printf("message: telling Bluesky that %d did %q in chat %d: %v", personID, action, chat.ID, err)
 		}
 	}()
+}
+
+// blueskyConvo asks atproto-service whether the viewer's account may
+// write to somebody on Bluesky, and with begin for the chat between them
+// there; a status and what is refused when it cannot say.
+func (env *Env) blueskyConvo(ctx context.Context, viewerID, personID int64, begin bool) (servicecalls.BlueskyConvo, int, string) {
+	if env.Bluesky == nil || env.Config == nil {
+		return servicecalls.BlueskyConvo{}, http.StatusConflict, RefusedBlueskyAccount
+	}
+	ctx, cancel := context.WithTimeout(ctx, blueskySendTime)
+	defer cancel()
+	convo, err := env.Bluesky.ReadBlueskyConvo(ctx, env.Config.AtprotoHost, servicecalls.BlueskyConvoAsked{
+		PersonID: viewerID, WithID: personID, Begin: begin,
+	})
+	if err != nil {
+		log.Printf("message: whether %d may write to %d on Bluesky: %v", viewerID, personID, err)
+		return convo, http.StatusBadGateway, RefusedNotSent
+	}
+	return convo, 0, ""
+}
+
+// beginBluesky writes to somebody on Bluesky: in the chat of two there is
+// between them there, kept here, or in a new one here, kept as theirs on
+// Bluesky once its first message is there. Whether the viewer may is
+// Bluesky's to say, as their own account. A new chat whose first message
+// does not go is not kept.
+func (h *ChatHandler) beginBluesky(c echo.Context, personID int64, body entities.Body,
+	states map[int64]string, viewer *an_entities.Viewer) error {
+	ctx := c.Request().Context()
+	convo, status, refused := h.blueskyConvo(ctx, viewer.ID, personID, true)
+	switch {
+	case status != 0:
+		return refuse(c, status, refused)
+	case convo.Refused == servicecalls.BlueskyNoAccount:
+		return refuse(c, http.StatusConflict, RefusedBlueskyAccount)
+	case convo.Refused != "" || convo.ConvoID == "":
+		return refuse(c, http.StatusForbidden, RefusedCannotMessage)
+	}
+
+	if convo.ChatID > 0 {
+		chat, err := h.Chats.Read(ctx, convo.ChatID)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			log.Println(err)
+			return c.NoContent(http.StatusInternalServerError)
+		}
+		if err == nil && chat.Follower(viewer.ID) != nil {
+			return h.writeIn(c, chat, body, states, viewer)
+		}
+	}
+
+	if h.limited(constants.RateLimitChats, viewer, ratelimit.Limit{
+		Max: constants.ChatsPerHour, Window: constants.ChatsWindow}) {
+		return c.NoContent(http.StatusTooManyRequests)
+	}
+	sealedKey, version, key, err := h.Keys.New()
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	chat := &entities.Chat{
+		Network:    constants.NetworkATProto,
+		Direct:     true,
+		SealedKey:  sealedKey,
+		KeyVersion: version,
+		StartedBy:  viewer.ID,
+		Followers: []*entities.Follower{
+			{PersonID: viewer.ID, Role: constants.RoleFollower, State: constants.StateAccepted},
+			{PersonID: personID, Role: constants.RoleFollower, State: constants.StateAccepted, Remote: true},
+		},
+	}
+	id, messageID, err := h.Chats.Add(ctx, chat, func(id int64) (*entities.Message, error) {
+		sealed, err := seal.Seal(key, id, viewer.ID, body)
+		if err != nil {
+			return nil, err
+		}
+		return &entities.Message{AuthorID: viewer.ID, Seal: constants.SealChat, Body: sealed}, nil
+	})
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	chat.ID = id
+	m := &entities.Message{ID: messageID, ChatID: id, AuthorID: viewer.ID}
+	if status, refused := h.toBluesky(ctx, chat, m, body, convo.ConvoID); status != 0 {
+		if err := h.Chats.Delete(ctx, id); err != nil {
+			log.Printf("message: taking back chat %d, its first message not sent: %v", id, err)
+		}
+		return refuse(c, status, refused)
+	}
+	h.Keys.Refollower(id, key)
+	_ = h.Chats.MarkRead(ctx, id, viewer.ID, messageID)
+
+	chat, err = h.Chats.Read(ctx, id)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	list := []*entities.Chat{chat}
+	return c.JSON(http.StatusCreated, h.response(ctx, chat, viewer, h.people(list, viewer)))
 }

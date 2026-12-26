@@ -114,6 +114,9 @@ const (
 	RefusedBlueskyAccount = "bluesky_account"
 	// The message could not reach the other network, and was not kept.
 	RefusedNotSent = "not_sent"
+	// Somebody on Bluesky is in a chat of two with the viewer alone: a
+	// group with people there is made in Bluesky's app.
+	RefusedBlueskyAlone = "bluesky_alone"
 )
 
 var refusedDescriptions = map[string]string{
@@ -129,6 +132,7 @@ var refusedDescriptions = map[string]string{
 	RefusedBluesky:        "a chat on Bluesky is managed in Bluesky's app, and a message in it is removed, not deleted",
 	RefusedBlueskyAccount: "writing in a chat on Bluesky needs a Bluesky account connected with an app password that allows direct messages",
 	RefusedNotSent:        "the message could not reach the other network, and was not kept",
+	RefusedBlueskyAlone:   "somebody on Bluesky is written to in a chat of two, with nobody else",
 }
 
 func refuse(c echo.Context, status int, code string) error {

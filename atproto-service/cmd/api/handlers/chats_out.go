@@ -38,6 +38,8 @@ type ChatWriter interface {
 	AcceptConvo(ctx context.Context, pds, accessJWT, convoID string) error
 	LeaveConvo(ctx context.Context, pds, accessJWT, convoID string) error
 	ReadConvo(ctx context.Context, pds, accessJWT, convoID, messageID string) error
+	ConvoAvailable(ctx context.Context, pds, accessJWT, did string) (bool, *bsky.Convo, error)
+	ConvoFor(ctx context.Context, pds, accessJWT, did string) (*bsky.Convo, error)
 }
 
 // BlueskyChat reads and writes in an account's chats on Bluesky.
@@ -114,6 +116,12 @@ func (h *Handlers) sendChat(ctx context.Context, message servicecalls.BlueskySen
 	if err != nil {
 		return "", err
 	}
+	// A chat begun here, with its first message: kept as the chat on
+	// Bluesky once the message is there.
+	begun := convoID == "" && message.ConvoID != ""
+	if begun {
+		convoID = message.ConvoID
+	}
 	if convoID == "" {
 		return servicecalls.BlueskyRefused, nil
 	}
@@ -162,7 +170,17 @@ func (h *Handlers) sendChat(ctx context.Context, message servicecalls.BlueskySen
 	if _, err := h.Chats.Claim(convoID, sent.ID); err != nil {
 		return "", err
 	}
-	return "", h.Chats.EditClaim(convoID, sent.ID, message.MessageID)
+	if err := h.Chats.EditClaim(convoID, sent.ID, message.MessageID); err != nil {
+		return "", err
+	}
+	if begun {
+		// In place of a chat here that is gone: everybody here left it.
+		if err := h.Chats.DeleteChat(convoID); err != nil {
+			return "", err
+		}
+		return "", h.Chats.AddChat(message.ChatID, convoID)
+	}
+	return "", nil
 }
 
 // sharedLink is where a post shared in a message is read, when anybody may
@@ -250,4 +268,90 @@ func (h *Handlers) chatAction(ctx context.Context, action servicecalls.BlueskyCh
 		return nil
 	}
 	return err
+}
+
+// internalConvo answers whether a person here may write to somebody on
+// Bluesky, as their account, by Bluesky's rules: the other's choice of who
+// may message them, and blocks; and, when asked to begin, the chat of two
+// between them there, begun if there is none, with the chat here it is
+// kept as.
+func (h *Handlers) internalConvo(w http.ResponseWriter, r *http.Request) {
+	var asked servicecalls.BlueskyConvoAsked
+	if err := json.NewDecoder(r.Body).Decode(&asked); err != nil || asked.PersonID <= 0 || asked.WithID <= 0 {
+		servicecalls.Answer(w, http.StatusBadRequest, 0, "malformed")
+		return
+	}
+	if !h.readsChats() {
+		servicecalls.AnswerJSON(w, servicecalls.BlueskyConvo{Refused: servicecalls.BlueskyNoAccount})
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), chatsSendTime)
+	defer cancel()
+	convo, err := h.convoWith(ctx, asked)
+	if err != nil {
+		log.Printf("whether %d may write to %d on Bluesky: %v", asked.PersonID, asked.WithID, err)
+		servicecalls.Answer(w, http.StatusBadGateway, 0, "not_asked")
+		return
+	}
+	servicecalls.AnswerJSON(w, convo)
+}
+
+func (h *Handlers) convoWith(ctx context.Context, asked servicecalls.BlueskyConvoAsked) (servicecalls.BlueskyConvo, error) {
+	refused := func(why string) (servicecalls.BlueskyConvo, error) {
+		return servicecalls.BlueskyConvo{Refused: why}, nil
+	}
+	account, err := h.chatAccount(asked.PersonID)
+	if err != nil {
+		return servicecalls.BlueskyConvo{}, err
+	}
+	if account == nil {
+		return refused(servicecalls.BlueskyNoAccount)
+	}
+	other, err := h.Actors.ReadByNode(asked.WithID)
+	if err != nil {
+		return servicecalls.BlueskyConvo{}, err
+	}
+	if other == nil || !bsky.ValidDID(other.DID) || other.DID == account.DID || h.refusedAccount(other.DID) {
+		return refused(servicecalls.BlueskyRefused)
+	}
+
+	var can bool
+	var convo *bsky.Convo
+	err = h.asAccount(ctx, account, func(token string) (err error) {
+		can, convo, err = h.Chat.ConvoAvailable(ctx, account.PDS, token, other.DID)
+		return err
+	})
+	if !asked.Begin || err != nil || !can {
+		return convoRefused(err, can)
+	}
+	if convo == nil {
+		err = h.asAccount(ctx, account, func(token string) (err error) {
+			convo, err = h.Chat.ConvoFor(ctx, account.PDS, token, other.DID)
+			return err
+		})
+		if err != nil {
+			return convoRefused(err, false)
+		}
+	}
+	chatID, err := h.Chats.ChatOf(convo.ID)
+	if err != nil {
+		return servicecalls.BlueskyConvo{}, err
+	}
+	return servicecalls.BlueskyConvo{ConvoID: convo.ID, ChatID: chatID}, nil
+}
+
+// convoRefused is what Bluesky's answer about a chat says: nothing when
+// it may be, why not, or an error for anything that went wrong.
+func convoRefused(err error, can bool) (servicecalls.BlueskyConvo, error) {
+	switch {
+	case errors.Is(err, bsky.ErrNoMessages):
+		return servicecalls.BlueskyConvo{Refused: servicecalls.BlueskyNoAccount}, nil
+	case chatRefused(err):
+		return servicecalls.BlueskyConvo{Refused: servicecalls.BlueskyRefused}, nil
+	case err != nil:
+		return servicecalls.BlueskyConvo{}, err
+	case !can:
+		return servicecalls.BlueskyConvo{Refused: servicecalls.BlueskyRefused}, nil
+	}
+	return servicecalls.BlueskyConvo{}, nil
 }

@@ -142,9 +142,12 @@ func (h *ChatHandler) Add(c echo.Context) error {
 
 	// Where each would stand: people here by their own choice, people on
 	// other servers in it, if everybody here takes part in the fediverse.
-	states, remote, status, refusal := h.place(ctx, people, []int64{viewer.ID}, viewer)
+	states, remote, bluesky, status, refusal := h.place(ctx, people, []int64{viewer.ID}, viewer)
 	if status != 0 {
 		return failed(c, status, refusal)
+	}
+	if bluesky != 0 {
+		return h.beginBluesky(c, bluesky, body, states, viewer)
 	}
 
 	// Written in the chat of two there is between them, even one the
@@ -254,6 +257,15 @@ func (h *ChatHandler) writeIn(c echo.Context, chat *entities.Chat, body entities
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
+	}
+	if onBluesky(chat) {
+		m.ID = messageID
+		if status, refused := h.toBluesky(ctx, chat, m, body, ""); status != 0 {
+			if err := h.Chats.DeleteMessage(ctx, m); err != nil {
+				log.Printf("message: taking back %d, not sent: %v", m.ID, err)
+			}
+			return refuse(c, status, refused)
+		}
 	}
 	_ = h.Chats.MarkRead(ctx, chat.ID, viewer.ID, messageID)
 

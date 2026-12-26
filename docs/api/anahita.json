@@ -33881,7 +33881,7 @@
         "x-viewer": "signed_in"
       },
       "post": {
-        "description": "Begins a chat with one to nine people here, with its first message; the viewer is its first admin. With one person it is a chat of two, and when there is one between them already, writes in it (200); with more it may have a `name`. Each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. A block either way, or somebody who takes no messages, refuses the whole. 20 new chats an hour.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "description": "Begins a chat with one to nine people here, with its first message; the viewer is its first admin. With one person it is a chat of two, and when there is one between them already, writes in it (200); with more it may have a `name`. Each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. A block either way, or somebody who takes no messages, refuses the whole. Somebody on Bluesky is written to alone, as the viewer's own Bluesky account, if Bluesky lets it: in their chat there, kept here once its first message is there. 20 new chats an hour.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
         "operationId": "postMessagesChats",
         "requestBody": {
           "content": {
@@ -33964,6 +33964,16 @@
             },
             "description": "cannot_message"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky_account"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -33972,10 +33982,20 @@
                 }
               }
             },
-            "description": "people_not_found; length; post_not_found; name"
+            "description": "people_not_found; length; post_not_found; name; bluesky_alone"
           },
           "429": {
             "description": "the viewer began 20 chats in the last hour"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "not_sent"
           }
         },
         "security": [
@@ -34499,7 +34519,7 @@
                 }
               }
             },
-            "description": "people_not_found; full; direct"
+            "description": "people_not_found; full; direct; bluesky_alone"
           },
           "429": {
             "description": "the viewer began or added to 20 chats in the last hour"
@@ -35878,7 +35898,7 @@
     },
     "/messages/people/{id}": {
       "get": {
-        "description": "`may` is true when a message from the viewer would reach them, in a chat or as a request; never which choice they made. False for the viewer themselves, a block either way, somebody who takes no messages, one who is not a person here or on the fediverse, and somebody on another server while the viewer has the fediverse off. For a profile to offer Message only where it may be written.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
+        "description": "`may` is true when a message from the viewer would reach them, in a chat or as a request; never which choice they made. False for the viewer themselves, a block either way, somebody who takes no messages, one who is not a person here or on the fediverse, somebody on another server while the viewer has the fediverse off, and somebody on Bluesky whom Bluesky does not let the viewer's own account write to. For a profile to offer Message only where it may be written.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
         "operationId": "getMessagesPeopleById",
         "parameters": [
           {

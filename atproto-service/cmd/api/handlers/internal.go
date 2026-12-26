@@ -28,6 +28,7 @@ func (h *Handlers) InternalRoutes() http.Handler {
 	mux.HandleFunc("POST "+servicecalls.BlueskyLookingPath, h.internalLooking)
 	mux.HandleFunc("POST "+servicecalls.BlueskySendsPath, h.internalSend)
 	mux.HandleFunc("POST "+servicecalls.BlueskyChatActionsPath, h.internalChatAction)
+	mux.HandleFunc("POST "+servicecalls.BlueskyConvosPath, h.internalConvo)
 	return mux
 }
 

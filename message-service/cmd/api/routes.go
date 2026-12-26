@@ -61,14 +61,19 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"between them already, writes in it (200); with more it may have a `name`. Each is in "+
 			"it or asked, by their own choice of who may message them: people they follow (the "+
 			"default), and their followers, anyone, or nobody. A block either way, or somebody "+
-			"who takes no messages, refuses the whole. 20 new chats an hour.").
+			"who takes no messages, refuses the whole. Somebody on Bluesky is written to alone, "+
+			"as the viewer's own Bluesky account, if Bluesky lets it: in their chat there, kept "+
+			"here once its first message is there. 20 new chats an hour.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
 		Takes(&handlers.ChatAddRequest{}).
 		Sends(http.StatusCreated, handlers.ChatResponse{}).
 		Sends(http.StatusOK, handlers.ChatResponse{}, "written in the chat there is").
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{},
-			handlers.RefusedPeople, handlers.RefusedLength, handlers.RefusedPost, handlers.RefusedName).
+			handlers.RefusedPeople, handlers.RefusedLength, handlers.RefusedPost, handlers.RefusedName,
+			handlers.RefusedBlueskyAlone).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBlueskyAccount).
+		Sends(http.StatusBadGateway, responses.Refusal{}, handlers.RefusedNotSent).
 		Sends(http.StatusForbidden, responses.Refusal{}, handlers.RefusedCannotMessage).
 		Refuses(http.StatusTooManyRequests, "the viewer began 20 chats in the last hour")
 
@@ -135,7 +140,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Takes(&handlers.FollowersAddRequest{}).
 		Sends(http.StatusOK, handlers.ChatResponse{}).
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{},
-			handlers.RefusedPeople, handlers.RefusedFull, handlers.RefusedDirect).
+			handlers.RefusedPeople, handlers.RefusedFull, handlers.RefusedDirect, handlers.RefusedBlueskyAlone).
 		Sends(http.StatusForbidden, responses.Refusal{}, handlers.RefusedCannotMessage).
 		Refuses(http.StatusNotFound, "the viewer is not in it").
 		Refuses(http.StatusTooManyRequests, "the viewer began or added to 20 chats in the last hour")
@@ -407,7 +412,8 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Describe("`may` is true when a message from the viewer would reach them, in a chat or as "+
 			"a request; never which choice they made. False for the viewer themselves, a block "+
 			"either way, somebody who takes no messages, one who is not a person here or on the "+
-			"fediverse, and somebody on another server while the viewer has the fediverse off. "+
+			"fediverse, somebody on another server while the viewer has the fediverse off, and "+
+			"somebody on Bluesky whom Bluesky does not let the viewer's own account write to. "+
 			"For a profile to offer Message only where it may be written.").
 		Viewer(apidoc.SignedIn).
 		Scope(read).

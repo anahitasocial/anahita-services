@@ -119,7 +119,7 @@ is gathered at the end, [for planning](#not-built).
 | Boosts | yes | Reposts |
 | Emoji reactions | no | |
 | Downvotes | no | |
-| Direct messages | partly | Between people on this server and with the fediverse, as private mentions, in chats of up to ten ([Messages](messages.md)); with Bluesky planned ([Direct messages](plans/direct-messages.md)) |
+| Direct messages | partly | Between people on this server and with the fediverse, as private mentions, in chats of up to ten ([Messages](messages.md)); with Bluesky through each person's connected account in the services, the web app's part next ([Direct messages](plans/direct-messages.md)) |
 | Approve followers manually | yes | Follow requests |
 | Follow hashtags | yes | And locations |
 | Lists | planned | Kept for later: [Lists of profiles](plans/lists.md), shared across Anahita servers and Bluesky (row 189). Custom feeds hold up to 100 chosen profiles until then ([Custom feeds](feeds.md)) |

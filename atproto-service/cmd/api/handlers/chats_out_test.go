@@ -151,3 +151,58 @@ func TestWhatIsDoneHereIsDoneOnBluesky(t *testing.T) {
 		t.Errorf("done without messages: %v", c.reader.done)
 	}
 }
+
+// THE RULE THIS GUARDS: whether somebody on Bluesky may be written to is
+// Bluesky's to say, as the account of the person here; a chat with them
+// begun here is their chat of two there, the one there is already, kept
+// as its chat here, or one begun, which is kept as the chat here that its
+// first message is written in once that message is there.
+func TestAChatBegunHereIsTheirChatOnBluesky(t *testing.T) {
+	c, _ := sending(t)
+	ctx := context.Background()
+	holden := c.keptByDID(holdenDID)
+	drummer, err := c.h.chatPerson(ctx, drummerDID, map[string]bsky.ChatMember{
+		drummerDID: member(drummerDID, "drummer.example.org", "Camina Drummer")})
+	if err != nil || drummer == 0 {
+		t.Fatalf("Drummer kept as %d: %v", drummer, err)
+	}
+
+	// Asked only: nothing is begun.
+	if convo, err := c.h.convoWith(ctx, servicecalls.BlueskyConvoAsked{PersonID: anaID, WithID: drummer}); err != nil || convo != (servicecalls.BlueskyConvo{}) {
+		t.Errorf("may: %+v, %v", convo, err)
+	}
+	// The chat there is already.
+	if convo, err := c.h.convoWith(ctx, servicecalls.BlueskyConvoAsked{PersonID: anaID, WithID: holden, Begin: true}); err != nil ||
+		convo.ConvoID != "convo-holden" || convo.ChatID != 100 {
+		t.Errorf("with Holden: %+v, %v", convo, err)
+	}
+	// One begun, and kept once its first message is there.
+	convo, err := c.h.convoWith(ctx, servicecalls.BlueskyConvoAsked{PersonID: anaID, WithID: drummer, Begin: true})
+	if err != nil || convo.ConvoID == "" || convo.ChatID != 0 {
+		t.Fatalf("with Drummer: %+v, %v", convo, err)
+	}
+	if c.chats.chats[convo.ConvoID] != 0 {
+		t.Error("kept before its first message")
+	}
+	refused, err := c.h.sendChat(ctx, servicecalls.BlueskySend{MessageID: 3001, ChatID: 300, ConvoID: convo.ConvoID,
+		AuthorID: anaID, Text: "Free to talk?"})
+	if err != nil || refused != "" {
+		t.Fatalf("first message: %q, %v", refused, err)
+	}
+	if c.chats.chats[convo.ConvoID] != 300 {
+		t.Errorf("kept as %d", c.chats.chats[convo.ConvoID])
+	}
+
+	// Somebody who takes no messages from her; and her own account
+	// without messages.
+	c.reader.closed = map[string]bool{drummerDID: true}
+	if convo, err := c.h.convoWith(ctx, servicecalls.BlueskyConvoAsked{PersonID: anaID, WithID: drummer, Begin: true}); err != nil ||
+		convo.Refused != servicecalls.BlueskyRefused {
+		t.Errorf("closed: %+v, %v", convo, err)
+	}
+	c.accounts.kept[anaID].Messages = false
+	if convo, err := c.h.convoWith(ctx, servicecalls.BlueskyConvoAsked{PersonID: anaID, WithID: holden}); err != nil ||
+		convo.Refused != servicecalls.BlueskyNoAccount {
+		t.Errorf("no account: %+v, %v", convo, err)
+	}
+}

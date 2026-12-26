@@ -148,7 +148,7 @@ func (h *MessageHandler) Add(c echo.Context) error {
 	// On Bluesky, as the author's own account; kept here only once it is
 	// there.
 	if onBluesky(chat) {
-		if status, refused := h.toBluesky(ctx, chat, m, body); status != 0 {
+		if status, refused := h.toBluesky(ctx, chat, m, body, ""); status != 0 {
 			if err := h.Chats.DeleteMessage(ctx, m); err != nil {
 				log.Printf("message: taking back %d, not sent: %v", m.ID, err)
 			}

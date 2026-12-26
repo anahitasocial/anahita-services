@@ -2,11 +2,10 @@
 
 [Documentation](README.md) › Messages
 
-On the fediverse; not on Bluesky yet: messages are between people here,
-and with people on other ActivityPub servers, other Anahita servers among
-them, as private mentions. Chats on Bluesky are read in and answered from
-here; beginning one with somebody on Bluesky is not built yet (roadmap row
-123, phase 5).
+On the fediverse and Bluesky: messages are between people here, with
+people on other ActivityPub servers, other Anahita servers among them, as
+private mentions, and with people on Bluesky, through each person's own
+connected account (roadmap row 123, phase 5).
 
 Direct messages between two people, or a few, in chats of their own. A
 chat is a small private group, kept for messages: its people are its
@@ -62,8 +61,9 @@ are as they are.
 Nobody else learns the choice. A profile asks only whether the viewer may
 write (`GET /messages/people/{id}`, `may`), to offer Message where it may
 be written: yes in a chat or as a request; no for oneself, a block either
-way, somebody who takes no messages, and somebody on another server while
-the viewer has the fediverse off.
+way, somebody who takes no messages, somebody on another server while
+the viewer has the fediverse off, and somebody on Bluesky whom Bluesky
+does not let the viewer's own account write to ([Bluesky](#bluesky)).
 
 ## Chats and requests
 
@@ -403,8 +403,7 @@ Bluesky keeps its chats itself, in a service of its own, reached through
 each account's server. A person here whose Bluesky account is connected
 with an app password that allows direct messages has their chats there
 read in, as that account (atproto-service, `chats_in.go`), and is
-written in from here (`chats_out.go`). Beginning a chat with somebody on
-Bluesky from here is not built yet. What Bluesky's app manages is not
+written in from here (`chats_out.go`). What Bluesky's app manages is not
 done here: a group's people, its name and links, and reactions are
 refused, with 409 `bluesky`.
 
@@ -467,6 +466,16 @@ refused, with 409 `bluesky`.
     are done here first, then on Bluesky as the person's account, beside
     the answer (`servicecalls.BlueskyChatActionsPath`). What does not reach
     Bluesky is in atproto-service's log.
+13. **Beginning one here.** Somebody on Bluesky is written to in a chat of
+    two with the viewer alone (422 `bluesky_alone` otherwise), if Bluesky
+    lets the viewer's own account write to them: their choice of who may
+    message them, and blocks. `GET /messages/people/{id}` asks Bluesky
+    the same, for a profile's Message. The message goes into the chat
+    there is between them on Bluesky, kept here, or a new one, kept as
+    theirs on Bluesky once its first message is there; a new chat whose
+    first message does not go is not kept
+    (`servicecalls.BlueskyConvosPath`). Two people here never write to
+    each other through Bluesky.
 
 atproto-service finds message-service at `MESSAGE_INTERNAL_HOST`;
 message-service finds atproto-service at `ATPROTO_INTERNAL_HOST`

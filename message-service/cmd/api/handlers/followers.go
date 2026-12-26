@@ -132,7 +132,11 @@ func (h *ChatHandler) FollowersAdd(c echo.Context) error {
 		}
 		var refusal string
 		var status int
-		states, remote, status, refusal = h.place(ctx, added, localPresent(chat), viewer)
+		var bluesky int64
+		states, remote, bluesky, status, refusal = h.place(ctx, added, localPresent(chat), viewer)
+		if status == 0 && bluesky != 0 {
+			status, refusal = http.StatusUnprocessableEntity, RefusedBlueskyAlone
+		}
 		if status != 0 {
 			return failed(c, status, refusal)
 		}

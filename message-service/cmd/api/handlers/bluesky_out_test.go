@@ -30,6 +30,32 @@ type fakeBluesky struct {
 	refuse string
 	down   bool
 	done   chan servicecalls.BlueskyChatAction
+	// What it says of a chat of two on Bluesky.
+	convo servicecalls.BlueskyConvo
+	asked []servicecalls.BlueskyConvoAsked
+}
+
+func (f *fakeBluesky) ReadBlueskyConvo(_ context.Context, _ string, asked servicecalls.BlueskyConvoAsked) (servicecalls.BlueskyConvo, error) {
+	f.asked = append(f.asked, asked)
+	if f.down {
+		return servicecalls.BlueskyConvo{}, servicecalls.ErrFailed
+	}
+	if !asked.Begin {
+		return servicecalls.BlueskyConvo{Refused: f.convo.Refused}, nil
+	}
+	return f.convo, nil
+}
+
+func (s *bskyChats) Delete(_ context.Context, chatID int64) error {
+	delete(s.chats, chatID)
+	kept := s.messages[:0]
+	for _, m := range s.messages {
+		if m.ChatID != chatID {
+			kept = append(kept, m)
+		}
+	}
+	s.messages = kept
+	return nil
 }
 
 func (f *fakeBluesky) AddBlueskySend(_ context.Context, host string, m servicecalls.BlueskySend) (servicecalls.BlueskySent, error) {
@@ -225,4 +251,100 @@ func TestWhatIsDoneInABlueskyChatIsSaidToBluesky(t *testing.T) {
 	if got := bluesky.told(t); got.Action != servicecalls.BlueskyLeave {
 		t.Errorf("told %+v", got)
 	}
+}
+
+// THE RULE THIS GUARDS: somebody on Bluesky is written to from here in a
+// chat of two with the viewer alone, if Bluesky lets the viewer's own
+// account write to them, which a profile asks too: in the chat there is
+// between them already, or in a new one, kept as theirs on Bluesky, which
+// is not kept when its first message does not go there.
+func TestAChatWithSomebodyOnBlueskyBeginsHere(t *testing.T) {
+	b, bluesky, ask := blueskyChatHere(t)
+	env := b.h.Env
+	begin := (&ChatHandler{Env: env}).Add
+	existing := b.chats.messages[0].ChatID
+
+	// Drummer, whom Naomi has no chat with yet.
+	bluesky.convo = servicecalls.BlueskyConvo{ConvoID: "convo-drummer"}
+	rec := ask(begin, http.MethodPost, fmt.Sprintf(`{"people":[%d],"text":"Free to talk?"}`, drummerBsky))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("begun: %d %s", rec.Code, rec.Body.String())
+	}
+	if len(bluesky.sent) != 1 || bluesky.sent[0].ConvoID != "convo-drummer" || bluesky.sent[0].Text != "Free to talk?" {
+		t.Errorf("sent %+v", bluesky.sent)
+	}
+	var begun *entities.Chat
+	for _, chat := range b.chats.chats {
+		if chat.ID != existing {
+			begun = chat
+		}
+	}
+	if begun == nil || begun.Network != constants.NetworkATProto || !begun.Direct ||
+		begun.Follower(drummerBsky) == nil || !begun.Follower(drummerBsky).Remote {
+		t.Fatalf("the chat: %+v", begun)
+	}
+
+	// Holden, whom she has one with: written in it.
+	bluesky.convo = servicecalls.BlueskyConvo{ConvoID: "convo-holden", ChatID: existing}
+	if rec := ask(begin, http.MethodPost, fmt.Sprintf(`{"people":[%d],"text":"Again"}`, holdenBsky)); rec.Code != http.StatusOK {
+		t.Errorf("written in the one there is: %d %s", rec.Code, rec.Body.String())
+	}
+	if len(b.chats.chats) != 2 || bluesky.sent[1].ChatID != existing || bluesky.sent[1].ConvoID != "" {
+		t.Errorf("%d chats, sent %+v", len(b.chats.chats), bluesky.sent[1])
+	}
+
+	// A first message Bluesky does not take: no chat kept.
+	bluesky.convo = servicecalls.BlueskyConvo{ConvoID: "convo-amos"}
+	bluesky.refuse = servicecalls.BlueskyRefused
+	if rec := ask(begin, http.MethodPost, fmt.Sprintf(`{"people":[%d],"text":"Hello"}`, drummerBsky+1)); rec.Code != http.StatusForbidden {
+		t.Errorf("refused: %d %s", rec.Code, rec.Body.String())
+	}
+	if len(b.chats.chats) != 2 {
+		t.Errorf("%d chats kept, want 2", len(b.chats.chats))
+	}
+	bluesky.refuse = ""
+
+	// Nobody else beside them.
+	if rec := ask(begin, http.MethodPost, fmt.Sprintf(`{"people":[%d,%d],"text":"All of us"}`, holdenBsky, amosHere)); rec.Code != http.StatusUnprocessableEntity ||
+		!strings.Contains(rec.Body.String(), RefusedBlueskyAlone) {
+		t.Errorf("with somebody else: %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Whether Bluesky lets her write to them, as a profile asks.
+	read := func(id int64) string {
+		e := echo.New()
+		e.Validator = validators.NewRequestValidator(validator.New())
+		rec := httptest.NewRecorder()
+		c := e.NewContext(httptest.NewRequest(http.MethodGet, "/", nil), rec)
+		c.SetParamNames("id")
+		c.SetParamValues(fmt.Sprint(id))
+		viewer := an_entities.NewViewer()
+		viewer.ID = naomiHere
+		c.Set(an_constants.ViewerContextKey, viewer)
+		_ = (&PersonHandler{Env: env}).Read(c)
+		return strings.TrimSpace(rec.Body.String())
+	}
+	bluesky.convo = servicecalls.BlueskyConvo{}
+	if got := read(drummerBsky); got != `{"may":true}` {
+		t.Errorf("may: %s", got)
+	}
+	bluesky.convo.Refused = servicecalls.BlueskyRefused
+	if got := read(drummerBsky); got != `{"may":false}` {
+		t.Errorf("refused by Bluesky: %s", got)
+	}
+	if last := bluesky.asked[len(bluesky.asked)-1]; last.Begin || last.PersonID != naomiHere || last.WithID != drummerBsky {
+		t.Errorf("asked %+v", last)
+	}
+}
+
+func (c *bskyChoices) Allows(ctx context.Context, ids []int64) (map[int64]string, error) {
+	allows := map[int64]string{}
+	for _, id := range ids {
+		allow, err := c.Allow(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		allows[id] = allow
+	}
+	return allows, nil
 }

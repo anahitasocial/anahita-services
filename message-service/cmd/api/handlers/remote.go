@@ -48,9 +48,15 @@ func (env *Env) sealed(people []int64) map[int64]bool {
 }
 
 // onFediverse says whether a node is a person on another ActivityPub
-// server: Bluesky's people wait for phase 3.
+// server.
 func onFediverse(node *an_entities.AnahitaNode) bool {
 	return node != nil && node.IsRemote() && node.Type == libs_constants.NodeActorActivityPubPersonEntityType
+}
+
+// onBlueskyPerson says whether a node is somebody on Bluesky, kept here as
+// anybody there is: never a person here who connected an account.
+func onBlueskyPerson(node *an_entities.AnahitaNode) bool {
+	return node != nil && node.IsRemote() && node.Type == libs_constants.NodeActorATProtoPersonEntityType
 }
 
 // federating is those of these people here who have turned on the
@@ -90,13 +96,17 @@ func (env *Env) allFederating(ctx context.Context, people []int64) bool {
 // for their own server decides what they see. With anybody from
 // elsewhere, everybody here in the chat must have turned on the fediverse,
 // for their names go to that server. Which of people are from elsewhere
-// is said too. Anybody who is neither refuses the whole.
+// is said too. Somebody on Bluesky is in a chat of two with the viewer
+// alone, and is said too (bluesky), for whether Bluesky lets the viewer
+// write to them is Bluesky's to say (bluesky_out.go). Anybody who is none
+// of these refuses the whole.
 func (env *Env) place(ctx context.Context, people, here []int64, viewer *an_entities.Viewer) (
-	map[int64]string, map[int64]bool, int, string) {
+	map[int64]string, map[int64]bool, int64, int, string) {
+	var bluesky int64
 	nodes, err := env.Srv.ActorsGRPC.BatchRead(&libs_services.ActorGRPCBatchReadRequest{IDs: people}, viewer)
 	if err != nil {
 		log.Println(err)
-		return nil, nil, http.StatusInternalServerError, ""
+		return nil, nil, 0, http.StatusInternalServerError, ""
 	}
 	byID := map[int64]*an_entities.AnahitaNode{}
 	for _, node := range nodes {
@@ -111,37 +121,44 @@ func (env *Env) place(ctx context.Context, people, here []int64, viewer *an_enti
 			local = append(local, id)
 		case onFediverse(node):
 			remote[id] = true
+		case onBlueskyPerson(node):
+			// With the viewer alone: Bluesky's groups are made there.
+			if len(people) != 1 || len(here) != 1 || here[0] != viewer.ID {
+				return nil, nil, 0, http.StatusUnprocessableEntity, RefusedBlueskyAlone
+			}
+			remote[id] = true
+			bluesky = id
 		default:
-			return nil, nil, http.StatusUnprocessableEntity, RefusedPeople
+			return nil, nil, 0, http.StatusUnprocessableEntity, RefusedPeople
 		}
 	}
 
 	allows, err := env.Settings.Allows(ctx, local)
 	if err != nil {
 		log.Println(err)
-		return nil, nil, http.StatusInternalServerError, ""
+		return nil, nil, 0, http.StatusInternalServerError, ""
 	}
 	states := map[int64]string{}
 	for _, id := range people {
 		between := BetweenOf(env.relation(id, viewer.ID), env.relation(viewer.ID, id))
 		if remote[id] {
 			if between.Blocked {
-				return nil, nil, http.StatusForbidden, RefusedCannotMessage
+				return nil, nil, 0, http.StatusForbidden, RefusedCannotMessage
 			}
 			states[id] = constants.StateAccepted
 			continue
 		}
 		state, ok := Admit(allows[id], between)
 		if !ok {
-			return nil, nil, http.StatusForbidden, RefusedCannotMessage
+			return nil, nil, 0, http.StatusForbidden, RefusedCannotMessage
 		}
 		states[id] = state
 	}
 
-	if len(remote) > 0 && !env.allFederating(ctx, append(append([]int64{}, here...), local...)) {
-		return nil, nil, http.StatusUnprocessableEntity, RefusedFederation
+	if len(remote) > 0 && bluesky == 0 && !env.allFederating(ctx, append(append([]int64{}, here...), local...)) {
+		return nil, nil, 0, http.StatusUnprocessableEntity, RefusedFederation
 	}
-	return states, remote, 0, ""
+	return states, remote, bluesky, 0, ""
 }
 
 // localPresent is the people here in a chat, or asked to be.

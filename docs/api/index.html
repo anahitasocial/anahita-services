@@ -6890,11 +6890,11 @@ who may call it: somebody signed in, with a token that carries `messages:read`."
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).Browse</code></p>
 </details>
-<details class="route" id="postMessagesChats" data-search="post /messages/chats write to people begins a chat with one to nine people here, with its first message; the viewer is its first admin. with one person it is a chat of two, and when there is one between them already, writes in it (200); with more it may have a `name`. each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. a block either way, or somebody who takes no messages, refuses the whole. 20 new chats an hour.
+<details class="route" id="postMessagesChats" data-search="post /messages/chats write to people begins a chat with one to nine people here, with its first message; the viewer is its first admin. with one person it is a chat of two, and when there is one between them already, writes in it (200); with more it may have a `name`. each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. a block either way, or somebody who takes no messages, refuses the whole. somebody on bluesky is written to alone, as the viewer&#39;s own bluesky account, if bluesky lets it: in their chat there, kept here once its first message is there. 20 new chats an hour.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
 <summary><span class="method post">POST</span> <code class="path">/messages/chats</code> <span class="summary">Write to people</span></summary>
-<div class="description"><p>Begins a chat with one to nine people here, with its first message; the viewer is its first admin. With one person it is a chat of two, and when there is one between them already, writes in it (200); with more it may have a <code>name</code>. Each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. A block either way, or somebody who takes no messages, refuses the whole. 20 new chats an hour.</p></div>
+<div class="description"><p>Begins a chat with one to nine people here, with its first message; the viewer is its first admin. With one person it is a chat of two, and when there is one between them already, writes in it (200); with more it may have a <code>name</code>. Each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. A block either way, or somebody who takes no messages, refuses the whole. Somebody on Bluesky is written to alone, as the viewer&#39;s own Bluesky account, if Bluesky lets it: in their chat there, kept here once its first message is there. 20 new chats an hour.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes, as <code>application/json</code></h4>
 <table>
@@ -6915,8 +6915,10 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>cannot_message<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">422</td><td>people_not_found; length; post_not_found; name<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">409</td><td>bluesky_account<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>people_not_found; length; post_not_found; name; bluesky_alone<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td>the viewer began 20 chats in the last hour</td></tr>
+<tr><td class="status s5">502</td><td>not_sent<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).Add</code></p>
@@ -7114,7 +7116,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">403</td><td>cannot_message<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
 <tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">422</td><td>people_not_found; full; direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>people_not_found; full; direct; bluesky_alone<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td>the viewer began or added to 20 chats in the last hour</td></tr>
 </tbody>
 </table>
@@ -7648,11 +7650,11 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).InviteJoin</code></p>
 </details>
-<details class="route" id="getMessagesPeopleById" data-search="get /messages/people/{id} whether the viewer may write to a person `may` is true when a message from the viewer would reach them, in a chat or as a request; never which choice they made. false for the viewer themselves, a block either way, somebody who takes no messages, one who is not a person here or on the fediverse, and somebody on another server while the viewer has the fediverse off. for a profile to offer message only where it may be written.
+<details class="route" id="getMessagesPeopleById" data-search="get /messages/people/{id} whether the viewer may write to a person `may` is true when a message from the viewer would reach them, in a chat or as a request; never which choice they made. false for the viewer themselves, a block either way, somebody who takes no messages, one who is not a person here or on the fediverse, somebody on another server while the viewer has the fediverse off, and somebody on bluesky whom bluesky does not let the viewer&#39;s own account write to. for a profile to offer message only where it may be written.
 
 who may call it: somebody signed in, with a token that carries `messages:read`.">
 <summary><span class="method get">GET</span> <code class="path">/messages/people/{id}</code> <span class="summary">Whether the viewer may write to a person</span></summary>
-<div class="description"><p><code>may</code> is true when a message from the viewer would reach them, in a chat or as a request; never which choice they made. False for the viewer themselves, a block either way, somebody who takes no messages, one who is not a person here or on the fediverse, and somebody on another server while the viewer has the fediverse off. For a profile to offer Message only where it may be written.</p></div>
+<div class="description"><p><code>may</code> is true when a message from the viewer would reach them, in a chat or as a request; never which choice they made. False for the viewer themselves, a block either way, somebody who takes no messages, one who is not a person here or on the fediverse, somebody on another server while the viewer has the fediverse off, and somebody on Bluesky whom Bluesky does not let the viewer&#39;s own account write to. For a profile to offer Message only where it may be written.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
 <h4>Takes</h4>
 <table>

@@ -39,6 +39,8 @@ type fakeChatReader struct {
 	done []string
 	// Why Bluesky refuses what is sent, by its name; "" takes it.
 	refuse string
+	// Those who take no messages from the account.
+	closed map[string]bool
 }
 
 func (f *fakeChatReader) check(token string) error {
@@ -134,6 +136,33 @@ func (f *fakeChatReader) did(token string, what ...string) error {
 	}
 	f.done = append(f.done, strings.TrimSpace(strings.Join(what, " ")))
 	return nil
+}
+
+func (f *fakeChatReader) ConvoAvailable(_ context.Context, _, token, did string) (bool, *bsky.Convo, error) {
+	if err := f.check(token); err != nil {
+		return false, nil, err
+	}
+	if f.closed[did] {
+		return false, nil, nil
+	}
+	for i := range f.convos {
+		if !f.convos[i].IsGroup() && len(f.convos[i].Members) == 2 &&
+			(f.convos[i].Members[0].DID == did || f.convos[i].Members[1].DID == did) {
+			return true, &f.convos[i], nil
+		}
+	}
+	return true, nil, nil
+}
+
+func (f *fakeChatReader) ConvoFor(_ context.Context, _, token, did string) (*bsky.Convo, error) {
+	if err := f.check(token); err != nil {
+		return nil, err
+	}
+	convo := bsky.Convo{ID: "convo-" + did[len(did)-4:], Status: "accepted",
+		Members: []bsky.ChatMember{member(anaDID, "ana.example.org", "Ana"), member(did, "", "")}}
+	f.convos = append(f.convos, convo)
+	f.done = append(f.done, "begin "+convo.ID)
+	return &convo, nil
 }
 
 func (f *fakeChatReader) DeleteChatForSelf(_ context.Context, _, token, convoID, messageID string) error {

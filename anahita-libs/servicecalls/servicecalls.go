@@ -114,6 +114,10 @@ const (
 	// did in a chat on Bluesky that Bluesky keeps for them as well: accept
 	// it, leave it, read it, remove a message from their own view.
 	BlueskyChatActionsPath = "/internal/bluesky-chat-actions"
+	// BlueskyConvosPath is atproto-service's too: whether a person here
+	// may write to somebody on Bluesky, as their account, and the chat of
+	// two between them there, begun when asked to.
+	BlueskyConvosPath = "/internal/bluesky-convos"
 )
 
 // BlueskyMessage is a message from a chat on Bluesky, as the account of
@@ -153,9 +157,14 @@ type BlueskyRemoval struct {
 
 // BlueskySend is a message written here in a chat on Bluesky: its words,
 // the post it shares, its author, and the message it answers.
+//
+// ConvoID is the chat on Bluesky for a chat here that is not kept as one
+// yet: begun here with its first message, and kept as that chat once the
+// message is there.
 type BlueskySend struct {
 	MessageID int64  `json:"message_id"`
 	ChatID    int64  `json:"chat_id"`
+	ConvoID   string `json:"convo_id,omitempty"`
 	AuthorID  int64  `json:"author_id"`
 	Text      string `json:"text"`
 	PostID    int64  `json:"post_id,omitempty"`
@@ -173,6 +182,25 @@ const (
 	// Longer than Bluesky takes.
 	BlueskyTooLong = "too_long"
 )
+
+// BlueskyConvoAsked asks, for a person here, about a chat of two on
+// Bluesky with somebody there (WithID, kept here as anybody on Bluesky
+// is): whether they may write to them, and, with Begin, the chat between
+// them, begun there if there is none.
+type BlueskyConvoAsked struct {
+	PersonID int64 `json:"person_id"`
+	WithID   int64 `json:"with_id"`
+	Begin    bool  `json:"begin,omitempty"`
+}
+
+// BlueskyConvo is the answer: why not (BlueskyNoAccount, BlueskyRefused),
+// or, with Begin, the chat on Bluesky, and the chat here it is kept as, 0
+// for none yet.
+type BlueskyConvo struct {
+	Refused string `json:"refused,omitempty"`
+	ConvoID string `json:"convo_id,omitempty"`
+	ChatID  int64  `json:"chat_id,omitempty"`
+}
 
 // BlueskySent is the answer: nothing when it was sent, or why not.
 type BlueskySent struct {
@@ -782,6 +810,15 @@ func (c *Client) AddBlueskySend(ctx context.Context, host string, message Bluesk
 	var sent BlueskySent
 	err := c.send(ctx, http.MethodPost, host, BlueskySendsPath, nil, message, &sent)
 	return sent, err
+}
+
+// ReadBlueskyConvo asks atproto-service, at host, whether a person here
+// may write to somebody on Bluesky, and with Begin for the chat between
+// them there.
+func (c *Client) ReadBlueskyConvo(ctx context.Context, host string, asked BlueskyConvoAsked) (BlueskyConvo, error) {
+	var convo BlueskyConvo
+	err := c.send(ctx, http.MethodPost, host, BlueskyConvosPath, nil, asked, &convo)
+	return convo, err
 }
 
 // AddBlueskyChatAction tells atproto-service, at host, what a person here
