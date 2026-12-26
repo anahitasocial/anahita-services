@@ -43,6 +43,11 @@ Releases before v1.0.17 are described on GitHub, under
   (`POST /messages/chats/{id}/messages/{message_id}/remove`); the others
   still see it, and its author is not told. **Upgrading:** one migration
   adds `message_removals`.
+- Mentions in a chat of several: `@alias` of somebody in it tells them,
+  `chat_mention` under the bell, who and in which chat, never the words;
+  read once they read the chat, gone once they leave it. A new topic,
+  `chats`, turns it off. Deleting a post no longer takes the notification
+  of a group's removal, or of a chat, with the same number.
 - Exactly who could read the messages, in docs/messages.md, and the
   backups a deleted chat's key leaves readable: those taken before.
 - The OAuth scopes `messages:read` and `messages:write`, added to Anahita

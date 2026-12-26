@@ -6,6 +6,7 @@ import (
 	"anahita-libs/constants"
 	"anahita-libs/crypt"
 	"anahita-libs/data"
+	"anahita-libs/event"
 	"anahita-libs/server"
 	"anahita-libs/servicecalls"
 	"anahita-libs/sessions"
@@ -49,6 +50,8 @@ func main() {
 		Settings: repositories.NewSettings(db),
 		Keys:     seal.NewKeyring(serverKey),
 		Limiter:  sessions.NewSession(config),
+		// Connected when it first has something to tell.
+		Announcer: event.NewLazyPublisher(config),
 	})
 
 	NewRoutes(h, authorize).Init(e)

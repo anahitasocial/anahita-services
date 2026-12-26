@@ -86,6 +86,16 @@ func (h *eventHandler) HandleEvents(payload *event.EventPayload) error {
 		return h.eventBlueskyImported(payload)
 	}
 
+	// Somebody was mentioned in a chat, read it, or left it.
+	switch payload.Name {
+	case event.EventChatMentioned:
+		return h.eventChatMentioned(payload)
+	case event.EventChatRead:
+		return h.eventChatRead(payload)
+	case event.EventChatLeft:
+		return h.eventChatLeft(payload)
+	}
+
 	// A profile's verified domain lapsed: it, or its admins, are told.
 	if payload.Name == event.EventDomainLapsed {
 		return h.eventDomainLapsed(payload)

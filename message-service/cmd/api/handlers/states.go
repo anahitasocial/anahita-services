@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 
+	"anahita-libs/event"
 	an_handlers "anahita-libs/handlers"
 	"message/constants"
 
@@ -49,6 +50,9 @@ func (h *ChatHandler) answer(c echo.Context, from, to string) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	if to == constants.StateLeft {
+		go h.tell(event.EventChatLeft, chat, viewer.ID)
+	}
 	if to == constants.StateLeft && follower.Role == constants.RoleAdmin {
 		// Somebody who comes back is not an admin again; and a chat left
 		// without one has the follower there longest made one.
@@ -80,7 +84,7 @@ func (h *ChatHandler) MarkRead(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 	ctx := c.Request().Context()
-	chat, _, status := h.ours(ctx, req.ID, viewer)
+	chat, follower, status := h.ours(ctx, req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
 	}
@@ -88,6 +92,10 @@ func (h *ChatHandler) MarkRead(c echo.Context) error {
 	if err := h.Chats.MarkRead(ctx, chat.ID, viewer.ID, read); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
+	}
+	// Read further: being mentioned there is news no more.
+	if read > follower.LastReadID {
+		go h.tell(event.EventChatRead, chat, viewer.ID)
 	}
 	return c.NoContent(http.StatusNoContent)
 }

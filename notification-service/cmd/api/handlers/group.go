@@ -25,6 +25,9 @@ func groupKey(item *entities.Notification) string {
 	// to Mornings aboard" (decision 50, the user, 2026-12-07).
 	case NotificationTypeCollectionItemAdd:
 		return fmt.Sprintf("collection_item_add:%d", item.Object.ID)
+	// "Worf and Dax mentioned you in a chat".
+	case NotificationTypeChatMention:
+		return fmt.Sprintf("chat_mention:%d", item.Object.ID)
 	}
 	return ""
 }

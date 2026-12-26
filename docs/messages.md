@@ -29,12 +29,13 @@ The routes are in the API reference:
 5. [What a message holds](#what-a-message-holds)
 6. [Kept encrypted](#kept-encrypted)
 7. [Reading, leaving and deleting](#reading-leaving-and-deleting)
-8. [Blocks](#blocks)
-9. [Reports](#reports)
-10. [Downloads and purging](#downloads-and-purging)
-11. [A server without messages](#a-server-without-messages)
-12. [Limits and settings](#limits-and-settings)
-13. [Where the code is](#where-the-code-is)
+8. [Mentions](#mentions)
+9. [Blocks](#blocks)
+10. [Reports](#reports)
+11. [Downloads and purging](#downloads-and-purging)
+12. [A server without messages](#a-server-without-messages)
+13. [Limits and settings](#limits-and-settings)
+14. [Where the code is](#where-the-code-is)
 
 ## Who may message whom
 
@@ -224,7 +225,8 @@ and how long it is, a chat's name and its photo.
    `GET /messages/unread` counts the chats with something
    unread, the requests waiting, and the people asking to join the chats
    one is an admin of. That count is how somebody is told
-   of a new message: it makes no notification, and is never emailed.
+   of a new message: it makes no notification, and is never emailed;
+   a mention is the one exception ([Mentions](#mentions)).
 2. **Leaving** takes somebody out of a chat; the others no longer
    see them in it. Nobody is told. A chat stays while anybody is in it, or
    asked to be.
@@ -236,6 +238,24 @@ and how long it is, a chat's name and its photo.
    others still see it, and its author is not told. Kept in
    `message_removals`, which goes with the message, the chat or the
    person.
+
+## Mentions
+
+In a chat of several, `@alias` mentions somebody in it, as a post does
+(`anahita-libs` `ParseMentions`), and only them: somebody on another
+server, or not in the chat, is mentioned by nobody here. Those asked and
+not yet in it are not told. In a chat of two, the other reads everything
+already, and nobody is told.
+
+1. **Told** under the bell, `chat_mention`: who, and in which chat, never
+   the words ([Notifications](notifications.md)). message-service sends
+   `message.chat.mentioned.v1` once the message is kept, for each person
+   mentioned.
+2. **Read** once they read the chat further (`message.chat.read.v1`), and
+   **gone** once they leave it or are taken out of it
+   (`message.chat.left.v1`).
+3. **Turned off** with `chats` in Settings › Notifications, as any
+   other kind.
 
 ## Blocks
 

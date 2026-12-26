@@ -58,9 +58,10 @@ func isRemoval(object *an_entities.AnahitaNode) bool {
 
 // isRecord says whether a notification's object is a record kept of what
 // was done, a decision or a removal, and not a node to be read: there is
-// nothing to read once it is gone, and it is its reader's own.
+// nothing to read once it is gone, and it is its reader's own. A chat is
+// none of the graph's either: message-service says who may read it.
 func isRecord(object *an_entities.AnahitaNode) bool {
-	return isDecision(object) || isRemoval(object)
+	return isDecision(object) || isRemoval(object) || isChat(object)
 }
 
 // fillRemovals puts in each notification that tells of a removal what was

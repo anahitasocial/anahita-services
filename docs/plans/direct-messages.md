@@ -198,7 +198,10 @@ code and in what people read, and the people in it are its
 11. **Told.** By the count of unread chats on Messages, and only there: a
     new message is not a notification, so nothing is said twice, and who
     messages whom stays out of the notifications (the user, 2026-12-25).
-    Never emailed.
+    Never emailed. The one exception is a mention in a chat of several,
+    only of somebody in it: a notification says who and where, never the
+    words, and `chats` in Settings › Notifications turns it off (the
+    user, 2026-12-26).
 12. **Live.** In phase 1 the web app asks: every few seconds for the chat
     that is open, every 30 to 60 seconds for the count, and not at all
     while its tab is hidden. Later, if asking costs too much, the server

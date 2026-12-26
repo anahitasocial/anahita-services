@@ -91,6 +91,7 @@ their own server, never here.
 | `removed_by_group` | A group's admins, or an event's hosts, removed a post or a reply its reader wrote in it, by graph-grpc-service's `moderation.group.removed.v1`; or a group on another server did, its moderator's reason read from the `Delete`'s `summary`. Not the server's decision, so neither logged nor appealed ([Moderation log](moderation-log.md)). Its object is the removal, of type `group-removal`, kept in `group_removals`, and the list adds `removal`: the post's opening words (`target_name`), the `reason` when a group elsewhere gave one, and `created_at`. Subject and target are the group or the event | The post's author, a person here; not the admin who removed it |
 | `medium_warned` | The server's administrators gave a post a content warning ([Content warnings](content-warnings.md#a-warning-the-administrators-gave)), when it was not logged: given by one who is an admin of the group the post is in. Logged, it is `moderated`. Its subject is the author, not the administrator | The post's author, a person here |
 | `domain_lapsed` | A profile's verified domain lapsed, its record gone a week ([Profiles](profiles.md#its-domain)); its subject is the profile | The person, or a group's or channel's admins |
+| `chat_mention` | Somebody mentioned its reader with @ in a chat of several, by message-service's `message.chat.mentioned.v1` ([Messages](messages.md#mentions)). Who, and in which chat, never the words, which stay sealed. Its object is the chat, of type `chat`, kept in message-service; its subject who wrote. Read once the reader reads the chat further (`message.chat.read.v1`); gone when they leave it or are taken out (`message.chat.left.v1`) | The person mentioned, in the chat; not who wrote |
 | `bluesky_followers_imported`, `bluesky_follows_imported` | An import from Bluesky ended: the account's followers there follow here, or the accounts it follows there are followed here, by atproto-service's `bluesky.followers.imported.v1` and `bluesky.follows.imported.v1` ([Federation](federation.md)); subject and target are the profile | Whoever asked for it: the person, or the channel's admin who did |
 
 **Subscribers.** Following a profile, or becoming one of its
@@ -184,12 +185,14 @@ none. `moderated`, `appeal_answered`, `medium_warned`, `domain_lapsed`, `bluesky
 | `events` | `event_rsvp`, `event_changed`, `event_cancelled`, `event_reminder` |
 | `invitations` | `actor_invite`, `actor_invite_accept`, `admin_add` |
 | `removals` | `removed_by_group` |
+| `chats` | `chat_mention` |
 
 ## Several as one
 
-Likes of one post, reposts of one post, follows of one profile, and one's
-posts put in one collection are one line of the list: "Worf and 2 others
-liked your post", "Worf added 3 of your posts to Mornings aboard"
+Likes of one post, reposts of one post, follows of one profile, one's
+posts put in one collection, and mentions in one chat are one line of the
+list: "Worf and 2 others liked your post", "Worf added 3 of your posts to
+Mornings aboard"
 (`notification-service/cmd/api/handlers/group.go`). They are grouped on each
 page of the list, at the place of the newest; each row stays as it was
 stored. The line carries every row's id (`ids`), whoever else did the same,

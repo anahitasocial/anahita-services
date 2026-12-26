@@ -7,6 +7,7 @@ import (
 	"time"
 
 	an_const "anahita-libs/constants"
+	"anahita-libs/event"
 	"anahita-libs/moderation"
 	"context"
 	"database/sql"
@@ -61,6 +62,11 @@ type NotificationInterface interface {
 
 	// DeleteMany removes the notifications with these ids, in one go.
 	DeleteMany(ids []int64) error
+
+	// ReadAboutChat marks read what told a person of being mentioned in a
+	// chat; DeleteAboutChat removes it.
+	ReadAboutChat(recipientID, chatID int64) error
+	DeleteAboutChat(recipientID, chatID int64) error
 }
 
 // NewNotifications creates a new Notification repository
@@ -381,7 +387,7 @@ func (repo *Notification) Add(item *entities.Notification) (int64, error) {
 
 const deleteNotificationsAbout = `
 DELETE FROM notifications
-WHERE (object_id = ? AND object_type <> ?)
+WHERE (object_id = ? AND object_type NOT IN (?, ?, ?))
     OR comment_id = ?
     OR target_id = ?`
 
@@ -392,7 +398,8 @@ WHERE (object_id = ? AND object_type <> ?)
 // comment_id. A notification that leads to nothing is noise. A node's id is
 // the same in every column, so one id finds them all. An entry in the
 // moderation log is no node: a decision's notification, whose object it is,
-// is not taken by a node with the same number.
+// is not taken by a node with the same number; nor is a group's removal,
+// nor a chat.
 func (repo *Notification) DeleteAbout(nodeID int64) error {
 	if nodeID <= 0 {
 		return nil
@@ -401,7 +408,43 @@ func (repo *Notification) DeleteAbout(nodeID int64) error {
 	ctx, cancel := context.WithTimeout(context.Background(), repo.dbTimeout)
 	defer cancel()
 
-	_, err := repo.db.ExecContext(ctx, deleteNotificationsAbout, nodeID, moderation.EntryType, nodeID, nodeID)
+	_, err := repo.db.ExecContext(ctx, deleteNotificationsAbout, nodeID,
+		moderation.EntryType, moderation.GroupRemovalType, event.ChatObjectType, nodeID, nodeID)
+	return err
+}
+
+const readAboutChat = `
+UPDATE notifications
+SET read_at = NOW(),
+    updated_at = NOW()
+WHERE recipient_id = ?
+    AND object_id = ?
+    AND object_type = ?
+    AND read_at IS NULL`
+
+// ReadAboutChat marks read what told a person of being mentioned in a
+// chat, once they have read it.
+func (repo *Notification) ReadAboutChat(recipientID, chatID int64) error {
+	ctx, cancel := context.WithTimeout(context.Background(), repo.dbTimeout)
+	defer cancel()
+
+	_, err := repo.db.ExecContext(ctx, readAboutChat, recipientID, chatID, event.ChatObjectType)
+	return err
+}
+
+const deleteAboutChat = `
+DELETE FROM notifications
+WHERE recipient_id = ?
+    AND object_id = ?
+    AND object_type = ?`
+
+// DeleteAboutChat removes what told a person of being mentioned in a chat
+// they are no longer in.
+func (repo *Notification) DeleteAboutChat(recipientID, chatID int64) error {
+	ctx, cancel := context.WithTimeout(context.Background(), repo.dbTimeout)
+	defer cancel()
+
+	_, err := repo.db.ExecContext(ctx, deleteAboutChat, recipientID, chatID, event.ChatObjectType)
 	return err
 }
 

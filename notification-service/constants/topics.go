@@ -15,6 +15,8 @@ const (
 	// A group's or an event's admins removing what the reader wrote in it
 	// (roadmap row 158 of anahita-web, item 9).
 	TopicRemovals = "removals"
+	// Being mentioned in a chat (roadmap row 123 of anahita-web).
+	TopicChats = "chats"
 )
 
 // Topics are all of them, in the order they are offered.
@@ -28,6 +30,7 @@ var Topics = []string{
 	TopicEvents,
 	TopicInvitations,
 	TopicRemovals,
+	TopicChats,
 }
 
 var topicOf = map[string]string{
@@ -66,6 +69,7 @@ var topicOf = map[string]string{
 	"actor_invite_accept":          TopicInvitations,
 	"admin_add":                    TopicInvitations,
 	"removed_by_group":             TopicRemovals,
+	"chat_mention":                 TopicChats,
 }
 
 // TopicOf is the kind of thing a notification is about, or "" for one no

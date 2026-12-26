@@ -61,6 +61,11 @@ func startEventListerner(h *handlers.Handlers, config *config.Config) error {
 		// An import from Bluesky ended, for whoever asked for it.
 		event.EventBlueskyFollowersImported,
 		event.EventBlueskyFollowsImported,
+		// Somebody mentioned in a chat of several, and the chat read or
+		// left (message-service).
+		event.EventChatMentioned,
+		event.EventChatRead,
+		event.EventChatLeft,
 	}
 	if err = cosumer.Listen(topics, h.Event.HandleEvents); err != nil {
 		return err

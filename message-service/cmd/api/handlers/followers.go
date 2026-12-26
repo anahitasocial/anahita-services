@@ -9,6 +9,7 @@ import (
 
 	an_entities "anahita-libs/data/entities"
 	libs_services "anahita-libs/data/services"
+	"anahita-libs/event"
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/ratelimit"
 	"message/constants"
@@ -215,6 +216,7 @@ func (h *ChatHandler) FollowerRemove(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	go h.tell(event.EventChatLeft, chat, f.PersonID)
 	return c.NoContent(http.StatusNoContent)
 }
 

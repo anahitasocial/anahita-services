@@ -85,6 +85,20 @@ const (
 	EventBlueskyFollowersImported = "bluesky.followers.imported.v1"
 	EventBlueskyFollowsImported   = "bluesky.follows.imported.v1"
 
+	// Somebody in a chat of several mentioned somebody else in it
+	// (message-service, roadmap row 123 of anahita-web): the subject is who
+	// wrote, the object the chat, of type ChatObjectType, the target whoever
+	// was mentioned. They are told who and where, never the words.
+	EventChatMentioned = "message.chat.mentioned.v1"
+	// Somebody read a chat of several to further than before: what told
+	// them of being mentioned in it is read. The subject is them, the
+	// object the chat.
+	EventChatRead = "message.chat.read.v1"
+	// Somebody left a chat of several, or was taken out of it: what told
+	// them of being mentioned in it goes. The subject is them, the object
+	// the chat.
+	EventChatLeft = "message.chat.left.v1"
+
 	EventFormatNodeRepostAdded   = "node.repost.repost.%s.added.v1"
 	EventFormatNodeRepostDeleted = "node.repost.repost.%s.deleted.v1"
 
@@ -181,3 +195,7 @@ const (
 	EventFormatEdgeItemRequestAdded   = "edge.item-request.%s.added.v1"
 	EventFormatEdgeItemRequestDeleted = "edge.item-request.%s.deleted.v1"
 )
+
+// ChatObjectType is the object of what message-service tells of: a chat,
+// kept there, and no node. Its id is a chat's, never a node's.
+const ChatObjectType = "chat"

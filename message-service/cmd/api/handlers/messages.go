@@ -138,6 +138,7 @@ func (h *MessageHandler) Add(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	_ = h.Chats.MarkRead(ctx, chat.ID, viewer.ID, m.ID)
+	go h.mention(chat, body.Text, viewer)
 
 	return c.JSON(http.StatusCreated, &MessageResponse{
 		ID:        m.ID,

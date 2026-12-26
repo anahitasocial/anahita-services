@@ -37,6 +37,9 @@ type Env struct {
 	Keys *seal.Keyring
 	// Counts chats begun and messages sent.
 	Limiter ratelimit.Counter
+	// Tells notification-service who was mentioned in a chat, and who
+	// read it or left it (mentions.go). None in a test.
+	Announcer Announcer
 }
 
 type Handlers struct {
