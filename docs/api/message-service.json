@@ -103,6 +103,13 @@
       "message.ChatResponse": {
         "description": "ChatResponse is a chat, as the viewer sees it.",
         "properties": {
+          "avatar_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "Its photo, in each size there is (`small`, `medium`, `large`, `square`), at addresses that last a short while; left out when it has none.",
+            "type": "object"
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"
@@ -807,6 +814,154 @@
           "message-service"
         ],
         "x-handler": "message/cmd/api/handlers.(*ChatHandler).Accept",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/chats/{id}/avatar": {
+      "delete": {
+        "description": "Who may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "deleteMessagesChatsByIdAvatar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "taken away, or there was none"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer is not one of its admins"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "direct"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Take a chat's photo away",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).AvatarDelete",
+        "x-viewer": "signed_in"
+      },
+      "post": {
+        "description": "An admin's, in a chat of three or more, in place of any it had: a picture in the form's `avatar` field, up to 10 MB and 50 million pixels, stored in the sizes a profile photo is. Seen by its followers alone, at addresses that last a short while.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesChatsByIdAvatar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.ChatResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "file_required; file_unreadable"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer is not one of its admins"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "file_too_large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "file_unsupported"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "direct"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Give a chat a photo",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).AvatarAdd",
         "x-viewer": "signed_in"
       }
     },

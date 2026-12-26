@@ -238,6 +238,7 @@ func (env *Env) response(ctx context.Context, c *entities.Chat, viewer *an_entit
 		r.State = follower.State
 		r.Role = follower.Role
 	}
+	r.Avatar = env.avatarURLs(c)
 	admin := c.IsAdmin(viewer.ID)
 	if admin {
 		r.InviteCode = c.InviteCode

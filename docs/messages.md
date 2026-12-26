@@ -83,11 +83,12 @@ What a chat's admins may do, in a chat of three or more:
 | What | Route | Notes |
 | --- | --- | --- |
 | 1. Name it | `PATCH /messages/chats/{id}` | `""` takes the name away |
-| 2. Add people | `POST /messages/chats/{id}/followers` | Each in it or asked, by their own choice, as when a chat begins; 10 at most |
-| 3. Take somebody out | `DELETE /messages/chats/{id}/followers/{person_id}` | Nothing more of it reaches them; they are not told |
-| 4. Make somebody an admin, or a follower again | `PUT /messages/chats/{id}/followers/{person_id}/role` | A chat keeps at least one admin |
-| 5. Make its invite link | `POST /messages/chats/{id}/invite` | In place of the one it had, which stops working |
-| 6. End its invite link | `DELETE /messages/chats/{id}/invite` | |
+| 2. Give it a photo, or take it away | `POST`, `DELETE /messages/chats/{id}/avatar` | Its followers alone see it |
+| 3. Add people | `POST /messages/chats/{id}/followers` | Each in it or asked, by their own choice, as when a chat begins; 10 at most |
+| 4. Take somebody out | `DELETE /messages/chats/{id}/followers/{person_id}` | Nothing more of it reaches them; they are not told |
+| 5. Make somebody an admin, or a follower again | `PUT /messages/chats/{id}/followers/{person_id}/role` | A chat keeps at least one admin |
+| 6. Make its invite link | `POST /messages/chats/{id}/invite` | In place of the one it had, which stops working |
+| 7. End its invite link | `DELETE /messages/chats/{id}/invite` | |
 
 1. **The invite link** carries a code of 16 characters, which its admins
    see with the chat (`invite_code`). Whoever opens it, signed in, sees
@@ -95,12 +96,19 @@ What a chat's admins may do, in a chat of three or more:
    /messages/invites/{code}`), and may ask to join (`POST
    /messages/invites/{code}/join`).
 2. **Somebody asking to join** reads nothing of the chat until an admin
-   accepts them, by adding them (item 2 above), or turns them down, by
-   taking them out (item 3). Only its admins see who asks, and `GET
+   accepts them, by adding them (item 3 above), or turns them down, by
+   taking them out (item 4). Only its admins see who asks, and `GET
    /messages/unread` counts them (`asking`). The link opens nothing for
    anybody who blocks, or is blocked by, the admin who made it.
 3. **When the last admin leaves,** the follower there longest becomes one.
    Somebody who leaves and comes back is a follower again.
+4. **A chat's photo** is a picture in the form's `avatar` field, up to
+   10 MB and 50 million pixels, HEIC and AVIF too. It is stored in the
+   sizes a profile photo is (`small`, `medium`, `large`, `square`), under
+   `assets/v1/message-service/chats/{id}/`, and sent with the chat as
+   `avatar_urls`: addresses that last a short while, to its followers
+   alone. The invite link never shows it. A new photo, taking it away, and
+   a chat deleted remove the old one from storage.
 
 ## What a message holds
 
@@ -219,6 +227,7 @@ that it shows none on a server older than them.
 | --- | --- |
 | People in a chat begun here | 10, the writer among them, those asked and asking too |
 | A chat's name | 100 characters |
+| A chat's photo | 10 MB, and 50 million pixels |
 | A message | 1,000 characters |
 | Chats begun, people added, and chats asked to join | 20 an hour together, for each person |
 | Messages written | 30 a minute, for each person |
@@ -245,8 +254,9 @@ messages.
 | Who may message whom | `message-service/cmd/api/handlers/consent.go` |
 | Chats, requests, messages | `message-service/cmd/api/handlers/` |
 | Admins, followers and the invite link | `message-service/cmd/api/handlers/followers.go` |
+| A chat's photo | `message-service/cmd/api/handlers/avatar.go` |
 | Sealing and the keys kept open | `message-service/seal/seal.go`; `anahita-libs/crypt/keys.go` |
-| The tables | `migration-job/migrations/20261225000001_messages.sql`, `20261225000005_chats.sql` (conversations made chats) |
+| The tables | `migration-job/migrations/20261225000001_messages.sql`, `20261225000005_chats.sql` (conversations made chats), `20261225000006_chat_avatar.sql` |
 | The scopes | `anahita-libs/constants/oauth_scopes.go`; `migration-job/migrations/20261225000002_messages_scopes.sql` |
 | Downloads | `message-service/cmd/api/handlers/internal.go` (`chatMessages`); `import-export-service/archive/messages.go`, `import-export-service/worker/messages.go` |
 | Purging | `message-service/cmd/api/handlers/events.go`; `message-service/data/repositories/chats.go` (`Purge`) |

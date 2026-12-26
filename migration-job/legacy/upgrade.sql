@@ -2857,8 +2857,8 @@ CREATE TABLE group_removals (
     KEY `idx_group_removals_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- 20261225000001_messages and 20261225000005_chats: direct messages. The
--- PHP site had none.
+-- 20261225000001_messages, 20261225000005_chats and
+-- 20261225000006_chat_avatar: direct messages. The PHP site had none.
 -- Chats: a group in waiting, of two people or a few, on one network
 -- (plans/direct-messages.md, Part 3). Kept here, apart from the graph,
 -- until one becomes a group.
@@ -2872,6 +2872,9 @@ CREATE TABLE chats (
     `direct` tinyint(1) NOT NULL DEFAULT 0,
     -- Its name, given by an admin; '' for none. Never for a chat of two.
     `name` varchar(100) NOT NULL DEFAULT '',
+    -- Its photo's stored name, '' for none: its sizes are stored under
+    -- assets/v1/message-service/chats/{id}/, seen by its followers alone.
+    `avatar_filename` varchar(64) NOT NULL DEFAULT '',
     -- Its own key, which seals its messages, itself sealed under the
     -- server's key (CRYPT_BACKEND). Deleted with the chat, which leaves
     -- its messages unreadable in old backups too.

@@ -70,7 +70,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
-<li><a href="#message-service">Messages</a> <span class="count">21</span></li>
+<li><a href="#message-service">Messages</a> <span class="count">23</span></li>
 <li><a href="#recommendation-service">Recommendations</a> <span class="count">9</span></li>
 <li><a href="#import-export-service">Data exports and imports</a> <span class="count">10</span></li>
 </ul>
@@ -6993,6 +6993,57 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </tbody>
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).Accept</code></p>
+</details>
+<details class="route" id="postMessagesChatsByIdAvatar" data-search="post /messages/chats/{id}/avatar give a chat a photo an admin&#39;s, in a chat of three or more, in place of any it had: a picture in the form&#39;s `avatar` field, up to 10 mb and 50 million pixels, stored in the sizes a profile photo is. seen by its followers alone, at addresses that last a short while.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/avatar</code> <span class="summary">Give a chat a photo</span></summary>
+<div class="description"><p>An admin&#39;s, in a chat of three or more, in place of any it had: a picture in the form&#39;s <code>avatar</code> field, up to 10 MB and 50 million pixels, stored in the sizes a profile photo is. Seen by its followers alone, at addresses that last a short while.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.ChatResponse">message.ChatResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>file_required; file_unreadable<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">413</td><td>file_too_large<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">415</td><td>file_unsupported<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).AvatarAdd</code></p>
+</details>
+<details class="route" id="deleteMessagesChatsByIdAvatar" data-search="delete /messages/chats/{id}/avatar take a chat&#39;s photo away who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method delete">DELETE</span> <code class="path">/messages/chats/{id}/avatar</code> <span class="summary">Take a chat&#39;s photo away</span></summary>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>taken away, or there was none</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).AvatarDelete</code></p>
 </details>
 <details class="route" id="postMessagesChatsByIdDecline" data-search="post /messages/chats/{id}/decline decline a request gone from the viewer&#39;s list, and nothing more of it reaches them. whoever wrote is not told.
 
@@ -19055,12 +19106,13 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.ChatResponse" data-search="message.chatresponse created_at direct followers id invite_code last_message name network role state unread updated_at">
+<div class="route schema" id="schema-message.ChatResponse" data-search="message.chatresponse avatar_urls created_at direct followers id invite_code last_message name network role state unread updated_at">
 <h3>message.ChatResponse</h3>
 <p>A chat, as the viewer sees it.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
+<tr><td><code>avatar_urls</code></td><td>map of <a href="#schema-Image">Image</a></td><td>Its photo, in each size there is (<code>small</code>, <code>medium</code>, <code>large</code>, <code>square</code>), at addresses that last a short while; left out when it has none.</td></tr>
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td></td></tr>
 <tr><td><code>direct</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is a chat of two, to which nobody is added.</td></tr>
 <tr><td><code>followers</code> <span class="required">always</span></td><td>list of <a href="#schema-message.FollowerResponse">message.FollowerResponse</a> or null</td><td>Everybody else in it, and those asked to be; those asking to join by its invite link only for its admins.</td></tr>

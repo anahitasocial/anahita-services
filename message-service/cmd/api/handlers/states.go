@@ -65,7 +65,7 @@ func (h *ChatHandler) answer(c echo.Context, from, to string) error {
 			log.Println(err)
 		}
 		if gone {
-			h.Keys.Forget(chat.ID)
+			h.discard(chat)
 		}
 	}
 	return c.NoContent(http.StatusNoContent)

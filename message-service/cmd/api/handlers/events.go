@@ -36,13 +36,19 @@ func (h *EventsHandler) Handle(payload *event.EventPayload) error {
 	}
 	gone := 0
 	for _, id := range ids {
+		// Read first: its photo, if it goes, goes from storage too.
+		chat, err := h.Chats.Read(ctx, id)
+		if err != nil {
+			log.Printf("message: chat %d, after purging %d: %v", id, person, err)
+			continue
+		}
 		deleted, err := h.Chats.DeleteIfEmpty(ctx, id)
 		if err != nil {
 			log.Printf("message: chat %d, after purging %d: %v", id, person, err)
 			continue
 		}
 		if deleted {
-			h.Keys.Forget(id)
+			h.discard(chat)
 			gone++
 		}
 	}

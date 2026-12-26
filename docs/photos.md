@@ -142,7 +142,7 @@ arrives, and then a JPEG where nothing in it is see-through, and kept as
 that from then on (`anahita-libs/images/formats.go`). WebP is read by Go.
 HEIC and AVIF are read by `heif-convert`, from Alpine's `libheif-tools`,
 which is in the images of photo-service, identity-image-service,
-activitypub-service and atproto-service; their size is read from the file
+activitypub-service, atproto-service and message-service (a chat's photo); their size is read from the file
 before it is opened, and it is given 60 seconds. A service without it
 refuses them as `file_unsupported`, as before. Photos kept before 2026-10-16 were
 measured by their width, up to 2,560, and their files are as they were.

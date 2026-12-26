@@ -137,6 +137,10 @@ type ChatResponse struct {
 	Direct bool `json:"direct"`
 	// Its name, given by an admin; left out when it has none.
 	Name string `json:"name,omitempty"`
+	// Its photo, in each size there is (`small`, `medium`, `large`,
+	// `square`), at addresses that last a short while; left out when it
+	// has none.
+	Avatar map[string]responses.Image `json:"avatar_urls,omitempty"`
 	// Where the viewer stands in it: `accepted`, or `request`, waiting for
 	// them to accept.
 	State string `json:"state"`

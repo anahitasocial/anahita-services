@@ -18,6 +18,8 @@ type Chat struct {
 	Direct bool
 	// Its name, given by an admin; "" for none.
 	Name string
+	// Its photo's stored name; "" for none (constants.AvatarPath).
+	AvatarFilename string
 	// Its own key, sealed under the server's key, and which server key
 	// that was (anahita-libs/crypt).
 	SealedKey  string

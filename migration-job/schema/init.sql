@@ -2005,6 +2005,9 @@ CREATE TABLE IF NOT EXISTS chats (
     `direct` tinyint(1) NOT NULL DEFAULT 0,
     -- Its name, given by an admin; '' for none. Never for a chat of two.
     `name` varchar(100) NOT NULL DEFAULT '',
+    -- Its photo's stored name, '' for none: its sizes are stored under
+    -- assets/v1/message-service/chats/{id}/, seen by its followers alone.
+    `avatar_filename` varchar(64) NOT NULL DEFAULT '',
     -- Its own key, which seals its messages, itself sealed under the
     -- server's key (CRYPT_BACKEND). Deleted with the chat, which leaves
     -- its messages unreadable in old backups too.

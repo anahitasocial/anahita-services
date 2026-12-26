@@ -52,6 +52,8 @@ type ChatsInterface interface {
 	KeepAnAdmin(ctx context.Context, chatID int64) (int64, error)
 	// Rename gives a chat a name; "" for none.
 	Rename(ctx context.Context, chatID int64, name string) error
+	// SetAvatar names a chat's photo; "" for none.
+	SetAvatar(ctx context.Context, chatID int64, filename string) error
 	// SetInvite gives a chat an invite link's code, made by an admin; ""
 	// and 0 for none.
 	SetInvite(ctx context.Context, chatID int64, inviteCode string, by int64) error
@@ -186,6 +188,7 @@ const chatColumns = `
 	c.network,
 	c.direct,
 	c.name,
+	c.avatar_filename,
 	c.sealed_key,
 	c.key_version,
 	c.started_by,
@@ -390,6 +393,16 @@ const updateName = `
 
 func (r *chats) Rename(ctx context.Context, chatID int64, name string) error {
 	_, err := r.db.ExecContext(ctx, updateName, name, chatID)
+	return err
+}
+
+const updateAvatar = `
+	UPDATE chats
+	SET avatar_filename = ?
+	WHERE id = ?`
+
+func (r *chats) SetAvatar(ctx context.Context, chatID int64, filename string) error {
+	_, err := r.db.ExecContext(ctx, updateAvatar, filename, chatID)
 	return err
 }
 
@@ -743,7 +756,7 @@ type scanner interface {
 func scanChat(row scanner) (*entities.Chat, error) {
 	c := &entities.Chat{}
 	var lastAt sql.NullTime
-	err := row.Scan(&c.ID, &c.Network, &c.Direct, &c.Name, &c.SealedKey, &c.KeyVersion, &c.StartedBy,
+	err := row.Scan(&c.ID, &c.Network, &c.Direct, &c.Name, &c.AvatarFilename, &c.SealedKey, &c.KeyVersion, &c.StartedBy,
 		&c.InviteCode, &c.InviteBy, &c.LastMessageID, &lastAt, &c.CreatedAt)
 	if err != nil {
 		return nil, err

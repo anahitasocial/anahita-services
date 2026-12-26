@@ -55,6 +55,37 @@ const (
 // The longest name a chat may have, in characters.
 const MaxNameLength = 100
 
+// A chat's photo: stored in the sizes a profile photo is, under a folder of
+// its own, and seen by its followers alone, through addresses that last a
+// short while.
+const (
+	// Its sizes' folder: assets/v1/message-service/chats/{chat id}/.
+	AvatarFolder = "assets/v1/message-service/chats/%d/"
+	// The largest file taken, and the most pixels: a profile photo's.
+	AvatarMaxBytes  = 10 * 1024 * 1024
+	AvatarMaxPixels = 50_000_000
+	// The largest size stored: under what one call to the file service
+	// carries.
+	AvatarMaxStored = 4*1024*1024 - 64*1024
+)
+
+// AvatarSize is one size a chat's photo is stored in: as wide as Width,
+// and square when Square.
+type AvatarSize struct {
+	Name   string
+	Width  int
+	Square bool
+}
+
+// AvatarSizes are a profile photo's (anahita-libs/data/entities
+// node_avatar.go), so that the app shows either the same way.
+var AvatarSizes = []AvatarSize{
+	{Name: "small", Width: 160},
+	{Name: "medium", Width: 320},
+	{Name: "large", Width: 480},
+	{Name: "square", Width: 160, Square: true},
+}
+
 // Who may message somebody (Settings › Privacy). Anybody else's message
 // waits as a request, but with AllowNobody, which takes none.
 const (

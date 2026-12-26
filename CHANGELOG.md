@@ -19,8 +19,8 @@ Releases before v1.0.17 are described on GitHub, under
   to 10 people, text and links and shared posts, requests from people one
   does not follow, and who may message each person, by their own setting
   (people they follow, by default). A chat of three or more has admins,
-  who name it, add and take out its followers, and make an invite link
-  whose askers they accept. Each chat has a key of its own, sealed under
+  who name it, give it a photo its followers alone see, add and take out
+  its followers, and make an invite link whose askers they accept. Each chat has a key of its own, sealed under
   `CRYPT_LOCAL_KEY` or the KMS key. A server
   can switch it off in `instance.json`; NodeInfo says so in
   `metadata.offers.messages`.

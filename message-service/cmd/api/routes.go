@@ -90,6 +90,32 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusForbidden, "the viewer is not one of its admins").
 		Refuses(http.StatusNotFound, "the viewer is not in it")
 
+	g.POST("/chats/:id/avatar", h.Chat.AvatarAdd, canWrite).
+		Summary("Give a chat a photo").
+		Describe("An admin's, in a chat of three or more, in place of any it had: a picture "+
+			"in the form's `avatar` field, up to 10 MB and 50 million pixels, stored in the sizes "+
+			"a profile photo is. Seen by its followers alone, at addresses that last a short while.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.ChatRequest{}).
+		Sends(http.StatusOK, handlers.ChatResponse{}).
+		Sends(http.StatusBadRequest, responses.Refusal{}, handlers.RefusedFileRequired, handlers.RefusedFileUnreadable).
+		Sends(http.StatusUnsupportedMediaType, responses.Refusal{}, handlers.RefusedFileUnsupported).
+		Sends(http.StatusRequestEntityTooLarge, responses.Refusal{}, handlers.RefusedFileTooLarge).
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedDirect).
+		Refuses(http.StatusForbidden, "the viewer is not one of its admins").
+		Refuses(http.StatusNotFound, "the viewer is not in it")
+
+	g.DELETE("/chats/:id/avatar", h.Chat.AvatarDelete, canWrite).
+		Summary("Take a chat's photo away").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.ChatRequest{}).
+		SendsNothing(http.StatusNoContent, "taken away, or there was none").
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedDirect).
+		Refuses(http.StatusForbidden, "the viewer is not one of its admins").
+		Refuses(http.StatusNotFound, "the viewer is not in it")
+
 	g.POST("/chats/:id/followers", h.Chat.FollowersAdd, canWrite).
 		Summary("Add people to a chat").
 		Describe("An admin's. People here, each in it or asked by their own choice of who may "+
