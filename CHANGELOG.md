@@ -77,6 +77,16 @@ Releases before v1.0.17 are described on GitHub, under
   an account deletes its messages and its settings for messages.
   **Upgrading:** one migration adds `message_settings.in_downloads`.
 
+### Changed
+
+- The services' handlers, repositories and gRPC calls follow one set of
+  names: Browse, Read, Edit, Add and Delete. Sixteen gRPC calls of
+  graph-grpc-service and file-grpc-service are renamed, with their
+  messages: `SetEnabled` is `EditEnabled`, `UpsertRemote` is `AddRemote`,
+  and so on (see `anahita-libs/proto`). The API's addresses and answers
+  stay the same. **Upgrading:** every service is upgraded together; a
+  service of one's own that calls these over gRPC takes the new names.
+
 ### Fixed
 
 - Making or renaming a group with a name whose address another profile
