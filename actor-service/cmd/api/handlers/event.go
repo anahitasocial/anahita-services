@@ -271,7 +271,7 @@ func (h *eventHandler) Add(c echo.Context) error {
 	// that this viewer is one.
 	actor, status := h.create(actor, viewer, host != nil)
 	if status != 0 {
-		return c.NoContent(status)
+		return refuseCreate(c, status)
 	}
 
 	details := &entities.EventDetails{

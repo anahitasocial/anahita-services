@@ -33,18 +33,24 @@ func (r *Routes) groupRoutes(api *apidoc.Router, s *shared) {
 	groups.POST("/", r.handler.Group.Add, r.authorize).
 		Summary("Make a group").
 		Describe("Whoever makes it is its first administrator. Left without `access`, only its "+
-			"administrators can see it until they open it.").
+			"administrators can see it until they open it. Its address is made from its name; with "+
+			"`from_chat`, it is a UUID, until the group is renamed.").
 		Viewer(apidoc.SignedIn).
 		Takes(s.actorReq.Add).
 		Sends(http.StatusCreated, responses.GroupNode{}).
+		Sends(http.StatusConflict, libs_responses.Refusal{},
+			"`name_taken`: another profile has the address the name makes").
 		Sends(http.StatusUnprocessableEntity, libs_responses.AudienceRefusal{},
 			"`access_not_allowed`: public, where nothing new may be, with the levels it may have")
 
 	groups.PATCH("/:id", r.handler.Group.Edit, r.authorize).
 		Summary("Change a group").
 		Viewer(apidoc.SignedIn).
+		Describe("A new name makes a new address, made from it.").
 		Takes(s.actorReq.Edit).
 		Sends(http.StatusOK, responses.GroupNode{}).
+		Sends(http.StatusConflict, libs_responses.Refusal{},
+			"`name_taken`: another profile has the address the name makes").
 		Refuses(http.StatusForbidden, "the viewer may not change it").
 		Refuses(http.StatusNotFound, "there is no such group")
 

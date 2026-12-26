@@ -28389,7 +28389,7 @@
         "x-viewer": "anyone"
       },
       "post": {
-        "description": "Whoever makes it is its first administrator. Left without `access`, only its administrators can see it until they open it.\n\nWho may call it: somebody signed in.",
+        "description": "Whoever makes it is its first administrator. Left without `access`, only its administrators can see it until they open it. Its address is made from its name; with `from_chat`, it is a UUID, until the group is renamed.\n\nWho may call it: somebody signed in.",
         "operationId": "postGroups",
         "requestBody": {
           "content": {
@@ -28502,6 +28502,16 @@
           },
           "401": {
             "description": "no token, or one that has expired"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`name_taken`: another profile has the address the name makes"
           },
           "422": {
             "content": {
@@ -28809,7 +28819,7 @@
         "x-viewer": "anyone"
       },
       "patch": {
-        "description": "Who may call it: somebody signed in.",
+        "description": "A new name makes a new address, made from it.\n\nWho may call it: somebody signed in.",
         "operationId": "patchGroupsById",
         "parameters": [
           {
@@ -28910,6 +28920,16 @@
           },
           "404": {
             "description": "there is no such group"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`name_taken`: another profile has the address the name makes"
           }
         },
         "security": [

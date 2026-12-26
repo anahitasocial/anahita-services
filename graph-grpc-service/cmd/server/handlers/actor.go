@@ -240,7 +240,7 @@ func (h *actorHandler) Edit(ctx context.Context, req *graphpb.ActorEditRequest) 
 
 	result, err := h.env.Repos.Nodes.Edit(node)
 	if err != nil {
-		return nil, err
+		return nil, aliasTaken(err)
 	}
 
 	actor := services.NodeToGrpc(result)
@@ -300,7 +300,7 @@ func (h *actorHandler) Add(ctx context.Context, req *graphpb.ActorAddRequest) (*
 
 	result, err := h.env.Repos.Nodes.Add(node)
 	if err != nil {
-		return nil, err
+		return nil, aliasTaken(err)
 	}
 
 	actor := services.NodeToGrpc(result)
@@ -1248,4 +1248,13 @@ func (h *actorHandler) Ping(ctx context.Context, req *graphpb.ActorPingRequest) 
 	return &graphpb.ActorPingResponse{
 		Message: "Pong",
 	}, nil
+}
+
+// aliasTaken answers a profile whose handle is somebody else's already as
+// AlreadyExists, for the caller to refuse plainly; any other error as it is.
+func aliasTaken(err error) error {
+	if repositories.IsAliasTaken(err) {
+		return status.Error(codes.AlreadyExists, "the alias is taken")
+	}
+	return err
 }

@@ -8,8 +8,12 @@ import (
 	"anahita-libs/policy"
 	"anahita-libs/requests"
 	"anahita-libs/responses"
+	"github.com/google/uuid"
+
 	"anahita-libs/validators"
 	"errors"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"log"
 	"net/http"
 	"time"
@@ -242,13 +246,20 @@ func (h *groupHandler) Edit(c echo.Context) error {
 		return c.NoContent(http.StatusForbidden)
 	}
 
+	// The address follows the name when the name changes, and only then:
+	// a group made of a chat keeps its UUID until it is renamed.
+	if req.Name != actor.Name {
+		actor.Alias = slug.Make(req.Name)
+	}
 	actor.Name = req.Name
-	actor.Alias = slug.Make(req.Name)
 	actor.Body = req.Body
 	actor.WebsiteURL = req.WebsiteURL
 	actor.Enabled = req.Enabled
 	actor.ModifiedBy = viewer.ID
 	_, err = h.Srv.ActorsGRPC.Edit(actor, viewer)
+	if nameTaken(err) {
+		return refuseNameTaken(c)
+	}
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusNotFound)
@@ -328,11 +339,14 @@ func (h *groupHandler) Add(c echo.Context) error {
 	actor.Enabled = req.Enabled
 	if fromChat {
 		actor.Meta = permissions.WithFromChat(actor.Meta)
+		// Its address is its own whatever its name, so making it never
+		// asks for another.
+		actor.Alias = chatGroupAlias()
 	}
 
 	actor, status := h.create(actor, viewer, false)
 	if status != 0 {
-		return c.NoContent(status)
+		return refuseCreate(c, status)
 	}
 
 	if err = h.onAfterFetched(c, actor); err != nil {
@@ -376,7 +390,9 @@ func newGroupAccess(requested string) (string, bool) {
 func (h *groupHandler) create(actor *entities.AnahitaNode, viewer *entities.Viewer, allowed bool) (*entities.AnahitaNode, int) {
 	actor.Type = h.nodeType
 	actor.Service = h.service
-	actor.Alias = slug.Make(actor.Name)
+	if actor.Alias == "" {
+		actor.Alias = slug.Make(actor.Name)
+	}
 	actor.CreatedBy = viewer.ID
 	actor.ModifiedBy = viewer.ID
 
@@ -395,6 +411,9 @@ func (h *groupHandler) create(actor *entities.AnahitaNode, viewer *entities.View
 	}
 
 	actor, err = h.Srv.ActorsGRPC.Add(actor, viewer)
+	if nameTaken(err) {
+		return nil, http.StatusConflict
+	}
 	if err != nil {
 		log.Println(err)
 		return nil, http.StatusInternalServerError
@@ -432,6 +451,40 @@ func (h *groupHandler) create(actor *entities.AnahitaNode, viewer *entities.View
 	}
 
 	return actor, 0
+}
+
+// chatGroupAlias is the address of a group made of a chat: a UUID, which
+// no other profile has, since a chat's name seldom is nobody else's. It
+// follows the name only when the group is renamed.
+func chatGroupAlias() string {
+	return uuid.NewString()
+}
+
+// RefusedNameTaken is a name whose address, made from it, is another
+// profile's already: every profile's address is its own, people's too.
+const RefusedNameTaken = "name_taken"
+
+// nameTaken says whether the graph refused a profile because its address,
+// made from its name, is somebody else's.
+func nameTaken(err error) bool {
+	return err != nil && status.Code(err) == codes.AlreadyExists
+}
+
+// refuseNameTaken asks for another name.
+func refuseNameTaken(c echo.Context) error {
+	return c.JSON(http.StatusConflict, responses.Refusal{
+		Error:       RefusedNameTaken,
+		Description: "another profile has the address this name makes; choose another name",
+	})
+}
+
+// refuseCreate answers what create refused with: a name taken in words,
+// anything else by its status.
+func refuseCreate(c echo.Context, st int) error {
+	if st == http.StatusConflict {
+		return refuseNameTaken(c)
+	}
+	return c.NoContent(st)
 }
 
 // Restore reverses a soft delete, within the grace period.

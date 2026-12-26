@@ -50,6 +50,9 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Fixed
 
+- Making or renaming a group with a name whose address another profile
+  has answers 409 `name_taken`, not 500; an edit that keeps the name keeps
+  the address.
 - `APPEAL_DAYS` reaches auth-service, so the sign-in page gives the same
   last day to appeal as the rest of the server; before, it said 20 days
   whatever the setting was.

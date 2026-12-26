@@ -138,8 +138,10 @@ until then, and is nothing in the graph
    alone (`followers`), whatever `access` says, and that cannot be
    changed (`PATCH /groups/{id}/access` answers 403,
    `kept_for_its_followers`). Being private, it is in nobody's search or
-   suggestions but its followers'. The web app fills in the chat's name
-   and photo, and the admin changes what they like.
+   suggestions but its followers'. Its address is a UUID, so a chat's
+   name never needs changing for it, until the group is renamed. The web
+   app fills in the chat's name and photo, and the admin changes what
+   they like.
 3. **Moving the chat** takes a group the viewer made, with `from_chat`,
    since the chat was asked, and followed by nobody else yet
    (`group_unsuited` otherwise). Its admins become the group's admins and

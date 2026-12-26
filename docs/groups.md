@@ -60,8 +60,10 @@ blocked, as Explore asks, and as `/channels/` takes
 too; `explore=1` keeps those filled in, as Explore lists them, as for
 people: [The API](people.md#the-api)) and reading one, making one (`POST
 /groups/`, with `access`; with `from_chat`, a group a chat becomes,
-its followers' alone for good: [Messages](messages.md#becoming-a-group)),
-changing it, its rules (`GET` and `PUT
+its followers' alone for good, its address a UUID:
+[Messages](messages.md#becoming-a-group)), changing it (a new name makes a
+new address; a name whose address is another profile's is refused, 409
+`name_taken`), its rules (`GET` and `PUT
 /groups/:id/rules`, `POST /groups/:id/rules/agree`), the events it hosts
 (`GET /groups/:id/events/`), removing one as spam, and purging many at once.
 What every profile has is there too, at `/groups/:id/…`

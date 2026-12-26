@@ -868,6 +868,13 @@ func serviceOf(nodeType string) string {
 	return parts[2]
 }
 
+// IsAliasTaken says whether an error is a profile's alias, its handle,
+// being somebody else's already: uq_unique_alias, which every profile but
+// an event shares.
+func IsAliasTaken(err error) bool {
+	return isDuplicateOf(err, "uq_unique_alias")
+}
+
 // isDuplicateOf says whether an error is MySQL refusing a second row with
 // the same value under the named unique key.
 func isDuplicateOf(err error, key string) bool {
