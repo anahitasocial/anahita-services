@@ -16,13 +16,16 @@ import (
 // search does, but for no one signed in, and with no limit of a person's:
 // the caller (import-export-worker) paces itself; and send a report on to
 // the server of what was reported (row 177, reports_out.go); and say to
-// message-service which people here have the fediverse on (messages.go).
+// message-service which people here have the fediverse on (messages.go),
+// and which people elsewhere are on a server that keeps messages encrypted
+// (servers.go).
 func (h *Handlers) InternalRoutes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET "+servicecalls.PeoplePath, h.internalPerson)
 	mux.HandleFunc("GET "+servicecalls.PostsPath, h.internalPost)
 	mux.HandleFunc("POST "+servicecalls.ReportsPath, h.internalReport)
 	mux.HandleFunc("GET "+servicecalls.FederatingPath, h.internalFederating)
+	mux.HandleFunc("GET "+servicecalls.SealedPeoplePath, h.internalSealedPeople)
 	return mux
 }
 

@@ -3011,6 +3011,15 @@ CREATE TABLE activitypub_chats (
     KEY `idx_activitypub_chats_context` (`context`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- 20261226000004_activitypub_servers: whether another server keeps
+-- messages encrypted, as its NodeInfo says (roadmap row 123, phase 2).
+CREATE TABLE activitypub_servers (
+    `domain` varchar(255) NOT NULL,
+    `encrypted_at_rest` tinyint(1) NOT NULL DEFAULT 0,
+    `next_check_at` datetime NOT NULL,
+    PRIMARY KEY (`domain`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- The messages a person reports, and the five before them, sealed in the
 -- report (anahita-web row 123).
 ALTER TABLE abuse_reports

@@ -56,6 +56,10 @@ func (f *fakeFetcher) JSON(_ context.Context, address string, into any) (string,
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.asked = append(f.asked, address)
+	// A plain JSON page of her server's, its NodeInfo.
+	if page, ok := f.pages[address]; ok {
+		return address, json.Unmarshal([]byte(page), into)
+	}
 	asked, _ := url.Parse(address)
 	if asked.Host != "mastodon.example" || asked.Query().Get("resource") != "acct:alice@mastodon.example" {
 		return "", fetch.ErrGone

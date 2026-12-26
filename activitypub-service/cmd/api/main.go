@@ -162,6 +162,7 @@ func main() {
 	} else {
 		env.Reports, env.ReportsHost = calls, config.AbuseReportHost
 		env.ChatMessages, env.MessageCalls, env.MessagesHost = repositories.NewMessages(db), calls, config.MessageHost
+		env.Servers = repositories.NewServers(db)
 	}
 
 	// `app-binary lookup @alice@example.net`: look somebody up as the

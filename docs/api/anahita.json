@@ -8788,6 +8788,10 @@
             "description": "`admin` or `follower`.",
             "type": "string"
           },
+          "sealed": {
+            "description": "Somebody on another server that says, in its NodeInfo, that it keeps messages encrypted, as this one does: their messages are drawn as this server's people's.",
+            "type": "boolean"
+          },
           "state": {
             "description": "`accepted`; `request`, asked and not yet answered; or `asking`, asking to join by the invite link.",
             "type": "string"

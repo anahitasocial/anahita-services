@@ -81,6 +81,10 @@ const (
 	// have turned on the fediverse, and so may be in a chat with somebody
 	// on another server (anahita-web row 123, phase 2).
 	FederatingPath = "/internal/federating"
+	// SealedPeoplePath is activitypub-service's too: which of some people
+	// on other servers are on a server that says, in its NodeInfo, that it
+	// keeps messages encrypted, as Anahita does.
+	SealedPeoplePath = "/internal/sealed-people"
 	// OutgoingMessagesPath is message-service's: a message to send to the
 	// people of its chat on other servers, opened, with who it goes to.
 	OutgoingMessagesPath = "/internal/outgoing-messages"
@@ -128,7 +132,8 @@ type ReceivedMessage struct {
 }
 
 // Federating is the answer: those of the people asked about who have
-// turned on the fediverse.
+// turned on the fediverse; and to SealedPeoplePath, those on a server
+// that keeps messages encrypted.
 type Federating struct {
 	People []int64 `json:"people"`
 }
@@ -586,6 +591,21 @@ func (c *Client) get(ctx context.Context, host, path string, query url.Values, i
 	default:
 		return fmt.Errorf("%w: %s", ErrFailed, res.Status)
 	}
+}
+
+// SealedPeople asks activitypub-service, at host, which of these people
+// on other servers are on a server that keeps messages encrypted. The
+// answer is a Federating, the same list of ids.
+func (c *Client) SealedPeople(ctx context.Context, host string, people []int64) ([]int64, error) {
+	ids := make([]string, len(people))
+	for i, id := range people {
+		ids[i] = fmt.Sprint(id)
+	}
+	var answer Federating
+	if err := c.get(ctx, host, SealedPeoplePath, url.Values{"people": {strings.Join(ids, ",")}}, &answer); err != nil {
+		return nil, err
+	}
+	return answer.People, nil
 }
 
 // Federating asks activitypub-service, at host, which of these people

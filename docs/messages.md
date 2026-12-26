@@ -371,7 +371,14 @@ chat, and hands it what comes from there. The design is in the plan
    is kept there as that server keeps it, where its administrators could
    read it. NodeInfo says `"messages": { "encryptedAtRest": true }` in
    `metadata` on a server with messages, so that another Anahita server
-   can tell.
+   can tell. activitypub-service reads it of each server a chat's people
+   are on (`activitypub_servers`), the newest NodeInfo version it links
+   to, again a week later, or an hour later when it could not be read;
+   never the reader's browser, which would tell that server who reads.
+   message-service asks it which people are on such a server
+   (`servicecalls.SealedPeoplePath`) and marks them `sealed` among a
+   chat's `followers`; the web app draws their messages as this server's,
+   and the others' quieter.
 7. **Reports and downloads.** A report of somebody from elsewhere keeps
    their messages here; the report itself may go to their server without
    them. Their messages are left out of downloads, as anybody's who did
@@ -439,5 +446,5 @@ messages.
 | Downloads | `message-service/cmd/api/handlers/internal.go` (`chatMessages`); `import-export-service/archive/messages.go`, `import-export-service/worker/messages.go` |
 | Purging | `message-service/cmd/api/handlers/events.go`; `message-service/data/repositories/chats.go` (`Purge`) |
 | Reports | `message-service/cmd/api/handlers/internal.go`; `abuse-report-service/cmd/api/handlers/reports.go` (`reportedMessages`) |
-| The fediverse | `message-service/cmd/api/handlers/remote.go`, `internal_remote.go`; `activitypub-service/cmd/api/handlers/messages.go`; `activitypub-service/ap/message.go`; `migration-job/migrations/20261226000003_messages_fediverse.sql` |
+| The fediverse | `message-service/cmd/api/handlers/remote.go`, `internal_remote.go`; `activitypub-service/cmd/api/handlers/messages.go`, `servers.go` (whose server keeps messages encrypted); `activitypub-service/ap/message.go`; `migration-job/migrations/20261226000003_messages_fediverse.sql`, `20261226000004_activitypub_servers.sql` |
 | Whether a server has messages | `graph-grpc-service/data/actor_features/instance.go` (`ServicesOff`), `auth-service/cmd/api/handlers/node_info.go` |

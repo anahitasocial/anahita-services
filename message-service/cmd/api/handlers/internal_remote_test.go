@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -8,7 +9,9 @@ import (
 	"time"
 
 	"anahita-libs/crypt"
+	an_entities "anahita-libs/data/entities"
 	"anahita-libs/servicecalls"
+	"message/config"
 	"message/constants"
 	"message/data/entities"
 	"message/seal"
@@ -118,3 +121,35 @@ func TestALongMessageFromElsewhereIsCutAt5000(t *testing.T) {
 	}
 }
 
+
+// fakeCalls is activitypub-service: Drummer's server keeps messages
+// encrypted.
+type fakeCalls struct{ asked []int64 }
+
+func (f *fakeCalls) Federating(_ context.Context, _ string, people []int64) ([]int64, error) {
+	return people, nil
+}
+
+func (f *fakeCalls) SealedPeople(_ context.Context, _ string, people []int64) ([]int64, error) {
+	f.asked = append(f.asked, people...)
+	return []int64{30}, nil
+}
+
+// Somebody from another server whose server keeps messages encrypted is
+// said to be, and nobody from here is asked about.
+func TestSomebodyOnAServerThatKeepsMessagesEncryptedIsSaidToBe(t *testing.T) {
+	h, repo := fediverseChat(t, true)
+	calls := &fakeCalls{}
+	h.Calls, h.Config = calls, &config.Config{ActivityPubHost: "activitypub-service"}
+	seen := h.people(nil, nil)
+	seen.sealed = h.sealed([]int64{30})
+	r := h.response(context.Background(), repo.c, &an_entities.Viewer{ID: 10}, seen)
+	for _, f := range r.Followers {
+		if f.Sealed != (f.ID == 30) {
+			t.Errorf("%d sealed %v", f.ID, f.Sealed)
+		}
+	}
+	if len(calls.asked) != 1 || calls.asked[0] != 30 {
+		t.Errorf("asked about %v", calls.asked)
+	}
+}

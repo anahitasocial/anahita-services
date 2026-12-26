@@ -1638,6 +1638,15 @@ CREATE TABLE IF NOT EXISTS activitypub_chats (
     KEY `idx_activitypub_chats_context` (`context`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- Whether another ActivityPub server keeps messages encrypted, as its
+-- NodeInfo says (roadmap row 123, phase 2), read again each week.
+CREATE TABLE IF NOT EXISTS activitypub_servers (
+    `domain` varchar(255) NOT NULL,
+    `encrypted_at_rest` tinyint(1) NOT NULL DEFAULT 0,
+    `next_check_at` datetime NOT NULL,
+    PRIMARY KEY (`domain`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- Which group here repeated a post made in it to other servers (roadmap row
 -- 73, phase 3): the group repeats the post's Update and Delete too, after
 -- the post itself is gone.

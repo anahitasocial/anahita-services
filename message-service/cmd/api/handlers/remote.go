@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"net/http"
+	"time"
 
 	libs_constants "anahita-libs/constants"
 	an_entities "anahita-libs/data/entities"
@@ -22,6 +23,28 @@ import (
 // Calls asks activitypub-service: servicecalls.Client, or a test's fake.
 type Calls interface {
 	Federating(ctx context.Context, host string, people []int64) ([]int64, error)
+	SealedPeople(ctx context.Context, host string, people []int64) ([]int64, error)
+}
+
+// sealed is those of these people from other servers whose server keeps
+// messages encrypted, as its NodeInfo says: the web app draws their
+// messages as this server's. None when activitypub-service cannot say.
+func (env *Env) sealed(people []int64) map[int64]bool {
+	on := map[int64]bool{}
+	if env.Calls == nil || len(people) == 0 {
+		return on
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	ids, err := env.Calls.SealedPeople(ctx, env.Config.ActivityPubHost, people)
+	if err != nil {
+		log.Println("message: whose server keeps messages encrypted:", err)
+		return on
+	}
+	for _, id := range ids {
+		on[id] = true
+	}
+	return on
 }
 
 // onFediverse says whether a node is a person on another ActivityPub

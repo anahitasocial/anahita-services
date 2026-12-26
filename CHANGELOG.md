@@ -17,6 +17,8 @@ Releases before v1.0.17 are described on GitHub, under
 - Migration `20261226000003_messages_fediverse`, run by the migration
   job, adds `remote` to `chat_followers`, and the tables
   `activitypub_messages` and `activitypub_chats`.
+- Migration `20261226000004_activitypub_servers`, run by the migration
+  job, adds the table `activitypub_servers`.
 
 ### Added
 
@@ -33,7 +35,9 @@ Releases before v1.0.17 are described on GitHub, under
   message-service at `MESSAGE_INTERNAL_HOST`, and message-service it at
   `ACTIVITYPUB_INTERNAL_HOST`, each by its own name unless set.
 - NodeInfo says `"messages": { "encryptedAtRest": true }` in `metadata`
-  on a server with messages.
+  on a server with messages; activitypub-service reads it of other
+  servers, once a week, and a chat's people from such a server are marked
+  `sealed`, for their messages to be drawn as this server's.
 
 ## v1.20.0 Birth, 2026-12-25
 

@@ -227,6 +227,10 @@ type FollowerResponse struct {
 	// `accepted`; `request`, asked and not yet answered; or `asking`, asking
 	// to join by the invite link.
 	State string `json:"state"`
+	// Somebody on another server that says, in its NodeInfo, that it keeps
+	// messages encrypted, as this one does: their messages are drawn as
+	// this server's people's.
+	Sealed bool `json:"sealed,omitempty"`
 }
 
 // InviteResponse is a chat's invite link: its code, for whoever makes it,

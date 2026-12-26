@@ -165,6 +165,10 @@ type Env struct {
 	ChatMessages repositories.MessagesInterface
 	MessageCalls MessageCalls
 	MessagesHost string
+	// What other servers say of themselves: whether they keep messages
+	// encrypted (servers.go). Nil keeps nothing, in tests that are not of
+	// it: then nobody's server does.
+	Servers repositories.ServersInterface
 	// What is waiting to be sent to other servers, and what sends it.
 	Queue  Enqueuer
 	Poster Poster

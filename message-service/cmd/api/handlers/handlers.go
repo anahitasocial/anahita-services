@@ -260,26 +260,40 @@ func (env *Env) open(c *entities.Chat, m *entities.Message) *MessageResponse {
 	}
 }
 
-// people reads everybody in these chats, with their pictures.
-func (env *Env) people(list []*entities.Chat, viewer *an_entities.Viewer) map[int64]*an_entities.AnahitaNode {
+// seenPeople is everybody in some chats, read once for all of them: their
+// nodes, and which of those from other servers are on a server that keeps
+// messages encrypted.
+type seenPeople struct {
+	nodes  map[int64]*an_entities.AnahitaNode
+	sealed map[int64]bool
+}
+
+// people reads everybody in these chats, with their pictures, and asks
+// whose server keeps messages encrypted of those from elsewhere.
+func (env *Env) people(list []*entities.Chat, viewer *an_entities.Viewer) seenPeople {
 	ids := []int64{}
+	remote := []int64{}
 	seen := map[int64]bool{}
 	for _, c := range list {
 		for _, m := range c.Followers {
 			if !seen[m.PersonID] {
 				seen[m.PersonID] = true
 				ids = append(ids, m.PersonID)
+				if m.Remote {
+					remote = append(remote, m.PersonID)
+				}
 			}
 		}
 	}
 	byID := map[int64]*an_entities.AnahitaNode{}
+	found := seenPeople{nodes: byID, sealed: env.sealed(remote)}
 	if len(ids) == 0 {
-		return byID
+		return found
 	}
 	nodes, err := env.Srv.ActorsGRPC.BatchRead(&libs_services.ActorGRPCBatchReadRequest{IDs: ids}, viewer)
 	if err != nil {
 		log.Println(err)
-		return byID
+		return found
 	}
 	avatars := []an_entities.AnahitaNodeAvatarInterface{}
 	for _, node := range nodes {
@@ -287,12 +301,12 @@ func (env *Env) people(list []*entities.Chat, viewer *an_entities.Viewer) map[in
 		avatars = append(avatars, node)
 	}
 	libs_services.BatchPresignAvatar(env.Srv.FilesGRPC, avatars)
-	return byID
+	return found
 }
 
 // response is a chat as the viewer sees it.
 func (env *Env) response(ctx context.Context, c *entities.Chat, viewer *an_entities.Viewer,
-	people map[int64]*an_entities.AnahitaNode) *ChatResponse {
+	people seenPeople) *ChatResponse {
 	follower := c.Follower(viewer.ID)
 	r := &ChatResponse{
 		ID:        c.ID,
@@ -319,7 +333,7 @@ func (env *Env) response(ctx context.Context, c *entities.Chat, viewer *an_entit
 		if m.State == constants.StateAsking && !admin {
 			continue
 		}
-		person := people[m.PersonID]
+		person := people.nodes[m.PersonID]
 		if person == nil {
 			person = &an_entities.AnahitaNode{ID: m.PersonID}
 		}
@@ -327,6 +341,7 @@ func (env *Env) response(ctx context.Context, c *entities.Chat, viewer *an_entit
 			ActorBrief: *responses.NewActorBrief(person),
 			Role:       m.Role,
 			State:      m.State,
+			Sealed:     m.Remote && people.sealed[m.PersonID],
 		})
 	}
 
