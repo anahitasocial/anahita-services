@@ -406,6 +406,10 @@ services:
       AMQP_ADDR: ${AMQP_ADDR}
       SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
       DOMAIN_NAME: ${DOMAIN_NAME}
+      # The web app's address, for a post shared in a chat kept in a group.
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-}
       VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
       VALKEY_TLS: ${VALKEY_TLS:-}
       VALKEY_DB: ${VALKEY_DB:-}

@@ -153,9 +153,10 @@ until then, and is nothing in the graph
    first, each keeping when it was sent: the first message the topic, named
    for the group, and each other its author's reply. They are no longer
    encrypted, and whoever follows the group later reads them too; the chat
-   says so when it is asked. Notices, a shared post (only the words are
-   kept), and the messages of anybody who took theirs out or left are not
-   kept. The topic is its followers' alone and answered by nobody: who may
+   says so when it is asked. A shared post is kept as its address on this
+   server, on a line of its own after the words: the topic shows it as the
+   post's card, and a reply as a link. Notices, and the messages of anybody
+   who took theirs out or left, are not kept. The topic is its followers' alone and answered by nobody: who may
    see it, open replies or reply cannot be changed, by anybody (403,
    `kept_for_its_followers`). The graph writes up to 500 at a time, all or
    none (`MediaGRPC.AddArchive`), and tells nobody; if a part cannot be

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"strings"
 	"time"
 
 	an_constants "anahita-libs/constants"
@@ -13,6 +14,7 @@ import (
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/permissions"
 	"anahita-libs/posts"
+	"anahita-libs/site"
 	"message/constants"
 	"message/data/entities"
 
@@ -98,16 +100,19 @@ func suited(chat *entities.Chat, group *an_entities.AnahitaNode, viewer *an_enti
 // keep writes the chat's messages in the group: the first a topic, the
 // rest its replies, each its own author's, oldest first, in as few calls as
 // the graph takes. Notices are left out, and so are the messages of anybody
-// who took theirs out or is no longer in the chat; a post a message shared
-// is not kept, only the message's words. It answers the topic, 0 when
-// nothing was left to keep. If a later part cannot be written, what was
-// written is deleted.
+// who took theirs out or is no longer in the chat. A post a message shared
+// is kept as its address on this server, on a line of its own after the
+// words, which a topic draws as the post itself and a reply as a link; it
+// is read with each reader's own permissions, as in the chat, never
+// copied. It answers the topic, 0 when nothing was left to keep. If a
+// later part cannot be written, what was written is deleted.
 func (h *ChatHandler) keep(ctx context.Context, chat *entities.Chat, group *an_entities.AnahitaNode, viewer *an_entities.Viewer) (int64, error) {
 	kept := map[int64]bool{}
 	for _, f := range chat.Followers {
 		kept[f.PersonID] = f.State == constants.StateAccepted && !f.KeptOut
 	}
 
+	web := site.FromEnv().Web
 	var parts []*an_entities.AnahitaNode
 	var after int64
 	for {
@@ -124,10 +129,14 @@ func (h *ChatHandler) keep(ctx context.Context, chat *entities.Chat, group *an_e
 			if opened == nil {
 				return 0, errUnopened
 			}
-			if opened.Notice != "" || opened.Text == "" {
+			if opened.Notice != "" {
 				continue
 			}
-			parts = append(parts, archived(group, m, opened.Text, len(parts) == 0))
+			body := keptBody(opened.Text, opened.Post, web)
+			if body == "" {
+				continue
+			}
+			parts = append(parts, archived(group, m, body, len(parts) == 0))
 		}
 		if len(page) < 200 {
 			break
@@ -162,6 +171,21 @@ func (h *ChatHandler) keep(ctx context.Context, chat *entities.Chat, group *an_e
 		parts = parts[n:]
 	}
 	return topicID, nil
+}
+
+// keptBody is what a message says in the group: its words, and the address
+// of the post it shared on a line of its own, as an address is embedded
+// (anahita-libs/embeds). `web` makes an address of the web app.
+func keptBody(words string, post *entities.SharedPost, web func(string) string) string {
+	text := strings.TrimSpace(words)
+	if post == nil || post.ID <= 0 {
+		return text
+	}
+	address := web(posts.Page(post.Type, post.ID))
+	if text == "" {
+		return address
+	}
+	return text + "\n\n" + address
 }
 
 // archived is one message as a post of the group: the first a topic the

@@ -66,3 +66,24 @@ func TestArchived(t *testing.T) {
 		t.Errorf("reply: %s owned by %d, by %d, at %v", reply.Type, reply.OwnerID, reply.CreatedBy, reply.CreatedAt)
 	}
 }
+
+func TestKeptBody(t *testing.T) {
+	web := func(path string) string { return "https://social.example" + path }
+	photo := &entities.SharedPost{ID: 12, Type: an_constants.NodeMediumPhotoEntityType}
+	cases := []struct {
+		name  string
+		words string
+		post  *entities.SharedPost
+		want  string
+	}{
+		{"words alone", " Morning. ", nil, "Morning."},
+		{"a post alone", "", photo, "https://social.example/photos/12"},
+		{"words and a post", "The parade.", photo, "The parade.\n\nhttps://social.example/photos/12"},
+		{"nothing", "", nil, ""},
+	}
+	for _, c := range cases {
+		if got := keptBody(c.words, c.post, web); got != c.want {
+			t.Errorf("%s: %q, want %q", c.name, got, c.want)
+		}
+	}
+}

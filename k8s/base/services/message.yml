@@ -31,6 +31,32 @@ spec:
                 configMapKeyRef:
                   name: anahita-config
                   key: ENV
+            # The web app's address, for a post shared in a chat kept in a
+            # group. Worked out from DOMAIN_NAME and ENV when the PUBLIC_
+            # ones are not set.
+            - name: DOMAIN_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: DOMAIN_NAME
+            - name: PUBLIC_DOMAIN
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: PUBLIC_DOMAIN
+                  optional: true
+            - name: PUBLIC_WEB_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: PUBLIC_WEB_URL
+                  optional: true
+            - name: PUBLIC_API_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: PUBLIC_API_URL
+                  optional: true
             # Mutual TLS on the calls to the gRPC services. Unset means on,
             # except with ENV=dev.
             - name: GRPC_TLS
