@@ -92,7 +92,53 @@ const (
 	// on another server, added (POST) in its chat, found or begun; or
 	// taken back by its author (DELETE).
 	RemoteMessagesPath = "/internal/remote-messages"
+	// BlueskyMessagesPath is message-service's: a message from a chat on
+	// Bluesky, as one person here's account read it, added in its chat,
+	// or in a new one (anahita-web row 123, phase 5).
+	BlueskyMessagesPath = "/internal/bluesky-messages"
+	// BlueskyChatStatesPath is message-service's too: a person here who
+	// accepted a chat on Bluesky, or left it there.
+	BlueskyChatStatesPath = "/internal/bluesky-chat-states"
+	// BlueskyRemovalsPath is message-service's too: a message a person here
+	// deleted on Bluesky, which Bluesky deletes for them alone, taken out
+	// of their own view here.
+	BlueskyRemovalsPath = "/internal/bluesky-removals"
 )
+
+// BlueskyMessage is a message from a chat on Bluesky, as the account of
+// one person here, the reader, read it: who wrote it, somebody here or on
+// Bluesky; its words; the message it answers; and when it was written.
+// A chat not known yet (no ChatID) is begun with the people given,
+// everybody in it known, the reader and the author among them. Requested
+// is a chat the reader has not accepted on Bluesky; History, a message
+// brought in with a chat's past, read already.
+type BlueskyMessage struct {
+	ChatID    int64     `json:"chat_id,omitempty"`
+	Reader    int64     `json:"reader"`
+	People    []int64   `json:"people,omitempty"`
+	AuthorID  int64     `json:"author_id"`
+	Text      string    `json:"text"`
+	ReplyTo   int64     `json:"reply_to,omitempty"`
+	SentAt    time.Time `json:"sent_at"`
+	Group     bool      `json:"group,omitempty"`
+	Name      string    `json:"name,omitempty"`
+	Requested bool      `json:"requested,omitempty"`
+	History   bool      `json:"history,omitempty"`
+}
+
+// BlueskyChatState is a person here who accepted a chat on Bluesky
+// ("accepted") or left it there ("left").
+type BlueskyChatState struct {
+	ChatID   int64  `json:"chat_id"`
+	PersonID int64  `json:"person_id"`
+	State    string `json:"state"`
+}
+
+// BlueskyRemoval is a message a person here deleted on Bluesky.
+type BlueskyRemoval struct {
+	MessageID int64 `json:"message_id"`
+	PersonID  int64 `json:"person_id"`
+}
 
 // OutgoingMessage is a message to send: its words, the post it shares, who
 // wrote it, the others in its chat, here and elsewhere, the message it
@@ -645,6 +691,26 @@ func (c *Client) DeleteRemoteMessage(ctx context.Context, host string, messageID
 	return c.send(ctx, http.MethodDelete, host, RemoteMessagesPath, query, nil, nil)
 }
 
+// AddBlueskyMessage asks message-service, at host, to add a message from
+// a chat on Bluesky: ErrRefused when the reader takes no messages from its
+// author here, by their own choice or a block.
+func (c *Client) AddBlueskyMessage(ctx context.Context, host string, message BlueskyMessage) (ReceivedMessage, error) {
+	var received ReceivedMessage
+	err := c.send(ctx, http.MethodPost, host, BlueskyMessagesPath, nil, message, &received)
+	return received, err
+}
+
+// EditBlueskyChatState asks message-service, at host, to say that a person
+// here accepted a chat on Bluesky, or left it.
+func (c *Client) EditBlueskyChatState(ctx context.Context, host string, state BlueskyChatState) error {
+	return c.send(ctx, http.MethodPost, host, BlueskyChatStatesPath, nil, state, nil)
+}
+
+// AddBlueskyRemoval asks message-service, at host, to take a message a
+// person here deleted on Bluesky out of their view.
+func (c *Client) AddBlueskyRemoval(ctx context.Context, host string, removal BlueskyRemoval) error {
+	return c.send(ctx, http.MethodPost, host, BlueskyRemovalsPath, nil, removal, nil)
+}
 
 // send makes a call with a method, a query and a JSON body, either of
 // them nil, and reads a 200's answer into into, when there is one.

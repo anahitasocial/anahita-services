@@ -200,7 +200,10 @@ func (env *Env) ours(ctx context.Context, id int64, viewer *an_entities.Viewer) 
 // 2026-12-26); in a chat of two, its beginning, for there is only ever one,
 // with its history.
 func since(c *entities.Chat, person *an_entities.Viewer) time.Time {
-	if c.Direct {
+	// A chat on Bluesky: a person comes into it here when their own
+	// account first reads it, often long after they joined it there, so
+	// the time they came in would hide their own past in it.
+	if c.Direct || c.Network == constants.NetworkATProto {
 		return time.Time{}
 	}
 	if f := c.Follower(person.ID); f != nil {

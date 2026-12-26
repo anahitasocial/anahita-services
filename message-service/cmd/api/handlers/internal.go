@@ -35,6 +35,9 @@ func (h *InternalHandler) Routes() http.Handler {
 	mux.HandleFunc("GET "+servicecalls.OutgoingMessagesPath, h.outgoing)
 	mux.HandleFunc("POST "+servicecalls.RemoteMessagesPath, h.remoteAdd)
 	mux.HandleFunc("DELETE "+servicecalls.RemoteMessagesPath, h.remoteDelete)
+	mux.HandleFunc("POST "+servicecalls.BlueskyMessagesPath, h.blueskyAdd)
+	mux.HandleFunc("POST "+servicecalls.BlueskyChatStatesPath, h.blueskyChatState)
+	mux.HandleFunc("POST "+servicecalls.BlueskyRemovalsPath, h.blueskyRemoval)
 	return mux
 }
 
