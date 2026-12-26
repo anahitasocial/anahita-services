@@ -270,6 +270,13 @@ func (h *Handlers) DeleteSettings(c echo.Context) error {
 	if err := h.Sent.DeleteAllOf(profileID); err != nil {
 		return err
 	}
+	// Its chats stay here, read only; connected again with messages,
+	// they are read again from their recent past.
+	if h.Chats != nil {
+		if err := h.Chats.DeleteLog(profileID); err != nil {
+			return err
+		}
+	}
 	h.forgetToken(profileID)
 	return c.JSON(http.StatusOK, &Settings{})
 }

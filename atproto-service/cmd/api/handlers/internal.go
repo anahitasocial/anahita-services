@@ -25,6 +25,7 @@ func (h *Handlers) InternalRoutes() http.Handler {
 	mux.HandleFunc("GET "+servicecalls.PostsPath, h.internalPost)
 	mux.HandleFunc("POST "+servicecalls.ReportsPath, h.internalReport)
 	mux.HandleFunc("GET "+servicecalls.PostLimitsPath, h.internalPostLimit)
+	mux.HandleFunc("POST "+servicecalls.BlueskyLookingPath, h.internalLooking)
 	return mux
 }
 

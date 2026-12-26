@@ -16,6 +16,8 @@ Releases before v1.0.17 are described on GitHub, under
 
 - Migration `20261226000005_atproto_accounts_messages`, run by the
   migration job, adds `messages` to `atproto_accounts`.
+- Migration `20261226000007_atproto_chats`, run by the migration job,
+  adds `atproto_chats`, `atproto_chat_messages` and `atproto_chat_logs`.
 - Migration `20261226000006_search_alias_index_again` makes the
   full-text index on handles again, with no stopwords.
 - MySQL starts with `innodb_ft_enable_stopword=OFF`, in the `mysql`
@@ -28,6 +30,12 @@ Releases before v1.0.17 are described on GitHub, under
   messages, read from its token when it is connected and renewed, and
   said in `GET /atproto/settings` (`messages`): the first part of
   messages with Bluesky (roadmap row 123, phase 5).
+- Chats on Bluesky come into Messages for each person whose connected
+  account allows messages: each with its last 50 messages, then what
+  changes in either app, every 10 minutes, or every 15 seconds while they
+  have Anahita open. Answering them from here comes next. atproto-service
+  finds message-service at `MESSAGE_INTERNAL_HOST`, and message-service
+  finds atproto-service at `ATPROTO_INTERNAL_HOST`.
 
 ### Fixed
 

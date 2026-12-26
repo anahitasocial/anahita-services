@@ -60,6 +60,7 @@ func main() {
 		// Connected when it first has something to tell.
 		Announcer: event.NewLazyPublisher(config),
 		Calls:     calls,
+		Looking:   calls,
 	})
 
 	NewRoutes(h, authorize).Init(e)

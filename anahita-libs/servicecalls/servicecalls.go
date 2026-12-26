@@ -103,6 +103,10 @@ const (
 	// deleted on Bluesky, which Bluesky deletes for them alone, taken out
 	// of their own view here.
 	BlueskyRemovalsPath = "/internal/bluesky-removals"
+	// BlueskyLookingPath is atproto-service's: a person here has Messages
+	// open, and their chats on Bluesky are read at once, and often while
+	// they do (`person_id`).
+	BlueskyLookingPath = "/internal/bluesky-looking"
 )
 
 // BlueskyMessage is a message from a chat on Bluesky, as the account of
@@ -710,6 +714,13 @@ func (c *Client) EditBlueskyChatState(ctx context.Context, host string, state Bl
 // person here deleted on Bluesky out of their view.
 func (c *Client) AddBlueskyRemoval(ctx context.Context, host string, removal BlueskyRemoval) error {
 	return c.send(ctx, http.MethodPost, host, BlueskyRemovalsPath, nil, removal, nil)
+}
+
+// EditBlueskyLooking tells atproto-service, at host, that a person here
+// has Messages open.
+func (c *Client) EditBlueskyLooking(ctx context.Context, host string, personID int64) error {
+	query := url.Values{"person_id": {fmt.Sprint(personID)}}
+	return c.send(ctx, http.MethodPost, host, BlueskyLookingPath, query, nil, nil)
 }
 
 // send makes a call with a method, a query and a JSON body, either of

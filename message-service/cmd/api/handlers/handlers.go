@@ -44,6 +44,9 @@ type Env struct {
 	// Asks activitypub-service which people here take part in the
 	// fediverse (remote.go). None in a test, where nobody does.
 	Calls Calls
+	// Tells atproto-service that somebody has Anahita open
+	// (bluesky_looking.go). None in a test.
+	Looking BlueskyLooking
 }
 
 type Handlers struct {

@@ -109,5 +109,6 @@ func (h *ChatHandler) Unread(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	h.looking(viewer.ID)
 	return c.JSON(http.StatusOK, UnreadResponse{Chats: chats, Requests: requests, Asking: asking})
 }

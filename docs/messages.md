@@ -2,10 +2,10 @@
 
 [Documentation](README.md) › Messages
 
-On the fediverse; not on Bluesky: messages are between people here, and
-with people on other ActivityPub servers, other Anahita servers among
-them, as private mentions. With Bluesky they come later (roadmap row 123,
-phase 3).
+On the fediverse; not on Bluesky yet: messages are between people here,
+and with people on other ActivityPub servers, other Anahita servers among
+them, as private mentions. Chats on Bluesky are read in, and cannot be
+answered from here yet (roadmap row 123, phase 5).
 
 Direct messages between two people, or a few, in chats of their own. A
 chat is a small private group, kept for messages: its people are its
@@ -15,8 +15,8 @@ write to somebody is their own choice; anybody else's message waits as a
 request. Every message is kept encrypted, under a key of its chat's own.
 This page covers who may message whom, chats and requests, admins and the
 invite link, becoming a group, what a message holds, how it is kept,
-reading and leaving, mentions, blocks, reports, downloads, the fediverse, a
-server without messages, the settings, and where the code is.
+reading and leaving, mentions, blocks, reports, downloads, the fediverse,
+Bluesky, a server without messages, the settings, and where the code is.
 
 The routes are in the API reference:
 [message-service](api/index.html#message-service). The plan is
@@ -36,9 +36,10 @@ The routes are in the API reference:
 10. [Reports](#reports)
 11. [Downloads and purging](#downloads-and-purging)
 12. [The fediverse](#the-fediverse)
-13. [A server without messages](#a-server-without-messages)
-14. [Limits and settings](#limits-and-settings)
-15. [Where the code is](#where-the-code-is)
+13. [Bluesky](#bluesky)
+14. [A server without messages](#a-server-without-messages)
+15. [Limits and settings](#limits-and-settings)
+16. [Where the code is](#where-the-code-is)
 
 ## Who may message whom
 
@@ -394,6 +395,61 @@ message-service asks activitypub-service which people here have the
 fediverse on (`servicecalls.FederatingPath`), at
 `ACTIVITYPUB_INTERNAL_HOST`; activitypub-service finds message-service at
 `MESSAGE_INTERNAL_HOST` ([Configuration](configuration.md)).
+
+## Bluesky
+
+Bluesky keeps its chats itself, in a service of its own, reached through
+each account's server. A person here whose Bluesky account is connected
+with an app password that allows direct messages has their chats there
+read in, as that account (atproto-service, `chats_in.go`). Answering
+them from here is not built yet: a chat on Bluesky is read here, and
+written in Bluesky's app.
+
+1. **Which accounts.** Whether an app password allows messages is read
+   from each token Bluesky gives (`atproto_accounts.messages`), and said
+   in `GET /atproto/settings` (`messages`). The web app's Bluesky card
+   says so, and Allow messages connects again with one that does
+   ([Federation](federation.md)).
+2. **The first time,** each chat comes in with its last 50 messages, the
+   oldest first, read already, each kept at the time it was written
+   there. Where the account's log of its chats is then is kept
+   (`atproto_chat_logs`).
+3. **From then on,** what changed is read from that log, whichever app
+   it was done in: a new message; a delete, which Bluesky makes for the
+   account alone, as Remove; an accept; and a leave. Somebody joining a
+   group comes in when they write.
+4. **How often.** Every 10 minutes, and every 15 seconds while the person
+   has Anahita open: message-service tells atproto-service when the web
+   app asks for the count beside Messages, at most once a minute
+   (`servicecalls.BlueskyLookingPath`), and their chats are read at once.
+5. **One chat here for each chat there,** on its own network (`atproto`),
+   whatever its size: Bluesky's groups are larger than chats begun here.
+   Its people on Bluesky are in it as people of another server, kept as
+   anybody on Bluesky is; a person here who connected an account is
+   themselves. Its messages are sealed as every chat's
+   (internal paths `servicecalls.BlueskyMessagesPath`,
+   `BlueskyChatStatesPath` and `BlueskyRemovalsPath`, message-service's
+   `internal_bluesky.go`).
+6. **Each one's choice applies.** Bluesky's own setting of who may write
+   to the account has been met already. The person's choice here applies
+   too: somebody they would not take a message from here is not shown;
+   somebody whose message would be a request here is one; and a chat
+   Bluesky has as a request stays one.
+7. **Not twice.** Each message is claimed before it is sent
+   (`atproto_chat_messages`), so that two people here in one chat do not
+   bring it twice; the second is put in the chat with its next message.
+   A copy of atproto-service takes an account for a round, so that two
+   copies do not read it at once.
+8. **Links and posts.** A link Bluesky's app shows cut short is kept
+   whole, and a post a message shares is kept as its address on
+   bsky.app.
+9. **Disconnected,** an account's chats stay here, read only. Connected
+   again with messages, they are read again from their recent past, and
+   nothing comes twice.
+
+atproto-service finds message-service at `MESSAGE_INTERNAL_HOST`;
+message-service finds atproto-service at `ATPROTO_INTERNAL_HOST`
+([Configuration](configuration.md)).
 
 ## A server without messages
 

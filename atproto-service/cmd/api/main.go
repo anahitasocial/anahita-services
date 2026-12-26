@@ -135,6 +135,14 @@ func main() {
 		env.Relations = services.NewSocialgraphGRPC(config)
 		env.Kept = repositories.NewKept(db)
 		env.Verify = client
+		// Chats on Bluesky, sent to message-service on its internal port
+		// (anahita-web roadmap row 123, phase 5).
+		if calls, err := servicecalls.NewClient(30 * time.Second); err != nil {
+			log.Println("chats on Bluesky will not be read:", err)
+		} else {
+			env.Chats, env.Chat = repositories.NewChats(db), client
+			env.MessageCalls, env.MessagesHost = calls, config.MessageHost
+		}
 	} else {
 		log.Println("CRYPT_LOCAL_KEY is not set: Bluesky is read, and nothing is written to it")
 	}
@@ -239,6 +247,12 @@ func main() {
 			h.VerifyReactions()
 			h.RunVerify(ctx, 5*time.Minute)
 		}()
+	}
+
+	// The chats of each account that allows messages, read when due: often
+	// while its person has Messages open here, seldom otherwise.
+	if queue != nil {
+		go h.RunChats(ctx, 5*time.Second)
 	}
 
 	// The pictures of posts from Bluesky that have been left alone for a

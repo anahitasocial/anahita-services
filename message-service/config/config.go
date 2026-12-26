@@ -27,6 +27,9 @@ type Config struct {
 	// fediverse before they are in a chat with somebody on another server
 	// (roadmap row 123, phase 2).
 	ActivityPubHost string
+	// atproto-service, told when somebody here has Anahita open, for
+	// their chats on Bluesky to be read often (roadmap row 123, phase 5).
+	AtprotoHost string
 }
 
 func NewConfig() *Config {
@@ -37,6 +40,7 @@ func NewConfig() *Config {
 		CryptLocalKey:   os.Getenv("CRYPT_LOCAL_KEY"),
 		AwsKmsKeyId:     os.Getenv("AWS_KMS_KEY_ID"),
 		ActivityPubHost: getenv.String("ACTIVITYPUB_INTERNAL_HOST", "activitypub-service"),
+		AtprotoHost:     getenv.String("ATPROTO_INTERNAL_HOST", "atproto-service"),
 	}
 }
 

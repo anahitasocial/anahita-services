@@ -49,6 +49,9 @@ type Config struct {
 	// when it asks, the ones who followed most lately. 0 or less for the
 	// default, 1,000.
 	FollowersMost int
+	// Where message-service answers on its internal port, for chats on
+	// Bluesky (`MESSAGE_INTERNAL_HOST`, "message-service").
+	MessageHost string
 }
 
 func NewConfig() *Config {
@@ -63,6 +66,7 @@ func NewConfig() *Config {
 		CryptLocalKey:  os.Getenv("CRYPT_LOCAL_KEY"),
 		AwsKmsKeyId:    os.Getenv("AWS_KMS_KEY_ID"),
 		FollowersMost:  getenv.Int("ATPROTO_FOLLOWERS_MOST", 0),
+		MessageHost:    getenv.String("MESSAGE_INTERNAL_HOST", "message-service"),
 	}
 
 	return config
