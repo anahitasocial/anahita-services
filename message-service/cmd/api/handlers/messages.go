@@ -19,7 +19,7 @@ type MessageHandler struct {
 	*Env
 }
 
-// Browse is a page of a conversation's messages, newest first, but those of
+// Browse is a page of a chat's messages, newest first, but those of
 // anybody the viewer blocks.
 func (h *MessageHandler) Browse(c echo.Context) error {
 	viewer := getViewer(c)
@@ -28,7 +28,7 @@ func (h *MessageHandler) Browse(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 	ctx := c.Request().Context()
-	conversation, _, status := h.conversation(ctx, req.ID, viewer)
+	chat, _, status := h.chat(ctx, req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
 	}
@@ -37,7 +37,7 @@ func (h *MessageHandler) Browse(c echo.Context) error {
 		limit = constants.PageSize
 	}
 
-	page, err := h.Conversations.Messages(ctx, conversation.ID, req.Before, limit+1)
+	page, err := h.Chats.Messages(ctx, chat.ID, req.Before, limit+1)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
@@ -47,21 +47,21 @@ func (h *MessageHandler) Browse(c echo.Context) error {
 		page = page[:limit]
 	}
 
-	hidden := h.hidden(conversation, viewer)
+	hidden := h.hidden(chat, viewer)
 	data := []*MessageResponse{}
 	for _, m := range page {
 		if hidden[m.AuthorID] {
 			continue
 		}
-		if r := h.open(conversation, m); r != nil {
+		if r := h.open(chat, m); r != nil {
 			data = append(data, r)
 		}
 	}
 	return c.JSON(http.StatusOK, MessagesResponse{Data: data, HasMore: more})
 }
 
-// Add writes in a conversation. Answering a request accepts it. In a
-// conversation of two, a block either way stops it, and somebody who left
+// Add writes in a chat. Answering a request accepts it. In a
+// chat of two, a block either way stops it, and somebody who left
 // is asked again, or in it, by their own choice.
 func (h *MessageHandler) Add(c echo.Context) error {
 	viewer := getViewer(c)
@@ -70,7 +70,7 @@ func (h *MessageHandler) Add(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 	ctx := c.Request().Context()
-	conversation, member, status := h.conversation(ctx, req.ID, viewer)
+	chat, follower, status := h.chat(ctx, req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
 	}
@@ -80,8 +80,8 @@ func (h *MessageHandler) Add(c echo.Context) error {
 		return refuse(c, http.StatusUnprocessableEntity, refused)
 	}
 
-	if len(conversation.Members) == 2 {
-		for _, other := range conversation.Members {
+	if chat.Direct {
+		for _, other := range chat.Followers {
 			if other.PersonID == viewer.ID {
 				continue
 			}
@@ -99,7 +99,7 @@ func (h *MessageHandler) Add(c echo.Context) error {
 				if !ok {
 					return refuse(c, http.StatusForbidden, RefusedCannotMessage)
 				}
-				if err := h.Conversations.SetState(ctx, conversation.ID, other.PersonID, state); err != nil {
+				if err := h.Chats.SetState(ctx, chat.ID, other.PersonID, state); err != nil {
 					log.Println(err)
 					return c.NoContent(http.StatusInternalServerError)
 				}
@@ -112,37 +112,37 @@ func (h *MessageHandler) Add(c echo.Context) error {
 		return c.NoContent(http.StatusTooManyRequests)
 	}
 
-	if member.State == constants.StateRequest {
-		if err := h.Conversations.SetState(ctx, conversation.ID, viewer.ID, constants.StateAccepted); err != nil {
+	if follower.State == constants.StateRequest {
+		if err := h.Chats.SetState(ctx, chat.ID, viewer.ID, constants.StateAccepted); err != nil {
 			log.Println(err)
 			return c.NoContent(http.StatusInternalServerError)
 		}
 	}
 
-	key, err := h.Keys.Key(conversation)
+	key, err := h.Keys.Key(chat)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	sealed, err := seal.Seal(key, conversation.ID, viewer.ID, body)
+	sealed, err := seal.Seal(key, chat.ID, viewer.ID, body)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	m := &entities.Message{ConversationID: conversation.ID, AuthorID: viewer.ID, Seal: constants.SealConversation, Body: sealed}
-	if _, err := h.Conversations.AddMessage(ctx, m); err != nil {
+	m := &entities.Message{ChatID: chat.ID, AuthorID: viewer.ID, Seal: constants.SealChat, Body: sealed}
+	if _, err := h.Chats.AddMessage(ctx, m); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	_ = h.Conversations.MarkRead(ctx, conversation.ID, viewer.ID, m.ID)
+	_ = h.Chats.MarkRead(ctx, chat.ID, viewer.ID, m.ID)
 
 	return c.JSON(http.StatusCreated, &MessageResponse{
-		ID:             m.ID,
-		ConversationID: m.ConversationID,
-		AuthorID:       m.AuthorID,
-		Text:           body.Text,
-		Post:           body.Post,
-		CreatedAt:      m.CreatedAt,
+		ID:        m.ID,
+		ChatID:    m.ChatID,
+		AuthorID:  m.AuthorID,
+		Text:      body.Text,
+		Post:      body.Post,
+		CreatedAt: m.CreatedAt,
 	})
 }
 
@@ -154,12 +154,12 @@ func (h *MessageHandler) Delete(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 	ctx := c.Request().Context()
-	conversation, _, status := h.conversation(ctx, req.ID, viewer)
+	chat, _, status := h.chat(ctx, req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
 	}
-	m, err := h.Conversations.Message(ctx, req.MessageID)
-	if errors.Is(err, sql.ErrNoRows) || (err == nil && m.ConversationID != conversation.ID) {
+	m, err := h.Chats.Message(ctx, req.MessageID)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && m.ChatID != chat.ID) {
 		return c.NoContent(http.StatusNotFound)
 	}
 	if err != nil {
@@ -169,7 +169,7 @@ func (h *MessageHandler) Delete(c echo.Context) error {
 	if m.AuthorID != viewer.ID {
 		return c.NoContent(http.StatusForbidden)
 	}
-	if err := h.Conversations.DeleteMessage(ctx, m); err != nil {
+	if err := h.Chats.DeleteMessage(ctx, m); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}

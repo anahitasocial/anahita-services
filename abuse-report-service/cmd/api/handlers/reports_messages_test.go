@@ -13,14 +13,14 @@ import (
 )
 
 // fakeMessages is message-service: Ada's messages to Grace, in
-// conversation 5, and nothing else.
+// chat 5, and nothing else.
 type fakeMessages struct {
 	asked []servicecalls.MessagesAsked
 }
 
 func (f *fakeMessages) Messages(_ context.Context, _ string, asked servicecalls.MessagesAsked) (servicecalls.Excerpt, error) {
 	f.asked = append(f.asked, asked)
-	if asked.ConversationID != 5 || asked.ReporterID != graceID {
+	if asked.ChatID != 5 || asked.ReporterID != graceID {
 		return servicecalls.Excerpt{}, servicecalls.ErrNotFound
 	}
 	return servicecalls.Excerpt{AuthorID: adaID, Messages: []servicecalls.ExcerptMessage{
@@ -40,11 +40,11 @@ func messagesFixture(t *testing.T) (*fixture, *fakeMessages) {
 	return f, messages
 }
 
-func (f *fixture) reportMessages(target, conversation int64, ids ...int64) int {
+func (f *fixture) reportMessages(target, chat int64, ids ...int64) int {
 	f.t.Helper()
 	body, _ := json.Marshal(map[string]any{
 		"target_id": target, "reason_key": "harassment",
-		"messages": map[string]any{"conversation_id": conversation, "ids": ids},
+		"messages": map[string]any{"chat_id": chat, "ids": ids},
 	})
 	return f.call(http.MethodPost, "/abuse-reports", string(body), member(graceID), nil, f.h.Reports.Add).Code
 }
@@ -93,14 +93,14 @@ func TestReportedMessagesMustBeTheTargets(t *testing.T) {
 	f, _ := messagesFixture(t)
 
 	for name, c := range map[string]struct {
-		target, conversation int64
-		want                 int
+		target, chat int64
+		want         int
 	}{
 		"a post":                 {noteID, 5, http.StatusBadRequest},
 		"somebody else":          {moderatorID, 5, http.StatusBadRequest},
 		"not the reporter's own": {adaID, 6, http.StatusNotFound},
 	} {
-		if status := f.reportMessages(c.target, c.conversation, 2); status != c.want {
+		if status := f.reportMessages(c.target, c.chat, 2); status != c.want {
 			t.Errorf("%s: %d, want %d", name, status, c.want)
 		}
 	}
@@ -109,7 +109,7 @@ func TestReportedMessagesMustBeTheTargets(t *testing.T) {
 	}
 }
 
-// Without the server's key nothing of a conversation can be kept.
+// Without the server's key nothing of a chat can be kept.
 func TestWithoutTheKeyMessagesCannotBeReported(t *testing.T) {
 	f, _ := messagesFixture(t)
 	f.h.Reports.Seal = nil

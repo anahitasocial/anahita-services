@@ -18,8 +18,8 @@ type EventsHandler struct {
 // once its 30 days are over (docs/account-lifecycle.md).
 var PurgedTopic = fmt.Sprintf(event.EventFormatNodeActorPurged, constants.PersonService, "person")
 
-// Handle takes a purged person out of every conversation, deletes every
-// message they wrote and their settings, and deletes each conversation
+// Handle takes a purged person out of every chat, deletes every
+// message they wrote and their settings, and deletes each chat
 // with nobody left in it, its key with it. A copy in a report stays, in
 // abuse-report-service: a case outlives what it was about.
 func (h *EventsHandler) Handle(payload *event.EventPayload) error {
@@ -29,16 +29,16 @@ func (h *EventsHandler) Handle(payload *event.EventPayload) error {
 	ctx := context.Background()
 	person := payload.ObjectID
 
-	ids, err := h.Conversations.Purge(ctx, person)
+	ids, err := h.Chats.Purge(ctx, person)
 	if err != nil {
 		log.Printf("message: could not purge the messages of %d: %v", person, err)
 		return err
 	}
 	gone := 0
 	for _, id := range ids {
-		deleted, err := h.Conversations.DeleteIfEmpty(ctx, id)
+		deleted, err := h.Chats.DeleteIfEmpty(ctx, id)
 		if err != nil {
-			log.Printf("message: conversation %d, after purging %d: %v", id, person, err)
+			log.Printf("message: chat %d, after purging %d: %v", id, person, err)
 			continue
 		}
 		if deleted {
@@ -50,6 +50,6 @@ func (h *EventsHandler) Handle(payload *event.EventPayload) error {
 		log.Printf("message: could not delete the settings of %d: %v", person, err)
 		return err
 	}
-	log.Printf("message: %d was purged: out of %d conversation(s), %d of them deleted", person, len(ids), gone)
+	log.Printf("message: %d was purged: out of %d chat(s), %d of them deleted", person, len(ids), gone)
 	return nil
 }

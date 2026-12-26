@@ -3344,8 +3344,8 @@
       "abusereport.MessagesPicked": {
         "description": "MessagesPicked is the messages a person picked to report.",
         "properties": {
-          "conversation_id": {
-            "description": "The conversation.",
+          "chat_id": {
+            "description": "The chat.",
             "format": "int64",
             "type": "integer"
           },
@@ -3362,7 +3362,7 @@
           }
         },
         "required": [
-          "conversation_id",
+          "chat_id",
           "ids"
         ],
         "type": "object"
@@ -8673,34 +8673,50 @@
         ],
         "type": "object"
       },
-      "message.ConversationResponse": {
-        "description": "ConversationResponse is a conversation, as the viewer sees it.",
+      "message.ChatResponse": {
+        "description": "ChatResponse is a chat, as the viewer sees it.",
         "properties": {
           "created_at": {
             "format": "date-time",
             "type": "string"
           },
-          "id": {
-            "format": "int64",
-            "type": "integer"
+          "direct": {
+            "description": "Whether it is a chat of two, to which nobody is added.",
+            "type": "boolean"
           },
-          "last_message": {
-            "$ref": "#/components/schemas/message.MessageResponse",
-            "description": "Its newest message the viewer may see."
-          },
-          "network": {
-            "description": "The network it is on: `activitypub`, here and the fediverse, or `atproto`, Bluesky.",
-            "type": "string"
-          },
-          "people": {
-            "description": "Everybody else in it, but those who left.",
+          "followers": {
+            "description": "Everybody else in it, and those asked to be; those asking to join by its invite link only for its admins.",
             "items": {
-              "$ref": "#/components/schemas/ActorBrief"
+              "$ref": "#/components/schemas/message.FollowerResponse"
             },
             "type": [
               "array",
               "null"
             ]
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "invite_code": {
+            "description": "Its invite link's code, for its admins, when it has one.",
+            "type": "string"
+          },
+          "last_message": {
+            "$ref": "#/components/schemas/message.MessageResponse",
+            "description": "Its newest message the viewer may see."
+          },
+          "name": {
+            "description": "Its name, given by an admin; left out when it has none.",
+            "type": "string"
+          },
+          "network": {
+            "description": "The network it is on: `activitypub`, here and the fediverse, or `atproto`, Bluesky.",
+            "type": "string"
+          },
+          "role": {
+            "description": "The viewer's role in it: `admin` or `follower`.",
+            "type": "string"
           },
           "state": {
             "description": "Where the viewer stands in it: `accepted`, or `request`, waiting for them to accept.",
@@ -8719,10 +8735,94 @@
         "required": [
           "id",
           "network",
+          "direct",
           "state",
-          "people",
+          "role",
+          "followers",
           "unread",
           "created_at"
+        ],
+        "type": "object"
+      },
+      "message.FollowerResponse": {
+        "description": "FollowerResponse is somebody in a chat.",
+        "properties": {
+          "alias": {
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
+            "type": "string"
+          },
+          "avatar_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "Its picture, in each size there is: `small`, `medium`, `large`, `square`.",
+            "type": "object"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "A profile's name, or a post's title where it has one.",
+            "type": "string"
+          },
+          "role": {
+            "description": "`admin` or `follower`.",
+            "type": "string"
+          },
+          "state": {
+            "description": "`accepted`; `request`, asked and not yet answered; or `asking`, asking to join by the invite link.",
+            "type": "string"
+          },
+          "type": {
+            "description": "What kind of thing it is: `node.actor.<service>.person.v1`, `...group.v1`, `...event.v1`, or a post's kind.",
+            "type": "string"
+          },
+          "verified": {
+            "description": "Whether the profile proved it holds a domain, by a TXT record.",
+            "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "role",
+          "state"
+        ],
+        "type": "object"
+      },
+      "message.InviteResponse": {
+        "description": "InviteResponse is a chat's invite link: its code, for whoever makes it, or what the link shows whoever opens it.",
+        "properties": {
+          "chat_id": {
+            "description": "The chat's id, for its admin; for whoever opens the link, only once they are in it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "code": {
+            "description": "The code, in the link the app makes of it.",
+            "type": "string"
+          },
+          "followers": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "What the link shows whoever opens it: its name, if any, and how many are in it; never who.",
+            "type": "string"
+          },
+          "state": {
+            "description": "Where whoever opens it stands: \"\" when not in it, `asking`, or `accepted`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "followers"
         ],
         "type": "object"
       },
@@ -8734,7 +8834,7 @@
             "format": "int64",
             "type": "integer"
           },
-          "conversation_id": {
+          "chat_id": {
             "format": "int64",
             "type": "integer"
           },
@@ -8757,7 +8857,7 @@
         },
         "required": [
           "id",
-          "conversation_id",
+          "chat_id",
           "author_id",
           "text",
           "created_at"
@@ -8818,7 +8918,7 @@
             ]
           },
           "in_downloads": {
-            "description": "Whether the messages they write go in the downloads of the others in their conversations; false unless they said so.",
+            "description": "Whether the messages they write go in the downloads of the others in their chats; false unless they said so.",
             "type": "boolean"
           }
         },
@@ -8849,8 +8949,14 @@
       "message.UnreadResponse": {
         "description": "UnreadResponse is what waits for the viewer.",
         "properties": {
-          "conversations": {
-            "description": "Conversations with a message they have not read.",
+          "asking": {
+            "description": "People asking to join, by its invite link, the chats they are an admin of.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "chats": {
+            "description": "Chats with a message they have not read.",
             "format": "int64",
             "minimum": 0,
             "type": "integer"
@@ -8863,8 +8969,9 @@
           }
         },
         "required": [
-          "conversations",
-          "requests"
+          "chats",
+          "requests",
+          "asking"
         ],
         "type": "object"
       },
@@ -10499,7 +10606,7 @@
                   },
                   "messages": {
                     "$ref": "#/components/schemas/abusereport.MessagesPicked",
-                    "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one conversation the reporter is in (anahita-web row 123). The five before them go with them."
+                    "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one chat the reporter is in (anahita-web row 123). The five before them go with them."
                   },
                   "reason_key": {
                     "description": "Why, by the reason's key (GET /abuse-reports/reasons).",
@@ -10615,7 +10722,7 @@
                   },
                   "messages": {
                     "$ref": "#/components/schemas/abusereport.MessagesPicked",
-                    "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one conversation the reporter is in (anahita-web row 123). The five before them go with them."
+                    "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one chat the reporter is in (anahita-web row 123). The five before them go with them."
                   },
                   "reason_key": {
                     "description": "Why, by the reason's key (GET /abuse-reports/reasons).",
@@ -33471,10 +33578,10 @@
         "x-viewer": "signed_in"
       }
     },
-    "/messages/conversations": {
+    "/messages/chats": {
       "get": {
         "description": "Newest message first, each with the others in it and its newest message. `state=request` lists the requests waiting for the viewer instead.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
-        "operationId": "getMessagesConversations",
+        "operationId": "getMessagesChats",
         "parameters": [
           {
             "description": "`accepted`, those they are in, the default; or `request`, those waiting for them to accept.",
@@ -33518,7 +33625,7 @@
                     "data": {
                       "description": "What is on this page.",
                       "items": {
-                        "$ref": "#/components/schemas/message.ConversationResponse"
+                        "$ref": "#/components/schemas/message.ChatResponse"
                       },
                       "type": [
                         "array",
@@ -33557,21 +33664,25 @@
             ]
           }
         ],
-        "summary": "The viewer's conversations",
+        "summary": "The viewer's chats",
         "tags": [
           "message-service"
         ],
-        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Browse",
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).Browse",
         "x-viewer": "signed_in"
       },
       "post": {
-        "description": "Begins a conversation with one to nine people here, with its first message; when there is one with exactly these people already, writes in it (200). Each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. A block either way, or somebody who takes no messages, refuses the whole. 20 new conversations an hour.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
-        "operationId": "postMessagesConversations",
+        "description": "Begins a chat with one to nine people here, with its first message; the viewer is its first admin. With one person it is a chat of two, and when there is one between them already, writes in it (200); with more it may have a `name`. Each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. A block either way, or somebody who takes no messages, refuses the whole. 20 new chats an hour.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesChats",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "properties": {
+                  "name": {
+                    "description": "A name for a chat of three or more, up to 100 characters; never for a chat of two.",
+                    "type": "string"
+                  },
                   "people": {
                     "description": "The people to write to, here, besides the viewer: one to nine.",
                     "items": {
@@ -33606,17 +33717,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/message.ConversationResponse"
+                  "$ref": "#/components/schemas/message.ChatResponse"
                 }
               }
             },
-            "description": "written in the conversation there is"
+            "description": "written in the chat there is"
           },
           "201": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/message.ConversationResponse"
+                  "$ref": "#/components/schemas/message.ChatResponse"
                 }
               }
             },
@@ -33646,10 +33757,10 @@
                 }
               }
             },
-            "description": "people_not_found; length; post_not_found"
+            "description": "people_not_found; length; post_not_found; name"
           },
           "429": {
-            "description": "the viewer began 20 conversations in the last hour"
+            "description": "the viewer began 20 chats in the last hour"
           }
         },
         "security": [
@@ -33663,14 +33774,14 @@
         "tags": [
           "message-service"
         ],
-        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Add",
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).Add",
         "x-viewer": "signed_in"
       }
     },
-    "/messages/conversations/{id}": {
+    "/messages/chats/{id}": {
       "get": {
-        "description": "Without its messages, which are read with `GET /messages/conversations/{id}/messages`.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
-        "operationId": "getMessagesConversationsById",
+        "description": "Without its messages, which are read with `GET /messages/chats/{id}/messages`.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
+        "operationId": "getMessagesChatsById",
         "parameters": [
           {
             "in": "path",
@@ -33688,7 +33799,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/message.ConversationResponse"
+                  "$ref": "#/components/schemas/message.ChatResponse"
                 }
               }
             },
@@ -33714,18 +33825,99 @@
             ]
           }
         ],
-        "summary": "One conversation",
+        "summary": "One chat",
         "tags": [
           "message-service"
         ],
-        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Read",
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).Read",
+        "x-viewer": "signed_in"
+      },
+      "patch": {
+        "description": "An admin's: `name`, up to 100 characters, or \"\" for none. A chat of two has none.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "patchMessagesChatsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.ChatResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer is not one of its admins"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "name; direct"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Name a chat",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).Edit",
         "x-viewer": "signed_in"
       }
     },
-    "/messages/conversations/{id}/accept": {
+    "/messages/chats/{id}/accept": {
       "post": {
-        "description": "The viewer is in the conversation from now, and is told of each message.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
-        "operationId": "postMessagesConversationsByIdAccept",
+        "description": "The viewer is in the chat from now, and is told of each message.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesChatsByIdAccept",
         "parameters": [
           {
             "in": "path",
@@ -33769,14 +33961,14 @@
         "tags": [
           "message-service"
         ],
-        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Accept",
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).Accept",
         "x-viewer": "signed_in"
       }
     },
-    "/messages/conversations/{id}/decline": {
+    "/messages/chats/{id}/decline": {
       "post": {
         "description": "Gone from the viewer's list, and nothing more of it reaches them. Whoever wrote is not told.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
-        "operationId": "postMessagesConversationsByIdDecline",
+        "operationId": "postMessagesChatsByIdDecline",
         "parameters": [
           {
             "in": "path",
@@ -33820,14 +34012,407 @@
         "tags": [
           "message-service"
         ],
-        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Decline",
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).Decline",
         "x-viewer": "signed_in"
       }
     },
-    "/messages/conversations/{id}/leave": {
+    "/messages/chats/{id}/followers": {
       "post": {
-        "description": "Nothing more of it reaches the viewer. Once nobody is in it, it is deleted, with its key, so that its messages can never be read again, in backups too.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
-        "operationId": "postMessagesConversationsByIdLeave",
+        "description": "An admin's. People here, each in it or asked by their own choice of who may message them, as when a chat begins; and those asking to join by its invite link, who are in it from now. Those in it or asked already are left as they are. A chat has at most 10 people; one of two has nobody added: begin a new chat instead. Counted with the chats begun, 20 an hour.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesChatsByIdFollowers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "people": {
+                    "description": "The people, here: up to the chat's limit of 10.",
+                    "items": {
+                      "format": "int64",
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "maxItems": 9,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "people"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.ChatResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "cannot_message"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "people_not_found; full; direct"
+          },
+          "429": {
+            "description": "the viewer began or added to 20 chats in the last hour"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Add people to a chat",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).FollowersAdd",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/chats/{id}/followers/{person_id}": {
+      "delete": {
+        "description": "An admin's, for anybody in it, asked, or asking to join; one leaves oneself instead. Nothing more of it reaches them, and they are not told.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "deleteMessagesChatsByIdFollowersByPersonId",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "taken out"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer is not one of its admins"
+          },
+          "404": {
+            "description": "the viewer is not in it, or the person is not"
+          },
+          "409": {
+            "description": "it is the viewer, who leaves instead"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "direct"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Take somebody out of a chat",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).FollowerRemove",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/chats/{id}/followers/{person_id}/role": {
+      "put": {
+        "description": "An admin's, for somebody in it. A chat keeps at least one admin.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "putMessagesChatsByIdFollowersByPersonIdRole",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "admin",
+                      "follower"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "role"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.ChatResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer is not one of its admins"
+          },
+          "404": {
+            "description": "the viewer is not in it, or the person is not"
+          },
+          "409": {
+            "description": "it would leave the chat with no admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "direct"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Make somebody an admin, or a follower again",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).FollowerRole",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/chats/{id}/invite": {
+      "delete": {
+        "description": "Who may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "deleteMessagesChatsByIdInvite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "ended"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer is not one of its admins"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "direct"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "End a chat's invite link",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).InviteDelete",
+        "x-viewer": "signed_in"
+      },
+      "post": {
+        "description": "An admin's, in place of the link it had, which stops working. Whoever opens it asks to join, and an admin accepts them, or not. Its admins see the code with the chat.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesChatsByIdInvite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.InviteResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer is not one of its admins"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "direct"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Make a chat's invite link",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).InviteAdd",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/chats/{id}/leave": {
+      "post": {
+        "description": "Nothing more of it reaches the viewer. When the last admin leaves, the follower there longest becomes one. Once nobody is in it, it is deleted, with its key, so that its messages can never be read again, in backups too.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesChatsByIdLeave",
         "parameters": [
           {
             "in": "path",
@@ -33867,18 +34452,18 @@
             ]
           }
         ],
-        "summary": "Leave a conversation",
+        "summary": "Leave a chat",
         "tags": [
           "message-service"
         ],
-        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Leave",
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).Leave",
         "x-viewer": "signed_in"
       }
     },
-    "/messages/conversations/{id}/messages": {
+    "/messages/chats/{id}/messages": {
       "get": {
         "description": "Newest first, but those of anybody the viewer blocks; `before` a message's id for the page before it.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
-        "operationId": "getMessagesConversationsByIdMessages",
+        "operationId": "getMessagesChatsByIdMessages",
         "parameters": [
           {
             "in": "path",
@@ -33942,7 +34527,7 @@
             ]
           }
         ],
-        "summary": "A conversation's messages",
+        "summary": "A chat's messages",
         "tags": [
           "message-service"
         ],
@@ -33950,8 +34535,8 @@
         "x-viewer": "signed_in"
       },
       "post": {
-        "description": "Words, up to 1,000 characters, a post shared, or both. Answering a request accepts it. In a conversation of two, a block either way refuses it. 30 a minute.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
-        "operationId": "postMessagesConversationsByIdMessages",
+        "description": "Words, up to 1,000 characters, a post shared, or both. Answering a request accepts it. In a chat of two, a block either way refuses it. 30 a minute.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesChatsByIdMessages",
         "parameters": [
           {
             "in": "path",
@@ -34035,7 +34620,7 @@
             ]
           }
         ],
-        "summary": "Write in a conversation",
+        "summary": "Write in a chat",
         "tags": [
           "message-service"
         ],
@@ -34043,10 +34628,10 @@
         "x-viewer": "signed_in"
       }
     },
-    "/messages/conversations/{id}/messages/{message_id}": {
+    "/messages/chats/{id}/messages/{message_id}": {
       "delete": {
         "description": "One of the viewer's own, for everybody.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
-        "operationId": "deleteMessagesConversationsByIdMessagesByMessageId",
+        "operationId": "deleteMessagesChatsByIdMessagesByMessageId",
         "parameters": [
           {
             "in": "path",
@@ -34083,7 +34668,7 @@
             "description": "somebody else wrote it"
           },
           "404": {
-            "description": "there is no such message in a conversation the viewer is in"
+            "description": "there is no such message in a chat the viewer is in"
           }
         },
         "security": [
@@ -34101,10 +34686,10 @@
         "x-viewer": "signed_in"
       }
     },
-    "/messages/conversations/{id}/read": {
+    "/messages/chats/{id}/read": {
       "post": {
         "description": "As far as a message. The viewer's alone: nobody else is told.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
-        "operationId": "postMessagesConversationsByIdRead",
+        "operationId": "postMessagesChatsByIdRead",
         "parameters": [
           {
             "in": "path",
@@ -34166,7 +34751,128 @@
         "tags": [
           "message-service"
         ],
-        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).MarkRead",
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).MarkRead",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/invites/{code}": {
+      "get": {
+        "description": "The chat's name, if any, and how many are in it, never who; and where the viewer stands. Its id only once they are in it.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
+        "operationId": "getMessagesInvitesByCode",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "maxLength": 32,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.InviteResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "no chat has this link"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:read"
+            ]
+          }
+        ],
+        "summary": "What an invite link shows",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).InviteRead",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/invites/{code}/join": {
+      "post": {
+        "description": "By its invite link: the viewer asks, and an admin accepts them, or not; they read nothing of it until then. Somebody asked to be in it already is in it from now. Counted with the chats begun, 20 an hour.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesInvitesByCodeJoin",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "maxLength": 32,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.InviteResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "no chat has this link"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "full"
+          },
+          "429": {
+            "description": "the viewer began or asked to join 20 chats in the last hour"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Ask to join a chat",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).InviteJoin",
         "x-viewer": "signed_in"
       }
     },
@@ -34207,7 +34913,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "`allow`, `in_downloads` or both; what is left out stays as it was, and with neither the answer is 400. Conversations they are in already stay as they are. `in_downloads` lets the messages they write go in the downloads of the others in their conversations; it is false, and they are left out there, unless they say so.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "description": "`allow`, `in_downloads` or both; what is left out stays as it was, and with neither the answer is 400. Chats they are in already stay as they are. `in_downloads` lets the messages they write go in the downloads of the others in their chats; it is false, and they are left out there, unless they say so.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
         "operationId": "putMessagesSettings",
         "requestBody": {
           "content": {
@@ -34225,7 +34931,7 @@
                     "type": "string"
                   },
                   "in_downloads": {
-                    "description": "Whether the messages they write go in the downloads of the others in their conversations; false, the default, leaves them out there.",
+                    "description": "Whether the messages they write go in the downloads of the others in their chats; false, the default, leaves them out there.",
                     "type": "boolean"
                   }
                 },
@@ -34273,7 +34979,7 @@
     },
     "/messages/unread": {
       "get": {
-        "description": "How many conversations have a message the viewer has not read, and how many requests wait for them.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
+        "description": "How many chats have a message the viewer has not read, how many requests wait for them, and how many people ask to join the chats they are an admin of.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
         "operationId": "getMessagesUnread",
         "responses": {
           "200": {
@@ -34304,7 +35010,7 @@
         "tags": [
           "message-service"
         ],
-        "x-handler": "message/cmd/api/handlers.(*ConversationHandler).Unread",
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).Unread",
         "x-viewer": "signed_in"
       }
     },

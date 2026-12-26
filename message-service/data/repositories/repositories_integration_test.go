@@ -27,7 +27,7 @@ func realDB(t *testing.T) *sql.DB {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { db.Close() })
-	for _, table := range []string{"messages", "conversation_members", "conversations", "message_settings"} {
+	for _, table := range []string{"messages", "chat_followers", "chats", "message_settings"} {
 		if _, err := db.Exec("DELETE FROM " + table); err != nil {
 			t.Fatalf("empty %s: %v", table, err)
 		}
@@ -43,19 +43,24 @@ const (
 	jen   = int64(24)
 )
 
-func begin(t *testing.T, r ConversationsInterface, by int64, members map[int64]string, text string) (int64, int64) {
+func begin(t *testing.T, r ChatsInterface, by int64, followers map[int64]string, text string) (int64, int64) {
 	t.Helper()
-	c := &entities.Conversation{
+	c := &entities.Chat{
 		Network:    constants.NetworkActivityPub,
 		SealedKey:  "sealed",
 		KeyVersion: "local:0123456789abcdef",
 		StartedBy:  by,
+		Direct:     len(followers) == 2,
 	}
-	for id, state := range members {
-		c.Members = append(c.Members, &entities.Member{PersonID: id, State: state})
+	for id, state := range followers {
+		role := constants.RoleFollower
+		if id == by {
+			role = constants.RoleAdmin
+		}
+		c.Followers = append(c.Followers, &entities.Follower{PersonID: id, Role: role, State: state})
 	}
 	cid, mid, err := r.Add(context.Background(), c, func(int64) (*entities.Message, error) {
-		return &entities.Message{AuthorID: by, Seal: constants.SealConversation, Body: []byte(text)}, nil
+		return &entities.Message{AuthorID: by, Seal: constants.SealChat, Body: []byte(text)}, nil
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -63,9 +68,9 @@ func begin(t *testing.T, r ConversationsInterface, by int64, members map[int64]s
 	return cid, mid
 }
 
-func TestConversations(t *testing.T) {
+func TestChats(t *testing.T) {
 	ctx := context.Background()
-	r := NewConversations(realDB(t))
+	r := NewChats(realDB(t))
 
 	// Naomi writes to Amos, who follows her, and to Alex, who does not.
 	cid, first := begin(t, r, naomi, map[int64]string{
@@ -73,42 +78,75 @@ func TestConversations(t *testing.T) {
 	}, "one")
 
 	c, err := r.Read(ctx, cid)
-	if err != nil || len(c.Members) != 3 || c.LastMessageID != first || c.Member(alex).State != constants.StateRequest {
+	if err != nil || len(c.Followers) != 3 || c.LastMessageID != first || c.Follower(alex).State != constants.StateRequest {
 		t.Fatalf("read %+v: %v", c, err)
 	}
 
-	// The same three, in any order, are the same conversation; two of
-	// them, or another three, are not.
-	if found, _ := r.Exact(ctx, constants.NetworkActivityPub, []int64{alex, naomi, amos}); found == nil || found.ID != cid {
-		t.Fatalf("exact: %+v", found)
+	// Whoever began it is its admin; the others its followers. A chat of
+	// three is not a chat of two between any of them.
+	if !c.IsAdmin(naomi) || c.IsAdmin(amos) || c.Direct {
+		t.Fatalf("roles %+v", c.Followers)
 	}
-	for _, people := range [][]int64{{naomi, amos}, {naomi, amos, jen}, {naomi, amos, alex, jen}} {
-		if found, _ := r.Exact(ctx, constants.NetworkActivityPub, people); found != nil {
-			t.Fatalf("exact %v found %d", people, found.ID)
-		}
-	}
-	if found, _ := r.Exact(ctx, constants.NetworkATProto, []int64{alex, naomi, amos}); found != nil {
-		t.Fatal("found on the other network")
+	if found, _ := r.Direct(ctx, constants.NetworkActivityPub, naomi, amos); found != nil {
+		t.Fatalf("direct found %d", found.ID)
 	}
 
 	// Amos has one unread; Naomi wrote it, so none for her; Alex has a
 	// request.
 	for _, want := range []struct {
-		who                     int64
-		conversations, requests uint64
+		who             int64
+		chats, requests uint64
 	}{{amos, 1, 0}, {naomi, 0, 0}, {alex, 0, 1}} {
-		got, requests, err := r.Unread(ctx, want.who)
-		if err != nil || got != want.conversations || requests != want.requests {
+		got, requests, _, err := r.Unread(ctx, want.who)
+		if err != nil || got != want.chats || requests != want.requests {
 			t.Fatalf("unread for %d: %d, %d, %v", want.who, got, requests, err)
 		}
 	}
 
+	// A name, and an invite link that Jen opens and asks to join by: the
+	// admin is told; Jen is in it once accepted.
+	if err := r.Rename(ctx, cid, "Rocinante"); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.SetInvite(ctx, cid, "c0de", naomi); err != nil {
+		t.Fatal(err)
+	}
+	if found, _ := r.ByInvite(ctx, "c0de"); found == nil || found.ID != cid || found.Name != "Rocinante" || found.InviteBy != naomi {
+		t.Fatalf("by invite %+v", found)
+	}
+	if err := r.Put(ctx, cid, jen, constants.StateAsking); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, asking, _ := r.Unread(ctx, naomi); asking != 1 {
+		t.Fatalf("naomi sees %d asking", asking)
+	}
+	if _, _, asking, _ := r.Unread(ctx, amos); asking != 0 {
+		t.Fatalf("amos sees %d asking", asking)
+	}
+	_ = r.SetState(ctx, cid, jen, constants.StateRemoved)
+	if c, _ := r.Read(ctx, cid); c.Present() != 3 || c.Follower(jen).State != constants.StateRemoved {
+		t.Fatalf("after taking jen out %+v", c.Followers)
+	}
+	_ = r.SetInvite(ctx, cid, "", 0)
+	if found, _ := r.ByInvite(ctx, "c0de"); found != nil {
+		t.Fatal("the old link still opens it")
+	}
+
+	// The last admin leaving makes the follower there longest one.
+	if made, _ := r.KeepAnAdmin(ctx, cid); made != 0 {
+		t.Fatalf("made %d an admin with naomi one", made)
+	}
+	_ = r.SetRole(ctx, cid, naomi, constants.RoleFollower)
+	if made, err := r.KeepAnAdmin(ctx, cid); err != nil || (made != naomi && made != amos) {
+		t.Fatalf("made %d: %v", made, err)
+	}
+
 	// Amos answers; Naomi has one unread, Amos reads it all.
-	second, err := r.AddMessage(ctx, &entities.Message{ConversationID: cid, AuthorID: amos, Seal: constants.SealConversation, Body: []byte("two")})
+	second, err := r.AddMessage(ctx, &entities.Message{ChatID: cid, AuthorID: amos, Seal: constants.SealChat, Body: []byte("two")})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n, _, _ := r.Unread(ctx, naomi); n != 1 {
+	if n, _, _, _ := r.Unread(ctx, naomi); n != 1 {
 		t.Fatalf("naomi's unread: %d", n)
 	}
 	if err := r.MarkRead(ctx, cid, naomi, second); err != nil {
@@ -118,8 +156,8 @@ func TestConversations(t *testing.T) {
 	if err := r.MarkRead(ctx, cid, naomi, first); err != nil {
 		t.Fatal(err)
 	}
-	if c, _ := r.Read(ctx, cid); c.Member(naomi).LastReadID != second {
-		t.Fatalf("naomi read up to %d", c.Member(naomi).LastReadID)
+	if c, _ := r.Read(ctx, cid); c.Follower(naomi).LastReadID != second {
+		t.Fatalf("naomi read up to %d", c.Follower(naomi).LastReadID)
 	}
 
 	// Newest first, a page at a time.
@@ -143,7 +181,7 @@ func TestConversations(t *testing.T) {
 
 	// Listed for those in it, by state.
 	list, _ := r.Browse(ctx, amos, constants.StateAccepted, 10, 0)
-	if len(list) != 1 || len(list[0].Members) != 3 {
+	if len(list) != 1 || len(list[0].Followers) != 4 {
 		t.Fatalf("amos's list %+v", list)
 	}
 	if n, _ := r.Count(ctx, alex, constants.StateRequest); n != 1 {
@@ -168,13 +206,32 @@ func TestConversations(t *testing.T) {
 	}
 }
 
-// Newest message first; a conversation's place moves with its messages.
-func TestConversationsOrder(t *testing.T) {
+// A chat of two is found again between its two people, either way round,
+// and only on its network.
+func TestDirect(t *testing.T) {
 	ctx := context.Background()
-	r := NewConversations(realDB(t))
+	r := NewChats(realDB(t))
+	cid, _ := begin(t, r, naomi, map[int64]string{naomi: constants.StateAccepted, amos: constants.StateAccepted}, "hi")
+	for _, pair := range [][2]int64{{naomi, amos}, {amos, naomi}} {
+		if found, _ := r.Direct(ctx, constants.NetworkActivityPub, pair[0], pair[1]); found == nil || found.ID != cid || !found.Direct {
+			t.Fatalf("direct %v: %+v", pair, found)
+		}
+	}
+	if found, _ := r.Direct(ctx, constants.NetworkActivityPub, naomi, jen); found != nil {
+		t.Fatal("found with jen")
+	}
+	if found, _ := r.Direct(ctx, constants.NetworkATProto, naomi, amos); found != nil {
+		t.Fatal("found on the other network")
+	}
+}
+
+// Newest message first; a chat's place moves with its messages.
+func TestChatsOrder(t *testing.T) {
+	ctx := context.Background()
+	r := NewChats(realDB(t))
 	older, _ := begin(t, r, naomi, map[int64]string{naomi: constants.StateAccepted, amos: constants.StateAccepted}, "a")
 	newer, _ := begin(t, r, naomi, map[int64]string{naomi: constants.StateAccepted, jen: constants.StateAccepted}, "b")
-	_, _ = r.AddMessage(ctx, &entities.Message{ConversationID: older, AuthorID: amos, Seal: constants.SealConversation,
+	_, _ = r.AddMessage(ctx, &entities.Message{ChatID: older, AuthorID: amos, Seal: constants.SealChat,
 		Body: []byte("c"), CreatedAt: time.Now().UTC().Add(time.Minute)})
 
 	list, _ := r.Browse(ctx, naomi, constants.StateAccepted, 10, 0)

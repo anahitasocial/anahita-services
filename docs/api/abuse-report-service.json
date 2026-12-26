@@ -1637,8 +1637,8 @@
       "abusereport.MessagesPicked": {
         "description": "MessagesPicked is the messages a person picked to report.",
         "properties": {
-          "conversation_id": {
-            "description": "The conversation.",
+          "chat_id": {
+            "description": "The chat.",
             "format": "int64",
             "type": "integer"
           },
@@ -1655,7 +1655,7 @@
           }
         },
         "required": [
-          "conversation_id",
+          "chat_id",
           "ids"
         ],
         "type": "object"
@@ -1967,7 +1967,7 @@
                   },
                   "messages": {
                     "$ref": "#/components/schemas/abusereport.MessagesPicked",
-                    "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one conversation the reporter is in (anahita-web row 123). The five before them go with them."
+                    "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one chat the reporter is in (anahita-web row 123). The five before them go with them."
                   },
                   "reason_key": {
                     "description": "Why, by the reason's key (GET /abuse-reports/reasons).",
@@ -2083,7 +2083,7 @@
                   },
                   "messages": {
                     "$ref": "#/components/schemas/abusereport.MessagesPicked",
-                    "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one conversation the reporter is in (anahita-web row 123). The five before them go with them."
+                    "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one chat the reporter is in (anahita-web row 123). The five before them go with them."
                   },
                   "reason_key": {
                     "description": "Why, by the reason's key (GET /abuse-reports/reasons).",

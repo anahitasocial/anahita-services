@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 	"unicode/utf8"
 
 	an_entities "anahita-libs/data/entities"
@@ -27,20 +28,20 @@ import (
 )
 
 type Env struct {
-	Config        *config.Config
-	Srv           *services.Services
-	Conversations repositories.ConversationsInterface
-	Settings      repositories.SettingsInterface
-	// Each conversation's key, opened and kept.
+	Config   *config.Config
+	Srv      *services.Services
+	Chats    repositories.ChatsInterface
+	Settings repositories.SettingsInterface
+	// Each chat's key, opened and kept.
 	Keys *seal.Keyring
-	// Counts conversations begun and messages sent.
+	// Counts chats begun and messages sent.
 	Limiter ratelimit.Counter
 }
 
 type Handlers struct {
-	Conversation *ConversationHandler
-	Message      *MessageHandler
-	Settings     *SettingsHandler
+	Chat     *ChatHandler
+	Message  *MessageHandler
+	Settings *SettingsHandler
 	// What the installation's own services ask, on servicecalls.Port.
 	Internal *InternalHandler
 	// What the other services tell of: a person purged.
@@ -49,11 +50,11 @@ type Handlers struct {
 
 func NewHandlers(env *Env) *Handlers {
 	return &Handlers{
-		Conversation: &ConversationHandler{Env: env},
-		Message:      &MessageHandler{Env: env},
-		Settings:     &SettingsHandler{Env: env},
-		Internal:     &InternalHandler{Env: env},
-		Events:       &EventsHandler{Env: env},
+		Chat:     &ChatHandler{Env: env},
+		Message:  &MessageHandler{Env: env},
+		Settings: &SettingsHandler{Env: env},
+		Internal: &InternalHandler{Env: env},
+		Events:   &EventsHandler{Env: env},
 	}
 }
 
@@ -68,6 +69,13 @@ const (
 	RefusedLength = "length"
 	// The post shared is not there, or the viewer may not see it.
 	RefusedPost = "post_not_found"
+	// A name longer than 100 characters, or one for a chat of two.
+	RefusedName = "name"
+	// A chat of two, to which nobody is added and which has no name nor
+	// invite link: a new chat is begun with everybody instead.
+	RefusedDirect = "direct"
+	// The chat would have more than 10 people in it.
+	RefusedFull = "full"
 )
 
 var refusedDescriptions = map[string]string{
@@ -75,6 +83,9 @@ var refusedDescriptions = map[string]string{
 	RefusedCannotMessage: "somebody named does not take messages from the viewer",
 	RefusedLength:        "a message has words, a post, or both, and at most 1,000 characters",
 	RefusedPost:          "the post is not there, or the viewer may not see it",
+	RefusedName:          "a name has at most 100 characters, and a chat of two has none",
+	RefusedDirect:        "a chat of two has nobody added to it, no name and no invite link",
+	RefusedFull:          "a chat has at most 10 people in it",
 }
 
 func refuse(c echo.Context, status int, code string) error {
@@ -112,10 +123,10 @@ func (env *Env) body(fields MessageFields, viewer *an_entities.Viewer) (entities
 	return body, ""
 }
 
-// conversation is one the viewer is in, accepted or asked, and where they
+// chat is one the viewer is in, accepted or asked, and where they
 // stand; 404 for anybody else, and for one they declined or left.
-func (env *Env) conversation(ctx context.Context, id int64, viewer *an_entities.Viewer) (*entities.Conversation, *entities.Member, int) {
-	c, err := env.Conversations.Read(ctx, id)
+func (env *Env) chat(ctx context.Context, id int64, viewer *an_entities.Viewer) (*entities.Chat, *entities.Follower, int) {
+	c, err := env.Chats.Read(ctx, id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil, http.StatusNotFound
 	}
@@ -123,11 +134,11 @@ func (env *Env) conversation(ctx context.Context, id int64, viewer *an_entities.
 		log.Println(err)
 		return nil, nil, http.StatusInternalServerError
 	}
-	member := c.Member(viewer.ID)
-	if member == nil || (member.State != constants.StateAccepted && member.State != constants.StateRequest) {
+	follower := c.Follower(viewer.ID)
+	if follower == nil || (follower.State != constants.StateAccepted && follower.State != constants.StateRequest) {
 		return nil, nil, http.StatusNotFound
 	}
-	return c, member, 0
+	return c, follower, 0
 }
 
 // relation is the graph's relation of a to b; nil when it cannot be read.
@@ -140,15 +151,15 @@ func (env *Env) relation(a, b int64) *an_entities.ActorRelation {
 	return rel
 }
 
-// hidden is who, in a conversation of more than two, the viewer blocks:
-// their messages are left out of what the viewer reads. In a conversation
+// hidden is who, in a chat of more than two, the viewer blocks:
+// their messages are left out of what the viewer reads. In a chat
 // of two a block stops it instead (MessageHandler.Add).
-func (env *Env) hidden(c *entities.Conversation, viewer *an_entities.Viewer) map[int64]bool {
+func (env *Env) hidden(c *entities.Chat, viewer *an_entities.Viewer) map[int64]bool {
 	hidden := map[int64]bool{}
-	if len(c.Members) <= 2 {
+	if c.Direct {
 		return hidden
 	}
-	for _, m := range c.Members {
+	for _, m := range c.Followers {
 		if m.PersonID == viewer.ID {
 			continue
 		}
@@ -160,7 +171,7 @@ func (env *Env) hidden(c *entities.Conversation, viewer *an_entities.Viewer) map
 }
 
 // open opens a message; nil when it cannot be, which is said in the log.
-func (env *Env) open(c *entities.Conversation, m *entities.Message) *MessageResponse {
+func (env *Env) open(c *entities.Chat, m *entities.Message) *MessageResponse {
 	key, err := env.Keys.Key(c)
 	if err != nil {
 		log.Println(err)
@@ -172,21 +183,21 @@ func (env *Env) open(c *entities.Conversation, m *entities.Message) *MessageResp
 		return nil
 	}
 	return &MessageResponse{
-		ID:             m.ID,
-		ConversationID: m.ConversationID,
-		AuthorID:       m.AuthorID,
-		Text:           body.Text,
-		Post:           body.Post,
-		CreatedAt:      m.CreatedAt,
+		ID:        m.ID,
+		ChatID:    m.ChatID,
+		AuthorID:  m.AuthorID,
+		Text:      body.Text,
+		Post:      body.Post,
+		CreatedAt: m.CreatedAt,
 	}
 }
 
-// people reads everybody in these conversations, with their pictures.
-func (env *Env) people(list []*entities.Conversation, viewer *an_entities.Viewer) map[int64]*an_entities.AnahitaNode {
+// people reads everybody in these chats, with their pictures.
+func (env *Env) people(list []*entities.Chat, viewer *an_entities.Viewer) map[int64]*an_entities.AnahitaNode {
 	ids := []int64{}
 	seen := map[int64]bool{}
 	for _, c := range list {
-		for _, m := range c.Members {
+		for _, m := range c.Followers {
 			if !seen[m.PersonID] {
 				seen[m.PersonID] = true
 				ids = append(ids, m.PersonID)
@@ -211,35 +222,49 @@ func (env *Env) people(list []*entities.Conversation, viewer *an_entities.Viewer
 	return byID
 }
 
-// response is a conversation as the viewer sees it.
-func (env *Env) response(ctx context.Context, c *entities.Conversation, viewer *an_entities.Viewer,
-	people map[int64]*an_entities.AnahitaNode) *ConversationResponse {
-	member := c.Member(viewer.ID)
-	r := &ConversationResponse{
+// response is a chat as the viewer sees it.
+func (env *Env) response(ctx context.Context, c *entities.Chat, viewer *an_entities.Viewer,
+	people map[int64]*an_entities.AnahitaNode) *ChatResponse {
+	follower := c.Follower(viewer.ID)
+	r := &ChatResponse{
 		ID:        c.ID,
 		Network:   c.Network,
+		Direct:    c.Direct,
+		Name:      c.Name,
 		CreatedAt: c.CreatedAt,
-		People:    []*responses.ActorBrief{},
+		Followers: []*FollowerResponse{},
 	}
-	if member != nil {
-		r.State = member.State
+	if follower != nil {
+		r.State = follower.State
+		r.Role = follower.Role
 	}
-	for _, m := range c.Members {
-		if m.PersonID == viewer.ID || m.State == constants.StateLeft {
+	admin := c.IsAdmin(viewer.ID)
+	if admin {
+		r.InviteCode = c.InviteCode
+	}
+	for _, m := range c.Followers {
+		if m.PersonID == viewer.ID || !constants.Present(m.State) {
+			continue
+		}
+		if m.State == constants.StateAsking && !admin {
 			continue
 		}
 		person := people[m.PersonID]
 		if person == nil {
 			person = &an_entities.AnahitaNode{ID: m.PersonID}
 		}
-		r.People = append(r.People, responses.NewActorBrief(person))
+		r.Followers = append(r.Followers, &FollowerResponse{
+			ActorBrief: *responses.NewActorBrief(person),
+			Role:       m.Role,
+			State:      m.State,
+		})
 	}
 
 	// The newest message the viewer may see: past those of anybody they
-	// block, in a conversation of more than two.
+	// block, in a chat of more than two.
 	if c.LastMessageID > 0 {
 		hidden := env.hidden(c, viewer)
-		page, err := env.Conversations.Messages(ctx, c.ID, 0, uint64(len(hidden)+1))
+		page, err := env.Chats.Messages(ctx, c.ID, 0, uint64(len(hidden)+1))
 		if err != nil {
 			log.Println(err)
 		}
@@ -251,11 +276,17 @@ func (env *Env) response(ctx context.Context, c *entities.Conversation, viewer *
 		}
 		at := c.LastMessageAt
 		r.UpdatedAt = &at
-		if member != nil && c.LastMessageID > member.LastReadID && r.LastMessage != nil && r.LastMessage.AuthorID != viewer.ID {
+		if follower != nil && c.LastMessageID > follower.LastReadID && r.LastMessage != nil && r.LastMessage.AuthorID != viewer.ID {
 			r.Unread = true
 		}
 	}
 	return r
+}
+
+// chatName is a name as given, trimmed, and whether it may be one.
+func chatName(name string) (string, bool) {
+	name = strings.TrimSpace(name)
+	return name, utf8.RuneCountInString(name) <= constants.MaxNameLength
 }
 
 func idString(id int64) string {

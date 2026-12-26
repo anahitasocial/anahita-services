@@ -10,7 +10,7 @@
 // to an account that cannot be used (anahita-web row 158), and
 // abuse-report-service asking message-service for the messages somebody
 // reports (anahita-web row 123), and import-export-worker asking it for a
-// person's conversations, for their download.
+// person's chats, for their download.
 //
 // On a port of its own, Port, which the gateway never routes, so nothing
 // from outside reaches it; and with TLS on, as everywhere but development,
@@ -65,30 +65,30 @@ const (
 	// the few before them, opened, as that person reads them (anahita-web
 	// row 123).
 	MessagesPath = "/internal/messages"
-	// ConversationsPath is message-service's too: a page of the
-	// conversations a person is in, for their download.
-	ConversationsPath = "/internal/conversations"
-	// ConversationMessagesPath is a page of one of them's messages, oldest
+	// ChatsPath is message-service's too: a page of the
+	// chats a person is in, for their download.
+	ChatsPath = "/internal/chats"
+	// ChatMessagesPath is a page of one of them's messages, oldest
 	// first, opened, with those of anybody who keeps theirs out of other
 	// people's downloads withheld.
-	ConversationMessagesPath = "/internal/conversation-messages"
+	ChatMessagesPath = "/internal/chat-messages"
 )
 
-// Conversation is one conversation a person is in: its network, the
+// Chat is one chat a person is in: its network, the
 // others in it, and when it began.
-type Conversation struct {
+type Chat struct {
 	ID        int64     `json:"id"`
 	Network   string    `json:"network"`
 	People    []int64   `json:"people"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
-// MessagesAsked is what is asked for: who reports, in which conversation,
+// MessagesAsked is what is asked for: who reports, in which chat,
 // and the messages they picked.
 type MessagesAsked struct {
-	ReporterID     int64   `json:"reporter_id"`
-	ConversationID int64   `json:"conversation_id"`
-	MessageIDs     []int64 `json:"message_ids"`
+	ReporterID int64   `json:"reporter_id"`
+	ChatID     int64   `json:"chat_id"`
+	MessageIDs []int64 `json:"message_ids"`
 }
 
 // Excerpt is the answer: whose messages were picked, and those messages
@@ -435,7 +435,7 @@ func AnswerExcerpt(w http.ResponseWriter, excerpt Excerpt) {
 
 // Messages asks message-service, at host, for the messages a person
 // reports: ErrNotFound when they are not that person's to report, in a
-// conversation they are in, and ErrMixed when they are not all one other
+// chat they are in, and ErrMixed when they are not all one other
 // person's.
 func (c *Client) Messages(ctx context.Context, host string, asked MessagesAsked) (Excerpt, error) {
 	body, err := json.Marshal(asked)
@@ -477,30 +477,30 @@ func AnswerJSON(w http.ResponseWriter, value any) {
 	_ = json.NewEncoder(w).Encode(value)
 }
 
-// Conversations asks message-service, at host, for a page of the
-// conversations a person is in.
-func (c *Client) Conversations(ctx context.Context, host string, personID int64, offset, limit uint64) ([]Conversation, error) {
+// Chats asks message-service, at host, for a page of the
+// chats a person is in.
+func (c *Client) Chats(ctx context.Context, host string, personID int64, offset, limit uint64) ([]Chat, error) {
 	query := url.Values{
 		"person_id": {fmt.Sprint(personID)},
 		"offset":    {fmt.Sprint(offset)},
 		"limit":     {fmt.Sprint(limit)},
 	}
-	list := []Conversation{}
-	return list, c.get(ctx, host, ConversationsPath, query, &list)
+	list := []Chat{}
+	return list, c.get(ctx, host, ChatsPath, query, &list)
 }
 
-// ConversationMessages asks message-service, at host, for a page of a
-// conversation's messages, oldest first, after afterID, as the person may
+// ChatMessages asks message-service, at host, for a page of a
+// chat's messages, oldest first, after afterID, as the person may
 // have them in their download.
-func (c *Client) ConversationMessages(ctx context.Context, host string, personID, conversationID, afterID int64, limit uint64) ([]ExcerptMessage, error) {
+func (c *Client) ChatMessages(ctx context.Context, host string, personID, chatID, afterID int64, limit uint64) ([]ExcerptMessage, error) {
 	query := url.Values{
-		"person_id":       {fmt.Sprint(personID)},
-		"conversation_id": {fmt.Sprint(conversationID)},
-		"after":           {fmt.Sprint(afterID)},
-		"limit":           {fmt.Sprint(limit)},
+		"person_id": {fmt.Sprint(personID)},
+		"chat_id":   {fmt.Sprint(chatID)},
+		"after":     {fmt.Sprint(afterID)},
+		"limit":     {fmt.Sprint(limit)},
 	}
 	list := []ExcerptMessage{}
-	return list, c.get(ctx, host, ConversationMessagesPath, query, &list)
+	return list, c.get(ctx, host, ChatMessagesPath, query, &list)
 }
 
 // get asks for something and reads the answer into into.

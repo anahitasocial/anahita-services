@@ -23,13 +23,13 @@ type InternalHandler struct {
 }
 
 // Routes are abuse-report-service asking for the messages somebody
-// reports, and import-export-worker for a person's conversations, for
+// reports, and import-export-worker for a person's chats, for
 // their download.
 func (h *InternalHandler) Routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST "+servicecalls.MessagesPath, h.reported)
-	mux.HandleFunc("GET "+servicecalls.ConversationsPath, h.conversations)
-	mux.HandleFunc("GET "+servicecalls.ConversationMessagesPath, h.conversationMessages)
+	mux.HandleFunc("GET "+servicecalls.ChatsPath, h.chats)
+	mux.HandleFunc("GET "+servicecalls.ChatMessagesPath, h.chatMessages)
 	return mux
 }
 
@@ -48,57 +48,57 @@ func pageOf(r *http.Request) uint64 {
 	return uint64(limit)
 }
 
-// conversations answers a page of the conversations a person is in, for
+// chats answers a page of the chats a person is in, for
 // their download: those they took part in, not a request they never
 // answered, nor one they declined or left.
-func (h *InternalHandler) conversations(w http.ResponseWriter, r *http.Request) {
+func (h *InternalHandler) chats(w http.ResponseWriter, r *http.Request) {
 	person := number(r, "person_id")
 	if person == 0 {
 		servicecalls.Answer(w, http.StatusBadRequest, 0, "malformed")
 		return
 	}
-	list, err := h.Conversations.Browse(r.Context(), person, constants.StateAccepted, pageOf(r), uint64(number(r, "offset")))
+	list, err := h.Chats.Browse(r.Context(), person, constants.StateAccepted, pageOf(r), uint64(number(r, "offset")))
 	if err != nil {
 		log.Println(err)
 		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
 		return
 	}
-	answer := make([]servicecalls.Conversation, 0, len(list))
+	answer := make([]servicecalls.Chat, 0, len(list))
 	for _, c := range list {
 		people := []int64{}
-		for _, m := range c.Members {
+		for _, m := range c.Followers {
 			if m.PersonID != person {
 				people = append(people, m.PersonID)
 			}
 		}
-		answer = append(answer, servicecalls.Conversation{
+		answer = append(answer, servicecalls.Chat{
 			ID: c.ID, Network: c.Network, People: people, CreatedAt: c.CreatedAt,
 		})
 	}
 	servicecalls.AnswerJSON(w, answer)
 }
 
-// conversationMessages answers a page of a conversation's messages, oldest
+// chatMessages answers a page of a chat's messages, oldest
 // first, for a person's download: their own always; somebody else's only
 // when that person lets theirs go in other people's downloads, and
 // otherwise withheld, its words and its post left out; and none of
 // anybody the person blocks, whose messages they do not read.
-func (h *InternalHandler) conversationMessages(w http.ResponseWriter, r *http.Request) {
+func (h *InternalHandler) chatMessages(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	person := &an_entities.Viewer{ID: number(r, "person_id")}
 	if person.ID == 0 {
 		servicecalls.Answer(w, http.StatusBadRequest, 0, "malformed")
 		return
 	}
-	c, member, status := h.conversation(ctx, number(r, "conversation_id"), person)
-	if c == nil || member.State != constants.StateAccepted {
+	c, follower, status := h.chat(ctx, number(r, "chat_id"), person)
+	if c == nil || follower.State != constants.StateAccepted {
 		if status == 0 {
 			status = http.StatusNotFound
 		}
 		servicecalls.Answer(w, status, 0, "not_found")
 		return
 	}
-	page, err := h.Conversations.MessagesAfter(ctx, c.ID, number(r, "after"), pageOf(r))
+	page, err := h.Chats.MessagesAfter(ctx, c.ID, number(r, "after"), pageOf(r))
 	if err != nil {
 		log.Println(err)
 		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
@@ -144,7 +144,7 @@ func (h *InternalHandler) conversationMessages(w http.ResponseWriter, r *http.Re
 //
 //	200  the excerpt
 //	400  none picked, too many, or not all one other person's
-//	404  not a conversation the reporter is in, or a message not in it
+//	404  not a chat the reporter is in, or a message not in it
 func (h *InternalHandler) reported(w http.ResponseWriter, r *http.Request) {
 	var asked servicecalls.MessagesAsked
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&asked); err != nil {
@@ -172,7 +172,7 @@ func (h *InternalHandler) excerpt(ctx context.Context, asked servicecalls.Messag
 	}
 
 	reporter := &an_entities.Viewer{ID: asked.ReporterID}
-	c, _, status := h.conversation(ctx, asked.ConversationID, reporter)
+	c, _, status := h.chat(ctx, asked.ChatID, reporter)
 	if c == nil {
 		return none, status, "not_found"
 	}
@@ -181,8 +181,8 @@ func (h *InternalHandler) excerpt(ctx context.Context, asked servicecalls.Messag
 	var author, first, last int64
 	list := []*entities.Message{}
 	for id := range picked {
-		m, err := h.Conversations.Message(ctx, id)
-		if errors.Is(err, sql.ErrNoRows) || (err == nil && (m.ConversationID != c.ID || hidden[m.AuthorID])) {
+		m, err := h.Chats.Message(ctx, id)
+		if errors.Is(err, sql.ErrNoRows) || (err == nil && (m.ChatID != c.ID || hidden[m.AuthorID])) {
 			return none, http.StatusNotFound, "not_found"
 		}
 		if err != nil {
@@ -201,7 +201,7 @@ func (h *InternalHandler) excerpt(ctx context.Context, asked servicecalls.Messag
 	}
 
 	// The few before, as the reporter reads them: past anybody they block.
-	before, err := h.Conversations.Messages(ctx, c.ID, first, uint64(constants.ReportBefore*(len(hidden)+1)))
+	before, err := h.Chats.Messages(ctx, c.ID, first, uint64(constants.ReportBefore*(len(hidden)+1)))
 	if err != nil {
 		log.Println(err)
 		return none, http.StatusInternalServerError, "failed"
@@ -218,7 +218,7 @@ func (h *InternalHandler) excerpt(ctx context.Context, asked servicecalls.Messag
 	}
 
 	// Those between, the newest of them first, as many as are kept.
-	between, err := h.Conversations.Messages(ctx, c.ID, last, uint64(constants.ReportBetween*(len(hidden)+1)))
+	between, err := h.Chats.Messages(ctx, c.ID, last, uint64(constants.ReportBetween*(len(hidden)+1)))
 	if err != nil {
 		log.Println(err)
 		return none, http.StatusInternalServerError, "failed"

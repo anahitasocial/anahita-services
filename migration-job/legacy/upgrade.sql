@@ -2857,59 +2857,79 @@ CREATE TABLE group_removals (
     KEY `idx_group_removals_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- 20261225000001_messages: direct messages. The PHP site had none.
-CREATE TABLE conversations (
+-- 20261225000001_messages and 20261225000005_chats: direct messages. The
+-- PHP site had none.
+-- Chats: a group in waiting, of two people or a few, on one network
+-- (plans/direct-messages.md, Part 3). Kept here, apart from the graph,
+-- until one becomes a group.
+CREATE TABLE chats (
     `id` bigint unsigned NOT NULL AUTO_INCREMENT,
     -- The network it is on, never both (docs/messages.md):
     -- 'activitypub', here and the fediverse, or 'atproto', Bluesky.
     `network` varchar(16) NOT NULL DEFAULT 'activitypub',
+    -- 1 for a chat of two, begun with one other person: nobody is added
+    -- to it, and writing to that person again opens it.
+    `direct` tinyint(1) NOT NULL DEFAULT 0,
+    -- Its name, given by an admin; '' for none. Never for a chat of two.
+    `name` varchar(100) NOT NULL DEFAULT '',
     -- Its own key, which seals its messages, itself sealed under the
-    -- server's key (CRYPT_BACKEND). Deleted with the conversation, which
-    -- leaves its messages unreadable in old backups too.
+    -- server's key (CRYPT_BACKEND). Deleted with the chat, which leaves
+    -- its messages unreadable in old backups too.
     `sealed_key` varchar(512) NOT NULL,
     -- Which server key sealed it (anahita-libs/crypt.Version), so that it
     -- can be sealed again under a new one.
     `key_version` varchar(128) NOT NULL,
     -- Who began it.
     `started_by` bigint unsigned NOT NULL,
-    -- Its newest message, for the list of conversations and what is unread.
+    -- Its invite link's code; NULL when there is none. Whoever opens the
+    -- link asks to join, and an admin accepts them, so the code alone
+    -- opens nothing; kept as it is, so that admins can share it again.
+    -- Made again, the old one stops working.
+    `invite_code` varchar(32) DEFAULT NULL,
+    -- The admin who made it.
+    `invite_by` bigint unsigned DEFAULT NULL,
+    -- Its newest message, for the list of chats and what is unread.
     `last_message_id` bigint unsigned NOT NULL DEFAULT 0,
     `last_message_at` datetime DEFAULT NULL,
     `created_at` datetime NOT NULL,
     PRIMARY KEY (`id`),
-    KEY `idx_conversations_key_version` (`key_version`)
+    KEY `idx_chats_key_version` (`key_version`),
+    UNIQUE KEY `idx_chats_invite` (`invite_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Who is in each conversation, and where they stand in it.
-CREATE TABLE conversation_members (
-    `conversation_id` bigint unsigned NOT NULL,
+-- A chat's followers, and where each stands in it.
+CREATE TABLE chat_followers (
+    `chat_id` bigint unsigned NOT NULL,
     `person_id` bigint unsigned NOT NULL,
-    -- 'accepted', 'request' (waiting for them to accept), 'declined' or
-    -- 'left'.
+    -- 'admin' or 'follower'.
+    `role` varchar(16) NOT NULL DEFAULT 'follower',
+    -- 'accepted', 'request' (waiting for them to accept), 'asking'
+    -- (asked to join by its invite link, waiting for an admin),
+    -- 'declined', 'left' or 'removed' (by an admin).
     `state` varchar(16) NOT NULL,
     -- The newest message they have read: theirs alone, never shown to
     -- the others.
     `last_read_id` bigint unsigned NOT NULL DEFAULT 0,
     `joined_at` datetime NOT NULL,
-    PRIMARY KEY (`conversation_id`, `person_id`),
-    KEY `idx_conversation_members_person_state` (`person_id`, `state`)
+    PRIMARY KEY (`chat_id`, `person_id`),
+    KEY `idx_chat_followers_person_state` (`person_id`, `state`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- The messages, each sealed with its conversation's key and bound to its
--- conversation and its author.
+-- The messages, each sealed with its chat's key and bound to its chat
+-- and its author.
 CREATE TABLE messages (
     `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-    `conversation_id` bigint unsigned NOT NULL,
+    `chat_id` bigint unsigned NOT NULL,
     `author_id` bigint unsigned NOT NULL,
-    -- What seals the body: 'conversation', its conversation's key. An
-    -- encrypted conversation's would be 'mls' (plans/direct-messages.md,
-    -- Part 5), beside it, with nothing to migrate.
-    `seal` varchar(16) NOT NULL DEFAULT 'conversation',
+    -- What seals the body: 'chat', its chat's key. An encrypted chat's
+    -- would be 'mls' (plans/direct-messages.md, Part 5), beside it, with
+    -- nothing to migrate.
+    `seal` varchar(16) NOT NULL DEFAULT 'chat',
     -- Its words and the post it shares, if any, sealed.
     `body` blob NOT NULL,
     `created_at` datetime NOT NULL,
     PRIMARY KEY (`id`),
-    KEY `idx_messages_conversation` (`conversation_id`, `id`),
+    KEY `idx_messages_chat` (`chat_id`, `id`),
     KEY `idx_messages_author` (`author_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 

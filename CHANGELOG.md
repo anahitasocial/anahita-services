@@ -15,11 +15,13 @@ Releases before v1.0.17 are described on GitHub, under
 ### Added
 
 - Messages, between people on this server (roadmap row 123, phase 1): a
-  new service, `message-service`, at `/messages/`. Conversations of two
-  and of up to 10 people, text and links and shared posts, requests from
-  people one does not follow, and who may message each person, by their
-  own setting (people they follow, by default). Each conversation has a
-  key of its own, sealed under `CRYPT_LOCAL_KEY` or the KMS key. A server
+  new service, `message-service`, at `/messages/`. Chats of two and of up
+  to 10 people, text and links and shared posts, requests from people one
+  does not follow, and who may message each person, by their own setting
+  (people they follow, by default). A chat of three or more has admins,
+  who name it, add and take out its followers, and make an invite link
+  whose askers they accept. Each chat has a key of its own, sealed under
+  `CRYPT_LOCAL_KEY` or the KMS key. A server
   can switch it off in `instance.json`; NodeInfo says so in
   `metadata.offers.messages`.
 - The OAuth scopes `messages:read` and `messages:write`, added to Anahita
@@ -36,7 +38,7 @@ Releases before v1.0.17 are described on GitHub, under
   issued by cert-manager when `k8s/base/grpc-tls.yml` is applied; in
   docker-compose, `make up` makes the development certificate again to
   name it.
-- Messages in a person's download: each conversation they took part in,
+- Messages in a person's download: each chat they took part in,
   their own messages always, and somebody else's only where that person
   allows it with `in_downloads`, a new setting of theirs, off by default;
   where they are left out, the download says so in their place. Purging

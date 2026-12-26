@@ -50,7 +50,7 @@ the thing it was about.
 `POST /abuse-reports` with `{ "target_id": 123, "reason_key": "spam", "details": "…" }`,
 and `"forward": true` to send it to the server it is from as well
 ([Telling its own server](#telling-its-own-server)). A person's messages
-are reported with `"messages": { "conversation_id": 9, "ids": [41, 44] }`
+are reported with `"messages": { "chat_id": 9, "ids": [41, 44] }`
 beside their id: the messages picked, and those around them, are copied
 into the report ([Messages](messages.md#reports)).
 
@@ -60,7 +60,7 @@ into the report ([Messages](messages.md#reports)).
 | 200 | You had already reported it. Your report now has the new reason and details. The same body |
 | 400 | The reason is not on the list or does not apply to this kind of thing, the reason needs an explanation and none was given, the rule is not one of the rules it is under (`rule_required`, `rule_not_applicable`), it is your own, `forward` was asked for something that is not from another server on the fediverse (`forward_not_possible`), messages went with something that is not a person here, or with `forward` (`messages_not_applicable`), or the messages are not all theirs (`messages_not_theirs`) |
 | 403 | You are not signed in, or the app you use may not write for you (`account:write`) |
-| 404 | There is no such thing that you can see, or no such messages in a conversation you are in |
+| 404 | There is no such thing that you can see, or no such messages in a chat you are in |
 | 429 | More than 20 reports in the last hour |
 | 503 | The messages could not be read or kept: message-service is off, or abuse-report-service has no server key (`CRYPT_LOCAL_KEY`) |
 
@@ -337,7 +337,7 @@ reports then stay, naming an account that is only a reserved handle.
 | The person reported | Nothing of the report, or of who made it. A decision taken from its case, a post deleted or given a content warning, a profile turned off, deleted or archived, is told them with its reason, and may be appealed ([Appeals](appeals.md)) |
 | Their server, when the reporter ticked to tell it | On the fediverse, the reason and the words, from this server, never who made it. On Bluesky, the same from the reporter's own account, which Bluesky's moderators see |
 | Another server reporting something here | Nothing of what is decided |
-| Administrators and super administrators | Every case, every report, who made it, and where it was sent; every appeal, who made it, and who made the decision; the messages a report carries, and nothing else of a conversation |
+| Administrators and super administrators | Every case, every report, who made it, and where it was sent; every appeal, who made it, and who made the decision; the messages a report carries, and nothing else of a chat |
 
 The network address a report came from is stored with it and is not shown in
 the app. It is blanked 90 days after the report was filed; the report itself

@@ -24,7 +24,7 @@ func main() {
 		log.Fatalf("config validation failed: %v", err)
 	}
 
-	// The server's key, which seals each conversation's: refused at boot
+	// The server's key, which seals each chat's: refused at boot
 	// when it cannot be had, never in the middle of a message.
 	serverKey, err := crypt.NewCrypt(config)
 	if err != nil {
@@ -43,12 +43,12 @@ func main() {
 	defer db.Close()
 
 	h := handlers.NewHandlers(&handlers.Env{
-		Config:        config,
-		Srv:           services.NewServices(config),
-		Conversations: repositories.NewConversations(db),
-		Settings:      repositories.NewSettings(db),
-		Keys:          seal.NewKeyring(serverKey),
-		Limiter:       sessions.NewSession(config),
+		Config:   config,
+		Srv:      services.NewServices(config),
+		Chats:    repositories.NewChats(db),
+		Settings: repositories.NewSettings(db),
+		Keys:     seal.NewKeyring(serverKey),
+		Limiter:  sessions.NewSession(config),
 	})
 
 	NewRoutes(h, authorize).Init(e)

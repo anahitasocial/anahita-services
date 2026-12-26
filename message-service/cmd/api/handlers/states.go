@@ -10,51 +10,62 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-// Accept takes a request: the viewer is in the conversation from now.
-func (h *ConversationHandler) Accept(c echo.Context) error {
+// Accept takes a request: the viewer is in the chat from now.
+func (h *ChatHandler) Accept(c echo.Context) error {
 	return h.answer(c, constants.StateRequest, constants.StateAccepted)
 }
 
-// Decline refuses a request: the conversation is gone from the viewer's
+// Decline refuses a request: the chat is gone from the viewer's
 // list, and nothing more of it reaches them. Whoever wrote is not told.
-func (h *ConversationHandler) Decline(c echo.Context) error {
+func (h *ChatHandler) Decline(c echo.Context) error {
 	return h.answer(c, constants.StateRequest, constants.StateDeclined)
 }
 
-// Leave takes the viewer out of a conversation they are in. Nobody is told;
-// the others no longer see them in it. Once nobody is left, the
-// conversation is deleted, its key with it.
-func (h *ConversationHandler) Leave(c echo.Context) error {
+// Leave takes the viewer out of a chat they are in. Nobody is told;
+// the others no longer see them in it. When the last admin leaves, the
+// follower there longest becomes one. Once nobody is left, the chat is
+// deleted, its key with it.
+func (h *ChatHandler) Leave(c echo.Context) error {
 	return h.answer(c, constants.StateAccepted, constants.StateLeft)
 }
 
 // answer moves the viewer from one state to another, and deletes the
-// conversation once nobody is in it.
-func (h *ConversationHandler) answer(c echo.Context, from, to string) error {
+// chat once nobody is in it.
+func (h *ChatHandler) answer(c echo.Context, from, to string) error {
 	viewer := getViewer(c)
-	req := &ConversationRequest{}
+	req := &ChatRequest{}
 	if !an_handlers.Bound(c, req) {
 		return c.NoContent(http.StatusBadRequest)
 	}
 	ctx := c.Request().Context()
-	conversation, member, status := h.conversation(ctx, req.ID, viewer)
+	chat, follower, status := h.chat(ctx, req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
 	}
-	if member.State != from {
+	if follower.State != from {
 		return c.NoContent(http.StatusConflict)
 	}
-	if err := h.Conversations.SetState(ctx, conversation.ID, viewer.ID, to); err != nil {
+	if err := h.Chats.SetState(ctx, chat.ID, viewer.ID, to); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	if to == constants.StateLeft && follower.Role == constants.RoleAdmin {
+		// Somebody who comes back is not an admin again; and a chat left
+		// without one has the follower there longest made one.
+		if err := h.Chats.SetRole(ctx, chat.ID, viewer.ID, constants.RoleFollower); err != nil {
+			log.Println(err)
+		}
+		if _, err := h.Chats.KeepAnAdmin(ctx, chat.ID); err != nil {
+			log.Println(err)
+		}
+	}
 	if to != constants.StateAccepted {
-		gone, err := h.Conversations.DeleteIfEmpty(ctx, conversation.ID)
+		gone, err := h.Chats.DeleteIfEmpty(ctx, chat.ID)
 		if err != nil {
 			log.Println(err)
 		}
 		if gone {
-			h.Keys.Forget(conversation.ID)
+			h.Keys.Forget(chat.ID)
 		}
 	}
 	return c.NoContent(http.StatusNoContent)
@@ -62,33 +73,33 @@ func (h *ConversationHandler) answer(c echo.Context, from, to string) error {
 
 // MarkRead records how far the viewer has read: theirs alone, never shown
 // to the others (Nobody is tracked).
-func (h *ConversationHandler) MarkRead(c echo.Context) error {
+func (h *ChatHandler) MarkRead(c echo.Context) error {
 	viewer := getViewer(c)
 	req := &ReadRequest{}
 	if !an_handlers.Bound(c, req) {
 		return c.NoContent(http.StatusBadRequest)
 	}
 	ctx := c.Request().Context()
-	conversation, _, status := h.conversation(ctx, req.ID, viewer)
+	chat, _, status := h.chat(ctx, req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
 	}
-	read := min(req.MessageID, conversation.LastMessageID)
-	if err := h.Conversations.MarkRead(ctx, conversation.ID, viewer.ID, read); err != nil {
+	read := min(req.MessageID, chat.LastMessageID)
+	if err := h.Chats.MarkRead(ctx, chat.ID, viewer.ID, read); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	return c.NoContent(http.StatusNoContent)
 }
 
-// Unread is how many conversations have a message the viewer has not read,
+// Unread is how many chats have a message the viewer has not read,
 // and how many requests wait for them: the badge beside Messages.
-func (h *ConversationHandler) Unread(c echo.Context) error {
+func (h *ChatHandler) Unread(c echo.Context) error {
 	viewer := getViewer(c)
-	conversations, requests, err := h.Conversations.Unread(c.Request().Context(), viewer.ID)
+	chats, requests, asking, err := h.Chats.Unread(c.Request().Context(), viewer.ID)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	return c.JSON(http.StatusOK, UnreadResponse{Conversations: conversations, Requests: requests})
+	return c.JSON(http.StatusOK, UnreadResponse{Chats: chats, Requests: requests, Asking: asking})
 }

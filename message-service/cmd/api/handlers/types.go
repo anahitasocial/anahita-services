@@ -9,8 +9,8 @@ import (
 
 // --- What the routes take ---
 
-// ConversationsBrowseRequest is a page of the viewer's conversations.
-type ConversationsBrowseRequest struct {
+// ChatsBrowseRequest is a page of the viewer's chats.
+type ChatsBrowseRequest struct {
 	// `accepted`, those they are in, the default; or `request`, those
 	// waiting for them to accept.
 	State string `query:"state" validate:"omitempty,oneof=accepted request"`
@@ -20,12 +20,47 @@ type ConversationsBrowseRequest struct {
 	Limit uint64 `query:"limit" validate:"omitempty,numeric,max=100"`
 }
 
-// ConversationAddRequest begins a conversation, or writes in the one there
-// is with exactly these people.
-type ConversationAddRequest struct {
+// ChatAddRequest begins a chat, or, with one person, writes in the chat
+// of two there is between them.
+type ChatAddRequest struct {
 	// The people to write to, here, besides the viewer: one to nine.
 	People []int64 `json:"people" validate:"required,min=1,max=9,dive,required,numeric,min=1"`
+	// A name for a chat of three or more, up to 100 characters; never for
+	// a chat of two.
+	Name string `json:"name" validate:"omitempty"`
 	MessageFields
+}
+
+// ChatEditRequest names a chat, or takes its name away with "".
+type ChatEditRequest struct {
+	ID   int64   `param:"id" validate:"required,numeric,min=1"`
+	Name *string `json:"name" validate:"required"`
+}
+
+// FollowersAddRequest adds people to a chat, or accepts those asking to
+// join it.
+type FollowersAddRequest struct {
+	ID int64 `param:"id" validate:"required,numeric,min=1"`
+	// The people, here: up to the chat's limit of 10.
+	People []int64 `json:"people" validate:"required,min=1,max=9,dive,required,numeric,min=1"`
+}
+
+// FollowerRequest names somebody in a chat.
+type FollowerRequest struct {
+	ID       int64 `param:"id" validate:"required,numeric,min=1"`
+	PersonID int64 `param:"person_id" validate:"required,numeric,min=1"`
+}
+
+// RoleRequest makes somebody in a chat an admin, or a follower again.
+type RoleRequest struct {
+	ID       int64  `param:"id" validate:"required,numeric,min=1"`
+	PersonID int64  `param:"person_id" validate:"required,numeric,min=1"`
+	Role     string `json:"role" validate:"required,oneof=admin follower"`
+}
+
+// InviteRequest names an invite link by its code.
+type InviteRequest struct {
+	Code string `param:"code" validate:"required,max=32"`
 }
 
 // MessageFields is what a message says: words, a post, or both.
@@ -43,12 +78,12 @@ type PostRef struct {
 	ID int64 `json:"id" validate:"required,numeric,min=1"`
 }
 
-// ConversationRequest names a conversation.
-type ConversationRequest struct {
+// ChatRequest names a chat.
+type ChatRequest struct {
 	ID int64 `param:"id" validate:"required,numeric,min=1"`
 }
 
-// MessagesBrowseRequest is a page of a conversation's messages, newest
+// MessagesBrowseRequest is a page of a chat's messages, newest
 // first.
 type MessagesBrowseRequest struct {
 	ID int64 `param:"id" validate:"required,numeric,min=1"`
@@ -58,19 +93,19 @@ type MessagesBrowseRequest struct {
 	Limit uint64 `query:"limit" validate:"omitempty,numeric,max=100"`
 }
 
-// MessageAddRequest writes in a conversation.
+// MessageAddRequest writes in a chat.
 type MessageAddRequest struct {
 	ID int64 `param:"id" validate:"required,numeric,min=1"`
 	MessageFields
 }
 
-// MessageRequest names a message in a conversation.
+// MessageRequest names a message in a chat.
 type MessageRequest struct {
 	ID        int64 `param:"id" validate:"required,numeric,min=1"`
 	MessageID int64 `param:"message_id" validate:"required,numeric,min=1"`
 }
 
-// ReadRequest marks a conversation read as far as a message.
+// ReadRequest marks a chat read as far as a message.
 type ReadRequest struct {
 	ID int64 `param:"id" validate:"required,numeric,min=1"`
 	// The newest message read.
@@ -86,23 +121,32 @@ type SettingsEditRequest struct {
 	// Anybody else's message waits as a request, but with `nobody`.
 	Allow string `json:"allow" validate:"omitempty,oneof=following following_followers anyone nobody"`
 	// Whether the messages they write go in the downloads of the others in
-	// their conversations; false, the default, leaves them out there.
+	// their chats; false, the default, leaves them out there.
 	InDownloads *bool `json:"in_downloads"`
 }
 
 // --- What they send ---
 
-// ConversationResponse is a conversation, as the viewer sees it.
-type ConversationResponse struct {
+// ChatResponse is a chat, as the viewer sees it.
+type ChatResponse struct {
 	ID int64 `json:"id"`
 	// The network it is on: `activitypub`, here and the fediverse, or
 	// `atproto`, Bluesky.
 	Network string `json:"network"`
+	// Whether it is a chat of two, to which nobody is added.
+	Direct bool `json:"direct"`
+	// Its name, given by an admin; left out when it has none.
+	Name string `json:"name,omitempty"`
 	// Where the viewer stands in it: `accepted`, or `request`, waiting for
 	// them to accept.
 	State string `json:"state"`
-	// Everybody else in it, but those who left.
-	People []*responses.ActorBrief `json:"people"`
+	// The viewer's role in it: `admin` or `follower`.
+	Role string `json:"role"`
+	// Everybody else in it, and those asked to be; those asking to join
+	// by its invite link only for its admins.
+	Followers []*FollowerResponse `json:"followers"`
+	// Its invite link's code, for its admins, when it has one.
+	InviteCode string `json:"invite_code,omitempty"`
 	// Whether it has a message from somebody else the viewer has not read.
 	Unread bool `json:"unread"`
 	// Its newest message the viewer may see.
@@ -112,10 +156,37 @@ type ConversationResponse struct {
 	UpdatedAt *time.Time `json:"updated_at,omitempty"`
 }
 
+// FollowerResponse is somebody in a chat.
+type FollowerResponse struct {
+	responses.ActorBrief
+	// `admin` or `follower`.
+	Role string `json:"role"`
+	// `accepted`; `request`, asked and not yet answered; or `asking`, asking
+	// to join by the invite link.
+	State string `json:"state"`
+}
+
+// InviteResponse is a chat's invite link: its code, for whoever makes it,
+// or what the link shows whoever opens it.
+type InviteResponse struct {
+	// The code, in the link the app makes of it.
+	Code string `json:"code,omitempty"`
+	// The chat's id, for its admin; for whoever opens the link, only once
+	// they are in it.
+	ChatID int64 `json:"chat_id,omitempty"`
+	// What the link shows whoever opens it: its name, if any, and how many
+	// are in it; never who.
+	Name      string `json:"name,omitempty"`
+	Followers int    `json:"followers"`
+	// Where whoever opens it stands: "" when not in it, `asking`, or
+	// `accepted`.
+	State string `json:"state,omitempty"`
+}
+
 // MessageResponse is one message.
 type MessageResponse struct {
-	ID             int64 `json:"id"`
-	ConversationID int64 `json:"conversation_id"`
+	ID     int64 `json:"id"`
+	ChatID int64 `json:"chat_id"`
 	// Who wrote it.
 	AuthorID int64 `json:"author_id"`
 	// Its words; links in them are links, with no preview.
@@ -135,10 +206,13 @@ type MessagesResponse struct {
 
 // UnreadResponse is what waits for the viewer.
 type UnreadResponse struct {
-	// Conversations with a message they have not read.
-	Conversations uint64 `json:"conversations"`
+	// Chats with a message they have not read.
+	Chats uint64 `json:"chats"`
 	// Requests waiting for them to accept or decline.
 	Requests uint64 `json:"requests"`
+	// People asking to join, by its invite link, the chats they are an
+	// admin of.
+	Asking uint64 `json:"asking"`
 }
 
 // SettingsResponse is who may message the viewer, and whether their
@@ -147,7 +221,7 @@ type SettingsResponse struct {
 	// Their choice.
 	Allow string `json:"allow"`
 	// Whether the messages they write go in the downloads of the others in
-	// their conversations; false unless they said so.
+	// their chats; false unless they said so.
 	InDownloads bool `json:"in_downloads"`
 	// Every choice, in the order they are offered.
 	Choices []string `json:"choices"`

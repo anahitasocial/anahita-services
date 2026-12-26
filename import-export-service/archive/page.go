@@ -30,9 +30,9 @@ type pageData struct {
 	BlockedServers []string
 	Liked          []*Ref
 	Saved          []*Ref
-	// Their conversations, with the messages in them (anahita-web row 123).
-	Conversations []*Conversation
-	Summary       *Summary
+	// Their chats, with the messages in them (anahita-web row 123).
+	Chats   []*Chat
+	Summary *Summary
 }
 
 // Profile is the profile as it is in data/profile.json.
@@ -297,7 +297,7 @@ var pageTemplate = template.Must(template.New("index").Funcs(template.FuncMap{
   <nav>
     <a href="#posts">Posts</a><a href="#following">Following</a><a href="#followers">Followers</a>
     <a href="#liked">Liked</a><a href="#saved">Saved</a><a href="#blocked">Blocked</a><a href="#muted">Muted</a>
-    {{if .Conversations}}<a href="#messages">Messages</a>{{end}}
+    {{if .Chats}}<a href="#messages">Messages</a>{{end}}
   </nav>
 </header>
 
@@ -333,10 +333,10 @@ var pageTemplate = template.Must(template.New("index").Funcs(template.FuncMap{
 <h2 id="blocked">Blocked ({{len .Blocked}})</h2>{{template "refs" .Blocked}}
 <h2 id="muted">Muted ({{len .Muted}})</h2>{{template "refs" .Muted}}
 
-{{if .Conversations}}
-<h2 id="messages">Messages ({{len .Conversations}} conversations)</h2>
+{{if .Chats}}
+<h2 id="messages">Messages ({{len .Chats}} chats)</h2>
 <p class="muted">Your own messages, and those of the people who let theirs go in other people's downloads.</p>
-{{range .Conversations}}
+{{range .Chats}}
 <article>
   <h3 dir="auto">{{.Names}}</h3>
   {{range .Lines}}
@@ -367,17 +367,17 @@ func writePage(z *zip.Writer, page *pageData) error {
 	return pageTemplate.Execute(out, page)
 }
 
-// messageFiles is what README.txt says of the conversations, when there
+// messageFiles is what README.txt says of the chats, when there
 // are any.
 func messageFiles(page *pageData) string {
-	if len(page.Conversations) == 0 {
+	if len(page.Chats) == 0 {
 		return ""
 	}
 	return fmt.Sprintf(`
-  data/conversations.json  the %d conversations you are in, and who else is
+  data/chats.json      the %d chats you are in, and who else is
                        in each
   data/messages.ndjson the %d messages in them, one on each line: yours,
                        and those of the people who let theirs go in other
                        people's downloads; of anybody else, only that a
-                       message was there`, len(page.Conversations), page.Summary.Messages)
+                       message was there`, len(page.Chats), page.Summary.Messages)
 }

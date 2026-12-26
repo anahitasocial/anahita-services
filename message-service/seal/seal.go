@@ -1,6 +1,6 @@
-// Package seal seals and opens messages: each conversation's key, sealed
-// under the server's key, seals that conversation's messages, each bound to
-// its conversation and its author, so that nobody's words can be moved
+// Package seal seals and opens messages: each chat's key, sealed
+// under the server's key, seals that chat's messages, each bound to
+// its chat and its author, so that nobody's words can be moved
 // under another's name (anahita-libs/crypt/keys.go; docs/messages.md).
 package seal
 
@@ -14,13 +14,13 @@ import (
 )
 
 // keep is how many opened keys are kept in memory: those of the
-// conversations being read. Past it, the oldest kept is dropped; it is
+// chats being read. Past it, the oldest kept is dropped; it is
 // opened again when it is next needed.
 const keep = 2048
 
-// Keyring makes keys for new conversations and opens those of existing
+// Keyring makes keys for new chats and opens those of existing
 // ones, keeping the opened ones so that a KMS backend is asked once for
-// each conversation, not for each message.
+// each chat, not for each message.
 type Keyring struct {
 	server crypt.Crypt
 
@@ -33,7 +33,7 @@ func NewKeyring(server crypt.Crypt) *Keyring {
 	return &Keyring{server: server, opened: map[int64]*crypt.DataKey{}}
 }
 
-// New makes a key for a new conversation: sealed, to be stored with the
+// New makes a key for a new chat: sealed, to be stored with the
 // version of the server key that sealed it, and ready for use.
 func (k *Keyring) New() (sealed, version string, key *crypt.DataKey, err error) {
 	sealed, key, err = crypt.NewDataKey(k.server)
@@ -43,15 +43,15 @@ func (k *Keyring) New() (sealed, version string, key *crypt.DataKey, err error) 
 	return sealed, crypt.Version(k.server), key, nil
 }
 
-// Remember keeps a new conversation's key, once it has its id.
-func (k *Keyring) Remember(conversationID int64, key *crypt.DataKey) {
+// Refollower keeps a new chat's key, once it has its id.
+func (k *Keyring) Refollower(chatID int64, key *crypt.DataKey) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	k.keep(conversationID, key)
+	k.keep(chatID, key)
 }
 
-// Key is a conversation's key, opened.
-func (k *Keyring) Key(c *entities.Conversation) (*crypt.DataKey, error) {
+// Key is a chat's key, opened.
+func (k *Keyring) Key(c *entities.Chat) (*crypt.DataKey, error) {
 	k.mu.Lock()
 	key, ok := k.opened[c.ID]
 	k.mu.Unlock()
@@ -61,7 +61,7 @@ func (k *Keyring) Key(c *entities.Conversation) (*crypt.DataKey, error) {
 
 	key, err := crypt.OpenDataKey(k.server, c.SealedKey)
 	if err != nil {
-		return nil, fmt.Errorf("conversation %d: %w", c.ID, err)
+		return nil, fmt.Errorf("chat %d: %w", c.ID, err)
 	}
 
 	k.mu.Lock()
@@ -70,11 +70,11 @@ func (k *Keyring) Key(c *entities.Conversation) (*crypt.DataKey, error) {
 	return key, nil
 }
 
-// Forget drops a deleted conversation's key.
-func (k *Keyring) Forget(conversationID int64) {
+// Forget drops a deleted chat's key.
+func (k *Keyring) Forget(chatID int64) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	delete(k.opened, conversationID)
+	delete(k.opened, chatID)
 }
 
 // keep holds a key, dropping the oldest past the limit. Called locked.
@@ -101,24 +101,26 @@ func (k *Keyring) keep(id int64, key *crypt.DataKey) {
 	}
 }
 
-// bound is what a message is bound to: its conversation and its author.
-func bound(conversationID, authorID int64) []byte {
-	return fmt.Appendf(nil, "anahita message\x00conversation:%d\x00author:%d", conversationID, authorID)
+// bound is what a message is bound to: its chat and its author. It says
+// "conversation", the word chats had when the first were sealed: changing
+// it would leave those unreadable.
+func bound(chatID, authorID int64) []byte {
+	return fmt.Appendf(nil, "anahita message\x00conversation:%d\x00author:%d", chatID, authorID)
 }
 
-// Seal seals what a message says, for its conversation and its author.
-func Seal(key *crypt.DataKey, conversationID, authorID int64, body entities.Body) ([]byte, error) {
+// Seal seals what a message says, for its chat and its author.
+func Seal(key *crypt.DataKey, chatID, authorID int64, body entities.Body) ([]byte, error) {
 	plain, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
-	return key.Seal(plain, bound(conversationID, authorID))
+	return key.Seal(plain, bound(chatID, authorID))
 }
 
-// Open opens what Seal sealed for the same conversation and author.
+// Open opens what Seal sealed for the same chat and author.
 func Open(key *crypt.DataKey, m *entities.Message) (entities.Body, error) {
 	var body entities.Body
-	plain, err := key.Open(m.Body, bound(m.ConversationID, m.AuthorID))
+	plain, err := key.Open(m.Body, bound(m.ChatID, m.AuthorID))
 	if err != nil {
 		return body, fmt.Errorf("message %d: %w", m.ID, err)
 	}

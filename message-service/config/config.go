@@ -16,7 +16,7 @@ type Config struct {
 	// not used here).
 	DomainName string
 
-	// The server's key, which seals each conversation's key
+	// The server's key, which seals each chat's key
 	// (anahita-libs/crypt): the same as auth-service's, activitypub-service's
 	// and atproto-service's.
 	CryptBackend  string

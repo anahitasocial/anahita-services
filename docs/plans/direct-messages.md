@@ -24,7 +24,7 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | --- | --- | --- |
 | 1 | Found on FediDB | ✅ 2026-11-03: banu.io and Anahita listed |
 | 2 | FediDB's feature list answered | ✅ 2026-11-03: [Features](../features.md) |
-| 3 | Messages here, in `message-service` | 🚧 the service, its API and its docs, reports, the download and purging (2026-12-25); chats shaped as groups in waiting, and becoming a group, replanned the same day; the web app to come |
+| 3 | Messages here, in `message-service` | 🚧 the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name and an invite link (2026-12-25); a chat's photo, becoming a group, and the web app to come |
 | 4 | Messages with the fediverse, in `activitypub-service` | ⬜ |
 | 5 | Messages with Bluesky, in `atproto-service` | ⬜ |
 | 6 | Encrypted chats, end to end, between people on Anahita | ⬜ when an operator asks for it (2026-12-24) |
@@ -107,7 +107,8 @@ code and in what people read, and the people in it are its
    who add and remove followers, make others admins, and rename it. A chat
    follows nobody. Anybody may leave; when the last admin leaves, the
    follower there longest becomes one. Writing again to the same person
-   opens the chat of two already there.
+   opens the chat of two already there; a chat of two has nobody added to
+   it, no name and no invite link, and a third person makes a new chat.
 2. **Kept apart from the graph.** A chat, its followers, its admins and its
    messages are in `message-service` alone, not in the graph, until it
    becomes a group (item 17). So nothing that lists profiles can show one:
@@ -119,7 +120,8 @@ code and in what people read, and the people in it are its
 3. **Its address, and an invite.** A chat has an address, which only its
    followers can open. An admin may make an invite link, with a code in
    it, to send to somebody; whoever opens it asks to join, and an admin
-   accepts. Making a new link ends the old one.
+   accepts. Making a new link ends the old one. The code is kept as it is,
+   so that admins can share it again: it opens nothing alone.
 4. **Consent first.** Who may message somebody is their own choice, in
    Settings › Privacy (the user, 2026-12-25):
 

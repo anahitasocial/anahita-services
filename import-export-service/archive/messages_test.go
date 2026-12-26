@@ -13,18 +13,18 @@ import (
 	"anahita-libs/servicecalls"
 )
 
-// fakeMessages is Ana's one conversation with Amos: her own messages, two
+// fakeMessages is Ana's one chat with Amos: her own messages, two
 // of his he keeps out of downloads, and a post shared she may not see.
 type fakeMessages struct{}
 
-func (fakeMessages) Conversations(personID int64, offset uint64) ([]servicecalls.Conversation, error) {
+func (fakeMessages) Chats(personID int64, offset uint64) ([]servicecalls.Chat, error) {
 	if offset > 0 {
 		return nil, nil
 	}
-	return []servicecalls.Conversation{{ID: 1, Network: "activitypub", People: []int64{20}}}, nil
+	return []servicecalls.Chat{{ID: 1, Network: "activitypub", People: []int64{20}}}, nil
 }
 
-func (fakeMessages) ConversationMessages(personID, conversationID, afterID int64) ([]servicecalls.ExcerptMessage, error) {
+func (fakeMessages) ChatMessages(personID, chatID, afterID int64) ([]servicecalls.ExcerptMessage, error) {
 	if afterID > 0 {
 		return nil, nil
 	}
@@ -50,10 +50,10 @@ func (fakeMessages) Nodes(personID int64, ids []int64) (map[int64]*entities.Anah
 	return found, nil
 }
 
-// THE RULE THIS GUARDS: a download holds the person's conversations, their
+// THE RULE THIS GUARDS: a download holds the person's chats, their
 // own messages, and of those left out only that they were there, said once
 // for each run, never their words.
-func TestADownloadHoldsConversationsWithOthersLeftOut(t *testing.T) {
+func TestADownloadHoldsChatsWithOthersLeftOut(t *testing.T) {
 	source, files := account()
 	var buffer bytes.Buffer
 	b := &Builder{Source: source, Files: files, Messages: fakeMessages{}, WebURL: "https://www.example.org"}
@@ -87,8 +87,8 @@ func TestADownloadHoldsConversationsWithOthersLeftOut(t *testing.T) {
 	if shared.Post != nil || !shared.SharedHidden {
 		t.Errorf("a post she may not see: %+v", shared)
 	}
-	if !strings.Contains(entries["data/conversations.json"], `"name": "Amos"`) {
-		t.Errorf("conversations.json: %s", entries["data/conversations.json"])
+	if !strings.Contains(entries["data/chats.json"], `"name": "Amos"`) {
+		t.Errorf("chats.json: %s", entries["data/chats.json"])
 	}
 
 	page := entries["index.html"]
@@ -118,7 +118,7 @@ func TestADownloadWithoutMessages(t *testing.T) {
 	if _, ok := entries["data/messages.ndjson"]; ok {
 		t.Error("messages.ndjson without messages")
 	}
-	if strings.Contains(entries["index.html"], `id="messages"`) || strings.Contains(entries["README.txt"], "conversations.json") {
+	if strings.Contains(entries["index.html"], `id="messages"`) || strings.Contains(entries["README.txt"], "chats.json") {
 		t.Error("a messages section without messages")
 	}
 }

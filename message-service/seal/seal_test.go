@@ -18,8 +18,8 @@ func keyring(t *testing.T) *Keyring {
 	return NewKeyring(server)
 }
 
-// A message sealed for its conversation and author opens again, through
-// the conversation's key opened from its row.
+// A message sealed for its chat and author opens again, through
+// the chat's key opened from its row.
 func TestSealAndOpen(t *testing.T) {
 	ring := keyring(t)
 	sealed, version, key, err := ring.New()
@@ -27,7 +27,7 @@ func TestSealAndOpen(t *testing.T) {
 		t.Fatalf("new key %q %q: %v", sealed, version, err)
 	}
 	body := entities.Body{Text: "Meet at Tycho Station", Post: &entities.SharedPost{ID: 7, Type: "node.medium.text-service.note.v1"}}
-	m := &entities.Message{ID: 1, ConversationID: 3, AuthorID: 21}
+	m := &entities.Message{ID: 1, ChatID: 3, AuthorID: 21}
 	if m.Body, err = Seal(key, 3, 21, body); err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +35,7 @@ func TestSealAndOpen(t *testing.T) {
 		t.Fatal("the body is in the clear")
 	}
 
-	opened, err := ring.Key(&entities.Conversation{ID: 3, SealedKey: sealed})
+	opened, err := ring.Key(&entities.Chat{ID: 3, SealedKey: sealed})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,15 +45,15 @@ func TestSealAndOpen(t *testing.T) {
 	}
 }
 
-// A body moved under another author, or into another conversation, is
+// A body moved under another author, or into another chat, is
 // refused.
 func TestOpenRefusesAMovedBody(t *testing.T) {
 	_, _, key, _ := keyring(t).New()
 	sealed, _ := Seal(key, 3, 21, entities.Body{Text: "mine"})
 
 	for name, m := range map[string]*entities.Message{
-		"another author":       {ConversationID: 3, AuthorID: 22, Body: sealed},
-		"another conversation": {ConversationID: 4, AuthorID: 21, Body: sealed},
+		"another author": {ChatID: 3, AuthorID: 22, Body: sealed},
+		"another chat":   {ChatID: 4, AuthorID: 21, Body: sealed},
 	} {
 		if _, err := Open(key, m); !errors.Is(err, crypt.ErrSealed) {
 			t.Errorf("%s: %v", name, err)
@@ -67,7 +67,7 @@ func TestKeyringKeeps(t *testing.T) {
 	ring := keyring(t)
 	sealed, _, _, _ := ring.New()
 	for id := int64(1); id <= keep+5; id++ {
-		if _, err := ring.Key(&entities.Conversation{ID: id, SealedKey: sealed}); err != nil {
+		if _, err := ring.Key(&entities.Chat{ID: id, SealedKey: sealed}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -81,7 +81,7 @@ func TestKeyringKeeps(t *testing.T) {
 	if _, ok := ring.opened[keep+5]; ok {
 		t.Fatal("forgotten, and kept")
 	}
-	if _, err := ring.Key(&entities.Conversation{ID: keep + 5, SealedKey: "not a key"}); !errors.Is(err, crypt.ErrDataKey) {
+	if _, err := ring.Key(&entities.Chat{ID: keep + 5, SealedKey: "not a key"}); !errors.Is(err, crypt.ErrDataKey) {
 		t.Fatalf("a key that cannot be opened: %v", err)
 	}
 }

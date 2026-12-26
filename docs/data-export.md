@@ -32,7 +32,7 @@ The same download is read back in by another Anahita: [Bring your lists in](impo
 | `import-export-worker` | Makes each archive, stores it, and deletes the ones that have been kept their time. Answers no requests |
 | `data_exports` | One row for each request: the request, the work on it, and the record of it |
 | `graph-grpc-service` | `BrowseAuthored`, the list of everything one person wrote |
-| `message-service` | The conversations somebody is in, and their messages, on port 8443 (`servicecalls`): none where `instance.json` switches it off ([Messages](messages.md#downloads-and-purging)) |
+| `message-service` | The chats somebody is in, and their messages, on port 8443 (`servicecalls`): none where `instance.json` switches it off ([Messages](messages.md#downloads-and-purging)) |
 | `file-grpc-service` | Keeps archives under `assets/v1/export-service/` (the service's name until 2026-11-08), and only ever sends one as a file to save |
 
 One module, `import-export-service`, with two programs and two images, as the
@@ -70,7 +70,7 @@ Where the request came from, its address and browser, is kept on the row.
 | `actor.json`, `outbox.json` | The profile and the posts as ActivityStreams, the form other fediverse software reads. What was not public is addressed to nobody |
 | `media/<post id>/` | Each post's pictures at the largest size kept, a video at its largest size, an article's cover |
 | `media/profile/` | The avatar and the cover |
-| `data/conversations.json`, `data/messages.ndjson` | The conversations they are in, with who else is in each, and their messages, one on each line, oldest first: their own, and somebody else's only where that person lets theirs go in other people's downloads; of anybody else, only who wrote one and when (`withheld`). A post shared is named where they may see it. Only when there are any ([Messages](messages.md#downloads-and-purging)) |
+| `data/chats.json`, `data/messages.ndjson` | The chats they are in, with who else is in each, and their messages, one on each line, oldest first: their own, and somebody else's only where that person lets theirs go in other people's downloads; of anybody else, only who wrote one and when (`withheld`). A post shared is named where they may see it. Only when there are any ([Messages](messages.md#downloads-and-purging)) |
 
 Every name and every post is somebody's text, and is written into the page
 as text: the page is made with a template that escapes all of it.

@@ -70,7 +70,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
-<li><a href="#message-service">Messages</a> <span class="count">13</span></li>
+<li><a href="#message-service">Messages</a> <span class="count">21</span></li>
 <li><a href="#recommendation-service">Recommendations</a> <span class="count">9</span></li>
 <li><a href="#import-export-service">Data exports and imports</a> <span class="count">10</span></li>
 </ul>
@@ -101,7 +101,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">250</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">252</span></li>
 </ul>
 </nav>
 <main>
@@ -6853,11 +6853,11 @@ who may call it: somebody signed in, with a token that carries `notifications:wr
 <p class="group">Accounts and the graph</p>
 <h2>Messages <code>message-service</code></h2>
 <p class="federated">Stays on this server.</p>
-<p>Direct messages between people here: conversations of two, or of a few, each message kept encrypted under its conversation&#39;s own key (<a href="../messages.md">messages.md</a>). Who may write to somebody is their choice; anybody else&#39;s message waits as a request.</p>
-<details class="route" id="getMessagesConversations" data-search="get /messages/conversations the viewer&#39;s conversations newest message first, each with the others in it and its newest message. `state=request` lists the requests waiting for the viewer instead.
+<p>Direct messages between people here: chats of two, or of up to 10 with admins and an invite link, each message kept encrypted under its chat&#39;s own key (<a href="../messages.md">messages.md</a>). Who may write to somebody is their choice; anybody else&#39;s message waits as a request.</p>
+<details class="route" id="getMessagesChats" data-search="get /messages/chats the viewer&#39;s chats newest message first, each with the others in it and its newest message. `state=request` lists the requests waiting for the viewer instead.
 
 who may call it: somebody signed in, with a token that carries `messages:read`.">
-<summary><span class="method get">GET</span> <code class="path">/messages/conversations</code> <span class="summary">The viewer&#39;s conversations</span></summary>
+<summary><span class="method get">GET</span> <code class="path">/messages/chats</code> <span class="summary">The viewer&#39;s chats</span></summary>
 <div class="description"><p>Newest message first, each with the others in it and its newest message. <code>state=request</code> lists the requests waiting for the viewer instead.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
 <h4>Takes</h4>
@@ -6872,24 +6872,25 @@ who may call it: somebody signed in, with a token that carries `messages:read`."
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
-<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-message.ConversationResponse">message.ConversationResponse</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s2">200</td><td>OK<div class="body">object { <code>data</code>: list of <a href="#schema-message.ChatResponse">message.ChatResponse</a> or null, <code>pagination</code>: <a href="#schema-Pagination">Pagination</a> } <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Browse</code></p>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).Browse</code></p>
 </details>
-<details class="route" id="postMessagesConversations" data-search="post /messages/conversations write to people begins a conversation with one to nine people here, with its first message; when there is one with exactly these people already, writes in it (200). each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. a block either way, or somebody who takes no messages, refuses the whole. 20 new conversations an hour.
+<details class="route" id="postMessagesChats" data-search="post /messages/chats write to people begins a chat with one to nine people here, with its first message; the viewer is its first admin. with one person it is a chat of two, and when there is one between them already, writes in it (200); with more it may have a `name`. each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. a block either way, or somebody who takes no messages, refuses the whole. 20 new chats an hour.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
-<summary><span class="method post">POST</span> <code class="path">/messages/conversations</code> <span class="summary">Write to people</span></summary>
-<div class="description"><p>Begins a conversation with one to nine people here, with its first message; when there is one with exactly these people already, writes in it (200). Each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. A block either way, or somebody who takes no messages, refuses the whole. 20 new conversations an hour.</p></div>
+<summary><span class="method post">POST</span> <code class="path">/messages/chats</code> <span class="summary">Write to people</span></summary>
+<div class="description"><p>Begins a chat with one to nine people here, with its first message; the viewer is its first admin. With one person it is a chat of two, and when there is one between them already, writes in it (200); with more it may have a <code>name</code>. Each is in it or asked, by their own choice of who may message them: people they follow (the default), and their followers, anyone, or nobody. A block either way, or somebody who takes no messages, refuses the whole. 20 new chats an hour.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes, as <code>application/json</code></h4>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
+<tr><td><code>name</code></td><td>string</td><td>A name for a chat of three or more, up to 100 characters; never for a chat of two.</td></tr>
 <tr><td><code>people</code> <span class="required">always</span></td><td>list of integer</td><td>The people to write to, here, besides the viewer: one to nine. At least 1 of them. At most 9 of them.</td></tr>
 <tr><td><code>post</code></td><td><a href="#schema-message.PostRef">message.PostRef</a></td><td>A post shared, which the writer may see: each reader sees it as they may, never a copy.</td></tr>
 <tr><td><code>text</code></td><td>string</td><td>Its words, up to 1,000 characters. May be left out when it shares a post.</td></tr>
@@ -6898,22 +6899,22 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
-<tr><td class="status s2">200</td><td>written in the conversation there is<div class="body"><a href="#schema-message.ConversationResponse">message.ConversationResponse</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-message.ConversationResponse">message.ConversationResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s2">200</td><td>written in the chat there is<div class="body"><a href="#schema-message.ChatResponse">message.ChatResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-message.ChatResponse">message.ChatResponse</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>cannot_message<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">422</td><td>people_not_found; length; post_not_found<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">429</td><td>the viewer began 20 conversations in the last hour</td></tr>
+<tr><td class="status s4">422</td><td>people_not_found; length; post_not_found; name<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the viewer began 20 chats in the last hour</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Add</code></p>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).Add</code></p>
 </details>
-<details class="route" id="getMessagesConversationsById" data-search="get /messages/conversations/{id} one conversation without its messages, which are read with `get /messages/conversations/{id}/messages`.
+<details class="route" id="getMessagesChatsById" data-search="get /messages/chats/{id} one chat without its messages, which are read with `get /messages/chats/{id}/messages`.
 
 who may call it: somebody signed in, with a token that carries `messages:read`.">
-<summary><span class="method get">GET</span> <code class="path">/messages/conversations/{id}</code> <span class="summary">One conversation</span></summary>
-<div class="description"><p>Without its messages, which are read with <code>GET /messages/conversations/{id}/messages</code>.</p></div>
+<summary><span class="method get">GET</span> <code class="path">/messages/chats/{id}</code> <span class="summary">One chat</span></summary>
+<div class="description"><p>Without its messages, which are read with <code>GET /messages/chats/{id}/messages</code>.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
 <h4>Takes</h4>
 <table>
@@ -6925,20 +6926,53 @@ who may call it: somebody signed in, with a token that carries `messages:read`."
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
-<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.ConversationResponse">message.ConversationResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.ChatResponse">message.ChatResponse</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it, or declined or left it</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Read</code></p>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).Read</code></p>
 </details>
-<details class="route" id="postMessagesConversationsByIdAccept" data-search="post /messages/conversations/{id}/accept accept a request the viewer is in the conversation from now, and is told of each message.
+<details class="route" id="patchMessagesChatsById" data-search="patch /messages/chats/{id} name a chat an admin&#39;s: `name`, up to 100 characters, or &#34;&#34; for none. a chat of two has none.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
-<summary><span class="method post">POST</span> <code class="path">/messages/conversations/{id}/accept</code> <span class="summary">Accept a request</span></summary>
-<div class="description"><p>The viewer is in the conversation from now, and is told of each message.</p></div>
+<summary><span class="method patch">PATCH</span> <code class="path">/messages/chats/{id}</code> <span class="summary">Name a chat</span></summary>
+<div class="description"><p>An admin&#39;s: <code>name</code>, up to 100 characters, or &#34;&#34; for none. A chat of two has none.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>name</code> <span class="required">always</span></td><td>string</td><td></td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.ChatResponse">message.ChatResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">422</td><td>name; direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).Edit</code></p>
+</details>
+<details class="route" id="postMessagesChatsByIdAccept" data-search="post /messages/chats/{id}/accept accept a request the viewer is in the chat from now, and is told of each message.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/accept</code> <span class="summary">Accept a request</span></summary>
+<div class="description"><p>The viewer is in the chat from now, and is told of each message.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -6958,12 +6992,12 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">409</td><td>it is not a request</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Accept</code></p>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).Accept</code></p>
 </details>
-<details class="route" id="postMessagesConversationsByIdDecline" data-search="post /messages/conversations/{id}/decline decline a request gone from the viewer&#39;s list, and nothing more of it reaches them. whoever wrote is not told.
+<details class="route" id="postMessagesChatsByIdDecline" data-search="post /messages/chats/{id}/decline decline a request gone from the viewer&#39;s list, and nothing more of it reaches them. whoever wrote is not told.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
-<summary><span class="method post">POST</span> <code class="path">/messages/conversations/{id}/decline</code> <span class="summary">Decline a request</span></summary>
+<summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/decline</code> <span class="summary">Decline a request</span></summary>
 <div class="description"><p>Gone from the viewer&#39;s list, and nothing more of it reaches them. Whoever wrote is not told.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes</h4>
@@ -6984,13 +7018,159 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">409</td><td>it is not a request</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Decline</code></p>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).Decline</code></p>
 </details>
-<details class="route" id="postMessagesConversationsByIdLeave" data-search="post /messages/conversations/{id}/leave leave a conversation nothing more of it reaches the viewer. once nobody is in it, it is deleted, with its key, so that its messages can never be read again, in backups too.
+<details class="route" id="postMessagesChatsByIdFollowers" data-search="post /messages/chats/{id}/followers add people to a chat an admin&#39;s. people here, each in it or asked by their own choice of who may message them, as when a chat begins; and those asking to join by its invite link, who are in it from now. those in it or asked already are left as they are. a chat has at most 10 people; one of two has nobody added: begin a new chat instead. counted with the chats begun, 20 an hour.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
-<summary><span class="method post">POST</span> <code class="path">/messages/conversations/{id}/leave</code> <span class="summary">Leave a conversation</span></summary>
-<div class="description"><p>Nothing more of it reaches the viewer. Once nobody is in it, it is deleted, with its key, so that its messages can never be read again, in backups too.</p></div>
+<summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/followers</code> <span class="summary">Add people to a chat</span></summary>
+<div class="description"><p>An admin&#39;s. People here, each in it or asked by their own choice of who may message them, as when a chat begins; and those asking to join by its invite link, who are in it from now. Those in it or asked already are left as they are. A chat has at most 10 people; one of two has nobody added: begin a new chat instead. Counted with the chats begun, 20 an hour.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>people</code> <span class="required">always</span></td><td>list of integer</td><td>The people, here: up to the chat&#39;s limit of 10. At least 1 of them. At most 9 of them.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.ChatResponse">message.ChatResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>cannot_message<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">422</td><td>people_not_found; full; direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the viewer began or added to 20 chats in the last hour</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).FollowersAdd</code></p>
+</details>
+<details class="route" id="deleteMessagesChatsByIdFollowersByPersonId" data-search="delete /messages/chats/{id}/followers/{person_id} take somebody out of a chat an admin&#39;s, for anybody in it, asked, or asking to join; one leaves oneself instead. nothing more of it reaches them, and they are not told.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method delete">DELETE</span> <code class="path">/messages/chats/{id}/followers/{person_id}</code> <span class="summary">Take somebody out of a chat</span></summary>
+<div class="description"><p>An admin&#39;s, for anybody in it, asked, or asking to join; one leaves oneself instead. Nothing more of it reaches them, and they are not told.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+<tr><td><code>person_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>taken out</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it, or the person is not</td></tr>
+<tr><td class="status s4">409</td><td>it is the viewer, who leaves instead</td></tr>
+<tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).FollowerRemove</code></p>
+</details>
+<details class="route" id="putMessagesChatsByIdFollowersByPersonIdRole" data-search="put /messages/chats/{id}/followers/{person_id}/role make somebody an admin, or a follower again an admin&#39;s, for somebody in it. a chat keeps at least one admin.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method put">PUT</span> <code class="path">/messages/chats/{id}/followers/{person_id}/role</code> <span class="summary">Make somebody an admin, or a follower again</span></summary>
+<div class="description"><p>An admin&#39;s, for somebody in it. A chat keeps at least one admin.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+<tr><td><code>person_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>role</code> <span class="required">always</span></td><td>string</td><td> One of <code>admin</code>, <code>follower</code>.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.ChatResponse">message.ChatResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it, or the person is not</td></tr>
+<tr><td class="status s4">409</td><td>it would leave the chat with no admin</td></tr>
+<tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).FollowerRole</code></p>
+</details>
+<details class="route" id="postMessagesChatsByIdInvite" data-search="post /messages/chats/{id}/invite make a chat&#39;s invite link an admin&#39;s, in place of the link it had, which stops working. whoever opens it asks to join, and an admin accepts them, or not. its admins see the code with the chat.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/invite</code> <span class="summary">Make a chat&#39;s invite link</span></summary>
+<div class="description"><p>An admin&#39;s, in place of the link it had, which stops working. Whoever opens it asks to join, and an admin accepts them, or not. Its admins see the code with the chat.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-message.InviteResponse">message.InviteResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).InviteAdd</code></p>
+</details>
+<details class="route" id="deleteMessagesChatsByIdInvite" data-search="delete /messages/chats/{id}/invite end a chat&#39;s invite link who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method delete">DELETE</span> <code class="path">/messages/chats/{id}/invite</code> <span class="summary">End a chat&#39;s invite link</span></summary>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>ended</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer is not one of its admins</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">422</td><td>direct<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).InviteDelete</code></p>
+</details>
+<details class="route" id="postMessagesChatsByIdLeave" data-search="post /messages/chats/{id}/leave leave a chat nothing more of it reaches the viewer. when the last admin leaves, the follower there longest becomes one. once nobody is in it, it is deleted, with its key, so that its messages can never be read again, in backups too.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/leave</code> <span class="summary">Leave a chat</span></summary>
+<div class="description"><p>Nothing more of it reaches the viewer. When the last admin leaves, the follower there longest becomes one. Once nobody is in it, it is deleted, with its key, so that its messages can never be read again, in backups too.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7010,12 +7190,12 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">409</td><td>the viewer has not accepted it</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Leave</code></p>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).Leave</code></p>
 </details>
-<details class="route" id="getMessagesConversationsByIdMessages" data-search="get /messages/conversations/{id}/messages a conversation&#39;s messages newest first, but those of anybody the viewer blocks; `before` a message&#39;s id for the page before it.
+<details class="route" id="getMessagesChatsByIdMessages" data-search="get /messages/chats/{id}/messages a chat&#39;s messages newest first, but those of anybody the viewer blocks; `before` a message&#39;s id for the page before it.
 
 who may call it: somebody signed in, with a token that carries `messages:read`.">
-<summary><span class="method get">GET</span> <code class="path">/messages/conversations/{id}/messages</code> <span class="summary">A conversation&#39;s messages</span></summary>
+<summary><span class="method get">GET</span> <code class="path">/messages/chats/{id}/messages</code> <span class="summary">A chat&#39;s messages</span></summary>
 <div class="description"><p>Newest first, but those of anybody the viewer blocks; <code>before</code> a message&#39;s id for the page before it.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
 <h4>Takes</h4>
@@ -7039,11 +7219,11 @@ who may call it: somebody signed in, with a token that carries `messages:read`."
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*MessageHandler).Browse</code></p>
 </details>
-<details class="route" id="postMessagesConversationsByIdMessages" data-search="post /messages/conversations/{id}/messages write in a conversation words, up to 1,000 characters, a post shared, or both. answering a request accepts it. in a conversation of two, a block either way refuses it. 30 a minute.
+<details class="route" id="postMessagesChatsByIdMessages" data-search="post /messages/chats/{id}/messages write in a chat words, up to 1,000 characters, a post shared, or both. answering a request accepts it. in a chat of two, a block either way refuses it. 30 a minute.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
-<summary><span class="method post">POST</span> <code class="path">/messages/conversations/{id}/messages</code> <span class="summary">Write in a conversation</span></summary>
-<div class="description"><p>Words, up to 1,000 characters, a post shared, or both. Answering a request accepts it. In a conversation of two, a block either way refuses it. 30 a minute.</p></div>
+<summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/messages</code> <span class="summary">Write in a chat</span></summary>
+<div class="description"><p>Words, up to 1,000 characters, a post shared, or both. Answering a request accepts it. In a chat of two, a block either way refuses it. 30 a minute.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7074,10 +7254,10 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*MessageHandler).Add</code></p>
 </details>
-<details class="route" id="deleteMessagesConversationsByIdMessagesByMessageId" data-search="delete /messages/conversations/{id}/messages/{message_id} delete a message one of the viewer&#39;s own, for everybody.
+<details class="route" id="deleteMessagesChatsByIdMessagesByMessageId" data-search="delete /messages/chats/{id}/messages/{message_id} delete a message one of the viewer&#39;s own, for everybody.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
-<summary><span class="method delete">DELETE</span> <code class="path">/messages/conversations/{id}/messages/{message_id}</code> <span class="summary">Delete a message</span></summary>
+<summary><span class="method delete">DELETE</span> <code class="path">/messages/chats/{id}/messages/{message_id}</code> <span class="summary">Delete a message</span></summary>
 <div class="description"><p>One of the viewer&#39;s own, for everybody.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes</h4>
@@ -7095,15 +7275,15 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>somebody else wrote it</td></tr>
-<tr><td class="status s4">404</td><td>there is no such message in a conversation the viewer is in</td></tr>
+<tr><td class="status s4">404</td><td>there is no such message in a chat the viewer is in</td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*MessageHandler).Delete</code></p>
 </details>
-<details class="route" id="postMessagesConversationsByIdRead" data-search="post /messages/conversations/{id}/read mark as read as far as a message. the viewer&#39;s alone: nobody else is told.
+<details class="route" id="postMessagesChatsByIdRead" data-search="post /messages/chats/{id}/read mark as read as far as a message. the viewer&#39;s alone: nobody else is told.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
-<summary><span class="method post">POST</span> <code class="path">/messages/conversations/{id}/read</code> <span class="summary">Mark as read</span></summary>
+<summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/read</code> <span class="summary">Mark as read</span></summary>
 <div class="description"><p>As far as a message. The viewer&#39;s alone: nobody else is told.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes</h4>
@@ -7130,7 +7310,59 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).MarkRead</code></p>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).MarkRead</code></p>
+</details>
+<details class="route" id="getMessagesInvitesByCode" data-search="get /messages/invites/{code} what an invite link shows the chat&#39;s name, if any, and how many are in it, never who; and where the viewer stands. its id only once they are in it.
+
+who may call it: somebody signed in, with a token that carries `messages:read`.">
+<summary><span class="method get">GET</span> <code class="path">/messages/invites/{code}</code> <span class="summary">What an invite link shows</span></summary>
+<div class="description"><p>The chat&#39;s name, if any, and how many are in it, never who; and where the viewer stands. Its id only once they are in it.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>code</code> <span class="required">required</span></td><td>path</td><td>string</td><td> At most 32 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.InviteResponse">message.InviteResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>no chat has this link</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).InviteRead</code></p>
+</details>
+<details class="route" id="postMessagesInvitesByCodeJoin" data-search="post /messages/invites/{code}/join ask to join a chat by its invite link: the viewer asks, and an admin accepts them, or not; they read nothing of it until then. somebody asked to be in it already is in it from now. counted with the chats begun, 20 an hour.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/invites/{code}/join</code> <span class="summary">Ask to join a chat</span></summary>
+<div class="description"><p>By its invite link: the viewer asks, and an admin accepts them, or not; they read nothing of it until then. Somebody asked to be in it already is in it from now. Counted with the chats begun, 20 an hour.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>code</code> <span class="required">required</span></td><td>path</td><td>string</td><td> At most 32 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.InviteResponse">message.InviteResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>no chat has this link</td></tr>
+<tr><td class="status s4">422</td><td>full<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the viewer began or asked to join 20 chats in the last hour</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).InviteJoin</code></p>
 </details>
 <details class="route" id="getMessagesSettings" data-search="get /messages/settings who may message the viewer, and whether their messages go in downloads who may call it: somebody signed in, with a token that carries `messages:read`.">
 <summary><span class="method get">GET</span> <code class="path">/messages/settings</code> <span class="summary">Who may message the viewer, and whether their messages go in downloads</span></summary>
@@ -7145,18 +7377,18 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*SettingsHandler).Read</code></p>
 </details>
-<details class="route" id="putMessagesSettings" data-search="put /messages/settings choose who may message the viewer, and whether their messages go in downloads `allow`, `in_downloads` or both; what is left out stays as it was, and with neither the answer is 400. conversations they are in already stay as they are. `in_downloads` lets the messages they write go in the downloads of the others in their conversations; it is false, and they are left out there, unless they say so.
+<details class="route" id="putMessagesSettings" data-search="put /messages/settings choose who may message the viewer, and whether their messages go in downloads `allow`, `in_downloads` or both; what is left out stays as it was, and with neither the answer is 400. chats they are in already stay as they are. `in_downloads` lets the messages they write go in the downloads of the others in their chats; it is false, and they are left out there, unless they say so.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
 <summary><span class="method put">PUT</span> <code class="path">/messages/settings</code> <span class="summary">Choose who may message the viewer, and whether their messages go in downloads</span></summary>
-<div class="description"><p><code>allow</code>, <code>in_downloads</code> or both; what is left out stays as it was, and with neither the answer is 400. Conversations they are in already stay as they are. <code>in_downloads</code> lets the messages they write go in the downloads of the others in their conversations; it is false, and they are left out there, unless they say so.</p></div>
+<div class="description"><p><code>allow</code>, <code>in_downloads</code> or both; what is left out stays as it was, and with neither the answer is 400. Chats they are in already stay as they are. <code>in_downloads</code> lets the messages they write go in the downloads of the others in their chats; it is false, and they are left out there, unless they say so.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes, as <code>application/json</code></h4>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>allow</code></td><td>string</td><td><code>following</code>, people they follow (the default); <code>following_followers</code>, and their followers; <code>anyone</code>; or <code>nobody</code>. Anybody else&#39;s message waits as a request, but with <code>nobody</code>. One of <code>following</code>, <code>following_followers</code>, <code>anyone</code>, <code>nobody</code>.</td></tr>
-<tr><td><code>in_downloads</code></td><td>boolean</td><td>Whether the messages they write go in the downloads of the others in their conversations; false, the default, leaves them out there.</td></tr>
+<tr><td><code>in_downloads</code></td><td>boolean</td><td>Whether the messages they write go in the downloads of the others in their chats; false, the default, leaves them out there.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -7170,11 +7402,11 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*SettingsHandler).Edit</code></p>
 </details>
-<details class="route" id="getMessagesUnread" data-search="get /messages/unread what waits how many conversations have a message the viewer has not read, and how many requests wait for them.
+<details class="route" id="getMessagesUnread" data-search="get /messages/unread what waits how many chats have a message the viewer has not read, how many requests wait for them, and how many people ask to join the chats they are an admin of.
 
 who may call it: somebody signed in, with a token that carries `messages:read`.">
 <summary><span class="method get">GET</span> <code class="path">/messages/unread</code> <span class="summary">What waits</span></summary>
-<div class="description"><p>How many conversations have a message the viewer has not read, and how many requests wait for them.</p></div>
+<div class="description"><p>How many chats have a message the viewer has not read, how many requests wait for them, and how many people ask to join the chats they are an admin of.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
 <h4>Answers</h4>
 <table class="answers">
@@ -7184,7 +7416,7 @@ who may call it: somebody signed in, with a token that carries `messages:read`."
 <tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
 </tbody>
 </table>
-<p class="handler">Answered by <code>message/cmd/api/handlers.(*ConversationHandler).Unread</code></p>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).Unread</code></p>
 </details>
 </section>
 <section id="recommendation-service" class="service">
@@ -15235,7 +15467,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>details</code></td><td>string</td><td>What the reporter adds in their own words. Needed where the reason says so. At most 1000 characters.</td></tr>
 <tr><td><code>forward</code></td><td>boolean</td><td>Forward sends it on as well, to the server of the post or profile reported, when it is from another server (roadmap row 177).</td></tr>
-<tr><td><code>messages</code></td><td><a href="#schema-abusereport.MessagesPicked">abusereport.MessagesPicked</a></td><td>The messages reported, with a person as the target: the ones picked, all theirs, in one conversation the reporter is in (anahita-web row 123). The five before them go with them.</td></tr>
+<tr><td><code>messages</code></td><td><a href="#schema-abusereport.MessagesPicked">abusereport.MessagesPicked</a></td><td>The messages reported, with a person as the target: the ones picked, all theirs, in one chat the reporter is in (anahita-web row 123). The five before them go with them.</td></tr>
 <tr><td><code>reason_key</code> <span class="required">always</span></td><td>string</td><td>Why, by the reason&#39;s key (GET /abuse-reports/reasons). At most 64 characters.</td></tr>
 <tr><td><code>rule</code></td><td>string</td><td>With reason_key &#34;rule&#34;: the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the server&#39;s, or the group or event the reported thing belongs to (roadmap row 102, part 6). At most 100 characters.</td></tr>
 <tr><td><code>rule_profile_id</code></td><td>integer</td><td> At least 0.</td></tr>
@@ -15269,7 +15501,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>details</code></td><td>string</td><td>What the reporter adds in their own words. Needed where the reason says so. At most 1000 characters.</td></tr>
 <tr><td><code>forward</code></td><td>boolean</td><td>Forward sends it on as well, to the server of the post or profile reported, when it is from another server (roadmap row 177).</td></tr>
-<tr><td><code>messages</code></td><td><a href="#schema-abusereport.MessagesPicked">abusereport.MessagesPicked</a></td><td>The messages reported, with a person as the target: the ones picked, all theirs, in one conversation the reporter is in (anahita-web row 123). The five before them go with them.</td></tr>
+<tr><td><code>messages</code></td><td><a href="#schema-abusereport.MessagesPicked">abusereport.MessagesPicked</a></td><td>The messages reported, with a person as the target: the ones picked, all theirs, in one chat the reporter is in (anahita-web row 123). The five before them go with them.</td></tr>
 <tr><td><code>reason_key</code> <span class="required">always</span></td><td>string</td><td>Why, by the reason&#39;s key (GET /abuse-reports/reasons). At most 64 characters.</td></tr>
 <tr><td><code>rule</code></td><td>string</td><td>With reason_key &#34;rule&#34;: the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the server&#39;s, or the group or event the reported thing belongs to (roadmap row 102, part 6). At most 100 characters.</td></tr>
 <tr><td><code>rule_profile_id</code></td><td>integer</td><td> At least 0.</td></tr>
@@ -16790,13 +17022,13 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-abusereport.MessagesPicked" data-search="abusereport.messagespicked conversation_id ids">
+<div class="route schema" id="schema-abusereport.MessagesPicked" data-search="abusereport.messagespicked chat_id ids">
 <h3>abusereport.MessagesPicked</h3>
 <p>The messages a person picked to report.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>conversation_id</code> <span class="required">always</span></td><td>integer</td><td>The conversation.</td></tr>
+<tr><td><code>chat_id</code> <span class="required">always</span></td><td>integer</td><td>The chat.</td></tr>
 <tr><td><code>ids</code> <span class="required">always</span></td><td>list of integer or null</td><td>The messages, at most 10.</td></tr>
 </tbody>
 </table>
@@ -18823,31 +19055,67 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.ConversationResponse" data-search="message.conversationresponse created_at id last_message network people state unread updated_at">
-<h3>message.ConversationResponse</h3>
-<p>A conversation, as the viewer sees it.</p>
+<div class="route schema" id="schema-message.ChatResponse" data-search="message.chatresponse created_at direct followers id invite_code last_message name network role state unread updated_at">
+<h3>message.ChatResponse</h3>
+<p>A chat, as the viewer sees it.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td></td></tr>
+<tr><td><code>direct</code> <span class="required">always</span></td><td>boolean</td><td>Whether it is a chat of two, to which nobody is added.</td></tr>
+<tr><td><code>followers</code> <span class="required">always</span></td><td>list of <a href="#schema-message.FollowerResponse">message.FollowerResponse</a> or null</td><td>Everybody else in it, and those asked to be; those asking to join by its invite link only for its admins.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>invite_code</code></td><td>string</td><td>Its invite link&#39;s code, for its admins, when it has one.</td></tr>
 <tr><td><code>last_message</code></td><td><a href="#schema-message.MessageResponse">message.MessageResponse</a></td><td>Its newest message the viewer may see.</td></tr>
+<tr><td><code>name</code></td><td>string</td><td>Its name, given by an admin; left out when it has none.</td></tr>
 <tr><td><code>network</code> <span class="required">always</span></td><td>string</td><td>The network it is on: <code>activitypub</code>, here and the fediverse, or <code>atproto</code>, Bluesky.</td></tr>
-<tr><td><code>people</code> <span class="required">always</span></td><td>list of <a href="#schema-ActorBrief">ActorBrief</a> or null</td><td>Everybody else in it, but those who left.</td></tr>
+<tr><td><code>role</code> <span class="required">always</span></td><td>string</td><td>The viewer&#39;s role in it: <code>admin</code> or <code>follower</code>.</td></tr>
 <tr><td><code>state</code> <span class="required">always</span></td><td>string</td><td>Where the viewer stands in it: <code>accepted</code>, or <code>request</code>, waiting for them to accept.</td></tr>
 <tr><td><code>unread</code> <span class="required">always</span></td><td>boolean</td><td>Whether it has a message from somebody else the viewer has not read.</td></tr>
 <tr><td><code>updated_at</code></td><td>time</td><td>When its newest message was written.</td></tr>
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.MessageResponse" data-search="message.messageresponse author_id conversation_id created_at id post text">
+<div class="route schema" id="schema-message.FollowerResponse" data-search="message.followerresponse alias avatar_urls id name role state type verified verified_domain">
+<h3>message.FollowerResponse</h3>
+<p>Somebody in a chat.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>alias</code></td><td>string</td><td>A profile&#39;s handle (<code>ana</code>, or <code>ana@social.example</code> for somebody on another server), or a hashtag&#39;s name.</td></tr>
+<tr><td><code>avatar_urls</code></td><td>map of <a href="#schema-Image">Image</a></td><td>Its picture, in each size there is: <code>small</code>, <code>medium</code>, <code>large</code>, <code>square</code>.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
+<tr><td><code>name</code></td><td>string</td><td>A profile&#39;s name, or a post&#39;s title where it has one.</td></tr>
+<tr><td><code>role</code> <span class="required">always</span></td><td>string</td><td><code>admin</code> or <code>follower</code>.</td></tr>
+<tr><td><code>state</code> <span class="required">always</span></td><td>string</td><td><code>accepted</code>; <code>request</code>, asked and not yet answered; or <code>asking</code>, asking to join by the invite link.</td></tr>
+<tr><td><code>type</code> <span class="required">always</span></td><td>string</td><td>What kind of thing it is: <code>node.actor.&lt;service&gt;.person.v1</code>, <code>...group.v1</code>, <code>...event.v1</code>, or a post&#39;s kind.</td></tr>
+<tr><td><code>verified</code></td><td>boolean</td><td>Whether the profile proved it holds a domain, by a TXT record.</td></tr>
+<tr><td><code>verified_domain</code></td><td>string</td><td>The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.InviteResponse" data-search="message.inviteresponse chat_id code followers name state">
+<h3>message.InviteResponse</h3>
+<p>A chat&#39;s invite link: its code, for whoever makes it, or what the link shows whoever opens it.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>chat_id</code></td><td>integer</td><td>The chat&#39;s id, for its admin; for whoever opens the link, only once they are in it.</td></tr>
+<tr><td><code>code</code></td><td>string</td><td>The code, in the link the app makes of it.</td></tr>
+<tr><td><code>followers</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>name</code></td><td>string</td><td>What the link shows whoever opens it: its name, if any, and how many are in it; never who.</td></tr>
+<tr><td><code>state</code></td><td>string</td><td>Where whoever opens it stands: &#34;&#34; when not in it, <code>asking</code>, or <code>accepted</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.MessageResponse" data-search="message.messageresponse author_id chat_id created_at id post text">
 <h3>message.MessageResponse</h3>
 <p>One message.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>author_id</code> <span class="required">always</span></td><td>integer</td><td>Who wrote it.</td></tr>
-<tr><td><code>conversation_id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>chat_id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td></td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
 <tr><td><code>post</code></td><td><a href="#schema-message.SharedPost">message.SharedPost</a></td><td>The post it shares, by id and kind: read by each reader with their own permissions, through the post&#39;s own route.</td></tr>
@@ -18884,7 +19152,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>allow</code> <span class="required">always</span></td><td>string</td><td>Their choice.</td></tr>
 <tr><td><code>choices</code> <span class="required">always</span></td><td>list of string or null</td><td>Every choice, in the order they are offered.</td></tr>
-<tr><td><code>in_downloads</code> <span class="required">always</span></td><td>boolean</td><td>Whether the messages they write go in the downloads of the others in their conversations; false unless they said so.</td></tr>
+<tr><td><code>in_downloads</code> <span class="required">always</span></td><td>boolean</td><td>Whether the messages they write go in the downloads of the others in their chats; false unless they said so.</td></tr>
 </tbody>
 </table>
 </div>
@@ -18899,13 +19167,14 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.UnreadResponse" data-search="message.unreadresponse conversations requests">
+<div class="route schema" id="schema-message.UnreadResponse" data-search="message.unreadresponse asking chats requests">
 <h3>message.UnreadResponse</h3>
 <p>What waits for the viewer.</p>
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
-<tr><td><code>conversations</code> <span class="required">always</span></td><td>integer</td><td>Conversations with a message they have not read. At least 0.</td></tr>
+<tr><td><code>asking</code> <span class="required">always</span></td><td>integer</td><td>People asking to join, by its invite link, the chats they are an admin of. At least 0.</td></tr>
+<tr><td><code>chats</code> <span class="required">always</span></td><td>integer</td><td>Chats with a message they have not read. At least 0.</td></tr>
 <tr><td><code>requests</code> <span class="required">always</span></td><td>integer</td><td>Requests waiting for them to accept or decline. At least 0.</td></tr>
 </tbody>
 </table>

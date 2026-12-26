@@ -1,40 +1,57 @@
-// Package entities is what message-service keeps: conversations, who is
-// in them, their messages, and who may message whom.
+// Package entities is what message-service keeps: chats, their
+// followers, their messages, and who may message whom.
 package entities
 
-import "time"
+import (
+	"time"
 
-// Conversation is between two people, or a few, on one network.
-type Conversation struct {
+	"message/constants"
+)
+
+// Chat is between two people, or a few, on one network: a group in
+// waiting, kept here until it becomes one (plans/direct-messages.md,
+// Part 3).
+type Chat struct {
 	ID      int64
 	Network string
+	// A chat of two, begun with one other person: nobody is added to it.
+	Direct bool
+	// Its name, given by an admin; "" for none.
+	Name string
 	// Its own key, sealed under the server's key, and which server key
 	// that was (anahita-libs/crypt).
 	SealedKey  string
 	KeyVersion string
 	StartedBy  int64
+	// Its invite link's code, and the admin who made it; "" and 0 for
+	// none.
+	InviteCode string
+	InviteBy   int64
 	// Its newest message; 0 and zero before the first.
 	LastMessageID int64
 	LastMessageAt time.Time
 	CreatedAt     time.Time
-	// Everybody in it, whatever their state.
-	Members []*Member
+	// Its followers, whatever their state.
+	Followers []*Follower
 }
 
-// Member is somebody in a conversation, and where they stand in it.
-type Member struct {
-	ConversationID int64
-	PersonID       int64
-	// constants.StateAccepted, StateRequest, StateDeclined or StateLeft.
+// Follower is somebody in a chat, and where they stand in it.
+type Follower struct {
+	ChatID   int64
+	PersonID int64
+	// constants.RoleAdmin or RoleFollower.
+	Role string
+	// constants.StateAccepted, StateRequest, StateAsking, StateDeclined,
+	// StateLeft or StateRemoved.
 	State string
 	// The newest message they read: theirs alone.
 	LastReadID int64
 	JoinedAt   time.Time
 }
 
-// Member is the given person's place in it, or nil.
-func (c *Conversation) Member(personID int64) *Member {
-	for _, m := range c.Members {
+// Follower is the given person's place in it, or nil.
+func (c *Chat) Follower(personID int64) *Follower {
+	for _, m := range c.Followers {
 		if m.PersonID == personID {
 			return m
 		}
@@ -42,10 +59,28 @@ func (c *Conversation) Member(personID int64) *Member {
 	return nil
 }
 
+// IsAdmin says whether the given person is one of its admins, in it.
+func (c *Chat) IsAdmin(personID int64) bool {
+	f := c.Follower(personID)
+	return f != nil && f.Role == constants.RoleAdmin && f.State == constants.StateAccepted
+}
+
+// Present is how many are in it, or asked to be, or asking: those its
+// limit counts.
+func (c *Chat) Present() int {
+	n := 0
+	for _, f := range c.Followers {
+		if constants.Present(f.State) {
+			n++
+		}
+	}
+	return n
+}
+
 // PersonIDs is everybody in it, whatever their state.
-func (c *Conversation) PersonIDs() []int64 {
-	ids := make([]int64, 0, len(c.Members))
-	for _, m := range c.Members {
+func (c *Chat) PersonIDs() []int64 {
+	ids := make([]int64, 0, len(c.Followers))
+	for _, m := range c.Followers {
 		ids = append(ids, m.PersonID)
 	}
 	return ids
@@ -53,10 +88,10 @@ func (c *Conversation) PersonIDs() []int64 {
 
 // Message is one message, as stored: its body sealed.
 type Message struct {
-	ID             int64
-	ConversationID int64
-	AuthorID       int64
-	// What seals Body: constants.SealConversation.
+	ID       int64
+	ChatID   int64
+	AuthorID int64
+	// What seals Body: constants.SealChat.
 	Seal      string
 	Body      []byte
 	CreatedAt time.Time

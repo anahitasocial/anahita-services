@@ -103,7 +103,7 @@ type Builder struct {
 	Site site.Addresses
 	// The site's name, for the page's heading.
 	SiteName string
-	// Where their conversations are read from; nil for none (anahita-web
+	// Where their chats are read from; nil for none (anahita-web
 	// row 123).
 	Messages MessageSource
 	// Asked now and then: true to give up.
@@ -115,7 +115,7 @@ type Builder struct {
 type Summary struct {
 	Posts int
 	Files int
-	// Messages, theirs and those of the others in their conversations.
+	// Messages, theirs and those of the others in their chats.
 	Messages int
 	// Files a post names that storage did not have. Left out, and counted,
 	// so that one missing picture does not cost somebody their archive.

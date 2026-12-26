@@ -318,18 +318,19 @@ five, under Profiles.
    6. [The parts](imports.md#the-parts)
    7. [Where the code is](imports.md#where-the-code-is)
    8. [What is not built](imports.md#what-is-not-built)
-7. [Messages](messages.md) — conversations between people on this server: who may message whom, requests, and how they are kept encrypted
+7. [Messages](messages.md) — chats between people on this server: who may message whom, requests, admins and the invite link, and how they are kept encrypted
    1. [Who may message whom](messages.md#who-may-message-whom)
-   2. [Conversations and requests](messages.md#conversations-and-requests)
-   3. [What a message holds](messages.md#what-a-message-holds)
-   4. [Kept encrypted](messages.md#kept-encrypted)
-   5. [Reading, leaving and deleting](messages.md#reading-leaving-and-deleting)
-   6. [Blocks](messages.md#blocks)
-   7. [Reports](messages.md#reports)
-   8. [Downloads and purging](messages.md#downloads-and-purging)
-   9. [A server without messages](messages.md#a-server-without-messages)
-   10. [Limits and settings](messages.md#limits-and-settings)
-   11. [Where the code is](messages.md#where-the-code-is)
+   2. [Chats and requests](messages.md#chats-and-requests)
+   3. [Admins, and the invite link](messages.md#admins-and-the-invite-link)
+   4. [What a message holds](messages.md#what-a-message-holds)
+   5. [Kept encrypted](messages.md#kept-encrypted)
+   6. [Reading, leaving and deleting](messages.md#reading-leaving-and-deleting)
+   7. [Blocks](messages.md#blocks)
+   8. [Reports](messages.md#reports)
+   9. [Downloads and purging](messages.md#downloads-and-purging)
+   10. [A server without messages](messages.md#a-server-without-messages)
+   11. [Limits and settings](messages.md#limits-and-settings)
+   12. [Where the code is](messages.md#where-the-code-is)
 
 ### Posts
 
@@ -652,7 +653,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 | [Pictures, GIFs, videos and sounds in a thread's notes](plans/done/thread-media.md) | 143 | done 2026-11-09: photos in any note, set in the thread's own transaction (2026-11-08); a GIF, a video or a sound in any note, the notes after it kept with its upload and made by the worker once it is ready |
 | [Short posts of 500 characters](plans/done/short-posts.md) | 144 | done 2026-11-08: 500 for every short post, articles, topics and events keeping 8,000; a link counted as 23, and shortened for Bluesky; a count like Bluesky's |
 | [What a site offers](plans/done/instance-features.md) | 139 | done 2026-11-18; its first part built 2026-11-09: instance.json, the kinds of profile and post a server offers; lists' layouts and the tutorials later |
-| [Direct messages, and being found on the fediverse](plans/direct-messages.md) | 123 | planned 2026-11-03, again 2026-12-24: a message-service, with the fediverse and Bluesky as its adapters, one network for each conversation; every message kept encrypted under this server's key; encrypted end to end between people on Anahita when an operator asks for it; Sup left out |
+| [Direct messages, and being found on the fediverse](plans/direct-messages.md) | 123 | planned 2026-11-03, again 2026-12-24 and 2026-12-25: a message-service, with the fediverse and Bluesky as its adapters, one network for each chat; a chat a group in waiting, kept apart from the graph until it becomes a group; every message kept encrypted under this server's key; encrypted end to end between people on Anahita when an operator asks for it; Sup left out |
 | [A server's numbers and cost](plans/public-numbers.md) | 171 | planned 2026-11-22: `make stats` for the operator, what the server holds and handles beside what it costs; then a page a server may show, to the public, members or administrators |
 | [Moving: who you follow, your followers, and your posts](plans/done/moving.md) | 124 | done 2026-11-18: parts 1 to 3 built 2026-11-08 (lists in and out; following somebody who moved; moving one's own account); part 4, posts, is row 160 of its own; brought forward 2026-11-08, with blocks, mutes and saved posts, from a download or a single CSV; planned 2026-11-03: following out and in as Mastodon's CSV, heeding others' moves, moving oneself between Anahitas and with Mastodon with a signpost left behind, then posts between Anahitas |
 | [Muting profiles](plans/done/muting.md) | 133 | done 2026-11-08: a mute hides somebody's posts, reposts and replies from the person who muted, everywhere but their own profile, and their notifications by a tick; for a day, a week, a month or until unmuted; nobody told, nothing sent; Mute in a person's menu and on what they posted, Settings › Privacy › Muted |

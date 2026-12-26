@@ -124,7 +124,7 @@ auth-service, with an appeal made at sign-in
 `message-service` answers there abuse-report-service, with the messages
 somebody reports ([Messages](messages.md#reports)), at
 `MESSAGE_INTERNAL_HOST`, `message-service` unless set; so does
-`import-export-worker`, for the conversations in a download. With
+`import-export-worker`, for the chats in a download. With
 `GRPC_TLS` off they answer plain HTTP there. Their certificates name them, and the
 development certificate is made again by `scripts/grpc-certs-init.sh` when
 it does not name every service.
@@ -350,14 +350,14 @@ which cannot take a report of messages without them.
 | `OAUTH_SEED_CLIENT_PATH` | First-party clients seeded at first boot. See [Seeding clients](oauth.md#seeding-clients) |
 | `OAUTH_KEY_LIFETIME_DAYS` | Optional, not in `docker-compose.yml`. Signing key rotation, default `90` |
 | `CRYPT_BACKEND` | Encryption of secrets at rest: `local` (default) or `kms` |
-| `CRYPT_LOCAL_KEY` | Key for `local`: exactly 32 characters. Keep it out of the database and its backups. activitypub-service keeps every person's signing key under it too, message-service each conversation's key ([Messages](messages.md#kept-encrypted)), and atproto-service the Bluesky tokens of connected accounts, so both must be given the same value: see [Federation](federation.md#signing-keys-and-signed-requests) |
+| `CRYPT_LOCAL_KEY` | Key for `local`: exactly 32 characters. Keep it out of the database and its backups. activitypub-service keeps every person's signing key under it too, message-service each chat's key ([Messages](messages.md#kept-encrypted)), and atproto-service the Bluesky tokens of connected accounts, so both must be given the same value: see [Federation](federation.md#signing-keys-and-signed-requests) |
 | `AWS_KMS_KEY_ID` | Key for `kms` |
 | `CRYPT_KMS_REGION` | Region of that KMS key. Optional: defaults to the AWS region in the environment (`AWS_DEFAULT_REGION`) |
 | `MAX_DB_CONNECTIONS` | Optional database pool size |
 
 **What is encrypted at rest.** Two-factor (TOTP) secrets, the private half
 of a locally stored token signing key, and messages, under a key for each
-conversation. Both use `CRYPT_BACKEND`. With the
+chat. Both use `CRYPT_BACKEND`. With the
 signing key sealed, reading the database is not enough to mint tokens: the
 reader also needs `CRYPT_LOCAL_KEY` (or access to the KMS key).
 
@@ -369,7 +369,7 @@ signing key and refuses to start, and existing TOTP secrets become unreadable.
 To recover sign-in, delete the rows in `oauth_signing_keys` and restart: a new
 key is created, and everybody signs in again. People with two-factor turned on
 need it reset by an administrator. Messages are lost with the key: no
-conversation can be opened again.
+chat can be opened again.
 
 ## Storage
 

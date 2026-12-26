@@ -16,7 +16,7 @@ func NewServices(config *config.Config) *Services {
 }
 
 type Services struct {
-	// The people in a conversation: who they are, and their pictures.
+	// The people in a chat: who they are, and their pictures.
 	ActorsGRPC services.ActorsGRPCInterface
 	FilesGRPC  services.FilesGRPCInterface
 	// Whether somebody may see a post they share.

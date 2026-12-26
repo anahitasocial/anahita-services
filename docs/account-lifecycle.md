@@ -93,9 +93,8 @@ underneath either:
 8. the invitations it sent that nobody used, and the signup request it began
    as, where signing up needed approval;
 9. the abuse reports it filed;
-10. every message it wrote, for everybody, its place in each conversation,
-    and its settings for messages; a conversation with nobody left in it
-    goes too ([Messages](messages.md#downloads-and-purging)).
+10. every message it wrote, for everybody, its place in each chat, and
+    its settings for messages; a chat with nobody left in it goes too ([Messages](messages.md#downloads-and-purging)).
 
 The numbers other people see are counted again afterwards: the follower and
 following counts of everybody it was connected to, and the like, reply and

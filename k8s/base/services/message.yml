@@ -1,5 +1,5 @@
 # message-service: direct messages between people here, each kept
-# encrypted under its conversation's own key. Optional: a server without it
+# encrypted under its chat's own key. Optional: a server without it
 # scales it to none and says so in instance.json (docs/messages.md).
 apiVersion: apps/v1
 kind: Deployment
@@ -129,7 +129,7 @@ spec:
                   name: anahita-config
                   key: AMQP_TLS_CA
                   optional: true
-            # MySQL: the conversations and their messages.
+            # MySQL: the chats and their messages.
             - name: DSN
               valueFrom:
                 secretKeyRef:
@@ -149,7 +149,7 @@ spec:
                   name: anahita-config
                   key: MYSQL_TLS_CA
                   optional: true
-            # The server's key, which seals each conversation's key: the
+            # The server's key, which seals each chat's key: the
             # same as auth-service's (docs/configuration.md).
             - name: CRYPT_BACKEND
               valueFrom:

@@ -162,7 +162,7 @@ func TestReportedMessagesComeBack(t *testing.T) {
 	mux.HandleFunc("POST "+MessagesPath, func(w http.ResponseWriter, r *http.Request) {
 		var asked MessagesAsked
 		_ = json.NewDecoder(r.Body).Decode(&asked)
-		switch asked.ConversationID {
+		switch asked.ChatID {
 		case 1:
 			AnswerExcerpt(w, Excerpt{AuthorID: 9, Messages: []ExcerptMessage{
 				{ID: 3, AuthorID: 9, Text: "Engage.", Picked: true},
@@ -179,29 +179,29 @@ func TestReportedMessagesComeBack(t *testing.T) {
 	client := &Client{http: &http.Client{Timeout: time.Second}, scheme: "http", port: port}
 	ctx := context.Background()
 
-	excerpt, err := client.Messages(ctx, host, MessagesAsked{ReporterID: 5, ConversationID: 1, MessageIDs: []int64{3}})
+	excerpt, err := client.Messages(ctx, host, MessagesAsked{ReporterID: 5, ChatID: 1, MessageIDs: []int64{3}})
 	if err != nil || excerpt.AuthorID != 9 || len(excerpt.Messages) != 1 || !excerpt.Messages[0].Picked {
 		t.Errorf("found: %+v %v", excerpt, err)
 	}
-	if _, err := client.Messages(ctx, host, MessagesAsked{ConversationID: 2}); !errors.Is(err, ErrMixed) {
+	if _, err := client.Messages(ctx, host, MessagesAsked{ChatID: 2}); !errors.Is(err, ErrMixed) {
 		t.Errorf("mixed: %v", err)
 	}
-	if _, err := client.Messages(ctx, host, MessagesAsked{ConversationID: 3}); !errors.Is(err, ErrNotFound) {
+	if _, err := client.Messages(ctx, host, MessagesAsked{ChatID: 3}); !errors.Is(err, ErrNotFound) {
 		t.Errorf("not found: %v", err)
 	}
 }
 
-// A person's conversations, and a page of messages, come back as asked.
-func TestConversationsComeBack(t *testing.T) {
+// A person's chats, and a page of messages, come back as asked.
+func TestChatsComeBack(t *testing.T) {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET "+ConversationsPath, func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET "+ChatsPath, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("person_id") != "5" || r.URL.Query().Get("offset") != "100" {
 			Answer(w, http.StatusNotFound, 0, "not_found")
 			return
 		}
-		AnswerJSON(w, []Conversation{{ID: 1, Network: "activitypub", People: []int64{9}}})
+		AnswerJSON(w, []Chat{{ID: 1, Network: "activitypub", People: []int64{9}}})
 	})
-	mux.HandleFunc("GET "+ConversationMessagesPath, func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET "+ChatMessagesPath, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("after") != "3" {
 			Answer(w, http.StatusBadGateway, 0, "failed")
 			return
@@ -214,18 +214,18 @@ func TestConversationsComeBack(t *testing.T) {
 	client := &Client{http: &http.Client{Timeout: time.Second}, scheme: "http", port: port}
 	ctx := context.Background()
 
-	list, err := client.Conversations(ctx, host, 5, 100, 100)
+	list, err := client.Chats(ctx, host, 5, 100, 100)
 	if err != nil || len(list) != 1 || list[0].People[0] != 9 {
-		t.Errorf("conversations: %+v %v", list, err)
+		t.Errorf("chats: %+v %v", list, err)
 	}
-	if _, err := client.Conversations(ctx, host, 6, 0, 100); !errors.Is(err, ErrNotFound) {
+	if _, err := client.Chats(ctx, host, 6, 0, 100); !errors.Is(err, ErrNotFound) {
 		t.Errorf("nobody: %v", err)
 	}
-	messages, err := client.ConversationMessages(ctx, host, 5, 1, 3, 100)
+	messages, err := client.ChatMessages(ctx, host, 5, 1, 3, 100)
 	if err != nil || len(messages) != 1 || !messages[0].Withheld {
 		t.Errorf("messages: %+v %v", messages, err)
 	}
-	if _, err := client.ConversationMessages(ctx, host, 5, 1, 0, 100); !errors.Is(err, ErrFailed) {
+	if _, err := client.ChatMessages(ctx, host, 5, 1, 0, 100); !errors.Is(err, ErrFailed) {
 		t.Errorf("failed: %v", err)
 	}
 }

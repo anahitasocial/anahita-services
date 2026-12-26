@@ -26,9 +26,9 @@ func NewRoutes(handler *handlers.Handlers, authorize echo.MiddlewareFunc) *Route
 // the descriptions: docs/api/message-service.json is made of them.
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("message-service", "Messages",
-		"Direct messages between people here: conversations of two, or of a few, each message "+
-			"kept encrypted under its conversation's own key (messages.md). Who may write to "+
-			"somebody is their choice; anybody else's message waits as a request.").Federates(apidoc.Here)
+		"Direct messages between people here: chats of two, or of up to 10 with admins and "+
+			"an invite link, each message kept encrypted under its chat's own key (messages.md). "+
+			"Who may write to somebody is their choice; anybody else's message waits as a request.").Federates(apidoc.Here)
 	api := doc.On(e)
 
 	// Every route needs a token, and the token the scope it names: no app
@@ -41,76 +41,177 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	h := r.handler
 	g := api.Group("messages", r.authorize)
 
-	// --- Conversations ---
+	// --- Chats ---
 
-	g.GET("/conversations", h.Conversation.Browse, canRead).
-		Summary("The viewer's conversations").
+	g.GET("/chats", h.Chat.Browse, canRead).
+		Summary("The viewer's chats").
 		Describe("Newest message first, each with the others in it and its newest message. "+
 			"`state=request` lists the requests waiting for the viewer instead.").
 		Viewer(apidoc.SignedIn).
 		Scope(read).
-		Takes(&handlers.ConversationsBrowseRequest{}).
-		Sends(http.StatusOK, responses.List[*handlers.ConversationResponse]{})
+		Takes(&handlers.ChatsBrowseRequest{}).
+		Sends(http.StatusOK, responses.List[*handlers.ChatResponse]{})
 
-	g.POST("/conversations", h.Conversation.Add, canWrite).
+	g.POST("/chats", h.Chat.Add, canWrite).
 		Summary("Write to people").
-		Describe("Begins a conversation with one to nine people here, with its first message; "+
-			"when there is one with exactly these people already, writes in it (200). Each is in "+
+		Describe("Begins a chat with one to nine people here, with its first message; the viewer "+
+			"is its first admin. With one person it is a chat of two, and when there is one "+
+			"between them already, writes in it (200); with more it may have a `name`. Each is in "+
 			"it or asked, by their own choice of who may message them: people they follow (the "+
 			"default), and their followers, anyone, or nobody. A block either way, or somebody "+
-			"who takes no messages, refuses the whole. 20 new conversations an hour.").
+			"who takes no messages, refuses the whole. 20 new chats an hour.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
-		Takes(&handlers.ConversationAddRequest{}).
-		Sends(http.StatusCreated, handlers.ConversationResponse{}).
-		Sends(http.StatusOK, handlers.ConversationResponse{}, "written in the conversation there is").
+		Takes(&handlers.ChatAddRequest{}).
+		Sends(http.StatusCreated, handlers.ChatResponse{}).
+		Sends(http.StatusOK, handlers.ChatResponse{}, "written in the chat there is").
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{},
-			handlers.RefusedPeople, handlers.RefusedLength, handlers.RefusedPost).
+			handlers.RefusedPeople, handlers.RefusedLength, handlers.RefusedPost, handlers.RefusedName).
 		Sends(http.StatusForbidden, responses.Refusal{}, handlers.RefusedCannotMessage).
-		Refuses(http.StatusTooManyRequests, "the viewer began 20 conversations in the last hour")
+		Refuses(http.StatusTooManyRequests, "the viewer began 20 chats in the last hour")
 
-	g.GET("/conversations/:id", h.Conversation.Read, canRead).
-		Summary("One conversation").
-		Describe("Without its messages, which are read with `GET /messages/conversations/{id}/messages`.").
+	g.GET("/chats/:id", h.Chat.Read, canRead).
+		Summary("One chat").
+		Describe("Without its messages, which are read with `GET /messages/chats/{id}/messages`.").
 		Viewer(apidoc.SignedIn).
 		Scope(read).
-		Takes(&handlers.ConversationRequest{}).
-		Sends(http.StatusOK, handlers.ConversationResponse{}).
+		Takes(&handlers.ChatRequest{}).
+		Sends(http.StatusOK, handlers.ChatResponse{}).
 		Refuses(http.StatusNotFound, "the viewer is not in it, or declined or left it")
 
-	g.POST("/conversations/:id/accept", h.Conversation.Accept, canWrite).
-		Summary("Accept a request").
-		Describe("The viewer is in the conversation from now, and is told of each message.").
+	g.PATCH("/chats/:id", h.Chat.Edit, canWrite).
+		Summary("Name a chat").
+		Describe("An admin's: `name`, up to 100 characters, or \"\" for none. A chat of two has none.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
-		Takes(&handlers.ConversationRequest{}).
+		Takes(&handlers.ChatEditRequest{}).
+		Sends(http.StatusOK, handlers.ChatResponse{}).
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedName, handlers.RefusedDirect).
+		Refuses(http.StatusForbidden, "the viewer is not one of its admins").
+		Refuses(http.StatusNotFound, "the viewer is not in it")
+
+	g.POST("/chats/:id/followers", h.Chat.FollowersAdd, canWrite).
+		Summary("Add people to a chat").
+		Describe("An admin's. People here, each in it or asked by their own choice of who may "+
+			"message them, as when a chat begins; and those asking to join by its invite link, "+
+			"who are in it from now. Those in it or asked already are left as they are. A chat "+
+			"has at most 10 people; one of two has nobody added: begin a new chat instead. Counted "+
+			"with the chats begun, 20 an hour.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.FollowersAddRequest{}).
+		Sends(http.StatusOK, handlers.ChatResponse{}).
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{},
+			handlers.RefusedPeople, handlers.RefusedFull, handlers.RefusedDirect).
+		Sends(http.StatusForbidden, responses.Refusal{}, handlers.RefusedCannotMessage).
+		Refuses(http.StatusNotFound, "the viewer is not in it").
+		Refuses(http.StatusTooManyRequests, "the viewer began or added to 20 chats in the last hour")
+
+	g.DELETE("/chats/:id/followers/:person_id", h.Chat.FollowerRemove, canWrite).
+		Summary("Take somebody out of a chat").
+		Describe("An admin's, for anybody in it, asked, or asking to join; one leaves oneself "+
+			"instead. Nothing more of it reaches them, and they are not told.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.FollowerRequest{}).
+		SendsNothing(http.StatusNoContent, "taken out").
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedDirect).
+		Refuses(http.StatusForbidden, "the viewer is not one of its admins").
+		Refuses(http.StatusConflict, "it is the viewer, who leaves instead").
+		Refuses(http.StatusNotFound, "the viewer is not in it, or the person is not")
+
+	g.PUT("/chats/:id/followers/:person_id/role", h.Chat.FollowerRole, canWrite).
+		Summary("Make somebody an admin, or a follower again").
+		Describe("An admin's, for somebody in it. A chat keeps at least one admin.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.RoleRequest{}).
+		Sends(http.StatusOK, handlers.ChatResponse{}).
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedDirect).
+		Refuses(http.StatusForbidden, "the viewer is not one of its admins").
+		Refuses(http.StatusConflict, "it would leave the chat with no admin").
+		Refuses(http.StatusNotFound, "the viewer is not in it, or the person is not")
+
+	g.POST("/chats/:id/invite", h.Chat.InviteAdd, canWrite).
+		Summary("Make a chat's invite link").
+		Describe("An admin's, in place of the link it had, which stops working. Whoever opens "+
+			"it asks to join, and an admin accepts them, or not. Its admins see the code with "+
+			"the chat.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.ChatRequest{}).
+		Sends(http.StatusCreated, handlers.InviteResponse{}).
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedDirect).
+		Refuses(http.StatusForbidden, "the viewer is not one of its admins").
+		Refuses(http.StatusNotFound, "the viewer is not in it")
+
+	g.DELETE("/chats/:id/invite", h.Chat.InviteDelete, canWrite).
+		Summary("End a chat's invite link").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.ChatRequest{}).
+		SendsNothing(http.StatusNoContent, "ended").
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedDirect).
+		Refuses(http.StatusForbidden, "the viewer is not one of its admins").
+		Refuses(http.StatusNotFound, "the viewer is not in it")
+
+	g.GET("/invites/:code", h.Chat.InviteRead, canRead).
+		Summary("What an invite link shows").
+		Describe("The chat's name, if any, and how many are in it, never who; and where the "+
+			"viewer stands. Its id only once they are in it.").
+		Viewer(apidoc.SignedIn).
+		Scope(read).
+		Takes(&handlers.InviteRequest{}).
+		Sends(http.StatusOK, handlers.InviteResponse{}).
+		Refuses(http.StatusNotFound, "no chat has this link")
+
+	g.POST("/invites/:code/join", h.Chat.InviteJoin, canWrite).
+		Summary("Ask to join a chat").
+		Describe("By its invite link: the viewer asks, and an admin accepts them, or not; they "+
+			"read nothing of it until then. Somebody asked to be in it already is in it from now. "+
+			"Counted with the chats begun, 20 an hour.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.InviteRequest{}).
+		Sends(http.StatusOK, handlers.InviteResponse{}).
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedFull).
+		Refuses(http.StatusNotFound, "no chat has this link").
+		Refuses(http.StatusTooManyRequests, "the viewer began or asked to join 20 chats in the last hour")
+
+	g.POST("/chats/:id/accept", h.Chat.Accept, canWrite).
+		Summary("Accept a request").
+		Describe("The viewer is in the chat from now, and is told of each message.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.ChatRequest{}).
 		SendsNothing(http.StatusNoContent, "accepted").
 		Refuses(http.StatusConflict, "it is not a request").
 		Refuses(http.StatusNotFound, "the viewer is not in it")
 
-	g.POST("/conversations/:id/decline", h.Conversation.Decline, canWrite).
+	g.POST("/chats/:id/decline", h.Chat.Decline, canWrite).
 		Summary("Decline a request").
 		Describe("Gone from the viewer's list, and nothing more of it reaches them. Whoever wrote "+
 			"is not told.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
-		Takes(&handlers.ConversationRequest{}).
+		Takes(&handlers.ChatRequest{}).
 		SendsNothing(http.StatusNoContent, "declined").
 		Refuses(http.StatusConflict, "it is not a request").
 		Refuses(http.StatusNotFound, "the viewer is not in it")
 
-	g.POST("/conversations/:id/leave", h.Conversation.Leave, canWrite).
-		Summary("Leave a conversation").
-		Describe("Nothing more of it reaches the viewer. Once nobody is in it, it is deleted, "+
-			"with its key, so that its messages can never be read again, in backups too.").
+	g.POST("/chats/:id/leave", h.Chat.Leave, canWrite).
+		Summary("Leave a chat").
+		Describe("Nothing more of it reaches the viewer. When the last admin leaves, the "+
+			"follower there longest becomes one. Once nobody is in it, it is deleted, with its "+
+			"key, so that its messages can never be read again, in backups too.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
-		Takes(&handlers.ConversationRequest{}).
+		Takes(&handlers.ChatRequest{}).
 		SendsNothing(http.StatusNoContent, "left").
 		Refuses(http.StatusConflict, "the viewer has not accepted it").
 		Refuses(http.StatusNotFound, "the viewer is not in it")
 
-	g.POST("/conversations/:id/read", h.Conversation.MarkRead, canWrite).
+	g.POST("/chats/:id/read", h.Chat.MarkRead, canWrite).
 		Summary("Mark as read").
 		Describe("As far as a message. The viewer's alone: nobody else is told.").
 		Viewer(apidoc.SignedIn).
@@ -119,18 +220,18 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		SendsNothing(http.StatusNoContent, "marked").
 		Refuses(http.StatusNotFound, "the viewer is not in it")
 
-	g.GET("/unread", h.Conversation.Unread, canRead).
+	g.GET("/unread", h.Chat.Unread, canRead).
 		Summary("What waits").
-		Describe("How many conversations have a message the viewer has not read, and how many "+
-			"requests wait for them.").
+		Describe("How many chats have a message the viewer has not read, how many requests "+
+			"wait for them, and how many people ask to join the chats they are an admin of.").
 		Viewer(apidoc.SignedIn).
 		Scope(read).
 		Sends(http.StatusOK, handlers.UnreadResponse{})
 
 	// --- Messages ---
 
-	g.GET("/conversations/:id/messages", h.Message.Browse, canRead).
-		Summary("A conversation's messages").
+	g.GET("/chats/:id/messages", h.Message.Browse, canRead).
+		Summary("A chat's messages").
 		Describe("Newest first, but those of anybody the viewer blocks; `before` a message's id "+
 			"for the page before it.").
 		Viewer(apidoc.SignedIn).
@@ -139,10 +240,10 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusOK, handlers.MessagesResponse{}).
 		Refuses(http.StatusNotFound, "the viewer is not in it")
 
-	g.POST("/conversations/:id/messages", h.Message.Add, canWrite).
-		Summary("Write in a conversation").
+	g.POST("/chats/:id/messages", h.Message.Add, canWrite).
+		Summary("Write in a chat").
 		Describe("Words, up to 1,000 characters, a post shared, or both. Answering a request "+
-			"accepts it. In a conversation of two, a block either way refuses it. 30 a minute.").
+			"accepts it. In a chat of two, a block either way refuses it. 30 a minute.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
 		Takes(&handlers.MessageAddRequest{}).
@@ -152,7 +253,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusNotFound, "the viewer is not in it").
 		Refuses(http.StatusTooManyRequests, "the viewer wrote 30 messages in the last minute")
 
-	g.DELETE("/conversations/:id/messages/:message_id", h.Message.Delete, canWrite).
+	g.DELETE("/chats/:id/messages/:message_id", h.Message.Delete, canWrite).
 		Summary("Delete a message").
 		Describe("One of the viewer's own, for everybody.").
 		Viewer(apidoc.SignedIn).
@@ -160,7 +261,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Takes(&handlers.MessageRequest{}).
 		SendsNothing(http.StatusNoContent, "deleted").
 		Refuses(http.StatusForbidden, "somebody else wrote it").
-		Refuses(http.StatusNotFound, "there is no such message in a conversation the viewer is in")
+		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer is in")
 
 	// --- Settings ---
 
@@ -173,9 +274,9 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	g.PUT("/settings", h.Settings.Edit, canWrite).
 		Summary("Choose who may message the viewer, and whether their messages go in downloads").
 		Describe("`allow`, `in_downloads` or both; what is left out stays as it was, and with "+
-			"neither the answer is 400. Conversations they are in already stay as they are. "+
+			"neither the answer is 400. Chats they are in already stay as they are. "+
 			"`in_downloads` lets the messages they write go in the downloads of the others in "+
-			"their conversations; it is false, and they are left out there, unless they say so.").
+			"their chats; it is false, and they are left out there, unless they say so.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
 		Takes(&handlers.SettingsEditRequest{}).

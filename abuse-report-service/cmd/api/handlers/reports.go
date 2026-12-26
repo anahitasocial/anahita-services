@@ -32,8 +32,8 @@ var reportLimit = ratelimit.Limit{Max: constants.ReportsPerHour, Window: time.Ho
 //
 //	POST /abuse-reports   { target_id, reason_key, details, rule, rule_profile_id, forward, messages }
 //
-// With messages, { conversation_id, ids }, the target is a person, and the
-// messages are theirs, picked in a conversation the reporter is in: those,
+// With messages, { chat_id, ids }, the target is a person, and the
+// messages are theirs, picked in a chat the reporter is in: those,
 // and the five before them, are copied into the report, sealed, for the
 // administrators (anahita-web row 123). Refused with
 // messages_not_applicable (400) for any other target or with forward, with
@@ -181,9 +181,9 @@ func (h *reportsHandler) reportedMessages(c echo.Context, req *requests.ReportAd
 		return "", http.StatusServiceUnavailable, ""
 	}
 	excerpt, err := h.Messages.Messages(c.Request().Context(), h.Config.MessageHost, servicecalls.MessagesAsked{
-		ReporterID:     reporterID,
-		ConversationID: req.Messages.ConversationID,
-		MessageIDs:     req.Messages.IDs,
+		ReporterID: reporterID,
+		ChatID:     req.Messages.ChatID,
+		MessageIDs: req.Messages.IDs,
 	})
 	switch {
 	case errors.Is(err, servicecalls.ErrNotFound):

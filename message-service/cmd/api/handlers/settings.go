@@ -32,7 +32,7 @@ func (h *SettingsHandler) Read(c echo.Context) error {
 }
 
 // Edit chooses who may message the viewer, whether their messages go in
-// other people's downloads, or both. Conversations they are in already
+// other people's downloads, or both. Chats they are in already
 // stay as they are.
 func (h *SettingsHandler) Edit(c echo.Context) error {
 	viewer := getViewer(c)
