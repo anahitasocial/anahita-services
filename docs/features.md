@@ -254,4 +254,4 @@ Every **no** and **planned** above, gathered for planning.
    missing replies; Diaspora; nomadic identity; Webmentions; ActivityPub's
    client-to-server API.
 9. **Apps:** push notifications; webhooks.
-11. **Running a server:** PostgreSQL; SQLite.
+10. **Running a server:** PostgreSQL; SQLite.
