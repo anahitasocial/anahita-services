@@ -22,7 +22,8 @@ Releases before v1.0.17 are described on GitHub, under
   leaving a chat on Bluesky are done on Bluesky too.
 - A chat with somebody on Bluesky begins in Messages, as the writer's own
   account, if Bluesky lets it: a chat of two, in their chat on Bluesky.
-  `GET /messages/people/{id}` asks Bluesky too, for a profile's Message.
+  `GET /messages/people/{id}` asks Bluesky too, for a profile's Message,
+  and `GET /messages/chats?with={id}` finds the chat with them.
   Somebody on Bluesky with anybody else is refused (422 `bluesky_alone`).
 
 ### Changed

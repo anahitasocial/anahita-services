@@ -20,7 +20,8 @@ type ChatsBrowseRequest struct {
 	Limit uint64 `query:"limit" validate:"omitempty,numeric,max=100"`
 	// A person's id: the viewer's chat of two with them alone, if there
 	// is one they have not left, whatever its state. For opening it from
-	// the person, before anything is written.
+	// the person, before anything is written. With somebody on Bluesky,
+	// their chat there.
 	With int64 `query:"with" validate:"omitempty,min=1"`
 }
 

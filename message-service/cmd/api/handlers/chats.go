@@ -64,11 +64,15 @@ func (h *ChatHandler) Browse(c echo.Context) error {
 }
 
 // browseWith is the viewer's chat of two with one person, as a list of
-// none or one: the chat Add would write in.
+// none or one: the chat Add would write in. With somebody on Bluesky it is
+// their chat on Bluesky, kept here, for nobody there is in any other.
 func (h *ChatHandler) browseWith(c echo.Context, viewer *an_entities.Viewer, personID int64) error {
 	ctx := c.Request().Context()
 	list := []*entities.Chat{}
 	chat, err := h.Chats.Direct(ctx, constants.NetworkActivityPub, viewer.ID, personID)
+	if err == nil && chat == nil {
+		chat, err = h.Chats.Direct(ctx, constants.NetworkATProto, viewer.ID, personID)
+	}
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)

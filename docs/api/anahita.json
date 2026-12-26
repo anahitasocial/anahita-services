@@ -33815,7 +33815,7 @@
             }
           },
           {
-            "description": "A person's id: the viewer's chat of two with them alone, if there is one they have not left, whatever its state. For opening it from the person, before anything is written.",
+            "description": "A person's id: the viewer's chat of two with them alone, if there is one they have not left, whatever its state. For opening it from the person, before anything is written. With somebody on Bluesky, their chat there.",
             "in": "query",
             "name": "with",
             "schema": {

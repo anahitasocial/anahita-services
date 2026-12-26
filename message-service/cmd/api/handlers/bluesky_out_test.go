@@ -348,3 +348,29 @@ func (c *bskyChoices) Allows(ctx context.Context, ids []int64) (map[int64]string
 	}
 	return allows, nil
 }
+
+func (s *bskyChats) Direct(_ context.Context, network string, a, b int64) (*entities.Chat, error) {
+	for _, chat := range s.chats {
+		if chat.Network == network && chat.Direct && chat.Follower(a) != nil && chat.Follower(b) != nil {
+			return chat, nil
+		}
+	}
+	return nil, nil
+}
+
+// THE RULE THIS GUARDS: the chat of two with somebody on Bluesky is found
+// by them, as with anybody, so that a profile's Message opens it.
+func TestTheChatWithSomebodyOnBlueskyIsFoundByThem(t *testing.T) {
+	b, _, _ := blueskyChatHere(t)
+	e := echo.New()
+	e.Validator = validators.NewRequestValidator(validator.New())
+	rec := httptest.NewRecorder()
+	c := e.NewContext(httptest.NewRequest(http.MethodGet, fmt.Sprintf("/?with=%d", holdenBsky), nil), rec)
+	viewer := an_entities.NewViewer()
+	viewer.ID = naomiHere
+	c.Set(an_constants.ViewerContextKey, viewer)
+	_ = (&ChatHandler{Env: b.h.Env}).Browse(c)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"total": 1`) && !strings.Contains(rec.Body.String(), `"total":1`) {
+		t.Errorf("%d %s", rec.Code, rec.Body.String())
+	}
+}
