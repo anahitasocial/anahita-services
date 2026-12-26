@@ -222,28 +222,42 @@ code and in what people read, and the people in it are its
     suggested to each other as people to follow (the user, 2026-12-25):
     `recommendation-service` asks `message-service`, inside the cluster.
     The chat is never given as the reason.
-17. **Becoming a group.** An admin may make a chat of this server's
-    people a group (the user, 2026-12-25). Its followers stay its
-    followers, its admins its admins, and its name and photo go with it.
-    1. **Told first, a day ahead.** Everybody in the chat is told in the
-       chat, and it changes 24 hours later (the user, 2026-12-25). Until
-       then any one follower may stop it, and anybody may leave, or take
-       their own messages out of what is kept.
-    2. **Kept or deleted.** The admin chooses what becomes of the
-       messages. Kept, they become one topic in the new group, the first
-       message, with the rest as its replies, each its own author's, in
-       order; seen by the group's followers and admins alone (`followers`),
-       with replies closed (`nobody`). They are made by the service, so a
-       message of 1,000 characters is kept whole as a reply. They are no
-       longer encrypted, as no post is, and the chat says so before.
-       Followers who join the group later read them too, and the chat says
-       that as well. Deleted, they go with the chat's key.
-    3. **The topic stays with the followers.** Its audience is set on the
-       topic itself, `followers`, so it stays so whatever becomes of the
-       group (the user, 2026-12-25): a post is never seen more widely than
-       its group, nor more widely than its own audience. Nobody can change
-       it, admins included, where any other post's audience can be.
-    4. **Private, and kept so.** The group can be seen by its followers
+17. **Becoming a group.** A chat of this server's people may become a
+    group, through steps the admins are walked through (the user,
+    2026-12-25). It is a choice, seldom made: most chats stay chats, and
+    nothing in a chat leads towards it. Its followers stay its followers,
+    its admins its admins.
+    1. **Asked.** An admin asks for it from the chat's menu, and chooses
+       there what becomes of the messages (step 3), so that everybody
+       knows before they are asked to agree.
+    2. **A day to stop it.** Everybody in the chat is told in the chat,
+       with what becomes of the messages, and nothing changes for 24 hours
+       (the user, 2026-12-25). Until then any one follower may stop it,
+       and anybody may leave, or take their own messages out of what is
+       kept. When the day has passed, the admins are told in the chat that
+       they may go on; if none does within seven days, it lapses, and is
+       asked for again, since the chat's followers may have changed.
+    3. **Kept or deleted.** Kept, the messages become one topic in the new
+       group, the first message, with the rest as its replies, each its
+       own author's, in order; seen by the group's followers and admins
+       alone (`followers`), with replies closed (`nobody`). They are made
+       by the service, so a message of 1,000 characters is kept whole as a
+       reply. They are no longer encrypted, as no post is, and the chat
+       says so before. Followers who join the group later read them too,
+       and the chat says that as well. Deleted, they go with the chat's
+       key. The topic's audience is set on the topic itself, so it stays
+       with the followers whatever becomes of the group (the user,
+       2026-12-25): a post is never seen more widely than its group, nor
+       than its own audience. Nobody can change it, admins included, where
+       any other post's audience can be.
+    4. **Its steps.** One admin goes on, through the steps of making a
+       group, mobile first, as the composer's, with what the chat has
+       filled in already: its name and photo, then a cover photo, what it
+       is about, a link, and whatever else making a group asks, each
+       changed or kept. Who can see it is shown, not asked: its followers
+       alone (step 5). Cancel leaves it a chat, asked for again from
+       step 1. Create makes it a group, from that moment treated as one.
+    5. **Private, and kept so.** The group can be seen by its followers
        alone (`followers`), and it stays so: making it public would show
        its followers to people they never chose, so it needs their
        consent, asked in a way of its own for groups, not yet designed.
@@ -251,9 +265,9 @@ code and in what people read, and the people in it are its
        stays out of search and suggestions for anybody who does not follow
        it, as every followers-only group does, with nothing new to build
        (the user, 2026-12-25).
-    5. **Then the graph.** Only now is it a profile: the group is made in
-       the graph, its follows and admins with it, and the chat is gone
-       from `message-service`, its key with it.
+    6. **Then the graph.** Only at Create is it a profile: the group is
+       made in the graph, its follows and admins with it, and the chat is
+       gone from `message-service`, its key with it.
 18. **To be decided:** an event from a chat, its followers invited to it
     (the user, 2026-12-25). A private group that federates, or is seen as
     a chat on other servers: a roadmap row of its own, after phase 2. Who
