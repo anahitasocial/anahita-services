@@ -289,9 +289,9 @@ type ReactionResponse struct {
 	Emoji    string `json:"emoji"`
 }
 
-// ReactRequest reacts to a message with one emoji, in place of the one the
-// viewer had.
-type ReactRequest struct {
+// ReactionAddRequest reacts to a message with one emoji, in place of the
+// one the viewer had.
+type ReactionAddRequest struct {
 	ID        int64  `param:"id" validate:"required,numeric,min=1"`
 	MessageID int64  `param:"message_id" validate:"required,numeric,min=1"`
 	Emoji     string `json:"emoji" validate:"required,max=32"`

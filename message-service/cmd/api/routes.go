@@ -362,19 +362,19 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusConflict, "the viewer wrote it: delete it instead").
 		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer reads")
 
-	g.PUT("/chats/:id/messages/:message_id/reaction", h.Message.React, canWrite).
+	g.PUT("/chats/:id/messages/:message_id/reaction", h.Reaction.Add, canWrite).
 		Summary("React to a message").
 		Describe("With one emoji, in place of the one the viewer had: one each. Sealed with the "+
 			"chat's key, as a message is. Nobody is told; the others see it with the message "+
 			"(`reactions`). Anybody's message, one's own too.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
-		Takes(&handlers.ReactRequest{}).
+		Takes(&handlers.ReactionAddRequest{}).
 		SendsNothing(http.StatusNoContent, "reacted").
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedEmoji).
 		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer reads")
 
-	g.DELETE("/chats/:id/messages/:message_id/reaction", h.Message.Unreact, canWrite).
+	g.DELETE("/chats/:id/messages/:message_id/reaction", h.Reaction.Delete, canWrite).
 		Summary("Take one's reaction off a message").
 		Viewer(apidoc.SignedIn).
 		Scope(write).

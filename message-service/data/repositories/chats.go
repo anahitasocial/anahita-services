@@ -87,12 +87,12 @@ type ChatsInterface interface {
 	// Remove takes a message out of one person's view of its chat; the
 	// others still see it.
 	Remove(ctx context.Context, personID int64, m *entities.Message) error
-	// React keeps somebody's reaction to a message, in place of the one
-	// they had; Unreact takes it off.
-	React(ctx context.Context, r *entities.Reaction) error
-	Unreact(ctx context.Context, messageID, personID int64) error
-	// Reactions are those to these messages, of one chat.
-	Reactions(ctx context.Context, chatID int64, messageIDs []int64) ([]*entities.Reaction, error)
+	// AddReaction keeps somebody's reaction to a message, in place of the
+	// one they had; DeleteReaction takes it off.
+	AddReaction(ctx context.Context, r *entities.Reaction) error
+	DeleteReaction(ctx context.Context, messageID, personID int64) error
+	// BrowseReactions are those to these messages, of one chat.
+	BrowseReactions(ctx context.Context, chatID int64, messageIDs []int64) ([]*entities.Reaction, error)
 	// MessagesIn are these messages of one chat, those there are and
 	// that the person did not remove from their view.
 	MessagesIn(ctx context.Context, personID, chatID int64, ids []int64) ([]*entities.Message, error)
@@ -718,7 +718,7 @@ const upsertReaction = `
 		body = VALUES(body),
 		created_at = VALUES(created_at)`
 
-func (r *chats) React(ctx context.Context, reaction *entities.Reaction) error {
+func (r *chats) AddReaction(ctx context.Context, reaction *entities.Reaction) error {
 	_, err := r.db.ExecContext(ctx, upsertReaction,
 		reaction.MessageID, reaction.PersonID, reaction.ChatID, reaction.Body, time.Now().UTC())
 	return err
@@ -729,7 +729,7 @@ const deleteReaction = `
 	WHERE message_id = ?
 		AND person_id = ?`
 
-func (r *chats) Unreact(ctx context.Context, messageID, personID int64) error {
+func (r *chats) DeleteReaction(ctx context.Context, messageID, personID int64) error {
 	_, err := r.db.ExecContext(ctx, deleteReaction, messageID, personID)
 	return err
 }
@@ -746,7 +746,7 @@ const selectReactions = `
 		AND message_id IN (%s)
 	ORDER BY created_at, person_id`
 
-func (r *chats) Reactions(ctx context.Context, chatID int64, messageIDs []int64) ([]*entities.Reaction, error) {
+func (r *chats) BrowseReactions(ctx context.Context, chatID int64, messageIDs []int64) ([]*entities.Reaction, error) {
 	list := []*entities.Reaction{}
 	if len(messageIDs) == 0 {
 		return list, nil

@@ -2186,7 +2186,7 @@
         "tags": [
           "message-service"
         ],
-        "x-handler": "message/cmd/api/handlers.(*MessageHandler).Unreact",
+        "x-handler": "message/cmd/api/handlers.(*ReactionHandler).Delete",
         "x-viewer": "signed_in"
       },
       "put": {
@@ -2271,7 +2271,7 @@
         "tags": [
           "message-service"
         ],
-        "x-handler": "message/cmd/api/handlers.(*MessageHandler).React",
+        "x-handler": "message/cmd/api/handlers.(*ReactionHandler).Add",
         "x-viewer": "signed_in"
       }
     },

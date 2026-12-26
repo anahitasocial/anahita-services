@@ -45,6 +45,7 @@ type Env struct {
 type Handlers struct {
 	Chat     *ChatHandler
 	Message  *MessageHandler
+	Reaction *ReactionHandler
 	Settings *SettingsHandler
 	// What the installation's own services ask, on servicecalls.Port.
 	Internal *InternalHandler
@@ -56,6 +57,7 @@ func NewHandlers(env *Env) *Handlers {
 	return &Handlers{
 		Chat:     &ChatHandler{Env: env},
 		Message:  &MessageHandler{Env: env},
+		Reaction: &ReactionHandler{Env: env},
 		Settings: &SettingsHandler{Env: env},
 		Internal: &InternalHandler{Env: env},
 		Events:   &EventsHandler{Env: env},

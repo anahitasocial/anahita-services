@@ -75,11 +75,16 @@ func (env *Env) reactable(ctx context.Context, chat *entities.Chat, id int64, vi
 	return m, 0
 }
 
-// React puts the viewer's one reaction on a message, in place of the one
+// ReactionHandler answers the routes of reactions to messages.
+type ReactionHandler struct {
+	*Env
+}
+
+// Add puts the viewer's one reaction on a message, in place of the one
 // they had. Nobody is told; the others see it in the chat.
-func (h *MessageHandler) React(c echo.Context) error {
+func (h *ReactionHandler) Add(c echo.Context) error {
 	viewer := getViewer(c)
-	req := &ReactRequest{}
+	req := &ReactionAddRequest{}
 	if !an_handlers.Bound(c, req) {
 		return c.NoContent(http.StatusBadRequest)
 	}
@@ -106,15 +111,15 @@ func (h *MessageHandler) React(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	r := &entities.Reaction{MessageID: m.ID, PersonID: viewer.ID, ChatID: chat.ID, Body: sealed}
-	if err := h.Chats.React(ctx, r); err != nil {
+	if err := h.Chats.AddReaction(ctx, r); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	return c.NoContent(http.StatusNoContent)
 }
 
-// Unreact takes the viewer's reaction off a message.
-func (h *MessageHandler) Unreact(c echo.Context) error {
+// Delete takes the viewer's reaction off a message.
+func (h *ReactionHandler) Delete(c echo.Context) error {
 	viewer := getViewer(c)
 	req := &MessageRequest{}
 	if !an_handlers.Bound(c, req) {
@@ -128,7 +133,7 @@ func (h *MessageHandler) Unreact(c echo.Context) error {
 	if _, status := h.reactable(ctx, chat, req.MessageID, viewer); status != 0 {
 		return c.NoContent(status)
 	}
-	if err := h.Chats.Unreact(ctx, req.MessageID, viewer.ID); err != nil {
+	if err := h.Chats.DeleteReaction(ctx, req.MessageID, viewer.ID); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
@@ -156,7 +161,7 @@ func (env *Env) decorate(ctx context.Context, chat *entities.Chat, viewer *an_en
 		ids = append(ids, r.ID)
 	}
 
-	reactions, err := env.Chats.Reactions(ctx, chat.ID, ids)
+	reactions, err := env.Chats.BrowseReactions(ctx, chat.ID, ids)
 	if err != nil {
 		log.Println(err)
 	}
