@@ -456,13 +456,17 @@ func (c *Client) sendWith(ctx context.Context, client *http.Client, method, addr
 		switch {
 		case refused.Error == "ExpiredToken":
 			return ErrExpired
+		// Chat asked for with an app password that does not allow it:
+		// the account works for everything else, and is not broken.
+		case refused.Error == "InvalidToken" && refused.Message == "Bad token method":
+			return ErrNoMessages
 		case refused.Error == "RecordNotFound":
 			return fmt.Errorf("%w: %s", ErrNobody, refused.Message)
 		case resp.StatusCode == http.StatusUnauthorized,
 			refused.Error == "AuthenticationRequired", refused.Error == "InvalidToken", refused.Error == "AccountTakedown":
 			return fmt.Errorf("%w: %s", ErrDenied, refused.Error)
 		}
-		return fmt.Errorf("%w: status %d %s: %s", ErrUnreadable, resp.StatusCode, refused.Error, refused.Message)
+		return &Refused{Status: resp.StatusCode, Name: refused.Error, Message: refused.Message}
 	}
 	if into == nil {
 		return nil
