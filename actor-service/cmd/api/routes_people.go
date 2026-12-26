@@ -23,9 +23,10 @@ func (r *Routes) peopleRoutes(api *apidoc.Router, s *shared) {
 
 	people.GET("/", r.handler.Person.Browse, r.setViewer).
 		Summary("People").
-		Describe("Those the viewer may see. "+s.someOrLimited).
+		Describe("Those the viewer may see. "+s.someOrLimited+" With `filter=following` and "+
+			"`oid` the viewer's own id, only the people they follow.").
 		Viewer(apidoc.Anyone).
-		Takes(s.personReq.Browse).
+		Takes(requests.NewPersonBrowseRequest()).
 		Sends(http.StatusOK, libs_responses.List[any]{}).
 		Refuses(http.StatusForbidden, "the viewer may not list people")
 

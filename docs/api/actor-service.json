@@ -10095,7 +10095,7 @@
     },
     "/people/": {
       "get": {
-        "description": "Those the viewer may see. Each a full profile, or, for one the viewer may only ask to follow, what a stranger is shown of it (`restricted`).\n\nWho may call it: anyone, signed in or not.",
+        "description": "Those the viewer may see. Each a full profile, or, for one the viewer may only ask to follow, what a stranger is shown of it (`restricted`). With `filter=following` and `oid` the viewer's own id, only the people they follow.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "getPeople",
         "parameters": [
           {
@@ -10201,6 +10201,24 @@
             "name": "explore",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "description": "The person whose list it is, with `filter`.",
+            "in": "query",
+            "name": "oid",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`administering`, with `oid`: only the groups or channels that person is an admin of. `following`, with `oid` the viewer's own: only the ones they follow. Left out, or anything else, every one the viewer may see.",
+            "in": "query",
+            "name": "filter",
+            "schema": {
+              "maxLength": 20,
+              "type": "string"
             }
           }
         ],

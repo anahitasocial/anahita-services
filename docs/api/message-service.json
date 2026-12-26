@@ -506,7 +506,7 @@
   "paths": {
     "/messages/chats": {
       "get": {
-        "description": "Newest message first, each with the others in it and its newest message. `state=request` lists the requests waiting for the viewer instead.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
+        "description": "Newest message first, each with the others in it and its newest message. `state=request` lists the requests waiting for the viewer instead; `with=` a person's id, the viewer's chat of two with them alone, if there is one they have not left.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
         "operationId": "getMessagesChats",
         "parameters": [
           {
@@ -538,6 +538,16 @@
               "format": "int64",
               "maximum": 100,
               "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "A person's id: the viewer's chat of two with them alone, if there is one they have not left, whatever its state. For opening it from the person, before anything is written.",
+            "in": "query",
+            "name": "with",
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
               "type": "integer"
             }
           }

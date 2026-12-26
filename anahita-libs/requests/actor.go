@@ -82,11 +82,10 @@ type ActorBrowseRequest struct {
 	IDs     []int64
 }
 
-// GroupBrowseRequest is a list of groups or channels: what any list of
-// profiles takes, and a person's Administering and Following tabs, which
-// the web app asks for with `oid` and `filter` (the user, 2026-12-12).
-type GroupBrowseRequest struct {
-	ActorBrowseRequest
+// FollowFilter narrows a list of profiles to one person's: those they look
+// after, or those the viewer follows. The web app asks for it with `oid`
+// and `filter`.
+type FollowFilter struct {
 	// The person whose list it is, with `filter`.
 	OwnerID int64 `query:"oid" validate:"omitempty,numeric"`
 	// `administering`, with `oid`: only the groups or channels that person
@@ -94,6 +93,28 @@ type GroupBrowseRequest struct {
 	// ones they follow. Left out, or anything else, every one the viewer
 	// may see.
 	Filter string `query:"filter" validate:"omitempty,max=20"`
+}
+
+// GroupBrowseRequest is a list of groups or channels: what any list of
+// profiles takes, and a person's Administering and Following tabs (the
+// user, 2026-12-12).
+type GroupBrowseRequest struct {
+	ActorBrowseRequest
+	FollowFilter
+}
+
+// PersonBrowseRequest is a list of people: what any list of profiles
+// takes, and with `filter=following` the people the viewer follows, whom
+// they may write to first (roadmap row 123).
+type PersonBrowseRequest struct {
+	ActorBrowseRequest
+	FollowFilter
+}
+
+// NewPersonBrowseRequest is a list of people as a handler starts it, with
+// a list of profiles' defaults.
+func NewPersonBrowseRequest() *PersonBrowseRequest {
+	return &PersonBrowseRequest{ActorBrowseRequest: *NewPersonRequest().Browse}
 }
 
 // NewGroupBrowseRequest is a list of groups or channels as a handler
@@ -111,7 +132,7 @@ const FilterFollowing = "following"
 // FollowedBy is the person whose followed profiles alone are asked for,
 // or 0: the viewer's own, and nobody else's, since who somebody follows is
 // theirs to show on their profile.
-func (r *GroupBrowseRequest) FollowedBy(viewerID int64) int64 {
+func (r *FollowFilter) FollowedBy(viewerID int64) int64 {
 	if r.Filter != FilterFollowing || r.OwnerID <= 0 || r.OwnerID != viewerID {
 		return 0
 	}
@@ -120,7 +141,7 @@ func (r *GroupBrowseRequest) FollowedBy(viewerID int64) int64 {
 
 // AdministeredBy is the person whose administered profiles alone are
 // asked for, or 0.
-func (r *GroupBrowseRequest) AdministeredBy() int64 {
+func (r *FollowFilter) AdministeredBy() int64 {
 	if r.Filter != FilterAdministering || r.OwnerID <= 0 {
 		return 0
 	}

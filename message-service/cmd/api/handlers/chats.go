@@ -38,6 +38,9 @@ func (h *ChatHandler) Browse(c echo.Context) error {
 	}
 
 	ctx := c.Request().Context()
+	if req.With != 0 {
+		return h.browseWith(c, viewer, req.With)
+	}
 	list, err := h.Chats.Browse(ctx, viewer.ID, state, limit, req.Start)
 	if err != nil {
 		log.Println(err)
@@ -57,6 +60,32 @@ func (h *ChatHandler) Browse(c echo.Context) error {
 	return c.JSON(http.StatusOK, responses.List[*ChatResponse]{
 		Data:       data,
 		Pagination: responses.Pagination{Offset: req.Start, Limit: limit, Total: total},
+	})
+}
+
+// browseWith is the viewer's chat of two with one person, as a list of
+// none or one: the chat Add would write in.
+func (h *ChatHandler) browseWith(c echo.Context, viewer *an_entities.Viewer, personID int64) error {
+	ctx := c.Request().Context()
+	list := []*entities.Chat{}
+	chat, err := h.Chats.Direct(ctx, constants.NetworkActivityPub, viewer.ID, personID)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	if chat != nil {
+		if me := chat.Follower(viewer.ID); me != nil && me.State != constants.StateLeft {
+			list = append(list, chat)
+		}
+	}
+	people := h.people(list, viewer)
+	data := make([]*ChatResponse, 0, len(list))
+	for _, one := range list {
+		data = append(data, h.response(ctx, one, viewer, people))
+	}
+	return c.JSON(http.StatusOK, responses.List[*ChatResponse]{
+		Data:       data,
+		Pagination: responses.Pagination{Limit: 1, Total: uint64(len(data))},
 	})
 }
 

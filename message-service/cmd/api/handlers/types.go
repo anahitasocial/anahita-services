@@ -18,6 +18,10 @@ type ChatsBrowseRequest struct {
 	// most 100.
 	Start uint64 `query:"start" validate:"omitempty,numeric"`
 	Limit uint64 `query:"limit" validate:"omitempty,numeric,max=100"`
+	// A person's id: the viewer's chat of two with them alone, if there
+	// is one they have not left, whatever its state. For opening it from
+	// the person, before anything is written.
+	With int64 `query:"with" validate:"omitempty,min=1"`
 }
 
 // ChatAddRequest begins a chat, or, with one person, writes in the chat

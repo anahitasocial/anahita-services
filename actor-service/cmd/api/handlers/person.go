@@ -36,7 +36,7 @@ func NewPersonHandler(env *Env) *personHandler {
 func (h *personHandler) Browse(c echo.Context) error {
 	var (
 		err    error
-		req    = requests.NewPersonRequest().Browse
+		req    = requests.NewPersonBrowseRequest()
 		gReq   = services.NewActorGRPCRequest().Browse
 		viewer = getViewer(c)
 	)
@@ -82,6 +82,9 @@ func (h *personHandler) Browse(c echo.Context) error {
 		}
 		gReq.Discoverable = true
 	}
+	// Those the viewer follows, for the people they may write to first
+	// (roadmap row 123): their own list alone.
+	gReq.FollowedBy = req.FollowedBy(viewer.ID)
 	gReq.Limit = req.Limit
 	gReq.Offset = req.Offset
 	gReq.Ordering = req.Ordering

@@ -67,7 +67,9 @@ begins it is its first admin; the others are its followers.
 2. **A chat of two** is begun with one other person (`direct`). Writing to
    that person again writes in it, unless the writer left it: then a new
    one begins. It has no name, no invite link, and nobody added to it: a
-   chat with a third person is a new chat.
+   chat with a third person is a new chat. `GET /messages/chats?with={person_id}`
+   finds it before anything is written, so that an app opens it from the
+   person.
 3. **A chat of three or more** may have a `name`, up to 100 characters.
    Each one begun is a new chat, whoever is in it.
 4. **A request** is listed apart (`state=request`). Its messages can be

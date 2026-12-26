@@ -46,7 +46,8 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	g.GET("/chats", h.Chat.Browse, canRead).
 		Summary("The viewer's chats").
 		Describe("Newest message first, each with the others in it and its newest message. "+
-			"`state=request` lists the requests waiting for the viewer instead.").
+			"`state=request` lists the requests waiting for the viewer instead; `with=` a person's "+
+			"id, the viewer's chat of two with them alone, if there is one they have not left.").
 		Viewer(apidoc.SignedIn).
 		Scope(read).
 		Takes(&handlers.ChatsBrowseRequest{}).
