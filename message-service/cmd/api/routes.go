@@ -327,13 +327,15 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	g.POST("/chats/:id/messages", h.Message.Add, canWrite).
 		Summary("Write in a chat").
-		Describe("Words, up to 1,000 characters, a post shared, or both. Answering a request "+
-			"accepts it. In a chat of two, a block either way refuses it. 30 a minute.").
+		Describe("Words, up to 1,000 characters, a post shared, or both; `reply_to` quotes a "+
+			"message of the chat above it. Answering a request accepts it. In a chat of two, a "+
+			"block either way refuses it. In a chat of several, `@alias` of somebody in it tells "+
+			"them, never the words. 30 a minute.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
 		Takes(&handlers.MessageAddRequest{}).
 		Sends(http.StatusCreated, handlers.MessageResponse{}).
-		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedLength, handlers.RefusedPost).
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedLength, handlers.RefusedPost, handlers.RefusedReply).
 		Sends(http.StatusForbidden, responses.Refusal{}, handlers.RefusedCannotMessage).
 		Refuses(http.StatusNotFound, "the viewer is not in it").
 		Refuses(http.StatusTooManyRequests, "the viewer wrote 30 messages in the last minute")
@@ -358,6 +360,26 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Takes(&handlers.MessageRequest{}).
 		SendsNothing(http.StatusNoContent, "removed").
 		Refuses(http.StatusConflict, "the viewer wrote it: delete it instead").
+		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer reads")
+
+	g.PUT("/chats/:id/messages/:message_id/reaction", h.Message.React, canWrite).
+		Summary("React to a message").
+		Describe("With one emoji, in place of the one the viewer had: one each. Sealed with the "+
+			"chat's key, as a message is. Nobody is told; the others see it with the message "+
+			"(`reactions`). Anybody's message, one's own too.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.ReactRequest{}).
+		SendsNothing(http.StatusNoContent, "reacted").
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedEmoji).
+		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer reads")
+
+	g.DELETE("/chats/:id/messages/:message_id/reaction", h.Message.Unreact, canWrite).
+		Summary("Take one's reaction off a message").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.MessageRequest{}).
+		SendsNothing(http.StatusNoContent, "taken off, or there was none").
 		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer reads")
 
 	// --- Settings ---

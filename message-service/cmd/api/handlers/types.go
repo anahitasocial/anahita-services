@@ -104,6 +104,9 @@ type MessageFields struct {
 	// A post shared, which the writer may see: each reader sees it as they
 	// may, never a copy.
 	Post *PostRef `json:"post" validate:"omitempty"`
+	// The message this one answers, in the same chat, which the writer
+	// reads: quoted above it.
+	ReplyTo int64 `json:"reply_to" validate:"omitempty,min=1"`
 }
 
 // PostRef names a post by its id.
@@ -261,6 +264,37 @@ type MessageResponse struct {
 	Notice    string    `json:"notice,omitempty"`
 	Keep      bool      `json:"keep,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
+	// The message it answers, as the viewer may still read it.
+	ReplyTo *QuoteResponse `json:"reply_to,omitempty"`
+	// Who reacted, and with what: one emoji each, the earliest first.
+	Reactions []ReactionResponse `json:"reactions,omitempty"`
+}
+
+// QuoteResponse is the message another answers: who wrote it and the start
+// of what it says, up to 200 characters, for an app to cut shorter; or,
+// when the viewer cannot read it any more, deleted, removed, or written
+// before they joined, `gone` alone.
+type QuoteResponse struct {
+	ID       int64  `json:"id"`
+	AuthorID int64  `json:"author_id,omitempty"`
+	Text     string `json:"text,omitempty"`
+	// Whether it shares a post.
+	Post bool `json:"post,omitempty"`
+	Gone bool `json:"gone,omitempty"`
+}
+
+// ReactionResponse is somebody's reaction to a message.
+type ReactionResponse struct {
+	PersonID int64  `json:"person_id"`
+	Emoji    string `json:"emoji"`
+}
+
+// ReactRequest reacts to a message with one emoji, in place of the one the
+// viewer had.
+type ReactRequest struct {
+	ID        int64  `param:"id" validate:"required,numeric,min=1"`
+	MessageID int64  `param:"message_id" validate:"required,numeric,min=1"`
+	Emoji     string `json:"emoji" validate:"required,max=32"`
 }
 
 // MessagesResponse is a page of messages, newest first.

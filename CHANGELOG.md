@@ -48,6 +48,12 @@ Releases before v1.0.17 are described on GitHub, under
   read once they read the chat, gone once they leave it. A new topic,
   `chats`, turns it off. Deleting a post no longer takes the notification
   of a group's removal, or of a chat, with the same number.
+- Reactions and replies in messages: one emoji from each person on a
+  message, sealed with the chat's key (`PUT` and `DELETE
+  /messages/chats/{id}/messages/{message_id}/reaction`), and `reply_to`,
+  a message of the chat quoted above a new one, as each reader may still
+  read it. Nobody is told of a reaction. **Upgrading:** one migration
+  adds `message_reactions`.
 - Exactly who could read the messages, in docs/messages.md, and the
   backups a deleted chat's key leaves readable: those taken before.
 - The OAuth scopes `messages:read` and `messages:write`, added to Anahita

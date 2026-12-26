@@ -80,6 +80,10 @@ const (
 	RefusedDirect = "direct"
 	// The chat would have more than 10 people in it.
 	RefusedFull = "full"
+	// The message answered is not in the chat, or the viewer cannot read it.
+	RefusedReply = "reply_not_found"
+	// What was sent as a reaction is not one emoji.
+	RefusedEmoji = "emoji"
 )
 
 var refusedDescriptions = map[string]string{
@@ -238,6 +242,7 @@ func (env *Env) open(c *entities.Chat, m *entities.Message) *MessageResponse {
 		Notice:    body.Notice,
 		Keep:      body.Keep,
 		CreatedAt: m.CreatedAt,
+		ReplyTo:   replyOf(body),
 	}
 }
 

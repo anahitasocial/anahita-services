@@ -202,6 +202,8 @@ code and in what people read, and the people in it are its
     only of somebody in it: a notification says who and where, never the
     words, and `chats` in Settings › Notifications turns it off (the
     user, 2026-12-26).
+    Reactions tell nobody: one emoji from each person, another replacing
+    it, sealed with the chat's key like a message (the user, 2026-12-26).
 12. **Live.** In phase 1 the web app asks: every few seconds for the chat
     that is open, every 30 to 60 seconds for the count, and not at all
     while its tab is hidden. Later, if asking costs too much, the server

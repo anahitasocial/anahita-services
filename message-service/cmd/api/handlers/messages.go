@@ -57,6 +57,7 @@ func (h *MessageHandler) Browse(c echo.Context) error {
 			data = append(data, r)
 		}
 	}
+	h.decorate(ctx, chat, viewer, data)
 	return c.JSON(http.StatusOK, MessagesResponse{Data: data, HasMore: more})
 }
 
@@ -79,6 +80,12 @@ func (h *MessageHandler) Add(c echo.Context) error {
 	body, refused := h.body(req.MessageFields, viewer)
 	if refused != "" {
 		return refuse(c, http.StatusUnprocessableEntity, refused)
+	}
+	if req.ReplyTo > 0 {
+		if _, status := h.reactable(ctx, chat, req.ReplyTo, viewer); status != 0 {
+			return refuse(c, http.StatusUnprocessableEntity, RefusedReply)
+		}
+		body.ReplyTo = req.ReplyTo
 	}
 
 	if chat.Direct {
@@ -140,14 +147,17 @@ func (h *MessageHandler) Add(c echo.Context) error {
 	_ = h.Chats.MarkRead(ctx, chat.ID, viewer.ID, m.ID)
 	go h.mention(chat, body.Text, viewer)
 
-	return c.JSON(http.StatusCreated, &MessageResponse{
+	resp := &MessageResponse{
 		ID:        m.ID,
 		ChatID:    m.ChatID,
 		AuthorID:  m.AuthorID,
 		Text:      body.Text,
 		Post:      body.Post,
 		CreatedAt: m.CreatedAt,
-	})
+		ReplyTo:   replyOf(body),
+	}
+	h.decorate(ctx, chat, viewer, []*MessageResponse{resp})
+	return c.JSON(http.StatusCreated, resp)
 }
 
 // Delete deletes one of the viewer's own messages, for everybody.

@@ -176,6 +176,19 @@ is kept as its id and its kind, and each reader reads it through the post's
 own route, as they may: somebody who may not see it does not, and a deleted
 post is gone from the message too. Nothing of the post is copied.
 
+A **reply** quotes a message of the same chat above it (`reply_to`), kept
+in the sealed body by its id. Each reader is sent who wrote it and up to
+200 characters of it, as they may still read it; one deleted, removed from
+their view, or written before they joined is `gone`.
+
+A **reaction** is one emoji from each person on a message, anybody's, one's
+own too (`PUT` and `DELETE
+/messages/chats/{id}/messages/{message_id}/reaction`): another replaces it.
+Only an emoji is taken, never words. Kept in `message_reactions`, sealed
+with the chat's key, and gone with the message, the chat or the person.
+Nobody is told of one; the others see it with the message (`reactions`).
+Reactions are not in a download.
+
 ## Kept encrypted
 
 Every message is sealed before it is stored, so that a backup or a copy of
@@ -188,7 +201,9 @@ the database cannot be read:
    the version of the server's key that sealed it (`key_version`: `local:`
    and 16 digits of a hash of the key, or `kms:` and the key's id).
 2. **Each message is bound** to its chat and its author as it is
-   sealed: nobody's words can be moved under another's name.
+   sealed: nobody's words can be moved under another's name. A reaction
+   is sealed with the same key, bound to its chat, its message and whoever
+   reacted.
 3. **Once nobody is in a chat,** it is deleted with its key and its
    messages. A backup taken before then holds its messages, but not the
    key to them unless it holds the server's key too: keep `CRYPT_LOCAL_KEY`

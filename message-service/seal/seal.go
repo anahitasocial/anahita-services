@@ -117,6 +117,26 @@ func Seal(key *crypt.DataKey, chatID, authorID int64, body entities.Body) ([]byt
 	return key.Seal(plain, bound(chatID, authorID))
 }
 
+// reactionBound is what a reaction is bound to: its chat, its message and
+// whoever reacted, so that none can be moved to another.
+func reactionBound(chatID, messageID, personID int64) []byte {
+	return fmt.Appendf(nil, "anahita reaction\x00chat:%d\x00message:%d\x00person:%d", chatID, messageID, personID)
+}
+
+// SealReaction seals the emoji somebody reacted to a message with.
+func SealReaction(key *crypt.DataKey, chatID, messageID, personID int64, emoji string) ([]byte, error) {
+	return key.Seal([]byte(emoji), reactionBound(chatID, messageID, personID))
+}
+
+// OpenReaction opens what SealReaction sealed.
+func OpenReaction(key *crypt.DataKey, r *entities.Reaction) (string, error) {
+	plain, err := key.Open(r.Body, reactionBound(r.ChatID, r.MessageID, r.PersonID))
+	if err != nil {
+		return "", fmt.Errorf("reaction to %d by %d: %w", r.MessageID, r.PersonID, err)
+	}
+	return string(plain), nil
+}
+
 // Open opens what Seal sealed for the same chat and author.
 func Open(key *crypt.DataKey, m *entities.Message) (entities.Body, error) {
 	var body entities.Body

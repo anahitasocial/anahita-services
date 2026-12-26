@@ -7,6 +7,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 
@@ -86,6 +87,15 @@ type ChatsInterface interface {
 	// Remove takes a message out of one person's view of its chat; the
 	// others still see it.
 	Remove(ctx context.Context, personID int64, m *entities.Message) error
+	// React keeps somebody's reaction to a message, in place of the one
+	// they had; Unreact takes it off.
+	React(ctx context.Context, r *entities.Reaction) error
+	Unreact(ctx context.Context, messageID, personID int64) error
+	// Reactions are those to these messages, of one chat.
+	Reactions(ctx context.Context, chatID int64, messageIDs []int64) ([]*entities.Reaction, error)
+	// MessagesIn are these messages of one chat, those there are and
+	// that the person did not remove from their view.
+	MessagesIn(ctx context.Context, personID, chatID int64, ids []int64) ([]*entities.Message, error)
 	// Message is one message. sql.ErrNoRows when there is none.
 	Message(ctx context.Context, id int64) (*entities.Message, error)
 	// DeleteMessage deletes a message, and makes the one before it the
@@ -531,7 +541,7 @@ func (r *chats) DeleteIfEmpty(ctx context.Context, chatID int64) (bool, error) {
 	if present > 0 {
 		return false, nil
 	}
-	for _, query := range []string{deleteRemovalsOfChat, deleteMessages, deleteFollowers, deleteChat} {
+	for _, query := range []string{deleteRemovalsOfChat, deleteReactionsOfChat, deleteMessages, deleteFollowers, deleteChat} {
 		if _, err := tx.ExecContext(ctx, query, chatID); err != nil {
 			return false, err
 		}
@@ -545,7 +555,7 @@ func (r *chats) Delete(ctx context.Context, chatID int64) error {
 		return err
 	}
 	defer tx.Rollback()
-	for _, query := range []string{deleteRemovalsOfChat, deleteMessages, deleteFollowers, deleteChat} {
+	for _, query := range []string{deleteRemovalsOfChat, deleteReactionsOfChat, deleteMessages, deleteFollowers, deleteChat} {
 		if _, err := tx.ExecContext(ctx, query, chatID); err != nil {
 			return err
 		}
@@ -699,6 +709,130 @@ const deleteRemovalsBy = `
 	DELETE FROM message_removals
 	WHERE person_id = ?`
 
+const upsertReaction = `
+	INSERT INTO message_reactions
+		(message_id, person_id, chat_id, body, created_at)
+	VALUES
+		(?, ?, ?, ?, ?)
+	ON DUPLICATE KEY UPDATE
+		body = VALUES(body),
+		created_at = VALUES(created_at)`
+
+func (r *chats) React(ctx context.Context, reaction *entities.Reaction) error {
+	_, err := r.db.ExecContext(ctx, upsertReaction,
+		reaction.MessageID, reaction.PersonID, reaction.ChatID, reaction.Body, time.Now().UTC())
+	return err
+}
+
+const deleteReaction = `
+	DELETE FROM message_reactions
+	WHERE message_id = ?
+		AND person_id = ?`
+
+func (r *chats) Unreact(ctx context.Context, messageID, personID int64) error {
+	_, err := r.db.ExecContext(ctx, deleteReaction, messageID, personID)
+	return err
+}
+
+const selectReactions = `
+	SELECT
+		message_id,
+		person_id,
+		chat_id,
+		body,
+		created_at
+	FROM message_reactions
+	WHERE chat_id = ?
+		AND message_id IN (%s)
+	ORDER BY created_at, person_id`
+
+func (r *chats) Reactions(ctx context.Context, chatID int64, messageIDs []int64) ([]*entities.Reaction, error) {
+	list := []*entities.Reaction{}
+	if len(messageIDs) == 0 {
+		return list, nil
+	}
+	query, args := in(selectReactions, chatID, messageIDs)
+	rows, err := r.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		reaction := &entities.Reaction{}
+		if err := rows.Scan(&reaction.MessageID, &reaction.PersonID, &reaction.ChatID,
+			&reaction.Body, &reaction.CreatedAt); err != nil {
+			return nil, err
+		}
+		list = append(list, reaction)
+	}
+	return list, rows.Err()
+}
+
+const selectMessagesIn = `
+	SELECT` + messageColumns + `
+	FROM messages
+	WHERE NOT EXISTS (
+			SELECT 1
+			FROM message_removals r
+			WHERE r.person_id = ?
+				AND r.message_id = messages.id
+		)
+		AND chat_id = ?
+		AND id IN (%s)`
+
+func (r *chats) MessagesIn(ctx context.Context, personID, chatID int64, ids []int64) ([]*entities.Message, error) {
+	list := []*entities.Message{}
+	if len(ids) == 0 {
+		return list, nil
+	}
+	query, args := in(selectMessagesIn, chatID, ids)
+	args = append([]any{personID}, args...)
+	rows, err := r.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		m, err := scanMessage(rows)
+		if err != nil {
+			return nil, err
+		}
+		list = append(list, m)
+	}
+	return list, rows.Err()
+}
+
+// in fills a query's IN (%s) with a placeholder for each id, after the
+// chat's.
+func in(query string, chatID int64, ids []int64) (string, []any) {
+	marks := strings.TrimSuffix(strings.Repeat("?, ", len(ids)), ", ")
+	args := []any{chatID}
+	for _, id := range ids {
+		args = append(args, id)
+	}
+	return fmt.Sprintf(query, marks), args
+}
+
+// Reactions go with the message, the chat or the person.
+const deleteReactionsOfMessage = `
+	DELETE FROM message_reactions
+	WHERE message_id = ?`
+
+const deleteReactionsOfChat = `
+	DELETE FROM message_reactions
+	WHERE chat_id = ?`
+
+const deleteReactionsGone = `
+	DELETE r
+	FROM message_reactions r
+	LEFT JOIN messages m ON m.id = r.message_id
+	WHERE r.chat_id = ?
+		AND m.id IS NULL`
+
+const deleteReactionsBy = `
+	DELETE FROM message_reactions
+	WHERE person_id = ?`
+
 // selectNewest is a chat's newest message, after one is deleted.
 const selectNewest = `
 	SELECT
@@ -723,6 +857,9 @@ func (r *chats) DeleteMessage(ctx context.Context, m *entities.Message) error {
 	defer tx.Rollback()
 
 	if _, err := tx.ExecContext(ctx, deleteRemovalsOfMessage, m.ID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, deleteReactionsOfMessage, m.ID); err != nil {
 		return err
 	}
 	if _, err := tx.ExecContext(ctx, deleteMessage, m.ID); err != nil {
@@ -836,9 +973,16 @@ func (r *chats) Purge(ctx context.Context, personID int64) ([]int64, error) {
 	if _, err := r.db.ExecContext(ctx, deleteRemovalsBy, personID); err != nil {
 		return nil, err
 	}
-	// Others' removals of the messages just deleted go with them.
+	if _, err := r.db.ExecContext(ctx, deleteReactionsBy, personID); err != nil {
+		return nil, err
+	}
+	// Others' removals of, and reactions to, the messages just deleted go
+	// with them.
 	for _, id := range ids {
 		if _, err := r.db.ExecContext(ctx, deleteRemovalsGone, id); err != nil {
+			return nil, err
+		}
+		if _, err := r.db.ExecContext(ctx, deleteReactionsGone, id); err != nil {
 			return nil, err
 		}
 	}

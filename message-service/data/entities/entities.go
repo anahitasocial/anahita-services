@@ -134,6 +134,19 @@ type Body struct {
 	Notice string `json:"notice,omitempty"`
 	// With NoticeGroupAsked, whether the messages are kept.
 	Keep bool `json:"keep,omitempty"`
+	// The message this one answers, in the same chat: quoted above it,
+	// as each reader may still read it.
+	ReplyTo int64 `json:"reply_to,omitempty"`
+}
+
+// Reaction is the one emoji somebody reacted to a message with, sealed in
+// Body with the chat's key.
+type Reaction struct {
+	MessageID int64
+	PersonID  int64
+	ChatID    int64
+	Body      []byte
+	CreatedAt time.Time
 }
 
 // SharedPost is a post shared in a message: read by each reader with their

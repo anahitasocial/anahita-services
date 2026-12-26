@@ -364,6 +364,17 @@
             "$ref": "#/components/schemas/message.SharedPost",
             "description": "The post it shares, by id and kind: read by each reader with their own permissions, through the post's own route."
           },
+          "reactions": {
+            "description": "Who reacted, and with what: one emoji each, the earliest first.",
+            "items": {
+              "$ref": "#/components/schemas/message.ReactionResponse"
+            },
+            "type": "array"
+          },
+          "reply_to": {
+            "$ref": "#/components/schemas/message.QuoteResponse",
+            "description": "The message it answers, as the viewer may still read it."
+          },
           "text": {
             "description": "Its words; links in them are links, with no preview.",
             "type": "string"
@@ -411,6 +422,50 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      },
+      "message.QuoteResponse": {
+        "description": "QuoteResponse is the message another answers: who wrote it and the start of what it says, up to 200 characters, for an app to cut shorter; or, when the viewer cannot read it any more, deleted, removed, or written before they joined, `gone` alone.",
+        "properties": {
+          "author_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "gone": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "post": {
+            "description": "Whether it shares a post.",
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "message.ReactionResponse": {
+        "description": "ReactionResponse is somebody's reaction to a message.",
+        "properties": {
+          "emoji": {
+            "type": "string"
+          },
+          "person_id": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "person_id",
+          "emoji"
         ],
         "type": "object"
       },
@@ -639,6 +694,12 @@
                   "post": {
                     "$ref": "#/components/schemas/message.PostRef",
                     "description": "A post shared, which the writer may see: each reader sees it as they may, never a copy."
+                  },
+                  "reply_to": {
+                    "description": "The message this one answers, in the same chat, which the writer reads: quoted above it.",
+                    "format": "int64",
+                    "minimum": 1,
+                    "type": "integer"
                   },
                   "text": {
                     "description": "Its words, up to 1,000 characters. May be left out when it shares a post.",
@@ -1914,7 +1975,7 @@
         "x-viewer": "signed_in"
       },
       "post": {
-        "description": "Words, up to 1,000 characters, a post shared, or both. Answering a request accepts it. In a chat of two, a block either way refuses it. 30 a minute.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "description": "Words, up to 1,000 characters, a post shared, or both; `reply_to` quotes a message of the chat above it. Answering a request accepts it. In a chat of two, a block either way refuses it. In a chat of several, `@alias` of somebody in it tells them, never the words. 30 a minute.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
         "operationId": "postMessagesChatsByIdMessages",
         "parameters": [
           {
@@ -1936,6 +1997,12 @@
                   "post": {
                     "$ref": "#/components/schemas/message.PostRef",
                     "description": "A post shared, which the writer may see: each reader sees it as they may, never a copy."
+                  },
+                  "reply_to": {
+                    "description": "The message this one answers, in the same chat, which the writer reads: quoted above it.",
+                    "format": "int64",
+                    "minimum": 1,
+                    "type": "integer"
                   },
                   "text": {
                     "description": "Its words, up to 1,000 characters. May be left out when it shares a post.",
@@ -1986,7 +2053,7 @@
                 }
               }
             },
-            "description": "length; post_not_found"
+            "description": "length; post_not_found; reply_not_found"
           },
           "429": {
             "description": "the viewer wrote 30 messages in the last minute"
@@ -2062,6 +2129,149 @@
           "message-service"
         ],
         "x-handler": "message/cmd/api/handlers.(*MessageHandler).Delete",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/chats/{id}/messages/{message_id}/reaction": {
+      "delete": {
+        "description": "Who may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "deleteMessagesChatsByIdMessagesByMessageIdReaction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "taken off, or there was none"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such message in a chat the viewer reads"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Take one's reaction off a message",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*MessageHandler).Unreact",
+        "x-viewer": "signed_in"
+      },
+      "put": {
+        "description": "With one emoji, in place of the one the viewer had: one each. Sealed with the chat's key, as a message is. Nobody is told; the others see it with the message (`reactions`). Anybody's message, one's own too.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "putMessagesChatsByIdMessagesByMessageIdReaction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "emoji": {
+                    "maxLength": 32,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "emoji"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "reacted"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such message in a chat the viewer reads"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "emoji"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "React to a message",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*MessageHandler).React",
         "x-viewer": "signed_in"
       }
     },
