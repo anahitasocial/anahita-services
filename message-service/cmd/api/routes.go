@@ -397,11 +397,12 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	g.PUT("/chats/:id/messages/:message_id/reaction", h.Reaction.Add, canWrite).
 		Summary("React to a message").
 		Describe("With one emoji, in place of the one the viewer had: one each. Sealed with the "+
-			"chat's key, as a message is. Nobody is told; the others see it with the message "+
-			"(`reactions`). Anybody's message, one's own too.").
+			"chat's key, as a message is. Nobody here is told; the others see it with the message "+
+			"(`reactions`). In a chat with people on other servers it goes to them too, on the "+
+			"fediverse as a `Like` with the emoji, on Bluesky as Bluesky's own. Anybody's "+
+			"message, one's own too.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
-		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.ReactionAddRequest{}).
 		SendsNothing(http.StatusNoContent, "reacted").
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedEmoji).
@@ -409,9 +410,9 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	g.DELETE("/chats/:id/messages/:message_id/reaction", h.Reaction.Delete, canWrite).
 		Summary("Take one's reaction off a message").
+		Describe("On other servers too, where it went.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
-		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
 		Takes(&handlers.MessageRequest{}).
 		SendsNothing(http.StatusNoContent, "taken off, or there was none").
 		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer reads")

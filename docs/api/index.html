@@ -7496,11 +7496,11 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*MessageHandler).Delete</code></p>
 </details>
-<details class="route" id="putMessagesChatsByIdMessagesByMessageIdReaction" data-search="put /messages/chats/{id}/messages/{message_id}/reaction react to a message with one emoji, in place of the one the viewer had: one each. sealed with the chat&#39;s key, as a message is. nobody is told; the others see it with the message (`reactions`). anybody&#39;s message, one&#39;s own too.
+<details class="route" id="putMessagesChatsByIdMessagesByMessageIdReaction" data-search="put /messages/chats/{id}/messages/{message_id}/reaction react to a message with one emoji, in place of the one the viewer had: one each. sealed with the chat&#39;s key, as a message is. nobody here is told; the others see it with the message (`reactions`). in a chat with people on other servers it goes to them too, on the fediverse as a `like` with the emoji, on bluesky as bluesky&#39;s own. anybody&#39;s message, one&#39;s own too.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
 <summary><span class="method put">PUT</span> <code class="path">/messages/chats/{id}/messages/{message_id}/reaction</code> <span class="summary">React to a message</span></summary>
-<div class="description"><p>With one emoji, in place of the one the viewer had: one each. Sealed with the chat&#39;s key, as a message is. Nobody is told; the others see it with the message (<code>reactions</code>). Anybody&#39;s message, one&#39;s own too.</p></div>
+<div class="description"><p>With one emoji, in place of the one the viewer had: one each. Sealed with the chat&#39;s key, as a message is. Nobody here is told; the others see it with the message (<code>reactions</code>). In a chat with people on other servers it goes to them too, on the fediverse as a <code>Like</code> with the emoji, on Bluesky as Bluesky&#39;s own. Anybody&#39;s message, one&#39;s own too.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7525,14 +7525,16 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
 <tr><td class="status s4">404</td><td>there is no such message in a chat the viewer reads</td></tr>
-<tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">422</td><td>emoji<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ReactionHandler).Add</code></p>
 </details>
-<details class="route" id="deleteMessagesChatsByIdMessagesByMessageIdReaction" data-search="delete /messages/chats/{id}/messages/{message_id}/reaction take one&#39;s reaction off a message who may call it: somebody signed in, with a token that carries `messages:write`.">
+<details class="route" id="deleteMessagesChatsByIdMessagesByMessageIdReaction" data-search="delete /messages/chats/{id}/messages/{message_id}/reaction take one&#39;s reaction off a message on other servers too, where it went.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
 <summary><span class="method delete">DELETE</span> <code class="path">/messages/chats/{id}/messages/{message_id}/reaction</code> <span class="summary">Take one&#39;s reaction off a message</span></summary>
+<div class="description"><p>On other servers too, where it went.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7550,7 +7552,6 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
 <tr><td class="status s4">404</td><td>there is no such message in a chat the viewer reads</td></tr>
-<tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ReactionHandler).Delete</code></p>

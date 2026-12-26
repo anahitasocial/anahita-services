@@ -2318,7 +2318,7 @@
     },
     "/messages/chats/{id}/messages/{message_id}/reaction": {
       "delete": {
-        "description": "Who may call it: somebody signed in, with a token that carries `messages:write`.",
+        "description": "On other servers too, where it went.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
         "operationId": "deleteMessagesChatsByIdMessagesByMessageIdReaction",
         "parameters": [
           {
@@ -2357,16 +2357,6 @@
           },
           "404": {
             "description": "there is no such message in a chat the viewer reads"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Refusal"
-                }
-              }
-            },
-            "description": "bluesky"
           }
         },
         "security": [
@@ -2384,7 +2374,7 @@
         "x-viewer": "signed_in"
       },
       "put": {
-        "description": "With one emoji, in place of the one the viewer had: one each. Sealed with the chat's key, as a message is. Nobody is told; the others see it with the message (`reactions`). Anybody's message, one's own too.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "description": "With one emoji, in place of the one the viewer had: one each. Sealed with the chat's key, as a message is. Nobody here is told; the others see it with the message (`reactions`). In a chat with people on other servers it goes to them too, on the fediverse as a `Like` with the emoji, on Bluesky as Bluesky's own. Anybody's message, one's own too.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
         "operationId": "putMessagesChatsByIdMessagesByMessageIdReaction",
         "parameters": [
           {
@@ -2442,16 +2432,6 @@
           },
           "404": {
             "description": "there is no such message in a chat the viewer reads"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Refusal"
-                }
-              }
-            },
-            "description": "bluesky"
           },
           "422": {
             "content": {
