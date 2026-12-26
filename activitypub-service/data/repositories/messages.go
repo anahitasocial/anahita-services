@@ -32,6 +32,19 @@ type MessagesInterface interface {
 	ChatContext(chatID int64) (string, error)
 	// ChatByContext is the chat known by a conversation; 0 when none.
 	ChatByContext(context string) (int64, error)
+
+	// AddReaction keeps the ActivityPub id of a person's reaction to a
+	// message, in place of theirs: a Like sent from here, with who it went
+	// to, or one from elsewhere, sent to nobody.
+	AddReaction(messageID, personID int64, uri string, sentTo *SentTo) error
+	// Reaction is the id of a person's reaction to a message, and who it
+	// went to; "" when none.
+	Reaction(messageID, personID int64) (string, *SentTo, error)
+	// ReactionByURI is the message and the person of a reaction by its
+	// id; 0 and 0 when none.
+	ReactionByURI(uri string) (messageID, personID int64, err error)
+	// DeleteReaction forgets a person's reaction to a message.
+	DeleteReaction(messageID, personID int64) error
 }
 
 // SentTo is who a message went to: the profiles it was addressed to, and
@@ -133,10 +146,99 @@ const deleteMessage = `
 	DELETE FROM activitypub_messages
 	WHERE message_id = ?`
 
+const deleteMessageReactions = `
+	DELETE FROM activitypub_message_reactions
+	WHERE message_id = ?`
+
 func (repo *Messages) Delete(messageID int64) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
+	if _, err := repo.db.ExecContext(ctx, deleteMessageReactions, messageID); err != nil {
+		return err
+	}
 	_, err := repo.db.ExecContext(ctx, deleteMessage, messageID)
+	return err
+}
+
+const upsertReaction = `
+	INSERT INTO activitypub_message_reactions
+		(message_id, person_id, uri, sent_to, created_at)
+	VALUES
+		(?, ?, ?, ?, ?)
+	ON DUPLICATE KEY UPDATE
+		uri = VALUES(uri),
+		sent_to = VALUES(sent_to),
+		created_at = VALUES(created_at)`
+
+func (repo *Messages) AddReaction(messageID, personID int64, uri string, sentTo *SentTo) error {
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+	var to any
+	if sentTo != nil {
+		encoded, err := json.Marshal(sentTo)
+		if err != nil {
+			return err
+		}
+		to = string(encoded)
+	}
+	_, err := repo.db.ExecContext(ctx, upsertReaction, messageID, personID, uri, to, time.Now().UTC())
+	return err
+}
+
+const selectReaction = `
+	SELECT
+		uri,
+		sent_to
+	FROM activitypub_message_reactions
+	WHERE message_id = ?
+		AND person_id = ?`
+
+func (repo *Messages) Reaction(messageID, personID int64) (string, *SentTo, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+	var uri string
+	var encoded sql.NullString
+	err := repo.db.QueryRowContext(ctx, selectReaction, messageID, personID).Scan(&uri, &encoded)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil, nil
+	}
+	if err != nil || !encoded.Valid {
+		return uri, nil, err
+	}
+	sentTo := &SentTo{}
+	if err := json.Unmarshal([]byte(encoded.String), sentTo); err != nil {
+		return "", nil, err
+	}
+	return uri, sentTo, nil
+}
+
+const selectReactionByURI = `
+	SELECT
+		message_id,
+		person_id
+	FROM activitypub_message_reactions
+	WHERE uri = ?`
+
+func (repo *Messages) ReactionByURI(uri string) (int64, int64, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+	var messageID, personID int64
+	err := repo.db.QueryRowContext(ctx, selectReactionByURI, uri).Scan(&messageID, &personID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, 0, nil
+	}
+	return messageID, personID, err
+}
+
+const deleteReaction = `
+	DELETE FROM activitypub_message_reactions
+	WHERE message_id = ?
+		AND person_id = ?`
+
+func (repo *Messages) DeleteReaction(messageID, personID int64) error {
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+	_, err := repo.db.ExecContext(ctx, deleteReaction, messageID, personID)
 	return err
 }
 

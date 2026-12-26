@@ -40,6 +40,8 @@ type MessageCaller interface {
 	AddBlueskyMessage(ctx context.Context, host string, message servicecalls.BlueskyMessage) (servicecalls.ReceivedMessage, error)
 	EditBlueskyChatState(ctx context.Context, host string, state servicecalls.BlueskyChatState) error
 	AddBlueskyRemoval(ctx context.Context, host string, removal servicecalls.BlueskyRemoval) error
+	AddRemoteReaction(ctx context.Context, host string, reaction servicecalls.RemoteReaction) error
+	DeleteRemoteReaction(ctx context.Context, host string, reaction servicecalls.RemoteReaction) error
 }
 
 // ChatReader reads an account's chats on Bluesky (bsky/chat.go).
@@ -268,6 +270,9 @@ func (h *Handlers) chatLogEntry(ctx context.Context, account *repositories.Accou
 		})
 		return passOver(err)
 
+	case bsky.LogAddReaction, bsky.LogRemoveReaction:
+		return h.chatReaction(ctx, entry)
+
 	case bsky.LogAcceptConvo, bsky.LogLeaveConvo:
 		chatID, err := h.Chats.ChatOf(entry.ConvoID)
 		if err != nil || chatID == 0 {
@@ -283,6 +288,34 @@ func (h *Handlers) chatLogEntry(ctx context.Context, account *repositories.Accou
 		return passOver(err)
 	}
 	return nil
+}
+
+// chatReaction keeps a reaction to a message, anybody's, as the log of
+// any one person here in the chat tells it, or takes it back: the same
+// reaction told twice is kept once. Taken back, it goes only while it is
+// still the one kept, for Bluesky keeps several of one person's and
+// Anahita the newest: one replaced here is taken back there after.
+func (h *Handlers) chatReaction(ctx context.Context, entry *bsky.LogEntry) error {
+	if entry.Message == nil || entry.Message.ID == "" || entry.Reaction == nil || entry.Reaction.Value == "" {
+		return nil
+	}
+	messageID, err := h.Chats.MessageOf(entry.ConvoID, entry.Message.ID)
+	if err != nil || messageID == 0 {
+		return err
+	}
+	profiles := map[string]bsky.ChatMember{}
+	for _, each := range entry.RelatedProfiles {
+		profiles[each.DID] = each
+	}
+	personID, err := h.chatPerson(ctx, entry.Reaction.Sender.DID, profiles)
+	if err != nil || personID == 0 {
+		return err
+	}
+	reaction := servicecalls.RemoteReaction{MessageID: messageID, PersonID: personID, Emoji: entry.Reaction.Value}
+	if entry.Type == bsky.LogAddReaction {
+		return passOver(h.MessageCalls.AddRemoteReaction(ctx, h.MessagesHost, reaction))
+	}
+	return passOver(h.MessageCalls.DeleteRemoteReaction(ctx, h.MessagesHost, reaction))
 }
 
 // passOver is an answer from message-service that is no reason to stop:

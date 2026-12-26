@@ -11,6 +11,7 @@ import (
 	"unicode/utf8"
 
 	an_entities "anahita-libs/data/entities"
+	"anahita-libs/event"
 	an_handlers "anahita-libs/handlers"
 	"message/data/entities"
 	"message/seal"
@@ -81,7 +82,10 @@ type ReactionHandler struct {
 }
 
 // Add puts the viewer's one reaction on a message, in place of the one
-// they had. Nobody is told; the others see it in the chat.
+// they had. Nobody here is told; the others see it in the chat. In a chat
+// with people elsewhere it goes to them too: to the fediverse by
+// activitypub-service, which hears of it on the bus, and to Bluesky beside
+// the answer, the one it replaces taken back there.
 func (h *ReactionHandler) Add(c echo.Context) error {
 	viewer := getViewer(c)
 	req := &ReactionAddRequest{}
@@ -96,32 +100,23 @@ func (h *ReactionHandler) Add(c echo.Context) error {
 	if status != 0 {
 		return c.NoContent(status)
 	}
-	if onBluesky(chat) {
-		return refuse(c, http.StatusConflict, RefusedBluesky)
-	}
 	m, status := h.reactable(ctx, chat, req.MessageID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
 	}
-	key, err := h.Keys.Key(chat)
+	previous, err := h.react(ctx, chat, m.ID, viewer.ID, req.Emoji)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	sealed, err := seal.SealReaction(key, chat.ID, m.ID, viewer.ID, req.Emoji)
-	if err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
-	}
-	r := &entities.Reaction{MessageID: m.ID, PersonID: viewer.ID, ChatID: chat.ID, Body: sealed}
-	if err := h.Chats.AddReaction(ctx, r); err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
+	if previous != req.Emoji {
+		h.reacted(chat, m.ID, viewer.ID, req.Emoji, previous)
 	}
 	return c.NoContent(http.StatusNoContent)
 }
 
-// Delete takes the viewer's reaction off a message.
+// Delete takes the viewer's reaction off a message, and off the message
+// on other servers and on Bluesky.
 func (h *ReactionHandler) Delete(c echo.Context) error {
 	viewer := getViewer(c)
 	req := &MessageRequest{}
@@ -133,17 +128,80 @@ func (h *ReactionHandler) Delete(c echo.Context) error {
 	if status != 0 {
 		return c.NoContent(status)
 	}
-	if onBluesky(chat) {
-		return refuse(c, http.StatusConflict, RefusedBluesky)
-	}
 	if _, status := h.reactable(ctx, chat, req.MessageID, viewer); status != 0 {
 		return c.NoContent(status)
 	}
-	if err := h.Chats.DeleteReaction(ctx, req.MessageID, viewer.ID); err != nil {
+	previous, err := h.unreact(ctx, chat, req.MessageID, viewer.ID, "")
+	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	if previous != "" {
+		h.reacted(chat, req.MessageID, viewer.ID, "", previous)
+	}
 	return c.NoContent(http.StatusNoContent)
+}
+
+// reactionOf is somebody's reaction to a message, opened: "" when they
+// have none.
+func (env *Env) reactionOf(ctx context.Context, chat *entities.Chat, messageID, personID int64) (string, error) {
+	kept, err := env.Chats.Reaction(ctx, messageID, personID)
+	if err != nil || kept == nil {
+		return "", err
+	}
+	key, err := env.Keys.Key(chat)
+	if err != nil {
+		return "", err
+	}
+	return seal.OpenReaction(key, kept)
+}
+
+// react keeps somebody's reaction to a message, sealed, in place of the
+// one they had, which it answers.
+func (env *Env) react(ctx context.Context, chat *entities.Chat, messageID, personID int64, emoji string) (string, error) {
+	previous, err := env.reactionOf(ctx, chat, messageID, personID)
+	if err != nil {
+		log.Println(err)
+		previous = ""
+	}
+	if previous == emoji {
+		return previous, nil
+	}
+	key, err := env.Keys.Key(chat)
+	if err != nil {
+		return "", err
+	}
+	sealed, err := seal.SealReaction(key, chat.ID, messageID, personID, emoji)
+	if err != nil {
+		return "", err
+	}
+	r := &entities.Reaction{MessageID: messageID, PersonID: personID, ChatID: chat.ID, Body: sealed}
+	return previous, env.Chats.AddReaction(ctx, r)
+}
+
+// unreact takes somebody's reaction off a message, and answers what it
+// was: "" when they had none. With only, it is taken off only while it is
+// still that one.
+func (env *Env) unreact(ctx context.Context, chat *entities.Chat, messageID, personID int64, only string) (string, error) {
+	previous, err := env.reactionOf(ctx, chat, messageID, personID)
+	if err != nil {
+		return "", err
+	}
+	if previous == "" || (only != "" && previous != only) {
+		return "", nil
+	}
+	return previous, env.Chats.DeleteReaction(ctx, messageID, personID)
+}
+
+// reacted says a reaction changed where the chat's others elsewhere are:
+// to Bluesky, as the person's own account, beside the answer; else on the
+// bus, for activitypub-service, in a chat with people on other servers.
+func (env *Env) reacted(chat *entities.Chat, messageID, personID int64, emoji, previous string) {
+	if onBluesky(chat) {
+		env.tellBlueskyReaction(chat, personID, messageID, emoji, previous)
+		return
+	}
+	env.sent(event.EventChatReacted, chat, messageID, personID)
 }
 
 // decorate fills in what the messages answer, as the viewer may still read

@@ -58,6 +58,9 @@ var EventTopics = []string{
 	// (anahita-web roadmap row 123, phase 2).
 	event.EventChatSent,
 	event.EventChatMessageDeleted,
+	// A reaction to a message in such a chat, changed or taken back
+	// (messages_reactions.go).
+	event.EventChatReacted,
 }
 
 // HandleEvent is told of something that happened here.
@@ -76,6 +79,8 @@ func (h *Handlers) HandleEvent(payload *event.EventPayload) error {
 		err = h.messageSent(ctx, payload.TargetID)
 	case payload.Name == event.EventChatMessageDeleted:
 		err = h.messageDeleted(ctx, payload.TargetID, payload.SubjectID)
+	case payload.Name == event.EventChatReacted:
+		err = h.reactionChanged(ctx, payload.TargetID, payload.SubjectID)
 
 	case strings.HasPrefix(payload.Name, "edge.follow.") && payload.Action() == event.ActionAdded:
 		if err = h.requestAnswered(ctx, payload.ObjectID, payload.TargetID, true); err == nil {

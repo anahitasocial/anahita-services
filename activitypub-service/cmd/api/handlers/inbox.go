@@ -133,6 +133,16 @@ func (h *Handlers) Inbox(c echo.Context) error {
 	case "Follow":
 		err = h.followed(ctx, from, &activity)
 	case "Undo":
+		// A reaction to a message taken back (messages_reactions.go), by
+		// the id of what it takes back, quoted or not.
+		undone := activity.ObjectID()
+		if inner := activity.Inner(); inner != nil {
+			undone = inner.ID
+		}
+		var handled bool
+		if handled, err = h.reactionUndone(ctx, from, undone); handled || err != nil {
+			break
+		}
 		if inner := activity.Inner(); inner != nil && inner.Type == "Follow" {
 			err = h.unfollowed(from, inner)
 		} else if inner != nil && inner.Type == "Like" {
@@ -143,8 +153,14 @@ func (h *Handlers) Inbox(c echo.Context) error {
 			// An answer to an event here taken back (events_answers.go).
 			_, err = h.eventAnswerUndone(from, inner, activity.ObjectID())
 		}
-	case "Like":
-		err = h.liked(ctx, from, &activity)
+	case "Like", "EmojiReact":
+		// A reaction to a message (messages_reactions.go), which is no
+		// like: else a like of a post here. An emoji reaction to a post
+		// is not kept.
+		var handled bool
+		if handled, err = h.receivedReaction(ctx, from, &activity, body); !handled && err == nil && activity.Type == "Like" {
+			err = h.liked(ctx, from, &activity)
+		}
 	case "Announce":
 		err = h.announced(ctx, from, &activity)
 	case "Accept", "TentativeAccept", "Reject":

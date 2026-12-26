@@ -25,8 +25,8 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | 1 | Found on FediDB | ✅ 2026-11-03: banu.io and Anahita listed |
 | 2 | FediDB's feature list answered | ✅ 2026-11-03: [Features](../features.md) |
 | 3 | Messages here, in `message-service` | ✅ the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name, a photo and an invite link (2026-12-25); becoming a group (2026-12-26); the web app, in anahita-web's Embryo: the list, chats, requests, details, the settings, Send in a message and making a group (2026-12-26); the "New messages" line, Remove for me, mentions in a chat of several, replies, reactions and an emoji button on a desktop (2026-12-26); docs checked against the code (2026-12-26); released in v1.20.0 (2026-12-26). Not built: suggesting a chat's followers to each other (decision 16), left for later |
-| 4 | Messages with the fediverse, in `activitypub-service` | ✅ the services, in Embryo: out and in, deletions, consent, the tables, NodeInfo's `encryptedAtRest`, tests and docs (2026-12-26); the web app, in anahita-web's Embryo: the marks of where a chat reaches, quieter bubbles, the line about their copy (2026-12-26). Tried with Mastodon from dev, both ways, deletions too (2026-12-26); another server's `encryptedAtRest` read from its NodeInfo, its people's bubbles drawn as this server's (2026-12-26). Tried against GoToSocial in the federation lab: out, in, threaded both ways, a photo as its 📎 line, deletions both ways, its NodeInfo read (2026-12-26). To be released |
-| 5 | Messages with Bluesky, in `atproto-service` | ✅ built 2026-12-26, in both repositories' Embryo, as the user decided that day: each chat with its last 50 messages on connecting, then live from either app, every 10 minutes or 15 seconds while Anahita is open; written in as each person's own account, a message kept only once Bluesky has it; only Remove, for Bluesky deletes for the writer alone; groups read and written, made and managed in Bluesky's app; a chat of two begun here; chats kept, read only, after a disconnect ([Messages](../messages.md#bluesky)). Left: trying it live against Bluesky, with a test account |
+| 4 | Messages with the fediverse, in `activitypub-service` | ✅ the services, in Embryo: out and in, deletions, consent, the tables, NodeInfo's `encryptedAtRest`, tests and docs (2026-12-26); the web app, in anahita-web's Embryo: the marks of where a chat reaches, quieter bubbles, the line about their copy (2026-12-26). Tried with Mastodon from dev, both ways, deletions too (2026-12-26); another server's `encryptedAtRest` read from its NodeInfo, its people's bubbles drawn as this server's (2026-12-26). Tried against GoToSocial in the federation lab: out, in, threaded both ways, a photo as its 📎 line, deletions both ways, its NodeInfo read (2026-12-26). Reactions both ways: a `Like` with the emoji out, `Like` and `EmojiReact` in, a favourite as ❤️ (2026-12-26). To be released |
+| 5 | Messages with Bluesky, in `atproto-service` | ✅ built 2026-12-26, in both repositories' Embryo, as the user decided that day: each chat with its last 50 messages on connecting, then live from either app, every 10 minutes or 15 seconds while Anahita is open; written in as each person's own account, a message kept only once Bluesky has it; only Remove, for Bluesky deletes for the writer alone; groups read and written, made and managed in Bluesky's app; a chat of two begun here; chats kept, read only, after a disconnect ([Messages](../messages.md#bluesky)). Reactions both ways, as Bluesky's, one for each person here (2026-12-26). Left: trying it live against Bluesky, with a test account |
 | 6 | Encrypted chats, end to end, between people on Anahita | ⬜ when an operator asks for it (2026-12-24) |
 | 7 | Sup | ➖ left out (2026-12-24); looked at again when its version 1 is out, open, with a written protocol |
 | 8 | Germ | ➖ left out until it has a fuller specification (2026-12-20) |
@@ -428,8 +428,10 @@ nothing of ActivityPub is in message-service:
 3. New message finds people on other servers too, by their address, as
    the profile search does; the people one follows include theirs.
 
-**Here only.** Reactions, mentions and the "New messages" line are this
-server's: the other server never sees them. Replies go out as
+**Here only.** Mentions and the "New messages" line are this server's:
+the other server never sees them. Reactions go out, as a `Like` with the
+emoji, and come in, a favourite as ❤️ (the user, 2026-12-26: reactions
+are how people answer, not likes for the graph). Replies go out as
 `inReplyTo`. Nobody elsewhere is told when somebody here reads, leaves
 or is added.
 

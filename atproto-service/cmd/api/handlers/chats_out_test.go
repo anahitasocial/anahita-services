@@ -118,8 +118,9 @@ func TestTheSendCallSaysWhy(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS: accepting, leaving, reading and removing a
-// message here are done on Bluesky too, as the person's account, each by
+// THE RULE THIS GUARDS: accepting, leaving, reading, removing a message
+// and reacting to one here are done on Bluesky too, a reaction replaced
+// taken back there first, as the person's account, each by
 // the message Bluesky knows; a message Bluesky does not have is not
 // removed there, and somebody whose account does not allow messages does
 // nothing there.
@@ -131,6 +132,10 @@ func TestWhatIsDoneHereIsDoneOnBluesky(t *testing.T) {
 		{ChatID: 100, PersonID: anaID, Action: servicecalls.BlueskyRead, MessageID: 1002},
 		{ChatID: 100, PersonID: anaID, Action: servicecalls.BlueskyRemove, MessageID: 1001},
 		{ChatID: 100, PersonID: anaID, Action: servicecalls.BlueskyRemove, MessageID: 9999},
+		{ChatID: 100, PersonID: anaID, Action: servicecalls.BlueskyReact, MessageID: 1001, Emoji: "👍"},
+		{ChatID: 100, PersonID: anaID, Action: servicecalls.BlueskyReact, MessageID: 1001, Emoji: "❤️", Previous: "👍"},
+		{ChatID: 100, PersonID: anaID, Action: servicecalls.BlueskyReact, MessageID: 1001, Previous: "❤️"},
+		{ChatID: 100, PersonID: anaID, Action: servicecalls.BlueskyReact, MessageID: 9999, Emoji: "👍"},
 		{ChatID: 100, PersonID: anaID, Action: servicecalls.BlueskyLeave},
 		{ChatID: 404, PersonID: anaID, Action: servicecalls.BlueskyLeave},
 	} {
@@ -138,7 +143,8 @@ func TestWhatIsDoneHereIsDoneOnBluesky(t *testing.T) {
 			t.Errorf("%+v: %v", action, err)
 		}
 	}
-	want := "[accept convo-holden read convo-holden m2 remove convo-holden m1 leave convo-holden]"
+	want := "[accept convo-holden read convo-holden m2 remove convo-holden m1 react convo-holden m1 👍 " +
+		"unreact convo-holden m1 👍 react convo-holden m1 ❤️ unreact convo-holden m1 ❤️ leave convo-holden]"
 	if got := fmt.Sprint(c.reader.done); got != want {
 		t.Errorf("done %s, want %s", got, want)
 	}
@@ -147,7 +153,7 @@ func TestWhatIsDoneHereIsDoneOnBluesky(t *testing.T) {
 	if err := c.h.chatAction(ctx, servicecalls.BlueskyChatAction{ChatID: 100, PersonID: anaID, Action: servicecalls.BlueskyAccept}); err != nil {
 		t.Fatal(err)
 	}
-	if len(c.reader.done) != 4 {
+	if len(c.reader.done) != 8 {
 		t.Errorf("done without messages: %v", c.reader.done)
 	}
 }

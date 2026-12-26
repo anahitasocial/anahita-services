@@ -21,11 +21,13 @@ type fakeChatMessages struct {
 	chats    map[int64]int64
 	sentTo   map[int64]*repositories.SentTo
 	contexts map[int64]string
+	// Reactions' ids, by message and person (messages_reactions_test.go).
+	reacted map[[2]int64]fakeReaction
 }
 
 func newFakeChatMessages() *fakeChatMessages {
 	return &fakeChatMessages{uris: map[int64]string{}, chats: map[int64]int64{},
-		sentTo: map[int64]*repositories.SentTo{}, contexts: map[int64]string{}}
+		sentTo: map[int64]*repositories.SentTo{}, contexts: map[int64]string{}, reacted: map[[2]int64]fakeReaction{}}
 }
 
 func (f *fakeChatMessages) Add(messageID, chatID int64, uri string, sentTo *repositories.SentTo) error {
@@ -76,6 +78,8 @@ type fakeMessageCalls struct {
 	added    []servicecalls.RemoteMessage
 	deleted  [][2]int64
 	notIn    int64
+	// Each person's reaction, by message (messages_reactions_test.go).
+	reacted map[[2]int64]string
 }
 
 func (f *fakeMessageCalls) OutgoingMessage(_ context.Context, _ string, id int64) (servicecalls.OutgoingMessage, error) {
@@ -105,7 +109,7 @@ type messagesWorld struct {
 
 func newMessagesWorld() *messagesWorld {
 	w := &messagesWorld{inboxWorld: newInboxWorld(), messages: newFakeChatMessages(),
-		calls: &fakeMessageCalls{outgoing: map[int64]servicecalls.OutgoingMessage{}}}
+		calls: &fakeMessageCalls{outgoing: map[int64]servicecalls.OutgoingMessage{}, reacted: map[[2]int64]string{}}}
 	w.h.ChatMessages, w.h.MessageCalls, w.h.MessagesHost = w.messages, w.calls, "message-service"
 	return w
 }

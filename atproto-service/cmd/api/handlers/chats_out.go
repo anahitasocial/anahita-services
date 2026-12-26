@@ -38,6 +38,8 @@ type ChatWriter interface {
 	AcceptConvo(ctx context.Context, pds, accessJWT, convoID string) error
 	LeaveConvo(ctx context.Context, pds, accessJWT, convoID string) error
 	ReadConvo(ctx context.Context, pds, accessJWT, convoID, messageID string) error
+	AddReaction(ctx context.Context, pds, accessJWT, convoID, messageID, emoji string) error
+	RemoveReaction(ctx context.Context, pds, accessJWT, convoID, messageID, emoji string) error
 	ConvoAvailable(ctx context.Context, pds, accessJWT, did string) (bool, *bsky.Convo, error)
 	ConvoFor(ctx context.Context, pds, accessJWT, did string) (*bsky.Convo, error)
 }
@@ -236,13 +238,13 @@ func (h *Handlers) chatAction(ctx context.Context, action servicecalls.BlueskyCh
 		return err
 	}
 	var bskyID string
-	if action.Action == servicecalls.BlueskyRead || action.Action == servicecalls.BlueskyRemove {
+	if action.Action != servicecalls.BlueskyAccept && action.Action != servicecalls.BlueskyLeave {
 		if bskyID, err = h.Chats.BlueskyIDOf(action.MessageID); err != nil {
 			return err
 		}
-		// A message Bluesky does not have is not removed there; read,
-		// the chat is read to its end.
-		if bskyID == "" && action.Action == servicecalls.BlueskyRemove {
+		// A message Bluesky does not have is not removed there, nor
+		// reacted to; read, the chat is read to its end.
+		if bskyID == "" && action.Action != servicecalls.BlueskyRead {
 			return nil
 		}
 	}
@@ -256,6 +258,16 @@ func (h *Handlers) chatAction(ctx context.Context, action servicecalls.BlueskyCh
 			return h.Chat.ReadConvo(ctx, account.PDS, token, convoID, bskyID)
 		case servicecalls.BlueskyRemove:
 			return h.Chat.DeleteChatForSelf(ctx, account.PDS, token, convoID, bskyID)
+		case servicecalls.BlueskyReact:
+			// The one it replaces first: Bluesky would keep both.
+			if action.Previous != "" {
+				if err := h.Chat.RemoveReaction(ctx, account.PDS, token, convoID, bskyID, action.Previous); err != nil {
+					return err
+				}
+			}
+			if action.Emoji != "" {
+				return h.Chat.AddReaction(ctx, account.PDS, token, convoID, bskyID, action.Emoji)
+			}
 		}
 		return nil
 	})

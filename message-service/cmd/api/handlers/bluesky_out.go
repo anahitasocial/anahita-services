@@ -22,10 +22,11 @@ import (
 // written in one goes to Bluesky at once, as its author's own account, by
 // atproto-service; one Bluesky does not take is taken back, and its
 // author told why. Accepting, declining, leaving and reading one, and
-// removing a message from one's own view, are done here, then said to
-// Bluesky beside the answer. What Bluesky's app manages, a group's
-// people, name and links, and reactions, is not done here; and a message
-// is removed, never deleted, for Bluesky deletes for its writer alone.
+// removing a message from one's own view, and reacting to one, are done
+// here, then said to Bluesky beside the answer. What Bluesky's app
+// manages, a group's people, name and links, is not done here; and a
+// message is removed, never deleted, for Bluesky deletes for its writer
+// alone.
 
 // BlueskyChats is atproto-service, for chats on Bluesky written in here:
 // servicecalls.Client, or a test's fake.
@@ -96,6 +97,26 @@ func (env *Env) tellBluesky(chat *entities.Chat, personID int64, action string, 
 		})
 		if err != nil {
 			log.Printf("message: telling Bluesky that %d did %q in chat %d: %v", personID, action, chat.ID, err)
+		}
+	}()
+}
+
+// tellBlueskyReaction says to Bluesky, beside the answer, that a person
+// here reacted to a message with emoji, "" for none, in place of
+// previous: Bluesky keeps several of one person's, Anahita one.
+func (env *Env) tellBlueskyReaction(chat *entities.Chat, personID, messageID int64, emoji, previous string) {
+	if !onBluesky(chat) || env.Bluesky == nil || env.Config == nil {
+		return
+	}
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), blueskySendTime)
+		defer cancel()
+		err := env.Bluesky.AddBlueskyChatAction(ctx, env.Config.AtprotoHost, servicecalls.BlueskyChatAction{
+			ChatID: chat.ID, PersonID: personID, Action: servicecalls.BlueskyReact, MessageID: messageID,
+			Emoji: emoji, Previous: previous,
+		})
+		if err != nil {
+			log.Printf("message: telling Bluesky that %d reacted in chat %d: %v", personID, chat.ID, err)
 		}
 	}()
 }

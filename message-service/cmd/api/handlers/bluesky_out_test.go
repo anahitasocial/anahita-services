@@ -152,16 +152,15 @@ func blueskyChatHere(t *testing.T) (*bskyTest, *fakeBluesky, func(func(echo.Cont
 }
 
 // THE RULE THIS GUARDS: what Bluesky's app manages in a chat on Bluesky
-// is not done here, and is refused as such (409 `bluesky`): its people,
-// its name, reactions; and a message there is removed, never deleted, for
-// Bluesky deletes for its writer alone.
+// is not done here, and is refused as such (409 `bluesky`): its people
+// and its name; and a message there is removed, never deleted, for
+// Bluesky deletes for its writer alone. Reactions are done here, and said
+// to Bluesky (reactions_remote_test.go).
 func TestWhatBlueskyManagesIsNotDoneHere(t *testing.T) {
 	b, _, ask := blueskyChatHere(t)
 	env := b.h.Env
 	for name, rec := range map[string]*httptest.ResponseRecorder{
 		"delete":      ask((&MessageHandler{Env: env}).Delete, http.MethodDelete, "", "1"),
-		"react":       ask((&ReactionHandler{Env: env}).Add, http.MethodPut, `{"emoji":"👍"}`, "1"),
-		"unreact":     ask((&ReactionHandler{Env: env}).Delete, http.MethodDelete, "", "1"),
 		"rename":      ask((&ChatHandler{Env: env}).Edit, http.MethodPatch, `{"name":"Rocinante"}`),
 		"add someone": ask((&ChatHandler{Env: env}).FollowersAdd, http.MethodPost, `{"people":[20]}`),
 	} {

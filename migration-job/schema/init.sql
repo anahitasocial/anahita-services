@@ -1638,6 +1638,19 @@ CREATE TABLE IF NOT EXISTS activitypub_chats (
     KEY `idx_activitypub_chats_context` (`context`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- The ActivityPub id of each person's reaction to a message, both ways:
+-- the Like sent from here, with who it went to, or the Like or EmojiReact
+-- that came from elsewhere (roadmap row 123). Deleted with the message.
+CREATE TABLE IF NOT EXISTS activitypub_message_reactions (
+    `message_id` bigint unsigned NOT NULL,
+    `person_id` bigint unsigned NOT NULL,
+    `uri` varchar(512) NOT NULL,
+    `sent_to` json DEFAULT NULL,
+    `created_at` datetime NOT NULL,
+    PRIMARY KEY (`message_id`, `person_id`),
+    UNIQUE KEY `idx_activitypub_message_reactions_uri` (`uri`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- Whether another ActivityPub server keeps messages encrypted, as its
 -- NodeInfo says (roadmap row 123, phase 2), read again each week.
 CREATE TABLE IF NOT EXISTS activitypub_servers (

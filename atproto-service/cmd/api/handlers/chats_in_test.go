@@ -177,13 +177,22 @@ func (f *fakeChatReader) LeaveConvo(_ context.Context, _, token, convoID string)
 func (f *fakeChatReader) ReadConvo(_ context.Context, _, token, convoID, messageID string) error {
 	return f.did(token, "read", convoID, messageID)
 }
+func (f *fakeChatReader) AddReaction(_ context.Context, _, token, convoID, messageID, emoji string) error {
+	return f.did(token, "react", convoID, messageID, emoji)
+}
+func (f *fakeChatReader) RemoveReaction(_ context.Context, _, token, convoID, messageID, emoji string) error {
+	return f.did(token, "unreact", convoID, messageID, emoji)
+}
 
 // fakeMessageCalls is message-service.
 type fakeMessageCalls struct {
 	added    []servicecalls.BlueskyMessage
 	states   []servicecalls.BlueskyChatState
 	removals []servicecalls.BlueskyRemoval
-	chats    map[int64]bool
+	// Reactions added, and taken back.
+	reacted   []servicecalls.RemoteReaction
+	unreacted []servicecalls.RemoteReaction
+	chats     map[int64]bool
 	// Authors whose messages are refused, as by the reader's choice.
 	refuse map[int64]bool
 }
@@ -209,6 +218,16 @@ func (f *fakeMessageCalls) AddBlueskyMessage(_ context.Context, host string, m s
 
 func (f *fakeMessageCalls) EditBlueskyChatState(_ context.Context, _ string, state servicecalls.BlueskyChatState) error {
 	f.states = append(f.states, state)
+	return nil
+}
+
+func (f *fakeMessageCalls) AddRemoteReaction(_ context.Context, _ string, r servicecalls.RemoteReaction) error {
+	f.reacted = append(f.reacted, r)
+	return nil
+}
+
+func (f *fakeMessageCalls) DeleteRemoteReaction(_ context.Context, _ string, r servicecalls.RemoteReaction) error {
+	f.unreacted = append(f.unreacted, r)
 	return nil
 }
 
@@ -401,7 +420,8 @@ func TestAChatsRecentPastComesInOnce(t *testing.T) {
 // in from the account's log: a new message into its chat, answering the
 // one it answers, its links whole and a post it shares by its address; a
 // delete, which is for the account alone, as a removal from the reader's
-// view; an accept and a leave as the reader's place in the chat. The log
+// view; an accept and a leave as the reader's place in the chat; a
+// reaction, anybody's, added or taken back. The log
 // is read from where it was left, and each thing once.
 func TestWhatChangesOnBlueskyComesInFromTheLog(t *testing.T) {
 	c := chattingWorld(t)
@@ -423,6 +443,10 @@ func TestWhatChangesOnBlueskyComesInFromTheLog(t *testing.T) {
 		{Type: bsky.LogDeleteMessage, Rev: "rev003", ConvoID: "convo-holden", Message: &bsky.ChatMessage{ID: "m1"}},
 		{Type: bsky.LogLeaveConvo, Rev: "rev004", ConvoID: "convo-holden"},
 		{Type: bsky.LogMemberJoin, Rev: "rev005", ConvoID: "convo-holden"},
+		{Type: bsky.LogAddReaction, Rev: "rev006", ConvoID: "convo-holden", Message: &bsky.ChatMessage{ID: "m2"},
+			Reaction: holdenReacts("🚀")},
+		{Type: bsky.LogRemoveReaction, Rev: "rev007", ConvoID: "convo-holden", Message: &bsky.ChatMessage{ID: "m2"},
+			Reaction: holdenReacts("🚀")},
 	}
 	c.clock = c.clock.Add(11 * time.Minute)
 	c.round()
@@ -443,7 +467,14 @@ func TestWhatChangesOnBlueskyComesInFromTheLog(t *testing.T) {
 	if len(c.calls.states) != 1 || c.calls.states[0] != (servicecalls.BlueskyChatState{ChatID: 100, PersonID: anaID, State: "left"}) {
 		t.Errorf("states: %+v", c.calls.states)
 	}
-	if c.chats.logs[anaID].Cursor != "rev005" {
+	holden := c.calls.added[2].AuthorID
+	if len(c.calls.reacted) != 1 || c.calls.reacted[0] != (servicecalls.RemoteReaction{MessageID: 1002, PersonID: holden, Emoji: "🚀"}) {
+		t.Errorf("reactions: %+v", c.calls.reacted)
+	}
+	if len(c.calls.unreacted) != 1 || c.calls.unreacted[0] != (servicecalls.RemoteReaction{MessageID: 1002, PersonID: holden, Emoji: "🚀"}) {
+		t.Errorf("taken back: %+v", c.calls.unreacted)
+	}
+	if c.chats.logs[anaID].Cursor != "rev007" {
 		t.Errorf("the log left at %q", c.chats.logs[anaID].Cursor)
 	}
 
@@ -453,6 +484,13 @@ func TestWhatChangesOnBlueskyComesInFromTheLog(t *testing.T) {
 	if len(c.calls.added) != 4 || len(c.calls.removals) != 1 {
 		t.Errorf("sent again: %d, %d", len(c.calls.added), len(c.calls.removals))
 	}
+}
+
+// holdenReacts is Holden's reaction, as Bluesky's log tells it.
+func holdenReacts(emoji string) *bsky.ChatReaction {
+	r := &bsky.ChatReaction{Value: emoji}
+	r.Sender.DID = holdenDID
+	return r
 }
 
 func linkFacet(start, end int, uri string) bsky.Facet {

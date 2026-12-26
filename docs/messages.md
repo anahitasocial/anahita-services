@@ -197,8 +197,9 @@ own too (`PUT` and `DELETE
 /messages/chats/{id}/messages/{message_id}/reaction`): another replaces it.
 Only an emoji is taken, never words. Kept in `message_reactions`, sealed
 with the chat's key, and gone with the message, the chat or the person.
-Nobody is told of one; the others see it with the message (`reactions`).
-Reactions are not in a download.
+Nobody here is told of one; the others see it with the message
+(`reactions`). In a chat with people from elsewhere it goes to them too,
+on the fediverse and on Bluesky (below). Reactions are not in a download.
 
 ## Kept encrypted
 
@@ -371,11 +372,23 @@ chat, and hands it what comes from there. The design is in the plan
    account closed there, or who is refused here, goes with all their
    messages: message-service hears it as a purge
    (`node.actor.activitypub.person.purged.v1`).
-5. **What is kept of ActivityPub** is activitypub-service's:
+5. **Reactions.** A reaction here goes as a `Like` of the message, the
+   emoji in its `content` and in `_misskey_reaction`, to the chat's other
+   people; another one first sends an `Undo` of the one before it, and
+   taking it back sends an `Undo` alone (`message.chat.reacted.v1`,
+   `servicecalls.OutgoingReactionsPath`). Most ActivityPub servers show
+   it as a favourite. A `Like` or an `EmojiReact` of a message here, from
+   somebody in its chat, is their reaction; a `Like` with no emoji, a
+   favourite, is ❤️, and an `Undo` takes it back
+   (`servicecalls.RemoteReactionsPath`). Reactions are not likes: they
+   are not in the graph, and nothing is ranked by them.
+6. **What is kept of ActivityPub** is activitypub-service's:
    `activitypub_messages`, each message's id between servers and, for one
    sent from here, who it went to; and `activitypub_chats`, the
-   conversation each chat is known by.
-6. **Their copy is theirs.** Sealed here, a message sent to another server
+   conversation each chat is known by; and
+   `activitypub_message_reactions`, each reaction's id between servers
+   and, for one sent from here, who it went to.
+7. **Their copy is theirs.** Sealed here, a message sent to another server
    is kept there as that server keeps it, where its administrators could
    read it. NodeInfo says `"messages": { "encryptedAtRest": true }` in
    `metadata` on a server with messages, so that another Anahita server
@@ -387,7 +400,7 @@ chat, and hands it what comes from there. The design is in the plan
    (`servicecalls.SealedPeoplePath`) and marks them `sealed` among a
    chat's `followers`; the web app draws their messages as this server's,
    and the others' quieter.
-7. **Reports and downloads.** A report of somebody from elsewhere keeps
+8. **Reports and downloads.** A report of somebody from elsewhere keeps
    their messages here; the report itself may go to their server without
    them. Their messages are left out of downloads, as anybody's who did
    not let them in.
@@ -404,8 +417,8 @@ each account's server. A person here whose Bluesky account is connected
 with an app password that allows direct messages has their chats there
 read in, as that account (atproto-service, `chats_in.go`), and is
 written in from here (`chats_out.go`). What Bluesky's app manages is not
-done here: a group's people, its name and links, and reactions are
-refused, with 409 `bluesky`.
+done here: a group's people, its name and links are refused, with 409
+`bluesky`.
 
 1. **Which accounts.** Whether an app password allows messages is read
    from each token Bluesky gives (`atproto_accounts.messages`), and said
@@ -418,7 +431,9 @@ refused, with 409 `bluesky`.
    (`atproto_chat_logs`).
 3. **From then on,** what changed is read from that log, whichever app
    it was done in: a new message; a delete, which Bluesky makes for the
-   account alone, as Remove; an accept; and a leave. Somebody joining a
+   account alone, as Remove; an accept; a leave; and a reaction, added or
+   taken away. Bluesky lets a person put several on a message; here each
+   keeps one, the newest. Somebody joining a
    group comes in when they write.
 4. **How often.** Every 10 minutes, and every 15 seconds while the person
    has Anahita open: message-service tells atproto-service when the web
@@ -461,8 +476,9 @@ refused, with 409 `bluesky`.
 11. **Remove, not Delete.** Bluesky deletes a message for its writer
     alone, so a message in a chat on Bluesky is never deleted here, and
     any message, one's own too, is removed from one's own view.
-12. **Said to Bluesky too.** Removing a message, reading a chat,
-    accepting it, and declining or leaving it, which Bluesky counts as one,
+12. **Said to Bluesky too.** Removing a message, reacting to it, reading
+    a chat, accepting it, and declining or leaving it, which Bluesky counts
+    as one,
     are done here first, then on Bluesky as the person's account, beside
     the answer (`servicecalls.BlueskyChatActionsPath`). What does not reach
     Bluesky is in atproto-service's log.
@@ -526,7 +542,7 @@ messages.
 | The routes | `message-service/cmd/api/routes.go` |
 | Who may message whom | `message-service/cmd/api/handlers/consent.go`; `people.go` (whether the viewer may write to somebody) |
 | Chats, requests, messages | `message-service/cmd/api/handlers/` |
-| Replies and reactions | `message-service/cmd/api/handlers/reactions.go` (`ReactionHandler`, `decorate`); `message-service/seal/seal.go` (`SealReaction`) |
+| Replies and reactions | `message-service/cmd/api/handlers/reactions.go` (`ReactionHandler`, `decorate`), `internal_reactions.go` (reactions from elsewhere); `message-service/seal/seal.go` (`SealReaction`); `activitypub-service/cmd/api/handlers/messages_reactions.go`; `atproto-service/cmd/api/handlers/chats_in.go` (`chatReaction`), `chats_out.go` |
 | Removing a message from one's view | `message-service/cmd/api/handlers/messages.go` (`Remove`) |
 | Mentions | `message-service/cmd/api/handlers/mentions.go`; `notification-service/cmd/api/handlers/event_chat.go` |
 | Admins, followers and the invite link | `message-service/cmd/api/handlers/followers.go` |
@@ -538,5 +554,5 @@ messages.
 | Downloads | `message-service/cmd/api/handlers/internal.go` (`chatMessages`); `import-export-service/archive/messages.go`, `import-export-service/worker/messages.go` |
 | Purging | `message-service/cmd/api/handlers/events.go`; `message-service/data/repositories/chats.go` (`Purge`) |
 | Reports | `message-service/cmd/api/handlers/internal.go`; `abuse-report-service/cmd/api/handlers/reports.go` (`reportedMessages`) |
-| The fediverse | `message-service/cmd/api/handlers/remote.go`, `internal_remote.go`; `activitypub-service/cmd/api/handlers/messages.go`, `servers.go` (whose server keeps messages encrypted); `activitypub-service/ap/message.go`; `migration-job/migrations/20261226000003_messages_fediverse.sql`, `20261226000004_activitypub_servers.sql` |
+| The fediverse | `message-service/cmd/api/handlers/remote.go`, `internal_remote.go`; `activitypub-service/cmd/api/handlers/messages.go`, `servers.go` (whose server keeps messages encrypted); `activitypub-service/ap/message.go`; `migration-job/migrations/20261226000003_messages_fediverse.sql`, `20261226000004_activitypub_servers.sql`, `20261226000008_messages_reactions_fediverse.sql` |
 | Whether a server has messages | `graph-grpc-service/data/actor_features/instance.go` (`ServicesOff`), `auth-service/cmd/api/handlers/node_info.go` |

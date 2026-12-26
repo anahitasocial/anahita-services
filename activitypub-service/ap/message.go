@@ -141,3 +141,75 @@ func (n *ReceivedNote) Mentioned() []string {
 func (n *ReceivedNote) HasAttachments() bool {
 	return len(n.attachments()) > 0
 }
+
+// Reactions to messages (anahita-web roadmap row 123). A reaction is a
+// Like of the message, with its emoji as its content, as Misskey sends
+// one: Misskey and its kin show the emoji, Mastodon and most others a
+// favourite. It goes to the chat's other people alone. Nothing of it is a
+// like here: message-service keeps it, in no graph.
+
+// reactionContext names Misskey's own word for the emoji, beside
+// ActivityStreams.
+var reactionContext = []any{
+	contextActivityStreams,
+	map[string]any{
+		"misskey":           "https://misskey-hub.net/ns#",
+		"_misskey_reaction": "misskey:_misskey_reaction",
+	},
+}
+
+// Reacted is a reaction to a message, as it is sent.
+type Reacted struct {
+	Context         any      `json:"@context,omitempty"`
+	ID              string   `json:"id"`
+	Type            string   `json:"type"`
+	Actor           string   `json:"actor"`
+	Object          string   `json:"object"`
+	Content         string   `json:"content,omitempty"`
+	MisskeyReaction string   `json:"_misskey_reaction,omitempty"`
+	To              []string `json:"to"`
+}
+
+// NewMessageReaction is somebody's reaction to a message, with an emoji,
+// to these people.
+func NewMessageReaction(id, actor, message, emoji string, to []string) *Reacted {
+	return &Reacted{
+		Context: reactionContext, ID: id, Type: "Like", Actor: actor, Object: message,
+		Content: emoji, MisskeyReaction: emoji, To: to,
+	}
+}
+
+// ReactionUndone takes a reaction back, quoting it.
+type ReactionUndone struct {
+	Context any      `json:"@context"`
+	ID      string   `json:"id"`
+	Type    string   `json:"type"`
+	Actor   string   `json:"actor"`
+	Object  *Reacted `json:"object"`
+	To      []string `json:"to"`
+}
+
+// NewMessageReactionUndo takes back the reaction with this id.
+func NewMessageReactionUndo(id, actor, reactionID, message string, to []string) *ReactionUndone {
+	return &ReactionUndone{
+		Context: reactionContext, ID: id, Type: "Undo", Actor: actor, To: to,
+		Object: &Reacted{ID: reactionID, Type: "Like", Actor: actor, Object: message, To: to},
+	}
+}
+
+// ReactionEmoji is the emoji a received Like or EmojiReact carries: its
+// content, or Misskey's own word for it; "" for a plain Like.
+func ReactionEmoji(raw []byte) string {
+	var reaction struct {
+		Content         json.RawMessage `json:"content"`
+		MisskeyReaction string          `json:"_misskey_reaction"`
+	}
+	if json.Unmarshal(raw, &reaction) != nil {
+		return ""
+	}
+	var content string
+	if json.Unmarshal(reaction.Content, &content) == nil && strings.TrimSpace(content) != "" {
+		return strings.TrimSpace(content)
+	}
+	return strings.TrimSpace(reaction.MisskeyReaction)
+}

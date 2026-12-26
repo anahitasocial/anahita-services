@@ -178,6 +178,9 @@ const (
 	LogMemberJoin    = "chat.bsky.convo.defs#logMemberJoin"
 	LogMemberLeave   = "chat.bsky.convo.defs#logMemberLeave"
 	LogEditGroup     = "chat.bsky.convo.defs#logEditGroup"
+	// A reaction to a message, added or taken back, anybody's.
+	LogAddReaction    = "chat.bsky.convo.defs#logAddReaction"
+	LogRemoveReaction = "chat.bsky.convo.defs#logRemoveReaction"
 )
 
 // LogEntry is one thing that changed in one of the account's chats. Those
@@ -187,8 +190,19 @@ type LogEntry struct {
 	Rev     string       `json:"rev"`
 	ConvoID string       `json:"convoId"`
 	Message *ChatMessage `json:"message"`
+	// A reaction added or taken back: its emoji, and who.
+	Reaction *ChatReaction `json:"reaction"`
 	// Who a message names: its sender among them.
 	RelatedProfiles []ChatMember `json:"relatedProfiles"`
+}
+
+// ChatReaction is somebody's reaction to a message: one emoji. Bluesky
+// keeps several of one person's on a message; Anahita one.
+type ChatReaction struct {
+	Value  string `json:"value"`
+	Sender struct {
+		DID string `json:"did"`
+	} `json:"sender"`
 }
 
 // chat asks the account's server, which passes it on to Bluesky's chat.
@@ -356,6 +370,19 @@ func (c *Client) SendChat(ctx context.Context, pds, accessJWT, convoID, text, re
 func (c *Client) DeleteChatForSelf(ctx context.Context, pds, accessJWT, convoID, messageID string) error {
 	return c.chat(ctx, http.MethodPost, pds, accessJWT, "chat.bsky.convo.deleteMessageForSelf", nil,
 		map[string]string{"convoId": convoID, "messageId": messageID}, nil)
+}
+
+// AddReaction puts the account's reaction, one emoji, on a message.
+// Bluesky takes the same one twice as once.
+func (c *Client) AddReaction(ctx context.Context, pds, accessJWT, convoID, messageID, emoji string) error {
+	return c.chat(ctx, http.MethodPost, pds, accessJWT, "chat.bsky.convo.addReaction", nil,
+		map[string]string{"convoId": convoID, "messageId": messageID, "value": emoji}, nil)
+}
+
+// RemoveReaction takes one of the account's reactions off a message.
+func (c *Client) RemoveReaction(ctx context.Context, pds, accessJWT, convoID, messageID, emoji string) error {
+	return c.chat(ctx, http.MethodPost, pds, accessJWT, "chat.bsky.convo.removeReaction", nil,
+		map[string]string{"convoId": convoID, "messageId": messageID, "value": emoji}, nil)
 }
 
 // AcceptConvo moves a chat the account was asked into among its own.

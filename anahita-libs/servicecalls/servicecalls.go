@@ -92,6 +92,14 @@ const (
 	// on another server, added (POST) in its chat, found or begun; or
 	// taken back by its author (DELETE).
 	RemoteMessagesPath = "/internal/remote-messages"
+	// OutgoingReactionsPath is message-service's too: a person's reaction
+	// to a message, opened, "" when they have none, with who in its chat
+	// it goes to.
+	OutgoingReactionsPath = "/internal/outgoing-reactions"
+	// RemoteReactionsPath is message-service's too: a reaction from
+	// somebody on another server or on Bluesky, added (POST) in place of
+	// theirs, or taken back (DELETE).
+	RemoteReactionsPath = "/internal/remote-reactions"
 	// BlueskyMessagesPath is message-service's: a message from a chat on
 	// Bluesky, as one person here's account read it, added in its chat,
 	// or in a new one (anahita-web row 123, phase 5).
@@ -208,13 +216,16 @@ type BlueskySent struct {
 }
 
 // BlueskyChatAction is what a person here did in a chat on Bluesky:
-// "accept", "leave", "read" (up to MessageID) or "remove" (MessageID,
-// from their own view).
+// "accept", "leave", "read" (up to MessageID), "remove" (MessageID, from
+// their own view) or "react" (to MessageID: Emoji, "" for none, in place
+// of Previous, "" when they had none).
 type BlueskyChatAction struct {
 	ChatID    int64  `json:"chat_id"`
 	PersonID  int64  `json:"person_id"`
 	Action    string `json:"action"`
 	MessageID int64  `json:"message_id,omitempty"`
+	Emoji     string `json:"emoji,omitempty"`
+	Previous  string `json:"previous,omitempty"`
 }
 
 // The actions of BlueskyChatAction.
@@ -223,7 +234,29 @@ const (
 	BlueskyLeave  = "leave"
 	BlueskyRead   = "read"
 	BlueskyRemove = "remove"
+	BlueskyReact  = "react"
 )
+
+// OutgoingReaction is a person's reaction to a message, to send to the
+// others in its chat elsewhere: its emoji, "" when they have none now,
+// and those others, here and elsewhere.
+type OutgoingReaction struct {
+	MessageID int64   `json:"message_id"`
+	ChatID    int64   `json:"chat_id"`
+	PersonID  int64   `json:"person_id"`
+	Emoji     string  `json:"emoji"`
+	People    []int64 `json:"people"`
+}
+
+// RemoteReaction is a reaction from somebody on another server or on
+// Bluesky to a message here: who, to what, and the emoji. Added, what is
+// not one emoji is taken as ❤️, as a Mastodon favourite is; taken back
+// with an Emoji, it is taken back only while it is still that one.
+type RemoteReaction struct {
+	MessageID int64  `json:"message_id"`
+	PersonID  int64  `json:"person_id"`
+	Emoji     string `json:"emoji,omitempty"`
+}
 
 // OutgoingMessage is a message to send: its words, the post it shares, who
 // wrote it, the others in its chat, here and elsewhere, the message it
@@ -774,6 +807,32 @@ func (c *Client) AddRemoteMessage(ctx context.Context, host string, message Remo
 func (c *Client) DeleteRemoteMessage(ctx context.Context, host string, messageID, authorID int64) error {
 	query := url.Values{"id": {fmt.Sprint(messageID)}, "author_id": {fmt.Sprint(authorID)}}
 	return c.send(ctx, http.MethodDelete, host, RemoteMessagesPath, query, nil, nil)
+}
+
+// OutgoingReaction asks message-service, at host, for a person's reaction
+// to a message in a chat with people elsewhere: ErrNotFound when there is
+// no such message, or its chat has nobody elsewhere.
+func (c *Client) OutgoingReaction(ctx context.Context, host string, messageID, personID int64) (OutgoingReaction, error) {
+	var reaction OutgoingReaction
+	query := url.Values{"message": {fmt.Sprint(messageID)}, "person": {fmt.Sprint(personID)}}
+	err := c.get(ctx, host, OutgoingReactionsPath, query, &reaction)
+	return reaction, err
+}
+
+// AddRemoteReaction asks message-service, at host, to keep a reaction from
+// somebody elsewhere: ErrNotFound when they are not in the message's chat.
+func (c *Client) AddRemoteReaction(ctx context.Context, host string, reaction RemoteReaction) error {
+	return c.send(ctx, http.MethodPost, host, RemoteReactionsPath, nil, reaction, nil)
+}
+
+// DeleteRemoteReaction asks message-service, at host, to take back a
+// reaction from somebody elsewhere.
+func (c *Client) DeleteRemoteReaction(ctx context.Context, host string, reaction RemoteReaction) error {
+	query := url.Values{"message": {fmt.Sprint(reaction.MessageID)}, "person": {fmt.Sprint(reaction.PersonID)}}
+	if reaction.Emoji != "" {
+		query.Set("emoji", reaction.Emoji)
+	}
+	return c.send(ctx, http.MethodDelete, host, RemoteReactionsPath, query, nil, nil)
 }
 
 // AddBlueskyMessage asks message-service, at host, to add a message from

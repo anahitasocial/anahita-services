@@ -3076,3 +3076,15 @@ CREATE TABLE IF NOT EXISTS atproto_chat_logs (
     PRIMARY KEY (`person_id`),
     KEY `idx_atproto_chat_logs_next` (`next_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 20261226000008_messages_reactions_fediverse: the ActivityPub id of each
+-- person's reaction to a message, both ways (roadmap row 123).
+CREATE TABLE IF NOT EXISTS activitypub_message_reactions (
+    `message_id` bigint unsigned NOT NULL,
+    `person_id` bigint unsigned NOT NULL,
+    `uri` varchar(512) NOT NULL,
+    `sent_to` json DEFAULT NULL,
+    `created_at` datetime NOT NULL,
+    PRIMARY KEY (`message_id`, `person_id`),
+    UNIQUE KEY `idx_activitypub_message_reactions_uri` (`uri`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

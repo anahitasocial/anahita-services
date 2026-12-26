@@ -105,6 +105,12 @@ const (
 	// activitypub-service asks message-service for (servicecalls).
 	EventChatSent           = "message.chat.sent.v1"
 	EventChatMessageDeleted = "message.chat.deleted.v1"
+	// Somebody here reacted to a message in such a chat, changed their
+	// reaction or took it back: activitypub-service sends a Like, or the
+	// Undo of the one before. The subject is who reacted, the object the
+	// chat, the target the message. Never the emoji, which
+	// activitypub-service asks message-service for.
+	EventChatReacted = "message.chat.reacted.v1"
 
 	EventFormatNodeRepostAdded   = "node.repost.repost.%s.added.v1"
 	EventFormatNodeRepostDeleted = "node.repost.repost.%s.deleted.v1"

@@ -38,10 +38,13 @@ type bskyChats struct {
 	read     map[[2]int64]int64
 	removed  map[[2]int64]bool
 	emptied  []int64
+	// Reactions, by message and person.
+	reactions map[[2]int64]*entities.Reaction
 }
 
 func newBskyChats() *bskyChats {
-	return &bskyChats{chats: map[int64]*entities.Chat{}, read: map[[2]int64]int64{}, removed: map[[2]int64]bool{}}
+	return &bskyChats{chats: map[int64]*entities.Chat{}, read: map[[2]int64]int64{}, removed: map[[2]int64]bool{},
+		reactions: map[[2]int64]*entities.Reaction{}}
 }
 
 func (s *bskyChats) Add(_ context.Context, c *entities.Chat, first func(int64) (*entities.Message, error)) (int64, int64, error) {

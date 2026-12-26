@@ -10,6 +10,21 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Upgrading
+
+- Migration `20261226000008_messages_reactions_fediverse`, run by the
+  migration job, adds `activitypub_message_reactions`.
+
+### Added
+
+- Reactions to messages reach other servers. On the fediverse a reaction
+  goes as a `Like` with its emoji, and an `Undo` takes it back; a `Like`
+  or an `EmojiReact` from there is a reaction here, and a favourite is
+  ❤️. In a chat on Bluesky a reaction is Bluesky's own, both ways.
+  Reactions are not likes: they stay out of the graph.
+
 ## v1.22.0 Birth, 2026-12-26
 
 ### Added

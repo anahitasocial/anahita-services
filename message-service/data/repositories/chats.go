@@ -95,6 +95,9 @@ type ChatsInterface interface {
 	// one they had; DeleteReaction takes it off.
 	AddReaction(ctx context.Context, r *entities.Reaction) error
 	DeleteReaction(ctx context.Context, messageID, personID int64) error
+	// Reaction is somebody's reaction to a message; nil when they have
+	// none.
+	Reaction(ctx context.Context, messageID, personID int64) (*entities.Reaction, error)
 	// BrowseReactions are those to these messages, of one chat.
 	BrowseReactions(ctx context.Context, chatID int64, messageIDs []int64) ([]*entities.Reaction, error)
 	// MessagesIn are these messages of one chat, those there are and
@@ -776,6 +779,30 @@ const deleteReaction = `
 func (r *chats) DeleteReaction(ctx context.Context, messageID, personID int64) error {
 	_, err := r.db.ExecContext(ctx, deleteReaction, messageID, personID)
 	return err
+}
+
+const selectReaction = `
+	SELECT
+		message_id,
+		person_id,
+		chat_id,
+		body,
+		created_at
+	FROM message_reactions
+	WHERE message_id = ?
+		AND person_id = ?`
+
+func (r *chats) Reaction(ctx context.Context, messageID, personID int64) (*entities.Reaction, error) {
+	reaction := &entities.Reaction{}
+	err := r.db.QueryRowContext(ctx, selectReaction, messageID, personID).Scan(&reaction.MessageID,
+		&reaction.PersonID, &reaction.ChatID, &reaction.Body, &reaction.CreatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return reaction, nil
 }
 
 const selectReactions = `
