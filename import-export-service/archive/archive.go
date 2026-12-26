@@ -50,8 +50,8 @@ type Source interface {
 	// Connected is a page of the people or posts they are connected to in
 	// one way: Following, Followers, Blocked or Liked.
 	Connected(personID int64, kind string, offset uint64) ([]*entities.AnahitaNode, error)
-	// Saved is a page of the posts they saved.
-	Saved(personID int64, offset uint64) ([]*entities.AnahitaNode, error)
+	// BrowseSaved is a page of the posts they saved.
+	BrowseSaved(personID int64, offset uint64) ([]*entities.AnahitaNode, error)
 	// Items are the posts in a collection of theirs, in its order, of the
 	// ones they may see.
 	Items(personID, collectionID int64) ([]*entities.AnahitaNode, error)
@@ -647,7 +647,7 @@ func (b *Builder) saved(personID int64) ([]*Ref, error) {
 		if b.stopped() {
 			return nil, ErrStopped
 		}
-		nodes, err := b.Source.Saved(personID, offset)
+		nodes, err := b.Source.BrowseSaved(personID, offset)
 		if err != nil {
 			return nil, err
 		}

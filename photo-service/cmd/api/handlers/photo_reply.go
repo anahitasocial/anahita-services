@@ -141,7 +141,7 @@ func (h *photoHandler) AddReply(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 
-	if _, err := h.Srv.MediaGRPC.SetPhotoFiles(reply.ID, plan.Files, plan.UploadIDs); err != nil {
+	if _, err := h.Srv.MediaGRPC.EditPhotoFiles(reply.ID, plan.Files, plan.UploadIDs); err != nil {
 		log.Println(err)
 		// A photo reply with no pictures is worse than none. The uploads
 		// are still uploads, so the same request can be sent again.

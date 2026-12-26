@@ -185,7 +185,7 @@ Written by hand with small JSON structs and an HTTP-signature library (`github.c
 >    it. It waits for a domain.
 >
 > What was built for ActivityPub is used by both parts as it is: remote
-> people and their posts in the graph (`UpsertRemote` takes an `at://`
+> people and their posts in the graph (`AddRemote` takes an `at://`
 > address already), pictures copied into storage, cards for links, the
 > event that gives a kept post its hashtags, and the rule that a post from
 > elsewhere is kept only when somebody here follows whoever wrote it.
@@ -384,7 +384,7 @@ Liking something from elsewhere stays refused until likes are sent.
 
 | Where | What |
 | --- | --- |
-| graph-grpc-service | `UpsertRemote` takes a note with a parent: the parent must be a note that is there, and the reply is given its root and counted. `DeleteRemote` counts again |
+| graph-grpc-service | `AddRemote` takes a note with a parent: the parent must be a note that is there, and the reply is given its root and counted. `DeleteRemote` counts again |
 | anahita-libs | The rule that nobody replies to something from elsewhere is lifted; a reader from elsewhere can be measured by the reply rules |
 | activitypub-service | Out: `goesOut` for a reply, `inReplyTo`, the `Mention`, the parent's author's inbox. In: a note with `inReplyTo`, by the rules above; the event that says it was kept. The sweep's queries take replies in |
 | notification-service | Tells whoever was answered, from the event for a note kept from elsewhere |
@@ -1045,7 +1045,7 @@ whose shape is `TableSQL`. Each protocol's service has a table of its own.
 2. **Two types of person,** `node.actor.activitypub-service.person.v1` and
    `node.actor.atproto-service.person.v1`. A note from elsewhere is an
    ordinary note.
-3. **`UpsertRemote` and `ReadByURI`** in the graph and in
+3. **`AddRemote` and `ReadByURI`** in the graph and in
    `anahita-libs/data/services`. One call for a person or a note, not the two
    the plan named: what differs between them is what is refused, and that is
    decided in one place.

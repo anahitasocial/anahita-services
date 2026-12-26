@@ -14,8 +14,8 @@ import (
 // its name when it is made.
 
 type AnswersInterface interface {
-	// Save keeps which event an answer was to.
-	Save(actorID int64, rkey string, eventID int64) error
+	// Add keeps which event an answer was to.
+	Add(actorID int64, rkey string, eventID int64) error
 	// Take answers with the event an answer was to, and forgets it; and
 	// says whether another answer of theirs to the same event is still
 	// kept. 0 when nothing is known of it.
@@ -36,7 +36,7 @@ VALUES (?, ?, ?, ?)
 ON DUPLICATE KEY UPDATE
     event_id = VALUES(event_id)`
 
-func (repo *Answers) Save(actorID int64, rkey string, eventID int64) error {
+func (repo *Answers) Add(actorID int64, rkey string, eventID int64) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 

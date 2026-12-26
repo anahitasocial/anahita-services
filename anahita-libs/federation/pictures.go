@@ -229,7 +229,7 @@ func (k *Keeper) copyPicture(nodeID int64, address string, which picture) {
 	// Named on the node only now, when every size is there to be shown.
 	update := profileAsKept(node)
 	which.rename(update, filename)
-	if _, _, err := k.Nodes.UpsertRemote(update); err != nil {
+	if _, _, err := k.Nodes.AddRemote(update); err != nil {
 		log.Printf("the picture of %s was stored and not named: %v", node.Alias, err)
 		k.DeleteFiles(stored)
 		return
@@ -325,7 +325,7 @@ const (
 // PhotoFiles is where a post's list of pictures is kept: the graph.
 type PhotoFiles interface {
 	BrowsePhotoFiles(nodeIDs []int64) ([]*entities.PhotoFile, error)
-	SetPhotoFiles(nodeID int64, files []*entities.PhotoFile, uploadIDs []int64) ([]*entities.PhotoFile, error)
+	EditPhotoFiles(nodeID int64, files []*entities.PhotoFile, uploadIDs []int64) ([]*entities.PhotoFile, error)
 }
 
 // CanKeepPictures says whether there is what it takes to keep a post's
@@ -379,7 +379,7 @@ func (k *Keeper) CopyPostPictures(post *entities.AnahitaNode, pictures []Picture
 		return
 	}
 
-	if _, err := k.PhotoFiles.SetPhotoFiles(post.ID, files, nil); err != nil {
+	if _, err := k.PhotoFiles.EditPhotoFiles(post.ID, files, nil); err != nil {
 		log.Printf("the pictures of %s were stored and not listed: %v", post.URI, err)
 		k.DeleteFiles(stored)
 	}
@@ -499,7 +499,7 @@ func (k *Keeper) redetailed(post *entities.AnahitaNode, have []*entities.PhotoFi
 	if !changed {
 		return
 	}
-	if _, err := k.PhotoFiles.SetPhotoFiles(post.ID, have, nil); err != nil {
+	if _, err := k.PhotoFiles.EditPhotoFiles(post.ID, have, nil); err != nil {
 		log.Printf("the details of the pictures of %s were not kept: %v", post.URI, err)
 	}
 }

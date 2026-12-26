@@ -101,7 +101,7 @@ func TestInvitations(t *testing.T) {
 	if made, err := repo.CountMadeLately(replyAlice); err != nil || made != 1 {
 		t.Errorf("made by Alice lately: %d (err %v), want 1", made, err)
 	}
-	rels, err := NewSocialgraphRelRepo(db).GetMany([]int64{replyGroup}, replyBob)
+	rels, err := NewSocialgraphRelRepo(db).Browse([]int64{replyGroup}, replyBob)
 	if err != nil || !rels[replyGroup].HasInvite || rels[replyGroup].IsLeading {
 		t.Errorf("Bob and the group: %+v (err %v), want invited and not following", rels[replyGroup], err)
 	}

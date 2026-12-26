@@ -124,7 +124,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusBadRequest, "`whose` is not everyone, following or mine, or is given with `oid`").
 		Refuses(http.StatusUnauthorized, "`whose` asked for by somebody not signed in")
 
-	feeds.PUT("/pins", custom.SetPins, r.authorize).
+	feeds.PUT("/pins", custom.EditPins, r.authorize).
 		Summary("Set the feeds on the viewer's home page").
 		Describe("The whole list, in order. Answers with it.").
 		Viewer(apidoc.SignedIn).

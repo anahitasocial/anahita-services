@@ -5,8 +5,8 @@ import (
 	"anahita-libs/data/services"
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/permissions"
-	"anahita-libs/requests"
 	"anahita-libs/photos"
+	"anahita-libs/requests"
 	"anahita-libs/responses"
 	"log"
 	"net/http"
@@ -196,7 +196,7 @@ func (h *photoHandler) Edit(c echo.Context) error {
 		if refused != "" {
 			return refuseFiles(c, refused)
 		}
-		if _, err := h.Srv.MediaGRPC.SetPhotoFiles(medium.ID, files, nil); err != nil {
+		if _, err := h.Srv.MediaGRPC.EditPhotoFiles(medium.ID, files, nil); err != nil {
 			log.Println(err)
 			return c.NoContent(http.StatusInternalServerError)
 		}
@@ -463,7 +463,7 @@ func (h *photoHandler) Add(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 
-	if _, err := h.Srv.MediaGRPC.SetPhotoFiles(medium.ID, plan.Files, plan.UploadIDs); err != nil {
+	if _, err := h.Srv.MediaGRPC.EditPhotoFiles(medium.ID, plan.Files, plan.UploadIDs); err != nil {
 		log.Println(err)
 		// A photo post with no images is worse than no post. The uploads
 		// are still uploads, so the same request can be sent again.

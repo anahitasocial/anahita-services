@@ -36,8 +36,8 @@ type AllowsInterface interface {
 	// ReadOnlyAllowed says, from the database and not from what is
 	// remembered, whether only the allowed are federated with.
 	ReadOnlyAllowed() (bool, error)
-	// SetOnlyAllowed turns the switch on or off.
-	SetOnlyAllowed(only bool, by int64) error
+	// EditOnlyAllowed turns the switch on or off.
+	EditOnlyAllowed(only bool, by int64) error
 }
 
 const countAllows = `
@@ -142,7 +142,7 @@ ON DUPLICATE KEY UPDATE
     changed_by = VALUES(changed_by),
     changed_at = VALUES(changed_at)`
 
-func (repo *Blocks) SetOnlyAllowed(only bool, by int64) error {
+func (repo *Blocks) EditOnlyAllowed(only bool, by int64) error {
 	ctx, cancel := context.WithTimeout(context.Background(), blocksTimeout)
 	defer cancel()
 

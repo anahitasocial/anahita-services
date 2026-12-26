@@ -4329,7 +4329,7 @@
         "tags": [
           "channels"
         ],
-        "x-handler": "actor/cmd/api/handlers.(*groupHandler).SetEnabled",
+        "x-handler": "actor/cmd/api/handlers.(*groupHandler).EditEnabled",
         "x-shared": "profiles",
         "x-viewer": "signed_in"
       }
@@ -4511,7 +4511,7 @@
         "tags": [
           "channels"
         ],
-        "x-handler": "actor/cmd/api/handlers.(*groupHandler).SetFeatured",
+        "x-handler": "actor/cmd/api/handlers.(*groupHandler).EditFeatured",
         "x-shared": "profiles",
         "x-viewer": "signed_in"
       }
@@ -6898,7 +6898,7 @@
         "tags": [
           "events"
         ],
-        "x-handler": "actor/cmd/api/handlers.(*groupHandler).SetEnabled",
+        "x-handler": "actor/cmd/api/handlers.(*groupHandler).EditEnabled",
         "x-shared": "profiles",
         "x-viewer": "signed_in"
       }
@@ -6977,7 +6977,7 @@
         "tags": [
           "events"
         ],
-        "x-handler": "actor/cmd/api/handlers.(*groupHandler).SetFeatured",
+        "x-handler": "actor/cmd/api/handlers.(*groupHandler).EditFeatured",
         "x-shared": "profiles",
         "x-viewer": "signed_in"
       }
@@ -7657,7 +7657,7 @@
         "tags": [
           "events"
         ],
-        "x-handler": "actor/cmd/api/handlers.(*groupHandler).SetRules",
+        "x-handler": "actor/cmd/api/handlers.(*groupHandler).EditRules",
         "x-viewer": "signed_in"
       }
     },
@@ -9213,7 +9213,7 @@
         "tags": [
           "groups"
         ],
-        "x-handler": "actor/cmd/api/handlers.(*groupHandler).SetEnabled",
+        "x-handler": "actor/cmd/api/handlers.(*groupHandler).EditEnabled",
         "x-shared": "profiles",
         "x-viewer": "signed_in"
       }
@@ -9395,7 +9395,7 @@
         "tags": [
           "groups"
         ],
-        "x-handler": "actor/cmd/api/handlers.(*groupHandler).SetFeatured",
+        "x-handler": "actor/cmd/api/handlers.(*groupHandler).EditFeatured",
         "x-shared": "profiles",
         "x-viewer": "signed_in"
       }
@@ -9855,7 +9855,7 @@
         "tags": [
           "groups"
         ],
-        "x-handler": "actor/cmd/api/handlers.(*groupHandler).SetRules",
+        "x-handler": "actor/cmd/api/handlers.(*groupHandler).EditRules",
         "x-viewer": "signed_in"
       }
     },
@@ -11130,7 +11130,7 @@
         "tags": [
           "people"
         ],
-        "x-handler": "actor/cmd/api/handlers.(*personHandler).SetEnabled",
+        "x-handler": "actor/cmd/api/handlers.(*personHandler).EditEnabled",
         "x-shared": "profiles",
         "x-viewer": "signed_in"
       }
@@ -11209,7 +11209,7 @@
         "tags": [
           "people"
         ],
-        "x-handler": "actor/cmd/api/handlers.(*personHandler).SetFeatured",
+        "x-handler": "actor/cmd/api/handlers.(*personHandler).EditFeatured",
         "x-shared": "profiles",
         "x-viewer": "signed_in"
       }

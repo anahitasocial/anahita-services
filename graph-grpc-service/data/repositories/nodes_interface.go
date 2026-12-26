@@ -37,9 +37,9 @@ type NodesRepoInterface interface {
 	// it came from.
 	ReadByURI(uri string) (*entities.AnahitaNode, error)
 
-	// UpsertRemote keeps a person or a note from another server, and says
+	// AddRemote keeps a person or a note from another server, and says
 	// whether it was new.
-	UpsertRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error)
+	AddRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error)
 
 	// DeleteRemote takes away a note that came from another server, for
 	// its author.
@@ -103,23 +103,23 @@ type NodesRepoInterface interface {
 	// Live says whether a node is there and not deleted.
 	Live(id int64) (bool, error)
 
-	// SetEnabled turns an actor on or off. Reversible, and the only thing that
+	// EditEnabled turns an actor on or off. Reversible, and the only thing that
 	// writes that column on its own.
-	SetEnabled(id int64, enabled bool) (bool, error)
+	EditEnabled(id int64, enabled bool) (bool, error)
 	// PersonTypeOf is a person's type: only a person here, not deleted.
 	PersonTypeOf(id int64) (string, error)
-	// SetPersonType changes a person's type from the one read to another,
+	// EditPersonType changes a person's type from the one read to another,
 	// answering whether it changed.
-	SetPersonType(id int64, from, to string) (bool, error)
+	EditPersonType(id int64, from, to string) (bool, error)
 
-	// SetFeatured features or unfeatures an actor. Refuses to feature one that
+	// EditFeatured features or unfeatures an actor. Refuses to feature one that
 	// is disabled, archived or deleted with ErrNotFeaturable.
-	SetFeatured(id int64, featured bool) (bool, error)
-	// SetDiscoverable says whether a profile chose to be discovered.
-	SetDiscoverable(id int64, discoverable bool) (bool, error)
-	// SetVerifiedDomain marks an actor verified for a domain it proved, or
+	EditFeatured(id int64, featured bool) (bool, error)
+	// EditDiscoverable says whether a profile chose to be discovered.
+	EditDiscoverable(id int64, discoverable bool) (bool, error)
+	// EditVerifiedDomain marks an actor verified for a domain it proved, or
 	// takes the mark off with an empty domain.
-	SetVerifiedDomain(id int64, domain string) (bool, error)
+	EditVerifiedDomain(id int64, domain string) (bool, error)
 	// LapseVerifiedDomain takes the mark off only if it is still this
 	// domain; RestoreVerifiedDomain puts it back only on an actor with none.
 	LapseVerifiedDomain(id int64, domain string) (bool, error)

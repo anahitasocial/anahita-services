@@ -278,10 +278,10 @@ func TestAnAvatarIsStoredAtEverySizeAndTheSquareIsNotSqueezed(t *testing.T) {
 	w := newWorld(personType)
 	c, rec := request(t, http.MethodPost, ada, ada, "avatar", picture(t, 1200, 600))
 
-	if err := handlerFor(w).SetAvatar(c); err != nil {
+	if err := handlerFor(w).EditAvatar(c); err != nil {
 		t.Fatal(err)
 	}
-	answers.Handler(handlerFor(w).SetAvatar, rec)
+	answers.Handler(handlerFor(w).EditAvatar, rec)
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("status = %d, body %s", rec.Code, rec.Body)
 	}
@@ -323,10 +323,10 @@ func TestASmallPictureIsNotEnlarged(t *testing.T) {
 	w := newWorld(personType)
 	c, rec := request(t, http.MethodPost, ada, ada, "avatar", picture(t, 100, 80))
 
-	if err := handlerFor(w).SetAvatar(c); err != nil {
+	if err := handlerFor(w).EditAvatar(c); err != nil {
 		t.Fatal(err)
 	}
-	answers.Handler(handlerFor(w).SetAvatar, rec)
+	answers.Handler(handlerFor(w).EditAvatar, rec)
 
 	if width, height := sizeOf(t, find(t, w.stored, "_large.")); width != 100 || height != 80 {
 		t.Errorf("a 100x80 picture was stored as %dx%d", width, height)
@@ -344,10 +344,10 @@ func TestReplacingRemovesTheOldImageAfterTheNewOneIsSaved(t *testing.T) {
 	h := handlerFor(w)
 
 	c, rec := request(t, http.MethodPost, ada, ada, "avatar", picture(t, 400, 400))
-	if err := h.SetAvatar(c); err != nil {
+	if err := h.EditAvatar(c); err != nil {
 		t.Fatal(err)
 	}
-	answers.Handler(h.SetAvatar, rec)
+	answers.Handler(h.EditAvatar, rec)
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("status = %d", rec.Code)
 	}
@@ -383,10 +383,10 @@ func TestAFailedSaveLeavesNothingBehindAndKeepsTheOldImage(t *testing.T) {
 	w.failEdit = true
 
 	c, rec := request(t, http.MethodPost, ada, ada, "avatar", picture(t, 400, 400))
-	if err := handlerFor(w).SetAvatar(c); err != nil {
+	if err := handlerFor(w).EditAvatar(c); err != nil {
 		t.Fatal(err)
 	}
-	answers.Handler(handlerFor(w).SetAvatar, rec)
+	answers.Handler(handlerFor(w).EditAvatar, rec)
 
 	if rec.Code != http.StatusInternalServerError {
 		t.Errorf("status = %d", rec.Code)
@@ -408,10 +408,10 @@ func TestWhatIsNotAnImageIsRefusedAndNothingIsStored(t *testing.T) {
 	w := newWorld(personType)
 	c, rec := request(t, http.MethodPost, ada, ada, "avatar", []byte("<html><script>alert(1)</script></html>"))
 
-	if err := handlerFor(w).SetAvatar(c); err != nil {
+	if err := handlerFor(w).EditAvatar(c); err != nil {
 		t.Fatal(err)
 	}
-	answers.Handler(handlerFor(w).SetAvatar, rec)
+	answers.Handler(handlerFor(w).EditAvatar, rec)
 
 	if rec.Code != http.StatusUnsupportedMediaType || !strings.Contains(rec.Body.String(), errFileUnsupported) {
 		t.Errorf("status = %d, body %s", rec.Code, rec.Body)
@@ -427,10 +427,10 @@ func TestSomebodyElseCannotChangeAPersonsAvatar(t *testing.T) {
 	h := handlerFor(w)
 
 	c, rec := request(t, http.MethodPost, ada, grace, "avatar", picture(t, 400, 400))
-	if err := h.SetAvatar(c); err != nil {
+	if err := h.EditAvatar(c); err != nil {
 		t.Fatal(err)
 	}
-	answers.Handler(h.SetAvatar, rec)
+	answers.Handler(h.EditAvatar, rec)
 	if rec.Code != http.StatusForbidden {
 		t.Errorf("setting: status = %d", rec.Code)
 	}
@@ -456,19 +456,19 @@ func TestAPostCannotHaveAnAvatarButCanHaveACover(t *testing.T) {
 	h := handlerFor(w)
 
 	c, rec := request(t, http.MethodPost, 500, ada, "avatar", picture(t, 400, 400))
-	if err := h.SetAvatar(c); err != nil {
+	if err := h.EditAvatar(c); err != nil {
 		t.Fatal(err)
 	}
-	answers.Handler(h.SetAvatar, rec)
+	answers.Handler(h.EditAvatar, rec)
 	if rec.Code != http.StatusForbidden || len(w.stored) != 0 {
 		t.Errorf("an avatar on a post: status = %d, stored %v", rec.Code, keys(w.stored))
 	}
 
 	c, rec = request(t, http.MethodPost, 500, ada, "cover", picture(t, 2400, 800))
-	if err := h.SetCover(c); err != nil {
+	if err := h.EditCover(c); err != nil {
 		t.Fatal(err)
 	}
-	answers.Handler(h.SetCover, rec)
+	answers.Handler(h.EditCover, rec)
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("a cover on a post: status = %d, body %s", rec.Code, rec.Body)
 	}
@@ -547,10 +547,10 @@ func TestANodeThatIsNotThereIsNotFound(t *testing.T) {
 	w := newWorld(personType)
 
 	c, rec := request(t, http.MethodPost, 12345, ada, "avatar", picture(t, 400, 400))
-	if err := handlerFor(w).SetAvatar(c); err != nil {
+	if err := handlerFor(w).EditAvatar(c); err != nil {
 		t.Fatal(err)
 	}
-	answers.Handler(handlerFor(w).SetAvatar, rec)
+	answers.Handler(handlerFor(w).EditAvatar, rec)
 
 	if rec.Code != http.StatusNotFound {
 		t.Errorf("status = %d", rec.Code)

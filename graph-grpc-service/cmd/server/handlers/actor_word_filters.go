@@ -24,11 +24,11 @@ func (h *actorHandler) ReadWordFilters(ctx context.Context, req *graphpb.WordFil
 	return &graphpb.WordFilters{Filters: services.WordFiltersToGrpc(filters)}, nil
 }
 
-func (h *actorHandler) SaveWordFilters(ctx context.Context, req *graphpb.WordFiltersSaveRequest) (*graphpb.WordFilters, error) {
+func (h *actorHandler) EditWordFilters(ctx context.Context, req *graphpb.WordFiltersEditRequest) (*graphpb.WordFilters, error) {
 	if req.GetPersonId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "a person is required")
 	}
-	filters, err := h.env.Repos.WordFilters.Save(req.PersonId, services.WordFiltersFromGrpc(req.GetFilters()))
+	filters, err := h.env.Repos.WordFilters.Edit(req.PersonId, services.WordFiltersFromGrpc(req.GetFilters()))
 	if err != nil {
 		return nil, err
 	}

@@ -26,7 +26,7 @@ type fakeEventDetails struct {
 	cancelled, moved []int64
 }
 
-func (f *fakeEventDetails) Save(details *entities.EventDetails) error {
+func (f *fakeEventDetails) Edit(details *entities.EventDetails) error {
 	saved := *details
 	if was := f.kept[details.NodeID]; was != nil {
 		saved.CancelledAt = was.CancelledAt

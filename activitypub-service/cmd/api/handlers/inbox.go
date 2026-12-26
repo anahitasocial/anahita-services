@@ -308,7 +308,7 @@ func (h *Handlers) followed(ctx context.Context, from *remote.Actor, activity *a
 		// Asked again while the group's admins have not answered: still
 		// waiting, under the newest Follow, which is the one answered.
 		follow.State = repositories.FollowPending
-		return h.Follows.Save(follow)
+		return h.Follows.Add(follow)
 
 	case h.Blocks != nil && h.Blocks.IsLimited(hostOf(from.ID)):
 		// From a server this one limits (roadmap row 210): asked, whoever
@@ -321,7 +321,7 @@ func (h *Handlers) followed(ctx context.Context, from *remote.Actor, activity *a
 			return err
 		}
 		follow.State = repositories.FollowPending
-		return h.Follows.Save(follow)
+		return h.Follows.Add(follow)
 
 	default:
 		add := services.NewSocialgraphFollowRequest().Add
@@ -337,14 +337,14 @@ func (h *Handlers) followed(ctx context.Context, from *remote.Actor, activity *a
 				return err
 			}
 			follow.State = repositories.FollowPending
-			return h.Follows.Save(follow)
+			return h.Follows.Add(follow)
 		}
 		if err != nil {
 			return err
 		}
 	}
 
-	if err := h.Follows.Save(follow); err != nil {
+	if err := h.Follows.Add(follow); err != nil {
 		return err
 	}
 	return h.send(ctx, person.ID, from.Inbox,
@@ -404,7 +404,7 @@ func (h *Handlers) answered(from *remote.Actor, activity *ap.Activity, yes bool)
 
 	if yes {
 		follow.State = repositories.FollowAccepted
-		if err := h.Follows.Save(follow); err != nil || !asked {
+		if err := h.Follows.Add(follow); err != nil || !asked {
 			return err
 		}
 		// Accepted first, so that the request's going is not taken for its
@@ -630,7 +630,7 @@ func (h *Handlers) storeAs(ownerID, createdBy int64, note *ap.ReceivedNote, pare
 		node.Meta = videos.WithElsewhere(nil, elsewhere)
 	}
 
-	saved, created, err := h.Nodes.UpsertRemote(node)
+	saved, created, err := h.Nodes.AddRemote(node)
 	if status.Code(err) == codes.InvalidArgument {
 		// Refused by the graph as something it cannot be: a post kept
 		// already on another profile (a post its author sent here before

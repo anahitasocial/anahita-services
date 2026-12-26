@@ -40,9 +40,9 @@ type EventDetails struct {
 // Whether somebody MAY answer (they can see the event, or were invited) is
 // asked before this is called. What it guards is the number of places.
 type EventsRepoInterface interface {
-	// Save writes an event's own details, making the row when there is none.
+	// Edit writes an event's own details, making the row when there is none.
 	// It does not call an event off, or back on: see Cancel.
-	Save(details *EventDetails) error
+	Edit(details *EventDetails) error
 
 	// Read returns the details of each of these events, with what this
 	// person answered. An id that is not an event has no entry.
@@ -230,7 +230,7 @@ SET cancelled_at = NOW()
 WHERE node_id = ?
   AND cancelled_at IS NULL`
 
-func (r *eventsRepo) Save(details *EventDetails) error {
+func (r *eventsRepo) Edit(details *EventDetails) error {
 	if details == nil || details.NodeID <= 0 {
 		return errors.New("an event is required")
 	}

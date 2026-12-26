@@ -83,7 +83,7 @@ func (f *fakeNodes) ReadByURI(uri string) (*entities.AnahitaNode, error) {
 	return copied(f.find(func(n *entities.AnahitaNode) bool { return n.URI == uri }))
 }
 
-func (f *fakeNodes) UpsertRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error) {
+func (f *fakeNodes) AddRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error) {
 	// A handle is one person's.
 	if node.Alias != "" && f.find(func(n *entities.AnahitaNode) bool { return n.Alias == node.Alias && n.URI != node.URI }) != nil {
 		return nil, false, fmt.Errorf("%s is somebody already known", node.Alias)
@@ -142,7 +142,7 @@ type fakeActors struct {
 	undone   []int64
 }
 
-func (f *fakeActors) Save(actor *repositories.RemoteActor) error {
+func (f *fakeActors) Add(actor *repositories.RemoteActor) error {
 	if known := f.kept[actor.DID]; known != nil {
 		actor.BackfilledAt = known.BackfilledAt
 	}
@@ -341,12 +341,16 @@ func (f *fakeReposts) Delete(req *services.RepostDeleteRequest) error {
 	return nil
 }
 
-func (f *fakeReposts) Save(actorID int64, rkey string, parentID int64) error {
+// fakeRepostRecords is the repository of what each repost was of, kept in
+// fakeReposts' names so a test reads both in one place.
+type fakeRepostRecords struct{ *fakeReposts }
+
+func (f fakeRepostRecords) Add(actorID int64, rkey string, parentID int64) error {
 	f.names[fmt.Sprint(actorID, "/", rkey)] = parentID
 	return nil
 }
 
-func (f *fakeReposts) Take(actorID int64, rkey string) (int64, error) {
+func (f fakeRepostRecords) Take(actorID int64, rkey string) (int64, error) {
 	key := fmt.Sprint(actorID, "/", rkey)
 	parentID := f.names[key]
 	delete(f.names, key)
@@ -419,7 +423,7 @@ func (f *fakePhotoFiles) BrowsePhotoFiles(ids []int64) ([]*entities.PhotoFile, e
 	return all, nil
 }
 
-func (f *fakePhotoFiles) SetPhotoFiles(id int64, files []*entities.PhotoFile, _ []int64) ([]*entities.PhotoFile, error) {
+func (f *fakePhotoFiles) EditPhotoFiles(id int64, files []*entities.PhotoFile, _ []int64) ([]*entities.PhotoFile, error) {
 	f.kept[id] = files
 	return files, nil
 }
@@ -518,7 +522,7 @@ func newWorld(t *testing.T) *world {
 		Actors:  w.actors,
 		Bluesky: w.bluesky,
 		Blocks:  fakeBlocks{},
-		Reposts: w.reposts, RepostRecords: w.reposts,
+		Reposts: w.reposts, RepostRecords: fakeRepostRecords{w.reposts},
 		Keeper:  &federation.Keeper{Nodes: w.nodes, Files: w.files, PhotoFiles: w.listed, Pictures: w.pictures},
 		Cards:   w.cards,
 		CDN:     "https://cdn.bsky.app",

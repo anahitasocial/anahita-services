@@ -3279,7 +3279,7 @@
         "tags": [
           "text-service"
         ],
-        "x-handler": "text/cmd/api/handlers.(*mediumHandler).Saved",
+        "x-handler": "text/cmd/api/handlers.(*bookmarkHandler).Browse",
         "x-viewer": "signed_in"
       }
     },
@@ -3329,7 +3329,7 @@
         "tags": [
           "text-service"
         ],
-        "x-handler": "text/cmd/api/handlers.(*mediumHandler).Unsave",
+        "x-handler": "text/cmd/api/handlers.(*bookmarkHandler).Delete",
         "x-viewer": "signed_in"
       },
       "put": {
@@ -3377,7 +3377,7 @@
         "tags": [
           "text-service"
         ],
-        "x-handler": "text/cmd/api/handlers.(*mediumHandler).Save",
+        "x-handler": "text/cmd/api/handlers.(*bookmarkHandler).Add",
         "x-viewer": "signed_in"
       }
     },

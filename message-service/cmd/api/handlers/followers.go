@@ -135,7 +135,7 @@ func (h *ChatHandler) FollowersAdd(c echo.Context) error {
 	}
 
 	for _, id := range asking {
-		if err := h.Chats.SetState(ctx, chat.ID, id, constants.StateAccepted); err != nil {
+		if err := h.Chats.EditState(ctx, chat.ID, id, constants.StateAccepted); err != nil {
 			log.Println(err)
 			return c.NoContent(http.StatusInternalServerError)
 		}
@@ -208,11 +208,11 @@ func (h *ChatHandler) FollowerRemove(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 	ctx := c.Request().Context()
-	if err := h.Chats.SetState(ctx, chat.ID, f.PersonID, constants.StateRemoved); err != nil {
+	if err := h.Chats.EditState(ctx, chat.ID, f.PersonID, constants.StateRemoved); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	if err := h.Chats.SetRole(ctx, chat.ID, f.PersonID, constants.RoleFollower); err != nil {
+	if err := h.Chats.EditRole(ctx, chat.ID, f.PersonID, constants.RoleFollower); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
@@ -246,7 +246,7 @@ func (h *ChatHandler) FollowerRole(c echo.Context) error {
 			return c.NoContent(http.StatusConflict)
 		}
 	}
-	if err := h.Chats.SetRole(c.Request().Context(), chat.ID, f.PersonID, req.Role); err != nil {
+	if err := h.Chats.EditRole(c.Request().Context(), chat.ID, f.PersonID, req.Role); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
@@ -269,7 +269,7 @@ func (h *ChatHandler) InviteAdd(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	if err := h.Chats.SetInvite(c.Request().Context(), chat.ID, code, viewer.ID); err != nil {
+	if err := h.Chats.EditInvite(c.Request().Context(), chat.ID, code, viewer.ID); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
@@ -286,7 +286,7 @@ func (h *ChatHandler) InviteDelete(c echo.Context) error {
 	if status != 0 {
 		return failed(c, status, refused)
 	}
-	if err := h.Chats.SetInvite(c.Request().Context(), chat.ID, "", 0); err != nil {
+	if err := h.Chats.EditInvite(c.Request().Context(), chat.ID, "", 0); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
@@ -350,7 +350,7 @@ func (h *ChatHandler) InviteJoin(c echo.Context) error {
 	case f != nil && (f.State == constants.StateAccepted || f.State == constants.StateAsking):
 		return c.JSON(http.StatusOK, inviteSeen(chat, viewer.ID))
 	case f != nil && f.State == constants.StateRequest:
-		if err := h.Chats.SetState(ctx, chat.ID, viewer.ID, constants.StateAccepted); err != nil {
+		if err := h.Chats.EditState(ctx, chat.ID, viewer.ID, constants.StateAccepted); err != nil {
 			log.Println(err)
 			return c.NoContent(http.StatusInternalServerError)
 		}

@@ -24,15 +24,17 @@ type Env struct {
 }
 
 type Handlers struct {
-	Article *articleHandler
-	Note    *noteHandler
-	Topic   *topicHandler
+	Article  *articleHandler
+	Bookmark *bookmarkHandler
+	Note     *noteHandler
+	Topic    *topicHandler
 }
 
 func NewHandlers(env *Env) *Handlers {
 	return &Handlers{
-		Article: NewArticleHandler(env),
-		Note:    NewNoteHandler(env),
-		Topic:   NewTopicHandler(env),
+		Article:  NewArticleHandler(env),
+		Bookmark: NewBookmarkHandler(env),
+		Note:     NewNoteHandler(env),
+		Topic:    NewTopicHandler(env),
 	}
 }

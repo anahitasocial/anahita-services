@@ -176,7 +176,7 @@ func main() {
 			return at
 		},
 		Save: func(at int64) {
-			if err := repositories.NewCursor(db).Save(at); err != nil {
+			if err := repositories.NewCursor(db).Edit(at); err != nil {
 				log.Println("where the listener is could not be kept:", err)
 			}
 		},
@@ -214,7 +214,7 @@ func main() {
 			return at
 		},
 		Save: func(at int64) {
-			if err := repositories.NewCursorOf(db, repositories.CursorAnswers).Save(at); err != nil {
+			if err := repositories.NewCursorOf(db, repositories.CursorAnswers).Edit(at); err != nil {
 				log.Println("where the listener to answers is could not be kept:", err)
 			}
 		},

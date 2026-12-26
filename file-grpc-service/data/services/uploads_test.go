@@ -42,21 +42,21 @@ func TestWhereLargeFilesMayGo(t *testing.T) {
 	if _, err := s.UploadComplete("photos/x", "id", 0); !errors.Is(err, ErrPathNotAllowed) {
 		t.Errorf("completing outside uploads/: %v", err)
 	}
-	if _, err := s.StoreURL(UploadsPrefix+"5/x", "video/mp4"); !errors.Is(err, ErrPathNotAllowed) {
+	if _, err := s.UploadURL(UploadsPrefix+"5/x", "video/mp4"); !errors.Is(err, ErrPathNotAllowed) {
 		t.Errorf("a worker's file outside videos/: %v", err)
 	}
-	if _, err := s.StoreURL(WorkerPrefix+"5/x.html", "text/html"); !errors.Is(err, ErrTypeNotAllowed) {
+	if _, err := s.UploadURL(WorkerPrefix+"5/x.html", "text/html"); !errors.Is(err, ErrTypeNotAllowed) {
 		t.Errorf("a worker's file that is a page: %v", err)
 	}
 	for _, bad := range []string{"", "/etc/passwd", "photos/../../x", "a\\b"} {
-		if _, err := s.FetchURL(bad); !errors.Is(err, ErrPathNotAllowed) {
+		if _, err := s.DownloadURL(bad); !errors.Is(err, ErrPathNotAllowed) {
 			t.Errorf("reading %q: %v", bad, err)
 		}
 	}
-	if _, err := s.StoreURL(ExportsPrefix+"5/x.zip", "text/html"); !errors.Is(err, ErrTypeNotAllowed) {
+	if _, err := s.UploadURL(ExportsPrefix+"5/x.zip", "text/html"); !errors.Is(err, ErrTypeNotAllowed) {
 		t.Errorf("an export that is a page: %v", err)
 	}
-	if _, err := s.StoreURL("avatars/5/x.zip", ExportType); !errors.Is(err, ErrPathNotAllowed) {
+	if _, err := s.UploadURL("avatars/5/x.zip", ExportType); !errors.Is(err, ErrPathNotAllowed) {
 		t.Errorf("an archive outside exports/: %v", err)
 	}
 	for _, numbers := range [][]int32{nil, {0}, {10001}, make([]int32, 101)} {
@@ -151,7 +151,7 @@ func TestALargeFileSentInPartsAgainstARealStore(t *testing.T) {
 	}
 
 	// Another service reads it at an address signed for it.
-	address, err := storage.FetchURL(path)
+	address, err := storage.DownloadURL(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -204,7 +204,7 @@ func TestAnExportIsOnlyEverAFileToKeep(t *testing.T) {
 	path := ExportsPrefix + "test/" + time.Now().Format("20060102-150405.000000000") + ".zip"
 	t.Cleanup(func() { storage.Delete(path) })
 
-	address, err := storage.StoreURL(path, ExportType)
+	address, err := storage.UploadURL(path, ExportType)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -244,7 +244,7 @@ func TestAWorkerWritesItsOwnFiles(t *testing.T) {
 	path := WorkerPrefix + "test/" + time.Now().Format("20060102-150405.000000000") + "/720.mp4"
 	t.Cleanup(func() { storage.Delete(path) })
 
-	address, err := storage.StoreURL(path, "video/mp4")
+	address, err := storage.UploadURL(path, "video/mp4")
 	if err != nil {
 		t.Fatal(err)
 	}

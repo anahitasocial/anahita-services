@@ -18,16 +18,16 @@ import (
 // told, so the post's author cannot find out who saved it or that anybody
 // did.
 type BookmarksRepoInterface interface {
-	// Set saves a post for a person, or takes it out of what they saved.
+	// Edit saves a post for a person, or takes it out of what they saved.
 	// Doing either twice is the same as doing it once.
-	Set(personID int64, post *entities.AnahitaNode, saved bool) error
+	Edit(personID int64, post *entities.AnahitaNode, saved bool) error
 
 	// IsSavedMany reports which of these posts the person has saved.
 	IsSavedMany(personID int64, ids []int64) (map[int64]bool, error)
 
-	// List returns what a person saved, most recently saved first, as that
+	// Browse returns what a person saved, most recently saved first, as that
 	// person may see it now.
-	List(viewer *entities.Viewer, limit uint64, offset uint64) ([]*entities.AnahitaNode, error)
+	Browse(viewer *entities.Viewer, limit uint64, offset uint64) ([]*entities.AnahitaNode, error)
 
 	// Count is how many of them there are to list.
 	Count(viewer *entities.Viewer) (uint64, error)
@@ -61,9 +61,9 @@ INSERT INTO edges (
 )
 VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(), ?, UTC_TIMESTAMP(), ?)`
 
-// Set removes any edge there is and, to save, writes one, in one
+// Edit removes any edge there is and, to save, writes one, in one
 // transaction. Saving twice is saving once, and the date is the last time.
-func (r *bookmarksRepo) Set(personID int64, post *entities.AnahitaNode, saved bool) (err error) {
+func (r *bookmarksRepo) Edit(personID int64, post *entities.AnahitaNode, saved bool) (err error) {
 	ctx, cancel := context.WithTimeout(context.Background(), purgeStatementTimeout)
 	defer cancel()
 
@@ -143,14 +143,14 @@ func savedBy(query sq.SelectBuilder, personID int64) sq.SelectBuilder {
 	)
 }
 
-// List returns what the viewer saved.
+// Browse returns what the viewer saved.
 //
 // Through the gate a post is read through: a post saved while it was public
 // and since made private, or whose author has since blocked the viewer, is
 // no longer theirs to see, and saving it does not keep it open. It is left
 // out, and comes back if it is opened up again. A reply is judged by its
 // thread, as everywhere.
-func (r *bookmarksRepo) List(viewer *entities.Viewer, limit uint64, offset uint64) ([]*entities.AnahitaNode, error) {
+func (r *bookmarksRepo) Browse(viewer *entities.Viewer, limit uint64, offset uint64) ([]*entities.AnahitaNode, error) {
 	if viewer == nil || viewer.ID <= 0 {
 		return []*entities.AnahitaNode{}, nil
 	}

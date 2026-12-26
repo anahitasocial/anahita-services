@@ -481,7 +481,7 @@ func (x *SearchPreferencesReadRequest) GetViewer() *Viewer {
 	return nil
 }
 
-type SearchPreferencesSaveRequest struct {
+type SearchPreferencesEditRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Viewer        *Viewer                `protobuf:"bytes,1,opt,name=viewer,proto3" json:"viewer,omitempty"`
 	Steps         map[string]float64     `protobuf:"bytes,2,rep,name=steps,proto3" json:"steps,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"fixed64,2,opt,name=value"`
@@ -489,20 +489,20 @@ type SearchPreferencesSaveRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SearchPreferencesSaveRequest) Reset() {
-	*x = SearchPreferencesSaveRequest{}
+func (x *SearchPreferencesEditRequest) Reset() {
+	*x = SearchPreferencesEditRequest{}
 	mi := &file_proto_graphpb_search_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SearchPreferencesSaveRequest) String() string {
+func (x *SearchPreferencesEditRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SearchPreferencesSaveRequest) ProtoMessage() {}
+func (*SearchPreferencesEditRequest) ProtoMessage() {}
 
-func (x *SearchPreferencesSaveRequest) ProtoReflect() protoreflect.Message {
+func (x *SearchPreferencesEditRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_graphpb_search_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -514,19 +514,19 @@ func (x *SearchPreferencesSaveRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SearchPreferencesSaveRequest.ProtoReflect.Descriptor instead.
-func (*SearchPreferencesSaveRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use SearchPreferencesEditRequest.ProtoReflect.Descriptor instead.
+func (*SearchPreferencesEditRequest) Descriptor() ([]byte, []int) {
 	return file_proto_graphpb_search_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *SearchPreferencesSaveRequest) GetViewer() *Viewer {
+func (x *SearchPreferencesEditRequest) GetViewer() *Viewer {
 	if x != nil {
 		return x.Viewer
 	}
 	return nil
 }
 
-func (x *SearchPreferencesSaveRequest) GetSteps() map[string]float64 {
+func (x *SearchPreferencesEditRequest) GetSteps() map[string]float64 {
 	if x != nil {
 		return x.Steps
 	}
@@ -579,9 +579,9 @@ const file_proto_graphpb_search_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x01\"E\n" +
 	"\x1cSearchPreferencesReadRequest\x12%\n" +
 	"\x06viewer\x18\x01 \x01(\v2\r.graph.ViewerR\x06viewer\"\xc5\x01\n" +
-	"\x1cSearchPreferencesSaveRequest\x12%\n" +
+	"\x1cSearchPreferencesEditRequest\x12%\n" +
 	"\x06viewer\x18\x01 \x01(\v2\r.graph.ViewerR\x06viewer\x12D\n" +
-	"\x05steps\x18\x02 \x03(\v2..graph.SearchPreferencesSaveRequest.StepsEntryR\x05steps\x1a8\n" +
+	"\x05steps\x18\x02 \x03(\v2..graph.SearchPreferencesEditRequest.StepsEntryR\x05steps\x1a8\n" +
 	"\n" +
 	"StepsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -591,7 +591,7 @@ const file_proto_graphpb_search_proto_rawDesc = "" +
 	"\x05Count\x12\x19.graph.SearchCountRequest\x1a\x1a.graph.SearchCountResponse\x12@\n" +
 	"\x06Counts\x12\x19.graph.SearchCountRequest\x1a\x1b.graph.SearchCountsResponse\x12P\n" +
 	"\x0fReadPreferences\x12#.graph.SearchPreferencesReadRequest\x1a\x18.graph.SearchPreferences\x12P\n" +
-	"\x0fSavePreferences\x12#.graph.SearchPreferencesSaveRequest\x1a\x18.graph.SearchPreferencesB\n" +
+	"\x0fEditPreferences\x12#.graph.SearchPreferencesEditRequest\x1a\x18.graph.SearchPreferencesB\n" +
 	"Z\b/graphpbb\x06proto3"
 
 var (
@@ -615,10 +615,10 @@ var file_proto_graphpb_search_proto_goTypes = []any{
 	(*SearchCountsResponse)(nil),         // 4: graph.SearchCountsResponse
 	(*SearchPreferences)(nil),            // 5: graph.SearchPreferences
 	(*SearchPreferencesReadRequest)(nil), // 6: graph.SearchPreferencesReadRequest
-	(*SearchPreferencesSaveRequest)(nil), // 7: graph.SearchPreferencesSaveRequest
+	(*SearchPreferencesEditRequest)(nil), // 7: graph.SearchPreferencesEditRequest
 	nil,                                  // 8: graph.SearchCountsResponse.TotalsEntry
 	nil,                                  // 9: graph.SearchPreferences.StepsEntry
-	nil,                                  // 10: graph.SearchPreferencesSaveRequest.StepsEntry
+	nil,                                  // 10: graph.SearchPreferencesEditRequest.StepsEntry
 	(*Viewer)(nil),                       // 11: graph.Viewer
 	(*Node)(nil),                         // 12: graph.Node
 }
@@ -629,18 +629,18 @@ var file_proto_graphpb_search_proto_depIdxs = []int32{
 	8,  // 3: graph.SearchCountsResponse.totals:type_name -> graph.SearchCountsResponse.TotalsEntry
 	9,  // 4: graph.SearchPreferences.steps:type_name -> graph.SearchPreferences.StepsEntry
 	11, // 5: graph.SearchPreferencesReadRequest.viewer:type_name -> graph.Viewer
-	11, // 6: graph.SearchPreferencesSaveRequest.viewer:type_name -> graph.Viewer
-	10, // 7: graph.SearchPreferencesSaveRequest.steps:type_name -> graph.SearchPreferencesSaveRequest.StepsEntry
+	11, // 6: graph.SearchPreferencesEditRequest.viewer:type_name -> graph.Viewer
+	10, // 7: graph.SearchPreferencesEditRequest.steps:type_name -> graph.SearchPreferencesEditRequest.StepsEntry
 	0,  // 8: graph.SearchService.Browse:input_type -> graph.SearchBrowseRequest
 	2,  // 9: graph.SearchService.Count:input_type -> graph.SearchCountRequest
 	2,  // 10: graph.SearchService.Counts:input_type -> graph.SearchCountRequest
 	6,  // 11: graph.SearchService.ReadPreferences:input_type -> graph.SearchPreferencesReadRequest
-	7,  // 12: graph.SearchService.SavePreferences:input_type -> graph.SearchPreferencesSaveRequest
+	7,  // 12: graph.SearchService.EditPreferences:input_type -> graph.SearchPreferencesEditRequest
 	1,  // 13: graph.SearchService.Browse:output_type -> graph.SearchBrowseResponse
 	3,  // 14: graph.SearchService.Count:output_type -> graph.SearchCountResponse
 	4,  // 15: graph.SearchService.Counts:output_type -> graph.SearchCountsResponse
 	5,  // 16: graph.SearchService.ReadPreferences:output_type -> graph.SearchPreferences
-	5,  // 17: graph.SearchService.SavePreferences:output_type -> graph.SearchPreferences
+	5,  // 17: graph.SearchService.EditPreferences:output_type -> graph.SearchPreferences
 	13, // [13:18] is the sub-list for method output_type
 	8,  // [8:13] is the sub-list for method input_type
 	8,  // [8:8] is the sub-list for extension type_name

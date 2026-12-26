@@ -45,12 +45,12 @@ type Upload struct {
 	// on the first, how many it was begun with; the recording's name as
 	// its uploader gave it, and its file's name; and once made, waiting
 	// for the rest, what was made, as JSON (videos.Audio).
-	AlbumID         string
-	AlbumPosition   int
-	AlbumSize       int
-	RecordingName   string
-	FileName        string
-	Made            string
+	AlbumID       string
+	AlbumPosition int
+	AlbumSize     int
+	RecordingName string
+	FileName      string
+	Made          string
 	// Caption files its uploader added to a video while sending it
 	// (anahita-web roadmap row 231), as JSON (videos.GivenCaptions): each
 	// one's language and where it waits in storage, for the worker.
@@ -404,7 +404,7 @@ type UploadsInterface interface {
 	// made, with what was made, until the rest of its album is.
 	ToMade(id, made string) error
 	// The caption files added to a video while it is sent (row 231).
-	SetCaptions(id, captions string) error
+	EditCaptions(id, captions string) error
 	// TakeAlbum takes an album's recordings made, to make its post, when
 	// all it was begun with are done, or, `waited`, whatever is missing;
 	// nil when its post is not to be made now, or by another. Its uploads
@@ -419,9 +419,9 @@ type UploadsInterface interface {
 	AlbumsWaiting() ([]string, error)
 	// Album is an album's uploads, in order.
 	Album(albumID string) ([]*Upload, error)
-	// SetProgress keeps how much of an upload the worker has made, 0 to
+	// EditProgress keeps how much of an upload the worker has made, 0 to
 	// 100 (anahita-web row 226).
-	SetProgress(id string, percent int) error
+	EditProgress(id string, percent int) error
 }
 
 type UploadsRepo struct {
@@ -656,9 +656,9 @@ func (r *UploadsRepo) StopThreads(reason string) (int64, error) {
 	return all, nil
 }
 
-// SetCaptions keeps the caption files added to a video while it is sent:
+// EditCaptions keeps the caption files added to a video while it is sent:
 // ErrNotInState once it is all sent.
-func (r *UploadsRepo) SetCaptions(id, captions string) error {
+func (r *UploadsRepo) EditCaptions(id, captions string) error {
 	return r.change(uploadSetCaptions, captions, r.now(), id)
 }
 
@@ -773,7 +773,7 @@ func (r *UploadsRepo) Album(albumID string) ([]*Upload, error) {
 	return r.list(albumUploads, albumID)
 }
 
-func (r *UploadsRepo) SetProgress(id string, percent int) error {
+func (r *UploadsRepo) EditProgress(id string, percent int) error {
 	ctx, cancel := r.ctx()
 	defer cancel()
 	_, err := r.db.ExecContext(ctx, uploadProgress, max(0, min(100, percent)), r.now(), id)

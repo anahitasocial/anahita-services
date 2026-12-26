@@ -196,7 +196,7 @@ func (h *ChatHandler) AvatarAdd(c echo.Context) error {
 		stored = append(stored, add.Path)
 	}
 
-	if err := h.Chats.SetAvatar(c.Request().Context(), chat.ID, filename); err != nil {
+	if err := h.Chats.EditAvatar(c.Request().Context(), chat.ID, filename); err != nil {
 		log.Println(err)
 		undo()
 		return c.NoContent(http.StatusInternalServerError)
@@ -221,7 +221,7 @@ func (h *ChatHandler) AvatarDelete(c echo.Context) error {
 	if chat.AvatarFilename == "" {
 		return c.NoContent(http.StatusNoContent)
 	}
-	if err := h.Chats.SetAvatar(c.Request().Context(), chat.ID, ""); err != nil {
+	if err := h.Chats.EditAvatar(c.Request().Context(), chat.ID, ""); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}

@@ -85,13 +85,13 @@ func (h *searchHandler) ReadPreferences(ctx context.Context, req *graphpb.Search
 	return &graphpb.SearchPreferences{Steps: steps}, nil
 }
 
-// SavePreferences keeps the viewer's own steps, and answers with what was
+// EditPreferences keeps the viewer's own steps, and answers with what was
 // kept: a name that may not be set, or a value that is not a step, is not.
-func (h *searchHandler) SavePreferences(ctx context.Context, req *graphpb.SearchPreferencesSaveRequest) (*graphpb.SearchPreferences, error) {
+func (h *searchHandler) EditPreferences(ctx context.Context, req *graphpb.SearchPreferencesEditRequest) (*graphpb.SearchPreferences, error) {
 	if req.Viewer == nil || req.Viewer.Id <= 0 {
 		return &graphpb.SearchPreferences{Steps: map[string]float64{}}, nil
 	}
-	steps, err := h.env.Repos.Search.SavePreferences(req.Viewer.Id, req.Steps)
+	steps, err := h.env.Repos.Search.EditPreferences(req.Viewer.Id, req.Steps)
 	if err != nil {
 		return nil, err
 	}

@@ -94,10 +94,10 @@ type ProfileDomain struct {
 	FailingSince *time.Time `json:"failing_since,omitempty"`
 }
 
-// Show is a profile's domain, for whoever may edit the profile.
+// Read is a profile's domain, for whoever may edit the profile.
 //
 // GET /:kind/:id/domain
-func (h *domainHandler) Show(c echo.Context) error {
+func (h *domainHandler) Read(c echo.Context) error {
 	profile, status := h.profileEdited(c)
 	if status != 0 {
 		return c.NoContent(status)
@@ -119,11 +119,11 @@ func (h *domainHandler) Show(c echo.Context) error {
 	return c.JSON(http.StatusOK, h.shown(domain, fromFeed))
 }
 
-// Set starts proving a domain, or another in place of the one there was: a
+// Edit starts proving a domain, or another in place of the one there was: a
 // new token, and the mark off until it is found. After step-up.
 //
 // PUT /:kind/:id/domain
-func (h *domainHandler) Set(c echo.Context) error {
+func (h *domainHandler) Edit(c echo.Context) error {
 	profile, status := h.profileEdited(c)
 	if status != 0 {
 		return c.NoContent(status)
@@ -162,7 +162,7 @@ func (h *domainHandler) Set(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	if _, err := h.Srv.ActorsGRPC.SetVerifiedDomain(profile.ID, ""); err != nil {
+	if _, err := h.Srv.ActorsGRPC.EditVerifiedDomain(profile.ID, ""); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
@@ -245,7 +245,7 @@ func (h *domainHandler) Check(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	if _, err := h.Srv.ActorsGRPC.SetVerifiedDomain(profile.ID, domain.Domain); err != nil {
+	if _, err := h.Srv.ActorsGRPC.EditVerifiedDomain(profile.ID, domain.Domain); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
@@ -288,7 +288,7 @@ func (h *domainHandler) Delete(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	if _, err := h.Srv.ActorsGRPC.SetVerifiedDomain(profile.ID, ""); err != nil {
+	if _, err := h.Srv.ActorsGRPC.EditVerifiedDomain(profile.ID, ""); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}

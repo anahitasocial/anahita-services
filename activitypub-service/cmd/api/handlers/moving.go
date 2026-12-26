@@ -83,7 +83,7 @@ func (h *Handlers) moved(ctx context.Context, from *remote.Actor, activity *ap.A
 	// away, whose signpost comes down and which is whole again.
 	if !newer.IsRemote() {
 		if account, err := h.Accounts.Read(newer.ID); err == nil && account != nil && account.MovedTo == from.ID {
-			if err := h.Accounts.SetMoved(newer.ID, ""); err != nil {
+			if err := h.Accounts.EditMoved(newer.ID, ""); err != nil {
 				return err
 			}
 			log.Printf("moving: %s moved back from %s", newer.Alias, old.Alias)

@@ -81,7 +81,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	// Every route needs a token (r.authorize).
 	feed := connect.Group("/feeds")
 
-	feed.GET("/:channel_id", r.handler.Connect.ShowFeed, r.authorize).
+	feed.GET("/:channel_id", r.handler.Connect.ReadFeed, r.authorize).
 		Summary("A channel's feed").
 		Describe("The feed a channel reads, for its admins and the server's administrators.").
 		Viewer(apidoc.SignedIn).
@@ -138,7 +138,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 				Refuses(http.StatusNotFound, "there is no such profile made here")
 		}
 
-		profile.GET("/:id/domain", r.handler.Domain.Show, r.authorize).
+		profile.GET("/:id/domain", r.handler.Domain.Read, r.authorize).
 			With(func(route *apidoc.Route) {
 				editors(route.
 					Summary("A profile's domain").
@@ -148,7 +148,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 					Sends(http.StatusOK, handlers.ProfileDomain{}))
 			})
 
-		profile.PUT("/:id/domain", r.handler.Domain.Set, r.authorize).
+		profile.PUT("/:id/domain", r.handler.Domain.Edit, r.authorize).
 			With(func(route *apidoc.Route) {
 				editors(route.
 					Summary("Prove a domain").

@@ -310,7 +310,7 @@ func TestAPostFromSomebodyFollowedIsKept(t *testing.T) {
 	}
 
 	// Ana follows her.
-	_ = w.follows.Save(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowOut, ActivityID: "x", State: repositories.FollowAccepted})
+	_ = w.follows.Add(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowOut, ActivityID: "x", State: repositories.FollowAccepted})
 	w.fromAlice(body)
 	kept, _ := w.nodes.find(func(n *entities.AnahitaNode) bool { return n.URI == alicesNote })
 	if kept == nil {
@@ -357,7 +357,7 @@ func TestWhatIsNotKept(t *testing.T) {
 		w := newInboxWorld()
 		w.call(w.h.Lookup, http.MethodGet, "/activitypub/lookup?q=@alice@mastodon.example", "", anaID)
 		for _, kept := range w.actors.kept {
-			_ = w.follows.Save(&repositories.Follow{LocalID: anaID, RemoteID: kept.NodeID, Direction: repositories.FollowOut, ActivityID: "x", State: repositories.FollowAccepted})
+			_ = w.follows.Add(&repositories.Follow{LocalID: anaID, RemoteID: kept.NodeID, Direction: repositories.FollowOut, ActivityID: "x", State: repositories.FollowAccepted})
 		}
 		before := len(w.nodes.people)
 

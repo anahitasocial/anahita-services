@@ -167,7 +167,7 @@ func TestAMoveToSomebodyHereIsHeededWhenTheyNameTheOldAccount(t *testing.T) {
 		t.Fatalf("move: %d %s", rec.Code, rec.Body.String())
 	}
 	newer, _ := m.h.Nodes.ReadByURI(naomiNew)
-	m.h.Actors.Save(&repositories.RemoteActor{NodeID: newer.ID, URI: naomiNew})
+	m.h.Actors.Add(&repositories.RemoteActor{NodeID: newer.ID, URI: naomiNew})
 
 	back := func() {
 		activity := &ap.Activity{Type: "Move"}

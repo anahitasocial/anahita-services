@@ -87,7 +87,7 @@ func (d *fakeDismissals) Add(personID, actorID int64) error {
 	return nil
 }
 
-func (d *fakeDismissals) Remove(personID, actorID int64) error {
+func (d *fakeDismissals) Delete(personID, actorID int64) error {
 	kept := []int64{}
 	for _, id := range d.rows[personID] {
 		if id != actorID {
@@ -98,7 +98,7 @@ func (d *fakeDismissals) Remove(personID, actorID int64) error {
 	return nil
 }
 
-func (d *fakeDismissals) List(personID int64) ([]int64, error) {
+func (d *fakeDismissals) Browse(personID int64) ([]int64, error) {
 	return d.rows[personID], nil
 }
 

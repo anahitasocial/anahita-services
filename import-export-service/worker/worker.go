@@ -156,7 +156,7 @@ func (w *Worker) make(ctx context.Context, export *repositories.Export, key stri
 		return 0, nil, err
 	}
 
-	address, err := w.Transfers.StoreURL(key, ArchiveType)
+	address, err := w.Transfers.UploadURL(key, ArchiveType)
 	if err != nil {
 		return 0, nil, err
 	}

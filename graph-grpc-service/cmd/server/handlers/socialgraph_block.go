@@ -48,7 +48,7 @@ func (h *socialgraphBlockGrpcHandler) Add(ctx context.Context, req *graphpb.Soci
 		return nil, err
 	}
 
-	sourceVsTargetRel, err := h.env.Repos.SocialgraphRel.GetOne(source.ID, target.ID)
+	sourceVsTargetRel, err := h.env.Repos.SocialgraphRel.Read(source.ID, target.ID)
 	if err != nil {
 		log.Println(err)
 		return nil, err
@@ -78,7 +78,7 @@ func (h *socialgraphBlockGrpcHandler) Add(ctx context.Context, req *graphpb.Soci
 		}
 	}
 
-	targetVsSourceRel, err := h.env.Repos.SocialgraphRel.GetOne(target.ID, source.ID)
+	targetVsSourceRel, err := h.env.Repos.SocialgraphRel.Read(target.ID, source.ID)
 	if err != nil {
 		log.Println(err)
 		return nil, err

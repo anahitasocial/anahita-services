@@ -53,8 +53,8 @@ func eventToGrpc(details *repositories.EventDetails) *graphpb.EventDetails {
 	return out
 }
 
-// Save writes an event's own details.
-func (h *eventGrpcHandler) Save(ctx context.Context, req *graphpb.EventSaveRequest) (*graphpb.EventSaveResponse, error) {
+// Edit writes an event's own details.
+func (h *eventGrpcHandler) Edit(ctx context.Context, req *graphpb.EventEditRequest) (*graphpb.EventEditResponse, error) {
 	if req.Details == nil || req.Details.NodeId == 0 {
 		return nil, errors.New("an event is required")
 	}
@@ -67,7 +67,7 @@ func (h *eventGrpcHandler) Save(ctx context.Context, req *graphpb.EventSaveReque
 		}
 	}
 
-	if err := h.env.Repos.Events.Save(&repositories.EventDetails{
+	if err := h.env.Repos.Events.Edit(&repositories.EventDetails{
 		NodeID:              req.Details.NodeId,
 		TimezoneName:        req.Details.TimezoneName,
 		Capacity:            req.Details.Capacity,
@@ -82,7 +82,7 @@ func (h *eventGrpcHandler) Save(ctx context.Context, req *graphpb.EventSaveReque
 	// What it now is goes to other servers (roadmap row 200).
 	h.publish(event.EventFormatEventSaved, req.Details.NodeId, req.Details.NodeId, 0)
 
-	return &graphpb.EventSaveResponse{}, nil
+	return &graphpb.EventEditResponse{}, nil
 }
 
 // Read returns the details of each event asked for.

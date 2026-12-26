@@ -65,7 +65,7 @@ message SearchPreferencesReadRequest {
     Viewer viewer = 1;
 }
 
-message SearchPreferencesSaveRequest {
+message SearchPreferencesEditRequest {
     Viewer viewer = 1;
     map<string, double> steps = 2;
 }
@@ -75,5 +75,5 @@ service SearchService {
     rpc Count(SearchCountRequest) returns (SearchCountResponse);
     rpc Counts(SearchCountRequest) returns (SearchCountsResponse);
     rpc ReadPreferences(SearchPreferencesReadRequest) returns (SearchPreferences);
-    rpc SavePreferences(SearchPreferencesSaveRequest) returns (SearchPreferences);
+    rpc EditPreferences(SearchPreferencesEditRequest) returns (SearchPreferences);
 }

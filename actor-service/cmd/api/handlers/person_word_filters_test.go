@@ -35,7 +35,7 @@ func (f *fakeWordFilters) ReadWordFilters(personID int64) ([]entities.WordFilter
 	return out, nil
 }
 
-func (f *fakeWordFilters) SaveWordFilters(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error) {
+func (f *fakeWordFilters) EditWordFilters(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error) {
 	f.saves++
 	f.filters = filters
 	return filters, nil

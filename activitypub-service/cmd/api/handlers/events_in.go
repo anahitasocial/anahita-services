@@ -97,7 +97,7 @@ func (h *Handlers) eventReceived(ctx context.Context, from *remote.Actor, activi
 	node.WebsiteURL = sent.Page()
 	node.StartsAt, node.EndsAt = starts, ends
 
-	saved, created, err := h.Nodes.UpsertRemote(node)
+	saved, created, err := h.Nodes.AddRemote(node)
 	if status.Code(err) == codes.InvalidArgument {
 		log.Printf("%s is not kept: %v", sent.ID, err)
 		return nil
@@ -110,7 +110,7 @@ func (h *Handlers) eventReceived(ctx context.Context, from *remote.Actor, activi
 	if err != nil {
 		return err
 	}
-	if err := h.Events.Save(&entities.EventDetails{
+	if err := h.Events.Edit(&entities.EventDetails{
 		NodeID: saved.ID, TimezoneName: sent.Zone(), HostID: organiser.NodeID,
 	}); err != nil {
 		return err
@@ -215,7 +215,7 @@ func (h *Handlers) localAnswered(ctx context.Context, personID, eventID int64) e
 		LocalID: person.ID, RemoteID: event.ID, Direction: repositories.FollowOut,
 		ActivityID: h.addresses.Activity(newUUID()), State: rsvp,
 	}
-	if err := h.Follows.Save(answer); err != nil {
+	if err := h.Follows.Add(answer); err != nil {
 		return err
 	}
 	return h.send(ctx, person.ID, organiser.Inbox,

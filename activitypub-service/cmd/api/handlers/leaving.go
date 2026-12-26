@@ -81,7 +81,7 @@ func (h *Handlers) leave(ctx context.Context, person *entities.AnahitaNode) erro
 		}
 	}
 
-	return h.Accounts.Set(person.ID, false)
+	return h.Accounts.EditEnabled(person.ID, false)
 }
 
 // profileChanged is something having happened to a person or a channel here:

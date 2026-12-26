@@ -684,7 +684,7 @@ func TestFeedsOnTheHomePage(t *testing.T) {
 	if status, _ := f.call(f.handler.Pin, http.MethodPut, bob, hidden, ""); status != http.StatusNotFound {
 		t.Errorf("adding a hidden feed answered %d", status)
 	}
-	if status, answer := f.call(f.handler.SetPins, http.MethodPut, bob, 0, fmt.Sprintf(`{"ids":[%d,%d]}`, shared[0], hidden)); status != http.StatusUnprocessableEntity || answer["error"] != "feed_not_found" {
+	if status, answer := f.call(f.handler.EditPins, http.MethodPut, bob, 0, fmt.Sprintf(`{"ids":[%d,%d]}`, shared[0], hidden)); status != http.StatusUnprocessableEntity || answer["error"] != "feed_not_found" {
 		t.Errorf("setting a hidden feed answered %d %v", status, answer)
 	}
 	if status, _ := f.call(f.handler.Pin, http.MethodPut, person(0), shared[0], ""); status != http.StatusUnauthorized {
@@ -692,7 +692,7 @@ func TestFeedsOnTheHomePage(t *testing.T) {
 	}
 
 	// Put in another order, repeats dropped.
-	status, answer := f.call(f.handler.SetPins, http.MethodPut, bob, 0, fmt.Sprintf(`{"ids":[%d,%d,%d]}`, shared[1], shared[0], shared[1]))
+	status, answer := f.call(f.handler.EditPins, http.MethodPut, bob, 0, fmt.Sprintf(`{"ids":[%d,%d,%d]}`, shared[1], shared[0], shared[1]))
 	if status != http.StatusOK || fmt.Sprint(f.graph.pinsOf(testBob)) != fmt.Sprint([]int64{shared[1], shared[0]}) {
 		t.Errorf("reordering answered %d, home page holds %v", status, f.graph.pinsOf(testBob))
 	}
@@ -705,11 +705,11 @@ func TestFeedsOnTheHomePage(t *testing.T) {
 	for _, id := range shared[:feeds.MaxPinned] {
 		ten = append(ten, fmt.Sprint(id))
 	}
-	f.call(f.handler.SetPins, http.MethodPut, bob, 0, `{"ids":[`+strings.Join(ten, ",")+`]}`)
+	f.call(f.handler.EditPins, http.MethodPut, bob, 0, `{"ids":[`+strings.Join(ten, ",")+`]}`)
 	if status, answer := f.call(f.handler.Pin, http.MethodPut, bob, shared[feeds.MaxPinned], ""); status != http.StatusConflict || answer["error"] != "too_many_pins" {
 		t.Errorf("an eleventh answered %d %v", status, answer)
 	}
-	if status, _ := f.call(f.handler.SetPins, http.MethodPut, bob, 0, `{"ids":[`+strings.Join(append(ten, fmt.Sprint(shared[feeds.MaxPinned])), ",")+`]}`); status != http.StatusUnprocessableEntity {
+	if status, _ := f.call(f.handler.EditPins, http.MethodPut, bob, 0, `{"ids":[`+strings.Join(append(ten, fmt.Sprint(shared[feeds.MaxPinned])), ",")+`]}`); status != http.StatusUnprocessableEntity {
 		t.Errorf("setting eleven answered %d", status)
 	}
 

@@ -65,9 +65,9 @@ type MediaGRPCInterface interface {
 	// in order.
 	BrowsePhotoFiles(nodeIDs []int64) ([]*entities.PhotoFile, error)
 
-	// SetPhotoFiles makes these the images of a post, in the order given,
+	// EditPhotoFiles makes these the images of a post, in the order given,
 	// and forgets the uploads they were made from.
-	SetPhotoFiles(nodeID int64, files []*entities.PhotoFile, uploadIDs []int64) ([]*entities.PhotoFile, error)
+	EditPhotoFiles(nodeID int64, files []*entities.PhotoFile, uploadIDs []int64) ([]*entities.PhotoFile, error)
 
 	// Thread returns every reply under a post that the viewer may see,
 	// oldest first, each marked Hidden if it has been hidden from the
@@ -84,18 +84,18 @@ type MediaGRPCInterface interface {
 	// see, newest first.
 	Quotes(quotedID int64, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
 
-	// SetSaved saves a post for the viewer, or takes it out of what they
+	// EditSaved saves a post for the viewer, or takes it out of what they
 	// saved. Saved returns what they saved, most recently saved first, as
 	// they may see it now, and how many there are.
-	SetSaved(nodeID int64, saved bool, viewer *entities.Viewer) error
+	EditSaved(nodeID int64, saved bool, viewer *entities.Viewer) error
 	// The posts that cite a post, newest first, a page of them, and how
 	// many there are.
 	CitedBy(citedID int64, limit uint64, offset uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, uint64, error)
-	Saved(limit uint64, offset uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, uint64, error)
+	BrowseSaved(limit uint64, offset uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, uint64, error)
 
-	// SetPinned pins a post to the profile it is on, or takes the pin
+	// EditPinned pins a post to the profile it is on, or takes the pin
 	// off. Pinning moves the pin from a post that had it.
-	SetPinned(nodeID int64, pinned bool, viewer *entities.Viewer) error
+	EditPinned(nodeID int64, pinned bool, viewer *entities.Viewer) error
 
 	// getClient returns the grpc client
 	getClient() (graphpb.MediumServiceClient, error)

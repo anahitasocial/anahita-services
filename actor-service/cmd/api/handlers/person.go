@@ -501,7 +501,7 @@ func (h *personHandler) Archive(c echo.Context) error {
 	return c.NoContent(http.StatusOK)
 }
 
-// SetEnabled turns a profile on or off. Reversible.
+// EditEnabled turns a profile on or off. Reversible.
 //
 //	PATCH /people/:id/enabled
 //
@@ -511,7 +511,7 @@ func (h *personHandler) Archive(c echo.Context) error {
 // Administrators, not the owner. Disabling your own profile is not a feature —
 // it is a way to lock yourself out — and the archive path above is what
 // somebody leaving actually wants.
-func (h *personHandler) SetEnabled(c echo.Context) error {
+func (h *personHandler) EditEnabled(c echo.Context) error {
 	// ONE bind, into one struct carrying both the path parameter and the body.
 	//
 	// echo's Bind consumes the request body, so calling it twice leaves the
@@ -547,7 +547,7 @@ func (h *personHandler) SetEnabled(c echo.Context) error {
 		return an_handlers.RefuseReason(c)
 	}
 
-	changed, err := h.Srv.ActorsGRPC.SetEnabled(person.ID, *req.Enabled, viewer)
+	changed, err := h.Srv.ActorsGRPC.EditEnabled(person.ID, *req.Enabled, viewer)
 	if err != nil {
 		if isLastSuperAdmin(err) {
 			return refuseLastSuperAdmin(c, "disable")
@@ -563,7 +563,7 @@ func (h *personHandler) SetEnabled(c echo.Context) error {
 	return c.NoContent(http.StatusOK)
 }
 
-// SetFeatured features or unfeatures a profile: the accounts onboarding
+// EditFeatured features or unfeatures a profile: the accounts onboarding
 // offers a new member to follow.
 //
 //	PATCH /people/:id/featured   { "featured": true | false }
@@ -575,7 +575,7 @@ func (h *personHandler) SetEnabled(c echo.Context) error {
 // 200: changed
 // 204: already in that state
 // 409: featuring a profile that is disabled, archived or deleted
-func (h *personHandler) SetFeatured(c echo.Context) error {
+func (h *personHandler) EditFeatured(c echo.Context) error {
 	// One bind, for the reason SetEnabled gives.
 	var req FeaturedRequest
 
@@ -601,7 +601,7 @@ func (h *personHandler) SetFeatured(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 
-	changed, err := h.Srv.ActorsGRPC.SetFeatured(person.ID, *req.Featured, viewer)
+	changed, err := h.Srv.ActorsGRPC.EditFeatured(person.ID, *req.Featured, viewer)
 	if err != nil {
 		if services.IsNotFeaturable(err) {
 			return refuseNotFeaturable(c)

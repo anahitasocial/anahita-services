@@ -113,9 +113,9 @@ func (r *Routes) eventRoutes(api *apidoc.Router, s *shared) {
 
 	events.POST("/:id/archive", r.handler.Event.Archive, r.authorize).With(s.archive("event"))
 
-	events.PATCH("/:id/enabled", r.handler.Event.SetEnabled, r.authorize).With(s.enabled)
+	events.PATCH("/:id/enabled", r.handler.Event.EditEnabled, r.authorize).With(s.enabled)
 
-	events.PATCH("/:id/featured", r.handler.Event.SetFeatured, r.authorize).With(s.featured)
+	events.PATCH("/:id/featured", r.handler.Event.EditFeatured, r.authorize).With(s.featured)
 
 	events.POST("/:id/restore", r.handler.Event.Restore, r.authorize).With(s.restore("event"))
 
@@ -130,7 +130,7 @@ func (r *Routes) eventRoutes(api *apidoc.Router, s *shared) {
 
 	events.GET("/:id/rules", r.handler.Event.ReadRules, r.setViewer).With(s.readRules("event"))
 
-	events.PUT("/:id/rules", r.handler.Event.SetRules, r.authorize).With(s.setRules("event"))
+	events.PUT("/:id/rules", r.handler.Event.EditRules, r.authorize).With(s.setRules("event"))
 
 	events.POST("/:id/rules/agree", r.handler.Event.AgreeRules, r.authorize).
 		With(s.agreeRules("event"))

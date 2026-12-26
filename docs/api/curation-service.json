@@ -4493,7 +4493,7 @@
         "tags": [
           "timelines"
         ],
-        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).GetRecordingLimits",
+        "x-handler": "curation/cmd/api/handlers.(*CollectionHandler).ReadRecordingLimits",
         "x-viewer": "anyone"
       }
     },

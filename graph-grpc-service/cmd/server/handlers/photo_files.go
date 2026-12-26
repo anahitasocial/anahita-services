@@ -74,8 +74,8 @@ func (h *mediumHandler) BrowsePhotoFiles(ctx context.Context, req *graphpb.Photo
 	return &graphpb.PhotoFilesBrowseResponse{Files: photoFilesToGrpc(files)}, nil
 }
 
-// SetPhotoFiles makes these the images of a post, in the order given.
-func (h *mediumHandler) SetPhotoFiles(ctx context.Context, req *graphpb.PhotoFilesSetRequest) (*graphpb.PhotoFilesSetResponse, error) {
+// EditPhotoFiles makes these the images of a post, in the order given.
+func (h *mediumHandler) EditPhotoFiles(ctx context.Context, req *graphpb.PhotoFilesEditRequest) (*graphpb.PhotoFilesEditResponse, error) {
 	if req.GetNodeId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "a post is required")
 	}
@@ -96,7 +96,7 @@ func (h *mediumHandler) SetPhotoFiles(ctx context.Context, req *graphpb.PhotoFil
 		})
 	}
 
-	if err := h.env.Repos.PhotoFiles.Set(req.NodeId, files, req.GetUploadIds()); err != nil {
+	if err := h.env.Repos.PhotoFiles.Edit(req.NodeId, files, req.GetUploadIds()); err != nil {
 		log.Println(err)
 		return nil, err
 	}
@@ -107,7 +107,7 @@ func (h *mediumHandler) SetPhotoFiles(ctx context.Context, req *graphpb.PhotoFil
 		return nil, err
 	}
 
-	return &graphpb.PhotoFilesSetResponse{Files: photoFilesToGrpc(stored)}, nil
+	return &graphpb.PhotoFilesEditResponse{Files: photoFilesToGrpc(stored)}, nil
 }
 
 func photoFilesToGrpc(files []*entities.PhotoFile) []*graphpb.PhotoFile {

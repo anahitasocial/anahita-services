@@ -1715,27 +1715,27 @@ func (x *NodeReadByURIResponse) GetNode() *Node {
 // A person or a post from another server: kept if it is new, brought up to
 // date if it is known. See nodes_remote.go in the graph for what is
 // refused.
-type NodeUpsertRemoteRequest struct {
+type NodeAddRemoteRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Node          *Node                  `protobuf:"bytes,1,opt,name=node,proto3" json:"node,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *NodeUpsertRemoteRequest) Reset() {
-	*x = NodeUpsertRemoteRequest{}
+func (x *NodeAddRemoteRequest) Reset() {
+	*x = NodeAddRemoteRequest{}
 	mi := &file_proto_graphpb_node_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *NodeUpsertRemoteRequest) String() string {
+func (x *NodeAddRemoteRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*NodeUpsertRemoteRequest) ProtoMessage() {}
+func (*NodeAddRemoteRequest) ProtoMessage() {}
 
-func (x *NodeUpsertRemoteRequest) ProtoReflect() protoreflect.Message {
+func (x *NodeAddRemoteRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_graphpb_node_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1747,19 +1747,19 @@ func (x *NodeUpsertRemoteRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use NodeUpsertRemoteRequest.ProtoReflect.Descriptor instead.
-func (*NodeUpsertRemoteRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use NodeAddRemoteRequest.ProtoReflect.Descriptor instead.
+func (*NodeAddRemoteRequest) Descriptor() ([]byte, []int) {
 	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{15}
 }
 
-func (x *NodeUpsertRemoteRequest) GetNode() *Node {
+func (x *NodeAddRemoteRequest) GetNode() *Node {
 	if x != nil {
 		return x.Node
 	}
 	return nil
 }
 
-type NodeUpsertRemoteResponse struct {
+type NodeAddRemoteResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Node          *Node                  `protobuf:"bytes,1,opt,name=node,proto3" json:"node,omitempty"`
 	Created       bool                   `protobuf:"varint,2,opt,name=created,proto3" json:"created,omitempty"`
@@ -1767,20 +1767,20 @@ type NodeUpsertRemoteResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *NodeUpsertRemoteResponse) Reset() {
-	*x = NodeUpsertRemoteResponse{}
+func (x *NodeAddRemoteResponse) Reset() {
+	*x = NodeAddRemoteResponse{}
 	mi := &file_proto_graphpb_node_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *NodeUpsertRemoteResponse) String() string {
+func (x *NodeAddRemoteResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*NodeUpsertRemoteResponse) ProtoMessage() {}
+func (*NodeAddRemoteResponse) ProtoMessage() {}
 
-func (x *NodeUpsertRemoteResponse) ProtoReflect() protoreflect.Message {
+func (x *NodeAddRemoteResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_graphpb_node_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1792,19 +1792,19 @@ func (x *NodeUpsertRemoteResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use NodeUpsertRemoteResponse.ProtoReflect.Descriptor instead.
-func (*NodeUpsertRemoteResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use NodeAddRemoteResponse.ProtoReflect.Descriptor instead.
+func (*NodeAddRemoteResponse) Descriptor() ([]byte, []int) {
 	return file_proto_graphpb_node_proto_rawDescGZIP(), []int{16}
 }
 
-func (x *NodeUpsertRemoteResponse) GetNode() *Node {
+func (x *NodeAddRemoteResponse) GetNode() *Node {
 	if x != nil {
 		return x.Node
 	}
 	return nil
 }
 
-func (x *NodeUpsertRemoteResponse) GetCreated() bool {
+func (x *NodeAddRemoteResponse) GetCreated() bool {
 	if x != nil {
 		return x.Created
 	}
@@ -3716,10 +3716,10 @@ const file_proto_graphpb_node_proto_rawDesc = "" +
 	"\x14NodeReadByURIRequest\x12\x10\n" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\"8\n" +
 	"\x15NodeReadByURIResponse\x12\x1f\n" +
-	"\x04node\x18\x01 \x01(\v2\v.graph.NodeR\x04node\":\n" +
-	"\x17NodeUpsertRemoteRequest\x12\x1f\n" +
-	"\x04node\x18\x01 \x01(\v2\v.graph.NodeR\x04node\"U\n" +
-	"\x18NodeUpsertRemoteResponse\x12\x1f\n" +
+	"\x04node\x18\x01 \x01(\v2\v.graph.NodeR\x04node\"7\n" +
+	"\x14NodeAddRemoteRequest\x12\x1f\n" +
+	"\x04node\x18\x01 \x01(\v2\v.graph.NodeR\x04node\"R\n" +
+	"\x15NodeAddRemoteResponse\x12\x1f\n" +
 	"\x04node\x18\x01 \x01(\v2\v.graph.NodeR\x04node\x12\x18\n" +
 	"\acreated\x18\x02 \x01(\bR\acreated\"F\n" +
 	"\x17NodeDeleteRemoteRequest\x12\x10\n" +
@@ -3827,15 +3827,15 @@ const file_proto_graphpb_node_proto_rawDesc = "" +
 	"\rvote_up_count\x18\x06 \x01(\x04R\vvoteUpCount\x12!\n" +
 	"\frepost_count\x18\b \x01(\x04R\vrepostCount\x12\x1f\n" +
 	"\vquote_count\x18\t \x01(\x04R\n" +
-	"quoteCountJ\x04\b\x03\x10\x04J\x04\b\a\x10\b2\x91\r\n" +
+	"quoteCountJ\x04\b\x03\x10\x04J\x04\b\a\x10\b2\x88\r\n" +
 	"\vNodeService\x12=\n" +
 	"\x06Browse\x12\x18.graph.NodeBrowseRequest\x1a\x19.graph.NodeBrowseResponse\x127\n" +
 	"\x04Read\x12\x16.graph.NodeReadRequest\x1a\x17.graph.NodeReadResponse\x12L\n" +
 	"\vReadByAlias\x12\x1d.graph.NodeReadByAliasRequest\x1a\x1e.graph.NodeReadByAliasResponse\x12I\n" +
 	"\n" +
 	"ReadByUUID\x12\x1c.graph.NodeReadByUUIDRequest\x1a\x1d.graph.NodeReadByUUIDResponse\x12F\n" +
-	"\tReadByURI\x12\x1b.graph.NodeReadByURIRequest\x1a\x1c.graph.NodeReadByURIResponse\x12O\n" +
-	"\fUpsertRemote\x12\x1e.graph.NodeUpsertRemoteRequest\x1a\x1f.graph.NodeUpsertRemoteResponse\x12O\n" +
+	"\tReadByURI\x12\x1b.graph.NodeReadByURIRequest\x1a\x1c.graph.NodeReadByURIResponse\x12F\n" +
+	"\tAddRemote\x12\x1b.graph.NodeAddRemoteRequest\x1a\x1c.graph.NodeAddRemoteResponse\x12O\n" +
 	"\fDeleteRemote\x12\x1e.graph.NodeDeleteRemoteRequest\x1a\x1f.graph.NodeDeleteRemoteResponse\x12^\n" +
 	"\x11DeleteRemoteActor\x12#.graph.NodeDeleteRemoteActorRequest\x1a$.graph.NodeDeleteRemoteActorResponse\x127\n" +
 	"\x04Edit\x12\x16.graph.NodeEditRequest\x1a\x17.graph.NodeEditResponse\x124\n" +
@@ -3883,8 +3883,8 @@ var file_proto_graphpb_node_proto_goTypes = []any{
 	(*NodeReadByUUIDResponse)(nil),          // 12: graph.NodeReadByUUIDResponse
 	(*NodeReadByURIRequest)(nil),            // 13: graph.NodeReadByURIRequest
 	(*NodeReadByURIResponse)(nil),           // 14: graph.NodeReadByURIResponse
-	(*NodeUpsertRemoteRequest)(nil),         // 15: graph.NodeUpsertRemoteRequest
-	(*NodeUpsertRemoteResponse)(nil),        // 16: graph.NodeUpsertRemoteResponse
+	(*NodeAddRemoteRequest)(nil),            // 15: graph.NodeAddRemoteRequest
+	(*NodeAddRemoteResponse)(nil),           // 16: graph.NodeAddRemoteResponse
 	(*NodeDeleteRemoteRequest)(nil),         // 17: graph.NodeDeleteRemoteRequest
 	(*NodeDeleteRemoteResponse)(nil),        // 18: graph.NodeDeleteRemoteResponse
 	(*NodeDeleteRemoteActorRequest)(nil),    // 19: graph.NodeDeleteRemoteActorRequest
@@ -3947,8 +3947,8 @@ var file_proto_graphpb_node_proto_depIdxs = []int32{
 	0,  // 22: graph.NodeReadByAliasResponse.node:type_name -> graph.Node
 	0,  // 23: graph.NodeReadByUUIDResponse.node:type_name -> graph.Node
 	0,  // 24: graph.NodeReadByURIResponse.node:type_name -> graph.Node
-	0,  // 25: graph.NodeUpsertRemoteRequest.node:type_name -> graph.Node
-	0,  // 26: graph.NodeUpsertRemoteResponse.node:type_name -> graph.Node
+	0,  // 25: graph.NodeAddRemoteRequest.node:type_name -> graph.Node
+	0,  // 26: graph.NodeAddRemoteResponse.node:type_name -> graph.Node
 	0,  // 27: graph.NodeEditRequest.node:type_name -> graph.Node
 	0,  // 28: graph.NodeEditResponse.node:type_name -> graph.Node
 	0,  // 29: graph.NodeAddRequest.node:type_name -> graph.Node
@@ -3973,7 +3973,7 @@ var file_proto_graphpb_node_proto_depIdxs = []int32{
 	9,  // 48: graph.NodeService.ReadByAlias:input_type -> graph.NodeReadByAliasRequest
 	11, // 49: graph.NodeService.ReadByUUID:input_type -> graph.NodeReadByUUIDRequest
 	13, // 50: graph.NodeService.ReadByURI:input_type -> graph.NodeReadByURIRequest
-	15, // 51: graph.NodeService.UpsertRemote:input_type -> graph.NodeUpsertRemoteRequest
+	15, // 51: graph.NodeService.AddRemote:input_type -> graph.NodeAddRemoteRequest
 	17, // 52: graph.NodeService.DeleteRemote:input_type -> graph.NodeDeleteRemoteRequest
 	19, // 53: graph.NodeService.DeleteRemoteActor:input_type -> graph.NodeDeleteRemoteActorRequest
 	21, // 54: graph.NodeService.Edit:input_type -> graph.NodeEditRequest
@@ -3995,7 +3995,7 @@ var file_proto_graphpb_node_proto_depIdxs = []int32{
 	10, // 70: graph.NodeService.ReadByAlias:output_type -> graph.NodeReadByAliasResponse
 	12, // 71: graph.NodeService.ReadByUUID:output_type -> graph.NodeReadByUUIDResponse
 	14, // 72: graph.NodeService.ReadByURI:output_type -> graph.NodeReadByURIResponse
-	16, // 73: graph.NodeService.UpsertRemote:output_type -> graph.NodeUpsertRemoteResponse
+	16, // 73: graph.NodeService.AddRemote:output_type -> graph.NodeAddRemoteResponse
 	18, // 74: graph.NodeService.DeleteRemote:output_type -> graph.NodeDeleteRemoteResponse
 	20, // 75: graph.NodeService.DeleteRemoteActor:output_type -> graph.NodeDeleteRemoteActorResponse
 	22, // 76: graph.NodeService.Edit:output_type -> graph.NodeEditResponse

@@ -200,9 +200,9 @@ func (h *fileHandler) Stat(ctx context.Context, req *filepb.StatRequest) (*filep
 	return &filepb.StatResponse{Exists: exists, Size: size, ContentType: contentType}, nil
 }
 
-// FetchURL is an address another service reads a large file at.
-func (h *fileHandler) FetchURL(ctx context.Context, req *filepb.TransferRequest) (*filepb.TransferResponse, error) {
-	url, err := h.env.Services.Storage.FetchURL(req.Path)
+// DownloadURL is an address another service reads a large file at.
+func (h *fileHandler) DownloadURL(ctx context.Context, req *filepb.TransferRequest) (*filepb.TransferResponse, error) {
+	url, err := h.env.Services.Storage.DownloadURL(req.Path)
 	if err != nil {
 		return nil, err
 	}
@@ -210,11 +210,11 @@ func (h *fileHandler) FetchURL(ctx context.Context, req *filepb.TransferRequest)
 	return &filepb.TransferResponse{Url: url}, nil
 }
 
-// StoreURL is an address a worker writes one of its files to.
-func (h *fileHandler) StoreURL(ctx context.Context, req *filepb.TransferRequest) (*filepb.TransferResponse, error) {
+// UploadURL is an address a worker writes one of its files to.
+func (h *fileHandler) UploadURL(ctx context.Context, req *filepb.TransferRequest) (*filepb.TransferResponse, error) {
 	log.Printf("Received StoreURL request: %v", req.Path)
 
-	url, err := h.env.Services.Storage.StoreURL(req.Path, req.ContentType)
+	url, err := h.env.Services.Storage.UploadURL(req.Path, req.ContentType)
 	if err != nil {
 		return nil, err
 	}

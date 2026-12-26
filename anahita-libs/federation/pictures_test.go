@@ -60,7 +60,7 @@ func (k *keptPhotos) BrowsePhotoFiles([]int64) ([]*entities.PhotoFile, error) {
 	return out, nil
 }
 
-func (k *keptPhotos) SetPhotoFiles(_ int64, files []*entities.PhotoFile, _ []int64) ([]*entities.PhotoFile, error) {
+func (k *keptPhotos) EditPhotoFiles(_ int64, files []*entities.PhotoFile, _ []int64) ([]*entities.PhotoFile, error) {
 	k.files = files
 	k.sets++
 	return files, nil

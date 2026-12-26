@@ -32,7 +32,7 @@ import (
 // page, as their Fediverse setting `discoverable` says (roadmap row 185 of
 // anahita-web).
 type Listing interface {
-	SetDiscoverable(id int64, discoverable bool) (bool, error)
+	EditDiscoverable(id int64, discoverable bool) (bool, error)
 }
 
 // GroupAdmins lists a group's admins, for its moderators (roadmap row 73).

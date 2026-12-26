@@ -295,12 +295,12 @@ func (s *Storage) Stat(path string) (exists bool, size int64, contentType string
 	return true, aws.ToInt64(out.ContentLength), aws.ToString(out.ContentType), nil
 }
 
-// FetchURL is an address another service can read a file at, by the
+// DownloadURL is an address another service can read a file at, by the
 // endpoint the services reach the store by: for a worker reading an upload,
 // which is too big to hand over in a message, or gathering a person's
 // pictures into their copy of their data. Any file, since any may be
 // somebody's; the address is given only to a service, never to a browser.
-func (s *Storage) FetchURL(path string) (string, error) {
+func (s *Storage) DownloadURL(path string) (string, error) {
 	if path == "" || strings.HasPrefix(path, "/") || strings.Contains(path, "..") || strings.ContainsAny(path, "\\\x00") {
 		return "", ErrPathNotAllowed
 	}
@@ -318,11 +318,11 @@ func (s *Storage) FetchURL(path string) (string, error) {
 	return req.URL, nil
 }
 
-// StoreURL is an address a worker can write one of its files to: under
+// UploadURL is an address a worker can write one of its files to: under
 // WorkerPrefix as one of the types the video worker makes, or under
 // ExportsPrefix as an archive. What a reader is
 // sent it as does not rest on that: see readerRules.
-func (s *Storage) StoreURL(path, contentType string) (string, error) {
+func (s *Storage) UploadURL(path, contentType string) (string, error) {
 	switch {
 	case under(path, WorkerPrefix):
 		if !slices.Contains(WorkerTypes, contentType) {

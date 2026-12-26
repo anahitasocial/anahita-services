@@ -108,7 +108,7 @@ One row a person in `word_filters` (`person_id`, `filters` as JSON,
 `updated_at`), read by its key once for each list of posts they are sent,
 and deleted with their account. The graph keeps and reads it
 (`WordFiltersRepo`); actor-service changes it through graph-grpc
-(`ReadWordFilters`, `SaveWordFilters`).
+(`ReadWordFilters`, `EditWordFilters`).
 
 | Route | What it does |
 | --- | --- |

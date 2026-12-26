@@ -192,7 +192,7 @@ func newShared() *shared {
 					"empty list takes them away. Every change raises the version, so that whoever "+
 					"agreed before is asked again. For whoever may change it.").
 				Viewer(apidoc.SignedIn).
-				Takes(&handlers.RulesSetRequest{}).
+				Takes(&handlers.RulesEditRequest{}).
 				Sends(http.StatusOK, handlers.Rules{}).
 				Sends(http.StatusBadRequest, libs_responses.Refusal{}, "`rules_invalid`: more "+
 					"than ten, or one too long").

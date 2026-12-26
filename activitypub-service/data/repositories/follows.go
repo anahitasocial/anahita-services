@@ -31,9 +31,9 @@ type Follow struct {
 
 // FollowsInterface is the follows that cross servers.
 type FollowsInterface interface {
-	// Save keeps a follow, in place of what was kept for the same two
+	// Add keeps a follow, in place of what was kept for the same two
 	// people the same way round.
-	Save(follow *Follow) error
+	Add(follow *Follow) error
 	// Begin keeps a follow that is not kept yet, and says whether it did.
 	// Two copies of the service hear of the same follow; the one that is
 	// told yes here is the one that sends it.
@@ -81,7 +81,7 @@ ON DUPLICATE KEY UPDATE
     state       = VALUES(state),
     updated_at  = VALUES(updated_at)`
 
-func (repo *Follows) Save(follow *Follow) error {
+func (repo *Follows) Add(follow *Follow) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 

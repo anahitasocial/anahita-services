@@ -34,12 +34,12 @@ type AccountsInterface interface {
 	Shadowed() ([]string, error)
 	// Working is every account that is connected and can be read as.
 	Working() ([]*Account, error)
-	SetNotified(personID int64, at time.Time) error
-	// Save connects an account, or connects it again. ErrAccountTaken
+	EditNotified(personID int64, at time.Time) error
+	// Add connects an account, or connects it again. ErrAccountTaken
 	// when it is somebody else's here.
-	Save(account *Account) error
-	SetRefresh(personID int64, refresh string) error
-	SetBroken(personID int64) error
+	Add(account *Account) error
+	EditRefresh(personID int64, refresh string) error
+	EditBroken(personID int64) error
 	Delete(personID int64) error
 }
 
@@ -104,7 +104,7 @@ UPDATE atproto_accounts
 SET notified_at = ?
 WHERE person_id = ?`
 
-func (repo *Accounts) SetNotified(personID int64, at time.Time) error {
+func (repo *Accounts) EditNotified(personID int64, at time.Time) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
@@ -178,7 +178,7 @@ ON DUPLICATE KEY UPDATE
     notified_at = VALUES(notified_at),
     updated_at = VALUES(updated_at)`
 
-func (repo *Accounts) Save(account *Account) error {
+func (repo *Accounts) Add(account *Account) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
@@ -202,7 +202,7 @@ UPDATE atproto_accounts
 SET refresh_token = ?, broken_at = NULL, updated_at = ?
 WHERE person_id = ?`
 
-func (repo *Accounts) SetRefresh(personID int64, refresh string) error {
+func (repo *Accounts) EditRefresh(personID int64, refresh string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
@@ -216,7 +216,7 @@ SET broken_at = ?
 WHERE person_id = ?
   AND broken_at IS NULL`
 
-func (repo *Accounts) SetBroken(personID int64) error {
+func (repo *Accounts) EditBroken(personID int64) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 

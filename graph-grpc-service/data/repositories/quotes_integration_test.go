@@ -19,7 +19,7 @@ import (
 func quoteIDs(t *testing.T, repo QuotesRepoInterface, viewer int64, limit, offset uint64) []int64 {
 	t.Helper()
 
-	nodes, err := repo.Page(rootPhoto, replyViewer(viewer), limit, offset)
+	nodes, err := repo.Browse(rootPhoto, replyViewer(viewer), limit, offset)
 	if err != nil {
 		t.Fatalf("page: %v", err)
 	}

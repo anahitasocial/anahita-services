@@ -39,7 +39,7 @@ func TestFeaturingIsGuardedInTheStatement(t *testing.T) {
 	db, mock, seen := newNodesTestDB(t)
 	mock.ExpectExec("update").WillReturnResult(sqlmock.NewResult(0, 1))
 
-	changed, err := newRepo(db).SetFeatured(42, true)
+	changed, err := newRepo(db).EditFeatured(42, true)
 	if err != nil {
 		t.Fatalf("feature: %v", err)
 	}
@@ -78,7 +78,7 @@ func TestFeaturingExplainsANoOp(t *testing.T) {
 			mock.ExpectQuery("select").WillReturnRows(
 				sqlmock.NewRows([]string{"count"}).AddRow(tc.refused))
 
-			changed, err := newRepo(db).SetFeatured(42, true)
+			changed, err := newRepo(db).EditFeatured(42, true)
 			if !errors.Is(err, tc.want) {
 				t.Fatalf("got %v, want %v", err, tc.want)
 			}
@@ -96,7 +96,7 @@ func TestUnfeaturingIsNotGuarded(t *testing.T) {
 	db, mock, seen := newNodesTestDB(t)
 	mock.ExpectExec("update").WillReturnResult(sqlmock.NewResult(0, 1))
 
-	if _, err := newRepo(db).SetFeatured(42, false); err != nil {
+	if _, err := newRepo(db).EditFeatured(42, false); err != nil {
 		t.Fatalf("unfeature: %v", err)
 	}
 

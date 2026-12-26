@@ -315,7 +315,7 @@ func TestAQuoteThatComesInIsKeptAsOneWhenApproved(t *testing.T) {
 	for _, kept := range w.actors.kept {
 		alice = kept
 	}
-	_ = w.follows.Save(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowOut, ActivityID: "x", State: repositories.FollowAccepted})
+	_ = w.follows.Add(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowOut, ActivityID: "x", State: repositories.FollowAccepted})
 	quoting := `,"quote":"` + noteURL + `"`
 	line := `<p>Yes</p><p class=\"quote-inline\">RE: <a href=\"` + noteURL + `\">` + noteURL + `</a></p>`
 

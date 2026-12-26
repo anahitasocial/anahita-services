@@ -37,7 +37,7 @@ WHERE id = ?
 	return personType, err
 }
 
-// SetPersonType changes a person's type from one to another, answering
+// EditPersonType changes a person's type from one to another, answering
 // whether it changed. The only thing that writes person_type after a person
 // is made; Edit leaves it alone, it being an authority level and not a
 // profile field.
@@ -45,7 +45,7 @@ WHERE id = ?
 // Only from the type that was read and judged: if it has changed since,
 // nothing is written, so a decision is never applied to a type it was not
 // made about. Who may ask is the caller's to say (constants.MayChangePersonType).
-func (r *nodesRepo) SetPersonType(id int64, from, to string) (bool, error) {
+func (r *nodesRepo) EditPersonType(id int64, from, to string) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
 	defer cancel()
 

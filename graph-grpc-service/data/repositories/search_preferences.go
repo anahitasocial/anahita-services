@@ -54,9 +54,9 @@ func readPreferences(db *sql.DB, timeout time.Duration, personID int64) (map[str
 	return kept(steps), nil
 }
 
-// SavePreferences keeps somebody's steps: only names that may be set, to
+// EditPreferences keeps somebody's steps: only names that may be set, to
 // values that are steps, and only those not as the installation has it.
-func (repo *SearchRepo) SavePreferences(personID int64, steps map[string]float64) (map[string]float64, error) {
+func (repo *SearchRepo) EditPreferences(personID int64, steps map[string]float64) (map[string]float64, error) {
 	steps = kept(steps)
 
 	raw, err := json.Marshal(steps)

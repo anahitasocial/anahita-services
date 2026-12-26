@@ -46,7 +46,7 @@ func (h *notificationHandler) EditSettings(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 
-	if err := h.Repos.Notifications.SetTopic(viewer.ID, req.Topic, req.On); err != nil {
+	if err := h.Repos.Notifications.EditTopic(viewer.ID, req.Topic, req.On); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}

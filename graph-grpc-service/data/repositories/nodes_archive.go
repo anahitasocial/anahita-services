@@ -8,7 +8,7 @@ import (
 // The two reversible-versus-not lifecycle transitions, kept apart from
 // deletion because they mean different things.
 //
-//	SetEnabled     — the reversible switch. Suspension, or unpublishing.
+//	EditEnabled     — the reversible switch. Suspension, or unpublishing.
 //	ArchiveActor   — permanent. Nothing is destroyed; it stops being pushed.
 //
 // Archive is deliberately one-way for whoever archives: the plan settled that
@@ -93,7 +93,7 @@ WHERE id = ? AND deleted_at IS NULL;
 	return count > 0, err
 }
 
-// SetEnabled turns an actor on or off. Reversible, and the only thing that
+// EditEnabled turns an actor on or off. Reversible, and the only thing that
 // should ever write this column on its own.
 //
 // `enabled` was doing three jobs — suspension, deletion and "unpublished" —
@@ -109,7 +109,7 @@ WHERE id = ? AND deleted_at IS NULL;
 //
 // Returns false when nothing changed: already in that state, deleted, or
 // absent. The caller needs to tell that from success.
-func (r *nodesRepo) SetEnabled(id int64, enabled bool) (bool, error) {
+func (r *nodesRepo) EditEnabled(id int64, enabled bool) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
 	defer cancel()
 

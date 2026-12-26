@@ -63,7 +63,7 @@ func (f *fakeSource) Connected(id int64, kind string, offset uint64) ([]*entitie
 	return f.connected[kind], nil
 }
 
-func (f *fakeSource) Saved(id int64, offset uint64) ([]*entities.AnahitaNode, error) {
+func (f *fakeSource) BrowseSaved(id int64, offset uint64) ([]*entities.AnahitaNode, error) {
 	if offset > 0 {
 		return nil, nil
 	}

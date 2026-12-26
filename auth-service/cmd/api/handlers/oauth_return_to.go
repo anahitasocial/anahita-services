@@ -15,7 +15,7 @@ import (
 // key flows through one of the helpers below.
 const sessionKeyOAuthReturnTo = "oauth_return_to"
 
-// StoreReturnTo validates a return_to candidate and writes it to
+// EditReturnTo validates a return_to candidate and writes it to
 // the IdP session. Call this from /oauth/authorize (and any other
 // site that needs to set the post-login destination) instead of
 // writing the session key directly — that centralizes validation at
@@ -24,7 +24,7 @@ const sessionKeyOAuthReturnTo = "oauth_return_to"
 // Returns true when stored, false when the candidate was rejected
 // or persistence failed. Rejected candidates are silently dropped:
 // the post-login flow falls through to Config.GetFrontendURL().
-func (h *oauthHandler) StoreReturnTo(c echo.Context, candidate string) bool {
+func (h *oauthHandler) EditReturnTo(c echo.Context, candidate string) bool {
 	if !isSafeReturnTo(candidate) {
 		if candidate != "" {
 			log.Printf("oauth: rejected unsafe return_to=%q", candidate)

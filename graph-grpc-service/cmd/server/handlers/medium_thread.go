@@ -109,7 +109,7 @@ func (h *mediumHandler) HideReply(ctx context.Context, req *graphpb.ReplyHideReq
 		return nil, status.Error(codes.InvalidArgument, "only a reply can be hidden from a thread")
 	}
 
-	if err := h.env.Repos.Replies.SetHidden(reply.RootID, reply, req.Hidden, req.ViewerId); err != nil {
+	if err := h.env.Repos.Replies.EditHidden(reply.RootID, reply, req.Hidden, req.ViewerId); err != nil {
 		log.Println(err)
 		return nil, err
 	}
@@ -167,10 +167,10 @@ func (h *mediumHandler) DetachQuote(ctx context.Context, req *graphpb.QuoteDetac
 	return &graphpb.QuoteDetachResponse{Success: changed}, nil
 }
 
-// SetPinned pins a post to the profile it is on, or takes the pin off. Who
+// EditPinned pins a post to the profile it is on, or takes the pin off. Who
 // may is the calling service's to check. A profile has room for
 // constants.MaxPinnedPosts; pinning past that moves the pin from the oldest.
-func (h *mediumHandler) SetPinned(ctx context.Context, req *graphpb.PinSetRequest) (*graphpb.PinSetResponse, error) {
+func (h *mediumHandler) EditPinned(ctx context.Context, req *graphpb.PinEditRequest) (*graphpb.PinEditResponse, error) {
 	node, err := h.env.Repos.Nodes.Read(req.GetNodeId())
 	if err != nil {
 		return nil, err
@@ -189,7 +189,7 @@ func (h *mediumHandler) SetPinned(ctx context.Context, req *graphpb.PinSetReques
 		return nil, err
 	}
 
-	return &graphpb.PinSetResponse{Success: true}, nil
+	return &graphpb.PinEditResponse{Success: true}, nil
 }
 
 // BrowseQuotes returns the notes that quote a post and that the viewer may see.
@@ -206,7 +206,12 @@ func (h *mediumHandler) BrowseQuotes(ctx context.Context, req *graphpb.QuotesBro
 		viewer.Email = req.Viewer.Email
 	}
 
-	quotes, err := h.env.Repos.Quotes.List(req.GetQuotedId(), viewer, req.GetLimit())
+	limit := req.GetLimit()
+	if limit == 0 || limit > repositories.QuotesLimit {
+		limit = repositories.QuotesLimit
+	}
+
+	quotes, err := h.env.Repos.Quotes.Browse(req.GetQuotedId(), viewer, limit, 0)
 	if err != nil {
 		log.Println(err)
 		return nil, err

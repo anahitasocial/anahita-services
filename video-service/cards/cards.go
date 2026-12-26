@@ -24,8 +24,8 @@ const pictureMax = 25 << 20
 
 // Transfers are the addresses storage is read from and written to.
 type Transfers interface {
-	FetchURL(key string) (string, error)
-	StoreURL(key, contentType string) (string, error)
+	DownloadURL(key string) (string, error)
+	UploadURL(key, contentType string) (string, error)
 }
 
 // Maker makes cards.
@@ -71,7 +71,7 @@ func (m Maker) client() *http.Client {
 }
 
 func (m Maker) fetch(ctx context.Context, key, path string) error {
-	address, err := m.Transfers.FetchURL(key)
+	address, err := m.Transfers.DownloadURL(key)
 	if err != nil {
 		return err
 	}
@@ -106,7 +106,7 @@ func (m Maker) store(ctx context.Context, path, key string) error {
 	if err != nil {
 		return err
 	}
-	address, err := m.Transfers.StoreURL(key, "image/jpeg")
+	address, err := m.Transfers.UploadURL(key, "image/jpeg")
 	if err != nil {
 		return err
 	}

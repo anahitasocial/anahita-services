@@ -69,7 +69,7 @@ func (h *Handlers) LabJoin(alias string) error {
 	if _, err := h.publicKeyOf(person.ID); err != nil {
 		return err
 	}
-	return h.Accounts.Set(person.ID, true)
+	return h.Accounts.EditEnabled(person.ID, true)
 }
 
 func (h *Handlers) LabLeave(ctx context.Context, alias string) error {

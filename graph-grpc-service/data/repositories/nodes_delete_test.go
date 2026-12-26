@@ -369,7 +369,7 @@ func TestEnablingIsNotGuarded(t *testing.T) {
 	db, mock, _ := newNodesTestDB(t)
 	mock.ExpectExec("update").WillReturnResult(sqlmock.NewResult(0, 1))
 
-	if _, err := newRepo(db).SetEnabled(42, true); err != nil {
+	if _, err := newRepo(db).EditEnabled(42, true); err != nil {
 		t.Fatalf("enable: %v", err)
 	}
 }

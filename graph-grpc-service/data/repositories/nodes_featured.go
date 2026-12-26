@@ -18,7 +18,7 @@ import (
 // The message is what crosses gRPC, and callers match on it.
 var ErrNotFeaturable = errors.New("not_featurable")
 
-// SetFeatured features or unfeatures an actor.
+// EditFeatured features or unfeatures an actor.
 //
 // A statement by the installation, not by the actor, so it is its own
 // single-purpose write rather than a field on Edit — which writes the whole
@@ -38,9 +38,9 @@ WHERE id = ?
   AND discoverable <> ?;
 `
 
-// SetDiscoverable says whether a profile chose to be discovered (roadmap
+// EditDiscoverable says whether a profile chose to be discovered (roadmap
 // row 185 of anahita-web); true when that changed it.
-func (r *nodesRepo) SetDiscoverable(id int64, discoverable bool) (bool, error) {
+func (r *nodesRepo) EditDiscoverable(id int64, discoverable bool) (bool, error) {
 	if id <= 0 {
 		return false, nil
 	}
@@ -63,9 +63,9 @@ WHERE id = ?
   AND uri IS NULL
   AND verified_domain <> ?`
 
-// SetVerifiedDomain marks an actor verified for a domain, or takes the mark
+// EditVerifiedDomain marks an actor verified for a domain, or takes the mark
 // off with an empty one; true when that changed it.
-func (r *nodesRepo) SetVerifiedDomain(id int64, domain string) (bool, error) {
+func (r *nodesRepo) EditVerifiedDomain(id int64, domain string) (bool, error) {
 	if id <= 0 {
 		return false, nil
 	}
@@ -113,7 +113,7 @@ func (r *nodesRepo) RestoreVerifiedDomain(id int64, domain string) (bool, error)
 	return r.execChanged(ctx, restoreVerifiedDomain, domain, id)
 }
 
-func (r *nodesRepo) SetFeatured(id int64, featured bool) (bool, error) {
+func (r *nodesRepo) EditFeatured(id int64, featured bool) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), r.dbTimeout)
 	defer cancel()
 

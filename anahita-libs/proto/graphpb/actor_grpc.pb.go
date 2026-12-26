@@ -34,19 +34,19 @@ const (
 	ActorService_MakePublicRegistered_FullMethodName   = "/graph.ActorService/MakePublicRegistered"
 	ActorService_Archive_FullMethodName                = "/graph.ActorService/Archive"
 	ActorService_Unarchive_FullMethodName              = "/graph.ActorService/Unarchive"
-	ActorService_SetEnabled_FullMethodName             = "/graph.ActorService/SetEnabled"
-	ActorService_SetFeatured_FullMethodName            = "/graph.ActorService/SetFeatured"
-	ActorService_SetDiscoverable_FullMethodName        = "/graph.ActorService/SetDiscoverable"
-	ActorService_SetVerifiedDomain_FullMethodName      = "/graph.ActorService/SetVerifiedDomain"
-	ActorService_SetPersonType_FullMethodName          = "/graph.ActorService/SetPersonType"
+	ActorService_EditEnabled_FullMethodName            = "/graph.ActorService/EditEnabled"
+	ActorService_EditFeatured_FullMethodName           = "/graph.ActorService/EditFeatured"
+	ActorService_EditDiscoverable_FullMethodName       = "/graph.ActorService/EditDiscoverable"
+	ActorService_EditVerifiedDomain_FullMethodName     = "/graph.ActorService/EditVerifiedDomain"
+	ActorService_EditPersonType_FullMethodName         = "/graph.ActorService/EditPersonType"
 	ActorService_TouchLastVisit_FullMethodName         = "/graph.ActorService/TouchLastVisit"
 	ActorService_ReadRules_FullMethodName              = "/graph.ActorService/ReadRules"
-	ActorService_SetRules_FullMethodName               = "/graph.ActorService/SetRules"
+	ActorService_EditRules_FullMethodName              = "/graph.ActorService/EditRules"
 	ActorService_AgreeRules_FullMethodName             = "/graph.ActorService/AgreeRules"
 	ActorService_ReadContentPreferences_FullMethodName = "/graph.ActorService/ReadContentPreferences"
-	ActorService_SaveContentPreferences_FullMethodName = "/graph.ActorService/SaveContentPreferences"
+	ActorService_EditContentPreferences_FullMethodName = "/graph.ActorService/EditContentPreferences"
 	ActorService_ReadWordFilters_FullMethodName        = "/graph.ActorService/ReadWordFilters"
-	ActorService_SaveWordFilters_FullMethodName        = "/graph.ActorService/SaveWordFilters"
+	ActorService_EditWordFilters_FullMethodName        = "/graph.ActorService/EditWordFilters"
 	ActorService_Ping_FullMethodName                   = "/graph.ActorService/Ping"
 )
 
@@ -82,26 +82,26 @@ type ActorServiceClient interface {
 	Archive(ctx context.Context, in *ActorArchiveRequest, opts ...grpc.CallOption) (*ActorArchiveResponse, error)
 	Unarchive(ctx context.Context, in *ActorUnarchiveRequest, opts ...grpc.CallOption) (*ActorUnarchiveResponse, error)
 	// Turns an actor on or off. Reversible.
-	SetEnabled(ctx context.Context, in *ActorSetEnabledRequest, opts ...grpc.CallOption) (*ActorSetEnabledResponse, error)
+	EditEnabled(ctx context.Context, in *ActorEditEnabledRequest, opts ...grpc.CallOption) (*ActorEditEnabledResponse, error)
 	// Features or unfeatures an actor. Super administrators only; the caller
 	// enforces that.
-	SetFeatured(ctx context.Context, in *ActorSetFeaturedRequest, opts ...grpc.CallOption) (*ActorSetFeaturedResponse, error)
-	SetDiscoverable(ctx context.Context, in *ActorSetDiscoverableRequest, opts ...grpc.CallOption) (*ActorSetDiscoverableResponse, error)
-	SetVerifiedDomain(ctx context.Context, in *ActorSetVerifiedDomainRequest, opts ...grpc.CallOption) (*ActorSetVerifiedDomainResponse, error)
+	EditFeatured(ctx context.Context, in *ActorEditFeaturedRequest, opts ...grpc.CallOption) (*ActorEditFeaturedResponse, error)
+	EditDiscoverable(ctx context.Context, in *ActorEditDiscoverableRequest, opts ...grpc.CallOption) (*ActorEditDiscoverableResponse, error)
+	EditVerifiedDomain(ctx context.Context, in *ActorEditVerifiedDomainRequest, opts ...grpc.CallOption) (*ActorEditVerifiedDomainResponse, error)
 	// A person's type. Super administrators only, enforced by the caller.
-	SetPersonType(ctx context.Context, in *ActorSetPersonTypeRequest, opts ...grpc.CallOption) (*ActorSetPersonTypeResponse, error)
+	EditPersonType(ctx context.Context, in *ActorEditPersonTypeRequest, opts ...grpc.CallOption) (*ActorEditPersonTypeResponse, error)
 	// Records that this actor just signed in.
 	TouchLastVisit(ctx context.Context, in *ActorTouchLastVisitRequest, opts ...grpc.CallOption) (*ActorTouchLastVisitResponse, error)
 	// A group's or an event's rules (roadmap row 102, part 5).
 	ReadRules(ctx context.Context, in *RulesReadRequest, opts ...grpc.CallOption) (*RulesReadResponse, error)
-	SetRules(ctx context.Context, in *RulesSetRequest, opts ...grpc.CallOption) (*RulesSetResponse, error)
+	EditRules(ctx context.Context, in *RulesEditRequest, opts ...grpc.CallOption) (*RulesEditResponse, error)
 	AgreeRules(ctx context.Context, in *RulesAgreeRequest, opts ...grpc.CallOption) (*RulesAgreeResponse, error)
 	// A person's own choices for content warnings. Whose they may read or
 	// change is the caller's to ask.
 	ReadContentPreferences(ctx context.Context, in *ContentPreferencesReadRequest, opts ...grpc.CallOption) (*ContentPreferences, error)
-	SaveContentPreferences(ctx context.Context, in *ContentPreferencesSaveRequest, opts ...grpc.CallOption) (*ContentPreferences, error)
+	EditContentPreferences(ctx context.Context, in *ContentPreferencesEditRequest, opts ...grpc.CallOption) (*ContentPreferences, error)
 	ReadWordFilters(ctx context.Context, in *WordFiltersReadRequest, opts ...grpc.CallOption) (*WordFilters, error)
-	SaveWordFilters(ctx context.Context, in *WordFiltersSaveRequest, opts ...grpc.CallOption) (*WordFilters, error)
+	EditWordFilters(ctx context.Context, in *WordFiltersEditRequest, opts ...grpc.CallOption) (*WordFilters, error)
 	Ping(ctx context.Context, in *ActorPingRequest, opts ...grpc.CallOption) (*ActorPingResponse, error)
 }
 
@@ -263,50 +263,50 @@ func (c *actorServiceClient) Unarchive(ctx context.Context, in *ActorUnarchiveRe
 	return out, nil
 }
 
-func (c *actorServiceClient) SetEnabled(ctx context.Context, in *ActorSetEnabledRequest, opts ...grpc.CallOption) (*ActorSetEnabledResponse, error) {
+func (c *actorServiceClient) EditEnabled(ctx context.Context, in *ActorEditEnabledRequest, opts ...grpc.CallOption) (*ActorEditEnabledResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ActorSetEnabledResponse)
-	err := c.cc.Invoke(ctx, ActorService_SetEnabled_FullMethodName, in, out, cOpts...)
+	out := new(ActorEditEnabledResponse)
+	err := c.cc.Invoke(ctx, ActorService_EditEnabled_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *actorServiceClient) SetFeatured(ctx context.Context, in *ActorSetFeaturedRequest, opts ...grpc.CallOption) (*ActorSetFeaturedResponse, error) {
+func (c *actorServiceClient) EditFeatured(ctx context.Context, in *ActorEditFeaturedRequest, opts ...grpc.CallOption) (*ActorEditFeaturedResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ActorSetFeaturedResponse)
-	err := c.cc.Invoke(ctx, ActorService_SetFeatured_FullMethodName, in, out, cOpts...)
+	out := new(ActorEditFeaturedResponse)
+	err := c.cc.Invoke(ctx, ActorService_EditFeatured_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *actorServiceClient) SetDiscoverable(ctx context.Context, in *ActorSetDiscoverableRequest, opts ...grpc.CallOption) (*ActorSetDiscoverableResponse, error) {
+func (c *actorServiceClient) EditDiscoverable(ctx context.Context, in *ActorEditDiscoverableRequest, opts ...grpc.CallOption) (*ActorEditDiscoverableResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ActorSetDiscoverableResponse)
-	err := c.cc.Invoke(ctx, ActorService_SetDiscoverable_FullMethodName, in, out, cOpts...)
+	out := new(ActorEditDiscoverableResponse)
+	err := c.cc.Invoke(ctx, ActorService_EditDiscoverable_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *actorServiceClient) SetVerifiedDomain(ctx context.Context, in *ActorSetVerifiedDomainRequest, opts ...grpc.CallOption) (*ActorSetVerifiedDomainResponse, error) {
+func (c *actorServiceClient) EditVerifiedDomain(ctx context.Context, in *ActorEditVerifiedDomainRequest, opts ...grpc.CallOption) (*ActorEditVerifiedDomainResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ActorSetVerifiedDomainResponse)
-	err := c.cc.Invoke(ctx, ActorService_SetVerifiedDomain_FullMethodName, in, out, cOpts...)
+	out := new(ActorEditVerifiedDomainResponse)
+	err := c.cc.Invoke(ctx, ActorService_EditVerifiedDomain_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *actorServiceClient) SetPersonType(ctx context.Context, in *ActorSetPersonTypeRequest, opts ...grpc.CallOption) (*ActorSetPersonTypeResponse, error) {
+func (c *actorServiceClient) EditPersonType(ctx context.Context, in *ActorEditPersonTypeRequest, opts ...grpc.CallOption) (*ActorEditPersonTypeResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ActorSetPersonTypeResponse)
-	err := c.cc.Invoke(ctx, ActorService_SetPersonType_FullMethodName, in, out, cOpts...)
+	out := new(ActorEditPersonTypeResponse)
+	err := c.cc.Invoke(ctx, ActorService_EditPersonType_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -333,10 +333,10 @@ func (c *actorServiceClient) ReadRules(ctx context.Context, in *RulesReadRequest
 	return out, nil
 }
 
-func (c *actorServiceClient) SetRules(ctx context.Context, in *RulesSetRequest, opts ...grpc.CallOption) (*RulesSetResponse, error) {
+func (c *actorServiceClient) EditRules(ctx context.Context, in *RulesEditRequest, opts ...grpc.CallOption) (*RulesEditResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(RulesSetResponse)
-	err := c.cc.Invoke(ctx, ActorService_SetRules_FullMethodName, in, out, cOpts...)
+	out := new(RulesEditResponse)
+	err := c.cc.Invoke(ctx, ActorService_EditRules_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -363,10 +363,10 @@ func (c *actorServiceClient) ReadContentPreferences(ctx context.Context, in *Con
 	return out, nil
 }
 
-func (c *actorServiceClient) SaveContentPreferences(ctx context.Context, in *ContentPreferencesSaveRequest, opts ...grpc.CallOption) (*ContentPreferences, error) {
+func (c *actorServiceClient) EditContentPreferences(ctx context.Context, in *ContentPreferencesEditRequest, opts ...grpc.CallOption) (*ContentPreferences, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ContentPreferences)
-	err := c.cc.Invoke(ctx, ActorService_SaveContentPreferences_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, ActorService_EditContentPreferences_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -383,10 +383,10 @@ func (c *actorServiceClient) ReadWordFilters(ctx context.Context, in *WordFilter
 	return out, nil
 }
 
-func (c *actorServiceClient) SaveWordFilters(ctx context.Context, in *WordFiltersSaveRequest, opts ...grpc.CallOption) (*WordFilters, error) {
+func (c *actorServiceClient) EditWordFilters(ctx context.Context, in *WordFiltersEditRequest, opts ...grpc.CallOption) (*WordFilters, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(WordFilters)
-	err := c.cc.Invoke(ctx, ActorService_SaveWordFilters_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, ActorService_EditWordFilters_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -435,26 +435,26 @@ type ActorServiceServer interface {
 	Archive(context.Context, *ActorArchiveRequest) (*ActorArchiveResponse, error)
 	Unarchive(context.Context, *ActorUnarchiveRequest) (*ActorUnarchiveResponse, error)
 	// Turns an actor on or off. Reversible.
-	SetEnabled(context.Context, *ActorSetEnabledRequest) (*ActorSetEnabledResponse, error)
+	EditEnabled(context.Context, *ActorEditEnabledRequest) (*ActorEditEnabledResponse, error)
 	// Features or unfeatures an actor. Super administrators only; the caller
 	// enforces that.
-	SetFeatured(context.Context, *ActorSetFeaturedRequest) (*ActorSetFeaturedResponse, error)
-	SetDiscoverable(context.Context, *ActorSetDiscoverableRequest) (*ActorSetDiscoverableResponse, error)
-	SetVerifiedDomain(context.Context, *ActorSetVerifiedDomainRequest) (*ActorSetVerifiedDomainResponse, error)
+	EditFeatured(context.Context, *ActorEditFeaturedRequest) (*ActorEditFeaturedResponse, error)
+	EditDiscoverable(context.Context, *ActorEditDiscoverableRequest) (*ActorEditDiscoverableResponse, error)
+	EditVerifiedDomain(context.Context, *ActorEditVerifiedDomainRequest) (*ActorEditVerifiedDomainResponse, error)
 	// A person's type. Super administrators only, enforced by the caller.
-	SetPersonType(context.Context, *ActorSetPersonTypeRequest) (*ActorSetPersonTypeResponse, error)
+	EditPersonType(context.Context, *ActorEditPersonTypeRequest) (*ActorEditPersonTypeResponse, error)
 	// Records that this actor just signed in.
 	TouchLastVisit(context.Context, *ActorTouchLastVisitRequest) (*ActorTouchLastVisitResponse, error)
 	// A group's or an event's rules (roadmap row 102, part 5).
 	ReadRules(context.Context, *RulesReadRequest) (*RulesReadResponse, error)
-	SetRules(context.Context, *RulesSetRequest) (*RulesSetResponse, error)
+	EditRules(context.Context, *RulesEditRequest) (*RulesEditResponse, error)
 	AgreeRules(context.Context, *RulesAgreeRequest) (*RulesAgreeResponse, error)
 	// A person's own choices for content warnings. Whose they may read or
 	// change is the caller's to ask.
 	ReadContentPreferences(context.Context, *ContentPreferencesReadRequest) (*ContentPreferences, error)
-	SaveContentPreferences(context.Context, *ContentPreferencesSaveRequest) (*ContentPreferences, error)
+	EditContentPreferences(context.Context, *ContentPreferencesEditRequest) (*ContentPreferences, error)
 	ReadWordFilters(context.Context, *WordFiltersReadRequest) (*WordFilters, error)
-	SaveWordFilters(context.Context, *WordFiltersSaveRequest) (*WordFilters, error)
+	EditWordFilters(context.Context, *WordFiltersEditRequest) (*WordFilters, error)
 	Ping(context.Context, *ActorPingRequest) (*ActorPingResponse, error)
 	mustEmbedUnimplementedActorServiceServer()
 }
@@ -511,20 +511,20 @@ func (UnimplementedActorServiceServer) Archive(context.Context, *ActorArchiveReq
 func (UnimplementedActorServiceServer) Unarchive(context.Context, *ActorUnarchiveRequest) (*ActorUnarchiveResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Unarchive not implemented")
 }
-func (UnimplementedActorServiceServer) SetEnabled(context.Context, *ActorSetEnabledRequest) (*ActorSetEnabledResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SetEnabled not implemented")
+func (UnimplementedActorServiceServer) EditEnabled(context.Context, *ActorEditEnabledRequest) (*ActorEditEnabledResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EditEnabled not implemented")
 }
-func (UnimplementedActorServiceServer) SetFeatured(context.Context, *ActorSetFeaturedRequest) (*ActorSetFeaturedResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SetFeatured not implemented")
+func (UnimplementedActorServiceServer) EditFeatured(context.Context, *ActorEditFeaturedRequest) (*ActorEditFeaturedResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EditFeatured not implemented")
 }
-func (UnimplementedActorServiceServer) SetDiscoverable(context.Context, *ActorSetDiscoverableRequest) (*ActorSetDiscoverableResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SetDiscoverable not implemented")
+func (UnimplementedActorServiceServer) EditDiscoverable(context.Context, *ActorEditDiscoverableRequest) (*ActorEditDiscoverableResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EditDiscoverable not implemented")
 }
-func (UnimplementedActorServiceServer) SetVerifiedDomain(context.Context, *ActorSetVerifiedDomainRequest) (*ActorSetVerifiedDomainResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SetVerifiedDomain not implemented")
+func (UnimplementedActorServiceServer) EditVerifiedDomain(context.Context, *ActorEditVerifiedDomainRequest) (*ActorEditVerifiedDomainResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EditVerifiedDomain not implemented")
 }
-func (UnimplementedActorServiceServer) SetPersonType(context.Context, *ActorSetPersonTypeRequest) (*ActorSetPersonTypeResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SetPersonType not implemented")
+func (UnimplementedActorServiceServer) EditPersonType(context.Context, *ActorEditPersonTypeRequest) (*ActorEditPersonTypeResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EditPersonType not implemented")
 }
 func (UnimplementedActorServiceServer) TouchLastVisit(context.Context, *ActorTouchLastVisitRequest) (*ActorTouchLastVisitResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method TouchLastVisit not implemented")
@@ -532,8 +532,8 @@ func (UnimplementedActorServiceServer) TouchLastVisit(context.Context, *ActorTou
 func (UnimplementedActorServiceServer) ReadRules(context.Context, *RulesReadRequest) (*RulesReadResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReadRules not implemented")
 }
-func (UnimplementedActorServiceServer) SetRules(context.Context, *RulesSetRequest) (*RulesSetResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SetRules not implemented")
+func (UnimplementedActorServiceServer) EditRules(context.Context, *RulesEditRequest) (*RulesEditResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EditRules not implemented")
 }
 func (UnimplementedActorServiceServer) AgreeRules(context.Context, *RulesAgreeRequest) (*RulesAgreeResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method AgreeRules not implemented")
@@ -541,14 +541,14 @@ func (UnimplementedActorServiceServer) AgreeRules(context.Context, *RulesAgreeRe
 func (UnimplementedActorServiceServer) ReadContentPreferences(context.Context, *ContentPreferencesReadRequest) (*ContentPreferences, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReadContentPreferences not implemented")
 }
-func (UnimplementedActorServiceServer) SaveContentPreferences(context.Context, *ContentPreferencesSaveRequest) (*ContentPreferences, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SaveContentPreferences not implemented")
+func (UnimplementedActorServiceServer) EditContentPreferences(context.Context, *ContentPreferencesEditRequest) (*ContentPreferences, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EditContentPreferences not implemented")
 }
 func (UnimplementedActorServiceServer) ReadWordFilters(context.Context, *WordFiltersReadRequest) (*WordFilters, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReadWordFilters not implemented")
 }
-func (UnimplementedActorServiceServer) SaveWordFilters(context.Context, *WordFiltersSaveRequest) (*WordFilters, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SaveWordFilters not implemented")
+func (UnimplementedActorServiceServer) EditWordFilters(context.Context, *WordFiltersEditRequest) (*WordFilters, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EditWordFilters not implemented")
 }
 func (UnimplementedActorServiceServer) Ping(context.Context, *ActorPingRequest) (*ActorPingResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Ping not implemented")
@@ -844,92 +844,92 @@ func _ActorService_Unarchive_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ActorService_SetEnabled_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ActorSetEnabledRequest)
+func _ActorService_EditEnabled_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ActorEditEnabledRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ActorServiceServer).SetEnabled(ctx, in)
+		return srv.(ActorServiceServer).EditEnabled(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ActorService_SetEnabled_FullMethodName,
+		FullMethod: ActorService_EditEnabled_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ActorServiceServer).SetEnabled(ctx, req.(*ActorSetEnabledRequest))
+		return srv.(ActorServiceServer).EditEnabled(ctx, req.(*ActorEditEnabledRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ActorService_SetFeatured_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ActorSetFeaturedRequest)
+func _ActorService_EditFeatured_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ActorEditFeaturedRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ActorServiceServer).SetFeatured(ctx, in)
+		return srv.(ActorServiceServer).EditFeatured(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ActorService_SetFeatured_FullMethodName,
+		FullMethod: ActorService_EditFeatured_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ActorServiceServer).SetFeatured(ctx, req.(*ActorSetFeaturedRequest))
+		return srv.(ActorServiceServer).EditFeatured(ctx, req.(*ActorEditFeaturedRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ActorService_SetDiscoverable_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ActorSetDiscoverableRequest)
+func _ActorService_EditDiscoverable_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ActorEditDiscoverableRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ActorServiceServer).SetDiscoverable(ctx, in)
+		return srv.(ActorServiceServer).EditDiscoverable(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ActorService_SetDiscoverable_FullMethodName,
+		FullMethod: ActorService_EditDiscoverable_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ActorServiceServer).SetDiscoverable(ctx, req.(*ActorSetDiscoverableRequest))
+		return srv.(ActorServiceServer).EditDiscoverable(ctx, req.(*ActorEditDiscoverableRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ActorService_SetVerifiedDomain_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ActorSetVerifiedDomainRequest)
+func _ActorService_EditVerifiedDomain_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ActorEditVerifiedDomainRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ActorServiceServer).SetVerifiedDomain(ctx, in)
+		return srv.(ActorServiceServer).EditVerifiedDomain(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ActorService_SetVerifiedDomain_FullMethodName,
+		FullMethod: ActorService_EditVerifiedDomain_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ActorServiceServer).SetVerifiedDomain(ctx, req.(*ActorSetVerifiedDomainRequest))
+		return srv.(ActorServiceServer).EditVerifiedDomain(ctx, req.(*ActorEditVerifiedDomainRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ActorService_SetPersonType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ActorSetPersonTypeRequest)
+func _ActorService_EditPersonType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ActorEditPersonTypeRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ActorServiceServer).SetPersonType(ctx, in)
+		return srv.(ActorServiceServer).EditPersonType(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ActorService_SetPersonType_FullMethodName,
+		FullMethod: ActorService_EditPersonType_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ActorServiceServer).SetPersonType(ctx, req.(*ActorSetPersonTypeRequest))
+		return srv.(ActorServiceServer).EditPersonType(ctx, req.(*ActorEditPersonTypeRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -970,20 +970,20 @@ func _ActorService_ReadRules_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ActorService_SetRules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RulesSetRequest)
+func _ActorService_EditRules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RulesEditRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ActorServiceServer).SetRules(ctx, in)
+		return srv.(ActorServiceServer).EditRules(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ActorService_SetRules_FullMethodName,
+		FullMethod: ActorService_EditRules_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ActorServiceServer).SetRules(ctx, req.(*RulesSetRequest))
+		return srv.(ActorServiceServer).EditRules(ctx, req.(*RulesEditRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1024,20 +1024,20 @@ func _ActorService_ReadContentPreferences_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ActorService_SaveContentPreferences_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ContentPreferencesSaveRequest)
+func _ActorService_EditContentPreferences_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ContentPreferencesEditRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ActorServiceServer).SaveContentPreferences(ctx, in)
+		return srv.(ActorServiceServer).EditContentPreferences(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ActorService_SaveContentPreferences_FullMethodName,
+		FullMethod: ActorService_EditContentPreferences_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ActorServiceServer).SaveContentPreferences(ctx, req.(*ContentPreferencesSaveRequest))
+		return srv.(ActorServiceServer).EditContentPreferences(ctx, req.(*ContentPreferencesEditRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1060,20 +1060,20 @@ func _ActorService_ReadWordFilters_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ActorService_SaveWordFilters_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(WordFiltersSaveRequest)
+func _ActorService_EditWordFilters_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WordFiltersEditRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ActorServiceServer).SaveWordFilters(ctx, in)
+		return srv.(ActorServiceServer).EditWordFilters(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ActorService_SaveWordFilters_FullMethodName,
+		FullMethod: ActorService_EditWordFilters_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ActorServiceServer).SaveWordFilters(ctx, req.(*WordFiltersSaveRequest))
+		return srv.(ActorServiceServer).EditWordFilters(ctx, req.(*WordFiltersEditRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1164,24 +1164,24 @@ var ActorService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ActorService_Unarchive_Handler,
 		},
 		{
-			MethodName: "SetEnabled",
-			Handler:    _ActorService_SetEnabled_Handler,
+			MethodName: "EditEnabled",
+			Handler:    _ActorService_EditEnabled_Handler,
 		},
 		{
-			MethodName: "SetFeatured",
-			Handler:    _ActorService_SetFeatured_Handler,
+			MethodName: "EditFeatured",
+			Handler:    _ActorService_EditFeatured_Handler,
 		},
 		{
-			MethodName: "SetDiscoverable",
-			Handler:    _ActorService_SetDiscoverable_Handler,
+			MethodName: "EditDiscoverable",
+			Handler:    _ActorService_EditDiscoverable_Handler,
 		},
 		{
-			MethodName: "SetVerifiedDomain",
-			Handler:    _ActorService_SetVerifiedDomain_Handler,
+			MethodName: "EditVerifiedDomain",
+			Handler:    _ActorService_EditVerifiedDomain_Handler,
 		},
 		{
-			MethodName: "SetPersonType",
-			Handler:    _ActorService_SetPersonType_Handler,
+			MethodName: "EditPersonType",
+			Handler:    _ActorService_EditPersonType_Handler,
 		},
 		{
 			MethodName: "TouchLastVisit",
@@ -1192,8 +1192,8 @@ var ActorService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ActorService_ReadRules_Handler,
 		},
 		{
-			MethodName: "SetRules",
-			Handler:    _ActorService_SetRules_Handler,
+			MethodName: "EditRules",
+			Handler:    _ActorService_EditRules_Handler,
 		},
 		{
 			MethodName: "AgreeRules",
@@ -1204,16 +1204,16 @@ var ActorService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ActorService_ReadContentPreferences_Handler,
 		},
 		{
-			MethodName: "SaveContentPreferences",
-			Handler:    _ActorService_SaveContentPreferences_Handler,
+			MethodName: "EditContentPreferences",
+			Handler:    _ActorService_EditContentPreferences_Handler,
 		},
 		{
 			MethodName: "ReadWordFilters",
 			Handler:    _ActorService_ReadWordFilters_Handler,
 		},
 		{
-			MethodName: "SaveWordFilters",
-			Handler:    _ActorService_SaveWordFilters_Handler,
+			MethodName: "EditWordFilters",
+			Handler:    _ActorService_EditWordFilters_Handler,
 		},
 		{
 			MethodName: "Ping",

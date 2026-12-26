@@ -59,9 +59,9 @@ func (f *fakeAlbum) ToFailed(id, reason string) error {
 	return nil
 }
 
-func (f *fakeAlbum) StopThreads(reason string) (int64, error) { return 0, nil }
-func (f *fakeAlbum) SetProgress(id string, percent int) error { return nil }
-func (f *fakeAlbum) Release(id string) error                  { return nil }
+func (f *fakeAlbum) StopThreads(reason string) (int64, error)  { return 0, nil }
+func (f *fakeAlbum) EditProgress(id string, percent int) error { return nil }
+func (f *fakeAlbum) Release(id string) error                   { return nil }
 
 func (f *fakeAlbum) TakeAlbum(albumID string, waited bool) ([]*repositories.Upload, error) {
 	if !repositories.AlbumDone(f.uploads, albumID, waited) {

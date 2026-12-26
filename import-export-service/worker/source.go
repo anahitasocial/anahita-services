@@ -117,8 +117,8 @@ func (g *GraphSource) Connected(personID int64, kind string, offset uint64) ([]*
 	return nodes, err
 }
 
-func (g *GraphSource) Saved(personID int64, offset uint64) ([]*entities.AnahitaNode, error) {
-	nodes, _, err := g.Media.Saved(archive.PageSize, offset, as(personID))
+func (g *GraphSource) BrowseSaved(personID int64, offset uint64) ([]*entities.AnahitaNode, error) {
+	nodes, _, err := g.Media.BrowseSaved(archive.PageSize, offset, as(personID))
 	return nodes, err
 }
 
@@ -130,7 +130,7 @@ type StoredFiles struct {
 }
 
 func (s *StoredFiles) Open(ctx context.Context, key string) (io.ReadCloser, error) {
-	address, err := s.Transfers.FetchURL(key)
+	address, err := s.Transfers.DownloadURL(key)
 	if err != nil {
 		return nil, err
 	}

@@ -927,7 +927,7 @@ func (x *MediumThreadAddRequest) GetQuiet() bool {
 }
 
 // The images of one part of a thread: its place in the thread, from 0, and
-// what PhotoFilesSetRequest takes.
+// what PhotoFilesEditRequest takes.
 type ThreadPartFiles struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Position      int32                  `protobuf:"varint,1,opt,name=position,proto3" json:"position,omitempty"`
@@ -1868,7 +1868,7 @@ func (x *CitedByBrowseResponse) GetTotal() uint64 {
 }
 
 // Saves a post for the viewer, or takes it out of what they saved.
-type SavedSetRequest struct {
+type SavedEditRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	NodeId        int64                  `protobuf:"varint,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
 	Saved         bool                   `protobuf:"varint,2,opt,name=saved,proto3" json:"saved,omitempty"`
@@ -1877,20 +1877,20 @@ type SavedSetRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SavedSetRequest) Reset() {
-	*x = SavedSetRequest{}
+func (x *SavedEditRequest) Reset() {
+	*x = SavedEditRequest{}
 	mi := &file_proto_graphpb_medium_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SavedSetRequest) String() string {
+func (x *SavedEditRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SavedSetRequest) ProtoMessage() {}
+func (*SavedEditRequest) ProtoMessage() {}
 
-func (x *SavedSetRequest) ProtoReflect() protoreflect.Message {
+func (x *SavedEditRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_graphpb_medium_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1902,53 +1902,53 @@ func (x *SavedSetRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SavedSetRequest.ProtoReflect.Descriptor instead.
-func (*SavedSetRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use SavedEditRequest.ProtoReflect.Descriptor instead.
+func (*SavedEditRequest) Descriptor() ([]byte, []int) {
 	return file_proto_graphpb_medium_proto_rawDescGZIP(), []int{32}
 }
 
-func (x *SavedSetRequest) GetNodeId() int64 {
+func (x *SavedEditRequest) GetNodeId() int64 {
 	if x != nil {
 		return x.NodeId
 	}
 	return 0
 }
 
-func (x *SavedSetRequest) GetSaved() bool {
+func (x *SavedEditRequest) GetSaved() bool {
 	if x != nil {
 		return x.Saved
 	}
 	return false
 }
 
-func (x *SavedSetRequest) GetViewerId() int64 {
+func (x *SavedEditRequest) GetViewerId() int64 {
 	if x != nil {
 		return x.ViewerId
 	}
 	return 0
 }
 
-type SavedSetResponse struct {
+type SavedEditResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SavedSetResponse) Reset() {
-	*x = SavedSetResponse{}
+func (x *SavedEditResponse) Reset() {
+	*x = SavedEditResponse{}
 	mi := &file_proto_graphpb_medium_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SavedSetResponse) String() string {
+func (x *SavedEditResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SavedSetResponse) ProtoMessage() {}
+func (*SavedEditResponse) ProtoMessage() {}
 
-func (x *SavedSetResponse) ProtoReflect() protoreflect.Message {
+func (x *SavedEditResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_graphpb_medium_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1960,12 +1960,12 @@ func (x *SavedSetResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SavedSetResponse.ProtoReflect.Descriptor instead.
-func (*SavedSetResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use SavedEditResponse.ProtoReflect.Descriptor instead.
+func (*SavedEditResponse) Descriptor() ([]byte, []int) {
 	return file_proto_graphpb_medium_proto_rawDescGZIP(), []int{33}
 }
 
-func (x *SavedSetResponse) GetSuccess() bool {
+func (x *SavedEditResponse) GetSuccess() bool {
 	if x != nil {
 		return x.Success
 	}
@@ -2194,7 +2194,7 @@ func (x *AuthoredBrowseResponse) GetNodes() []*Node {
 }
 
 // Pins a post to the profile it is on, or takes the pin off.
-type PinSetRequest struct {
+type PinEditRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	NodeId        int64                  `protobuf:"varint,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
 	Pinned        bool                   `protobuf:"varint,2,opt,name=pinned,proto3" json:"pinned,omitempty"`
@@ -2203,20 +2203,20 @@ type PinSetRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *PinSetRequest) Reset() {
-	*x = PinSetRequest{}
+func (x *PinEditRequest) Reset() {
+	*x = PinEditRequest{}
 	mi := &file_proto_graphpb_medium_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *PinSetRequest) String() string {
+func (x *PinEditRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*PinSetRequest) ProtoMessage() {}
+func (*PinEditRequest) ProtoMessage() {}
 
-func (x *PinSetRequest) ProtoReflect() protoreflect.Message {
+func (x *PinEditRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_graphpb_medium_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2228,53 +2228,53 @@ func (x *PinSetRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use PinSetRequest.ProtoReflect.Descriptor instead.
-func (*PinSetRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use PinEditRequest.ProtoReflect.Descriptor instead.
+func (*PinEditRequest) Descriptor() ([]byte, []int) {
 	return file_proto_graphpb_medium_proto_rawDescGZIP(), []int{38}
 }
 
-func (x *PinSetRequest) GetNodeId() int64 {
+func (x *PinEditRequest) GetNodeId() int64 {
 	if x != nil {
 		return x.NodeId
 	}
 	return 0
 }
 
-func (x *PinSetRequest) GetPinned() bool {
+func (x *PinEditRequest) GetPinned() bool {
 	if x != nil {
 		return x.Pinned
 	}
 	return false
 }
 
-func (x *PinSetRequest) GetViewerId() int64 {
+func (x *PinEditRequest) GetViewerId() int64 {
 	if x != nil {
 		return x.ViewerId
 	}
 	return 0
 }
 
-type PinSetResponse struct {
+type PinEditResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *PinSetResponse) Reset() {
-	*x = PinSetResponse{}
+func (x *PinEditResponse) Reset() {
+	*x = PinEditResponse{}
 	mi := &file_proto_graphpb_medium_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *PinSetResponse) String() string {
+func (x *PinEditResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*PinSetResponse) ProtoMessage() {}
+func (*PinEditResponse) ProtoMessage() {}
 
-func (x *PinSetResponse) ProtoReflect() protoreflect.Message {
+func (x *PinEditResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_graphpb_medium_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2286,12 +2286,12 @@ func (x *PinSetResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use PinSetResponse.ProtoReflect.Descriptor instead.
-func (*PinSetResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use PinEditResponse.ProtoReflect.Descriptor instead.
+func (*PinEditResponse) Descriptor() ([]byte, []int) {
 	return file_proto_graphpb_medium_proto_rawDescGZIP(), []int{39}
 }
 
-func (x *PinSetResponse) GetSuccess() bool {
+func (x *PinEditResponse) GetSuccess() bool {
 	if x != nil {
 		return x.Success
 	}
@@ -2789,7 +2789,7 @@ func (x *PhotoFilesBrowseResponse) GetFiles() []*PhotoFile {
 
 // The images a post is to have from now on, in order, and the uploads that
 // were used to make them, which stop being uploads in the same step.
-type PhotoFilesSetRequest struct {
+type PhotoFilesEditRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	NodeId        int64                  `protobuf:"varint,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
 	Files         []*PhotoFile           `protobuf:"bytes,2,rep,name=files,proto3" json:"files,omitempty"`
@@ -2798,20 +2798,20 @@ type PhotoFilesSetRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *PhotoFilesSetRequest) Reset() {
-	*x = PhotoFilesSetRequest{}
+func (x *PhotoFilesEditRequest) Reset() {
+	*x = PhotoFilesEditRequest{}
 	mi := &file_proto_graphpb_medium_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *PhotoFilesSetRequest) String() string {
+func (x *PhotoFilesEditRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*PhotoFilesSetRequest) ProtoMessage() {}
+func (*PhotoFilesEditRequest) ProtoMessage() {}
 
-func (x *PhotoFilesSetRequest) ProtoReflect() protoreflect.Message {
+func (x *PhotoFilesEditRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_graphpb_medium_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2823,53 +2823,53 @@ func (x *PhotoFilesSetRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use PhotoFilesSetRequest.ProtoReflect.Descriptor instead.
-func (*PhotoFilesSetRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use PhotoFilesEditRequest.ProtoReflect.Descriptor instead.
+func (*PhotoFilesEditRequest) Descriptor() ([]byte, []int) {
 	return file_proto_graphpb_medium_proto_rawDescGZIP(), []int{48}
 }
 
-func (x *PhotoFilesSetRequest) GetNodeId() int64 {
+func (x *PhotoFilesEditRequest) GetNodeId() int64 {
 	if x != nil {
 		return x.NodeId
 	}
 	return 0
 }
 
-func (x *PhotoFilesSetRequest) GetFiles() []*PhotoFile {
+func (x *PhotoFilesEditRequest) GetFiles() []*PhotoFile {
 	if x != nil {
 		return x.Files
 	}
 	return nil
 }
 
-func (x *PhotoFilesSetRequest) GetUploadIds() []int64 {
+func (x *PhotoFilesEditRequest) GetUploadIds() []int64 {
 	if x != nil {
 		return x.UploadIds
 	}
 	return nil
 }
 
-type PhotoFilesSetResponse struct {
+type PhotoFilesEditResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Files         []*PhotoFile           `protobuf:"bytes,1,rep,name=files,proto3" json:"files,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *PhotoFilesSetResponse) Reset() {
-	*x = PhotoFilesSetResponse{}
+func (x *PhotoFilesEditResponse) Reset() {
+	*x = PhotoFilesEditResponse{}
 	mi := &file_proto_graphpb_medium_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *PhotoFilesSetResponse) String() string {
+func (x *PhotoFilesEditResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*PhotoFilesSetResponse) ProtoMessage() {}
+func (*PhotoFilesEditResponse) ProtoMessage() {}
 
-func (x *PhotoFilesSetResponse) ProtoReflect() protoreflect.Message {
+func (x *PhotoFilesEditResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_graphpb_medium_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2881,12 +2881,12 @@ func (x *PhotoFilesSetResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use PhotoFilesSetResponse.ProtoReflect.Descriptor instead.
-func (*PhotoFilesSetResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use PhotoFilesEditResponse.ProtoReflect.Descriptor instead.
+func (*PhotoFilesEditResponse) Descriptor() ([]byte, []int) {
 	return file_proto_graphpb_medium_proto_rawDescGZIP(), []int{49}
 }
 
-func (x *PhotoFilesSetResponse) GetFiles() []*PhotoFile {
+func (x *PhotoFilesEditResponse) GetFiles() []*PhotoFile {
 	if x != nil {
 		return x.Files
 	}
@@ -3014,12 +3014,12 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\x06viewer\x18\x04 \x01(\v2\r.graph.ViewerR\x06viewer\"P\n" +
 	"\x15CitedByBrowseResponse\x12!\n" +
 	"\x05nodes\x18\x01 \x03(\v2\v.graph.NodeR\x05nodes\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x04R\x05total\"]\n" +
-	"\x0fSavedSetRequest\x12\x17\n" +
+	"\x05total\x18\x02 \x01(\x04R\x05total\"^\n" +
+	"\x10SavedEditRequest\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\x03R\x06nodeId\x12\x14\n" +
 	"\x05saved\x18\x02 \x01(\bR\x05saved\x12\x1b\n" +
-	"\tviewer_id\x18\x03 \x01(\x03R\bviewerId\",\n" +
-	"\x10SavedSetResponse\x12\x18\n" +
+	"\tviewer_id\x18\x03 \x01(\x03R\bviewerId\"-\n" +
+	"\x11SavedEditResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\"i\n" +
 	"\x12SavedBrowseRequest\x12\x14\n" +
 	"\x05limit\x18\x01 \x01(\x04R\x05limit\x12\x16\n" +
@@ -3033,12 +3033,12 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\bafter_id\x18\x02 \x01(\x03R\aafterId\x12\x14\n" +
 	"\x05limit\x18\x03 \x01(\x04R\x05limit\";\n" +
 	"\x16AuthoredBrowseResponse\x12!\n" +
-	"\x05nodes\x18\x01 \x03(\v2\v.graph.NodeR\x05nodes\"]\n" +
-	"\rPinSetRequest\x12\x17\n" +
+	"\x05nodes\x18\x01 \x03(\v2\v.graph.NodeR\x05nodes\"^\n" +
+	"\x0ePinEditRequest\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\x03R\x06nodeId\x12\x16\n" +
 	"\x06pinned\x18\x02 \x01(\bR\x06pinned\x12\x1b\n" +
-	"\tviewer_id\x18\x03 \x01(\x03R\bviewerId\"*\n" +
-	"\x0ePinSetResponse\x12\x18\n" +
+	"\tviewer_id\x18\x03 \x01(\x03R\bviewerId\"+\n" +
+	"\x0fPinEditResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\"\x9d\x02\n" +
 	"\tPhotoFile\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\x03R\x06nodeId\x12\x1a\n" +
@@ -3074,14 +3074,14 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\x17PhotoFilesBrowseRequest\x12\x19\n" +
 	"\bnode_ids\x18\x01 \x03(\x03R\anodeIds\"B\n" +
 	"\x18PhotoFilesBrowseResponse\x12&\n" +
-	"\x05files\x18\x01 \x03(\v2\x10.graph.PhotoFileR\x05files\"v\n" +
-	"\x14PhotoFilesSetRequest\x12\x17\n" +
+	"\x05files\x18\x01 \x03(\v2\x10.graph.PhotoFileR\x05files\"w\n" +
+	"\x15PhotoFilesEditRequest\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\x03R\x06nodeId\x12&\n" +
 	"\x05files\x18\x02 \x03(\v2\x10.graph.PhotoFileR\x05files\x12\x1d\n" +
 	"\n" +
-	"upload_ids\x18\x03 \x03(\x03R\tuploadIds\"?\n" +
-	"\x15PhotoFilesSetResponse\x12&\n" +
-	"\x05files\x18\x01 \x03(\v2\x10.graph.PhotoFileR\x05files2\x81\r\n" +
+	"upload_ids\x18\x03 \x03(\x03R\tuploadIds\"@\n" +
+	"\x16PhotoFilesEditResponse\x12&\n" +
+	"\x05files\x18\x01 \x03(\v2\x10.graph.PhotoFileR\x05files2\x8a\r\n" +
 	"\rMediumService\x12@\n" +
 	"\x05Count\x12\x19.graph.MediumCountRequest\x1a\x1a.graph.MediumCountResponse\"\x00\x12C\n" +
 	"\x06Browse\x12\x1a.graph.MediumBrowseRequest\x1a\x1b.graph.MediumBrowseResponse\"\x00\x12=\n" +
@@ -3095,17 +3095,18 @@ const file_proto_graphpb_medium_proto_rawDesc = "" +
 	"\x04Ping\x12\x18.graph.MediumPingRequest\x1a\x19.graph.MediumPingResponse\"\x00\x12C\n" +
 	"\x06Thread\x12\x1a.graph.MediumThreadRequest\x1a\x1b.graph.MediumThreadResponse\"\x00\x12@\n" +
 	"\tHideReply\x12\x17.graph.ReplyHideRequest\x1a\x18.graph.ReplyHideResponse\"\x00\x12F\n" +
-	"\vDetachQuote\x12\x19.graph.QuoteDetachRequest\x1a\x1a.graph.QuoteDetachResponse\"\x00\x12:\n" +
-	"\tSetPinned\x12\x14.graph.PinSetRequest\x1a\x15.graph.PinSetResponse\"\x00\x12I\n" +
-	"\fBrowseQuotes\x12\x1a.graph.QuotesBrowseRequest\x1a\x1b.graph.QuotesBrowseResponse\"\x00\x12=\n" +
-	"\bSetSaved\x12\x16.graph.SavedSetRequest\x1a\x17.graph.SavedSetResponse\"\x00\x12F\n" +
+	"\vDetachQuote\x12\x19.graph.QuoteDetachRequest\x1a\x1a.graph.QuoteDetachResponse\"\x00\x12=\n" +
+	"\n" +
+	"EditPinned\x12\x15.graph.PinEditRequest\x1a\x16.graph.PinEditResponse\"\x00\x12I\n" +
+	"\fBrowseQuotes\x12\x1a.graph.QuotesBrowseRequest\x1a\x1b.graph.QuotesBrowseResponse\"\x00\x12@\n" +
+	"\tEditSaved\x12\x17.graph.SavedEditRequest\x1a\x18.graph.SavedEditResponse\"\x00\x12F\n" +
 	"\vBrowseSaved\x12\x19.graph.SavedBrowseRequest\x1a\x1a.graph.SavedBrowseResponse\"\x00\x12L\n" +
 	"\rBrowseCitedBy\x12\x1b.graph.CitedByBrowseRequest\x1a\x1c.graph.CitedByBrowseResponse\"\x00\x12O\n" +
 	"\x0eBrowseAuthored\x12\x1c.graph.AuthoredBrowseRequest\x1a\x1d.graph.AuthoredBrowseResponse\"\x00\x12O\n" +
 	"\x0eAddPhotoUpload\x12\x1c.graph.PhotoUploadAddRequest\x1a\x1d.graph.PhotoUploadAddResponse\"\x00\x12U\n" +
 	"\x10ReadPhotoUploads\x12\x1e.graph.PhotoUploadsReadRequest\x1a\x1f.graph.PhotoUploadsReadResponse\"\x00\x12U\n" +
-	"\x10BrowsePhotoFiles\x12\x1e.graph.PhotoFilesBrowseRequest\x1a\x1f.graph.PhotoFilesBrowseResponse\"\x00\x12L\n" +
-	"\rSetPhotoFiles\x12\x1b.graph.PhotoFilesSetRequest\x1a\x1c.graph.PhotoFilesSetResponse\"\x00B\n" +
+	"\x10BrowsePhotoFiles\x12\x1e.graph.PhotoFilesBrowseRequest\x1a\x1f.graph.PhotoFilesBrowseResponse\"\x00\x12O\n" +
+	"\x0eEditPhotoFiles\x12\x1c.graph.PhotoFilesEditRequest\x1a\x1d.graph.PhotoFilesEditResponse\"\x00B\n" +
 	"Z\b/graphpbb\x06proto3"
 
 var (
@@ -3154,14 +3155,14 @@ var file_proto_graphpb_medium_proto_goTypes = []any{
 	(*QuotesBrowseResponse)(nil),     // 29: graph.QuotesBrowseResponse
 	(*CitedByBrowseRequest)(nil),     // 30: graph.CitedByBrowseRequest
 	(*CitedByBrowseResponse)(nil),    // 31: graph.CitedByBrowseResponse
-	(*SavedSetRequest)(nil),          // 32: graph.SavedSetRequest
-	(*SavedSetResponse)(nil),         // 33: graph.SavedSetResponse
+	(*SavedEditRequest)(nil),         // 32: graph.SavedEditRequest
+	(*SavedEditResponse)(nil),        // 33: graph.SavedEditResponse
 	(*SavedBrowseRequest)(nil),       // 34: graph.SavedBrowseRequest
 	(*SavedBrowseResponse)(nil),      // 35: graph.SavedBrowseResponse
 	(*AuthoredBrowseRequest)(nil),    // 36: graph.AuthoredBrowseRequest
 	(*AuthoredBrowseResponse)(nil),   // 37: graph.AuthoredBrowseResponse
-	(*PinSetRequest)(nil),            // 38: graph.PinSetRequest
-	(*PinSetResponse)(nil),           // 39: graph.PinSetResponse
+	(*PinEditRequest)(nil),           // 38: graph.PinEditRequest
+	(*PinEditResponse)(nil),          // 39: graph.PinEditResponse
 	(*PhotoFile)(nil),                // 40: graph.PhotoFile
 	(*PhotoUpload)(nil),              // 41: graph.PhotoUpload
 	(*PhotoUploadAddRequest)(nil),    // 42: graph.PhotoUploadAddRequest
@@ -3170,8 +3171,8 @@ var file_proto_graphpb_medium_proto_goTypes = []any{
 	(*PhotoUploadsReadResponse)(nil), // 45: graph.PhotoUploadsReadResponse
 	(*PhotoFilesBrowseRequest)(nil),  // 46: graph.PhotoFilesBrowseRequest
 	(*PhotoFilesBrowseResponse)(nil), // 47: graph.PhotoFilesBrowseResponse
-	(*PhotoFilesSetRequest)(nil),     // 48: graph.PhotoFilesSetRequest
-	(*PhotoFilesSetResponse)(nil),    // 49: graph.PhotoFilesSetResponse
+	(*PhotoFilesEditRequest)(nil),    // 48: graph.PhotoFilesEditRequest
+	(*PhotoFilesEditResponse)(nil),   // 49: graph.PhotoFilesEditResponse
 	(*Node)(nil),                     // 50: graph.Node
 	(*Viewer)(nil),                   // 51: graph.Viewer
 }
@@ -3209,8 +3210,8 @@ var file_proto_graphpb_medium_proto_depIdxs = []int32{
 	41, // 30: graph.PhotoUploadAddRequest.upload:type_name -> graph.PhotoUpload
 	41, // 31: graph.PhotoUploadsReadResponse.uploads:type_name -> graph.PhotoUpload
 	40, // 32: graph.PhotoFilesBrowseResponse.files:type_name -> graph.PhotoFile
-	40, // 33: graph.PhotoFilesSetRequest.files:type_name -> graph.PhotoFile
-	40, // 34: graph.PhotoFilesSetResponse.files:type_name -> graph.PhotoFile
+	40, // 33: graph.PhotoFilesEditRequest.files:type_name -> graph.PhotoFile
+	40, // 34: graph.PhotoFilesEditResponse.files:type_name -> graph.PhotoFile
 	1,  // 35: graph.MediumService.Count:input_type -> graph.MediumCountRequest
 	3,  // 36: graph.MediumService.Browse:input_type -> graph.MediumBrowseRequest
 	5,  // 37: graph.MediumService.Read:input_type -> graph.MediumReadRequest
@@ -3224,16 +3225,16 @@ var file_proto_graphpb_medium_proto_depIdxs = []int32{
 	22, // 45: graph.MediumService.Thread:input_type -> graph.MediumThreadRequest
 	24, // 46: graph.MediumService.HideReply:input_type -> graph.ReplyHideRequest
 	26, // 47: graph.MediumService.DetachQuote:input_type -> graph.QuoteDetachRequest
-	38, // 48: graph.MediumService.SetPinned:input_type -> graph.PinSetRequest
+	38, // 48: graph.MediumService.EditPinned:input_type -> graph.PinEditRequest
 	28, // 49: graph.MediumService.BrowseQuotes:input_type -> graph.QuotesBrowseRequest
-	32, // 50: graph.MediumService.SetSaved:input_type -> graph.SavedSetRequest
+	32, // 50: graph.MediumService.EditSaved:input_type -> graph.SavedEditRequest
 	34, // 51: graph.MediumService.BrowseSaved:input_type -> graph.SavedBrowseRequest
 	30, // 52: graph.MediumService.BrowseCitedBy:input_type -> graph.CitedByBrowseRequest
 	36, // 53: graph.MediumService.BrowseAuthored:input_type -> graph.AuthoredBrowseRequest
 	42, // 54: graph.MediumService.AddPhotoUpload:input_type -> graph.PhotoUploadAddRequest
 	44, // 55: graph.MediumService.ReadPhotoUploads:input_type -> graph.PhotoUploadsReadRequest
 	46, // 56: graph.MediumService.BrowsePhotoFiles:input_type -> graph.PhotoFilesBrowseRequest
-	48, // 57: graph.MediumService.SetPhotoFiles:input_type -> graph.PhotoFilesSetRequest
+	48, // 57: graph.MediumService.EditPhotoFiles:input_type -> graph.PhotoFilesEditRequest
 	2,  // 58: graph.MediumService.Count:output_type -> graph.MediumCountResponse
 	4,  // 59: graph.MediumService.Browse:output_type -> graph.MediumBrowseResponse
 	6,  // 60: graph.MediumService.Read:output_type -> graph.MediumReadResponse
@@ -3247,16 +3248,16 @@ var file_proto_graphpb_medium_proto_depIdxs = []int32{
 	23, // 68: graph.MediumService.Thread:output_type -> graph.MediumThreadResponse
 	25, // 69: graph.MediumService.HideReply:output_type -> graph.ReplyHideResponse
 	27, // 70: graph.MediumService.DetachQuote:output_type -> graph.QuoteDetachResponse
-	39, // 71: graph.MediumService.SetPinned:output_type -> graph.PinSetResponse
+	39, // 71: graph.MediumService.EditPinned:output_type -> graph.PinEditResponse
 	29, // 72: graph.MediumService.BrowseQuotes:output_type -> graph.QuotesBrowseResponse
-	33, // 73: graph.MediumService.SetSaved:output_type -> graph.SavedSetResponse
+	33, // 73: graph.MediumService.EditSaved:output_type -> graph.SavedEditResponse
 	35, // 74: graph.MediumService.BrowseSaved:output_type -> graph.SavedBrowseResponse
 	31, // 75: graph.MediumService.BrowseCitedBy:output_type -> graph.CitedByBrowseResponse
 	37, // 76: graph.MediumService.BrowseAuthored:output_type -> graph.AuthoredBrowseResponse
 	43, // 77: graph.MediumService.AddPhotoUpload:output_type -> graph.PhotoUploadAddResponse
 	45, // 78: graph.MediumService.ReadPhotoUploads:output_type -> graph.PhotoUploadsReadResponse
 	47, // 79: graph.MediumService.BrowsePhotoFiles:output_type -> graph.PhotoFilesBrowseResponse
-	49, // 80: graph.MediumService.SetPhotoFiles:output_type -> graph.PhotoFilesSetResponse
+	49, // 80: graph.MediumService.EditPhotoFiles:output_type -> graph.PhotoFilesEditResponse
 	58, // [58:81] is the sub-list for method output_type
 	35, // [35:58] is the sub-list for method input_type
 	35, // [35:35] is the sub-list for extension type_name

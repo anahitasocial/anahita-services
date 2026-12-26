@@ -19,7 +19,7 @@ type fakeAnswers struct {
 	kept map[string]int64
 }
 
-func (f *fakeAnswers) Save(actorID int64, rkey string, eventID int64) error {
+func (f *fakeAnswers) Add(actorID int64, rkey string, eventID int64) error {
 	f.kept[fmt.Sprint(actorID, "/", rkey)] = eventID
 	return nil
 }

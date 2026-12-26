@@ -549,7 +549,7 @@ by servers this one may never hear from again.
    `node.actor.atproto-service.person.v1`), so whatever lists people here
    leaves them out; a post of theirs is an ordinary note. A group or an
    event of the fediverse has a type of its own too. Such nodes are
-   written only by the graph's `UpsertRemote`, which refuses anything that is
+   written only by the graph's `AddRemote`, which refuses anything that is
    not a profile elsewhere or a post of theirs, and anything under one of this
    installation's own addresses (`graph-grpc-service/data/repositories/nodes_remote.go`).
 

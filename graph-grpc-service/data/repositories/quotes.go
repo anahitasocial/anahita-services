@@ -23,13 +23,10 @@ type QuotesRepoInterface interface {
 	// quotes nothing, or was detached already.
 	Detach(quoteNoteID int64, by int64) (bool, error)
 
-	// List returns the notes that quote a post and that this viewer may
-	// see, newest first: not one the post was taken out of.
-	List(quotedID int64, viewer *entities.Viewer, limit uint64) ([]*entities.AnahitaNode, error)
-
-	// Page is a page of them, newest first, from offset, for a post's Cited
-	// by, where they are listed with its citations.
-	Page(quotedID int64, viewer *entities.Viewer, limit uint64, offset uint64) ([]*entities.AnahitaNode, error)
+	// Browse returns the notes that quote a post and that this viewer may
+	// see, newest first, from offset: not one the post was taken out of.
+	// A post's Cited by lists them with its citations.
+	Browse(quotedID int64, viewer *entities.Viewer, limit uint64, offset uint64) ([]*entities.AnahitaNode, error)
 
 	// Count is how many of them this viewer may see.
 	Count(quotedID int64, viewer *entities.Viewer) (uint64, error)
@@ -103,7 +100,7 @@ func (r *quotesRepo) Detach(quoteNoteID int64, by int64) (bool, error) {
 	return changed > 0, err
 }
 
-// List returns the notes that quote a post.
+// Browse returns the notes that quote a post.
 //
 // Each is a note like any other and is gated as one: a note the viewer could
 // not see on its author's profile is not listed as a quote either, so the
@@ -121,15 +118,7 @@ func visibleQuotes(query sq.SelectBuilder, quotedID int64, viewer *entities.View
 	return SetMediumAccessQuery(query, viewer)
 }
 
-func (r *quotesRepo) List(quotedID int64, viewer *entities.Viewer, limit uint64) ([]*entities.AnahitaNode, error) {
-	if limit == 0 || limit > QuotesLimit {
-		limit = QuotesLimit
-	}
-
-	return r.Page(quotedID, viewer, limit, 0)
-}
-
-func (r *quotesRepo) Page(quotedID int64, viewer *entities.Viewer, limit uint64, offset uint64) ([]*entities.AnahitaNode, error) {
+func (r *quotesRepo) Browse(quotedID int64, viewer *entities.Viewer, limit uint64, offset uint64) ([]*entities.AnahitaNode, error) {
 	if viewer == nil {
 		viewer = entities.NewViewer()
 	}

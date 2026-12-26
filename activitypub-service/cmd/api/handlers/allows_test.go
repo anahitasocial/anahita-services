@@ -35,7 +35,7 @@ func (f *fakeAllows) Disallow(domain string) error {
 	return nil
 }
 func (f *fakeAllows) ReadOnlyAllowed() (bool, error) { return f.only, nil }
-func (f *fakeAllows) SetOnlyAllowed(only bool, _ int64) error {
+func (f *fakeAllows) EditOnlyAllowed(only bool, _ int64) error {
 	f.only = only
 	return nil
 }
@@ -47,7 +47,7 @@ func TestOnlyASuperAdministratorChoosesTheServers(t *testing.T) {
 		for name, code := range map[string]int{
 			"read":   w.callAs(who, w.h.BrowseAllows, http.MethodGet, "").Code,
 			"add":    w.callAs(who, w.h.AddAllow, http.MethodPost, `{"domain":"school.example"}`).Code,
-			"switch": w.callAs(who, w.h.SetOnlyAllowed, http.MethodPut, `{"only":true}`).Code,
+			"switch": w.callAs(who, w.h.EditOnlyAllowed, http.MethodPut, `{"only":true}`).Code,
 			"delete": w.callAs(who, w.h.DeleteAllow, http.MethodDelete, "", "domain", "school.example").Code,
 		} {
 			if code != http.StatusForbidden {
@@ -69,7 +69,7 @@ func TestOnlyChosenServersNeverNone(t *testing.T) {
 		return rec.Code, rec.Body.String()
 	}
 
-	if code, answer := admin(w.h.SetOnlyAllowed, http.MethodPut, `{"only":true}`); code != http.StatusConflict ||
+	if code, answer := admin(w.h.EditOnlyAllowed, http.MethodPut, `{"only":true}`); code != http.StatusConflict ||
 		!strings.Contains(answer, "allowlist_empty") || w.allows.only {
 		t.Errorf("on with none: %d %s", code, answer)
 	}
@@ -92,7 +92,7 @@ func TestOnlyChosenServersNeverNone(t *testing.T) {
 		}
 	}
 
-	if code, _ := admin(w.h.SetOnlyAllowed, http.MethodPut, `{"only":true}`); code != http.StatusOK || !w.allows.only {
+	if code, _ := admin(w.h.EditOnlyAllowed, http.MethodPut, `{"only":true}`); code != http.StatusOK || !w.allows.only {
 		t.Fatalf("on: %d", code)
 	}
 	if code, answer := admin(w.h.BrowseAllows, http.MethodGet, ""); code != http.StatusOK ||
@@ -111,7 +111,7 @@ func TestOnlyChosenServersNeverNone(t *testing.T) {
 	}
 
 	// Off, the last may go.
-	if code, _ := admin(w.h.SetOnlyAllowed, http.MethodPut, `{"only":false}`); code != http.StatusOK || w.allows.only {
+	if code, _ := admin(w.h.EditOnlyAllowed, http.MethodPut, `{"only":false}`); code != http.StatusOK || w.allows.only {
 		t.Fatalf("off: %d", code)
 	}
 	if code, _ := admin(w.h.DeleteAllow, http.MethodDelete, "", "domain", "bsky.app"); code != http.StatusNoContent || len(w.allows.allowed) != 0 {

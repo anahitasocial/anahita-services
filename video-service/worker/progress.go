@@ -50,7 +50,7 @@ func (t *tracker) at(percent int) {
 	if percent < 100 && now.Sub(t.last) < progressEvery {
 		return
 	}
-	if err := t.uploads.SetProgress(t.id, percent); err != nil {
+	if err := t.uploads.EditProgress(t.id, percent); err != nil {
 		log.Printf("video %s: its progress not kept: %v", t.id, err)
 		return
 	}

@@ -24,8 +24,8 @@ func settledWorld() (*inboxWorld, *repositories.RemoteActor) {
 	for _, kept := range w.actors.kept {
 		alice = kept
 	}
-	_ = w.follows.Save(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowOut, ActivityID: "out-1", State: repositories.FollowAccepted})
-	_ = w.follows.Save(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowIn, ActivityID: "in-1", State: repositories.FollowAccepted})
+	_ = w.follows.Add(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowOut, ActivityID: "out-1", State: repositories.FollowAccepted})
+	_ = w.follows.Add(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowIn, ActivityID: "in-1", State: repositories.FollowAccepted})
 	_ = w.h.HandleEvent(made(noteID))
 	w.queue.sent = nil
 	w.edges.log = nil

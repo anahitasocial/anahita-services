@@ -40,7 +40,7 @@ func seedEvents(t *testing.T, repo EventsRepoInterface, capacity uint32) {
 	}
 
 	for _, id := range []int64{testEvent, testEventOver} {
-		if err := repo.Save(&EventDetails{NodeID: id, TimezoneName: "America/Toronto", Capacity: capacity, OnlineURL: "https://meet.example/x"}); err != nil {
+		if err := repo.Edit(&EventDetails{NodeID: id, TimezoneName: "America/Toronto", Capacity: capacity, OnlineURL: "https://meet.example/x"}); err != nil {
 			t.Fatalf("save %d: %v", id, err)
 		}
 	}
@@ -145,7 +145,7 @@ func TestEventAnswers(t *testing.T) {
 	}
 
 	// Saving its details again does not call it back on.
-	if err := repo.Save(&EventDetails{NodeID: testEvent, TimezoneName: "Europe/Paris", Capacity: 5}); err != nil {
+	if err := repo.Edit(&EventDetails{NodeID: testEvent, TimezoneName: "Europe/Paris", Capacity: 5}); err != nil {
 		t.Fatal(err)
 	}
 	if got := read(0); got.CancelledAt == nil || got.TimezoneName != "Europe/Paris" || got.Capacity != 5 || got.OnlineURL != "" {
@@ -278,7 +278,7 @@ func TestEventListsAndWhoIsGoing(t *testing.T) {
 		}
 	}
 	for _, id := range []int64{later, deleted} {
-		if err := repo.Save(&EventDetails{NodeID: id, TimezoneName: "UTC"}); err != nil {
+		if err := repo.Edit(&EventDetails{NodeID: id, TimezoneName: "UTC"}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -379,7 +379,7 @@ func TestEventsHostedByAGroup(t *testing.T) {
 	// The group hosts all three: the picnic, last year's, and one only its
 	// own followers may see, which Carol follows.
 	for _, id := range []int64{testEvent, testEventOver, private} {
-		if err := repo.Save(&EventDetails{NodeID: id, TimezoneName: "UTC", HostID: replyGroup}); err != nil {
+		if err := repo.Edit(&EventDetails{NodeID: id, TimezoneName: "UTC", HostID: replyGroup}); err != nil {
 			t.Fatalf("save %d: %v", id, err)
 		}
 	}
@@ -388,7 +388,7 @@ func TestEventsHostedByAGroup(t *testing.T) {
 	}
 
 	// Its host is read back, and saying another does not change it.
-	if err := repo.Save(&EventDetails{NodeID: testEvent, TimezoneName: "UTC", HostID: replyAlice}); err != nil {
+	if err := repo.Edit(&EventDetails{NodeID: testEvent, TimezoneName: "UTC", HostID: replyAlice}); err != nil {
 		t.Fatal(err)
 	}
 	events, err := repo.Read([]int64{testEvent}, 0)
@@ -442,7 +442,7 @@ func TestEventsHostedByAGroup(t *testing.T) {
 	// follows the group and not the event: she now has it in the group's
 	// list, and stands with it as somebody let in through its host. Bob
 	// follows neither, and nothing changes for him or for a visitor.
-	if err := repo.Save(&EventDetails{NodeID: private, TimezoneName: "UTC", OpenToHostFollowers: true}); err != nil {
+	if err := repo.Edit(&EventDetails{NodeID: private, TimezoneName: "UTC", OpenToHostFollowers: true}); err != nil {
 		t.Fatal(err)
 	}
 	if details, err := repo.Read([]int64{private}, 0); err != nil || !details[private].OpenToHostFollowers || details[private].HostID != replyGroup {
@@ -459,7 +459,7 @@ func TestEventsHostedByAGroup(t *testing.T) {
 	}
 
 	rels := NewSocialgraphRelRepo(db)
-	alice, err := rels.GetMany([]int64{private, testEvent}, replyAlice)
+	alice, err := rels.Browse([]int64{private, testEvent}, replyAlice)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -470,7 +470,7 @@ func TestEventsHostedByAGroup(t *testing.T) {
 	if alice[testEvent].ViaHost {
 		t.Error("let in through the host of an event that is not open to its followers")
 	}
-	bob, err := rels.GetMany([]int64{private}, replyBob)
+	bob, err := rels.Browse([]int64{private}, replyBob)
 	if err != nil || bob[private].ViaHost {
 		t.Errorf("Bob, who does not follow the host: %+v (err %v)", bob[private], err)
 	}
@@ -505,7 +505,7 @@ func TestEventsThatAreOn(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, id := range []int64{private, calledOff, sooner} {
-		if err := repo.Save(&EventDetails{NodeID: id, TimezoneName: "UTC"}); err != nil {
+		if err := repo.Edit(&EventDetails{NodeID: id, TimezoneName: "UTC"}); err != nil {
 			t.Fatalf("save %d: %v", id, err)
 		}
 	}
@@ -653,7 +653,7 @@ func TestEventSweepQueries(t *testing.T) {
 		}
 	}
 	for _, id := range []int64{soon, long, cancelled} {
-		if err := repo.Save(&EventDetails{NodeID: id, TimezoneName: "UTC"}); err != nil {
+		if err := repo.Edit(&EventDetails{NodeID: id, TimezoneName: "UTC"}); err != nil {
 			t.Fatal(err)
 		}
 	}

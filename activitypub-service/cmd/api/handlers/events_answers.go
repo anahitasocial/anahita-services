@@ -89,7 +89,7 @@ func (h *Handlers) eventAnswered(ctx context.Context, from *remote.Actor, activi
 	}
 
 	// Kept, so that an Undo naming only the answer finds the event.
-	return h.Follows.Save(&repositories.Follow{
+	return h.Follows.Add(&repositories.Follow{
 		LocalID: event.ID, RemoteID: answerer.ID, Direction: repositories.FollowIn,
 		ActivityID: activity.ID, State: repositories.FollowAccepted,
 	})

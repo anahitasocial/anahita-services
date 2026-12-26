@@ -429,7 +429,7 @@ func TestAPostKeptOnItsAuthorStaysThere(t *testing.T) {
 	theirs := entities.NewAnahitaNode()
 	theirs.Type, theirs.URI, theirs.OriginDomain = constants.NodeMediumNoteEntityType, postID, "pixelfed.example"
 	theirs.OwnerID, theirs.CreatedBy, theirs.Body = author.ID, author.ID, "Hello"
-	if _, _, err := iw.nodes.UpsertRemote(theirs); err != nil {
+	if _, _, err := iw.nodes.AddRemote(theirs); err != nil {
 		t.Fatal(err)
 	}
 

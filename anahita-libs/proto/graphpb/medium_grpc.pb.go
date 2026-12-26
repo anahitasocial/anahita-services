@@ -32,16 +32,16 @@ const (
 	MediumService_Thread_FullMethodName           = "/graph.MediumService/Thread"
 	MediumService_HideReply_FullMethodName        = "/graph.MediumService/HideReply"
 	MediumService_DetachQuote_FullMethodName      = "/graph.MediumService/DetachQuote"
-	MediumService_SetPinned_FullMethodName        = "/graph.MediumService/SetPinned"
+	MediumService_EditPinned_FullMethodName       = "/graph.MediumService/EditPinned"
 	MediumService_BrowseQuotes_FullMethodName     = "/graph.MediumService/BrowseQuotes"
-	MediumService_SetSaved_FullMethodName         = "/graph.MediumService/SetSaved"
+	MediumService_EditSaved_FullMethodName        = "/graph.MediumService/EditSaved"
 	MediumService_BrowseSaved_FullMethodName      = "/graph.MediumService/BrowseSaved"
 	MediumService_BrowseCitedBy_FullMethodName    = "/graph.MediumService/BrowseCitedBy"
 	MediumService_BrowseAuthored_FullMethodName   = "/graph.MediumService/BrowseAuthored"
 	MediumService_AddPhotoUpload_FullMethodName   = "/graph.MediumService/AddPhotoUpload"
 	MediumService_ReadPhotoUploads_FullMethodName = "/graph.MediumService/ReadPhotoUploads"
 	MediumService_BrowsePhotoFiles_FullMethodName = "/graph.MediumService/BrowsePhotoFiles"
-	MediumService_SetPhotoFiles_FullMethodName    = "/graph.MediumService/SetPhotoFiles"
+	MediumService_EditPhotoFiles_FullMethodName   = "/graph.MediumService/EditPhotoFiles"
 )
 
 // MediumServiceClient is the client API for MediumService service.
@@ -63,9 +63,9 @@ type MediumServiceClient interface {
 	Thread(ctx context.Context, in *MediumThreadRequest, opts ...grpc.CallOption) (*MediumThreadResponse, error)
 	HideReply(ctx context.Context, in *ReplyHideRequest, opts ...grpc.CallOption) (*ReplyHideResponse, error)
 	DetachQuote(ctx context.Context, in *QuoteDetachRequest, opts ...grpc.CallOption) (*QuoteDetachResponse, error)
-	SetPinned(ctx context.Context, in *PinSetRequest, opts ...grpc.CallOption) (*PinSetResponse, error)
+	EditPinned(ctx context.Context, in *PinEditRequest, opts ...grpc.CallOption) (*PinEditResponse, error)
 	BrowseQuotes(ctx context.Context, in *QuotesBrowseRequest, opts ...grpc.CallOption) (*QuotesBrowseResponse, error)
-	SetSaved(ctx context.Context, in *SavedSetRequest, opts ...grpc.CallOption) (*SavedSetResponse, error)
+	EditSaved(ctx context.Context, in *SavedEditRequest, opts ...grpc.CallOption) (*SavedEditResponse, error)
 	BrowseSaved(ctx context.Context, in *SavedBrowseRequest, opts ...grpc.CallOption) (*SavedBrowseResponse, error)
 	BrowseCitedBy(ctx context.Context, in *CitedByBrowseRequest, opts ...grpc.CallOption) (*CitedByBrowseResponse, error)
 	BrowseAuthored(ctx context.Context, in *AuthoredBrowseRequest, opts ...grpc.CallOption) (*AuthoredBrowseResponse, error)
@@ -74,7 +74,7 @@ type MediumServiceClient interface {
 	AddPhotoUpload(ctx context.Context, in *PhotoUploadAddRequest, opts ...grpc.CallOption) (*PhotoUploadAddResponse, error)
 	ReadPhotoUploads(ctx context.Context, in *PhotoUploadsReadRequest, opts ...grpc.CallOption) (*PhotoUploadsReadResponse, error)
 	BrowsePhotoFiles(ctx context.Context, in *PhotoFilesBrowseRequest, opts ...grpc.CallOption) (*PhotoFilesBrowseResponse, error)
-	SetPhotoFiles(ctx context.Context, in *PhotoFilesSetRequest, opts ...grpc.CallOption) (*PhotoFilesSetResponse, error)
+	EditPhotoFiles(ctx context.Context, in *PhotoFilesEditRequest, opts ...grpc.CallOption) (*PhotoFilesEditResponse, error)
 }
 
 type mediumServiceClient struct {
@@ -215,10 +215,10 @@ func (c *mediumServiceClient) DetachQuote(ctx context.Context, in *QuoteDetachRe
 	return out, nil
 }
 
-func (c *mediumServiceClient) SetPinned(ctx context.Context, in *PinSetRequest, opts ...grpc.CallOption) (*PinSetResponse, error) {
+func (c *mediumServiceClient) EditPinned(ctx context.Context, in *PinEditRequest, opts ...grpc.CallOption) (*PinEditResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PinSetResponse)
-	err := c.cc.Invoke(ctx, MediumService_SetPinned_FullMethodName, in, out, cOpts...)
+	out := new(PinEditResponse)
+	err := c.cc.Invoke(ctx, MediumService_EditPinned_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -235,10 +235,10 @@ func (c *mediumServiceClient) BrowseQuotes(ctx context.Context, in *QuotesBrowse
 	return out, nil
 }
 
-func (c *mediumServiceClient) SetSaved(ctx context.Context, in *SavedSetRequest, opts ...grpc.CallOption) (*SavedSetResponse, error) {
+func (c *mediumServiceClient) EditSaved(ctx context.Context, in *SavedEditRequest, opts ...grpc.CallOption) (*SavedEditResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SavedSetResponse)
-	err := c.cc.Invoke(ctx, MediumService_SetSaved_FullMethodName, in, out, cOpts...)
+	out := new(SavedEditResponse)
+	err := c.cc.Invoke(ctx, MediumService_EditSaved_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -305,10 +305,10 @@ func (c *mediumServiceClient) BrowsePhotoFiles(ctx context.Context, in *PhotoFil
 	return out, nil
 }
 
-func (c *mediumServiceClient) SetPhotoFiles(ctx context.Context, in *PhotoFilesSetRequest, opts ...grpc.CallOption) (*PhotoFilesSetResponse, error) {
+func (c *mediumServiceClient) EditPhotoFiles(ctx context.Context, in *PhotoFilesEditRequest, opts ...grpc.CallOption) (*PhotoFilesEditResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PhotoFilesSetResponse)
-	err := c.cc.Invoke(ctx, MediumService_SetPhotoFiles_FullMethodName, in, out, cOpts...)
+	out := new(PhotoFilesEditResponse)
+	err := c.cc.Invoke(ctx, MediumService_EditPhotoFiles_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -334,9 +334,9 @@ type MediumServiceServer interface {
 	Thread(context.Context, *MediumThreadRequest) (*MediumThreadResponse, error)
 	HideReply(context.Context, *ReplyHideRequest) (*ReplyHideResponse, error)
 	DetachQuote(context.Context, *QuoteDetachRequest) (*QuoteDetachResponse, error)
-	SetPinned(context.Context, *PinSetRequest) (*PinSetResponse, error)
+	EditPinned(context.Context, *PinEditRequest) (*PinEditResponse, error)
 	BrowseQuotes(context.Context, *QuotesBrowseRequest) (*QuotesBrowseResponse, error)
-	SetSaved(context.Context, *SavedSetRequest) (*SavedSetResponse, error)
+	EditSaved(context.Context, *SavedEditRequest) (*SavedEditResponse, error)
 	BrowseSaved(context.Context, *SavedBrowseRequest) (*SavedBrowseResponse, error)
 	BrowseCitedBy(context.Context, *CitedByBrowseRequest) (*CitedByBrowseResponse, error)
 	BrowseAuthored(context.Context, *AuthoredBrowseRequest) (*AuthoredBrowseResponse, error)
@@ -345,7 +345,7 @@ type MediumServiceServer interface {
 	AddPhotoUpload(context.Context, *PhotoUploadAddRequest) (*PhotoUploadAddResponse, error)
 	ReadPhotoUploads(context.Context, *PhotoUploadsReadRequest) (*PhotoUploadsReadResponse, error)
 	BrowsePhotoFiles(context.Context, *PhotoFilesBrowseRequest) (*PhotoFilesBrowseResponse, error)
-	SetPhotoFiles(context.Context, *PhotoFilesSetRequest) (*PhotoFilesSetResponse, error)
+	EditPhotoFiles(context.Context, *PhotoFilesEditRequest) (*PhotoFilesEditResponse, error)
 	mustEmbedUnimplementedMediumServiceServer()
 }
 
@@ -395,14 +395,14 @@ func (UnimplementedMediumServiceServer) HideReply(context.Context, *ReplyHideReq
 func (UnimplementedMediumServiceServer) DetachQuote(context.Context, *QuoteDetachRequest) (*QuoteDetachResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DetachQuote not implemented")
 }
-func (UnimplementedMediumServiceServer) SetPinned(context.Context, *PinSetRequest) (*PinSetResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SetPinned not implemented")
+func (UnimplementedMediumServiceServer) EditPinned(context.Context, *PinEditRequest) (*PinEditResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EditPinned not implemented")
 }
 func (UnimplementedMediumServiceServer) BrowseQuotes(context.Context, *QuotesBrowseRequest) (*QuotesBrowseResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method BrowseQuotes not implemented")
 }
-func (UnimplementedMediumServiceServer) SetSaved(context.Context, *SavedSetRequest) (*SavedSetResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SetSaved not implemented")
+func (UnimplementedMediumServiceServer) EditSaved(context.Context, *SavedEditRequest) (*SavedEditResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EditSaved not implemented")
 }
 func (UnimplementedMediumServiceServer) BrowseSaved(context.Context, *SavedBrowseRequest) (*SavedBrowseResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method BrowseSaved not implemented")
@@ -422,8 +422,8 @@ func (UnimplementedMediumServiceServer) ReadPhotoUploads(context.Context, *Photo
 func (UnimplementedMediumServiceServer) BrowsePhotoFiles(context.Context, *PhotoFilesBrowseRequest) (*PhotoFilesBrowseResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method BrowsePhotoFiles not implemented")
 }
-func (UnimplementedMediumServiceServer) SetPhotoFiles(context.Context, *PhotoFilesSetRequest) (*PhotoFilesSetResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SetPhotoFiles not implemented")
+func (UnimplementedMediumServiceServer) EditPhotoFiles(context.Context, *PhotoFilesEditRequest) (*PhotoFilesEditResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EditPhotoFiles not implemented")
 }
 func (UnimplementedMediumServiceServer) mustEmbedUnimplementedMediumServiceServer() {}
 func (UnimplementedMediumServiceServer) testEmbeddedByValue()                       {}
@@ -680,20 +680,20 @@ func _MediumService_DetachQuote_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
-func _MediumService_SetPinned_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PinSetRequest)
+func _MediumService_EditPinned_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PinEditRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(MediumServiceServer).SetPinned(ctx, in)
+		return srv.(MediumServiceServer).EditPinned(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: MediumService_SetPinned_FullMethodName,
+		FullMethod: MediumService_EditPinned_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(MediumServiceServer).SetPinned(ctx, req.(*PinSetRequest))
+		return srv.(MediumServiceServer).EditPinned(ctx, req.(*PinEditRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -716,20 +716,20 @@ func _MediumService_BrowseQuotes_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
-func _MediumService_SetSaved_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SavedSetRequest)
+func _MediumService_EditSaved_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SavedEditRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(MediumServiceServer).SetSaved(ctx, in)
+		return srv.(MediumServiceServer).EditSaved(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: MediumService_SetSaved_FullMethodName,
+		FullMethod: MediumService_EditSaved_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(MediumServiceServer).SetSaved(ctx, req.(*SavedSetRequest))
+		return srv.(MediumServiceServer).EditSaved(ctx, req.(*SavedEditRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -842,20 +842,20 @@ func _MediumService_BrowsePhotoFiles_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
-func _MediumService_SetPhotoFiles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PhotoFilesSetRequest)
+func _MediumService_EditPhotoFiles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PhotoFilesEditRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(MediumServiceServer).SetPhotoFiles(ctx, in)
+		return srv.(MediumServiceServer).EditPhotoFiles(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: MediumService_SetPhotoFiles_FullMethodName,
+		FullMethod: MediumService_EditPhotoFiles_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(MediumServiceServer).SetPhotoFiles(ctx, req.(*PhotoFilesSetRequest))
+		return srv.(MediumServiceServer).EditPhotoFiles(ctx, req.(*PhotoFilesEditRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -920,16 +920,16 @@ var MediumService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _MediumService_DetachQuote_Handler,
 		},
 		{
-			MethodName: "SetPinned",
-			Handler:    _MediumService_SetPinned_Handler,
+			MethodName: "EditPinned",
+			Handler:    _MediumService_EditPinned_Handler,
 		},
 		{
 			MethodName: "BrowseQuotes",
 			Handler:    _MediumService_BrowseQuotes_Handler,
 		},
 		{
-			MethodName: "SetSaved",
-			Handler:    _MediumService_SetSaved_Handler,
+			MethodName: "EditSaved",
+			Handler:    _MediumService_EditSaved_Handler,
 		},
 		{
 			MethodName: "BrowseSaved",
@@ -956,8 +956,8 @@ var MediumService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _MediumService_BrowsePhotoFiles_Handler,
 		},
 		{
-			MethodName: "SetPhotoFiles",
-			Handler:    _MediumService_SetPhotoFiles_Handler,
+			MethodName: "EditPhotoFiles",
+			Handler:    _MediumService_EditPhotoFiles_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

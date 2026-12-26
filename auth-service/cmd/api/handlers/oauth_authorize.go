@@ -69,14 +69,14 @@ func (h *oauthHandler) ReadAuthorize(c echo.Context) error {
 	// Check IdP session. Not logged in → save the request and bounce
 	// to /oauth/login.
 	//
-	// StoreReturnTo validates the candidate (must be a relative URL
+	// EditReturnTo validates the candidate (must be a relative URL
 	// under /oauth/...) before persisting. c.Request().URL.String()
 	// on a server-side request yields a relative URL by construction,
 	// so this should always succeed; a rejection here would indicate
 	// something upstream is rewriting the URL.
 	viewer, err := h.readIdPSessionViewer(c)
 	if err != nil || viewer == nil || !viewer.Authenticated {
-		if !h.StoreReturnTo(c, c.Request().URL.String()) {
+		if !h.EditReturnTo(c, c.Request().URL.String()) {
 			log.Printf("authorize: refused to store return_to=%q", c.Request().URL.String())
 		}
 		return c.Redirect(http.StatusFound, "/oauth/login")

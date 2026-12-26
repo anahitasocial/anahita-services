@@ -70,7 +70,7 @@ func TestCanReadAndFilterVisibleAgree(t *testing.T) {
 				t.Fatalf("reading the owner of %d: %v", id, err)
 			}
 			post.Owner = owner
-			rel, err := rels.GetOne(owner.ID, viewer.ID)
+			rel, err := rels.Read(owner.ID, viewer.ID)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -218,7 +218,7 @@ func TestASweepForgetsAFollowAcrossABlock(t *testing.T) {
 	w := newInboxWorld()
 	missed := &fakeMissed{blocked: []repositories.Pair{{LocalID: anaID, RemoteID: 900}}}
 	w.h.Missed = missed
-	_ = w.follows.Save(&repositories.Follow{LocalID: anaID, RemoteID: 900, Direction: repositories.FollowIn, ActivityID: "https://mastodon.example/f/9"})
+	_ = w.follows.Add(&repositories.Follow{LocalID: anaID, RemoteID: 900, Direction: repositories.FollowIn, ActivityID: "https://mastodon.example/f/9"})
 
 	if swept := w.sweep(); swept.Blocked != 1 {
 		t.Errorf("swept %+v", swept)

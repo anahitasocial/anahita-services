@@ -35,8 +35,8 @@ type SearchRepoInterface interface {
 	// ReadPreferences is somebody's own steps for Most relevant.
 	ReadPreferences(personID int64) (map[string]float64, error)
 
-	// SavePreferences keeps them, and answers with what was kept.
-	SavePreferences(personID int64, steps map[string]float64) (map[string]float64, error)
+	// EditPreferences keeps them, and answers with what was kept.
+	EditPreferences(personID int64, steps map[string]float64) (map[string]float64, error)
 }
 
 // NewSearchRepo creates a new Search repository

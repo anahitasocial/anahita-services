@@ -107,7 +107,7 @@ func (h *MessageHandler) Add(c echo.Context) error {
 				if !ok {
 					return refuse(c, http.StatusForbidden, RefusedCannotMessage)
 				}
-				if err := h.Chats.SetState(ctx, chat.ID, other.PersonID, state); err != nil {
+				if err := h.Chats.EditState(ctx, chat.ID, other.PersonID, state); err != nil {
 					log.Println(err)
 					return c.NoContent(http.StatusInternalServerError)
 				}
@@ -123,7 +123,7 @@ func (h *MessageHandler) Add(c echo.Context) error {
 	// Answering a request accepts it; writing in a chat of two one left
 	// or declined brings it back.
 	if follower.State != constants.StateAccepted {
-		if err := h.Chats.SetState(ctx, chat.ID, viewer.ID, constants.StateAccepted); err != nil {
+		if err := h.Chats.EditState(ctx, chat.ID, viewer.ID, constants.StateAccepted); err != nil {
 			log.Println(err)
 			return c.NoContent(http.StatusInternalServerError)
 		}
@@ -215,7 +215,7 @@ func (h *MessageHandler) Remove(c echo.Context) error {
 	if m.AuthorID == viewer.ID {
 		return c.NoContent(http.StatusConflict)
 	}
-	if err := h.Chats.Remove(ctx, viewer.ID, m); err != nil {
+	if err := h.Chats.AddRemoval(ctx, viewer.ID, m); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}

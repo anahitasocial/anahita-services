@@ -26,7 +26,7 @@ type RemoteActor struct {
 }
 
 type ActorsInterface interface {
-	Save(actor *RemoteActor) error
+	Add(actor *RemoteActor) error
 	ReadByDID(did string) (*RemoteActor, error)
 	ReadByNode(nodeID int64) (*RemoteActor, error)
 	Delete(nodeID int64) error
@@ -62,7 +62,7 @@ ON DUPLICATE KEY UPDATE
     banner_url = VALUES(banner_url),
     fetched_at = VALUES(fetched_at)`
 
-func (repo *Actors) Save(actor *RemoteActor) error {
+func (repo *Actors) Add(actor *RemoteActor) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 

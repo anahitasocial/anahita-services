@@ -41,7 +41,7 @@ func (f *settingsMedia) Edit(post *entities.AnahitaNode, _ *entities.Viewer) (*e
 	return post, nil
 }
 
-func (f *settingsMedia) SetPinned(id int64, pinned bool, _ *entities.Viewer) error {
+func (f *settingsMedia) EditPinned(id int64, pinned bool, _ *entities.Viewer) error {
 	f.pinned[id] = pinned
 	return nil
 }

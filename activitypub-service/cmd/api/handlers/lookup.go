@@ -253,7 +253,7 @@ func (h *Handlers) keep(actor *remote.Actor) (*entities.AnahitaNode, error) {
 	// What was known of them before, to tell whether their picture changed.
 	before, _ := h.Actors.ReadByURI(actor.ID)
 
-	saved, _, err := h.Nodes.UpsertRemote(node)
+	saved, _, err := h.Nodes.AddRemote(node)
 	// Somebody else kept here goes by that handle: it was theirs once and
 	// has been taken over, or it is claimed by two. This one is then called
 	// by the server they are on, which nobody else can be.
@@ -261,7 +261,7 @@ func (h *Handlers) keep(actor *remote.Actor) (*entities.AnahitaNode, error) {
 		fallback := strings.ToLower(actor.Username) + "@" + actor.Domain
 		if fallback != node.Alias {
 			node.Alias = fallback
-			saved, _, err = h.Nodes.UpsertRemote(node)
+			saved, _, err = h.Nodes.AddRemote(node)
 		}
 	}
 	if err != nil {
@@ -271,7 +271,7 @@ func (h *Handlers) keep(actor *remote.Actor) (*entities.AnahitaNode, error) {
 		return nil, errors.New("the graph kept nothing")
 	}
 
-	err = h.Actors.Save(&repositories.RemoteActor{
+	err = h.Actors.Add(&repositories.RemoteActor{
 		NodeID:      saved.ID,
 		URI:         actor.ID,
 		Inbox:       actor.Inbox,

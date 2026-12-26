@@ -25,11 +25,11 @@ type OAuthSigningKeysInterface interface {
 	// Add inserts a new signing key into the database.
 	Add(key *entities.OAuthSigningKey) (*entities.OAuthSigningKey, error)
 
-	// SetActive flips a signing key's active flag. Atomic guard against
+	// EditActive flips a signing key's active flag. Atomic guard against
 	// deactivating the last active row prevents the signer from ending
 	// up with no key to mint with — returns ErrCannotDeactivateLastKey
 	// in that case. Used by the admin Edit endpoint.
-	SetActive(id int64, active bool) error
+	EditActive(id int64, active bool) error
 
 	// Deactivate marks a signing key as inactive. Thin wrapper over
 	// SetActive(id, false) preserved for backward compatibility with

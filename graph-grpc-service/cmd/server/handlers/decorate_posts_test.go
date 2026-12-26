@@ -34,7 +34,7 @@ var notPostLists = map[string]string{
 	"nodeHandler.ReadByAlias":             "any node, for the services",
 	"nodeHandler.ReadByURI":               "any node, for the services",
 	"nodeHandler.ReadByUUID":              "any node, for the services",
-	"nodeHandler.UpsertRemote":            "a node from elsewhere, as kept",
+	"nodeHandler.AddRemote":               "a node from elsewhere, as kept",
 	"repostHandler.Add":                   "the repost just made",
 	"repostHandler.Browse":                "the reposts themselves, for the services",
 	"repostHandler.BrowseAuthors":         "profiles",

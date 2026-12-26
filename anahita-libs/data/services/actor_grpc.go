@@ -37,24 +37,24 @@ type ActorsGRPCInterface interface {
 	Archive(id int64, viewer *entities.Viewer) (bool, error)
 	Unarchive(id int64, viewer *entities.Viewer) (bool, error)
 
-	// SetEnabled turns an actor on or off. Reversible.
-	SetEnabled(id int64, enabled bool, viewer *entities.Viewer) (bool, error)
-	// SetPersonType changes a person's type, answering whether it changed
+	// EditEnabled turns an actor on or off. Reversible.
+	EditEnabled(id int64, enabled bool, viewer *entities.Viewer) (bool, error)
+	// EditPersonType changes a person's type, answering whether it changed
 	// and the type before. Super administrators only, which the caller
 	// enforces; the graph refuses anybody changing their own.
-	SetPersonType(id int64, personType string, viewer *entities.Viewer) (bool, string, error)
+	EditPersonType(id int64, personType string, viewer *entities.Viewer) (bool, string, error)
 
-	// SetFeatured features or unfeatures an actor.
+	// EditFeatured features or unfeatures an actor.
 	//
 	// SUPER ADMINISTRATORS ONLY, and the caller enforces that. Featuring a
 	// disabled, archived or deleted actor is refused with an error carrying
 	// "not_featurable"; see IsNotFeaturable.
-	SetFeatured(id int64, featured bool, viewer *entities.Viewer) (bool, error)
-	// SetDiscoverable says whether a profile chose to be discovered.
-	SetDiscoverable(id int64, discoverable bool) (bool, error)
-	// SetVerifiedDomain marks a profile verified for a domain it proved, or
+	EditFeatured(id int64, featured bool, viewer *entities.Viewer) (bool, error)
+	// EditDiscoverable says whether a profile chose to be discovered.
+	EditDiscoverable(id int64, discoverable bool) (bool, error)
+	// EditVerifiedDomain marks a profile verified for a domain it proved, or
 	// takes the mark off with an empty one (roadmap row 63 of anahita-web).
-	SetVerifiedDomain(id int64, domain string) (bool, error)
+	EditVerifiedDomain(id int64, domain string) (bool, error)
 	// ProofLooked is the daily look at a proof: VerifiedLapsed takes the
 	// mark off if it is still the domain, and tells its owner;
 	// VerifiedFoundAgain puts it back on a profile with none.
@@ -73,15 +73,15 @@ type ActorsGRPCInterface interface {
 	// the version a person last agreed to when personID is given; set; and
 	// agreed to by the viewer.
 	ReadRules(profileID, personID int64) (*graphpb.RulesReadResponse, error)
-	SetRules(profileID int64, items []*graphpb.ProfileRule, viewer *entities.Viewer) (*graphpb.ProfileRules, error)
+	EditRules(profileID int64, items []*graphpb.ProfileRule, viewer *entities.Viewer) (*graphpb.ProfileRules, error)
 	AgreeRules(profileID, version int64, viewer *entities.Viewer) error
 	// A person's choice of Show, Warn or Hide for each kind of content
 	// warning (roadmap row 122, phase 2): every kind, at its default where
 	// they have not chosen. Whose they may read or change is the caller's to ask.
 	ReadContentPreferences(personID int64) (map[string]string, error)
-	SaveContentPreferences(personID int64, choices map[string]string) (map[string]string, error)
+	EditContentPreferences(personID int64, choices map[string]string) (map[string]string, error)
 	ReadWordFilters(personID int64) ([]entities.WordFilter, error)
-	SaveWordFilters(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error)
+	EditWordFilters(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error)
 
 	// ReadPurgeBatch reports how far a RequestPurge has got. A batch id
 	// nobody was given comes back with a total of zero.
@@ -488,9 +488,9 @@ func (srv *ActorsGRPC) ReadRules(profileID, personID int64) (*graphpb.RulesReadR
 	return client.ReadRules(context.Background(), &graphpb.RulesReadRequest{ProfileId: profileID, PersonId: personID})
 }
 
-// SetRules replaces a profile's rules. Whether the viewer may is the
+// EditRules replaces a profile's rules. Whether the viewer may is the
 // caller's to ask.
-func (srv *ActorsGRPC) SetRules(profileID int64, items []*graphpb.ProfileRule, viewer *entities.Viewer) (*graphpb.ProfileRules, error) {
+func (srv *ActorsGRPC) EditRules(profileID int64, items []*graphpb.ProfileRule, viewer *entities.Viewer) (*graphpb.ProfileRules, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return nil, err
@@ -498,7 +498,7 @@ func (srv *ActorsGRPC) SetRules(profileID int64, items []*graphpb.ProfileRule, v
 	if client == nil {
 		return nil, errors.New("the graph service is not configured")
 	}
-	resp, err := client.SetRules(context.Background(), &graphpb.RulesSetRequest{
+	resp, err := client.EditRules(context.Background(), &graphpb.RulesEditRequest{
 		ProfileId: profileID,
 		Items:     items,
 		Viewer:    &graphpb.Viewer{Id: viewer.ID, PersonType: viewer.PersonType},
@@ -620,8 +620,8 @@ func (srv *ActorsGRPC) Unarchive(id int64, viewer *entities.Viewer) (bool, error
 	return resp.GetUnarchived(), nil
 }
 
-// SetEnabled turns an actor on or off. Reversible.
-func (srv *ActorsGRPC) SetEnabled(id int64, enabled bool, viewer *entities.Viewer) (bool, error) {
+// EditEnabled turns an actor on or off. Reversible.
+func (srv *ActorsGRPC) EditEnabled(id int64, enabled bool, viewer *entities.Viewer) (bool, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return false, err
@@ -630,7 +630,7 @@ func (srv *ActorsGRPC) SetEnabled(id int64, enabled bool, viewer *entities.Viewe
 		return false, nil
 	}
 
-	resp, err := client.SetEnabled(context.Background(), &graphpb.ActorSetEnabledRequest{
+	resp, err := client.EditEnabled(context.Background(), &graphpb.ActorEditEnabledRequest{
 		Id:      id,
 		Enabled: enabled,
 		Viewer:  viewerToGrpc(viewer),
@@ -642,8 +642,8 @@ func (srv *ActorsGRPC) SetEnabled(id int64, enabled bool, viewer *entities.Viewe
 	return resp.Changed, nil
 }
 
-// SetPersonType changes a person's type.
-func (srv *ActorsGRPC) SetPersonType(id int64, personType string, viewer *entities.Viewer) (bool, string, error) {
+// EditPersonType changes a person's type.
+func (srv *ActorsGRPC) EditPersonType(id int64, personType string, viewer *entities.Viewer) (bool, string, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return false, "", err
@@ -652,7 +652,7 @@ func (srv *ActorsGRPC) SetPersonType(id int64, personType string, viewer *entiti
 		return false, "", nil
 	}
 
-	resp, err := client.SetPersonType(context.Background(), &graphpb.ActorSetPersonTypeRequest{
+	resp, err := client.EditPersonType(context.Background(), &graphpb.ActorEditPersonTypeRequest{
 		Id:         id,
 		PersonType: personType,
 		Viewer:     viewerToGrpc(viewer),
@@ -664,9 +664,9 @@ func (srv *ActorsGRPC) SetPersonType(id int64, personType string, viewer *entiti
 	return resp.Changed, resp.Previous, nil
 }
 
-// SetDiscoverable says whether a profile chose to be discovered (roadmap
+// EditDiscoverable says whether a profile chose to be discovered (roadmap
 // row 185 of anahita-web).
-func (srv *ActorsGRPC) SetDiscoverable(id int64, discoverable bool) (bool, error) {
+func (srv *ActorsGRPC) EditDiscoverable(id int64, discoverable bool) (bool, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return false, err
@@ -674,7 +674,7 @@ func (srv *ActorsGRPC) SetDiscoverable(id int64, discoverable bool) (bool, error
 	if client == nil {
 		return false, nil
 	}
-	resp, err := client.SetDiscoverable(context.Background(), &graphpb.ActorSetDiscoverableRequest{
+	resp, err := client.EditDiscoverable(context.Background(), &graphpb.ActorEditDiscoverableRequest{
 		Id:           id,
 		Discoverable: discoverable,
 	})
@@ -684,9 +684,9 @@ func (srv *ActorsGRPC) SetDiscoverable(id int64, discoverable bool) (bool, error
 	return resp.Changed, nil
 }
 
-// SetVerifiedDomain marks a profile verified for a domain, or takes the
+// EditVerifiedDomain marks a profile verified for a domain, or takes the
 // mark off with an empty one.
-func (srv *ActorsGRPC) SetVerifiedDomain(id int64, domain string) (bool, error) {
+func (srv *ActorsGRPC) EditVerifiedDomain(id int64, domain string) (bool, error) {
 	return srv.ProofLooked(id, domain, "")
 }
 
@@ -706,7 +706,7 @@ func (srv *ActorsGRPC) ProofLooked(id int64, domain, reason string) (bool, error
 		return false, nil
 	}
 
-	resp, err := client.SetVerifiedDomain(context.Background(), &graphpb.ActorSetVerifiedDomainRequest{
+	resp, err := client.EditVerifiedDomain(context.Background(), &graphpb.ActorEditVerifiedDomainRequest{
 		Id:     id,
 		Domain: domain,
 		Reason: reason,
@@ -717,8 +717,8 @@ func (srv *ActorsGRPC) ProofLooked(id int64, domain, reason string) (bool, error
 	return resp.Changed, nil
 }
 
-// SetFeatured features or unfeatures an actor.
-func (srv *ActorsGRPC) SetFeatured(id int64, featured bool, viewer *entities.Viewer) (bool, error) {
+// EditFeatured features or unfeatures an actor.
+func (srv *ActorsGRPC) EditFeatured(id int64, featured bool, viewer *entities.Viewer) (bool, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return false, err
@@ -727,7 +727,7 @@ func (srv *ActorsGRPC) SetFeatured(id int64, featured bool, viewer *entities.Vie
 		return false, nil
 	}
 
-	resp, err := client.SetFeatured(context.Background(), &graphpb.ActorSetFeaturedRequest{
+	resp, err := client.EditFeatured(context.Background(), &graphpb.ActorEditFeaturedRequest{
 		Id:       id,
 		Featured: featured,
 		Viewer:   viewerToGrpc(viewer),
@@ -807,9 +807,9 @@ func (srv *ActorsGRPC) ReadContentPreferences(personID int64) (map[string]string
 	return resp.GetChoices(), nil
 }
 
-// SaveContentPreferences replaces a person's choices; a kind left out is
+// EditContentPreferences replaces a person's choices; a kind left out is
 // Warn.
-func (srv *ActorsGRPC) SaveContentPreferences(personID int64, choices map[string]string) (map[string]string, error) {
+func (srv *ActorsGRPC) EditContentPreferences(personID int64, choices map[string]string) (map[string]string, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return nil, err
@@ -817,7 +817,7 @@ func (srv *ActorsGRPC) SaveContentPreferences(personID int64, choices map[string
 	if client == nil {
 		return nil, errors.New("the graph service is not configured")
 	}
-	resp, err := client.SaveContentPreferences(context.Background(), &graphpb.ContentPreferencesSaveRequest{
+	resp, err := client.EditContentPreferences(context.Background(), &graphpb.ContentPreferencesEditRequest{
 		PersonId: personID,
 		Choices:  choices,
 	})
@@ -844,8 +844,8 @@ func (srv *ActorsGRPC) ReadWordFilters(personID int64) ([]entities.WordFilter, e
 	return WordFiltersFromGrpc(resp.GetFilters()), nil
 }
 
-// SaveWordFilters replaces a person's word filters with these.
-func (srv *ActorsGRPC) SaveWordFilters(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error) {
+// EditWordFilters replaces a person's word filters with these.
+func (srv *ActorsGRPC) EditWordFilters(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return nil, err
@@ -853,7 +853,7 @@ func (srv *ActorsGRPC) SaveWordFilters(personID int64, filters []entities.WordFi
 	if client == nil {
 		return nil, errors.New("the graph service is not configured")
 	}
-	resp, err := client.SaveWordFilters(context.Background(), &graphpb.WordFiltersSaveRequest{
+	resp, err := client.EditWordFilters(context.Background(), &graphpb.WordFiltersEditRequest{
 		PersonId: personID,
 		Filters:  WordFiltersToGrpc(filters),
 	})

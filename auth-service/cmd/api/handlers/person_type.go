@@ -93,7 +93,7 @@ func (h *accountsHandler) EditPersonType(c echo.Context) error {
 		return stepUpRequired(c, err)
 	}
 
-	changed, previous, err := h.Srv.ActorsGRPC.SetPersonType(req.ID, req.PersonType, viewer)
+	changed, previous, err := h.Srv.ActorsGRPC.EditPersonType(req.ID, req.PersonType, viewer)
 	switch status.Code(err) {
 	case codes.OK:
 	case codes.NotFound:

@@ -76,7 +76,7 @@ func (h *Handlers) keepRepost(ctx context.Context, kept *repositories.RemoteActo
 			return err
 		}
 	}
-	return h.RepostRecords.Save(kept.NodeID, rkey, post.ID)
+	return h.RepostRecords.Add(kept.NodeID, rkey, post.ID)
 }
 
 // unreposted is somebody on Bluesky having taken a repost back.

@@ -123,7 +123,7 @@ func (h *videoHandler) UploadCaptions(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	if err := h.Srv.Uploads.SetCaptions(upload.ID, videos.KeptGivenCaptions(kept)); err != nil {
+	if err := h.Srv.Uploads.EditCaptions(upload.ID, videos.KeptGivenCaptions(kept)); err != nil {
 		if errors.Is(err, repositories.ErrNotInState) {
 			return refuseUpload(c, http.StatusConflict, "not_uploading")
 		}
@@ -177,7 +177,7 @@ func (h *videoHandler) captionMax(ctx context.Context, upload *repositories.Uplo
 // putGiven puts what was sent with an upload in storage, beside it, for
 // the worker.
 func (h *videoHandler) putGiven(ctx context.Context, uploadID, key, kind string, body []byte) error {
-	address, err := h.Srv.Transfers.StoreURL(key, kind)
+	address, err := h.Srv.Transfers.UploadURL(key, kind)
 	if err != nil {
 		return err
 	}

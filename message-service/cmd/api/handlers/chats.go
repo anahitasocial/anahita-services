@@ -248,7 +248,7 @@ func (h *ChatHandler) writeIn(c echo.Context, chat *entities.Chat, body entities
 		return c.NoContent(http.StatusTooManyRequests)
 	}
 	if me := chat.Follower(viewer.ID); me.State != constants.StateAccepted {
-		if err := h.Chats.SetState(ctx, chat.ID, viewer.ID, constants.StateAccepted); err != nil {
+		if err := h.Chats.EditState(ctx, chat.ID, viewer.ID, constants.StateAccepted); err != nil {
 			log.Println(err)
 			return c.NoContent(http.StatusInternalServerError)
 		}
@@ -256,7 +256,7 @@ func (h *ChatHandler) writeIn(c echo.Context, chat *entities.Chat, body entities
 	if chat.Direct {
 		for _, m := range chat.Followers {
 			if m.PersonID != viewer.ID && m.State == constants.StateLeft {
-				if err := h.Chats.SetState(ctx, chat.ID, m.PersonID, states[m.PersonID]); err != nil {
+				if err := h.Chats.EditState(ctx, chat.ID, m.PersonID, states[m.PersonID]); err != nil {
 					log.Println(err)
 					return c.NoContent(http.StatusInternalServerError)
 				}

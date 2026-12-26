@@ -165,7 +165,7 @@ func (h *Handlers) keepCollection(ctx context.Context, author *repositories.Remo
 	if published, err := time.Parse(time.RFC3339, collection.Published); err == nil {
 		node.CreatedAt = published
 	}
-	saved, _, err := h.Nodes.UpsertRemote(node)
+	saved, _, err := h.Nodes.AddRemote(node)
 	if err != nil || saved == nil || saved.ID == 0 {
 		return err
 	}

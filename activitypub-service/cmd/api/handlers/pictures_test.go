@@ -21,7 +21,7 @@ func (f *fakePhotoFiles) BrowsePhotoFiles(ids []int64) ([]*entities.PhotoFile, e
 	}
 	return all, nil
 }
-func (f *fakePhotoFiles) SetPhotoFiles(id int64, files []*entities.PhotoFile, _ []int64) ([]*entities.PhotoFile, error) {
+func (f *fakePhotoFiles) EditPhotoFiles(id int64, files []*entities.PhotoFile, _ []int64) ([]*entities.PhotoFile, error) {
 	f.kept[id] = files
 	return files, nil
 }

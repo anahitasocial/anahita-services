@@ -147,27 +147,27 @@ func (x *EventDetails) GetOpenToHostFollowers() bool {
 	return false
 }
 
-type EventSaveRequest struct {
+type EventEditRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Details       *EventDetails          `protobuf:"bytes,1,opt,name=details,proto3" json:"details,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *EventSaveRequest) Reset() {
-	*x = EventSaveRequest{}
+func (x *EventEditRequest) Reset() {
+	*x = EventEditRequest{}
 	mi := &file_proto_graphpb_event_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *EventSaveRequest) String() string {
+func (x *EventEditRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*EventSaveRequest) ProtoMessage() {}
+func (*EventEditRequest) ProtoMessage() {}
 
-func (x *EventSaveRequest) ProtoReflect() protoreflect.Message {
+func (x *EventEditRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_graphpb_event_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -179,38 +179,38 @@ func (x *EventSaveRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use EventSaveRequest.ProtoReflect.Descriptor instead.
-func (*EventSaveRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use EventEditRequest.ProtoReflect.Descriptor instead.
+func (*EventEditRequest) Descriptor() ([]byte, []int) {
 	return file_proto_graphpb_event_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *EventSaveRequest) GetDetails() *EventDetails {
+func (x *EventEditRequest) GetDetails() *EventDetails {
 	if x != nil {
 		return x.Details
 	}
 	return nil
 }
 
-type EventSaveResponse struct {
+type EventEditResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *EventSaveResponse) Reset() {
-	*x = EventSaveResponse{}
+func (x *EventEditResponse) Reset() {
+	*x = EventEditResponse{}
 	mi := &file_proto_graphpb_event_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *EventSaveResponse) String() string {
+func (x *EventEditResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*EventSaveResponse) ProtoMessage() {}
+func (*EventEditResponse) ProtoMessage() {}
 
-func (x *EventSaveResponse) ProtoReflect() protoreflect.Message {
+func (x *EventEditResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_graphpb_event_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -222,8 +222,8 @@ func (x *EventSaveResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use EventSaveResponse.ProtoReflect.Descriptor instead.
-func (*EventSaveResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use EventEditResponse.ProtoReflect.Descriptor instead.
+func (*EventEditResponse) Descriptor() ([]byte, []int) {
 	return file_proto_graphpb_event_proto_rawDescGZIP(), []int{2}
 }
 
@@ -848,9 +848,9 @@ const file_proto_graphpb_event_proto_rawDesc = "" +
 	"\ahost_id\x18\t \x01(\x03R\x06hostId\x123\n" +
 	"\x16open_to_host_followers\x18\n" +
 	" \x01(\bR\x13openToHostFollowers\"A\n" +
-	"\x10EventSaveRequest\x12-\n" +
+	"\x10EventEditRequest\x12-\n" +
 	"\adetails\x18\x01 \x01(\v2\x13.graph.EventDetailsR\adetails\"\x13\n" +
-	"\x11EventSaveResponse\"A\n" +
+	"\x11EventEditResponse\"A\n" +
 	"\x10EventReadRequest\x12\x10\n" +
 	"\x03ids\x18\x01 \x03(\x03R\x03ids\x12\x1b\n" +
 	"\tperson_id\x18\x02 \x01(\x03R\bpersonId\"\xa1\x01\n" +
@@ -893,7 +893,7 @@ const file_proto_graphpb_event_proto_rawDesc = "" +
 	"\x03ids\x18\x01 \x03(\x03R\x03ids\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x04R\x05total2\x9a\x03\n" +
 	"\fEventService\x129\n" +
-	"\x04Save\x12\x17.graph.EventSaveRequest\x1a\x18.graph.EventSaveResponse\x129\n" +
+	"\x04Edit\x12\x17.graph.EventEditRequest\x1a\x18.graph.EventEditResponse\x129\n" +
 	"\x04Read\x12\x17.graph.EventReadRequest\x1a\x18.graph.EventReadResponse\x129\n" +
 	"\x04Rsvp\x12\x17.graph.EventRsvpRequest\x1a\x18.graph.EventRsvpResponse\x12?\n" +
 	"\x06Cancel\x12\x19.graph.EventCancelRequest\x1a\x1a.graph.EventCancelResponse\x12?\n" +
@@ -916,8 +916,8 @@ func file_proto_graphpb_event_proto_rawDescGZIP() []byte {
 var file_proto_graphpb_event_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_proto_graphpb_event_proto_goTypes = []any{
 	(*EventDetails)(nil),                // 0: graph.EventDetails
-	(*EventSaveRequest)(nil),            // 1: graph.EventSaveRequest
-	(*EventSaveResponse)(nil),           // 2: graph.EventSaveResponse
+	(*EventEditRequest)(nil),            // 1: graph.EventEditRequest
+	(*EventEditResponse)(nil),           // 2: graph.EventEditResponse
 	(*EventReadRequest)(nil),            // 3: graph.EventReadRequest
 	(*EventReadResponse)(nil),           // 4: graph.EventReadResponse
 	(*EventRsvpRequest)(nil),            // 5: graph.EventRsvpRequest
@@ -931,16 +931,16 @@ var file_proto_graphpb_event_proto_goTypes = []any{
 	nil,                                 // 13: graph.EventReadResponse.EventsEntry
 }
 var file_proto_graphpb_event_proto_depIdxs = []int32{
-	0,  // 0: graph.EventSaveRequest.details:type_name -> graph.EventDetails
+	0,  // 0: graph.EventEditRequest.details:type_name -> graph.EventDetails
 	13, // 1: graph.EventReadResponse.events:type_name -> graph.EventReadResponse.EventsEntry
 	0,  // 2: graph.EventReadResponse.EventsEntry.value:type_name -> graph.EventDetails
-	1,  // 3: graph.EventService.Save:input_type -> graph.EventSaveRequest
+	1,  // 3: graph.EventService.Edit:input_type -> graph.EventEditRequest
 	3,  // 4: graph.EventService.Read:input_type -> graph.EventReadRequest
 	5,  // 5: graph.EventService.Rsvp:input_type -> graph.EventRsvpRequest
 	9,  // 6: graph.EventService.Cancel:input_type -> graph.EventCancelRequest
 	11, // 7: graph.EventService.Browse:input_type -> graph.EventBrowseRequest
 	6,  // 8: graph.EventService.AnnounceChange:input_type -> graph.EventAnnounceChangeRequest
-	2,  // 9: graph.EventService.Save:output_type -> graph.EventSaveResponse
+	2,  // 9: graph.EventService.Edit:output_type -> graph.EventEditResponse
 	4,  // 10: graph.EventService.Read:output_type -> graph.EventReadResponse
 	8,  // 11: graph.EventService.Rsvp:output_type -> graph.EventRsvpResponse
 	10, // 12: graph.EventService.Cancel:output_type -> graph.EventCancelResponse

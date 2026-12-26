@@ -503,7 +503,7 @@ A person's choices go in their actor (`ap/actor.go`), read from
 profile on the server's own Explore page and People page, one list of
 people here and from other servers, those here first. It is kept on the profile itself, `nodes.discoverable`:
 a person's own choice, written there by the same setting
-(`SetDiscoverable`); and for somebody on another server, what their server
+(`EditDiscoverable`); and for somebody on another server, what their server
 sends in their actor, kept each time it is read. A profile read before this
 counts as not discoverable until it is read again. Bluesky has no such
 choice, so a profile from there is listed unless its owner asked Bluesky

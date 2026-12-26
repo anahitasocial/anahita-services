@@ -30,11 +30,11 @@ message EventDetails {
     bool open_to_host_followers = 10;
 }
 
-message EventSaveRequest {
+message EventEditRequest {
     EventDetails details = 1;
 }
 
-message EventSaveResponse {}
+message EventEditResponse {}
 
 message EventReadRequest {
     repeated int64 ids = 1;
@@ -118,7 +118,7 @@ message EventBrowseResponse {
 }
 
 service EventService {
-    rpc Save(EventSaveRequest) returns (EventSaveResponse);
+    rpc Edit(EventEditRequest) returns (EventEditResponse);
     rpc Read(EventReadRequest) returns (EventReadResponse);
     rpc Rsvp(EventRsvpRequest) returns (EventRsvpResponse);
     rpc Cancel(EventCancelRequest) returns (EventCancelResponse);

@@ -18,8 +18,8 @@ type WordFiltersRepoInterface interface {
 	// Read is a person's filters, in the order they were made; none for
 	// somebody who has made none.
 	Read(personID int64) ([]entities.WordFilter, error)
-	// Save replaces their filters, and is what they are now.
-	Save(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error)
+	// Edit replaces their filters, and is what they are now.
+	Edit(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error)
 }
 
 func NewWordFiltersRepo(db *sql.DB) WordFiltersRepoInterface {
@@ -73,7 +73,7 @@ func (repo *wordFiltersRepo) Read(personID int64) ([]entities.WordFilter, error)
 	return filters, nil
 }
 
-func (repo *wordFiltersRepo) Save(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error) {
+func (repo *wordFiltersRepo) Edit(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error) {
 	if filters == nil {
 		filters = []entities.WordFilter{}
 	}

@@ -45,7 +45,7 @@ func (h *Handlers) addCard(saved, node *entities.AnahitaNode, words string, else
 	if elsewhere != nil {
 		node.Meta = videos.WithElsewhere(card, elsewhere)
 	}
-	if _, _, err := h.Nodes.UpsertRemote(node); err != nil {
+	if _, _, err := h.Nodes.AddRemote(node); err != nil {
 		log.Printf("%s: its link's card: %v", node.URI, err)
 	}
 }

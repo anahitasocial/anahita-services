@@ -24,7 +24,7 @@ const (
 	NodeService_ReadByAlias_FullMethodName             = "/graph.NodeService/ReadByAlias"
 	NodeService_ReadByUUID_FullMethodName              = "/graph.NodeService/ReadByUUID"
 	NodeService_ReadByURI_FullMethodName               = "/graph.NodeService/ReadByURI"
-	NodeService_UpsertRemote_FullMethodName            = "/graph.NodeService/UpsertRemote"
+	NodeService_AddRemote_FullMethodName               = "/graph.NodeService/AddRemote"
 	NodeService_DeleteRemote_FullMethodName            = "/graph.NodeService/DeleteRemote"
 	NodeService_DeleteRemoteActor_FullMethodName       = "/graph.NodeService/DeleteRemoteActor"
 	NodeService_Edit_FullMethodName                    = "/graph.NodeService/Edit"
@@ -52,7 +52,7 @@ type NodeServiceClient interface {
 	ReadByAlias(ctx context.Context, in *NodeReadByAliasRequest, opts ...grpc.CallOption) (*NodeReadByAliasResponse, error)
 	ReadByUUID(ctx context.Context, in *NodeReadByUUIDRequest, opts ...grpc.CallOption) (*NodeReadByUUIDResponse, error)
 	ReadByURI(ctx context.Context, in *NodeReadByURIRequest, opts ...grpc.CallOption) (*NodeReadByURIResponse, error)
-	UpsertRemote(ctx context.Context, in *NodeUpsertRemoteRequest, opts ...grpc.CallOption) (*NodeUpsertRemoteResponse, error)
+	AddRemote(ctx context.Context, in *NodeAddRemoteRequest, opts ...grpc.CallOption) (*NodeAddRemoteResponse, error)
 	DeleteRemote(ctx context.Context, in *NodeDeleteRemoteRequest, opts ...grpc.CallOption) (*NodeDeleteRemoteResponse, error)
 	DeleteRemoteActor(ctx context.Context, in *NodeDeleteRemoteActorRequest, opts ...grpc.CallOption) (*NodeDeleteRemoteActorResponse, error)
 	Edit(ctx context.Context, in *NodeEditRequest, opts ...grpc.CallOption) (*NodeEditResponse, error)
@@ -133,10 +133,10 @@ func (c *nodeServiceClient) ReadByURI(ctx context.Context, in *NodeReadByURIRequ
 	return out, nil
 }
 
-func (c *nodeServiceClient) UpsertRemote(ctx context.Context, in *NodeUpsertRemoteRequest, opts ...grpc.CallOption) (*NodeUpsertRemoteResponse, error) {
+func (c *nodeServiceClient) AddRemote(ctx context.Context, in *NodeAddRemoteRequest, opts ...grpc.CallOption) (*NodeAddRemoteResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(NodeUpsertRemoteResponse)
-	err := c.cc.Invoke(ctx, NodeService_UpsertRemote_FullMethodName, in, out, cOpts...)
+	out := new(NodeAddRemoteResponse)
+	err := c.cc.Invoke(ctx, NodeService_AddRemote_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -312,7 +312,7 @@ type NodeServiceServer interface {
 	ReadByAlias(context.Context, *NodeReadByAliasRequest) (*NodeReadByAliasResponse, error)
 	ReadByUUID(context.Context, *NodeReadByUUIDRequest) (*NodeReadByUUIDResponse, error)
 	ReadByURI(context.Context, *NodeReadByURIRequest) (*NodeReadByURIResponse, error)
-	UpsertRemote(context.Context, *NodeUpsertRemoteRequest) (*NodeUpsertRemoteResponse, error)
+	AddRemote(context.Context, *NodeAddRemoteRequest) (*NodeAddRemoteResponse, error)
 	DeleteRemote(context.Context, *NodeDeleteRemoteRequest) (*NodeDeleteRemoteResponse, error)
 	DeleteRemoteActor(context.Context, *NodeDeleteRemoteActorRequest) (*NodeDeleteRemoteActorResponse, error)
 	Edit(context.Context, *NodeEditRequest) (*NodeEditResponse, error)
@@ -358,8 +358,8 @@ func (UnimplementedNodeServiceServer) ReadByUUID(context.Context, *NodeReadByUUI
 func (UnimplementedNodeServiceServer) ReadByURI(context.Context, *NodeReadByURIRequest) (*NodeReadByURIResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReadByURI not implemented")
 }
-func (UnimplementedNodeServiceServer) UpsertRemote(context.Context, *NodeUpsertRemoteRequest) (*NodeUpsertRemoteResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method UpsertRemote not implemented")
+func (UnimplementedNodeServiceServer) AddRemote(context.Context, *NodeAddRemoteRequest) (*NodeAddRemoteResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AddRemote not implemented")
 }
 func (UnimplementedNodeServiceServer) DeleteRemote(context.Context, *NodeDeleteRemoteRequest) (*NodeDeleteRemoteResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteRemote not implemented")
@@ -520,20 +520,20 @@ func _NodeService_ReadByURI_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
-func _NodeService_UpsertRemote_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(NodeUpsertRemoteRequest)
+func _NodeService_AddRemote_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(NodeAddRemoteRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(NodeServiceServer).UpsertRemote(ctx, in)
+		return srv.(NodeServiceServer).AddRemote(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: NodeService_UpsertRemote_FullMethodName,
+		FullMethod: NodeService_AddRemote_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(NodeServiceServer).UpsertRemote(ctx, req.(*NodeUpsertRemoteRequest))
+		return srv.(NodeServiceServer).AddRemote(ctx, req.(*NodeAddRemoteRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -854,8 +854,8 @@ var NodeService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _NodeService_ReadByURI_Handler,
 		},
 		{
-			MethodName: "UpsertRemote",
-			Handler:    _NodeService_UpsertRemote_Handler,
+			MethodName: "AddRemote",
+			Handler:    _NodeService_AddRemote_Handler,
 		},
 		{
 			MethodName: "DeleteRemote",

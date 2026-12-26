@@ -17,8 +17,8 @@ import (
 type ContentPreferencesRepoInterface interface {
 	// Read is a person's choice for every kind.
 	Read(personID int64) (map[string]string, error)
-	// Save replaces their choices, and is what they are now.
-	Save(personID int64, choices map[string]string) (map[string]string, error)
+	// Edit replaces their choices, and is what they are now.
+	Edit(personID int64, choices map[string]string) (map[string]string, error)
 }
 
 func NewContentPreferencesRepo(db *sql.DB) ContentPreferencesRepoInterface {
@@ -62,7 +62,7 @@ func (repo *contentPreferencesRepo) Read(personID int64) (map[string]string, err
 	return entities.WarningChoices(choices), nil
 }
 
-func (repo *contentPreferencesRepo) Save(personID int64, choices map[string]string) (map[string]string, error) {
+func (repo *contentPreferencesRepo) Edit(personID int64, choices map[string]string) (map[string]string, error) {
 	raw, err := json.Marshal(entities.WarningChoicesKept(choices))
 	if err != nil {
 		return nil, err

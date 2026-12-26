@@ -126,7 +126,7 @@ message MediumThreadAddRequest {
 }
 
 // The images of one part of a thread: its place in the thread, from 0, and
-// what PhotoFilesSetRequest takes.
+// what PhotoFilesEditRequest takes.
 message ThreadPartFiles {
     int32 position = 1;
     repeated PhotoFile files = 2;
@@ -235,13 +235,13 @@ message CitedByBrowseResponse {
 }
 
 // Saves a post for the viewer, or takes it out of what they saved.
-message SavedSetRequest {
+message SavedEditRequest {
     int64 node_id = 1;
     bool saved = 2;
     int64 viewer_id = 3;
 }
 
-message SavedSetResponse {
+message SavedEditResponse {
     bool success = 1;
 }
 
@@ -272,13 +272,13 @@ message AuthoredBrowseResponse {
 }
 
 // Pins a post to the profile it is on, or takes the pin off.
-message PinSetRequest {
+message PinEditRequest {
     int64 node_id = 1;
     bool pinned = 2;
     int64 viewer_id = 3;
 }
 
-message PinSetResponse {
+message PinEditResponse {
     bool success = 1;
 }
 
@@ -341,13 +341,13 @@ message PhotoFilesBrowseResponse {
 
 // The images a post is to have from now on, in order, and the uploads that
 // were used to make them, which stop being uploads in the same step.
-message PhotoFilesSetRequest {
+message PhotoFilesEditRequest {
     int64 node_id = 1;
     repeated PhotoFile files = 2;
     repeated int64 upload_ids = 3;
 }
 
-message PhotoFilesSetResponse {
+message PhotoFilesEditResponse {
     repeated PhotoFile files = 1;
 }
 
@@ -368,9 +368,9 @@ service MediumService {
     rpc Thread(MediumThreadRequest) returns (MediumThreadResponse) {}
     rpc HideReply(ReplyHideRequest) returns (ReplyHideResponse) {}
     rpc DetachQuote(QuoteDetachRequest) returns (QuoteDetachResponse) {}
-    rpc SetPinned(PinSetRequest) returns (PinSetResponse) {}
+    rpc EditPinned(PinEditRequest) returns (PinEditResponse) {}
     rpc BrowseQuotes(QuotesBrowseRequest) returns (QuotesBrowseResponse) {}
-    rpc SetSaved(SavedSetRequest) returns (SavedSetResponse) {}
+    rpc EditSaved(SavedEditRequest) returns (SavedEditResponse) {}
     rpc BrowseSaved(SavedBrowseRequest) returns (SavedBrowseResponse) {}
     rpc BrowseCitedBy(CitedByBrowseRequest) returns (CitedByBrowseResponse) {}
     rpc BrowseAuthored(AuthoredBrowseRequest) returns (AuthoredBrowseResponse) {}
@@ -380,5 +380,5 @@ service MediumService {
     rpc AddPhotoUpload(PhotoUploadAddRequest) returns (PhotoUploadAddResponse) {}
     rpc ReadPhotoUploads(PhotoUploadsReadRequest) returns (PhotoUploadsReadResponse) {}
     rpc BrowsePhotoFiles(PhotoFilesBrowseRequest) returns (PhotoFilesBrowseResponse) {}
-    rpc SetPhotoFiles(PhotoFilesSetRequest) returns (PhotoFilesSetResponse) {}
+    rpc EditPhotoFiles(PhotoFilesEditRequest) returns (PhotoFilesEditResponse) {}
 }

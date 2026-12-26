@@ -40,10 +40,10 @@ func TestServersInTheModerationLog(t *testing.T) {
 			return w.callAs("super-administrator", w.h.AddAllow, http.MethodPost, `{"domain":"tycho.example"}`).Code
 		}, moderation.ServerAllowed, "tycho.example"},
 		{func() int {
-			return w.callAs("super-administrator", w.h.SetOnlyAllowed, http.MethodPut, `{"only":true}`).Code
+			return w.callAs("super-administrator", w.h.EditOnlyAllowed, http.MethodPut, `{"only":true}`).Code
 		}, moderation.AllowOnlyChanged, ""},
 		{func() int {
-			return w.callAs("super-administrator", w.h.SetOnlyAllowed, http.MethodPut, `{"only":false}`).Code
+			return w.callAs("super-administrator", w.h.EditOnlyAllowed, http.MethodPut, `{"only":false}`).Code
 		}, moderation.AllowOnlyChanged, ""},
 		{func() int {
 			return w.callAs("super-administrator", w.h.DeleteAllow, http.MethodDelete, "", "domain", "tycho.example").Code

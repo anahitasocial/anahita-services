@@ -976,12 +976,12 @@ func (h *actorHandler) TouchLastVisit(ctx context.Context, req *graphpb.ActorTou
 	return &graphpb.ActorTouchLastVisitResponse{Changed: changed}, nil
 }
 
-// SetEnabled turns an actor on or off.
+// EditEnabled turns an actor on or off.
 //
 // The reversible one. Its own RPC rather than a field on Edit because
 // `enabled` had accumulated three meanings, and separating them is the point:
 // this is a switch an administrator flips, not a by-product of deleting.
-func (h *actorHandler) SetEnabled(ctx context.Context, req *graphpb.ActorSetEnabledRequest) (*graphpb.ActorSetEnabledResponse, error) {
+func (h *actorHandler) EditEnabled(ctx context.Context, req *graphpb.ActorEditEnabledRequest) (*graphpb.ActorEditEnabledResponse, error) {
 
 	actor, err := h.env.Repos.Nodes.Read(req.Id)
 	if err != nil {
@@ -993,13 +993,13 @@ func (h *actorHandler) SetEnabled(ctx context.Context, req *graphpb.ActorSetEnab
 			"enable/disable is for actors, not %s", actor.Type)
 	}
 
-	changed, err := h.env.Repos.Nodes.SetEnabled(req.Id, req.Enabled)
+	changed, err := h.env.Repos.Nodes.EditEnabled(req.Id, req.Enabled)
 	if err != nil {
 		return nil, err
 	}
 
 	if !changed {
-		return &graphpb.ActorSetEnabledResponse{Changed: false}, nil
+		return &graphpb.ActorEditEnabledResponse{Changed: false}, nil
 	}
 
 	var changedBy int64
@@ -1027,20 +1027,20 @@ func (h *actorHandler) SetEnabled(ctx context.Context, req *graphpb.ActorSetEnab
 	decided := h.moderated(req.Viewer, actor, decision, nil)
 	h.publishActorLifecycle(format, actor, changedBy, viewerPersonType(req.Viewer), decided)
 
-	return &graphpb.ActorSetEnabledResponse{Changed: true}, nil
+	return &graphpb.ActorEditEnabledResponse{Changed: true}, nil
 }
 
-// SetDiscoverable says whether a profile chose to be discovered (roadmap
+// EditDiscoverable says whether a profile chose to be discovered (roadmap
 // row 185 of anahita-web). Who may is the caller's to decide.
-func (h *actorHandler) SetDiscoverable(ctx context.Context, req *graphpb.ActorSetDiscoverableRequest) (*graphpb.ActorSetDiscoverableResponse, error) {
-	changed, err := h.env.Repos.Nodes.SetDiscoverable(req.Id, req.Discoverable)
+func (h *actorHandler) EditDiscoverable(ctx context.Context, req *graphpb.ActorEditDiscoverableRequest) (*graphpb.ActorEditDiscoverableResponse, error) {
+	changed, err := h.env.Repos.Nodes.EditDiscoverable(req.Id, req.Discoverable)
 	if err != nil {
 		return nil, err
 	}
-	return &graphpb.ActorSetDiscoverableResponse{Changed: changed}, nil
+	return &graphpb.ActorEditDiscoverableResponse{Changed: changed}, nil
 }
 
-// SetVerifiedDomain marks a profile verified for the domain it proved, or
+// EditVerifiedDomain marks a profile verified for the domain it proved, or
 // takes the mark off (roadmap row 63 of anahita-web). Who may, and whether
 // the proof holds, is syndication-service's to decide.
 //
@@ -1048,7 +1048,7 @@ func (h *actorHandler) SetDiscoverable(ctx context.Context, req *graphpb.ActorSe
 // the mark off only if it is still that domain, and says so, so that the
 // profile, or its admins, are told; "found_again" puts it back only on a
 // profile with none.
-func (h *actorHandler) SetVerifiedDomain(ctx context.Context, req *graphpb.ActorSetVerifiedDomainRequest) (*graphpb.ActorSetVerifiedDomainResponse, error) {
+func (h *actorHandler) EditVerifiedDomain(ctx context.Context, req *graphpb.ActorEditVerifiedDomainRequest) (*graphpb.ActorEditVerifiedDomainResponse, error) {
 	var (
 		changed bool
 		err     error
@@ -1059,7 +1059,7 @@ func (h *actorHandler) SetVerifiedDomain(ctx context.Context, req *graphpb.Actor
 	case "found_again":
 		changed, err = h.env.Repos.Nodes.RestoreVerifiedDomain(req.Id, req.Domain)
 	case "":
-		changed, err = h.env.Repos.Nodes.SetVerifiedDomain(req.Id, req.Domain)
+		changed, err = h.env.Repos.Nodes.EditVerifiedDomain(req.Id, req.Domain)
 	default:
 		return nil, status.Errorf(codes.InvalidArgument, "no such reason: %q", req.Reason)
 	}
@@ -1072,7 +1072,7 @@ func (h *actorHandler) SetVerifiedDomain(ctx context.Context, req *graphpb.Actor
 	if changed && req.Reason == "lapsed" {
 		go h.announceLapsed(req.Id)
 	}
-	return &graphpb.ActorSetVerifiedDomainResponse{Changed: changed}, nil
+	return &graphpb.ActorEditVerifiedDomainResponse{Changed: changed}, nil
 }
 
 // announceMarked says a profile changed when its mark did, as an edit
@@ -1126,7 +1126,7 @@ func (h *actorHandler) announceLapsed(id int64) {
 	}
 }
 
-// SetFeatured features or unfeatures an actor — the accounts onboarding offers
+// EditFeatured features or unfeatures an actor — the accounts onboarding offers
 // a new member to follow.
 //
 // SUPER ADMINISTRATORS ONLY, and the caller enforces that: this service has no
@@ -1134,7 +1134,7 @@ func (h *actorHandler) announceLapsed(id int64) {
 //
 // No event and no node_deletion_logs row: featuring is not a lifecycle
 // change. It is in the moderation log, which says who featured whom.
-func (h *actorHandler) SetFeatured(ctx context.Context, req *graphpb.ActorSetFeaturedRequest) (*graphpb.ActorSetFeaturedResponse, error) {
+func (h *actorHandler) EditFeatured(ctx context.Context, req *graphpb.ActorEditFeaturedRequest) (*graphpb.ActorEditFeaturedResponse, error) {
 
 	actor, err := h.env.Repos.Nodes.Read(req.Id)
 	if err != nil {
@@ -1146,7 +1146,7 @@ func (h *actorHandler) SetFeatured(ctx context.Context, req *graphpb.ActorSetFea
 			"featuring is for actors, not %s", actor.Type)
 	}
 
-	changed, err := h.env.Repos.Nodes.SetFeatured(req.Id, req.Featured)
+	changed, err := h.env.Repos.Nodes.EditFeatured(req.Id, req.Featured)
 	if errors.Is(err, repositories.ErrNotFeaturable) {
 		// FailedPrecondition, and the sentinel's text in the message, which is
 		// what the HTTP services match on to answer 409.
@@ -1164,7 +1164,7 @@ func (h *actorHandler) SetFeatured(ctx context.Context, req *graphpb.ActorSetFea
 		h.moderated(req.Viewer, actor, action, nil)
 	}
 
-	return &graphpb.ActorSetFeaturedResponse{Changed: changed}, nil
+	return &graphpb.ActorEditFeaturedResponse{Changed: changed}, nil
 }
 
 // moderatedBy records in the moderation log what an administrator of the

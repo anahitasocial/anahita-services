@@ -80,9 +80,9 @@ func (r *Routes) groupRoutes(api *apidoc.Router, s *shared) {
 
 	groups.POST("/:id/archive", r.handler.Group.Archive, r.authorize).With(s.archive("group"))
 
-	groups.PATCH("/:id/enabled", r.handler.Group.SetEnabled, r.authorize).With(s.enabled)
+	groups.PATCH("/:id/enabled", r.handler.Group.EditEnabled, r.authorize).With(s.enabled)
 
-	groups.PATCH("/:id/featured", r.handler.Group.SetFeatured, r.authorize).With(s.featured)
+	groups.PATCH("/:id/featured", r.handler.Group.EditFeatured, r.authorize).With(s.featured)
 
 	groups.POST("/:id/restore", r.handler.Group.Restore, r.authorize).With(s.restore("group"))
 
@@ -109,7 +109,7 @@ func (r *Routes) groupRoutes(api *apidoc.Router, s *shared) {
 
 	groups.GET("/:id/rules", r.handler.Group.ReadRules, r.setViewer).With(s.readRules("group"))
 
-	groups.PUT("/:id/rules", r.handler.Group.SetRules, r.authorize).With(s.setRules("group"))
+	groups.PUT("/:id/rules", r.handler.Group.EditRules, r.authorize).With(s.setRules("group"))
 
 	groups.POST("/:id/rules/agree", r.handler.Group.AgreeRules, r.authorize).
 		With(s.agreeRules("group"))

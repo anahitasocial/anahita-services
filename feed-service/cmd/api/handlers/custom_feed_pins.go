@@ -156,9 +156,9 @@ func (h *customFeedHandler) pinnedFeeds(viewer *entities.Viewer) ([]*entities.An
 	return list, pinned, nil
 }
 
-// SetPins replaces the feeds on the viewer's home page with these, in this
+// EditPins replaces the feeds on the viewer's home page with these, in this
 // order. An empty list takes them all off.
-func (h *customFeedHandler) SetPins(c echo.Context) error {
+func (h *customFeedHandler) EditPins(c echo.Context) error {
 	viewer := getViewer(c)
 	if !viewer.Authenticated || viewer.ID <= 0 {
 		return c.NoContent(http.StatusUnauthorized)

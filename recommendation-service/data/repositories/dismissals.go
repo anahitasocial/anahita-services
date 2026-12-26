@@ -40,9 +40,9 @@ WHERE person_id = ?
 
 type DismissalsInterface interface {
 	Add(personID, actorID int64) error
-	Remove(personID, actorID int64) error
-	// List returns the profiles somebody turned down, most lately first.
-	List(personID int64) ([]int64, error)
+	Delete(personID, actorID int64) error
+	// Browse returns the profiles somebody turned down, most lately first.
+	Browse(personID int64) ([]int64, error)
 	Forget(actorID int64) error
 }
 
@@ -64,7 +64,7 @@ func (r *DismissalsRepo) Add(personID, actorID int64) error {
 	return err
 }
 
-func (r *DismissalsRepo) Remove(personID, actorID int64) error {
+func (r *DismissalsRepo) Delete(personID, actorID int64) error {
 	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
 	defer cancel()
 
@@ -73,7 +73,7 @@ func (r *DismissalsRepo) Remove(personID, actorID int64) error {
 	return err
 }
 
-func (r *DismissalsRepo) List(personID int64) ([]int64, error) {
+func (r *DismissalsRepo) Browse(personID int64) ([]int64, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
 	defer cancel()
 

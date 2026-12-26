@@ -357,7 +357,7 @@ func (h *Handlers) requestAnswered(ctx context.Context, sourceID, targetID int64
 
 	if followed {
 		follow.State = repositories.FollowAccepted
-		if err := h.Follows.Save(follow); err != nil {
+		if err := h.Follows.Add(follow); err != nil {
 			return err
 		}
 		return h.send(ctx, group.ID, follower.Inbox,

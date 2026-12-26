@@ -44,8 +44,8 @@ type ProfileRules struct {
 type ProfileRulesRepoInterface interface {
 	// Read is a profile's rules as they are now.
 	Read(profileID int64) (*ProfileRules, error)
-	// Set replaces them, in the order given, and raises their version.
-	Set(profileID int64, items []ProfileRule) (*ProfileRules, error)
+	// Edit replaces them, in the order given, and raises their version.
+	Edit(profileID int64, items []ProfileRule) (*ProfileRules, error)
 	// Agree records that a person agreed to a version.
 	Agree(personID, profileID, version int64) error
 	// Agreed is the version a person last agreed to, or 0.
@@ -130,9 +130,9 @@ ON DUPLICATE KEY UPDATE
   version = version + 1,
   updated_at = NOW()`
 
-// Set replaces a profile's rules in one transaction: an empty list takes
+// Edit replaces a profile's rules in one transaction: an empty list takes
 // them all away, which is itself a change, and raises the version too.
-func (r *profileRulesRepo) Set(profileID int64, items []ProfileRule) (*ProfileRules, error) {
+func (r *profileRulesRepo) Edit(profileID int64, items []ProfileRule) (*ProfileRules, error) {
 	if len(items) > ProfileRulesMax {
 		return nil, ErrTooManyRules
 	}

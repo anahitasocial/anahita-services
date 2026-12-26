@@ -85,9 +85,9 @@ func (r *Routes) channelRoutes(api *apidoc.Router, s *shared) {
 	// who sees it and may ask to follow it, who sees its followers, what it
 	// offers, archiving, spam taken away by an administrator, and its
 	// admins. Every route needs a token (r.authorize).
-	channels.PATCH("/:id/enabled", r.handler.Channel.SetEnabled, r.authorize).With(s.enabled)
+	channels.PATCH("/:id/enabled", r.handler.Channel.EditEnabled, r.authorize).With(s.enabled)
 
-	channels.PATCH("/:id/featured", r.handler.Channel.SetFeatured, r.authorize).With(s.featured)
+	channels.PATCH("/:id/featured", r.handler.Channel.EditFeatured, r.authorize).With(s.featured)
 
 	channels.POST("/:id/restore", r.handler.Channel.Restore, r.authorize).With(s.restore("channel"))
 

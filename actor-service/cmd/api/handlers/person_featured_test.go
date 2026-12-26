@@ -38,10 +38,10 @@ func TestPersonSetFeaturedIsForSuperAdministratorsOnly(t *testing.T) {
 
 			// No services at all: reaching one would panic, which is the
 			// assertion that nothing was read or written.
-			if err := NewPersonHandler(&Env{}).SetFeatured(c); err != nil {
+			if err := NewPersonHandler(&Env{}).EditFeatured(c); err != nil {
 				t.Fatalf("set featured: %v", err)
 			}
-			answers.Handler(NewPersonHandler(&Env{}).SetFeatured, rec)
+			answers.Handler(NewPersonHandler(&Env{}).EditFeatured, rec)
 
 			if rec.Code != http.StatusForbidden {
 				t.Errorf("status = %d, want 403", rec.Code)

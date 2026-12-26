@@ -232,7 +232,7 @@ func (h *Handlers) connect(ctx context.Context, personID int64, actor, password 
 	account := &repositories.Account{
 		PersonID: personID, DID: profile.DID, Handle: strings.ToLower(profile.Handle), PDS: pds, Refresh: refresh,
 	}
-	err = h.Accounts.Save(account)
+	err = h.Accounts.Add(account)
 	switch {
 	case errors.Is(err, repositories.ErrAccountTaken):
 		return nil, errConnectTaken

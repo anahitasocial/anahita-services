@@ -243,14 +243,14 @@ func (h *Handlers) keep(profile *bsky.Profile) (*entities.AnahitaNode, error) {
 	// What was known of them before, to tell whether a picture changed.
 	before, _ := h.Actors.ReadByDID(profile.DID)
 
-	saved, _, err := h.Nodes.UpsertRemote(node)
+	saved, _, err := h.Nodes.AddRemote(node)
 	// Somebody else kept here goes by that handle: it was theirs once and
 	// has been taken over. This one is then called by their lasting name,
 	// which nobody else can have.
 	if err != nil && strings.Contains(err.Error(), "already known") {
 		if fallback := lastingAlias(profile.DID); fallback != node.Alias {
 			node.Alias = fallback
-			saved, _, err = h.Nodes.UpsertRemote(node)
+			saved, _, err = h.Nodes.AddRemote(node)
 		}
 	}
 	if err != nil {
@@ -261,7 +261,7 @@ func (h *Handlers) keep(profile *bsky.Profile) (*entities.AnahitaNode, error) {
 	}
 
 	avatar, banner := h.pictureAddress(profile.Avatar), h.pictureAddress(profile.Banner)
-	err = h.Actors.Save(&repositories.RemoteActor{
+	err = h.Actors.Add(&repositories.RemoteActor{
 		NodeID:    saved.ID,
 		DID:       profile.DID,
 		Handle:    strings.ToLower(profile.Handle),

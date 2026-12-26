@@ -852,7 +852,7 @@ func (w *Worker) fetch(ctx context.Context, key, path string) error {
 
 // fetchUpTo reads the upload as fetch does, stopping at `max`.
 func (w *Worker) fetchUpTo(ctx context.Context, key, path string, max int64) error {
-	address, err := w.Transfers.FetchURL(key)
+	address, err := w.Transfers.DownloadURL(key)
 	if err != nil {
 		return err
 	}
@@ -902,7 +902,7 @@ func (w *Worker) store(ctx context.Context, path, key, contentType string) (int6
 		return 0, fmt.Errorf("nothing was made for %s", key)
 	}
 
-	address, err := w.Transfers.StoreURL(key, contentType)
+	address, err := w.Transfers.UploadURL(key, contentType)
 	if err != nil {
 		return 0, err
 	}

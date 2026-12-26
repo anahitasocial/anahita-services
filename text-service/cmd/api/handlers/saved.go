@@ -21,6 +21,17 @@ import (
 // post. Served under /bookmarks/, for posts of any kind, a photo included,
 // as replies are served under /notes/ whatever they answer.
 
+// bookmarkHandler serves a person's saved posts. It shares the media
+// handler's helpers, as notes and articles do.
+type bookmarkHandler struct {
+	*mediumHandler
+}
+
+// NewBookmarkHandler makes the handler of saved posts.
+func NewBookmarkHandler(env *Env) *bookmarkHandler {
+	return &bookmarkHandler{NewMediumHandler(env)}
+}
+
 type SavedBrowseRequest struct {
 	// How many to pass over.
 	Offset uint64 `query:"start"`
@@ -28,14 +39,14 @@ type SavedBrowseRequest struct {
 	Limit uint64 `query:"limit" validate:"omitempty,max=100"`
 }
 
-// Saved returns what the viewer saved, most recently saved first.
+// Browse returns what the viewer saved, most recently saved first.
 //
 // GET /bookmarks/
 //
 // As the viewer may see each post now. One saved while it was public and
 // since made private, or whose author has since blocked them, is left out:
 // saving a post does not keep it open. It comes back if it is opened again.
-func (h *mediumHandler) Saved(c echo.Context) error {
+func (h *bookmarkHandler) Browse(c echo.Context) error {
 	var (
 		req    = &SavedBrowseRequest{Limit: constants.RequestLimitDefault}
 		viewer = getViewer(c)
@@ -50,7 +61,7 @@ func (h *mediumHandler) Saved(c echo.Context) error {
 	resp.Pagination.Limit = req.Limit
 	resp.Pagination.Offset = req.Offset
 
-	media, total, err := h.Srv.MediaGRPC.Saved(req.Limit, req.Offset, viewer)
+	media, total, err := h.Srv.MediaGRPC.BrowseSaved(req.Limit, req.Offset, viewer)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
@@ -73,7 +84,7 @@ func (h *mediumHandler) Saved(c echo.Context) error {
 	return c.JSON(http.StatusOK, resp)
 }
 
-// Save saves a post for the viewer, and Unsave takes it out of what they
+// Add saves a post for the viewer, and Delete takes it out of what they
 // saved.
 //
 // PUT and DELETE /bookmarks/:id
@@ -81,15 +92,15 @@ func (h *mediumHandler) Saved(c echo.Context) error {
 // Saving needs the post to be one the viewer may see. Taking one out does
 // not: somebody can always clear out their own list, whatever has become of
 // the post since.
-func (h *mediumHandler) Save(c echo.Context) error {
+func (h *bookmarkHandler) Add(c echo.Context) error {
 	return h.setSaved(c, true)
 }
 
-func (h *mediumHandler) Unsave(c echo.Context) error {
+func (h *bookmarkHandler) Delete(c echo.Context) error {
 	return h.setSaved(c, false)
 }
 
-func (h *mediumHandler) setSaved(c echo.Context, saved bool) error {
+func (h *bookmarkHandler) setSaved(c echo.Context, saved bool) error {
 	viewer := getViewer(c)
 
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
@@ -102,7 +113,7 @@ func (h *mediumHandler) setSaved(c echo.Context, saved bool) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 
-	if err := h.Srv.MediaGRPC.SetSaved(id, saved, viewer); err != nil {
+	if err := h.Srv.MediaGRPC.EditSaved(id, saved, viewer); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusNotFound)
 	}

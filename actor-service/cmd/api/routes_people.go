@@ -82,11 +82,11 @@ func (r *Routes) peopleRoutes(api *apidoc.Router, s *shared) {
 	// --- Turning a person off, and featuring them ---
 	// For administrators (enabled) and super administrators (featured);
 	// the handlers check. Every route needs a token (r.authorize).
-	people.PATCH("/:id/enabled", r.handler.Person.SetEnabled, r.authorize).
+	people.PATCH("/:id/enabled", r.handler.Person.EditEnabled, r.authorize).
 		With(s.enabled).
 		Sends(http.StatusConflict, libs_responses.Refusal{}, "`last_super_administrator`")
 
-	people.PATCH("/:id/featured", r.handler.Person.SetFeatured, r.authorize).With(s.featured)
+	people.PATCH("/:id/featured", r.handler.Person.EditFeatured, r.authorize).With(s.featured)
 
 	// --- A person's settings ---
 	// Who may see them and their followers, what their profile shows, who

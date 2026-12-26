@@ -22,10 +22,10 @@ type FileTransfersInterface interface {
 	UploadAbort(path, uploadID string) error
 	// Stat says whether a file is there, and how big it is.
 	Stat(path string) (exists bool, size int64, err error)
-	// FetchURL is an address to read a file at, for another service.
-	FetchURL(path string) (string, error)
-	// StoreURL is an address to write a worker's file to, as this type.
-	StoreURL(path, contentType string) (string, error)
+	// DownloadURL is an address to read a file at, for another service.
+	DownloadURL(path string) (string, error)
+	// UploadURL is an address to write a worker's file to, as this type.
+	UploadURL(path, contentType string) (string, error)
 	// PresignDownload is an address a browser saves a file from, under
 	// this name, where Presign's is one it shows it from.
 	PresignDownload(path, name string) (string, error)
@@ -106,26 +106,26 @@ func (srv *FilesGRPC) Stat(path string) (bool, int64, error) {
 	return res.Exists, res.Size, nil
 }
 
-func (srv *FilesGRPC) FetchURL(path string) (string, error) {
+func (srv *FilesGRPC) DownloadURL(path string) (string, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return "", err
 	}
 
-	res, err := client.FetchURL(context.Background(), &filepb.TransferRequest{Path: path})
+	res, err := client.DownloadURL(context.Background(), &filepb.TransferRequest{Path: path})
 	if err != nil {
 		return "", err
 	}
 	return res.Url, nil
 }
 
-func (srv *FilesGRPC) StoreURL(path, contentType string) (string, error) {
+func (srv *FilesGRPC) UploadURL(path, contentType string) (string, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return "", err
 	}
 
-	res, err := client.StoreURL(context.Background(), &filepb.TransferRequest{Path: path, ContentType: contentType})
+	res, err := client.UploadURL(context.Background(), &filepb.TransferRequest{Path: path, ContentType: contentType})
 	if err != nil {
 		return "", err
 	}

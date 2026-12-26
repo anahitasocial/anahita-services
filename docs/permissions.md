@@ -1121,7 +1121,7 @@ checks enforce.
 | Following, and what a stranger is shown | `anahita-libs/permissions/follow.go`, `limited_profile.go` (`CanSeeLimitedProfile`); `graph-grpc-service/cmd/server/handlers/actor_restricted.go` (`restrictUnseen`) |
 | Invitations | `anahita-libs/permissions/invite.go` (`CanInvite`), `graph-grpc-service/data/repositories/invites.go` |
 | Events | `anahita-libs/permissions/event.go` (`CanRsvp`, `CanSeeOnlineURL`); setting `EVENTS_FROM` |
-| Account types | `auth-service/cmd/api/handlers/person_type.go` (`EditPersonType`), `graph-grpc-service/cmd/server/handlers/actor_person_type.go` (`SetPersonType`, which refuses one's own), `graph-grpc-service/data/repositories/nodes_person_type.go` |
+| Account types | `auth-service/cmd/api/handlers/person_type.go` (`EditPersonType`), `graph-grpc-service/cmd/server/handlers/actor_person_type.go` (`EditPersonType`, which refuses one's own), `graph-grpc-service/data/repositories/nodes_person_type.go` |
 | Adding a location | `location-service/cmd/api/permissions/locations.go` (`CanAdd`); setting `LOCATIONS_FROM` |
 | Mentions | `anahita-libs/permissions/mention.go` (`CanMention`) |
 | Quotes | `anahita-libs/permissions/quote.go` (`CanQuote`, `CanDetachQuote`), `anahita-libs/constants/quote_policy.go`, `anahita-libs/handlers/quotes.go` (`SetQuotes`) |

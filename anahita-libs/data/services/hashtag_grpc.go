@@ -40,7 +40,7 @@ type HashtagSuggestion struct {
 type HashtagGRPCInterface interface {
 	Suggest(req *HashtagSuggestRequest, viewer *entities.Viewer) ([]*HashtagSuggestion, error)
 	// List is the hashtags of a listing, and how many there are in all.
-	List(req *HashtagSuggestRequest, viewer *entities.Viewer) ([]*HashtagSuggestion, uint64, error)
+	Browse(req *HashtagSuggestRequest, viewer *entities.Viewer) ([]*HashtagSuggestion, uint64, error)
 }
 
 func NewHashtagGRPC(config HashtagGRPCConfigInterface) HashtagGRPCInterface {
@@ -63,12 +63,12 @@ func (srv *HashtagGRPC) getClient() (graphpb.HashtagServiceClient, error) {
 
 // Suggest implements HashtagGRPCInterface.
 func (srv *HashtagGRPC) Suggest(req *HashtagSuggestRequest, viewer *entities.Viewer) ([]*HashtagSuggestion, error) {
-	found, _, err := srv.List(req, viewer)
+	found, _, err := srv.Browse(req, viewer)
 	return found, err
 }
 
-// List implements HashtagGRPCInterface.
-func (srv *HashtagGRPC) List(req *HashtagSuggestRequest, viewer *entities.Viewer) ([]*HashtagSuggestion, uint64, error) {
+// Browse implements HashtagGRPCInterface.
+func (srv *HashtagGRPC) Browse(req *HashtagSuggestRequest, viewer *entities.Viewer) ([]*HashtagSuggestion, uint64, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return nil, 0, err

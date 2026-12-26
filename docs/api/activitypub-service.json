@@ -1774,7 +1774,7 @@
         "tags": [
           "activitypub-service"
         ],
-        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).SetOnlyAllowed",
+        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).EditOnlyAllowed",
         "x-viewer": "super_admin"
       }
     },

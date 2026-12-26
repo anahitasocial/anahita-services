@@ -139,10 +139,10 @@ SELECT type, uri IS NOT NULL
 FROM nodes
 WHERE id = ?`
 
-// UpsertRemote keeps a person or a note from another server: added if its
+// AddRemote keeps a person or a note from another server: added if its
 // URI is new, brought up to date if it is known. It answers with the node
 // and whether it was new.
-func (r *nodesRepo) UpsertRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error) {
+func (r *nodesRepo) AddRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error) {
 	if err := r.validateRemote(node); err != nil {
 		return nil, false, err
 	}

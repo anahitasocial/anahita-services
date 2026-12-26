@@ -134,7 +134,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	avatars := api.Group("avatars", r.authorize)
 
-	avatars.POST("/:node_id/", r.handler.Image.SetAvatar).
+	avatars.POST("/:node_id/", r.handler.Image.EditAvatar).
 		With(set("avatar", "a profile", &handlers.AvatarUpload{}))
 
 	avatars.PATCH("/:node_id/", r.handler.Image.FocusAvatar).With(focus("avatar", "a profile"))
@@ -143,7 +143,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	covers := api.Group("covers", r.authorize)
 
-	covers.POST("/:node_id/", r.handler.Image.SetCover).
+	covers.POST("/:node_id/", r.handler.Image.EditCover).
 		With(set("cover", "a profile or a post", &handlers.CoverUpload{}))
 
 	covers.PATCH("/:node_id/", r.handler.Image.FocusCover).

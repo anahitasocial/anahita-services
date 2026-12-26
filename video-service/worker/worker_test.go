@@ -39,7 +39,7 @@ type fakeUploads struct {
 }
 
 // The progress told, in order (row 226).
-func (f *fakeUploads) SetProgress(id string, percent int) error {
+func (f *fakeUploads) EditProgress(id string, percent int) error {
 	f.progress = append(f.progress, percent)
 	return nil
 }
@@ -131,8 +131,8 @@ func newStore(t *testing.T) *store {
 	return s
 }
 
-func (s *store) FetchURL(path string) (string, error) { return s.server.URL + "/" + path, nil }
-func (s *store) StoreURL(path, contentType string) (string, error) {
+func (s *store) DownloadURL(path string) (string, error) { return s.server.URL + "/" + path, nil }
+func (s *store) UploadURL(path, contentType string) (string, error) {
 	return s.server.URL + "/" + path, nil
 }
 func (s *store) UploadStart(path string) (string, error) { return "", nil }

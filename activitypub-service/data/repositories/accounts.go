@@ -33,15 +33,15 @@ type AccountsInterface interface {
 	// Read is a person's choice. Somebody who has never chosen is not
 	// enabled, and that is no error.
 	Read(personID int64) (*Account, error)
-	// Set records a person's choice.
-	Set(personID int64, enabled bool) error
-	// SetListing records whether other servers may list them and find them.
-	SetListing(personID int64, discoverable, indexable bool) error
-	// SetAliases records the old accounts a person also is.
-	SetAliases(personID int64, addresses []string) error
-	// SetMoved records that a person moved to an account, now; "" takes
+	// EditEnabled records a person's choice.
+	EditEnabled(personID int64, enabled bool) error
+	// EditListing records whether other servers may list them and find them.
+	EditListing(personID int64, discoverable, indexable bool) error
+	// EditAliases records the old accounts a person also is.
+	EditAliases(personID int64, addresses []string) error
+	// EditMoved records that a person moved to an account, now; "" takes
 	// it back, when they move back.
-	SetMoved(personID int64, to string) error
+	EditMoved(personID int64, to string) error
 	// Told records what of a person their followers' servers now have:
 	// the person's own updated_at when they were sent their description.
 	Told(personID int64, updatedAt time.Time) error
@@ -95,7 +95,7 @@ ON DUPLICATE KEY UPDATE
     also_known_as = VALUES(also_known_as),
     updated_at    = VALUES(updated_at)`
 
-func (repo *Accounts) SetAliases(personID int64, addresses []string) error {
+func (repo *Accounts) EditAliases(personID int64, addresses []string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
@@ -119,9 +119,9 @@ SET moved_to   = ?,
     updated_at = ?
 WHERE person_id = ?`
 
-// SetMoved keeps when they last moved even once they move back: the thirty
+// EditMoved keeps when they last moved even once they move back: the thirty
 // days before they may move again are counted from it.
-func (repo *Accounts) SetMoved(personID int64, to string) error {
+func (repo *Accounts) EditMoved(personID int64, to string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
@@ -156,7 +156,7 @@ ON DUPLICATE KEY UPDATE
     indexable    = VALUES(indexable),
     updated_at   = VALUES(updated_at)`
 
-func (repo *Accounts) SetListing(personID int64, discoverable, indexable bool) error {
+func (repo *Accounts) EditListing(personID int64, discoverable, indexable bool) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
@@ -175,7 +175,7 @@ ON DUPLICATE KEY UPDATE
     enabled    = VALUES(enabled),
     updated_at = VALUES(updated_at)`
 
-func (repo *Accounts) Set(personID int64, enabled bool) error {
+func (repo *Accounts) EditEnabled(personID int64, enabled bool) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 

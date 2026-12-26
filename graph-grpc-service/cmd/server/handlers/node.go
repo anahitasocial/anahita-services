@@ -119,13 +119,13 @@ func (h *nodeHandler) ReadByURI(ctx context.Context, req *graphpb.NodeReadByURIR
 	}, nil
 }
 
-// UpsertRemote
-func (h *nodeHandler) UpsertRemote(ctx context.Context, req *graphpb.NodeUpsertRemoteRequest) (*graphpb.NodeUpsertRemoteResponse, error) {
+// AddRemote
+func (h *nodeHandler) AddRemote(ctx context.Context, req *graphpb.NodeAddRemoteRequest) (*graphpb.NodeAddRemoteResponse, error) {
 	if req.Node == nil {
 		return nil, status.Error(codes.InvalidArgument, "nothing to keep")
 	}
 
-	node, created, err := h.env.Repos.Nodes.UpsertRemote(ProtoNodeToAnahitaNode(req.Node))
+	node, created, err := h.env.Repos.Nodes.AddRemote(ProtoNodeToAnahitaNode(req.Node))
 	if err != nil {
 		for _, refused := range []error{
 			repositories.ErrRemoteURI, repositories.ErrRemoteDomain, repositories.ErrRemoteType,
@@ -139,7 +139,7 @@ func (h *nodeHandler) UpsertRemote(ctx context.Context, req *graphpb.NodeUpsertR
 		return nil, err
 	}
 
-	return &graphpb.NodeUpsertRemoteResponse{
+	return &graphpb.NodeAddRemoteResponse{
 		Node:    services.NodeToGrpc(node),
 		Created: created,
 	}, nil

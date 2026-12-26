@@ -111,7 +111,7 @@ func TestAskableProfilesAreListedAndStillNotSeen(t *testing.T) {
 		constants.EdgeFollowRequestEntityType, replyBob, personType, replyAlice, personType); err != nil {
 		t.Fatal(err)
 	}
-	rels, err := NewSocialgraphRelRepo(db).GetMany([]int64{replyAlice, replyCarol}, replyBob)
+	rels, err := NewSocialgraphRelRepo(db).Browse([]int64{replyAlice, replyCarol}, replyBob)
 	if err != nil {
 		t.Fatal(err)
 	}

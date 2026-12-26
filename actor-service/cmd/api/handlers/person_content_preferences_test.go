@@ -30,7 +30,7 @@ func (f *fakeContentPreferences) ReadContentPreferences(personID int64) (map[str
 	return entities.WarningChoices(f.choices), nil
 }
 
-func (f *fakeContentPreferences) SaveContentPreferences(personID int64, choices map[string]string) (map[string]string, error) {
+func (f *fakeContentPreferences) EditContentPreferences(personID int64, choices map[string]string) (map[string]string, error) {
 	f.saves++
 	f.choices = entities.WarningChoicesKept(choices)
 	return entities.WarningChoices(choices), nil

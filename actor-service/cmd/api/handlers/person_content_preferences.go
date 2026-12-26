@@ -71,7 +71,7 @@ func (h *personHandler) EditContentPreferences(c echo.Context) error {
 	for kind, choice := range req.Choices {
 		choices[kind] = choice
 	}
-	if choices, err = h.Srv.ActorsGRPC.SaveContentPreferences(viewer.ID, choices); err != nil {
+	if choices, err = h.Srv.ActorsGRPC.EditContentPreferences(viewer.ID, choices); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}

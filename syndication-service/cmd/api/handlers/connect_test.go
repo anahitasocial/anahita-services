@@ -124,7 +124,7 @@ func (f *fakeChannels) Of(_ context.Context, nodeID int64) (*repositories.Shown,
 	}
 	return nil, repositories.ErrNotFound
 }
-func (f *fakeChannels) Remove(_ context.Context, nodeID int64) error {
+func (f *fakeChannels) Delete(_ context.Context, nodeID int64) error {
 	kept := f.added[:0]
 	for _, p := range f.added {
 		if p.NodeID != nodeID {
@@ -174,7 +174,7 @@ type fakeActors struct {
 	verified map[int64]string
 }
 
-func (f *fakeActors) SetVerifiedDomain(id int64, domain string) (bool, error) {
+func (f *fakeActors) EditVerifiedDomain(id int64, domain string) (bool, error) {
 	if f.verified == nil {
 		f.verified = map[int64]string{}
 	}
@@ -340,7 +340,7 @@ func TestAChannelsFeedIsConnectedInThreeSteps(t *testing.T) {
 	// One feed a channel.
 	refusedWith(t, f.callAt(f.h.ConnectFeed, ana, "channel_id", "900", connect), http.StatusConflict, refusedHasFeed)
 
-	rec = f.callAt(f.h.ShowFeed, ana, "channel_id", "900", "")
+	rec = f.callAt(f.h.ReadFeed, ana, "channel_id", "900", "")
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"feed_url":"https://example.com/feed.xml"`) {
 		t.Errorf("shown: %d %s", rec.Code, rec.Body.String())
 	}
@@ -348,7 +348,7 @@ func TestAChannelsFeedIsConnectedInThreeSteps(t *testing.T) {
 	if rec := f.callAt(f.h.DisconnectFeed, ana, "channel_id", "900", ""); rec.Code != http.StatusNoContent || len(f.channels.removed) != 1 {
 		t.Errorf("disconnected: %d, %v", rec.Code, f.channels.removed)
 	}
-	if rec := f.callAt(f.h.ShowFeed, ana, "channel_id", "900", ""); rec.Code != http.StatusNotFound {
+	if rec := f.callAt(f.h.ReadFeed, ana, "channel_id", "900", ""); rec.Code != http.StatusNotFound {
 		t.Errorf("shown once disconnected: %d", rec.Code)
 	}
 }
@@ -362,16 +362,16 @@ func TestOnlyAChannelsAdminsLookAfterItsFeed(t *testing.T) {
 
 	other := admin(8)
 	other.PersonType = an_constants.PersonTypeRegistered
-	if rec := f.callAt(f.h.ShowFeed, other, "channel_id", "900", ""); rec.Code != http.StatusForbidden {
+	if rec := f.callAt(f.h.ReadFeed, other, "channel_id", "900", ""); rec.Code != http.StatusForbidden {
 		t.Errorf("somebody else sees it: %d", rec.Code)
 	}
 	if rec := f.callAt(f.h.DisconnectFeed, other, "channel_id", "900", ""); rec.Code != http.StatusForbidden {
 		t.Errorf("somebody else disconnects it: %d", rec.Code)
 	}
-	if rec := f.callAt(f.h.ShowFeed, admin(9), "channel_id", "900", ""); rec.Code != http.StatusOK {
+	if rec := f.callAt(f.h.ReadFeed, admin(9), "channel_id", "900", ""); rec.Code != http.StatusOK {
 		t.Errorf("a site administrator: %d", rec.Code)
 	}
-	if rec := f.callAt(f.h.ShowFeed, admin(7), "channel_id", "901", ""); rec.Code != http.StatusNotFound {
+	if rec := f.callAt(f.h.ReadFeed, admin(7), "channel_id", "901", ""); rec.Code != http.StatusNotFound {
 		t.Errorf("no such channel: %d", rec.Code)
 	}
 }

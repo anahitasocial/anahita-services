@@ -25,8 +25,8 @@ type RemoteActor struct {
 
 // ActorsInterface is the people of other servers who are kept here.
 type ActorsInterface interface {
-	// Save keeps what was just read of somebody, in place of what was kept.
-	Save(actor *RemoteActor) error
+	// Add keeps what was just read of somebody, in place of what was kept.
+	Add(actor *RemoteActor) error
 	// ReadByNode is what is kept of the person a node is, or nil.
 	ReadByNode(nodeID int64) (*RemoteActor, error)
 	// ReadByURI is what is kept of the person at an address, or nil.
@@ -59,7 +59,7 @@ ON DUPLICATE KEY UPDATE
     locked       = VALUES(locked),
     fetched_at   = VALUES(fetched_at)`
 
-func (repo *Actors) Save(actor *RemoteActor) error {
+func (repo *Actors) Add(actor *RemoteActor) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 

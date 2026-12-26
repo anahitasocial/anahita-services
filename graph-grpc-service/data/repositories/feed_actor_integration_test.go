@@ -88,7 +88,7 @@ func TestAHiddenReplyLeavesItsAuthorsProfileToo(t *testing.T) {
 	dave.ID = replyByDave
 	dave.Type = noteType
 
-	if err := NewRepliesRepo(db).SetHidden(rootPublic, dave, true, replyAlice); err != nil {
+	if err := NewRepliesRepo(db).EditHidden(rootPublic, dave, true, replyAlice); err != nil {
 		t.Fatal(err)
 	}
 

@@ -101,6 +101,20 @@ check what is found against the code and the logs before acting on it.
    own verb (`Follow`, `Approve`, `Rsvp`). Go's own forms stay: `NewX` for
    a constructor, and the `GetX` getters protobuf makes. The same in
    anahita-web.
+   1. Handlers, repositories, their gRPC calls and the clients in
+      `anahita-libs/data/services` use the five: `Edit`, not `Set`, `Save`
+      or `Upsert`; `Read`, not `Get`, `Show` or `Fetch`.
+   2. Adding or taking away a thing is `Add` and `Delete`, even when a
+      person's action has a word of its own: a reaction is added, not
+      "reacted" (the user, 2026-12-25).
+   3. A field of a thing that exists is `Edit` and the field:
+      `EditCaptions`, `EditEnabled`.
+   4. Two things in one handler or repository take their names, `AddReaction`,
+      or better, each main thing has its own, with plain `Add` and `Edit`
+      (`ReactionHandler`, `bookmarkHandler`). That is not fixed: several
+      things in one repository is fine where it is the more efficient. Speed
+      comes first, then what reads well to people and agents alike.
+   5. Struct setters, caches and key-value stores keep `Get` and `Set`.
 6. **Mobile**, not "phone", in code and the docs (the user, 2026-11-07).
    "Phone" only where phone numbers are meant, and what goes with them, as
    text messages (SMS): `SUPPORT_PHONE`, "a verified phone number". Names

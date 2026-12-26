@@ -25,8 +25,8 @@ type RepliesRepoInterface interface {
 	// HiddenIDs returns the replies hidden from this post's thread.
 	HiddenIDs(rootID int64) ([]int64, error)
 
-	// SetHidden hides a reply from its thread, or shows it again.
-	SetHidden(rootID int64, reply *entities.AnahitaNode, hidden bool, by int64) error
+	// EditHidden hides a reply from its thread, or shows it again.
+	EditHidden(rootID int64, reply *entities.AnahitaNode, hidden bool, by int64) error
 
 	// HasReplies reports whether anything answers this node.
 	HasReplies(id int64) (bool, error)
@@ -140,9 +140,9 @@ SELECT ?, root.id, root.type, ?, ?, UTC_TIMESTAMP(), ?, UTC_TIMESTAMP(), ?
 FROM nodes root
 WHERE root.id = ?`
 
-// SetHidden removes any edge there is and, to hide, writes one. Doing both
+// EditHidden removes any edge there is and, to hide, writes one. Doing both
 // makes hiding twice the same as hiding once.
-func (r *repliesRepo) SetHidden(rootID int64, reply *entities.AnahitaNode, hidden bool, by int64) (err error) {
+func (r *repliesRepo) EditHidden(rootID int64, reply *entities.AnahitaNode, hidden bool, by int64) (err error) {
 	ctx, cancel := context.WithTimeout(context.Background(), purgeStatementTimeout)
 	defer cancel()
 

@@ -45,13 +45,13 @@ func TestPersonTypeIsChangedOnlyForAPersonHere(t *testing.T) {
 	if got, err := repo.PersonTypeOf(2); err != nil || got != "registered" {
 		t.Fatalf("Dax: %q, %v; want registered", got, err)
 	}
-	if changed, err := repo.SetPersonType(2, "registered", "administrator"); err != nil || !changed || typeOf(2) != "administrator" {
+	if changed, err := repo.EditPersonType(2, "registered", "administrator"); err != nil || !changed || typeOf(2) != "administrator" {
 		t.Fatalf("Dax made an administrator: changed %v, now %q, err %v", changed, typeOf(2), err)
 	}
 
 	// Judged as registered, but she is an administrator now: nothing is
 	// written on a decision about a type she no longer has.
-	if changed, err := repo.SetPersonType(2, "registered", "super-administrator"); err != nil || changed || typeOf(2) != "administrator" {
+	if changed, err := repo.EditPersonType(2, "registered", "super-administrator"); err != nil || changed || typeOf(2) != "administrator" {
 		t.Errorf("changed from a type she does not have: changed %v, now %q, err %v", changed, typeOf(2), err)
 	}
 
@@ -59,7 +59,7 @@ func TestPersonTypeIsChangedOnlyForAPersonHere(t *testing.T) {
 		if _, err := repo.PersonTypeOf(id); !errors.Is(err, ErrNotAPerson) {
 			t.Errorf("%s read as a person: err %v; want ErrNotAPerson", who, err)
 		}
-		if changed, _ := repo.SetPersonType(id, "registered", "administrator"); changed {
+		if changed, _ := repo.EditPersonType(id, "registered", "administrator"); changed {
 			t.Errorf("%s given a type", who)
 		}
 	}
@@ -68,7 +68,7 @@ func TestPersonTypeIsChangedOnlyForAPersonHere(t *testing.T) {
 	}
 
 	for _, wrong := range []string{"guest", "", "Administrator", "moderator"} {
-		if _, err := repo.SetPersonType(2, "administrator", wrong); !errors.Is(err, ErrNotAPersonType) {
+		if _, err := repo.EditPersonType(2, "administrator", wrong); !errors.Is(err, ErrNotAPersonType) {
 			t.Errorf("type %q: err %v; want ErrNotAPersonType", wrong, err)
 		}
 	}

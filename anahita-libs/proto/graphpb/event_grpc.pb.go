@@ -19,7 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	EventService_Save_FullMethodName           = "/graph.EventService/Save"
+	EventService_Edit_FullMethodName           = "/graph.EventService/Edit"
 	EventService_Read_FullMethodName           = "/graph.EventService/Read"
 	EventService_Rsvp_FullMethodName           = "/graph.EventService/Rsvp"
 	EventService_Cancel_FullMethodName         = "/graph.EventService/Cancel"
@@ -31,7 +31,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type EventServiceClient interface {
-	Save(ctx context.Context, in *EventSaveRequest, opts ...grpc.CallOption) (*EventSaveResponse, error)
+	Edit(ctx context.Context, in *EventEditRequest, opts ...grpc.CallOption) (*EventEditResponse, error)
 	Read(ctx context.Context, in *EventReadRequest, opts ...grpc.CallOption) (*EventReadResponse, error)
 	Rsvp(ctx context.Context, in *EventRsvpRequest, opts ...grpc.CallOption) (*EventRsvpResponse, error)
 	Cancel(ctx context.Context, in *EventCancelRequest, opts ...grpc.CallOption) (*EventCancelResponse, error)
@@ -47,10 +47,10 @@ func NewEventServiceClient(cc grpc.ClientConnInterface) EventServiceClient {
 	return &eventServiceClient{cc}
 }
 
-func (c *eventServiceClient) Save(ctx context.Context, in *EventSaveRequest, opts ...grpc.CallOption) (*EventSaveResponse, error) {
+func (c *eventServiceClient) Edit(ctx context.Context, in *EventEditRequest, opts ...grpc.CallOption) (*EventEditResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(EventSaveResponse)
-	err := c.cc.Invoke(ctx, EventService_Save_FullMethodName, in, out, cOpts...)
+	out := new(EventEditResponse)
+	err := c.cc.Invoke(ctx, EventService_Edit_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -111,7 +111,7 @@ func (c *eventServiceClient) AnnounceChange(ctx context.Context, in *EventAnnoun
 // All implementations must embed UnimplementedEventServiceServer
 // for forward compatibility.
 type EventServiceServer interface {
-	Save(context.Context, *EventSaveRequest) (*EventSaveResponse, error)
+	Edit(context.Context, *EventEditRequest) (*EventEditResponse, error)
 	Read(context.Context, *EventReadRequest) (*EventReadResponse, error)
 	Rsvp(context.Context, *EventRsvpRequest) (*EventRsvpResponse, error)
 	Cancel(context.Context, *EventCancelRequest) (*EventCancelResponse, error)
@@ -127,8 +127,8 @@ type EventServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedEventServiceServer struct{}
 
-func (UnimplementedEventServiceServer) Save(context.Context, *EventSaveRequest) (*EventSaveResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method Save not implemented")
+func (UnimplementedEventServiceServer) Edit(context.Context, *EventEditRequest) (*EventEditResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Edit not implemented")
 }
 func (UnimplementedEventServiceServer) Read(context.Context, *EventReadRequest) (*EventReadResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Read not implemented")
@@ -166,20 +166,20 @@ func RegisterEventServiceServer(s grpc.ServiceRegistrar, srv EventServiceServer)
 	s.RegisterService(&EventService_ServiceDesc, srv)
 }
 
-func _EventService_Save_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(EventSaveRequest)
+func _EventService_Edit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EventEditRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(EventServiceServer).Save(ctx, in)
+		return srv.(EventServiceServer).Edit(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: EventService_Save_FullMethodName,
+		FullMethod: EventService_Edit_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(EventServiceServer).Save(ctx, req.(*EventSaveRequest))
+		return srv.(EventServiceServer).Edit(ctx, req.(*EventEditRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -282,8 +282,8 @@ var EventService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*EventServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "Save",
-			Handler:    _EventService_Save_Handler,
+			MethodName: "Edit",
+			Handler:    _EventService_Edit_Handler,
 		},
 		{
 			MethodName: "Read",

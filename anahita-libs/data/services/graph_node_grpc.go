@@ -30,10 +30,10 @@ type GraphNodeGRPCInterface interface {
 	// what it is called there. Not access-checked.
 	ReadByURI(uri string) (*entities.AnahitaNode, error)
 
-	// UpsertRemote keeps a person or a note from another server: added if
+	// AddRemote keeps a person or a note from another server: added if
 	// its URI is new, brought up to date if it is known. It says whether it
 	// was new. The graph refuses anything else: see its nodes_remote.go.
-	UpsertRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error)
+	AddRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error)
 
 	// DeleteRemote takes away a note that came from another server, in the
 	// name of whoever it belongs to. It says whether there was one.
@@ -233,8 +233,8 @@ func (srv *GraphNodeGRPC) ReadByURI(uri string) (*entities.AnahitaNode, error) {
 	return grpcToGraphNode(resp.Node), nil
 }
 
-// UpsertRemote keeps a person or a note from another server
-func (srv *GraphNodeGRPC) UpsertRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error) {
+// AddRemote keeps a person or a note from another server
+func (srv *GraphNodeGRPC) AddRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return nil, false, err
@@ -243,7 +243,7 @@ func (srv *GraphNodeGRPC) UpsertRemote(node *entities.AnahitaNode) (*entities.An
 		return nil, false, nil
 	}
 
-	resp, err := client.UpsertRemote(context.Background(), &graphpb.NodeUpsertRemoteRequest{Node: NodeToGrpc(node)})
+	resp, err := client.AddRemote(context.Background(), &graphpb.NodeAddRemoteRequest{Node: NodeToGrpc(node)})
 	if err != nil {
 		return nil, false, err
 	}

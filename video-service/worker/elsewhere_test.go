@@ -60,7 +60,7 @@ func (f *fakeNodes) Read(id int64) (*entities.AnahitaNode, error) {
 	}
 	return nil, nil
 }
-func (f *fakeNodes) UpsertRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error) {
+func (f *fakeNodes) AddRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error) {
 	for id, post := range f.posts {
 		if post.URI == node.URI {
 			post.Meta = node.Meta

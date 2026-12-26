@@ -185,7 +185,7 @@ func (h *Handlers) Sweep(ctx context.Context, now time.Time) Swept {
 			// Gone altogether, with nothing left to describe them by.
 			// Their choice is put out, so that they are not looked at
 			// again.
-			err = h.Accounts.Set(id, false)
+			err = h.Accounts.EditEnabled(id, false)
 		} else {
 			err = h.leave(ctx, person)
 		}

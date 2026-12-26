@@ -26,7 +26,7 @@ func (h *actorHandler) restrictUnseen(actors []*entities.AnahitaNode, viewer *en
 		seen[id] = true
 	}
 
-	rels, err := h.env.Repos.SocialgraphRel.GetMany(ids, viewer.ID)
+	rels, err := h.env.Repos.SocialgraphRel.Browse(ids, viewer.ID)
 	if err != nil {
 		return nil, err
 	}

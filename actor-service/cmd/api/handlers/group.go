@@ -699,14 +699,14 @@ func (h *groupHandler) Archive(c echo.Context) error {
 	return c.NoContent(http.StatusOK)
 }
 
-// SetEnabled turns a group on or off. Reversible.
+// EditEnabled turns a group on or off. Reversible.
 //
 //	PATCH /groups/:id/enabled
 //
 // Administrators only — site administrators, not the group's. Disabling is a
 // moderation action taken against a group; archiving is what its own
 // administrators reach for when it is finished.
-func (h *groupHandler) SetEnabled(c echo.Context) error {
+func (h *groupHandler) EditEnabled(c echo.Context) error {
 	// ONE bind, into one struct carrying both the path parameter and the body.
 	//
 	// echo's Bind consumes the request body, so calling it twice leaves the
@@ -742,7 +742,7 @@ func (h *groupHandler) SetEnabled(c echo.Context) error {
 		return an_handlers.RefuseReason(c)
 	}
 
-	changed, err := h.Srv.ActorsGRPC.SetEnabled(actor.ID, *req.Enabled, viewer)
+	changed, err := h.Srv.ActorsGRPC.EditEnabled(actor.ID, *req.Enabled, viewer)
 	if err != nil {
 		log.Println("group set-enabled:", err)
 		return c.NoContent(http.StatusInternalServerError)
@@ -755,7 +755,7 @@ func (h *groupHandler) SetEnabled(c echo.Context) error {
 	return c.NoContent(http.StatusOK)
 }
 
-// SetFeatured features or unfeatures a group: the accounts onboarding offers
+// EditFeatured features or unfeatures a group: the accounts onboarding offers
 // a new member to follow.
 //
 //	PATCH /groups/:id/featured   { "featured": true | false }
@@ -766,7 +766,7 @@ func (h *groupHandler) SetEnabled(c echo.Context) error {
 // 200: changed
 // 204: already in that state
 // 409: featuring a group that is disabled, archived or deleted
-func (h *groupHandler) SetFeatured(c echo.Context) error {
+func (h *groupHandler) EditFeatured(c echo.Context) error {
 	// One bind, for the reason SetEnabled gives.
 	var req FeaturedRequest
 
@@ -792,7 +792,7 @@ func (h *groupHandler) SetFeatured(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 
-	changed, err := h.Srv.ActorsGRPC.SetFeatured(actor.ID, *req.Featured, viewer)
+	changed, err := h.Srv.ActorsGRPC.EditFeatured(actor.ID, *req.Featured, viewer)
 	if err != nil {
 		if services.IsNotFeaturable(err) {
 			return refuseNotFeaturable(c)

@@ -347,7 +347,7 @@ type fakeActors struct {
 	gone   map[int64]bool
 }
 
-func (f *fakeActors) SetEnabled(id int64, enabled bool, viewer *libs_entities.Viewer) (bool, error) {
+func (f *fakeActors) EditEnabled(id int64, enabled bool, viewer *libs_entities.Viewer) (bool, error) {
 	if f.gone[id] {
 		return false, nil
 	}

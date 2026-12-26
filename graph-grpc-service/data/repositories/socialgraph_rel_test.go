@@ -65,7 +65,7 @@ func TestHasAdminIsTrueWhenTheViewerAdministersTheActor(t *testing.T) {
 	// The question every consumer asks: may this VIEWER act on this ACTOR
 	// because they administer it. Actor first, viewer second — the same
 	// argument order group_access.go and person_access.go use.
-	rel, err := repo.GetOne(theGroup, adminPerson)
+	rel, err := repo.Read(theGroup, adminPerson)
 	if err != nil {
 		t.Fatalf("GetOne: %v", err)
 	}
@@ -78,7 +78,7 @@ func TestHasAdminIsTrueWhenTheViewerAdministersTheActor(t *testing.T) {
 
 	// And it must not be true for somebody unrelated, or it grants everything
 	// to everybody rather than nothing to anybody.
-	other, err := repo.GetOne(theGroup, bystander)
+	other, err := repo.Read(theGroup, bystander)
 	if err != nil {
 		t.Fatalf("GetOne bystander: %v", err)
 	}
@@ -88,7 +88,7 @@ func TestHasAdminIsTrueWhenTheViewerAdministersTheActor(t *testing.T) {
 
 	// The reverse relation must NOT read as true. A group does not administer
 	// a person, and reading the edge backwards is the bug this replaced.
-	reversed, err := repo.GetOne(adminPerson, theGroup)
+	reversed, err := repo.Read(adminPerson, theGroup)
 	if err != nil {
 		t.Fatalf("GetOne reversed: %v", err)
 	}

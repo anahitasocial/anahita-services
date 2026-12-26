@@ -147,7 +147,7 @@ func (h *Handlers) EditAliases(c echo.Context) error {
 		}
 	}
 
-	if err := h.Accounts.SetAliases(viewer.ID, uris); err != nil {
+	if err := h.Accounts.EditAliases(viewer.ID, uris); err != nil {
 		log.Println("aliases:", err)
 		return refuse(c, http.StatusInternalServerError, "unavailable")
 	}
@@ -262,7 +262,7 @@ func (h *Handlers) ComeBack(c echo.Context) error {
 	if account.MovedTo == "" {
 		return refuse(c, http.StatusConflict, "not_moved")
 	}
-	if err := h.Accounts.SetMoved(person.ID, ""); err != nil {
+	if err := h.Accounts.EditMoved(person.ID, ""); err != nil {
 		log.Println("coming back:", err)
 		return refuse(c, http.StatusInternalServerError, "unavailable")
 	}
@@ -282,7 +282,7 @@ func (h *Handlers) ComeBack(c echo.Context) error {
 // movedAway is the move itself, once it is allowed: kept, told, and the
 // followers here moved.
 func (h *Handlers) movedAway(ctx context.Context, person, newer *entities.AnahitaNode, newURI string) error {
-	if err := h.Accounts.SetMoved(person.ID, newURI); err != nil {
+	if err := h.Accounts.EditMoved(person.ID, newURI); err != nil {
 		return err
 	}
 	if err := h.pointTo(person, newer); err != nil {

@@ -2313,7 +2313,7 @@
         "tags": [
           "feed-service"
         ],
-        "x-handler": "feed/cmd/api/handlers.(*customFeedHandler).SetPins",
+        "x-handler": "feed/cmd/api/handlers.(*customFeedHandler).EditPins",
         "x-viewer": "signed_in"
       }
     },

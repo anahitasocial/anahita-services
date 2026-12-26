@@ -183,7 +183,7 @@ func (k *Keeper) DeletePictures(postID int64, now time.Time) (bool, error) {
 	if err := k.remark(post, &RemovedMedia{At: now.UTC(), Alts: alts}); err != nil {
 		return false, err
 	}
-	if _, err := k.PhotoFiles.SetPhotoFiles(post.ID, nil, nil); err != nil {
+	if _, err := k.PhotoFiles.EditPhotoFiles(post.ID, nil, nil); err != nil {
 		return false, err
 	}
 	k.DeletePostPictures(post, files)
@@ -199,7 +199,7 @@ func (k *Keeper) remark(post *entities.AnahitaNode, removed *RemovedMedia) error
 	update.Name, update.Body, update.Language, update.WebsiteURL = post.Name, post.Body, post.Language, post.WebsiteURL
 	update.Meta = WithMediaRemoved(post.Meta, removed)
 
-	_, _, err := k.Nodes.UpsertRemote(update)
+	_, _, err := k.Nodes.AddRemote(update)
 	return err
 }
 

@@ -145,7 +145,7 @@ func (h *oauthHandler) EditSigningKey(c echo.Context) error {
 		return stepUpRequired(c, err)
 	}
 
-	if err := h.Repos.OAuthSigningKeys.SetActive(existing.ID, *req.Active); err != nil {
+	if err := h.Repos.OAuthSigningKeys.EditActive(existing.ID, *req.Active); err != nil {
 		if errors.Is(err, repositories.ErrCannotDeactivateLastKey) {
 			return refuse(c, http.StatusConflict, "last_active_key",
 				"cannot deactivate the last active signing key")

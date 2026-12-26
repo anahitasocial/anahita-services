@@ -52,9 +52,9 @@ func (h *actorHandler) ReadRules(ctx context.Context, req *graphpb.RulesReadRequ
 	return response, nil
 }
 
-// SetRules replaces a profile's rules: at most ten, each a title of up to
+// EditRules replaces a profile's rules: at most ten, each a title of up to
 // 100 letters and a line of up to 300; blank ones are left out.
-func (h *actorHandler) SetRules(ctx context.Context, req *graphpb.RulesSetRequest) (*graphpb.RulesSetResponse, error) {
+func (h *actorHandler) EditRules(ctx context.Context, req *graphpb.RulesEditRequest) (*graphpb.RulesEditResponse, error) {
 	if req.GetProfileId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "a profile is required")
 	}
@@ -70,7 +70,7 @@ func (h *actorHandler) SetRules(ctx context.Context, req *graphpb.RulesSetReques
 		}
 		items = append(items, repositories.ProfileRule{Title: title, Body: body})
 	}
-	rules, err := h.env.Repos.ProfileRules.Set(req.ProfileId, items)
+	rules, err := h.env.Repos.ProfileRules.Edit(req.ProfileId, items)
 	if errors.Is(err, repositories.ErrTooManyRules) {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
@@ -85,7 +85,7 @@ func (h *actorHandler) SetRules(ctx context.Context, req *graphpb.RulesSetReques
 				map[string]any{"rules": len(items)})
 		}
 	}
-	return &graphpb.RulesSetResponse{Rules: rulesToGrpc(rules)}, nil
+	return &graphpb.RulesEditResponse{Rules: rulesToGrpc(rules)}, nil
 }
 
 // AgreeRules records the viewer agreeing to the version a profile's rules

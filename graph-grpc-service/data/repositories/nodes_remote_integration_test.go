@@ -48,7 +48,7 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 	}
 
 	// Somebody new is added, tidied, and open to read.
-	saved, created, err := repo.UpsertRemote(alice())
+	saved, created, err := repo.AddRemote(alice())
 	if err != nil || !created {
 		t.Fatalf("adding alice: %v (created %v)", err, created)
 	}
@@ -63,7 +63,7 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 	// Heard of again, she is the same node, brought up to date.
 	renamed := alice()
 	renamed.Name, renamed.Body, renamed.Alias = "Alice B.", "Grows more things.", "alice_b@mastodon.example"
-	again, created, err := repo.UpsertRemote(renamed)
+	again, created, err := repo.AddRemote(renamed)
 	if err != nil || created || again.ID != saved.ID {
 		t.Fatalf("alice again: %+v (created %v, %v)", again, created, err)
 	}
@@ -92,7 +92,7 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 			CreatedAt:    written,
 		}
 	}
-	kept, created, err := repo.UpsertRemote(note())
+	kept, created, err := repo.AddRemote(note())
 	if err != nil || !created {
 		t.Fatalf("adding her note: %v", err)
 	}
@@ -103,7 +103,7 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 
 	edited := note()
 	edited.Body = "First beans, at last."
-	if again, created, err := repo.UpsertRemote(edited); err != nil || created || again.ID != kept.ID || again.Body != "First beans, at last." || !again.CreatedAt.Equal(written) {
+	if again, created, err := repo.AddRemote(edited); err != nil || created || again.ID != kept.ID || again.Body != "First beans, at last." || !again.CreatedAt.Equal(written) {
 		t.Errorf("her note edited: %+v (created %v, %v)", again, created, err)
 	}
 
@@ -111,7 +111,7 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 	// is counted as quoted (roadmap row 156); taken out there, it is out here.
 	quoting := note()
 	quoting.URI, quoting.QuoteID = "https://mastodon.example/users/alice/statuses/3", 10
-	quote, _, err := repo.UpsertRemote(quoting)
+	quote, _, err := repo.AddRemote(quoting)
 	if err != nil || quote.QuoteID != 10 {
 		t.Fatalf("her quote: %+v (%v)", quote, err)
 	}
@@ -119,14 +119,14 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 		t.Errorf("Ana's note quoted %v times", ana)
 	}
 	quoting.QuoteID = 0
-	if unquoted, _, err := repo.UpsertRemote(quoting); err != nil || unquoted.QuoteID != 0 {
+	if unquoted, _, err := repo.AddRemote(quoting); err != nil || unquoted.QuoteID != 0 {
 		t.Errorf("her quote, its quote taken out: %+v (%v)", unquoted, err)
 	}
 
 	// A note that says it is from the future is from now.
 	early := note()
 	early.URI, early.CreatedAt = "https://mastodon.example/users/alice/statuses/2", time.Now().Add(48*time.Hour)
-	if kept, _, err := repo.UpsertRemote(early); err != nil || kept.CreatedAt.After(time.Now().Add(time.Minute)) {
+	if kept, _, err := repo.AddRemote(early); err != nil || kept.CreatedAt.After(time.Now().Add(time.Minute)) {
 		t.Errorf("a note from the future was dated %v (%v)", kept.CreatedAt, err)
 	}
 
@@ -160,7 +160,7 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 	for name, c := range refused {
 		node := c.of()
 		c.change(node)
-		if _, _, err := repo.UpsertRemote(node); !errors.Is(err, c.want) {
+		if _, _, err := repo.AddRemote(node); !errors.Is(err, c.want) {
 			t.Errorf("%s: got %v, want %v", name, err, c.want)
 		}
 	}
@@ -168,13 +168,13 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 	// A note cannot be moved to somebody else by sending it again as theirs.
 	bob := alice()
 	bob.URI, bob.Alias, bob.Name = "https://mastodon.example/users/bob", "bob@mastodon.example", "Bob"
-	bobSaved, _, err := repo.UpsertRemote(bob)
+	bobSaved, _, err := repo.AddRemote(bob)
 	if err != nil {
 		t.Fatal(err)
 	}
 	stolen := note()
 	stolen.OwnerID = bobSaved.ID
-	if _, _, err := repo.UpsertRemote(stolen); !errors.Is(err, ErrRemoteMismatch) {
+	if _, _, err := repo.AddRemote(stolen); !errors.Is(err, ErrRemoteMismatch) {
 		t.Errorf("a note was taken by somebody else: %v", err)
 	}
 
@@ -201,12 +201,12 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 		reply.RootID = 999
 		return reply
 	}
-	first, created, err := repo.UpsertRemote(answer("https://mastodon.example/users/alice/statuses/21", 10))
+	first, created, err := repo.AddRemote(answer("https://mastodon.example/users/alice/statuses/21", 10))
 	if err != nil || !created || first.ParentID != 10 || first.RootID != 10 || first.Access != "" || first.OwnerID != saved.ID {
 		t.Fatalf("her reply was kept as %+v (%v)", first, err)
 	}
 	// And one that answers her own reply: in the same thread, under hers.
-	second, _, err := repo.UpsertRemote(answer("https://mastodon.example/users/alice/statuses/22", first.ID))
+	second, _, err := repo.AddRemote(answer("https://mastodon.example/users/alice/statuses/22", first.ID))
 	if err != nil || second.ParentID != first.ID || second.RootID != 10 {
 		t.Fatalf("her reply to her reply was kept as %+v (%v)", second, err)
 	}
@@ -224,7 +224,7 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 	// Sent again as an answer to something else, it stays where it is.
 	moved := answer(second.URI, 10)
 	moved.Body = "Mine are up too, at last."
-	if again, created, err := repo.UpsertRemote(moved); err != nil || created || again.ParentID != first.ID || again.Body != "Mine are up too, at last." {
+	if again, created, err := repo.AddRemote(moved); err != nil || created || again.ParentID != first.ID || again.Body != "Mine are up too, at last." {
 		t.Errorf("a reply sent again: %+v (created %v, %v)", again, created, err)
 	}
 
@@ -234,7 +234,7 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, parent := range map[string]int64{"nothing there": 424242, "a person": 1, "a post that is disabled": 911} {
-		if _, _, err := repo.UpsertRemote(answer("https://mastodon.example/users/alice/statuses/29", parent)); !errors.Is(err, ErrRemoteParent) {
+		if _, _, err := repo.AddRemote(answer("https://mastodon.example/users/alice/statuses/29", parent)); !errors.Is(err, ErrRemoteParent) {
 			t.Errorf("answering %s: %v", name, err)
 		}
 	}
@@ -261,7 +261,7 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 		t.Errorf("after: hers %q (removed %v), Ana's %q", emptied, removed, answerIs)
 	}
 	// It cannot be answered again, and Ana's answer going lets it go too.
-	if _, _, err := repo.UpsertRemote(answer("https://mastodon.example/users/alice/statuses/30", second.ID)); !errors.Is(err, ErrRemoteParent) {
+	if _, _, err := repo.AddRemote(answer("https://mastodon.example/users/alice/statuses/30", second.ID)); !errors.Is(err, ErrRemoteParent) {
 		t.Errorf("answering what was taken away: %v", err)
 	}
 	if _, err := db.Exec(`DELETE FROM nodes WHERE id = 100920`); err != nil {
@@ -282,7 +282,7 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 	withPictures.Type = constants.NodeMediumPhotoEntityType
 	withPictures.URI = "https://mastodon.example/users/alice/statuses/40"
 	withPictures.Body = ""
-	photo, created, err := repo.UpsertRemote(withPictures)
+	photo, created, err := repo.AddRemote(withPictures)
 	if err != nil || !created || photo.Type != constants.NodeMediumPhotoEntityType || photo.Service != "photo-service" || photo.OwnerID != saved.ID {
 		t.Fatalf("her photo post was kept as %+v (%v)", photo, err)
 	}
@@ -300,7 +300,7 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 	article := note()
 	article.Type = "node.medium.text-service.article.v1"
 	article.URI = "https://mastodon.example/users/alice/statuses/41"
-	if _, _, err := repo.UpsertRemote(article); !errors.Is(err, ErrRemoteType) {
+	if _, _, err := repo.AddRemote(article); !errors.Is(err, ErrRemoteType) {
 		t.Errorf("an article from another server: %v", err)
 	}
 
@@ -338,7 +338,7 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 
 	// Her account closed there: she goes, with what she posted and every
 	// follow that touched her. Nobody made here goes with her.
-	if _, _, err := repo.UpsertRemote(note()); err != nil {
+	if _, _, err := repo.AddRemote(note()); err != nil {
 		t.Fatal(err)
 	}
 	for _, edge := range []string{
@@ -368,7 +368,7 @@ func TestWhatIsKeptFromAnotherServer(t *testing.T) {
 	}
 
 	// Somebody on Bluesky, under an at:// URI.
-	carol, created, err := repo.UpsertRemote(&entities.AnahitaNode{
+	carol, created, err := repo.AddRemote(&entities.AnahitaNode{
 		Type:         constants.NodeActorATProtoPersonEntityType,
 		URI:          "at://did:plc:ewvi7nxzyoun6zhxrhs64oiz",
 		OriginDomain: "bsky.social",
@@ -400,7 +400,7 @@ func TestAGroupOfAnotherServerOwnsWhatItRepeats(t *testing.T) {
 	}
 	repo := NewNodesRepo(db)
 
-	group, created, err := repo.UpsertRemote(&entities.AnahitaNode{
+	group, created, err := repo.AddRemote(&entities.AnahitaNode{
 		Type:         constants.NodeActorActivityPubGroupEntityType,
 		URI:          "https://lemmy.example/c/rust",
 		OriginDomain: "lemmy.example",
@@ -411,7 +411,7 @@ func TestAGroupOfAnotherServerOwnsWhatItRepeats(t *testing.T) {
 		t.Fatalf("keeping the group: %+v (created %v, %v)", group, created, err)
 	}
 
-	bob, _, err := repo.UpsertRemote(&entities.AnahitaNode{
+	bob, _, err := repo.AddRemote(&entities.AnahitaNode{
 		Type:         constants.NodeActorActivityPubPersonEntityType,
 		URI:          "https://pixelfed.example/users/bob",
 		OriginDomain: "pixelfed.example",
@@ -435,7 +435,7 @@ func TestAGroupOfAnotherServerOwnsWhatItRepeats(t *testing.T) {
 	}
 
 	// Kept on the group, written by bob.
-	saved, created, err := repo.UpsertRemote(post(group.ID, bob.ID))
+	saved, created, err := repo.AddRemote(post(group.ID, bob.ID))
 	if err != nil || !created {
 		t.Fatalf("keeping the post: %+v (created %v, %v)", saved, created, err)
 	}
@@ -448,7 +448,7 @@ func TestAGroupOfAnotherServerOwnsWhatItRepeats(t *testing.T) {
 	for i, author := range []int64{0, group.ID, 1} {
 		refused := post(group.ID, author)
 		refused.URI = fmt.Sprintf("https://pixelfed.example/p/refused-%d", i)
-		if _, _, err := repo.UpsertRemote(refused); !errors.Is(err, ErrRemoteAuthor) {
+		if _, _, err := repo.AddRemote(refused); !errors.Is(err, ErrRemoteAuthor) {
 			t.Errorf("written by %d: got %v, want %v", author, err, ErrRemoteAuthor)
 		}
 	}
@@ -484,7 +484,7 @@ func TestAGroupHereOwnsWhatIsPostedInItFromElsewhere(t *testing.T) {
 	}
 	repo := NewNodesRepo(db)
 
-	amos, _, err := repo.UpsertRemote(&entities.AnahitaNode{
+	amos, _, err := repo.AddRemote(&entities.AnahitaNode{
 		Type:         constants.NodeActorActivityPubPersonEntityType,
 		URI:          "https://lemmy.example/u/amos",
 		OriginDomain: "lemmy.example",
@@ -506,15 +506,15 @@ func TestAGroupHereOwnsWhatIsPostedInItFromElsewhere(t *testing.T) {
 		}
 	}
 
-	saved, created, err := repo.UpsertRemote(post("https://lemmy.example/post/1", 2, amos.ID))
+	saved, created, err := repo.AddRemote(post("https://lemmy.example/post/1", 2, amos.ID))
 	if err != nil || !created || saved.OwnerID != 2 || saved.OwnerType != constants.NodeActorGroupEntityType || saved.CreatedBy != amos.ID {
 		t.Fatalf("kept as %+v (created %v, %v); want Bajor's, written by amos", saved, created, err)
 	}
 	// Not written by somebody here, and not on a person here.
-	if _, _, err := repo.UpsertRemote(post("https://lemmy.example/post/2", 2, 1)); !errors.Is(err, ErrRemoteAuthor) {
+	if _, _, err := repo.AddRemote(post("https://lemmy.example/post/2", 2, 1)); !errors.Is(err, ErrRemoteAuthor) {
 		t.Errorf("written by kira: %v, want %v", err, ErrRemoteAuthor)
 	}
-	if _, _, err := repo.UpsertRemote(post("https://lemmy.example/post/3", 1, amos.ID)); !errors.Is(err, ErrRemoteOwner) {
+	if _, _, err := repo.AddRemote(post("https://lemmy.example/post/3", 1, amos.ID)); !errors.Is(err, ErrRemoteOwner) {
 		t.Errorf("on kira's profile: %v, want %v", err, ErrRemoteOwner)
 	}
 
@@ -544,7 +544,7 @@ func TestAGroupPostedInHereKeepsItsNodeWhenItGoes(t *testing.T) {
 	repo := NewNodesRepo(db)
 
 	keepGroup := func(name string) *entities.AnahitaNode {
-		group, _, err := repo.UpsertRemote(&entities.AnahitaNode{
+		group, _, err := repo.AddRemote(&entities.AnahitaNode{
 			Type:         constants.NodeActorActivityPubGroupEntityType,
 			URI:          "https://lemmy.example/c/" + name,
 			OriginDomain: "lemmy.example",
@@ -593,7 +593,7 @@ func TestAGroupPostedInHereKeepsItsNodeWhenItGoes(t *testing.T) {
 	}
 	// Somebody of another server who posted in a group here, and in rust,
 	// kept on each and written by them: their posts go with them.
-	bob, _, err := repo.UpsertRemote(&entities.AnahitaNode{
+	bob, _, err := repo.AddRemote(&entities.AnahitaNode{
 		Type:         constants.NodeActorActivityPubPersonEntityType,
 		URI:          "https://pixelfed.example/users/bob",
 		OriginDomain: "pixelfed.example",
@@ -627,7 +627,7 @@ func TestAGroupPostedInHereKeepsItsNodeWhenItGoes(t *testing.T) {
 	// Cy's post in the group here, which Ana answered, and Cy's reply
 	// under it, and Cy's own post nobody answered: the answered one is
 	// emptied and kept, with Cy, for Ana's answer; the rest go.
-	cy, _, err := repo.UpsertRemote(&entities.AnahitaNode{
+	cy, _, err := repo.AddRemote(&entities.AnahitaNode{
 		Type:         constants.NodeActorActivityPubPersonEntityType,
 		URI:          "https://pixelfed.example/users/cy",
 		OriginDomain: "pixelfed.example",
@@ -715,22 +715,22 @@ func TestAnEventOfAnotherServer(t *testing.T) {
 		}
 	}
 
-	kept, created, err := repo.UpsertRemote(sent(starts))
+	kept, created, err := repo.AddRemote(sent(starts))
 	if err != nil || !created || kept.Alias != "" || !kept.IsRemote() || !kept.StartsAt.Equal(starts) || !kept.EndsAt.Equal(starts.Add(3*time.Hour)) {
 		t.Fatalf("keeping it: %+v (created %v, %v)", kept, created, err)
 	}
 	later := starts.Add(time.Hour)
-	again, created, err := repo.UpsertRemote(sent(later))
+	again, created, err := repo.AddRemote(sent(later))
 	if err != nil || created || again.ID != kept.ID || !again.StartsAt.Equal(later) {
 		t.Errorf("moved: %+v (created %v, %v)", again, created, err)
 	}
 	ends := sent(starts)
 	ends.EndsAt = starts.Add(-time.Hour)
-	if _, _, err := repo.UpsertRemote(ends); !errors.Is(err, ErrRemoteEvent) {
+	if _, _, err := repo.AddRemote(ends); !errors.Is(err, ErrRemoteEvent) {
 		t.Errorf("one that ends before it starts: %v", err)
 	}
 
-	if err := events.Save(&EventDetails{NodeID: kept.ID, TimezoneName: "Europe/Paris"}); err != nil {
+	if err := events.Edit(&EventDetails{NodeID: kept.ID, TimezoneName: "Europe/Paris"}); err != nil {
 		t.Fatal(err)
 	}
 	if got, err := events.Rsvp(kept.ID, 1, constants.EventRsvpGoing); err != nil || got != constants.EventRsvpSaved {
@@ -754,14 +754,14 @@ func TestAnEventOfAnotherServer(t *testing.T) {
 
 	// Its organiser removed (refused here, say): their events go with
 	// them, and Ana, who answered one, is among those to put right.
-	naomi, _, err := repo.UpsertRemote(&entities.AnahitaNode{
+	naomi, _, err := repo.AddRemote(&entities.AnahitaNode{
 		Type: constants.NodeActorActivityPubPersonEntityType, URI: "https://friendica.example/profile/naomi",
 		OriginDomain: "friendica.example", Name: "Naomi", Alias: "naomi@friendica.example",
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	dinner, _, err := repo.UpsertRemote(sent(starts))
+	dinner, _, err := repo.AddRemote(sent(starts))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -769,7 +769,7 @@ func TestAnEventOfAnotherServer(t *testing.T) {
 		VALUES (?,?,?,?,?,NOW(),NOW())`, constants.EdgeActorHostEntityType, naomi.ID, naomi.Type, dinner.ID, dinner.Type); err != nil {
 		t.Fatal(err)
 	}
-	if err := events.Save(&EventDetails{NodeID: dinner.ID}); err != nil {
+	if err := events.Edit(&EventDetails{NodeID: dinner.ID}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := events.Rsvp(dinner.ID, 1, constants.EventRsvpGoing); err != nil {

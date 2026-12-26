@@ -37,7 +37,7 @@ func newTransfers(t *testing.T) *fakeTransfers {
 	return f
 }
 
-func (f *fakeTransfers) FetchURL(key string) (string, error) {
+func (f *fakeTransfers) DownloadURL(key string) (string, error) {
 	f.asked = append(f.asked, key)
 	return f.server.URL + "/" + key, nil
 }

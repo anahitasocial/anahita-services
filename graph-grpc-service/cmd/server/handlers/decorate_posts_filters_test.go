@@ -18,7 +18,7 @@ func (f *fakeWordFilterRepo) Read(personID int64) ([]entities.WordFilter, error)
 	return f.filters, nil
 }
 
-func (f *fakeWordFilterRepo) Save(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error) {
+func (f *fakeWordFilterRepo) Edit(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error) {
 	return filters, nil
 }
 

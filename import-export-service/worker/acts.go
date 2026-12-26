@@ -255,7 +255,7 @@ func (g *GraphActs) Save(person *entities.Viewer, post *entities.AnahitaNode) (s
 	if !permissions.CanReadByID(g.Nodes, post.ID, person) {
 		return repositories.LineFailed, ReasonNotAllowed
 	}
-	if err := g.Media.SetSaved(post.ID, true, person); err != nil {
+	if err := g.Media.EditSaved(post.ID, true, person); err != nil {
 		log.Println("import worker: saving:", err)
 		return repositories.LineFailed, ReasonFailed
 	}

@@ -1675,7 +1675,7 @@ const file_proto_filepb_file_proto_rawDesc = "" +
 	"\vPingRequest\x12\x18\n" +
 	"\amessage\x18\x01 \x01(\tR\amessage\"(\n" +
 	"\fPingResponse\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage2\xc2\a\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage2\xc6\a\n" +
 	"\vFileService\x12/\n" +
 	"\x04Read\x12\x11.file.ReadRequest\x1a\x12.file.ReadResponse\"\x00\x12/\n" +
 	"\x04Edit\x12\x11.file.EditRequest\x1a\x12.file.EditResponse\"\x00\x12,\n" +
@@ -1688,9 +1688,9 @@ const file_proto_filepb_file_proto_rawDesc = "" +
 	"\vUploadParts\x12\x18.file.UploadPartsRequest\x1a\x19.file.UploadPartsResponse\"\x00\x12M\n" +
 	"\x0eUploadComplete\x12\x1b.file.UploadCompleteRequest\x1a\x1c.file.UploadCompleteResponse\"\x00\x12D\n" +
 	"\vUploadAbort\x12\x18.file.UploadAbortRequest\x1a\x19.file.UploadAbortResponse\"\x00\x12/\n" +
-	"\x04Stat\x12\x11.file.StatRequest\x1a\x12.file.StatResponse\"\x00\x12;\n" +
-	"\bFetchURL\x12\x15.file.TransferRequest\x1a\x16.file.TransferResponse\"\x00\x12;\n" +
-	"\bStoreURL\x12\x15.file.TransferRequest\x1a\x16.file.TransferResponse\"\x00\x125\n" +
+	"\x04Stat\x12\x11.file.StatRequest\x1a\x12.file.StatResponse\"\x00\x12>\n" +
+	"\vDownloadURL\x12\x15.file.TransferRequest\x1a\x16.file.TransferResponse\"\x00\x12<\n" +
+	"\tUploadURL\x12\x15.file.TransferRequest\x1a\x16.file.TransferResponse\"\x00\x125\n" +
 	"\x06Browse\x12\x13.file.BrowseRequest\x1a\x14.file.BrowseResponse\"\x00\x12/\n" +
 	"\x04Ping\x12\x11.file.PingRequest\x1a\x12.file.PingResponse\"\x00B\tZ\a/filepbb\x06proto3"
 
@@ -1760,8 +1760,8 @@ var file_proto_filepb_file_proto_depIdxs = []int32{
 	19, // 15: file.FileService.UploadComplete:input_type -> file.UploadCompleteRequest
 	21, // 16: file.FileService.UploadAbort:input_type -> file.UploadAbortRequest
 	23, // 17: file.FileService.Stat:input_type -> file.StatRequest
-	25, // 18: file.FileService.FetchURL:input_type -> file.TransferRequest
-	25, // 19: file.FileService.StoreURL:input_type -> file.TransferRequest
+	25, // 18: file.FileService.DownloadURL:input_type -> file.TransferRequest
+	25, // 19: file.FileService.UploadURL:input_type -> file.TransferRequest
 	27, // 20: file.FileService.Browse:input_type -> file.BrowseRequest
 	30, // 21: file.FileService.Ping:input_type -> file.PingRequest
 	2,  // 22: file.FileService.Read:output_type -> file.ReadResponse
@@ -1776,8 +1776,8 @@ var file_proto_filepb_file_proto_depIdxs = []int32{
 	20, // 31: file.FileService.UploadComplete:output_type -> file.UploadCompleteResponse
 	22, // 32: file.FileService.UploadAbort:output_type -> file.UploadAbortResponse
 	24, // 33: file.FileService.Stat:output_type -> file.StatResponse
-	26, // 34: file.FileService.FetchURL:output_type -> file.TransferResponse
-	26, // 35: file.FileService.StoreURL:output_type -> file.TransferResponse
+	26, // 34: file.FileService.DownloadURL:output_type -> file.TransferResponse
+	26, // 35: file.FileService.UploadURL:output_type -> file.TransferResponse
 	29, // 36: file.FileService.Browse:output_type -> file.BrowseResponse
 	31, // 37: file.FileService.Ping:output_type -> file.PingResponse
 	22, // [22:38] is the sub-list for method output_type

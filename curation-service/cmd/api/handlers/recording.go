@@ -231,8 +231,8 @@ func nextGathering(way string, now, until time.Time) time.Time {
 	return next
 }
 
-// GetRecordingLimits says what the server allows a recording.
-func (h *CollectionHandler) GetRecordingLimits(c echo.Context) error {
+// ReadRecordingLimits says what the server allows a recording.
+func (h *CollectionHandler) ReadRecordingLimits(c echo.Context) error {
 	if !h.kind.Dated {
 		return c.NoContent(http.StatusNotFound)
 	}

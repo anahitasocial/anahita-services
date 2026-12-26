@@ -376,7 +376,7 @@ func TestCountsAreOfWhatIsThereAndNotHidden(t *testing.T) {
 		hidden bool
 		want   int
 	}{{true, 1}, {true, 1}, {false, 2}} {
-		if err := repo.SetHidden(rootPublic, bob, step.hidden, replyAlice); err != nil {
+		if err := repo.EditHidden(rootPublic, bob, step.hidden, replyAlice); err != nil {
 			t.Fatal(err)
 		}
 		if err := repo.Recount(rootPublic, 0); err != nil {
@@ -388,7 +388,7 @@ func TestCountsAreOfWhatIsThereAndNotHidden(t *testing.T) {
 	}
 
 	// What is hidden is what was hidden and what the blocked person wrote.
-	if err := repo.SetHidden(rootPublic, bob, true, replyAlice); err != nil {
+	if err := repo.EditHidden(rootPublic, bob, true, replyAlice); err != nil {
 		t.Fatal(err)
 	}
 	hidden, err := repo.HiddenIDs(rootPublic)

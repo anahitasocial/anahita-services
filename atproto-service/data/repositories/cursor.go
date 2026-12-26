@@ -14,8 +14,8 @@ type CursorInterface interface {
 	// Read is the time of the last thing dealt with, in microseconds, or
 	// 0 when nothing has been.
 	Read() (int64, error)
-	// Save keeps it, never moving it back.
-	Save(timeUS int64) error
+	// Edit keeps it, never moving it back.
+	Edit(timeUS int64) error
 }
 
 type Cursor struct {
@@ -64,7 +64,7 @@ ON DUPLICATE KEY UPDATE
     time_us = GREATEST(time_us, VALUES(time_us)),
     updated_at = VALUES(updated_at)`
 
-func (repo *Cursor) Save(timeUS int64) error {
+func (repo *Cursor) Edit(timeUS int64) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 

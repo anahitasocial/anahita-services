@@ -395,10 +395,10 @@ func TestAKindTurnedOffIsNotMade(t *testing.T) {
 		return n
 	}
 
-	if err := repo.SetTopic(1, "likes", false); err != nil {
+	if err := repo.EditTopic(1, "likes", false); err != nil {
 		t.Fatal(err)
 	}
-	if err := repo.SetTopic(1, "likes", false); err != nil { // twice is once
+	if err := repo.EditTopic(1, "likes", false); err != nil { // twice is once
 		t.Fatal(err)
 	}
 	if id, err := repo.Add(like(1, 2)); err != nil || id != 0 {
@@ -412,7 +412,7 @@ func TestAKindTurnedOffIsNotMade(t *testing.T) {
 		t.Errorf("off: %v, %v; want [likes]", off, err)
 	}
 
-	if err := repo.SetTopic(1, "likes", true); err != nil {
+	if err := repo.EditTopic(1, "likes", true); err != nil {
 		t.Fatal(err)
 	}
 	if id, err := repo.Add(like(1, 3)); err != nil || id == 0 {

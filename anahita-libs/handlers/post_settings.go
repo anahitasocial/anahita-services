@@ -350,7 +350,7 @@ func (s PostSettings) setPinned(c echo.Context, pinned bool) error {
 		return c.NoContent(http.StatusForbidden)
 	}
 
-	if err := s.Media.SetPinned(post.ID, pinned, viewer); err != nil {
+	if err := s.Media.EditPinned(post.ID, pinned, viewer); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}

@@ -39,8 +39,8 @@ type Rules struct {
 	AgreedVersion int64 `json:"agreed_version"`
 }
 
-// RulesSetRequest is a profile's rules as they are to be from now on.
-type RulesSetRequest struct {
+// RulesEditRequest is a profile's rules as they are to be from now on.
+type RulesEditRequest struct {
 	ID    int64  `param:"id"`
 	Items []Rule `json:"items" validate:"max=10,dive"`
 }
@@ -95,12 +95,12 @@ func (h *groupHandler) ReadRules(c echo.Context) error {
 	return c.JSON(http.StatusOK, rulesFromGrpc(read.GetRules(), read.GetAgreedVersion()))
 }
 
-// SetRules replaces a profile's rules, for its administrators: whoever may
+// EditRules replaces a profile's rules, for its administrators: whoever may
 // change the profile. An empty list takes them away.
 //
 //	PUT /groups/:id/rules, PUT /events/:id/rules
-func (h *groupHandler) SetRules(c echo.Context) error {
-	req := &RulesSetRequest{}
+func (h *groupHandler) EditRules(c echo.Context) error {
+	req := &RulesEditRequest{}
 	viewer := getViewer(c)
 	if err := c.Bind(req); err != nil {
 		return c.NoContent(http.StatusBadRequest)
@@ -117,7 +117,7 @@ func (h *groupHandler) SetRules(c echo.Context) error {
 	for _, item := range req.Items {
 		items = append(items, &graphpb.ProfileRule{Title: item.Title, Body: item.Body})
 	}
-	set, err := h.Srv.ActorsGRPC.SetRules(actor.ID, items, viewer)
+	set, err := h.Srv.ActorsGRPC.EditRules(actor.ID, items, viewer)
 	if status.Code(err) == codes.InvalidArgument {
 		return c.JSON(http.StatusBadRequest, responses.Refusal{Error: "rules_invalid"})
 	}

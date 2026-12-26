@@ -143,7 +143,7 @@ func (h *personHandler) editWordFilter(c echo.Context, adding bool) error {
 	} else {
 		filters[at] = filter
 	}
-	if _, err := h.Srv.ActorsGRPC.SaveWordFilters(viewer.ID, filters); err != nil {
+	if _, err := h.Srv.ActorsGRPC.EditWordFilters(viewer.ID, filters); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
@@ -175,7 +175,7 @@ func (h *personHandler) DeleteWordFilter(c echo.Context) error {
 	if at < 0 {
 		return c.NoContent(http.StatusNotFound)
 	}
-	if _, err := h.Srv.ActorsGRPC.SaveWordFilters(viewer.ID, slices.Delete(filters, at, at+1)); err != nil {
+	if _, err := h.Srv.ActorsGRPC.EditWordFilters(viewer.ID, slices.Delete(filters, at, at+1)); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
@@ -236,7 +236,7 @@ func (h *personHandler) editWordFilterPost(c echo.Context, adding bool) error {
 		}
 	}
 
-	if _, err := h.Srv.ActorsGRPC.SaveWordFilters(viewer.ID, filters); err != nil {
+	if _, err := h.Srv.ActorsGRPC.EditWordFilters(viewer.ID, filters); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}

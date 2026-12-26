@@ -469,14 +469,14 @@ func TestPreferencesAndDismissalsAreKept(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if list, _ := repos.Dismissals.List(viewer); len(list) != 2 {
+	if list, _ := repos.Dismissals.Browse(viewer); len(list) != 2 {
 		t.Errorf("turned down: %v", list)
 	}
 	found, _ := repos.Signals.Find(viewer, constants.KindPerson, true, false, time.Now())
 	if hitFor(found[constants.ReasonFollowedByLeaders], friendD) != nil {
 		t.Errorf("D is still suggested after being turned down")
 	}
-	if err := repos.Dismissals.Remove(viewer, friendD); err != nil {
+	if err := repos.Dismissals.Delete(viewer, friendD); err != nil {
 		t.Fatal(err)
 	}
 	found, _ = repos.Signals.Find(viewer, constants.KindPerson, true, false, time.Now())
@@ -491,7 +491,7 @@ func TestPreferencesAndDismissalsAreKept(t *testing.T) {
 	if err := repos.Preferences.Forget(viewer); err != nil {
 		t.Fatal(err)
 	}
-	if list, _ := repos.Dismissals.List(viewer); len(list) != 0 {
+	if list, _ := repos.Dismissals.Browse(viewer); len(list) != 0 {
 		t.Errorf("still turned down after they were removed: %v", list)
 	}
 	if read, _ := repos.Preferences.Read(viewer); !reflect.DeepEqual(read, DefaultPreferences()) {

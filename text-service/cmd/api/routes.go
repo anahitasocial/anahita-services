@@ -63,14 +63,14 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 func (r *Routes) bookmarksRoutes(api *apidoc.Router, d postDocs) {
 	bookmarks := api.Group("bookmarks", r.authorize)
 
-	bookmarks.GET("/", r.handler.Note.Saved).
+	bookmarks.GET("/", r.handler.Bookmark.Browse).
 		Summary("The viewer's saved posts").
 		Describe("Of any kind, the most lately saved first.").
 		Viewer(apidoc.SignedIn).
 		Takes(&handlers.SavedBrowseRequest{Limit: 20}).
 		Sends(http.StatusOK, responses.List[*responses.MediumNodeItem]{})
 
-	bookmarks.PUT("/:id", r.handler.Note.Save).With(d.save("Save a post"))
+	bookmarks.PUT("/:id", r.handler.Bookmark.Add).With(d.save("Save a post"))
 
-	bookmarks.DELETE("/:id", r.handler.Note.Unsave).With(d.save("Unsave a post"))
+	bookmarks.DELETE("/:id", r.handler.Bookmark.Delete).With(d.save("Unsave a post"))
 }

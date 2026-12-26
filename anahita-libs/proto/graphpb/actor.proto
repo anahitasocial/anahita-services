@@ -319,13 +319,13 @@ message ActorUnarchiveResponse {
 //
 // Its own RPC rather than a field on Edit, because `enabled` was carrying
 // three meanings at once and this is the one that is genuinely a switch.
-message ActorSetEnabledRequest {
+message ActorEditEnabledRequest {
     int64 id = 1;
     bool enabled = 2;
     Viewer viewer = 3;
 }
 
-message ActorSetEnabledResponse {
+message ActorEditEnabledResponse {
     // False when nothing changed — already in that state, or deleted.
     bool changed = 1;
 }
@@ -341,13 +341,13 @@ message ActorSetEnabledResponse {
 // (refused with "own_person_type"), so the last super administrator can never
 // be demoted, there being nobody else who may. Only a person here, not
 // deleted, can be changed (refused with "not_a_person").
-message ActorSetPersonTypeRequest {
+message ActorEditPersonTypeRequest {
     int64 id = 1;
     string person_type = 2;
     Viewer viewer = 3;
 }
 
-message ActorSetPersonTypeResponse {
+message ActorEditPersonTypeResponse {
     // False when nothing changed: already of that type.
     bool changed = 1;
     // The type before, whether or not it changed.
@@ -365,7 +365,7 @@ message ActorSetPersonTypeResponse {
 //
 // A disabled, archived or deleted actor cannot be featured, and the refusal is
 // an error carrying "not_featurable" so the caller can answer 409.
-message ActorSetFeaturedRequest {
+message ActorEditFeaturedRequest {
     int64 id = 1;
     bool featured = 2;
     Viewer viewer = 3;
@@ -373,12 +373,12 @@ message ActorSetFeaturedRequest {
 
 // Whether a profile chose to be discovered (roadmap row 185 of
 // anahita-web), set by itself: the Fediverse setting of a person here.
-message ActorSetDiscoverableRequest {
+message ActorEditDiscoverableRequest {
     int64 id = 1;
     bool discoverable = 2;
 }
 
-message ActorSetDiscoverableResponse {
+message ActorEditDiscoverableResponse {
     bool changed = 1;
 }
 
@@ -387,7 +387,7 @@ message ActorSetDiscoverableResponse {
 // empty domain, when it is taken off or lapses. Not a field of Edit, which
 // writes the whole profile from what it is handed: a profile does not say
 // it is verified, its proof does. Who may is the caller's to decide.
-message ActorSetVerifiedDomainRequest {
+message ActorEditVerifiedDomainRequest {
     int64 id = 1;
     string domain = 2;
     // Why, from the daily look at every proof: "lapsed", the domain gone a
@@ -398,11 +398,11 @@ message ActorSetVerifiedDomainRequest {
     string reason = 3;
 }
 
-message ActorSetVerifiedDomainResponse {
+message ActorEditVerifiedDomainResponse {
     bool changed = 1;
 }
 
-message ActorSetFeaturedResponse {
+message ActorEditFeaturedResponse {
     // False when nothing changed — already featured, or already not.
     bool changed = 1;
 }
@@ -464,13 +464,13 @@ message RulesReadResponse {
 
 // The rules as they are to be from now on, in order. Whether the viewer may
 // set them is the caller's to ask.
-message RulesSetRequest {
+message RulesEditRequest {
     int64 profile_id = 1;
     repeated ProfileRule items = 2;
     Viewer viewer = 3;
 }
 
-message RulesSetResponse {
+message RulesEditResponse {
     ProfileRules rules = 1;
 }
 
@@ -496,7 +496,7 @@ message ContentPreferencesReadRequest {
 }
 
 // Replaces their choices: a kind left out is at its default.
-message ContentPreferencesSaveRequest {
+message ContentPreferencesEditRequest {
     int64 person_id = 1;
     map<string, string> choices = 2;
 }
@@ -528,7 +528,7 @@ message WordFiltersReadRequest {
 }
 
 // Replaces their filters with these.
-message WordFiltersSaveRequest {
+message WordFiltersEditRequest {
     int64 person_id = 1;
     repeated WordFilter filters = 2;
 }
@@ -562,25 +562,25 @@ service ActorService {
     rpc Archive(ActorArchiveRequest) returns (ActorArchiveResponse) {}
     rpc Unarchive(ActorUnarchiveRequest) returns (ActorUnarchiveResponse) {}
     // Turns an actor on or off. Reversible.
-    rpc SetEnabled(ActorSetEnabledRequest) returns (ActorSetEnabledResponse) {}
+    rpc EditEnabled(ActorEditEnabledRequest) returns (ActorEditEnabledResponse) {}
     // Features or unfeatures an actor. Super administrators only; the caller
     // enforces that.
-    rpc SetFeatured(ActorSetFeaturedRequest) returns (ActorSetFeaturedResponse) {}
-    rpc SetDiscoverable(ActorSetDiscoverableRequest) returns (ActorSetDiscoverableResponse) {}
-    rpc SetVerifiedDomain(ActorSetVerifiedDomainRequest) returns (ActorSetVerifiedDomainResponse) {}
+    rpc EditFeatured(ActorEditFeaturedRequest) returns (ActorEditFeaturedResponse) {}
+    rpc EditDiscoverable(ActorEditDiscoverableRequest) returns (ActorEditDiscoverableResponse) {}
+    rpc EditVerifiedDomain(ActorEditVerifiedDomainRequest) returns (ActorEditVerifiedDomainResponse) {}
     // A person's type. Super administrators only, enforced by the caller.
-    rpc SetPersonType(ActorSetPersonTypeRequest) returns (ActorSetPersonTypeResponse) {}
+    rpc EditPersonType(ActorEditPersonTypeRequest) returns (ActorEditPersonTypeResponse) {}
     // Records that this actor just signed in.
     rpc TouchLastVisit(ActorTouchLastVisitRequest) returns (ActorTouchLastVisitResponse) {}
     // A group's or an event's rules (roadmap row 102, part 5).
     rpc ReadRules(RulesReadRequest) returns (RulesReadResponse) {}
-    rpc SetRules(RulesSetRequest) returns (RulesSetResponse) {}
+    rpc EditRules(RulesEditRequest) returns (RulesEditResponse) {}
     rpc AgreeRules(RulesAgreeRequest) returns (RulesAgreeResponse) {}
     // A person's own choices for content warnings. Whose they may read or
     // change is the caller's to ask.
     rpc ReadContentPreferences(ContentPreferencesReadRequest) returns (ContentPreferences) {}
-    rpc SaveContentPreferences(ContentPreferencesSaveRequest) returns (ContentPreferences) {}
+    rpc EditContentPreferences(ContentPreferencesEditRequest) returns (ContentPreferences) {}
     rpc ReadWordFilters(WordFiltersReadRequest) returns (WordFilters) {}
-    rpc SaveWordFilters(WordFiltersSaveRequest) returns (WordFilters) {}
+    rpc EditWordFilters(WordFiltersEditRequest) returns (WordFilters) {}
     rpc Ping(ActorPingRequest) returns (ActorPingResponse) {}
 }

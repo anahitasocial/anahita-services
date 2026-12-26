@@ -64,7 +64,7 @@ func TestPhotoFilesAreSetFromUploadsAndTheFirstIsCopiedToThePost(t *testing.T) {
 	}
 
 	// The second upload first: the order is the caller's, not the uploads'.
-	err = repo.Set(purgeAdaPost, []*entities.PhotoFile{
+	err = repo.Edit(purgeAdaPost, []*entities.PhotoFile{
 		{Filename: "two.png", Mimetype: "image/png", Width: 1200, Height: 800, AltText: "a heron"},
 		{Filename: "one.jpg", Mimetype: "image/jpeg", Width: 1200, Height: 800},
 	}, uploads)
@@ -113,7 +113,7 @@ func TestPhotoFilesAnImageCannotBeInTwoPosts(t *testing.T) {
 	repo := repositories.NewPhotoFilesRepo(db)
 
 	// The fixture gives Ada's post photo.jpg. Her article is another node.
-	err := repo.Set(purgeAdaArticle, []*entities.PhotoFile{
+	err := repo.Edit(purgeAdaArticle, []*entities.PhotoFile{
 		{Filename: "fresh.jpg"},
 		{Filename: "photo.jpg"},
 	}, nil)

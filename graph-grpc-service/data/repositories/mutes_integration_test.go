@@ -43,7 +43,7 @@ func TestTheRelationshipSaysWhoIsMuted(t *testing.T) {
 	seedMutes(t, db)
 	rels := NewSocialgraphRelRepo(db)
 
-	moss, err := rels.GetOne(1, 2)
+	moss, err := rels.Read(1, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,22 +51,22 @@ func TestTheRelationshipSaysWhoIsMuted(t *testing.T) {
 		t.Errorf("Naomi of Moss %+v", moss)
 	}
 
-	rose, _ := rels.GetOne(1, 3)
+	rose, _ := rels.Read(1, 3)
 	if !rose.IsMuting || rose.MuteHidesNotifications || rose.MuteEndsAt.IsZero() {
 		t.Errorf("Naomi of Rose %+v", rose)
 	}
 
-	if dev, _ := rels.GetOne(1, 4); dev.IsMuting {
+	if dev, _ := rels.Read(1, 4); dev.IsMuting {
 		t.Errorf("a mute that ended still counts: %+v", dev)
 	}
 
 	// One way only: Moss has not muted Naomi.
-	if back, _ := rels.GetOne(2, 1); back.IsMuting {
+	if back, _ := rels.Read(2, 1); back.IsMuting {
 		t.Errorf("Moss of Naomi %+v", back)
 	}
 
 	// Many at once, as notification-service asks: who among 1 and 3 mutes 2.
-	many, err := rels.GetMany([]int64{1, 3}, 2)
+	many, err := rels.Browse([]int64{1, 3}, 2)
 	if err != nil {
 		t.Fatal(err)
 	}

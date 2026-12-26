@@ -178,8 +178,8 @@ service FileService {
     rpc UploadComplete(UploadCompleteRequest) returns (UploadCompleteResponse) {}
     rpc UploadAbort(UploadAbortRequest) returns (UploadAbortResponse) {}
     rpc Stat(StatRequest) returns (StatResponse) {}
-    rpc FetchURL(TransferRequest) returns (TransferResponse) {}
-    rpc StoreURL(TransferRequest) returns (TransferResponse) {}
+    rpc DownloadURL(TransferRequest) returns (TransferResponse) {}
+    rpc UploadURL(TransferRequest) returns (TransferResponse) {}
     rpc Browse(BrowseRequest) returns (BrowseResponse) {}
     rpc Ping(PingRequest) returns (PingResponse) {}
 }

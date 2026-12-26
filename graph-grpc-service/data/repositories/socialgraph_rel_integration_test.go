@@ -64,7 +64,7 @@ func TestEveryRelationIsReadWhereItHolds(t *testing.T) {
 		}
 	}
 
-	rels, err := NewSocialgraphRelRepo(db).GetMany([]int64{2, 3, 4, 5, 6, 7, 8, 10, 11}, 1)
+	rels, err := NewSocialgraphRelRepo(db).Browse([]int64{2, 3, 4, 5, 6, 7, 8, 10, 11}, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +99,7 @@ func TestEveryRelationIsReadWhereItHolds(t *testing.T) {
 	}
 
 	// Somebody not signed in is related to nobody, and nothing is asked.
-	guest, err := NewSocialgraphRelRepo(db).GetMany([]int64{2}, 0)
+	guest, err := NewSocialgraphRelRepo(db).Browse([]int64{2}, 0)
 	if err != nil || guest[2] == nil || guest[2].IsLeading {
 		t.Errorf("a guest: %+v %v", guest[2], err)
 	}

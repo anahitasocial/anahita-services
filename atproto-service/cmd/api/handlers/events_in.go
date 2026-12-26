@@ -161,5 +161,5 @@ func (h *Handlers) answered(ctx context.Context, did, rkey string, raw json.RawM
 	if err != nil || result != constants.EventRsvpSaved {
 		return err
 	}
-	return h.Answers.Save(kept.NodeID, rkey, event.ID)
+	return h.Answers.Add(kept.NodeID, rkey, event.ID)
 }

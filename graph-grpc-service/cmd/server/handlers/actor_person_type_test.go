@@ -28,7 +28,7 @@ func TestSetPersonTypeRefusesBeforeReading(t *testing.T) {
 		{"a super administrator, their own", &graphpb.Viewer{Id: 1, PersonType: "super-administrator"}, 1, codes.FailedPrecondition},
 		{"an administrator, their own", &graphpb.Viewer{Id: 1, PersonType: "administrator"}, 1, codes.FailedPrecondition},
 	} {
-		_, err := h.SetPersonType(context.Background(), &graphpb.ActorSetPersonTypeRequest{
+		_, err := h.EditPersonType(context.Background(), &graphpb.ActorEditPersonTypeRequest{
 			Id: each.id, PersonType: "registered", Viewer: each.viewer,
 		})
 		if status.Code(err) != each.want {
@@ -36,7 +36,7 @@ func TestSetPersonTypeRefusesBeforeReading(t *testing.T) {
 		}
 	}
 
-	_, err := h.SetPersonType(context.Background(), &graphpb.ActorSetPersonTypeRequest{
+	_, err := h.EditPersonType(context.Background(), &graphpb.ActorEditPersonTypeRequest{
 		Id: 2, PersonType: "guest", Viewer: &graphpb.Viewer{Id: 1, PersonType: "super-administrator"},
 	})
 	if status.Code(err) != codes.InvalidArgument {

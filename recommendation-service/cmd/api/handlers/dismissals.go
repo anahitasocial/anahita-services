@@ -36,7 +36,7 @@ func (h *dismissalsHandler) Browse(c echo.Context) error {
 		return c.NoContent(http.StatusUnauthorized)
 	}
 
-	ids, err := h.Repos.Dismissals.List(viewer.ID)
+	ids, err := h.Repos.Dismissals.Browse(viewer.ID)
 	if err != nil {
 		log.Println("recommendations: dismissals:", err)
 		return c.NoContent(http.StatusInternalServerError)
@@ -81,7 +81,7 @@ func (h *dismissalsHandler) Delete(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 
-	if err := h.Repos.Dismissals.Remove(viewer.ID, req.ActorID); err != nil {
+	if err := h.Repos.Dismissals.Delete(viewer.ID, req.ActorID); err != nil {
 		log.Println("recommendations: taking a dismissal back:", err)
 		return c.NoContent(http.StatusInternalServerError)
 	}

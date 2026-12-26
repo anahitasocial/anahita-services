@@ -23,11 +23,11 @@ func (h *actorHandler) ReadContentPreferences(ctx context.Context, req *graphpb.
 	return &graphpb.ContentPreferences{Choices: choices}, nil
 }
 
-func (h *actorHandler) SaveContentPreferences(ctx context.Context, req *graphpb.ContentPreferencesSaveRequest) (*graphpb.ContentPreferences, error) {
+func (h *actorHandler) EditContentPreferences(ctx context.Context, req *graphpb.ContentPreferencesEditRequest) (*graphpb.ContentPreferences, error) {
 	if req.GetPersonId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "a person is required")
 	}
-	choices, err := h.env.Repos.ContentPreferences.Save(req.PersonId, req.Choices)
+	choices, err := h.env.Repos.ContentPreferences.Edit(req.PersonId, req.Choices)
 	if err != nil {
 		return nil, err
 	}

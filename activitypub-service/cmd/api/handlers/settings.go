@@ -157,7 +157,7 @@ func (h *Handlers) EditSettings(c echo.Context) error {
 		}
 	}
 
-	if err := h.Accounts.Set(personID, *req.Enabled); err != nil {
+	if err := h.Accounts.EditEnabled(personID, *req.Enabled); err != nil {
 		log.Println("activitypub settings:", err)
 		return refuse(c, http.StatusInternalServerError, "unavailable")
 	}
@@ -177,13 +177,13 @@ func (h *Handlers) changeListing(personID int64, settings *Settings, req *Settin
 	if req.Indexable != nil {
 		settings.Indexable = *req.Indexable
 	}
-	if err := h.Accounts.SetListing(personID, settings.Discoverable, settings.Indexable); err != nil {
+	if err := h.Accounts.EditListing(personID, settings.Discoverable, settings.Indexable); err != nil {
 		return err
 	}
 	// The same choice lists them on Explore and the People page here, or
 	// not (roadmap row 185 of anahita-web).
 	if h.Listing != nil && req.Discoverable != nil {
-		if _, err := h.Listing.SetDiscoverable(personID, settings.Discoverable); err != nil {
+		if _, err := h.Listing.EditDiscoverable(personID, settings.Discoverable); err != nil {
 			return err
 		}
 	}

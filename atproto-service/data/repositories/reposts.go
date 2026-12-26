@@ -14,8 +14,8 @@ import (
 // name when it is made.
 
 type RepostsInterface interface {
-	// Save keeps what a repost was of.
-	Save(actorID int64, rkey string, parentID int64) error
+	// Add keeps what a repost was of.
+	Add(actorID int64, rkey string, parentID int64) error
 	// Take answers with the post a repost was of, and forgets it. 0 when
 	// nothing is known of it.
 	Take(actorID int64, rkey string) (int64, error)
@@ -35,7 +35,7 @@ VALUES (?, ?, ?, ?)
 ON DUPLICATE KEY UPDATE
     parent_id = VALUES(parent_id)`
 
-func (repo *Reposts) Save(actorID int64, rkey string, parentID int64) error {
+func (repo *Reposts) Add(actorID int64, rkey string, parentID int64) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 

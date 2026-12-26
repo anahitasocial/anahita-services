@@ -19,7 +19,7 @@ import (
 func savedIDs(t *testing.T, repo BookmarksRepoInterface, viewer int64) []int64 {
 	t.Helper()
 
-	nodes, err := repo.List(replyViewer(viewer), 50, 0)
+	nodes, err := repo.Browse(replyViewer(viewer), 50, 0)
 	if err != nil {
 		t.Fatalf("list: %v", err)
 	}
@@ -56,7 +56,7 @@ func TestSavedPostsAreTheirOwnersAndOnlyWhileTheyCanBeSeen(t *testing.T) {
 	// refuse it (the service asks before saving), and the list leaves it
 	// out.
 	for i, id := range []int64{rootPublic, replyByBob, rootInGroup} {
-		if err := repo.Set(replyBob, post(id), true); err != nil {
+		if err := repo.Edit(replyBob, post(id), true); err != nil {
 			t.Fatalf("save %d: %v", id, err)
 		}
 		// Each a moment after the last, so the order is the order saved in.
@@ -66,7 +66,7 @@ func TestSavedPostsAreTheirOwnersAndOnlyWhileTheyCanBeSeen(t *testing.T) {
 	}
 
 	// Saving twice is saving once.
-	if err := repo.Set(replyBob, post(rootPublic), true); err != nil {
+	if err := repo.Edit(replyBob, post(rootPublic), true); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := db.Exec(`UPDATE edges SET created_at = created_at + INTERVAL 10 SECOND WHERE type = 'edge.base.bookmark.v1' AND node_b_id = ?`, rootPublic); err != nil {
@@ -119,7 +119,7 @@ func TestSavedPostsAreTheirOwnersAndOnlyWhileTheyCanBeSeen(t *testing.T) {
 
 	// Taken out, and taken out again.
 	for range 2 {
-		if err := repo.Set(replyBob, post(rootPublic), false); err != nil {
+		if err := repo.Edit(replyBob, post(rootPublic), false); err != nil {
 			t.Fatal(err)
 		}
 	}

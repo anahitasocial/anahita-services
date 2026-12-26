@@ -73,7 +73,7 @@ func (h *preferencesHandler) Edit(c echo.Context) error {
 			return c.JSON(http.StatusUnprocessableEntity, responses.Refusal{Error: "invalid_weight"})
 		}
 	}
-	steps, err := h.Srv.SearchGRPC.SavePreferences(viewer, req.Steps)
+	steps, err := h.Srv.SearchGRPC.EditPreferences(viewer, req.Steps)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)

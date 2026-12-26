@@ -149,7 +149,7 @@ func (repo *oauthSigningKeys) Add(key *entities.OAuthSigningKey) (*entities.OAut
 	return repo.ReadByID(key.ID)
 }
 
-// SetActive flips a signing key's active flag. Atomic guard against
+// EditActive flips a signing key's active flag. Atomic guard against
 // deactivating the last active row prevents the signer from ending up
 // with no key to mint with.
 //
@@ -163,7 +163,7 @@ func (repo *oauthSigningKeys) Add(key *entities.OAuthSigningKey) (*entities.OAut
 // last RS256 key as long as some ES256 key is still active — which is
 // wrong for the RS256-only signer. Tighten when you actually run
 // multiple algorithms.
-func (repo *oauthSigningKeys) SetActive(id int64, active bool) error {
+func (repo *oauthSigningKeys) EditActive(id int64, active bool) error {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
@@ -204,7 +204,7 @@ func (repo *oauthSigningKeys) SetActive(id int64, active bool) error {
 // which goes through the same guard. Kept as a thin wrapper so we
 // don't break any existing call sites in one PR.
 func (repo *oauthSigningKeys) Deactivate(id int64) error {
-	return repo.SetActive(id, false)
+	return repo.EditActive(id, false)
 }
 
 // Delete permanently removes a signing key. Prefer Deactivate + natural

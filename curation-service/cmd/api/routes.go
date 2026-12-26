@@ -140,7 +140,7 @@ func (r *Routes) kindRoutes(h *handlers.CollectionHandler, kind constants.Kind, 
 				Refuses(http.StatusTooManyRequests, "the viewer gathered 60 times in the last hour").
 				Sends(http.StatusUnprocessableEntity, responses.Refusal{}, refusedGenerate)
 
-			g.GET("/recording", h.GetRecordingLimits, r.setViewer).
+			g.GET("/recording", h.ReadRecordingLimits, r.setViewer).
 				Summary("What a recording may be").
 				Describe("How often a recorded timeline, one made with `generate`, is gathered again "+
 					"while it records, `hourly`, `daily` or both, hourly where it may; and how many days each "+

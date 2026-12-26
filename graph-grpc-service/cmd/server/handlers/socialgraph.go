@@ -19,7 +19,7 @@ func NewSocialgraphGrpcHandler(env *Env) *socialgraphGrpcHandler {
 func (h *socialgraphGrpcHandler) Browse(ctx context.Context, req *graphpb.SocialgraphBrowseRequest) (*graphpb.SocialgraphBrowseResponse, error) {
 	var err error
 
-	res, err := h.env.Repos.SocialgraphRel.GetMany(req.ActorAIds, req.ActorBId)
+	res, err := h.env.Repos.SocialgraphRel.Browse(req.ActorAIds, req.ActorBId)
 	if err != nil {
 		return nil, err
 	}
@@ -39,7 +39,7 @@ func (h *socialgraphGrpcHandler) Read(ctx context.Context, req *graphpb.Socialgr
 	var err error
 
 	// Fetch the relationship details from the repository
-	res, err := h.env.Repos.SocialgraphRel.GetOne(req.ActorAId, req.ActorBId)
+	res, err := h.env.Repos.SocialgraphRel.Read(req.ActorAId, req.ActorBId)
 	if err != nil {
 		return nil, err
 	}

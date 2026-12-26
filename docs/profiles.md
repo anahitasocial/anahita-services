@@ -163,4 +163,4 @@ what only another kind has. `GET /actors/:alias` answers with
 | People | `actor-service/cmd/api/handlers/person*.go` |
 | The shapes sent | `anahita-libs/responses/actor.go`, `actor-service/responses/` |
 | Who may do what | `anahita-libs/permissions/actor.go` |
-| Its domain: the routes, the proof, and the mark | `syndication-service/cmd/api/handlers/domain.go`, `anahita-libs/domains`, graph-grpc-service's `SetVerifiedDomain` |
+| Its domain: the routes, the proof, and the mark | `syndication-service/cmd/api/handlers/domain.go`, `anahita-libs/domains`, graph-grpc-service's `EditVerifiedDomain` |

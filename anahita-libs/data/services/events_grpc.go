@@ -14,7 +14,7 @@ import (
 // who is going.
 type EventsGRPCInterface interface {
 	// Save writes an event's own details.
-	Save(details *entities.EventDetails) error
+	Edit(details *entities.EventDetails) error
 
 	// Read returns the details of each event, with what this person
 	// answered. An id that is not an event has no entry.
@@ -87,13 +87,13 @@ func grpcToEventDetails(details *graphpb.EventDetails) *entities.EventDetails {
 	return out
 }
 
-func (srv *EventsGRPC) Save(details *entities.EventDetails) error {
+func (srv *EventsGRPC) Edit(details *entities.EventDetails) error {
 	client, err := srv.getClient()
 	if err != nil {
 		return err
 	}
 
-	_, err = client.Save(context.Background(), &graphpb.EventSaveRequest{
+	_, err = client.Edit(context.Background(), &graphpb.EventEditRequest{
 		Details: &graphpb.EventDetails{
 			NodeId:              details.NodeID,
 			TimezoneName:        details.TimezoneName,

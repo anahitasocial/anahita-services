@@ -30,10 +30,10 @@ type PhotoFilesRepoInterface interface {
 	// Browse returns the images of these posts, each post's in order.
 	Browse(nodeIDs []int64) ([]*entities.PhotoFile, error)
 
-	// Set makes these the images of a post, in the order given, and forgets
+	// Edit makes these the images of a post, in the order given, and forgets
 	// the uploads they were made from. The post's own filename and mimetype
 	// are set to the first image's.
-	Set(nodeID int64, files []*entities.PhotoFile, uploadIDs []int64) error
+	Edit(nodeID int64, files []*entities.PhotoFile, uploadIDs []int64) error
 
 	// DeleteForNodes forgets the images of these posts.
 	DeleteForNodes(nodeIDs []int64) error
@@ -253,13 +253,13 @@ SET filename = ?,
     mimetype = ?
 WHERE id = ?`
 
-// Set is one transaction, so a post never has half its images, and an upload
+// Edit is one transaction, so a post never has half its images, and an upload
 // is never both an upload and an image of a post.
 //
 // A filename is unique among the images of all posts. Two requests using the
 // same upload at once therefore cannot both succeed: the second fails on the
 // key and changes nothing.
-func (r *photoFilesRepo) Set(nodeID int64, files []*entities.PhotoFile, uploadIDs []int64) (err error) {
+func (r *photoFilesRepo) Edit(nodeID int64, files []*entities.PhotoFile, uploadIDs []int64) (err error) {
 	ctx, cancel := context.WithTimeout(context.Background(), purgeStatementTimeout)
 	defer cancel()
 

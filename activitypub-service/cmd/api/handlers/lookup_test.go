@@ -110,7 +110,7 @@ type fakeActors struct {
 	kept map[int64]*repositories.RemoteActor
 }
 
-func (f *fakeActors) Save(actor *repositories.RemoteActor) error {
+func (f *fakeActors) Add(actor *repositories.RemoteActor) error {
 	f.kept[actor.NodeID] = actor
 	return nil
 }
@@ -136,10 +136,10 @@ func (f *fakeActors) ReadByURI(uri string) (*repositories.RemoteActor, error) {
 	return nil, nil
 }
 
-// UpsertRemote as the graph does it, as far as these tests go: one node for
+// AddRemote as the graph does it, as far as these tests go: one node for
 // each address, and no two with one handle; a post stays with its owner, and
 // is kept with its owner's kind.
-func (f *fakeNodes) UpsertRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error) {
+func (f *fakeNodes) AddRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error) {
 	for _, kept := range f.people {
 		if kept.URI == node.URI {
 			if kept.OwnerID != node.OwnerID {

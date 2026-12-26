@@ -63,7 +63,7 @@ func (f *fakeAccounts) Working() ([]*repositories.Account, error) {
 	return working, nil
 }
 
-func (f *fakeAccounts) SetNotified(id int64, at time.Time) error {
+func (f *fakeAccounts) EditNotified(id int64, at time.Time) error {
 	f.kept[id].NotifiedAt = at
 	return nil
 }
@@ -124,7 +124,7 @@ func (f fakeRelations) Read(a, b int64) (*entities.ActorRelation, error) {
 	}, nil
 }
 
-func (f *fakeAccounts) Save(account *repositories.Account) error {
+func (f *fakeAccounts) Add(account *repositories.Account) error {
 	for id, known := range f.kept {
 		if known.DID == account.DID && id != account.PersonID {
 			return repositories.ErrAccountTaken
@@ -135,12 +135,12 @@ func (f *fakeAccounts) Save(account *repositories.Account) error {
 	return nil
 }
 
-func (f *fakeAccounts) SetRefresh(id int64, refresh string) error {
+func (f *fakeAccounts) EditRefresh(id int64, refresh string) error {
 	f.kept[id].Refresh = refresh
 	return nil
 }
 
-func (f *fakeAccounts) SetBroken(id int64) error {
+func (f *fakeAccounts) EditBroken(id int64) error {
 	if f.kept[id].BrokenAt == nil {
 		at := time.Now()
 		f.kept[id].BrokenAt = &at

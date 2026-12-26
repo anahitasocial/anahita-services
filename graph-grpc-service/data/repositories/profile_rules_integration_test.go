@@ -28,7 +28,7 @@ func TestAGroupsRulesAndWhoAgreedToThem(t *testing.T) {
 		t.Fatalf("a group with no rules: %+v %v", none, err)
 	}
 
-	first, err := repo.Set(promenade, []ProfileRule{{Title: "No gambling debts"}, {Title: "Be kind", Body: "To Ferengi too."}})
+	first, err := repo.Edit(promenade, []ProfileRule{{Title: "No gambling debts"}, {Title: "Be kind", Body: "To Ferengi too."}})
 	if err != nil || first.Version != 1 || len(first.Items) != 2 || first.Items[1].Body != "To Ferengi too." {
 		t.Fatalf("set: %+v %v", first, err)
 	}
@@ -40,7 +40,7 @@ func TestAGroupsRulesAndWhoAgreedToThem(t *testing.T) {
 	}
 
 	// Changed: the version rises, and Quark's agreement is to the old one.
-	second, err := repo.Set(promenade, []ProfileRule{{Title: "Be kind"}})
+	second, err := repo.Edit(promenade, []ProfileRule{{Title: "Be kind"}})
 	if err != nil || second.Version != 2 || len(second.Items) != 1 || second.Items[0].Title != "Be kind" {
 		t.Fatalf("changed: %+v %v", second, err)
 	}
@@ -49,7 +49,7 @@ func TestAGroupsRulesAndWhoAgreedToThem(t *testing.T) {
 	}
 
 	// Taken away: a change too.
-	if gone, err := repo.Set(promenade, nil); err != nil || gone.Version != 3 || len(gone.Items) != 0 {
+	if gone, err := repo.Edit(promenade, nil); err != nil || gone.Version != 3 || len(gone.Items) != 0 {
 		t.Errorf("taken away: %+v %v", gone, err)
 	}
 
@@ -57,7 +57,7 @@ func TestAGroupsRulesAndWhoAgreedToThem(t *testing.T) {
 	for i := range eleven {
 		eleven[i] = ProfileRule{Title: "A rule"}
 	}
-	if _, err := repo.Set(promenade, eleven); !errors.Is(err, ErrTooManyRules) {
+	if _, err := repo.Edit(promenade, eleven); !errors.Is(err, ErrTooManyRules) {
 		t.Errorf("eleven rules: %v", err)
 	}
 }

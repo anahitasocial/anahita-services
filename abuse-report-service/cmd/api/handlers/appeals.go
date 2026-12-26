@@ -445,7 +445,7 @@ func (h *appealsHandler) undo(viewer *libs_entities.Viewer, d *entities.Decision
 		return true, nil
 
 	case moderation.ProfileDisabled:
-		changed, err := h.Srv.ActorsGRPC.SetEnabled(d.TargetID, true, viewer)
+		changed, err := h.Srv.ActorsGRPC.EditEnabled(d.TargetID, true, viewer)
 		if err != nil || changed {
 			return changed, err
 		}

@@ -181,7 +181,7 @@ func TestProgressIsKeptWhileItIsMade(t *testing.T) {
 	if _, err := r.Claim(); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.SetProgress(upload.ID, 140); err != nil {
+	if err := r.EditProgress(upload.ID, 140); err != nil {
 		t.Fatal(err)
 	}
 	read, _ = r.Read(upload.ID)

@@ -108,7 +108,7 @@ func TestChats(t *testing.T) {
 	if err := r.Rename(ctx, cid, "Rocinante"); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.SetInvite(ctx, cid, "c0de", naomi); err != nil {
+	if err := r.EditInvite(ctx, cid, "c0de", naomi); err != nil {
 		t.Fatal(err)
 	}
 	if found, _ := r.ByInvite(ctx, "c0de"); found == nil || found.ID != cid || found.Name != "Rocinante" || found.InviteBy != naomi {
@@ -123,11 +123,11 @@ func TestChats(t *testing.T) {
 	if _, _, asking, _ := r.Unread(ctx, amos); asking != 0 {
 		t.Fatalf("amos sees %d asking", asking)
 	}
-	_ = r.SetState(ctx, cid, jen, constants.StateRemoved)
+	_ = r.EditState(ctx, cid, jen, constants.StateRemoved)
 	if c, _ := r.Read(ctx, cid); c.Present() != 3 || c.Follower(jen).State != constants.StateRemoved {
 		t.Fatalf("after taking jen out %+v", c.Followers)
 	}
-	_ = r.SetInvite(ctx, cid, "", 0)
+	_ = r.EditInvite(ctx, cid, "", 0)
 	if found, _ := r.ByInvite(ctx, "c0de"); found != nil {
 		t.Fatal("the old link still opens it")
 	}
@@ -136,7 +136,7 @@ func TestChats(t *testing.T) {
 	if made, _ := r.KeepAnAdmin(ctx, cid); made != 0 {
 		t.Fatalf("made %d an admin with naomi one", made)
 	}
-	_ = r.SetRole(ctx, cid, naomi, constants.RoleFollower)
+	_ = r.EditRole(ctx, cid, naomi, constants.RoleFollower)
 	if made, err := r.KeepAnAdmin(ctx, cid); err != nil || (made != naomi && made != amos) {
 		t.Fatalf("made %d: %v", made, err)
 	}
@@ -189,12 +189,12 @@ func TestChats(t *testing.T) {
 	}
 
 	// Kept while anybody is in it; gone, messages and all, once nobody is.
-	_ = r.SetState(ctx, cid, alex, constants.StateDeclined)
-	_ = r.SetState(ctx, cid, amos, constants.StateLeft)
+	_ = r.EditState(ctx, cid, alex, constants.StateDeclined)
+	_ = r.EditState(ctx, cid, amos, constants.StateLeft)
 	if gone, _ := r.DeleteIfEmpty(ctx, cid); gone {
 		t.Fatal("deleted with naomi in it")
 	}
-	_ = r.SetState(ctx, cid, naomi, constants.StateLeft)
+	_ = r.EditState(ctx, cid, naomi, constants.StateLeft)
 	if gone, err := r.DeleteIfEmpty(ctx, cid); !gone || err != nil {
 		t.Fatalf("not deleted: %v", err)
 	}

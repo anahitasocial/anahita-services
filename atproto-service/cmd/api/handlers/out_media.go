@@ -153,7 +153,7 @@ func (h *Handlers) sendVideo(ctx context.Context, note *entities.AnahitaNode, ke
 // fetchedPart reads `length` bytes of a file kept here, from `offset`. A
 // store that sends the whole of it is answered from what it sent.
 func (h *Handlers) fetchedPart(ctx context.Context, key string, offset, length int64) ([]byte, error) {
-	address, err := h.Transfers.FetchURL(key)
+	address, err := h.Transfers.DownloadURL(key)
 	if err != nil {
 		return nil, err
 	}

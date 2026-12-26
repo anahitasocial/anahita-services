@@ -46,7 +46,7 @@ func (h *ChatHandler) answer(c echo.Context, from, to string) error {
 	if follower.State != from {
 		return c.NoContent(http.StatusConflict)
 	}
-	if err := h.Chats.SetState(ctx, chat.ID, viewer.ID, to); err != nil {
+	if err := h.Chats.EditState(ctx, chat.ID, viewer.ID, to); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
@@ -56,7 +56,7 @@ func (h *ChatHandler) answer(c echo.Context, from, to string) error {
 	if to == constants.StateLeft && follower.Role == constants.RoleAdmin {
 		// Somebody who comes back is not an admin again; and a chat left
 		// without one has the follower there longest made one.
-		if err := h.Chats.SetRole(ctx, chat.ID, viewer.ID, constants.RoleFollower); err != nil {
+		if err := h.Chats.EditRole(ctx, chat.ID, viewer.ID, constants.RoleFollower); err != nil {
 			log.Println(err)
 		}
 		if _, err := h.Chats.KeepAnAdmin(ctx, chat.ID); err != nil {

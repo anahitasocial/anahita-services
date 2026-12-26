@@ -23,7 +23,7 @@ const (
 	SearchService_Count_FullMethodName           = "/graph.SearchService/Count"
 	SearchService_Counts_FullMethodName          = "/graph.SearchService/Counts"
 	SearchService_ReadPreferences_FullMethodName = "/graph.SearchService/ReadPreferences"
-	SearchService_SavePreferences_FullMethodName = "/graph.SearchService/SavePreferences"
+	SearchService_EditPreferences_FullMethodName = "/graph.SearchService/EditPreferences"
 )
 
 // SearchServiceClient is the client API for SearchService service.
@@ -34,7 +34,7 @@ type SearchServiceClient interface {
 	Count(ctx context.Context, in *SearchCountRequest, opts ...grpc.CallOption) (*SearchCountResponse, error)
 	Counts(ctx context.Context, in *SearchCountRequest, opts ...grpc.CallOption) (*SearchCountsResponse, error)
 	ReadPreferences(ctx context.Context, in *SearchPreferencesReadRequest, opts ...grpc.CallOption) (*SearchPreferences, error)
-	SavePreferences(ctx context.Context, in *SearchPreferencesSaveRequest, opts ...grpc.CallOption) (*SearchPreferences, error)
+	EditPreferences(ctx context.Context, in *SearchPreferencesEditRequest, opts ...grpc.CallOption) (*SearchPreferences, error)
 }
 
 type searchServiceClient struct {
@@ -85,10 +85,10 @@ func (c *searchServiceClient) ReadPreferences(ctx context.Context, in *SearchPre
 	return out, nil
 }
 
-func (c *searchServiceClient) SavePreferences(ctx context.Context, in *SearchPreferencesSaveRequest, opts ...grpc.CallOption) (*SearchPreferences, error) {
+func (c *searchServiceClient) EditPreferences(ctx context.Context, in *SearchPreferencesEditRequest, opts ...grpc.CallOption) (*SearchPreferences, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SearchPreferences)
-	err := c.cc.Invoke(ctx, SearchService_SavePreferences_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, SearchService_EditPreferences_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -103,7 +103,7 @@ type SearchServiceServer interface {
 	Count(context.Context, *SearchCountRequest) (*SearchCountResponse, error)
 	Counts(context.Context, *SearchCountRequest) (*SearchCountsResponse, error)
 	ReadPreferences(context.Context, *SearchPreferencesReadRequest) (*SearchPreferences, error)
-	SavePreferences(context.Context, *SearchPreferencesSaveRequest) (*SearchPreferences, error)
+	EditPreferences(context.Context, *SearchPreferencesEditRequest) (*SearchPreferences, error)
 	mustEmbedUnimplementedSearchServiceServer()
 }
 
@@ -126,8 +126,8 @@ func (UnimplementedSearchServiceServer) Counts(context.Context, *SearchCountRequ
 func (UnimplementedSearchServiceServer) ReadPreferences(context.Context, *SearchPreferencesReadRequest) (*SearchPreferences, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReadPreferences not implemented")
 }
-func (UnimplementedSearchServiceServer) SavePreferences(context.Context, *SearchPreferencesSaveRequest) (*SearchPreferences, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SavePreferences not implemented")
+func (UnimplementedSearchServiceServer) EditPreferences(context.Context, *SearchPreferencesEditRequest) (*SearchPreferences, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EditPreferences not implemented")
 }
 func (UnimplementedSearchServiceServer) mustEmbedUnimplementedSearchServiceServer() {}
 func (UnimplementedSearchServiceServer) testEmbeddedByValue()                       {}
@@ -222,20 +222,20 @@ func _SearchService_ReadPreferences_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SearchService_SavePreferences_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SearchPreferencesSaveRequest)
+func _SearchService_EditPreferences_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchPreferencesEditRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(SearchServiceServer).SavePreferences(ctx, in)
+		return srv.(SearchServiceServer).EditPreferences(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: SearchService_SavePreferences_FullMethodName,
+		FullMethod: SearchService_EditPreferences_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SearchServiceServer).SavePreferences(ctx, req.(*SearchPreferencesSaveRequest))
+		return srv.(SearchServiceServer).EditPreferences(ctx, req.(*SearchPreferencesEditRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -264,8 +264,8 @@ var SearchService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _SearchService_ReadPreferences_Handler,
 		},
 		{
-			MethodName: "SavePreferences",
-			Handler:    _SearchService_SavePreferences_Handler,
+			MethodName: "EditPreferences",
+			Handler:    _SearchService_EditPreferences_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

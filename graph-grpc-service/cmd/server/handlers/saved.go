@@ -56,9 +56,9 @@ func markSaved(env *Env, viewerID int64, nodes []*entities.AnahitaNode) {
 	}
 }
 
-// SetSaved saves a post for the viewer, or takes it out of what they saved.
+// EditSaved saves a post for the viewer, or takes it out of what they saved.
 // That the viewer may see the post is the calling service's to check.
-func (h *mediumHandler) SetSaved(ctx context.Context, req *graphpb.SavedSetRequest) (*graphpb.SavedSetResponse, error) {
+func (h *mediumHandler) EditSaved(ctx context.Context, req *graphpb.SavedEditRequest) (*graphpb.SavedEditResponse, error) {
 	if req.GetViewerId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "somebody signed in is required")
 	}
@@ -71,12 +71,12 @@ func (h *mediumHandler) SetSaved(ctx context.Context, req *graphpb.SavedSetReque
 		return nil, status.Error(codes.InvalidArgument, "only a post can be saved")
 	}
 
-	if err := h.env.Repos.Bookmarks.Set(req.GetViewerId(), node, req.GetSaved()); err != nil {
+	if err := h.env.Repos.Bookmarks.Edit(req.GetViewerId(), node, req.GetSaved()); err != nil {
 		log.Println(err)
 		return nil, err
 	}
 
-	return &graphpb.SavedSetResponse{Success: true}, nil
+	return &graphpb.SavedEditResponse{Success: true}, nil
 }
 
 // BrowseSaved returns what the viewer saved, most recently saved first, as
@@ -90,7 +90,7 @@ func (h *mediumHandler) BrowseSaved(ctx context.Context, req *graphpb.SavedBrows
 		viewer.Email = req.Viewer.Email
 	}
 
-	nodes, err := h.env.Repos.Bookmarks.List(viewer, req.GetLimit(), req.GetOffset())
+	nodes, err := h.env.Repos.Bookmarks.Browse(viewer, req.GetLimit(), req.GetOffset())
 	if err != nil {
 		log.Println(err)
 		return nil, err
@@ -152,7 +152,7 @@ func (h *mediumHandler) BrowseCitedBy(ctx context.Context, req *graphpb.CitedByB
 		return nil, err
 	}
 
-	quoting, err := h.env.Repos.Quotes.Page(req.GetCitedId(), viewer, reach, 0)
+	quoting, err := h.env.Repos.Quotes.Browse(req.GetCitedId(), viewer, reach, 0)
 	if err != nil {
 		log.Println(err)
 		return nil, err

@@ -47,7 +47,7 @@ const (
 // ElsewhereNodes reads a post and writes its meta again.
 type ElsewhereNodes interface {
 	Read(id int64) (*entities.AnahitaNode, error)
-	UpsertRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error)
+	AddRemote(node *entities.AnahitaNode) (*entities.AnahitaNode, bool, error)
 }
 
 var errGone = errors.New("the file is no longer there")
@@ -280,7 +280,7 @@ func (w *Worker) intoPost(post *entities.AnahitaNode, video *videos.Video) error
 	if err != nil {
 		return err
 	}
-	_, _, err = w.Nodes.UpsertRemote(remoteAgain(post, meta))
+	_, _, err = w.Nodes.AddRemote(remoteAgain(post, meta))
 	return err
 }
 
@@ -316,7 +316,7 @@ func (w *Worker) TidyElsewhere(days int, now time.Time) int {
 		}
 		if post != nil && post.ID != 0 {
 			if video := videos.FromMeta(post.Meta); video != nil {
-				if _, _, err := w.Nodes.UpsertRemote(remoteAgain(post, videos.WithoutVideo(post.Meta))); err != nil {
+				if _, _, err := w.Nodes.AddRemote(remoteAgain(post, videos.WithoutVideo(post.Meta))); err != nil {
 					log.Printf("from elsewhere %d: %v", c.NodeID, err)
 					continue
 				}

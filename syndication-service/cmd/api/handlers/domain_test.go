@@ -65,16 +65,16 @@ func TestAPersonProvesTheirDomain(t *testing.T) {
 	h := f.domainHandler(session)
 	amos := person(5)
 
-	if rec := f.callDomain(h.Show, amos, "people", "5", ""); rec.Code != http.StatusNotFound {
+	if rec := f.callDomain(h.Read, amos, "people", "5", ""); rec.Code != http.StatusNotFound {
 		t.Errorf("no domain yet: %d", rec.Code)
 	}
 
 	// Not without proving it is them.
-	refusedWith(t, f.callDomain(h.Set, amos, "people", "5", `{"domain": "Rocinante.example"}`),
+	refusedWith(t, f.callDomain(h.Edit, amos, "people", "5", `{"domain": "Rocinante.example"}`),
 		http.StatusForbidden, refusedStepUp)
 
 	session.proved = true
-	rec := f.callDomain(h.Set, amos, "people", "5", `{"domain": "Rocinante.example"}`)
+	rec := f.callDomain(h.Edit, amos, "people", "5", `{"domain": "Rocinante.example"}`)
 	d := shownDomain(t, rec)
 	if rec.Code != http.StatusCreated || d.Domain != "rocinante.example" || d.State != DomainProving ||
 		d.RecordName != "_anahita.rocinante.example" || !strings.HasPrefix(d.Token, "anahita-") {
@@ -117,18 +117,18 @@ func TestOnlyWhoMayEditAProfileProvesItsDomain(t *testing.T) {
 	h := f.domainHandler(&stepUps{proved: true})
 
 	// Somebody else's profile.
-	if rec := f.callDomain(h.Set, person(6), "people", "5", `{"domain": "tycho.example"}`); rec.Code != http.StatusForbidden {
+	if rec := f.callDomain(h.Edit, person(6), "people", "5", `{"domain": "tycho.example"}`); rec.Code != http.StatusForbidden {
 		t.Errorf("another person: %d", rec.Code)
 	}
 	// A channel's admin (7, in the fixture) may; another person may not.
-	if rec := f.callDomain(h.Set, person(6), "channels", "900", `{"domain": "tycho.example"}`); rec.Code != http.StatusForbidden {
+	if rec := f.callDomain(h.Edit, person(6), "channels", "900", `{"domain": "tycho.example"}`); rec.Code != http.StatusForbidden {
 		t.Errorf("not its admin: %d", rec.Code)
 	}
-	if rec := f.callDomain(h.Set, person(7), "channels", "900", `{"domain": "tycho.example"}`); rec.Code != http.StatusCreated {
+	if rec := f.callDomain(h.Edit, person(7), "channels", "900", `{"domain": "tycho.example"}`); rec.Code != http.StatusCreated {
 		t.Errorf("its admin: %d %s", rec.Code, rec.Body.String())
 	}
 	// A kind with no domain.
-	if rec := f.callDomain(h.Show, person(5), "events", "5", ""); rec.Code != http.StatusNotFound {
+	if rec := f.callDomain(h.Read, person(5), "events", "5", ""); rec.Code != http.StatusNotFound {
 		t.Errorf("an event: %d", rec.Code)
 	}
 }
@@ -138,9 +138,9 @@ func TestADomainIsOneProfiles(t *testing.T) {
 	h := f.domainHandler(&stepUps{proved: true})
 	f.domains.taken = true
 
-	refusedWith(t, f.callDomain(h.Set, person(5), "people", "5", `{"domain": "ganymede.example"}`),
+	refusedWith(t, f.callDomain(h.Edit, person(5), "people", "5", `{"domain": "ganymede.example"}`),
 		http.StatusConflict, refusedDomainTaken)
-	refusedWith(t, f.callDomain(h.Set, person(5), "people", "5", `{"domain": "localhost"}`),
+	refusedWith(t, f.callDomain(h.Edit, person(5), "people", "5", `{"domain": "localhost"}`),
 		http.StatusBadRequest, refusedNotADomain)
 }
 
@@ -151,11 +151,11 @@ func TestAChannelsFeedHoldsItsDomain(t *testing.T) {
 	f.domains.rows[1] = &repositories.Domain{ID: 1, Domain: "example.com", Host: "www.example.com", ProfileID: 900}
 	f.domains.nextID = 1
 
-	d := shownDomain(t, f.callDomain(h.Show, admin(7), "channels", "900", ""))
+	d := shownDomain(t, f.callDomain(h.Read, admin(7), "channels", "900", ""))
 	if d.Domain != "example.com" || !d.FromFeed || d.State != DomainProving {
 		t.Errorf("shown: %+v", d)
 	}
-	refusedWith(t, f.callDomain(h.Set, admin(7), "channels", "900", `{"domain": "other.example"}`),
+	refusedWith(t, f.callDomain(h.Edit, admin(7), "channels", "900", `{"domain": "other.example"}`),
 		http.StatusConflict, refusedHasFeed)
 	refusedWith(t, f.callDomain(h.Delete, admin(7), "channels", "900", ""),
 		http.StatusConflict, refusedHasFeed)

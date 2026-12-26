@@ -100,14 +100,14 @@ func (srv *MediaGRPC) Quotes(quotedID int64, viewer *entities.Viewer) ([]*entiti
 	return quotes, nil
 }
 
-// SetSaved saves a post for the viewer, or takes it out of what they saved.
-func (srv *MediaGRPC) SetSaved(nodeID int64, saved bool, viewer *entities.Viewer) error {
+// EditSaved saves a post for the viewer, or takes it out of what they saved.
+func (srv *MediaGRPC) EditSaved(nodeID int64, saved bool, viewer *entities.Viewer) error {
 	client, err := srv.getClient()
 	if err != nil {
 		return err
 	}
 
-	_, err = client.SetSaved(context.Background(), &graphpb.SavedSetRequest{
+	_, err = client.EditSaved(context.Background(), &graphpb.SavedEditRequest{
 		NodeId:   nodeID,
 		Saved:    saved,
 		ViewerId: viewer.ID,
@@ -117,7 +117,7 @@ func (srv *MediaGRPC) SetSaved(nodeID int64, saved bool, viewer *entities.Viewer
 
 // Saved returns what the viewer saved, most recently saved first, as they
 // may see it now, and how many there are.
-func (srv *MediaGRPC) Saved(limit uint64, offset uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, uint64, error) {
+func (srv *MediaGRPC) BrowseSaved(limit uint64, offset uint64, viewer *entities.Viewer) ([]*entities.AnahitaNode, uint64, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return nil, 0, err
@@ -176,15 +176,15 @@ func (srv *MediaGRPC) CitedBy(citedID int64, limit uint64, offset uint64, viewer
 	return nodes, resp.GetTotal(), nil
 }
 
-// SetPinned pins a post to the profile it is on, or takes the pin off. A
+// EditPinned pins a post to the profile it is on, or takes the pin off. A
 // profile has one pin: pinning moves it from the post that had it.
-func (srv *MediaGRPC) SetPinned(nodeID int64, pinned bool, viewer *entities.Viewer) error {
+func (srv *MediaGRPC) EditPinned(nodeID int64, pinned bool, viewer *entities.Viewer) error {
 	client, err := srv.getClient()
 	if err != nil {
 		return err
 	}
 
-	_, err = client.SetPinned(context.Background(), &graphpb.PinSetRequest{
+	_, err = client.EditPinned(context.Background(), &graphpb.PinEditRequest{
 		NodeId:   nodeID,
 		Pinned:   pinned,
 		ViewerId: viewer.ID,

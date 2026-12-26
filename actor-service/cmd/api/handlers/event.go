@@ -284,7 +284,7 @@ func (h *eventHandler) Add(c echo.Context) error {
 		details.HostID = host.ID
 		details.OpenToHostFollowers = req.OpenToHostFollowers
 	}
-	if err := h.Srv.EventsGRPC.Save(details); err != nil {
+	if err := h.Srv.EventsGRPC.Edit(details); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
@@ -362,7 +362,7 @@ func (h *eventHandler) Edit(c echo.Context) error {
 		return c.NoContent(http.StatusInternalServerError)
 	}
 
-	if err := h.Srv.EventsGRPC.Save(&entities.EventDetails{
+	if err := h.Srv.EventsGRPC.Edit(&entities.EventDetails{
 		NodeID:              actor.ID,
 		TimezoneName:        req.TimezoneName,
 		Capacity:            req.Capacity,

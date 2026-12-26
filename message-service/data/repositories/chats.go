@@ -41,20 +41,20 @@ type ChatsInterface interface {
 	// many people ask to join the chats they are an admin of.
 	Unread(ctx context.Context, personID int64) (chats, requests, asking uint64, err error)
 
-	// SetState puts a person in a state in a chat.
-	SetState(ctx context.Context, chatID, personID int64, state string) error
+	// EditState puts a person in a state in a chat.
+	EditState(ctx context.Context, chatID, personID int64, state string) error
 	// Put puts a person in a chat in a state, as a follower, whether or
 	// not they were in it before.
 	Put(ctx context.Context, chatID, personID int64, state string) error
-	// SetRole makes a person in a chat an admin or a follower.
-	SetRole(ctx context.Context, chatID, personID int64, role string) error
+	// EditRole makes a person in a chat an admin or a follower.
+	EditRole(ctx context.Context, chatID, personID int64, role string) error
 	// KeepAnAdmin makes the follower there longest an admin, when nobody
 	// in the chat is one any more; the one made, or 0.
 	KeepAnAdmin(ctx context.Context, chatID int64) (int64, error)
 	// Rename gives a chat a name; "" for none.
 	Rename(ctx context.Context, chatID int64, name string) error
-	// SetAvatar names a chat's photo; "" for none.
-	SetAvatar(ctx context.Context, chatID int64, filename string) error
+	// EditAvatar names a chat's photo; "" for none.
+	EditAvatar(ctx context.Context, chatID int64, filename string) error
 	// AskGroup records that an admin asked to make a chat a group, and
 	// whether its messages are kept; 0 stops it. Either way, nobody has
 	// taken their messages out any more.
@@ -62,9 +62,9 @@ type ChatsInterface interface {
 	// KeepOut takes a follower's messages out of what is kept, or puts
 	// them back.
 	KeepOut(ctx context.Context, chatID, personID int64, out bool) error
-	// SetInvite gives a chat an invite link's code, made by an admin; ""
+	// EditInvite gives a chat an invite link's code, made by an admin; ""
 	// and 0 for none.
-	SetInvite(ctx context.Context, chatID int64, inviteCode string, by int64) error
+	EditInvite(ctx context.Context, chatID int64, inviteCode string, by int64) error
 	// MarkRead records the newest message a person read, never moving back.
 	MarkRead(ctx context.Context, chatID, personID, messageID int64) error
 	// DeleteIfEmpty deletes a chat nobody is in any more, its key
@@ -84,9 +84,9 @@ type ChatsInterface interface {
 	// MessagesFor is Messages as one person reads them: without those
 	// they removed from their own view.
 	MessagesFor(ctx context.Context, personID, chatID, beforeID int64, since time.Time, limit uint64) ([]*entities.Message, error)
-	// Remove takes a message out of one person's view of its chat; the
+	// AddRemoval takes a message out of one person's view of its chat; the
 	// others still see it.
-	Remove(ctx context.Context, personID int64, m *entities.Message) error
+	AddRemoval(ctx context.Context, personID int64, m *entities.Message) error
 	// AddReaction keeps somebody's reaction to a message, in place of the
 	// one they had; DeleteReaction takes it off.
 	AddReaction(ctx context.Context, r *entities.Reaction) error
@@ -338,7 +338,7 @@ const updateState = `
 	WHERE chat_id = ?
 		AND person_id = ?`
 
-func (r *chats) SetState(ctx context.Context, chatID, personID int64, state string) error {
+func (r *chats) EditState(ctx context.Context, chatID, personID int64, state string) error {
 	_, err := r.db.ExecContext(ctx, updateState, state, chatID, personID)
 	return err
 }
@@ -371,7 +371,7 @@ const updateRole = `
 	WHERE chat_id = ?
 		AND person_id = ?`
 
-func (r *chats) SetRole(ctx context.Context, chatID, personID int64, role string) error {
+func (r *chats) EditRole(ctx context.Context, chatID, personID int64, role string) error {
 	_, err := r.db.ExecContext(ctx, updateRole, role, chatID, personID)
 	return err
 }
@@ -439,7 +439,7 @@ const updateAvatar = `
 	SET avatar_filename = ?
 	WHERE id = ?`
 
-func (r *chats) SetAvatar(ctx context.Context, chatID int64, filename string) error {
+func (r *chats) EditAvatar(ctx context.Context, chatID int64, filename string) error {
 	_, err := r.db.ExecContext(ctx, updateAvatar, filename, chatID)
 	return err
 }
@@ -488,7 +488,7 @@ const updateInvite = `
 		invite_by = NULLIF(?, 0)
 	WHERE id = ?`
 
-func (r *chats) SetInvite(ctx context.Context, chatID int64, inviteCode string, by int64) error {
+func (r *chats) EditInvite(ctx context.Context, chatID int64, inviteCode string, by int64) error {
 	_, err := r.db.ExecContext(ctx, updateInvite, inviteCode, by, chatID)
 	return err
 }
@@ -684,7 +684,7 @@ const insertRemoval = `
 	VALUES
 		(?, ?, ?, ?)`
 
-func (r *chats) Remove(ctx context.Context, personID int64, m *entities.Message) error {
+func (r *chats) AddRemoval(ctx context.Context, personID int64, m *entities.Message) error {
 	_, err := r.db.ExecContext(ctx, insertRemoval, personID, m.ID, m.ChatID, time.Now().UTC())
 	return err
 }

@@ -324,7 +324,7 @@ func (f *fakeNodes) DeleteRemote(uri string, ownerID int64) (bool, error) {
 
 func followKey(l, r int64, d string) string { return string(rune(l)) + "|" + string(rune(r)) + "|" + d }
 
-func (f *fakeFollows) Save(follow *repositories.Follow) error {
+func (f *fakeFollows) Add(follow *repositories.Follow) error {
 	f.kept[followKey(follow.LocalID, follow.RemoteID, follow.Direction)] = follow
 	return nil
 }
@@ -946,8 +946,8 @@ func TestSomebodyHereBlocksSomebodyElsewhere(t *testing.T) {
 	}
 
 	// She follows Ana, and Ana her.
-	_ = w.follows.Save(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowIn, ActivityID: "https://mastodon.example/f/1"})
-	_ = w.follows.Save(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowOut, ActivityID: "https://api.example.org/ap/activities/f2"})
+	_ = w.follows.Add(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowIn, ActivityID: "https://mastodon.example/f/1"})
+	_ = w.follows.Add(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowOut, ActivityID: "https://api.example.org/ap/activities/f2"})
 
 	blocked := &event.EventPayload{Name: "edge.block.socialgraph.added.v1", ObjectID: anaID, TargetID: alice.NodeID}
 	if err := w.h.HandleEvent(blocked); err != nil {

@@ -12,8 +12,8 @@ import (
 
 type transfers struct{ base string }
 
-func (t transfers) FetchURL(key string) (string, error) { return t.base + "/get/" + key, nil }
-func (t transfers) StoreURL(key, contentType string) (string, error) {
+func (t transfers) DownloadURL(key string) (string, error) { return t.base + "/get/" + key, nil }
+func (t transfers) UploadURL(key, contentType string) (string, error) {
 	return t.base + "/put/" + key, nil
 }
 

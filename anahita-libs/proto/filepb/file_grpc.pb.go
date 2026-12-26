@@ -31,8 +31,8 @@ const (
 	FileService_UploadComplete_FullMethodName = "/file.FileService/UploadComplete"
 	FileService_UploadAbort_FullMethodName    = "/file.FileService/UploadAbort"
 	FileService_Stat_FullMethodName           = "/file.FileService/Stat"
-	FileService_FetchURL_FullMethodName       = "/file.FileService/FetchURL"
-	FileService_StoreURL_FullMethodName       = "/file.FileService/StoreURL"
+	FileService_DownloadURL_FullMethodName    = "/file.FileService/DownloadURL"
+	FileService_UploadURL_FullMethodName      = "/file.FileService/UploadURL"
 	FileService_Browse_FullMethodName         = "/file.FileService/Browse"
 	FileService_Ping_FullMethodName           = "/file.FileService/Ping"
 )
@@ -53,8 +53,8 @@ type FileServiceClient interface {
 	UploadComplete(ctx context.Context, in *UploadCompleteRequest, opts ...grpc.CallOption) (*UploadCompleteResponse, error)
 	UploadAbort(ctx context.Context, in *UploadAbortRequest, opts ...grpc.CallOption) (*UploadAbortResponse, error)
 	Stat(ctx context.Context, in *StatRequest, opts ...grpc.CallOption) (*StatResponse, error)
-	FetchURL(ctx context.Context, in *TransferRequest, opts ...grpc.CallOption) (*TransferResponse, error)
-	StoreURL(ctx context.Context, in *TransferRequest, opts ...grpc.CallOption) (*TransferResponse, error)
+	DownloadURL(ctx context.Context, in *TransferRequest, opts ...grpc.CallOption) (*TransferResponse, error)
+	UploadURL(ctx context.Context, in *TransferRequest, opts ...grpc.CallOption) (*TransferResponse, error)
 	Browse(ctx context.Context, in *BrowseRequest, opts ...grpc.CallOption) (*BrowseResponse, error)
 	Ping(ctx context.Context, in *PingRequest, opts ...grpc.CallOption) (*PingResponse, error)
 }
@@ -187,20 +187,20 @@ func (c *fileServiceClient) Stat(ctx context.Context, in *StatRequest, opts ...g
 	return out, nil
 }
 
-func (c *fileServiceClient) FetchURL(ctx context.Context, in *TransferRequest, opts ...grpc.CallOption) (*TransferResponse, error) {
+func (c *fileServiceClient) DownloadURL(ctx context.Context, in *TransferRequest, opts ...grpc.CallOption) (*TransferResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TransferResponse)
-	err := c.cc.Invoke(ctx, FileService_FetchURL_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, FileService_DownloadURL_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *fileServiceClient) StoreURL(ctx context.Context, in *TransferRequest, opts ...grpc.CallOption) (*TransferResponse, error) {
+func (c *fileServiceClient) UploadURL(ctx context.Context, in *TransferRequest, opts ...grpc.CallOption) (*TransferResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TransferResponse)
-	err := c.cc.Invoke(ctx, FileService_StoreURL_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, FileService_UploadURL_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -243,8 +243,8 @@ type FileServiceServer interface {
 	UploadComplete(context.Context, *UploadCompleteRequest) (*UploadCompleteResponse, error)
 	UploadAbort(context.Context, *UploadAbortRequest) (*UploadAbortResponse, error)
 	Stat(context.Context, *StatRequest) (*StatResponse, error)
-	FetchURL(context.Context, *TransferRequest) (*TransferResponse, error)
-	StoreURL(context.Context, *TransferRequest) (*TransferResponse, error)
+	DownloadURL(context.Context, *TransferRequest) (*TransferResponse, error)
+	UploadURL(context.Context, *TransferRequest) (*TransferResponse, error)
 	Browse(context.Context, *BrowseRequest) (*BrowseResponse, error)
 	Ping(context.Context, *PingRequest) (*PingResponse, error)
 	mustEmbedUnimplementedFileServiceServer()
@@ -293,11 +293,11 @@ func (UnimplementedFileServiceServer) UploadAbort(context.Context, *UploadAbortR
 func (UnimplementedFileServiceServer) Stat(context.Context, *StatRequest) (*StatResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Stat not implemented")
 }
-func (UnimplementedFileServiceServer) FetchURL(context.Context, *TransferRequest) (*TransferResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method FetchURL not implemented")
+func (UnimplementedFileServiceServer) DownloadURL(context.Context, *TransferRequest) (*TransferResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DownloadURL not implemented")
 }
-func (UnimplementedFileServiceServer) StoreURL(context.Context, *TransferRequest) (*TransferResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method StoreURL not implemented")
+func (UnimplementedFileServiceServer) UploadURL(context.Context, *TransferRequest) (*TransferResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UploadURL not implemented")
 }
 func (UnimplementedFileServiceServer) Browse(context.Context, *BrowseRequest) (*BrowseResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Browse not implemented")
@@ -542,38 +542,38 @@ func _FileService_Stat_Handler(srv interface{}, ctx context.Context, dec func(in
 	return interceptor(ctx, in, info, handler)
 }
 
-func _FileService_FetchURL_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _FileService_DownloadURL_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(TransferRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(FileServiceServer).FetchURL(ctx, in)
+		return srv.(FileServiceServer).DownloadURL(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: FileService_FetchURL_FullMethodName,
+		FullMethod: FileService_DownloadURL_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FileServiceServer).FetchURL(ctx, req.(*TransferRequest))
+		return srv.(FileServiceServer).DownloadURL(ctx, req.(*TransferRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _FileService_StoreURL_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _FileService_UploadURL_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(TransferRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(FileServiceServer).StoreURL(ctx, in)
+		return srv.(FileServiceServer).UploadURL(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: FileService_StoreURL_FullMethodName,
+		FullMethod: FileService_UploadURL_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FileServiceServer).StoreURL(ctx, req.(*TransferRequest))
+		return srv.(FileServiceServer).UploadURL(ctx, req.(*TransferRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -670,12 +670,12 @@ var FileService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _FileService_Stat_Handler,
 		},
 		{
-			MethodName: "FetchURL",
-			Handler:    _FileService_FetchURL_Handler,
+			MethodName: "DownloadURL",
+			Handler:    _FileService_DownloadURL_Handler,
 		},
 		{
-			MethodName: "StoreURL",
-			Handler:    _FileService_StoreURL_Handler,
+			MethodName: "UploadURL",
+			Handler:    _FileService_UploadURL_Handler,
 		},
 		{
 			MethodName: "Browse",

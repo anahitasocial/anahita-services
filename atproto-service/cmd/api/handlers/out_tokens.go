@@ -60,7 +60,7 @@ func (h *Handlers) token(ctx context.Context, account *repositories.Account, fre
 	session, err := h.Writer.RefreshSession(ctx, current.PDS, refresh)
 	if errors.Is(err, bsky.ErrDenied) || errors.Is(err, bsky.ErrExpired) {
 		log.Printf("the Bluesky account of %d has to be connected again: %v", account.PersonID, err)
-		if err := h.Accounts.SetBroken(account.PersonID); err != nil {
+		if err := h.Accounts.EditBroken(account.PersonID); err != nil {
 			log.Println("marking it so:", err)
 		}
 		h.forgetToken(account.PersonID)
@@ -74,7 +74,7 @@ func (h *Handlers) token(ctx context.Context, account *repositories.Account, fre
 	if err != nil {
 		return "", err
 	}
-	if err := h.Accounts.SetRefresh(account.PersonID, kept); err != nil {
+	if err := h.Accounts.EditRefresh(account.PersonID, kept); err != nil {
 		return "", err
 	}
 	h.remember(account.PersonID, session.AccessJWT)

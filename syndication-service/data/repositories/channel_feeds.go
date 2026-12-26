@@ -117,10 +117,10 @@ type ChannelsInterface interface {
 	// Of is a channel's feed as its admins are shown it in its settings;
 	// ErrNotFound when it has none.
 	Of(ctx context.Context, nodeID int64) (*Shown, error)
-	// Remove disconnects a channel's feed (roadmap row 147, phase 4): it is
+	// Delete disconnects a channel's feed (roadmap row 147, phase 4): it is
 	// read no more. The notes it made stay, and so do the items seen, so
 	// that connecting the same feed again posts nothing twice.
-	Remove(ctx context.Context, nodeID int64) error
+	Delete(ctx context.Context, nodeID int64) error
 }
 
 // Shown is a channel's feed as its admins see it.
@@ -486,7 +486,7 @@ func (r *channelsRepo) Of(ctx context.Context, nodeID int64) (*Shown, error) {
 	return shown, nil
 }
 
-func (r *channelsRepo) Remove(ctx context.Context, nodeID int64) error {
+func (r *channelsRepo) Delete(ctx context.Context, nodeID int64) error {
 	_, err := r.db.ExecContext(ctx, channelRemove, nodeID)
 	return err
 }

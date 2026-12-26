@@ -142,9 +142,9 @@ func (h *Handlers) DeleteAllow(c echo.Context) error {
 	return c.NoContent(http.StatusNoContent)
 }
 
-// SetOnlyAllowed turns the switch on or off; on only with a server on the
+// EditOnlyAllowed turns the switch on or off; on only with a server on the
 // list.
-func (h *Handlers) SetOnlyAllowed(c echo.Context) error {
+func (h *Handlers) EditOnlyAllowed(c echo.Context) error {
 	viewer := getViewer(c)
 	if !viewer.IsSuperAdmin() {
 		return c.NoContent(http.StatusForbidden)
@@ -164,7 +164,7 @@ func (h *Handlers) SetOnlyAllowed(c echo.Context) error {
 			return refuse(c, http.StatusConflict, "allowlist_empty")
 		}
 	}
-	if err := h.Allows.SetOnlyAllowed(req.Only, viewer.ID); err != nil {
+	if err := h.Allows.EditOnlyAllowed(req.Only, viewer.ID); err != nil {
 		log.Println("activitypub allows:", err)
 		return refuse(c, http.StatusInternalServerError, "unavailable")
 	}

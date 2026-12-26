@@ -45,8 +45,8 @@ type NotificationInterface interface {
 	// OffTopics are the kinds of thing a person has turned off.
 	OffTopics(recipientID int64) ([]string, error)
 
-	// SetTopic turns a kind of thing on or off for a person.
-	SetTopic(recipientID int64, topic string, on bool) error
+	// EditTopic turns a kind of thing on or off for a person.
+	EditTopic(recipientID int64, topic string, on bool) error
 
 	// DeleteAbout removes every notification about a node that is gone.
 	DeleteAbout(nodeID int64) error
@@ -484,9 +484,9 @@ DELETE FROM notifications_off
 WHERE recipient_id = ?
     AND topic = ?`
 
-// SetTopic turns a kind of thing on or off for a person: off is a row, on
+// EditTopic turns a kind of thing on or off for a person: off is a row, on
 // is none.
-func (repo *Notification) SetTopic(recipientID int64, topic string, on bool) error {
+func (repo *Notification) EditTopic(recipientID int64, topic string, on bool) error {
 	ctx, cancel := context.WithTimeout(context.Background(), repo.dbTimeout)
 	defer cancel()
 

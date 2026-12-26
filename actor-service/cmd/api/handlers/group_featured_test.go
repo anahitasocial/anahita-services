@@ -38,7 +38,7 @@ func (f *fakeFeaturingActors) ReadOfType(id int64, nodeType string, viewer *enti
 	return node, nil
 }
 
-func (f *fakeFeaturingActors) SetFeatured(id int64, featured bool, viewer *entities.Viewer) (bool, error) {
+func (f *fakeFeaturingActors) EditFeatured(id int64, featured bool, viewer *entities.Viewer) (bool, error) {
 	f.calls++
 	f.featured = featured
 	return f.changed, f.err
@@ -61,10 +61,10 @@ func setFeatured(t *testing.T, actors *fakeFeaturingActors, personType, body str
 	c.Set(libconstants.ViewerContextKey, viewer)
 
 	h := NewGroupHandler(&Env{Srv: &services.Services{ActorsGRPC: actors}})
-	if err := h.SetFeatured(c); err != nil {
+	if err := h.EditFeatured(c); err != nil {
 		t.Fatalf("set featured: %v", err)
 	}
-	answers.Handler(h.SetFeatured, rec)
+	answers.Handler(h.EditFeatured, rec)
 	return rec
 }
 

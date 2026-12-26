@@ -107,7 +107,7 @@ type fakeAccounts struct {
 	movedAt map[int64]time.Time
 }
 
-func (f *fakeAccounts) SetAliases(id int64, addresses []string) error {
+func (f *fakeAccounts) EditAliases(id int64, addresses []string) error {
 	if f.aliases == nil {
 		f.aliases = map[int64][]string{}
 	}
@@ -115,7 +115,7 @@ func (f *fakeAccounts) SetAliases(id int64, addresses []string) error {
 	return nil
 }
 
-func (f *fakeAccounts) SetMoved(id int64, to string) error {
+func (f *fakeAccounts) EditMoved(id int64, to string) error {
 	if f.moved == nil {
 		f.moved, f.movedAt = map[int64]string{}, map[int64]time.Time{}
 	}
@@ -143,7 +143,7 @@ func (f *fakeAccounts) Read(id int64) (*repositories.Account, error) {
 	return account, nil
 }
 
-func (f *fakeAccounts) SetListing(id int64, discoverable, indexable bool) error {
+func (f *fakeAccounts) EditListing(id int64, discoverable, indexable bool) error {
 	if f.listing == nil {
 		f.listing = map[int64][2]bool{}
 	}
@@ -151,7 +151,7 @@ func (f *fakeAccounts) SetListing(id int64, discoverable, indexable bool) error 
 	return nil
 }
 
-func (f *fakeAccounts) Set(id int64, enabled bool) error {
+func (f *fakeAccounts) EditEnabled(id int64, enabled bool) error {
 	f.enabled[id] = enabled
 	return nil
 }

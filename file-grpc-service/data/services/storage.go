@@ -75,8 +75,8 @@ type StorageInterface interface {
 	// Browse lists a page of what is under a folder of assets/v1/. See
 	// browse.go.
 	Browse(prefix, after string, limit int) ([]*filepb.BrowsedFile, bool, error)
-	FetchURL(path string) (string, error)
-	StoreURL(path, contentType string) (string, error)
+	DownloadURL(path string) (string, error)
+	UploadURL(path, contentType string) (string, error)
 }
 
 // Storage talks to any S3-compatible store. See config.Storage for what each

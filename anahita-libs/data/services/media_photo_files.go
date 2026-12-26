@@ -86,16 +86,16 @@ func (srv *MediaGRPC) BrowsePhotoFiles(nodeIDs []int64) ([]*entities.PhotoFile, 
 	return grpcToPhotoFiles(resp.GetFiles()), nil
 }
 
-// SetPhotoFiles makes these the images of a post, in the order given.
-func (srv *MediaGRPC) SetPhotoFiles(nodeID int64, files []*entities.PhotoFile, uploadIDs []int64) ([]*entities.PhotoFile, error) {
+// EditPhotoFiles makes these the images of a post, in the order given.
+func (srv *MediaGRPC) EditPhotoFiles(nodeID int64, files []*entities.PhotoFile, uploadIDs []int64) ([]*entities.PhotoFile, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return nil, err
 	}
 
-	req := &graphpb.PhotoFilesSetRequest{NodeId: nodeID, UploadIds: uploadIDs, Files: photoFilesToGrpc(files)}
+	req := &graphpb.PhotoFilesEditRequest{NodeId: nodeID, UploadIds: uploadIDs, Files: photoFilesToGrpc(files)}
 
-	resp, err := client.SetPhotoFiles(context.Background(), req)
+	resp, err := client.EditPhotoFiles(context.Background(), req)
 	if err != nil {
 		return nil, err
 	}

@@ -119,7 +119,7 @@ func (h *Handlers) reactionsTo(ctx context.Context, account *repositories.Accoun
 			// came after it.
 			return err
 		}
-		if err := h.Accounts.SetNotified(account.PersonID, each.at); err != nil {
+		if err := h.Accounts.EditNotified(account.PersonID, each.at); err != nil {
 			return err
 		}
 	}

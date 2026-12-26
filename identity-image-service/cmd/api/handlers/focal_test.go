@@ -132,7 +132,7 @@ func TestANewPictureHasThePointItsFormNames(t *testing.T) {
 		c.Request().Body = httptest.NewRequest(http.MethodPost, "/x/", &body).Body
 		c.Request().Header.Set(echo.HeaderContentType, form.FormDataContentType())
 
-		if err := h.SetAvatar(c); err != nil {
+		if err := h.EditAvatar(c); err != nil {
 			t.Fatal(err)
 		}
 		if rec.Code != http.StatusCreated {
@@ -154,7 +154,7 @@ func TestANewPictureHasThePointItsFormNames(t *testing.T) {
 	c, rec := request(t, http.MethodPost, ada, ada, "avatar", nil)
 	c.Request().Body = httptest.NewRequest(http.MethodPost, "/x/", &body).Body
 	c.Request().Header.Set(echo.HeaderContentType, form.FormDataContentType())
-	if err := h.SetAvatar(c); err != nil {
+	if err := h.EditAvatar(c); err != nil {
 		t.Fatal(err)
 	}
 	if rec.Code != http.StatusBadRequest || len(w.stored) != 0 {

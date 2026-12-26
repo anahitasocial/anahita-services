@@ -32,7 +32,7 @@ type fakePersonTypes struct {
 	asked []string
 }
 
-func (f *fakePersonTypes) SetPersonType(id int64, personType string, viewer *lib_entities.Viewer) (bool, string, error) {
+func (f *fakePersonTypes) EditPersonType(id int64, personType string, viewer *lib_entities.Viewer) (bool, string, error) {
 	f.asked = append(f.asked, personType)
 	if f.err != nil {
 		return false, "", f.err

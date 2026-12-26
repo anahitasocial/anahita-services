@@ -163,7 +163,7 @@ func (h *Handlers) storePost(author *repositories.RemoteActor, rkey string, post
 	}
 	node.Meta = withEditMark(node.Meta, markOf(was, post, edited))
 
-	saved, created, err := h.Nodes.UpsertRemote(node)
+	saved, created, err := h.Nodes.AddRemote(node)
 	if err != nil {
 		return nil, err
 	}
@@ -296,6 +296,6 @@ func (h *Handlers) postgated(author *repositories.RemoteActor, rkey string, gate
 		return nil
 	}
 	post.QuotePolicy = policy
-	_, _, err = h.Nodes.UpsertRemote(post)
+	_, _, err = h.Nodes.AddRemote(post)
 	return err
 }

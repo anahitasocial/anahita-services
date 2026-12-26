@@ -49,7 +49,7 @@ func TestSomebodyElsewhereAsksToFollowAGroupWithRules(t *testing.T) {
 		}
 	}
 	repos := repositories.NewRepositories(db)
-	if _, err := repos.ProfileRules.Set(2, []repositories.ProfileRule{{Title: "Be kind"}}); err != nil {
+	if _, err := repos.ProfileRules.Edit(2, []repositories.ProfileRule{{Title: "Be kind"}}); err != nil {
 		t.Fatal(err)
 	}
 	h := &socialgraphFollowGrpcHandler{env: &Env{Repos: repos}}

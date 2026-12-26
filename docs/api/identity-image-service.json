@@ -328,7 +328,7 @@
         "tags": [
           "identity-image-service"
         ],
-        "x-handler": "identityimage/cmd/api/handlers.(*imageHandler).SetAvatar",
+        "x-handler": "identityimage/cmd/api/handlers.(*imageHandler).EditAvatar",
         "x-viewer": "signed_in"
       }
     },
@@ -618,7 +618,7 @@
         "tags": [
           "identity-image-service"
         ],
-        "x-handler": "identityimage/cmd/api/handlers.(*imageHandler).SetCover",
+        "x-handler": "identityimage/cmd/api/handlers.(*imageHandler).EditCover",
         "x-viewer": "signed_in"
       }
     },

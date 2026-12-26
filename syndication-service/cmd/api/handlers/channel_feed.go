@@ -49,10 +49,10 @@ type ChannelFeed struct {
 	ReadAt *time.Time `json:"read_at,omitempty"`
 }
 
-// ShowFeed is a channel's feed, for its admins.
+// ReadFeed is a channel's feed, for its admins.
 //
 // GET /channels/_connect/feeds/:channel_id
-func (h *connectHandler) ShowFeed(c echo.Context) error {
+func (h *connectHandler) ReadFeed(c echo.Context) error {
 	viewer := getViewer(c)
 	req := &ChannelFeedRequest{}
 	if err := c.Bind(req); err != nil || c.Validate(req) != nil {
@@ -178,7 +178,7 @@ func (h *connectHandler) ConnectFeed(c echo.Context) error {
 	// A channel with a feed is verified by it (the user, 2026-11-23); one
 	// verified already keeps the domain it is verified for.
 	if channel.VerifiedDomain == "" {
-		if _, err := h.Srv.ActorsGRPC.SetVerifiedDomain(channel.ID, domain.Domain); err != nil {
+		if _, err := h.Srv.ActorsGRPC.EditVerifiedDomain(channel.ID, domain.Domain); err != nil {
 			log.Println(err)
 		}
 	}
@@ -228,7 +228,7 @@ func (h *connectHandler) DisconnectFeed(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
-	if err := h.Srv.Channels.Remove(ctx, req.ChannelID); err != nil {
+	if err := h.Srv.Channels.Delete(ctx, req.ChannelID); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}

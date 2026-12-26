@@ -62,7 +62,7 @@ func (h *hashtagHandler) list(c echo.Context, followedOnly bool) error {
 		req.Limit = 20
 	}
 
-	found, total, err := h.Srv.HashtagGRPC.List(&services.HashtagSuggestRequest{
+	found, total, err := h.Srv.HashtagGRPC.Browse(&services.HashtagSuggestRequest{
 		Prefix:       strings.TrimPrefix(strings.TrimSpace(req.Q), "#"),
 		Limit:        req.Limit,
 		List:         true,

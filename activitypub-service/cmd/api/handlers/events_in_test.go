@@ -31,7 +31,7 @@ func eventsElsewhereWorld(t *testing.T, followed bool) (*inboxWorld, *fakeEventD
 		t.Fatal("alice was not kept")
 	}
 	if followed {
-		_ = w.follows.Save(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowOut,
+		_ = w.follows.Add(&repositories.Follow{LocalID: anaID, RemoteID: alice.NodeID, Direction: repositories.FollowOut,
 			ActivityID: "https://api.example.org/ap/activities/f", State: repositories.FollowAccepted})
 	}
 	w.queue.sent = nil

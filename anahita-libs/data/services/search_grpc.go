@@ -18,7 +18,7 @@ type SearchGRPCInterface interface {
 	Browse(req *SearchBrowseRequest, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
 	// The viewer's own steps for Most relevant, and keeping them.
 	ReadPreferences(viewer *entities.Viewer) (map[string]float64, error)
-	SavePreferences(viewer *entities.Viewer, steps map[string]float64) (map[string]float64, error)
+	EditPreferences(viewer *entities.Viewer, steps map[string]float64) (map[string]float64, error)
 }
 
 // NewSearchGRPC creates a new search service
@@ -168,8 +168,8 @@ func (srv *SearchGRPC) ReadPreferences(viewer *entities.Viewer) (map[string]floa
 	return resp.GetSteps(), nil
 }
 
-// SavePreferences implements SearchGRPCInterface.
-func (srv *SearchGRPC) SavePreferences(viewer *entities.Viewer, steps map[string]float64) (map[string]float64, error) {
+// EditPreferences implements SearchGRPCInterface.
+func (srv *SearchGRPC) EditPreferences(viewer *entities.Viewer, steps map[string]float64) (map[string]float64, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return nil, err
@@ -177,7 +177,7 @@ func (srv *SearchGRPC) SavePreferences(viewer *entities.Viewer, steps map[string
 	if client == nil {
 		return map[string]float64{}, nil
 	}
-	resp, err := client.SavePreferences(context.Background(), &graphpb.SearchPreferencesSaveRequest{
+	resp, err := client.EditPreferences(context.Background(), &graphpb.SearchPreferencesEditRequest{
 		Viewer: &graphpb.Viewer{Id: viewer.ID, PersonType: viewer.PersonType},
 		Steps:  steps,
 	})

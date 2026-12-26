@@ -145,7 +145,7 @@ func (r *Routes) refusalRoutes(activitypub *apidoc.Router) {
 			"`domain_required`: the request names no server; `domain_unreadable`: it is not a "+
 				"server's name; `domain_is_here`: it is this installation")
 
-	activitypub.PUT("/allows/only", r.handler.SetOnlyAllowed).
+	activitypub.PUT("/allows/only", r.handler.EditOnlyAllowed).
 		Summary("Federate only with the servers allowed, or with every server").
 		Describe("With `only` true, every server not on the list is refused as a refused server "+
 			"is, within half a minute. What already came from them stays.").
