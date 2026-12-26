@@ -142,7 +142,7 @@ is gathered at the end, [for planning](#not-built).
 | Hide follower and following lists | yes | Who may see them, never wider than the profile; the counts stay ([Permissions](permissions.md#who-sees-a-profiles-followers-and-whom-it-follows)) |
 | Choose whether posts are searchable | yes | Whether other servers may find them ([Federation](federation.md)) |
 | Hide from search engines | yes | Each profile's choice, off for people who sign up: its pages ask search engines not to index them ([Web shell](web-shell.md#search-engines)) |
-| Signed fetches required (secure mode) | no | On the roadmap, kept for later (row 157) |
+| Signed fetches required (secure mode) | planned | Row 157 |
 
 ## Moderation
 
@@ -183,7 +183,7 @@ is gathered at the end, [for planning](#not-built).
 | Post-quantum keys (FEP-521a) | yes | Each profile publishes an ML-DSA-44 Multikey; others' are read |
 | Object integrity proofs | no | |
 | Group federation (FEP-1b12) | yes | [Groups on the fediverse](plans/done/federated-groups.md) (row 73): groups on other servers are followed, their posts kept and posted in; a group here is on the fediverse when its admins turn it on, followed from elsewhere and repeating what its followers post, here and elsewhere, and what its admins remove and block, turned on under its settings' Federated tab; tried against Pixelfed, Lemmy, Friendica and NodeBB |
-| Fetches missing replies | no | |
+| Fetches missing replies | yes | A thread that began on another server is read whole from where it began when somebody here opens it, on the fediverse and on Bluesky ([A thread from elsewhere](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/done/thread-replies.md), row 217) |
 | Diaspora protocol | no | |
 | Nomadic identity | no | |
 | Webmentions | no | |
@@ -250,8 +250,7 @@ Every **no** and **planned** above, gathered for planning.
 6. **Privacy and safety:** requiring signed fetches (row 157, kept for
    later).
 7. **Discovery:** a federated timeline; relays.
-8. **Federation:** object integrity proofs; fetching
-   missing replies; Diaspora; nomadic identity; Webmentions; ActivityPub's
+8. **Federation:** object integrity proofs; Diaspora; nomadic identity; Webmentions; ActivityPub's
    client-to-server API.
 9. **Apps:** push notifications; webhooks.
 10. **Running a server:** PostgreSQL; SQLite.
