@@ -330,3 +330,14 @@ type SettingsResponse struct {
 	// Every choice, in the order they are offered.
 	Choices []string `json:"choices"`
 }
+
+// PersonRequest is one person, by their id.
+type PersonRequest struct {
+	ID int64 `param:"id" validate:"required,numeric,min=1"`
+}
+
+// PersonResponse is whether the viewer may write to a person: a chat
+// with them, or a request, by their choice. Which of the two is not said.
+type PersonResponse struct {
+	May bool `json:"may"`
+}

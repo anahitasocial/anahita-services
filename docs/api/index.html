@@ -70,7 +70,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
-<li><a href="#message-service">Messages</a> <span class="count">30</span></li>
+<li><a href="#message-service">Messages</a> <span class="count">31</span></li>
 <li><a href="#recommendation-service">Recommendations</a> <span class="count">9</span></li>
 <li><a href="#import-export-service">Data exports and imports</a> <span class="count">10</span></li>
 </ul>
@@ -101,7 +101,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">256</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">257</span></li>
 </ul>
 </nav>
 <main>
@@ -7636,6 +7636,30 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </tbody>
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).InviteJoin</code></p>
+</details>
+<details class="route" id="getMessagesPeopleById" data-search="get /messages/people/{id} whether the viewer may write to a person `may` is true when a message from the viewer would reach them, in a chat or as a request; never which choice they made. false for the viewer themselves, a block either way, somebody who takes no messages, one who is not a person here or on the fediverse, and somebody on another server while the viewer has the fediverse off. for a profile to offer message only where it may be written.
+
+who may call it: somebody signed in, with a token that carries `messages:read`.">
+<summary><span class="method get">GET</span> <code class="path">/messages/people/{id}</code> <span class="summary">Whether the viewer may write to a person</span></summary>
+<div class="description"><p><code>may</code> is true when a message from the viewer would reach them, in a chat or as a request; never which choice they made. False for the viewer themselves, a block either way, somebody who takes no messages, one who is not a person here or on the fediverse, and somebody on another server while the viewer has the fediverse off. For a profile to offer Message only where it may be written.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.PersonResponse">message.PersonResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*PersonHandler).Read</code></p>
 </details>
 <details class="route" id="getMessagesSettings" data-search="get /messages/settings who may message the viewer, and whether their messages go in downloads who may call it: somebody signed in, with a token that carries `messages:read`.">
 <summary><span class="method get">GET</span> <code class="path">/messages/settings</code> <span class="summary">Who may message the viewer, and whether their messages go in downloads</span></summary>
@@ -19439,6 +19463,16 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tbody>
 <tr><td><code>data</code> <span class="required">always</span></td><td>list of <a href="#schema-message.MessageResponse">message.MessageResponse</a> or null</td><td></td></tr>
 <tr><td><code>has_more</code> <span class="required">always</span></td><td>boolean</td><td>Whether there are older ones: ask with <code>before</code> the last one&#39;s id.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.PersonResponse" data-search="message.personresponse may">
+<h3>message.PersonResponse</h3>
+<p>Whether the viewer may write to a person: a chat with them, or a request, by their choice. Which of the two is not said.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>may</code> <span class="required">always</span></td><td>boolean</td><td></td></tr>
 </tbody>
 </table>
 </div>

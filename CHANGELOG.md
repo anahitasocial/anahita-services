@@ -10,6 +10,14 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- `GET /messages/people/{id}`: whether the viewer may write to a person,
+  in a chat or as a request, never which choice they made; for a profile
+  to offer Message only where it may be written.
+
 ## v1.21.0 Birth, 2026-12-26
 
 ### Upgrading

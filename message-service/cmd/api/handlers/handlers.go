@@ -51,6 +51,8 @@ type Handlers struct {
 	Message  *MessageHandler
 	Reaction *ReactionHandler
 	Settings *SettingsHandler
+	// Whether the viewer may write to somebody.
+	Person *PersonHandler
 	// What the installation's own services ask, on servicecalls.Port.
 	Internal *InternalHandler
 	// What the other services tell of: a person purged.
@@ -63,6 +65,7 @@ func NewHandlers(env *Env) *Handlers {
 		Message:  &MessageHandler{Env: env},
 		Reaction: &ReactionHandler{Env: env},
 		Settings: &SettingsHandler{Env: env},
+		Person:   &PersonHandler{Env: env},
 		Internal: &InternalHandler{Env: env},
 		Events:   &EventsHandler{Env: env},
 	}

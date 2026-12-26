@@ -57,6 +57,12 @@ and then message them. A message from anybody else the choice leaves out
 waits as a request. A choice changed later leaves the chats there
 are as they are.
 
+Nobody else learns the choice. A profile asks only whether the viewer may
+write (`GET /messages/people/{id}`, `may`), to offer Message where it may
+be written: yes in a chat or as a request; no for oneself, a block either
+way, somebody who takes no messages, and somebody on another server while
+the viewer has the fediverse off.
+
 ## Chats and requests
 
 A chat is between the person who begins it and one to nine others here:
@@ -432,7 +438,7 @@ messages.
 | What | Where |
 | --- | --- |
 | The routes | `message-service/cmd/api/routes.go` |
-| Who may message whom | `message-service/cmd/api/handlers/consent.go` |
+| Who may message whom | `message-service/cmd/api/handlers/consent.go`; `people.go` (whether the viewer may write to somebody) |
 | Chats, requests, messages | `message-service/cmd/api/handlers/` |
 | Replies and reactions | `message-service/cmd/api/handlers/reactions.go` (`ReactionHandler`, `decorate`); `message-service/seal/seal.go` (`SealReaction`) |
 | Removing a message from one's view | `message-service/cmd/api/handlers/messages.go` (`Remove`) |

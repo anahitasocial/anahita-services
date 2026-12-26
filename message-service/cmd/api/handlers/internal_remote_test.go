@@ -121,7 +121,6 @@ func TestALongMessageFromElsewhereIsCutAt5000(t *testing.T) {
 	}
 }
 
-
 // fakeCalls is activitypub-service: Drummer's server keeps messages
 // encrypted.
 type fakeCalls struct{ asked []int64 }

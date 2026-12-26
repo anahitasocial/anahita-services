@@ -383,6 +383,20 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		SendsNothing(http.StatusNoContent, "taken off, or there was none").
 		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer reads")
 
+	// --- People ---
+
+	g.GET("/people/:id", h.Person.Read, canRead).
+		Summary("Whether the viewer may write to a person").
+		Describe("`may` is true when a message from the viewer would reach them, in a chat or as "+
+			"a request; never which choice they made. False for the viewer themselves, a block "+
+			"either way, somebody who takes no messages, one who is not a person here or on the "+
+			"fediverse, and somebody on another server while the viewer has the fediverse off. "+
+			"For a profile to offer Message only where it may be written.").
+		Viewer(apidoc.SignedIn).
+		Scope(read).
+		Takes(&handlers.PersonRequest{}).
+		Sends(http.StatusOK, handlers.PersonResponse{})
+
 	// --- Settings ---
 
 	g.GET("/settings", h.Settings.Read, canRead).

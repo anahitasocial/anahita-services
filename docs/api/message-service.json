@@ -416,6 +416,18 @@
         ],
         "type": "object"
       },
+      "message.PersonResponse": {
+        "description": "PersonResponse is whether the viewer may write to a person: a chat with them, or a request, by their choice. Which of the two is not said.",
+        "properties": {
+          "may": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "may"
+        ],
+        "type": "object"
+      },
       "message.PostRef": {
         "description": "PostRef names a post by its id.",
         "properties": {
@@ -2527,6 +2539,58 @@
           "message-service"
         ],
         "x-handler": "message/cmd/api/handlers.(*ChatHandler).InviteJoin",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/people/{id}": {
+      "get": {
+        "description": "`may` is true when a message from the viewer would reach them, in a chat or as a request; never which choice they made. False for the viewer themselves, a block either way, somebody who takes no messages, one who is not a person here or on the fediverse, and somebody on another server while the viewer has the fediverse off. For a profile to offer Message only where it may be written.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
+        "operationId": "getMessagesPeopleById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.PersonResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:read"
+            ]
+          }
+        ],
+        "summary": "Whether the viewer may write to a person",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*PersonHandler).Read",
         "x-viewer": "signed_in"
       }
     },
