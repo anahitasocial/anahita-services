@@ -29,13 +29,22 @@ Releases before v1.0.17 are described on GitHub, under
   `metadata.offers.messages`.
 - Finding a chat before writing: `GET /messages/chats?with=` a person's
   id answers the viewer's chat of two with them, if there is one, even
-  one they left: there is only ever one between two people, and leaving
-  it takes it off one's list, its history kept; and each chat says how
-  far the viewer has read (`read_message_id`), theirs alone, for a line
-  above what is new; somebody added to a chat of several reads
-  only what is written after they join, in their download and in a
-  report too, for what came before is the others' alone; `GET /people/?filter=following&oid=` the viewer's own id lists
-  only the people they follow, as groups and channels already could.
+  one they left; `GET /people/?filter=following&oid=` the viewer's own
+  id lists only the people they follow, as groups and channels already
+  could.
+- One chat between two people, always: leaving a chat of two takes it
+  off one's list, its history kept, and writing in it brings it back.
+- Each chat says how far the viewer has read (`read_message_id`), theirs
+  alone, for a line above what is new.
+- Somebody added to a chat of several reads only what is written after
+  they join, in their download and in a report too; what came before is
+  the others' alone.
+- Removing somebody else's message from one's own view of a chat
+  (`POST /messages/chats/{id}/messages/{message_id}/remove`); the others
+  still see it, and its author is not told. **Upgrading:** one migration
+  adds `message_removals`.
+- Exactly who could read the messages, in docs/messages.md, and the
+  backups a deleted chat's key leaves readable: those taken before.
 - The OAuth scopes `messages:read` and `messages:write`, added to Anahita
   Web and Anahita Mobile by a migration. **Upgrading:** people sign in
   once more before they see Messages, for their tokens keep the scopes

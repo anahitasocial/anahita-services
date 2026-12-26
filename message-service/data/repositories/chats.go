@@ -80,6 +80,12 @@ type ChatsInterface interface {
 	// before beforeID when it is not 0, and none written before since:
 	// what somebody who joined then reads.
 	Messages(ctx context.Context, chatID, beforeID int64, since time.Time, limit uint64) ([]*entities.Message, error)
+	// MessagesFor is Messages as one person reads them: without those
+	// they removed from their own view.
+	MessagesFor(ctx context.Context, personID, chatID, beforeID int64, since time.Time, limit uint64) ([]*entities.Message, error)
+	// Remove takes a message out of one person's view of its chat; the
+	// others still see it.
+	Remove(ctx context.Context, personID int64, m *entities.Message) error
 	// Message is one message. sql.ErrNoRows when there is none.
 	Message(ctx context.Context, id int64) (*entities.Message, error)
 	// DeleteMessage deletes a message, and makes the one before it the
@@ -89,6 +95,9 @@ type ChatsInterface interface {
 	// MessagesAfter is a page of a chat's messages, oldest first,
 	// those after afterID, and none written before since: for a download.
 	MessagesAfter(ctx context.Context, chatID, afterID int64, since time.Time, limit uint64) ([]*entities.Message, error)
+	// MessagesAfterFor is MessagesAfter without what the person removed
+	// from their own view.
+	MessagesAfterFor(ctx context.Context, personID, chatID, afterID int64, since time.Time, limit uint64) ([]*entities.Message, error)
 	// Purge takes a purged person out of every chat and deletes
 	// every message they wrote; the chats they were in.
 	Purge(ctx context.Context, personID int64) ([]int64, error)
@@ -522,7 +531,7 @@ func (r *chats) DeleteIfEmpty(ctx context.Context, chatID int64) (bool, error) {
 	if present > 0 {
 		return false, nil
 	}
-	for _, query := range []string{deleteMessages, deleteFollowers, deleteChat} {
+	for _, query := range []string{deleteRemovalsOfChat, deleteMessages, deleteFollowers, deleteChat} {
 		if _, err := tx.ExecContext(ctx, query, chatID); err != nil {
 			return false, err
 		}
@@ -536,7 +545,7 @@ func (r *chats) Delete(ctx context.Context, chatID int64) error {
 		return err
 	}
 	defer tx.Rollback()
-	for _, query := range []string{deleteMessages, deleteFollowers, deleteChat} {
+	for _, query := range []string{deleteRemovalsOfChat, deleteMessages, deleteFollowers, deleteChat} {
 		if _, err := tx.ExecContext(ctx, query, chatID); err != nil {
 			return err
 		}
@@ -615,11 +624,21 @@ const selectMessages = `
 	WHERE chat_id = ?
 		AND (? = 0 OR id < ?)
 		AND created_at >= ?
+		AND NOT EXISTS (
+			SELECT 1
+			FROM message_removals r
+			WHERE r.person_id = ?
+				AND r.message_id = messages.id
+		)
 	ORDER BY id DESC
 	LIMIT ?`
 
 func (r *chats) Messages(ctx context.Context, chatID, beforeID int64, since time.Time, limit uint64) ([]*entities.Message, error) {
-	rows, err := r.db.QueryContext(ctx, selectMessages, chatID, beforeID, beforeID, from(since), limit)
+	return r.MessagesFor(ctx, 0, chatID, beforeID, since, limit)
+}
+
+func (r *chats) MessagesFor(ctx context.Context, personID, chatID, beforeID int64, since time.Time, limit uint64) ([]*entities.Message, error) {
+	rows, err := r.db.QueryContext(ctx, selectMessages, chatID, beforeID, beforeID, from(since), personID, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -649,6 +668,37 @@ const deleteMessage = `
 	DELETE FROM messages
 	WHERE id = ?`
 
+const insertRemoval = `
+	INSERT IGNORE INTO message_removals
+		(person_id, message_id, chat_id, created_at)
+	VALUES
+		(?, ?, ?, ?)`
+
+func (r *chats) Remove(ctx context.Context, personID int64, m *entities.Message) error {
+	_, err := r.db.ExecContext(ctx, insertRemoval, personID, m.ID, m.ChatID, time.Now().UTC())
+	return err
+}
+
+// Removals go with the message, the chat or the person.
+const deleteRemovalsOfMessage = `
+	DELETE FROM message_removals
+	WHERE message_id = ?`
+
+const deleteRemovalsOfChat = `
+	DELETE FROM message_removals
+	WHERE chat_id = ?`
+
+const deleteRemovalsGone = `
+	DELETE r
+	FROM message_removals r
+	LEFT JOIN messages m ON m.id = r.message_id
+	WHERE r.chat_id = ?
+		AND m.id IS NULL`
+
+const deleteRemovalsBy = `
+	DELETE FROM message_removals
+	WHERE person_id = ?`
+
 // selectNewest is a chat's newest message, after one is deleted.
 const selectNewest = `
 	SELECT
@@ -672,6 +722,9 @@ func (r *chats) DeleteMessage(ctx context.Context, m *entities.Message) error {
 	}
 	defer tx.Rollback()
 
+	if _, err := tx.ExecContext(ctx, deleteRemovalsOfMessage, m.ID); err != nil {
+		return err
+	}
 	if _, err := tx.ExecContext(ctx, deleteMessage, m.ID); err != nil {
 		return err
 	}
@@ -702,11 +755,21 @@ const selectMessagesAfter = `
 	WHERE chat_id = ?
 		AND id > ?
 		AND created_at >= ?
+		AND NOT EXISTS (
+			SELECT 1
+			FROM message_removals r
+			WHERE r.person_id = ?
+				AND r.message_id = messages.id
+		)
 	ORDER BY id
 	LIMIT ?`
 
 func (r *chats) MessagesAfter(ctx context.Context, chatID, afterID int64, since time.Time, limit uint64) ([]*entities.Message, error) {
-	rows, err := r.db.QueryContext(ctx, selectMessagesAfter, chatID, afterID, from(since), limit)
+	return r.MessagesAfterFor(ctx, 0, chatID, afterID, since, limit)
+}
+
+func (r *chats) MessagesAfterFor(ctx context.Context, personID, chatID, afterID int64, since time.Time, limit uint64) ([]*entities.Message, error) {
+	rows, err := r.db.QueryContext(ctx, selectMessagesAfter, chatID, afterID, from(since), personID, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -768,6 +831,15 @@ func (r *chats) Purge(ctx context.Context, personID int64) ([]int64, error) {
 		}
 		if n, _ := result.RowsAffected(); n == 0 {
 			break
+		}
+	}
+	if _, err := r.db.ExecContext(ctx, deleteRemovalsBy, personID); err != nil {
+		return nil, err
+	}
+	// Others' removals of the messages just deleted go with them.
+	for _, id := range ids {
+		if _, err := r.db.ExecContext(ctx, deleteRemovalsGone, id); err != nil {
+			return nil, err
 		}
 	}
 	if _, err := r.db.ExecContext(ctx, deleteFollowerships, personID); err != nil {

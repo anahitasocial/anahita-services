@@ -120,6 +120,10 @@ func TestAReportCarriesWhatWasPickedAndFiveBefore(t *testing.T) {
 	}
 }
 
+func (s *stored) MessagesAfterFor(ctx context.Context, _, chatID, afterID int64, since time.Time, limit uint64) ([]*entities.Message, error) {
+	return s.MessagesAfter(ctx, chatID, afterID, since, limit)
+}
+
 func (s *stored) MessagesAfter(_ context.Context, _, afterID int64, since time.Time, limit uint64) ([]*entities.Message, error) {
 	list := []*entities.Message{}
 	for _, m := range s.messages {

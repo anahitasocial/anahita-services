@@ -312,7 +312,7 @@ func (env *Env) response(ctx context.Context, c *entities.Chat, viewer *an_entit
 	// block, in a chat of more than two.
 	if c.LastMessageID > 0 {
 		hidden := env.hidden(c, viewer)
-		page, err := env.Chats.Messages(ctx, c.ID, 0, since(c, viewer), uint64(len(hidden)+1))
+		page, err := env.Chats.MessagesFor(ctx, viewer.ID, c.ID, 0, since(c, viewer), uint64(len(hidden)+1))
 		if err != nil {
 			log.Println(err)
 		}

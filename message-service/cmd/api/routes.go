@@ -286,7 +286,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Summary("Leave a chat").
 		Describe("Nothing more of it reaches the viewer. When the last admin leaves, the "+
 			"follower there longest becomes one. Once nobody is in it, it is deleted, with its "+
-			"key, so that its messages can never be read again, in backups too. A chat of two is "+
+			"key, so that its messages can never be read again, nor from a backup taken after. A chat of two is "+
 			"only taken off the viewer's list: it can still be read, and writing in it brings it "+
 			"back, for there is only ever one between two people.").
 		Viewer(apidoc.SignedIn).
@@ -347,6 +347,18 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		SendsNothing(http.StatusNoContent, "deleted").
 		Refuses(http.StatusForbidden, "somebody else wrote it").
 		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer is in")
+
+	g.POST("/chats/:id/messages/:message_id/remove", h.Message.Remove, canWrite).
+		Summary("Remove a message for oneself").
+		Describe("Somebody else's, from an account the viewer did not want to hear from: gone "+
+			"from the viewer's own view of the chat, and from their download. The others still "+
+			"see it, and its author is not told. One's own is deleted instead.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.MessageRequest{}).
+		SendsNothing(http.StatusNoContent, "removed").
+		Refuses(http.StatusConflict, "the viewer wrote it: delete it instead").
+		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer reads")
 
 	// --- Settings ---
 

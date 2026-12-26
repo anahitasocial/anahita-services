@@ -27,7 +27,7 @@ func realDB(t *testing.T) *sql.DB {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { db.Close() })
-	for _, table := range []string{"messages", "chat_followers", "chats", "message_settings"} {
+	for _, table := range []string{"message_removals", "messages", "chat_followers", "chats", "message_settings"} {
 		if _, err := db.Exec("DELETE FROM " + table); err != nil {
 			t.Fatalf("empty %s: %v", table, err)
 		}

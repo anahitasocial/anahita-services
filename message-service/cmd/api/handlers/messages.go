@@ -37,7 +37,7 @@ func (h *MessageHandler) Browse(c echo.Context) error {
 		limit = constants.PageSize
 	}
 
-	page, err := h.Chats.Messages(ctx, chat.ID, req.Before, since(chat, viewer), limit+1)
+	page, err := h.Chats.MessagesFor(ctx, viewer.ID, chat.ID, req.Before, since(chat, viewer), limit+1)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
@@ -173,6 +173,38 @@ func (h *MessageHandler) Delete(c echo.Context) error {
 		return c.NoContent(http.StatusForbidden)
 	}
 	if err := h.Chats.DeleteMessage(ctx, m); err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	return c.NoContent(http.StatusNoContent)
+}
+
+// Remove takes somebody else's message out of the viewer's own view of the
+// chat: from an account they did not want to hear from. The others still
+// see it, and its author is not told. One's own is deleted instead.
+func (h *MessageHandler) Remove(c echo.Context) error {
+	viewer := getViewer(c)
+	req := &MessageRequest{}
+	if !an_handlers.Bound(c, req) {
+		return c.NoContent(http.StatusBadRequest)
+	}
+	ctx := c.Request().Context()
+	chat, _, status := h.ours(ctx, req.ID, viewer)
+	if status != 0 {
+		return c.NoContent(status)
+	}
+	m, err := h.Chats.Message(ctx, req.MessageID)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && (m.ChatID != chat.ID || m.CreatedAt.Before(since(chat, viewer)))) {
+		return c.NoContent(http.StatusNotFound)
+	}
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	if m.AuthorID == viewer.ID {
+		return c.NoContent(http.StatusConflict)
+	}
+	if err := h.Chats.Remove(ctx, viewer.ID, m); err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}

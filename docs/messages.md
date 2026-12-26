@@ -198,7 +198,22 @@ the database cannot be read:
    ([the plan, Part 5](plans/direct-messages.md#part-5-encryption)).
 
 The server can read the messages while it runs: this keeps them from a
-stolen disk or backup, not from the server's administrators.
+stolen disk or backup, not from the people who run it. Exactly who could
+read them:
+
+1. **Whoever has both** the database, or a backup of it, and the server's
+   key. With `CRYPT_LOCAL_KEY` that is anybody who can read the server's
+   settings (its Kubernetes secret, or `.env`) and its database. With KMS
+   the key never leaves the cloud's key service: reading a chat needs
+   leave to ask it, every asking is logged, and the leave can be taken
+   away.
+2. **Whoever can get into the running message-service,** which holds the
+   keys of the chats it opens while it runs.
+3. **Not administrators and super administrators as such:** the app
+   shows them only the messages somebody reports.
+
+What is not sealed: who is in which chat, when each message was written
+and how long it is, a chat's name and its photo.
 
 ## Reading, leaving and deleting
 
@@ -214,6 +229,13 @@ stolen disk or backup, not from the server's administrators.
    see them in it. Nobody is told. A chat stays while anybody is in it, or
    asked to be.
 3. **Deleting a message** deletes one's own, for everybody.
+4. **Removing a message** (`POST
+   /messages/chats/{id}/messages/{message_id}/remove`) takes somebody
+   else's out of one's own view of the chat, and out of one's download:
+   for a message from an account one did not want to hear from. The
+   others still see it, and its author is not told. Kept in
+   `message_removals`, which goes with the message, the chat or the
+   person.
 
 ## Blocks
 

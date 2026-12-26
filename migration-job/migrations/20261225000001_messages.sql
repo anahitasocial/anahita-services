@@ -9,7 +9,7 @@ CREATE TABLE conversations (
     `network` varchar(16) NOT NULL DEFAULT 'activitypub',
     -- Its own key, which seals its messages, itself sealed under the
     -- server's key (CRYPT_BACKEND). Deleted with the conversation, which
-    -- leaves its messages unreadable in old backups too.
+    -- leaves its messages unreadable, but for backups taken before.
     `sealed_key` varchar(512) NOT NULL,
     -- Which server key sealed it (anahita-libs/crypt.Version), so that it
     -- can be sealed again under a new one.

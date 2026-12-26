@@ -2010,7 +2010,7 @@ CREATE TABLE IF NOT EXISTS chats (
     `avatar_filename` varchar(64) NOT NULL DEFAULT '',
     -- Its own key, which seals its messages, itself sealed under the
     -- server's key (CRYPT_BACKEND). Deleted with the chat, which leaves
-    -- its messages unreadable in old backups too.
+    -- its messages unreadable, but for backups taken before.
     `sealed_key` varchar(512) NOT NULL,
     -- Which server key sealed it (anahita-libs/crypt.Version), so that it
     -- can be sealed again under a new one.
@@ -2076,6 +2076,19 @@ CREATE TABLE IF NOT EXISTS messages (
     PRIMARY KEY (`id`),
     KEY `idx_messages_chat` (`chat_id`, `id`),
     KEY `idx_messages_author` (`author_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- Messages somebody removed from their own view of a chat: somebody
+-- else's, from an account they did not want to hear from. The others
+-- still see them. Deleted with the message, the chat, or the person.
+CREATE TABLE IF NOT EXISTS message_removals (
+    `person_id` bigint unsigned NOT NULL,
+    `message_id` bigint unsigned NOT NULL,
+    `chat_id` bigint unsigned NOT NULL,
+    `created_at` datetime NOT NULL,
+    PRIMARY KEY (`person_id`, `message_id`),
+    KEY `idx_message_removals_message` (`message_id`),
+    KEY `idx_message_removals_chat` (`chat_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- Who may message each person; a person with no row has the default,

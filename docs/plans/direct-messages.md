@@ -146,7 +146,7 @@ code and in what people read, and the people in it are its
 
    | What | Why |
    | --- | --- |
-   | 1. A chat everybody has left loses its key | Its messages can never be read again, in old backups too |
+   | 1. A chat everybody has left loses its key | Its messages can never be read again from the database, nor from a backup taken after; a backup taken before holds the chat's sealed key too, and is read with the server's key until that backup is gone |
    | 2. The server's key is changed | Only each chat's key is sealed again, in the background, not every message |
    | 3. A server on KMS | Asks KMS once for each chat opened, not for each message |
 

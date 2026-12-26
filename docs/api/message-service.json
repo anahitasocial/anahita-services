@@ -1790,7 +1790,7 @@
     },
     "/messages/chats/{id}/leave": {
       "post": {
-        "description": "Nothing more of it reaches the viewer. When the last admin leaves, the follower there longest becomes one. Once nobody is in it, it is deleted, with its key, so that its messages can never be read again, in backups too. A chat of two is only taken off the viewer's list: it can still be read, and writing in it brings it back, for there is only ever one between two people.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "description": "Nothing more of it reaches the viewer. When the last admin leaves, the follower there longest becomes one. Once nobody is in it, it is deleted, with its key, so that its messages can never be read again, nor from a backup taken after. A chat of two is only taken off the viewer's list: it can still be read, and writing in it brings it back, for there is only ever one between two people.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
         "operationId": "postMessagesChatsByIdLeave",
         "parameters": [
           {
@@ -2062,6 +2062,67 @@
           "message-service"
         ],
         "x-handler": "message/cmd/api/handlers.(*MessageHandler).Delete",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/chats/{id}/messages/{message_id}/remove": {
+      "post": {
+        "description": "Somebody else's, from an account the viewer did not want to hear from: gone from the viewer's own view of the chat, and from their download. The others still see it, and its author is not told. One's own is deleted instead.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesChatsByIdMessagesByMessageIdRemove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "removed"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such message in a chat the viewer reads"
+          },
+          "409": {
+            "description": "the viewer wrote it: delete it instead"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Remove a message for oneself",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*MessageHandler).Remove",
         "x-viewer": "signed_in"
       }
     },

@@ -17,7 +17,9 @@ import (
 // Part 3). What a key seals is opened with that key alone, so that:
 //
 //  1. deleting the key, when everybody has left the conversation, leaves
-//     what it sealed unreadable for good, in old backups too;
+//     what it sealed unreadable for good, in the database and in backups
+//     taken after; a backup taken before holds the sealed key too, and is
+//     read with the server's key until that backup is gone;
 //  2. changing the server's key means sealing each key again, not each
 //     thing a key sealed;
 //  3. on KMS, the server's key is asked once for each key opened, not for

@@ -98,7 +98,7 @@ func (h *InternalHandler) chatMessages(w http.ResponseWriter, r *http.Request) {
 		servicecalls.Answer(w, status, 0, "not_found")
 		return
 	}
-	page, err := h.Chats.MessagesAfter(ctx, c.ID, number(r, "after"), since(c, person), pageOf(r))
+	page, err := h.Chats.MessagesAfterFor(ctx, person.ID, c.ID, number(r, "after"), since(c, person), pageOf(r))
 	if err != nil {
 		log.Println(err)
 		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
