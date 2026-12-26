@@ -74,9 +74,7 @@ func (h *ChatHandler) browseWith(c echo.Context, viewer *an_entities.Viewer, per
 		return c.NoContent(http.StatusInternalServerError)
 	}
 	if chat != nil {
-		if me := chat.Follower(viewer.ID); me != nil && me.State != constants.StateLeft {
-			list = append(list, chat)
-		}
+		list = append(list, chat)
 	}
 	people := h.people(list, viewer)
 	data := make([]*ChatResponse, 0, len(list))
@@ -97,7 +95,7 @@ func (h *ChatHandler) Read(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 	ctx := c.Request().Context()
-	chat, _, status := h.chat(ctx, req.ID, viewer)
+	chat, _, status := h.ours(ctx, req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
 	}
@@ -176,8 +174,8 @@ func (h *ChatHandler) Add(c echo.Context) error {
 		states[id] = state
 	}
 
-	// Written in the chat of two there is between them, unless the
-	// viewer left it: then a new one.
+	// Written in the chat of two there is between them, even one the
+	// viewer left: there is only ever one, with its history.
 	if direct {
 		existing, err := h.Chats.Direct(ctx, constants.NetworkActivityPub, viewer.ID, people[0])
 		if err != nil {
@@ -185,9 +183,7 @@ func (h *ChatHandler) Add(c echo.Context) error {
 			return c.NoContent(http.StatusInternalServerError)
 		}
 		if existing != nil {
-			if me := existing.Follower(viewer.ID); me != nil && me.State != constants.StateLeft {
-				return h.writeIn(c, existing, body, states, viewer)
-			}
+			return h.writeIn(c, existing, body, states, viewer)
 		}
 	}
 

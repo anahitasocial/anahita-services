@@ -80,7 +80,7 @@ func (h *ChatHandler) MarkRead(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 	ctx := c.Request().Context()
-	chat, _, status := h.chat(ctx, req.ID, viewer)
+	chat, _, status := h.ours(ctx, req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
 	}

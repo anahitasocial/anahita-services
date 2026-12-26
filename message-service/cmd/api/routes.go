@@ -285,7 +285,9 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Summary("Leave a chat").
 		Describe("Nothing more of it reaches the viewer. When the last admin leaves, the "+
 			"follower there longest becomes one. Once nobody is in it, it is deleted, with its "+
-			"key, so that its messages can never be read again, in backups too.").
+			"key, so that its messages can never be read again, in backups too. A chat of two is "+
+			"only taken off the viewer's list: it can still be read, and writing in it brings it "+
+			"back, for there is only ever one between two people.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
 		Takes(&handlers.ChatRequest{}).

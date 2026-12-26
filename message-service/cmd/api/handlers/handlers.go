@@ -142,6 +142,35 @@ func (env *Env) chat(ctx context.Context, id int64, viewer *an_entities.Viewer) 
 	return c, follower, 0
 }
 
+// ours is a chat the viewer is in or is asked to be, as chat is, or a chat
+// of two they left or declined: there is only ever one chat between two
+// people, kept with its history, and leaving it only takes it off their
+// list. Reading it is theirs again, and writing in it brings it back.
+func (env *Env) ours(ctx context.Context, id int64, viewer *an_entities.Viewer) (*entities.Chat, *entities.Follower, int) {
+	c, err := env.Chats.Read(ctx, id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil, http.StatusNotFound
+	}
+	if err != nil {
+		log.Println(err)
+		return nil, nil, http.StatusInternalServerError
+	}
+	follower := c.Follower(viewer.ID)
+	if follower == nil {
+		return nil, nil, http.StatusNotFound
+	}
+	switch follower.State {
+	case constants.StateAccepted, constants.StateRequest:
+	case constants.StateLeft, constants.StateDeclined:
+		if !c.Direct {
+			return nil, nil, http.StatusNotFound
+		}
+	default:
+		return nil, nil, http.StatusNotFound
+	}
+	return c, follower, 0
+}
+
 // relation is the graph's relation of a to b; nil when it cannot be read.
 func (env *Env) relation(a, b int64) *an_entities.ActorRelation {
 	rel, err := env.Srv.SocialgraphGRPC.Read(a, b)

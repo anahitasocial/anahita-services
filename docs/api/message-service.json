@@ -1784,7 +1784,7 @@
     },
     "/messages/chats/{id}/leave": {
       "post": {
-        "description": "Nothing more of it reaches the viewer. When the last admin leaves, the follower there longest becomes one. Once nobody is in it, it is deleted, with its key, so that its messages can never be read again, in backups too.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "description": "Nothing more of it reaches the viewer. When the last admin leaves, the follower there longest becomes one. Once nobody is in it, it is deleted, with its key, so that its messages can never be read again, in backups too. A chat of two is only taken off the viewer's list: it can still be read, and writing in it brings it back, for there is only ever one between two people.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
         "operationId": "postMessagesChatsByIdLeave",
         "parameters": [
           {

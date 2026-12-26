@@ -65,8 +65,8 @@ begins it is its first admin; the others are its followers.
    blocks the other, the whole is refused (403 `cannot_message`), without
    saying which or why.
 2. **A chat of two** is begun with one other person (`direct`). Writing to
-   that person again writes in it, unless the writer left it: then a new
-   one begins. It has no name, no invite link, and nobody added to it: a
+   that person again writes in it: there is only ever one between two
+   people. It has no name, no invite link, and nobody added to it: a
    chat with a third person is a new chat. `GET /messages/chats?with={person_id}`
    finds it before anything is written, so that an app opens it from the
    person.
@@ -76,8 +76,10 @@ begins it is its first admin; the others are its followers.
    read; whoever wrote is not told they were. Accepting puts the person in
    the chat; answering it does too. Declining takes it from their list,
    and nothing more of it reaches them; whoever wrote is not told.
-5. **Somebody who left a chat of two** is asked again, or is in it, by
-   their choice, when the other writes again. One who declined is not.
+5. **Leaving a chat of two** takes it off one's list, no more. Opened
+   again from the other person, its history is there, and writing in it
+   brings it back. The other, if they left, is asked again, or is in it,
+   by their choice, when one writes again; one who declined is not.
 
 ## Admins, and the invite link
 

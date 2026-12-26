@@ -28,7 +28,7 @@ func (h *MessageHandler) Browse(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 	ctx := c.Request().Context()
-	chat, _, status := h.chat(ctx, req.ID, viewer)
+	chat, _, status := h.ours(ctx, req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
 	}
@@ -60,9 +60,10 @@ func (h *MessageHandler) Browse(c echo.Context) error {
 	return c.JSON(http.StatusOK, MessagesResponse{Data: data, HasMore: more})
 }
 
-// Add writes in a chat. Answering a request accepts it. In a
-// chat of two, a block either way stops it, and somebody who left
-// is asked again, or in it, by their own choice.
+// Add writes in a chat. Answering a request accepts it, and writing in a
+// chat of two the viewer left brings it back to them. In a chat of two, a
+// block either way stops it, and the other, if they left, is asked again,
+// or in it, by their own choice.
 func (h *MessageHandler) Add(c echo.Context) error {
 	viewer := getViewer(c)
 	req := &MessageAddRequest{}
@@ -70,7 +71,7 @@ func (h *MessageHandler) Add(c echo.Context) error {
 		return c.NoContent(http.StatusBadRequest)
 	}
 	ctx := c.Request().Context()
-	chat, follower, status := h.chat(ctx, req.ID, viewer)
+	chat, follower, status := h.ours(ctx, req.ID, viewer)
 	if status != 0 {
 		return c.NoContent(status)
 	}
@@ -112,7 +113,9 @@ func (h *MessageHandler) Add(c echo.Context) error {
 		return c.NoContent(http.StatusTooManyRequests)
 	}
 
-	if follower.State == constants.StateRequest {
+	// Answering a request accepts it; writing in a chat of two one left
+	// or declined brings it back.
+	if follower.State != constants.StateAccepted {
 		if err := h.Chats.SetState(ctx, chat.ID, viewer.ID, constants.StateAccepted); err != nil {
 			log.Println(err)
 			return c.NoContent(http.StatusInternalServerError)

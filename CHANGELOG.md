@@ -28,8 +28,9 @@ Releases before v1.0.17 are described on GitHub, under
   can switch it off in `instance.json`; NodeInfo says so in
   `metadata.offers.messages`.
 - Finding a chat before writing: `GET /messages/chats?with=` a person's
-  id answers the viewer's chat of two with them, if there is one they have
-  not left; `GET /people/?filter=following&oid=` the viewer's own id lists
+  id answers the viewer's chat of two with them, if there is one, even
+  one they left: there is only ever one between two people, and leaving
+  it takes it off one's list, its history kept; `GET /people/?filter=following&oid=` the viewer's own id lists
   only the people they follow, as groups and channels already could.
 - The OAuth scopes `messages:read` and `messages:write`, added to Anahita
   Web and Anahita Mobile by a migration. **Upgrading:** people sign in
