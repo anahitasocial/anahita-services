@@ -22,15 +22,21 @@ type Config struct {
 	CryptBackend  string
 	CryptLocalKey string
 	AwsKmsKeyId   string
+
+	// activitypub-service, asked which people here have turned on the
+	// fediverse before they are in a chat with somebody on another server
+	// (roadmap row 123, phase 2).
+	ActivityPubHost string
 }
 
 func NewConfig() *Config {
 	return &Config{
-		Common:        settings.ReadCommon(),
-		DomainName:    os.Getenv("DOMAIN_NAME"),
-		CryptBackend:  getenv.String("CRYPT_BACKEND", constants.CryptBackendLocal),
-		CryptLocalKey: os.Getenv("CRYPT_LOCAL_KEY"),
-		AwsKmsKeyId:   os.Getenv("AWS_KMS_KEY_ID"),
+		Common:          settings.ReadCommon(),
+		DomainName:      os.Getenv("DOMAIN_NAME"),
+		CryptBackend:    getenv.String("CRYPT_BACKEND", constants.CryptBackendLocal),
+		CryptLocalKey:   os.Getenv("CRYPT_LOCAL_KEY"),
+		AwsKmsKeyId:     os.Getenv("AWS_KMS_KEY_ID"),
+		ActivityPubHost: getenv.String("ACTIVITYPUB_INTERNAL_HOST", "activitypub-service"),
 	}
 }
 

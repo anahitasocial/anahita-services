@@ -18,7 +18,7 @@ func listen(h *handlers.Handlers, config *config.Config) error {
 	if err != nil {
 		return err
 	}
-	if err := consumer.Listen([]string{handlers.PurgedTopic}, h.Events.Handle); err != nil {
+	if err := consumer.Listen([]string{handlers.PurgedTopic, handlers.RemotePurgedTopic}, h.Events.Handle); err != nil {
 		return err
 	}
 	log.Println("Event listener started successfully.")

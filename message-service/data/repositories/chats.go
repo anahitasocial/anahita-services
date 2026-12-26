@@ -26,6 +26,10 @@ type ChatsInterface interface {
 	// whatever their states; nil when there is none. The newest, should
 	// there be several.
 	Direct(ctx context.Context, network string, a, b int64) (*entities.Chat, error)
+	// WithPeople is the newest chat of several on a network with exactly
+	// these people in it, or asked; nil when there is none. A message
+	// from another server that names no chat is in it (row 123, phase 2).
+	WithPeople(ctx context.Context, network string, people []int64) (*entities.Chat, error)
 	// ByInvite is the chat with this invite link's code; nil when there
 	// is none.
 	ByInvite(ctx context.Context, inviteCode string) (*entities.Chat, error)
@@ -45,7 +49,7 @@ type ChatsInterface interface {
 	EditState(ctx context.Context, chatID, personID int64, state string) error
 	// Put puts a person in a chat in a state, as a follower, whether or
 	// not they were in it before.
-	Put(ctx context.Context, chatID, personID int64, state string) error
+	Put(ctx context.Context, chatID, personID int64, state string, remote bool) error
 	// EditRole makes a person in a chat an admin or a follower.
 	EditRole(ctx context.Context, chatID, personID int64, role string) error
 	// KeepAnAdmin makes the follower there longest an admin, when nobody
@@ -129,9 +133,9 @@ const insertChat = `
 
 const insertFollower = `
 	INSERT INTO chat_followers
-		(chat_id, person_id, role, state, last_read_id, joined_at)
+		(chat_id, person_id, role, remote, state, last_read_id, joined_at)
 	VALUES
-		(?, ?, ?, ?, 0, ?)`
+		(?, ?, ?, ?, ?, 0, ?)`
 
 func (r *chats) Add(ctx context.Context, c *entities.Chat, first func(int64) (*entities.Message, error)) (int64, int64, error) {
 	tx, err := r.db.BeginTx(ctx, nil)
@@ -154,7 +158,7 @@ func (r *chats) Add(ctx context.Context, c *entities.Chat, first func(int64) (*e
 		if role == "" {
 			role = constants.RoleFollower
 		}
-		if _, err := tx.ExecContext(ctx, insertFollower, id, m.PersonID, role, m.State, now); err != nil {
+		if _, err := tx.ExecContext(ctx, insertFollower, id, m.PersonID, role, m.Remote, m.State, now); err != nil {
 			return 0, 0, err
 		}
 	}
@@ -186,6 +190,44 @@ const selectDirect = `
 func (r *chats) Direct(ctx context.Context, network string, a, b int64) (*entities.Chat, error) {
 	var id int64
 	err := r.db.QueryRowContext(ctx, selectDirect, a, b, network).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return r.Read(ctx, id)
+}
+
+// selectWithPeople is the chats of several on a network whose people,
+// in them or asked, are exactly those given: as many, and all of them.
+const selectWithPeople = `
+	SELECT
+		c.id
+	FROM chats c
+	JOIN chat_followers f ON f.chat_id = c.id
+	WHERE c.network = ?
+		AND c.direct = 0
+		AND f.state IN (?, ?)
+	GROUP BY c.id
+	HAVING COUNT(*) = ?
+		AND SUM(f.person_id IN (%s)) = ?
+	ORDER BY c.id DESC
+	LIMIT 1`
+
+func (r *chats) WithPeople(ctx context.Context, network string, people []int64) (*entities.Chat, error) {
+	people = unique(people)
+	if len(people) < 2 {
+		return nil, nil
+	}
+	args := []any{network, constants.StateAccepted, constants.StateRequest, len(people)}
+	for _, id := range people {
+		args = append(args, id)
+	}
+	args = append(args, len(people))
+	var id int64
+	query := strings.Replace(selectWithPeople, "%s", placeholders(len(people)), 1)
+	err := r.db.QueryRowContext(ctx, query, args...).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -349,9 +391,9 @@ func (r *chats) EditState(ctx context.Context, chatID, personID int64, state str
 // before, from now too.
 const upsertFollower = `
 	INSERT INTO chat_followers
-		(chat_id, person_id, role, state, last_read_id, joined_at)
+		(chat_id, person_id, role, remote, state, last_read_id, joined_at)
 	SELECT
-		?, ?, ?, ?, c.last_message_id, ?
+		?, ?, ?, ?, ?, c.last_message_id, ?
 	FROM chats c
 	WHERE c.id = ?
 	ON DUPLICATE KEY UPDATE
@@ -360,8 +402,8 @@ const upsertFollower = `
 		last_read_id = GREATEST(chat_followers.last_read_id, VALUES(last_read_id)),
 		joined_at = VALUES(joined_at)`
 
-func (r *chats) Put(ctx context.Context, chatID, personID int64, state string) error {
-	_, err := r.db.ExecContext(ctx, upsertFollower, chatID, personID, constants.RoleFollower, state, time.Now().UTC(), chatID)
+func (r *chats) Put(ctx context.Context, chatID, personID int64, state string, remote bool) error {
+	_, err := r.db.ExecContext(ctx, upsertFollower, chatID, personID, constants.RoleFollower, remote, state, time.Now().UTC(), chatID)
 	return err
 }
 
@@ -505,13 +547,15 @@ func (r *chats) MarkRead(ctx context.Context, chatID, personID, messageID int64)
 	return err
 }
 
-// countPresent is how many are still in a chat: in it, or asked. Those
-// asking to join by its invite link do not keep it.
+// countPresent is how many of this server's people are still in a chat:
+// in it, or asked. Those asking to join by its invite link do not keep it,
+// nor do people on other servers, alone in it.
 const countPresent = `
 	SELECT
 		COUNT(*)
 	FROM chat_followers
 	WHERE chat_id = ?
+		AND remote = 0
 		AND state IN (?, ?)
 	FOR UPDATE`
 
@@ -1012,6 +1056,7 @@ const selectFollowers = `
 		chat_id,
 		person_id,
 		role,
+		remote,
 		state,
 		kept_out,
 		last_read_id,
@@ -1038,7 +1083,7 @@ func (r *chats) withFollowers(ctx context.Context, list []*entities.Chat) error 
 	defer rows.Close()
 	for rows.Next() {
 		m := &entities.Follower{}
-		if err := rows.Scan(&m.ChatID, &m.PersonID, &m.Role, &m.State, &m.KeptOut, &m.LastReadID, &m.JoinedAt); err != nil {
+		if err := rows.Scan(&m.ChatID, &m.PersonID, &m.Role, &m.Remote, &m.State, &m.KeptOut, &m.LastReadID, &m.JoinedAt); err != nil {
 			return err
 		}
 		if c := byID[m.ChatID]; c != nil {

@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	an_entities "anahita-libs/data/entities"
-	libs_services "anahita-libs/data/services"
+	"anahita-libs/event"
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/ratelimit"
 	"anahita-libs/responses"
@@ -140,38 +140,11 @@ func (h *ChatHandler) Add(c echo.Context) error {
 		return refuse(c, http.StatusUnprocessableEntity, refused)
 	}
 
-	// People here, each a person.
-	nodes, err := h.Srv.ActorsGRPC.BatchRead(&libs_services.ActorGRPCBatchReadRequest{IDs: people}, viewer)
-	if err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
-	}
-	found := map[int64]*an_entities.AnahitaNode{}
-	for _, node := range nodes {
-		if node.IsPerson() && !node.IsRemote() {
-			found[node.ID] = node
-		}
-	}
-	for _, id := range people {
-		if found[id] == nil {
-			return refuse(c, http.StatusUnprocessableEntity, RefusedPeople)
-		}
-	}
-
-	// Where each would stand.
-	allows, err := h.Settings.Allows(ctx, people)
-	if err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
-	}
-	states := map[int64]string{}
-	for _, id := range people {
-		between := BetweenOf(h.relation(id, viewer.ID), h.relation(viewer.ID, id))
-		state, ok := Admit(allows[id], between)
-		if !ok {
-			return refuse(c, http.StatusForbidden, RefusedCannotMessage)
-		}
-		states[id] = state
+	// Where each would stand: people here by their own choice, people on
+	// other servers in it, if everybody here takes part in the fediverse.
+	states, remote, status, refusal := h.place(ctx, people, []int64{viewer.ID}, viewer)
+	if status != 0 {
+		return failed(c, status, refusal)
 	}
 
 	// Written in the chat of two there is between them, even one the
@@ -208,7 +181,8 @@ func (h *ChatHandler) Add(c echo.Context) error {
 		Followers:  []*entities.Follower{{PersonID: viewer.ID, Role: constants.RoleAdmin, State: constants.StateAccepted}},
 	}
 	for _, id := range people {
-		chat.Followers = append(chat.Followers, &entities.Follower{PersonID: id, Role: constants.RoleFollower, State: states[id]})
+		chat.Followers = append(chat.Followers, &entities.Follower{
+			PersonID: id, Role: constants.RoleFollower, State: states[id], Remote: remote[id]})
 	}
 
 	// The first message is sealed once the chat has its id, which
@@ -232,6 +206,7 @@ func (h *ChatHandler) Add(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	h.sent(event.EventChatSent, chat, messageID, viewer.ID)
 	list := []*entities.Chat{chat}
 	return c.JSON(http.StatusCreated, h.response(ctx, chat, viewer, h.people(list, viewer)))
 }
@@ -287,6 +262,7 @@ func (h *ChatHandler) writeIn(c echo.Context, chat *entities.Chat, body entities
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	h.sent(event.EventChatSent, chat, messageID, viewer.ID)
 	list := []*entities.Chat{chat}
 	return c.JSON(http.StatusOK, h.response(ctx, chat, viewer, h.people(list, viewer)))
 }

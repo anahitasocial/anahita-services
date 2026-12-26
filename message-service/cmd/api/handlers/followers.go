@@ -1,14 +1,11 @@
 package handlers
 
 import (
-	"context"
 	"crypto/rand"
 	"encoding/base64"
 	"log"
 	"net/http"
 
-	an_entities "anahita-libs/data/entities"
-	libs_services "anahita-libs/data/services"
 	"anahita-libs/event"
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/ratelimit"
@@ -119,8 +116,12 @@ func (h *ChatHandler) FollowersAdd(c echo.Context) error {
 	if chat.Present()+len(added) > constants.MaxPeople {
 		return refuse(c, http.StatusUnprocessableEntity, RefusedFull)
 	}
+	if len(asking) > 0 && chat.Remote() && !h.allFederating(ctx, asking) {
+		return refuse(c, http.StatusUnprocessableEntity, RefusedFederation)
+	}
 
 	states := map[int64]string{}
+	remote := map[int64]bool{}
 	if len(added) > 0 {
 		if h.limited(constants.RateLimitChats, viewer, ratelimit.Limit{
 			Max: constants.ChatsPerHour, Window: constants.ChatsWindow}) {
@@ -128,7 +129,7 @@ func (h *ChatHandler) FollowersAdd(c echo.Context) error {
 		}
 		var refusal string
 		var status int
-		states, status, refusal = h.admit(ctx, added, viewer)
+		states, remote, status, refusal = h.place(ctx, added, localPresent(chat), viewer)
 		if status != 0 {
 			return failed(c, status, refusal)
 		}
@@ -141,50 +142,12 @@ func (h *ChatHandler) FollowersAdd(c echo.Context) error {
 		}
 	}
 	for _, id := range added {
-		if err := h.Chats.Put(ctx, chat.ID, id, states[id]); err != nil {
+		if err := h.Chats.Put(ctx, chat.ID, id, states[id], remote[id]); err != nil {
 			log.Println(err)
 			return c.NoContent(http.StatusInternalServerError)
 		}
 	}
 	return h.reread(c, chat.ID)
-}
-
-// admit is where each person would stand, asked by the viewer: in it or
-// asked, by their own choice of who may message them. People who are not
-// people here refuse the whole, as does anybody who takes no messages
-// from the viewer, or a block either way.
-func (h *ChatHandler) admit(ctx context.Context, people []int64, viewer *an_entities.Viewer) (map[int64]string, int, string) {
-	nodes, err := h.Srv.ActorsGRPC.BatchRead(&libs_services.ActorGRPCBatchReadRequest{IDs: people}, viewer)
-	if err != nil {
-		log.Println(err)
-		return nil, http.StatusInternalServerError, ""
-	}
-	found := map[int64]bool{}
-	for _, node := range nodes {
-		if node.IsPerson() && !node.IsRemote() {
-			found[node.ID] = true
-		}
-	}
-	for _, id := range people {
-		if !found[id] {
-			return nil, http.StatusUnprocessableEntity, RefusedPeople
-		}
-	}
-	allows, err := h.Settings.Allows(ctx, people)
-	if err != nil {
-		log.Println(err)
-		return nil, http.StatusInternalServerError, ""
-	}
-	states := map[int64]string{}
-	for _, id := range people {
-		between := BetweenOf(h.relation(id, viewer.ID), h.relation(viewer.ID, id))
-		state, ok := Admit(allows[id], between)
-		if !ok {
-			return nil, http.StatusForbidden, RefusedCannotMessage
-		}
-		states[id] = state
-	}
-	return states, 0, ""
 }
 
 // FollowerRemove takes somebody out of a chat, or turns down somebody
@@ -358,11 +321,16 @@ func (h *ChatHandler) InviteJoin(c echo.Context) error {
 		if chat.Present() >= constants.MaxPeople {
 			return refuse(c, http.StatusUnprocessableEntity, RefusedFull)
 		}
+		// With people on other servers in it, only somebody who takes
+		// part in the fediverse may join: their name goes there.
+		if chat.Remote() && !h.allFederating(ctx, []int64{viewer.ID}) {
+			return refuse(c, http.StatusUnprocessableEntity, RefusedFederation)
+		}
 		if h.limited(constants.RateLimitChats, viewer, ratelimit.Limit{
 			Max: constants.ChatsPerHour, Window: constants.ChatsWindow}) {
 			return c.NoContent(http.StatusTooManyRequests)
 		}
-		if err := h.Chats.Put(ctx, chat.ID, viewer.ID, constants.StateAsking); err != nil {
+		if err := h.Chats.Put(ctx, chat.ID, viewer.ID, constants.StateAsking, false); err != nil {
 			log.Println(err)
 			return c.NoContent(http.StatusInternalServerError)
 		}

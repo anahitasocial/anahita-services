@@ -10,7 +10,10 @@
 // to an account that cannot be used (anahita-web row 158), and
 // abuse-report-service asking message-service for the messages somebody
 // reports (anahita-web row 123), and import-export-worker asking it for a
-// person's chats, for their download.
+// person's chats, for their download; and, for messages with the
+// fediverse, activitypub-service and message-service asking each other
+// (row 123, phase 2): whether people here take part in the fediverse, a
+// message to send, and a message from elsewhere to add or take back.
 //
 // On a port of its own, Port, which the gateway never routes, so nothing
 // from outside reaches it; and with TLS on, as everywhere but development,
@@ -25,9 +28,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"anahita-libs/grpctls"
@@ -72,7 +77,61 @@ const (
 	// first, opened, with those of anybody who keeps theirs out of other
 	// people's downloads withheld.
 	ChatMessagesPath = "/internal/chat-messages"
+	// FederatingPath is activitypub-service's: which of some people here
+	// have turned on the fediverse, and so may be in a chat with somebody
+	// on another server (anahita-web row 123, phase 2).
+	FederatingPath = "/internal/federating"
+	// OutgoingMessagesPath is message-service's: a message to send to the
+	// people of its chat on other servers, opened, with who it goes to.
+	OutgoingMessagesPath = "/internal/outgoing-messages"
+	// RemoteMessagesPath is message-service's too: a message from somebody
+	// on another server, added (POST) in its chat, found or begun; or
+	// taken back by its author (DELETE).
+	RemoteMessagesPath = "/internal/remote-messages"
 )
+
+// OutgoingMessage is a message to send: its words, the post it shares, who
+// wrote it, the others in its chat, here and elsewhere, the message it
+// answers, and the chat's message before it, by which it is threaded.
+type OutgoingMessage struct {
+	ID        int64     `json:"id"`
+	ChatID    int64     `json:"chat_id"`
+	AuthorID  int64     `json:"author_id"`
+	Text      string    `json:"text"`
+	PostID    int64     `json:"post_id,omitempty"`
+	People    []int64   `json:"people"`
+	ReplyTo   int64     `json:"reply_to,omitempty"`
+	Previous  int64     `json:"previous,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+// RemoteMessage is a message from somebody on another server: its author,
+// the people it names besides them, here and elsewhere, its words, and
+// what activitypub-service found of where it goes: the chat, by the
+// message it answers or the conversation it names, or none, for
+// message-service to find by its people or begin. Limited is a message
+// from a server the installation limits: a chat it begins is a request,
+// whatever anybody's choice.
+type RemoteMessage struct {
+	AuthorID int64   `json:"author_id"`
+	People   []int64 `json:"people"`
+	ChatID   int64   `json:"chat_id,omitempty"`
+	ReplyTo  int64   `json:"reply_to,omitempty"`
+	Text     string  `json:"text"`
+	Limited  bool    `json:"limited,omitempty"`
+}
+
+// ReceivedMessage is the answer: the message added, and its chat.
+type ReceivedMessage struct {
+	ID     int64 `json:"id"`
+	ChatID int64 `json:"chat_id"`
+}
+
+// Federating is the answer: those of the people asked about who have
+// turned on the fediverse.
+type Federating struct {
+	People []int64 `json:"people"`
+}
 
 // Chat is one chat a person is in: its network, the
 // others in it, and when it began.
@@ -524,6 +583,94 @@ func (c *Client) get(ctx context.Context, host, path string, query url.Values, i
 		return nil
 	case http.StatusNotFound:
 		return ErrNotFound
+	default:
+		return fmt.Errorf("%w: %s", ErrFailed, res.Status)
+	}
+}
+
+// Federating asks activitypub-service, at host, which of these people
+// have turned on the fediverse.
+func (c *Client) Federating(ctx context.Context, host string, people []int64) ([]int64, error) {
+	ids := make([]string, len(people))
+	for i, id := range people {
+		ids[i] = fmt.Sprint(id)
+	}
+	var answer Federating
+	if err := c.get(ctx, host, FederatingPath, url.Values{"people": {strings.Join(ids, ",")}}, &answer); err != nil {
+		return nil, err
+	}
+	return answer.People, nil
+}
+
+// OutgoingMessage asks message-service, at host, for a message to send.
+func (c *Client) OutgoingMessage(ctx context.Context, host string, messageID int64) (OutgoingMessage, error) {
+	var message OutgoingMessage
+	err := c.get(ctx, host, OutgoingMessagesPath, url.Values{"message": {fmt.Sprint(messageID)}}, &message)
+	return message, err
+}
+
+// AddRemoteMessage asks message-service, at host, to add a message from
+// another server: ErrRefused when nobody here named takes it, ErrNotFound
+// when the chat named is not one its author is in.
+func (c *Client) AddRemoteMessage(ctx context.Context, host string, message RemoteMessage) (ReceivedMessage, error) {
+	var received ReceivedMessage
+	err := c.send(ctx, http.MethodPost, host, RemoteMessagesPath, nil, message, &received)
+	return received, err
+}
+
+// DeleteRemoteMessage asks message-service, at host, to delete a message
+// its author on another server took back.
+func (c *Client) DeleteRemoteMessage(ctx context.Context, host string, messageID, authorID int64) error {
+	query := url.Values{"id": {fmt.Sprint(messageID)}, "author_id": {fmt.Sprint(authorID)}}
+	return c.send(ctx, http.MethodDelete, host, RemoteMessagesPath, query, nil, nil)
+}
+
+
+// send makes a call with a method, a query and a JSON body, either of
+// them nil, and reads a 200's answer into into, when there is one.
+func (c *Client) send(ctx context.Context, method, host, path string, query url.Values, body, into any) error {
+	address := fmt.Sprintf("%s://%s:%s%s", c.scheme, host, c.port, path)
+	if len(query) > 0 {
+		address += "?" + query.Encode()
+	}
+	var reader io.Reader
+	if body != nil {
+		encoded, err := json.Marshal(body)
+		if err != nil {
+			return err
+		}
+		reader = bytes.NewReader(encoded)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, address, reader)
+	if err != nil {
+		return err
+	}
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	res, err := c.http.Do(req)
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrFailed, err)
+	}
+	defer res.Body.Close()
+
+	switch res.StatusCode {
+	case http.StatusOK:
+		if into == nil {
+			return nil
+		}
+		if err := json.NewDecoder(res.Body).Decode(into); err != nil {
+			return fmt.Errorf("%w: %v", ErrFailed, err)
+		}
+		return nil
+	case http.StatusNoContent:
+		return nil
+	case http.StatusNotFound:
+		return ErrNotFound
+	case http.StatusForbidden:
+		return ErrRefused
+	case http.StatusTooManyRequests:
+		return ErrTooMany
 	default:
 		return fmt.Errorf("%w: %s", ErrFailed, res.Status)
 	}

@@ -48,6 +48,9 @@ type Follower struct {
 	PersonID int64
 	// constants.RoleAdmin or RoleFollower.
 	Role string
+	// Somebody on another server (roadmap row 123, phase 2): never an
+	// admin, and not keeping the chat alone.
+	Remote bool
 	// constants.StateAccepted, StateRequest, StateAsking, StateDeclined,
 	// StateLeft or StateRemoved.
 	State string
@@ -67,6 +70,17 @@ func (c *Chat) Follower(personID int64) *Follower {
 		}
 	}
 	return nil
+}
+
+// Remote says whether somebody on another server is in it, or asked to
+// be: each message written in it is sent to them.
+func (c *Chat) Remote() bool {
+	for _, m := range c.Followers {
+		if m.Remote && constants.Present(m.State) {
+			return true
+		}
+	}
+	return false
 }
 
 // IsAdmin says whether the given person is one of its admins, in it.

@@ -146,6 +146,72 @@ func PostToMarkdown(source string) string {
 	return toMarkdown(unlinkHashtags(policy.Sanitize(source)))
 }
 
+// PlainText turns the HTML of a message that arrived from another server
+// into the plain text messages here are written in: a line for each line,
+// a blank line between paragraphs, and a link as the address it leads to,
+// or as what it says, with the address after it, when it says something
+// else. A name or a hashtag stays as it reads, @ana or #soil.
+func PlainText(source string) string {
+	root, err := html.Parse(strings.NewReader(policy.Sanitize(source)))
+	if err != nil {
+		return ""
+	}
+	body := findBody(root)
+	if body == nil {
+		return ""
+	}
+	var out strings.Builder
+	var visit func(node *html.Node)
+	visit = func(node *html.Node) {
+		for child := node.FirstChild; child != nil; child = child.NextSibling {
+			switch {
+			case child.Type == html.TextNode:
+				out.WriteString(child.Data)
+			case child.Type != html.ElementNode:
+			case child.DataAtom == atom.Br:
+				out.WriteString("\n")
+			case child.DataAtom == atom.A:
+				text := strings.TrimSpace(textOf(child))
+				href := ""
+				for _, attr := range child.Attr {
+					if attr.Key == "href" {
+						href = attr.Val
+					}
+				}
+				switch {
+				case href == "" || strings.Contains(text, "://") || strings.HasPrefix(text, "@") || strings.HasPrefix(text, "#"):
+					out.WriteString(text)
+				case text == "":
+					out.WriteString(href)
+				default:
+					out.WriteString(text + " (" + href + ")")
+				}
+			case child.DataAtom == atom.P || child.DataAtom == atom.Div || child.DataAtom == atom.Blockquote ||
+				child.DataAtom == atom.Ul || child.DataAtom == atom.Ol || child.DataAtom == atom.Pre:
+				visit(child)
+				out.WriteString("\n\n")
+			case child.DataAtom == atom.Li:
+				out.WriteString("- ")
+				visit(child)
+				out.WriteString("\n")
+			default:
+				visit(child)
+			}
+		}
+	}
+	visit(body)
+	text := strings.ReplaceAll(out.String(), "\r", "")
+	text = manyBlankLines.ReplaceAllString(text, "\n\n")
+	lines := strings.Split(text, "\n")
+	for i, line := range lines {
+		lines[i] = strings.TrimRight(line, " \t")
+	}
+	return strings.TrimSpace(strings.Join(lines, "\n"))
+}
+
+// Three line ends or more, with nothing but spaces between them.
+var manyBlankLines = regexp.MustCompile(`\n[ \t]*\n(?:[ \t]*\n)+`)
+
 func toMarkdown(clean string) string {
 
 	converted, err := htmltomarkdown.ConvertString(clean)

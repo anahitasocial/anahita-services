@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"time"
 
 	"anahita-libs/constants"
 	"anahita-libs/crypt"
@@ -43,6 +44,12 @@ func main() {
 	}
 	defer db.Close()
 
+	// activitypub-service, asked who takes part in the fediverse.
+	calls, err := servicecalls.NewClient(10 * time.Second)
+	if err != nil {
+		log.Fatalf("the client of the other services: %v", err)
+	}
+
 	h := handlers.NewHandlers(&handlers.Env{
 		Config:   config,
 		Srv:      services.NewServices(config),
@@ -52,6 +59,7 @@ func main() {
 		Limiter:  sessions.NewSession(config),
 		// Connected when it first has something to tell.
 		Announcer: event.NewLazyPublisher(config),
+		Calls:     calls,
 	})
 
 	NewRoutes(h, authorize).Init(e)

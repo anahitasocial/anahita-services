@@ -114,7 +114,7 @@ func TestChats(t *testing.T) {
 	if found, _ := r.ByInvite(ctx, "c0de"); found == nil || found.ID != cid || found.Name != "Rocinante" || found.InviteBy != naomi {
 		t.Fatalf("by invite %+v", found)
 	}
-	if err := r.Put(ctx, cid, jen, constants.StateAsking); err != nil {
+	if err := r.Put(ctx, cid, jen, constants.StateAsking, false); err != nil {
 		t.Fatal(err)
 	}
 	if _, _, asking, _ := r.Unread(ctx, naomi); asking != 1 {

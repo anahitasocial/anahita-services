@@ -1614,6 +1614,30 @@ CREATE TABLE IF NOT EXISTS activitypub_objects (
     KEY `actor_id` (`actor_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- Each message's ActivityPub id, both ways (roadmap row 123, phase 2): the
+-- address here a message sent from here is known by, or the id a message
+-- from elsewhere came with. Deleted with the message.
+CREATE TABLE IF NOT EXISTS activitypub_messages (
+    `message_id` bigint unsigned NOT NULL,
+    `chat_id` bigint unsigned NOT NULL,
+    `uri` varchar(512) NOT NULL,
+    `sent_to` json DEFAULT NULL,
+    `created_at` datetime NOT NULL,
+    PRIMARY KEY (`message_id`),
+    UNIQUE KEY `idx_activitypub_messages_uri` (`uri`),
+    KEY `idx_activitypub_messages_chat` (`chat_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- The conversation a chat is known by on other servers: the one it began
+-- with there, or the chat's own address here.
+CREATE TABLE IF NOT EXISTS activitypub_chats (
+    `chat_id` bigint unsigned NOT NULL,
+    `context` varchar(512) NOT NULL,
+    `created_at` datetime NOT NULL,
+    PRIMARY KEY (`chat_id`),
+    KEY `idx_activitypub_chats_context` (`context`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- Which group here repeated a post made in it to other servers (roadmap row
 -- 73, phase 3): the group repeats the post's Update and Delete too, after
 -- the post itself is gone.
@@ -2045,6 +2069,10 @@ CREATE TABLE IF NOT EXISTS chat_followers (
     `person_id` bigint unsigned NOT NULL,
     -- 'admin' or 'follower'.
     `role` varchar(16) NOT NULL DEFAULT 'follower',
+    -- 1 for somebody on another server (roadmap row 123, phase 2): a
+    -- chat with one in it has each message sent to them, and one with
+    -- nobody here left in it is deleted.
+    `remote` tinyint(1) NOT NULL DEFAULT 0,
     -- 'accepted', 'request' (waiting for them to accept), 'asking'
     -- (asked to join by its invite link, waiting for an admin),
     -- 'declined', 'left' or 'removed' (by an admin).

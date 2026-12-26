@@ -33,6 +33,11 @@ func (h *ChatHandler) GroupAsk(c echo.Context) error {
 	if status != 0 {
 		return failed(c, status, refused)
 	}
+	// A group is this server's: people on other servers could not follow
+	// it as they follow the chat.
+	if chat.Remote() {
+		return refuse(c, http.StatusConflict, RefusedRemote)
+	}
 	if chat.GroupStage(time.Now().UTC()) != "" {
 		return c.NoContent(http.StatusConflict)
 	}

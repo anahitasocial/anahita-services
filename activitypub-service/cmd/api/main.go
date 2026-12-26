@@ -155,10 +155,13 @@ func main() {
 
 	// A report another server sent goes to abuse-report-service, on its
 	// internal port (roadmap row 177).
-	if reports, err := servicecalls.NewClient(30 * time.Second); err != nil {
-		log.Println("reports from other servers will not be taken:", err)
+	// And messages with the fediverse go to message-service, and come from
+	// it (anahita-web roadmap row 123, phase 2).
+	if calls, err := servicecalls.NewClient(30 * time.Second); err != nil {
+		log.Println("reports and messages from other servers will not be taken:", err)
 	} else {
-		env.Reports, env.ReportsHost = reports, config.AbuseReportHost
+		env.Reports, env.ReportsHost = calls, config.AbuseReportHost
+		env.ChatMessages, env.MessageCalls, env.MessagesHost = repositories.NewMessages(db), calls, config.MessageHost
 	}
 
 	// `app-binary lookup @alice@example.net`: look somebody up as the

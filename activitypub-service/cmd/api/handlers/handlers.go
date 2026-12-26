@@ -158,6 +158,13 @@ type Env struct {
 	// Where a person's proof of who they are, just given, is found
 	// (step-up): asked before they move their account away.
 	Session sessions.KeyValueInterface
+	// Messages with the fediverse (anahita-web roadmap row 123, phase 2):
+	// each message's ActivityPub id, and message-service, at MessagesHost,
+	// which keeps the messages. Nil for neither, in tests that are not of
+	// messages: then none goes out or comes in.
+	ChatMessages repositories.MessagesInterface
+	MessageCalls MessageCalls
+	MessagesHost string
 	// What is waiting to be sent to other servers, and what sends it.
 	Queue  Enqueuer
 	Poster Poster

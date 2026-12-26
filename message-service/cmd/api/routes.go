@@ -26,9 +26,10 @@ func NewRoutes(handler *handlers.Handlers, authorize echo.MiddlewareFunc) *Route
 // the descriptions: docs/api/message-service.json is made of them.
 func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	doc := apidoc.NewService("message-service", "Messages",
-		"Direct messages between people here: chats of two, or of up to 10 with admins and "+
+		"Direct messages between people here, and with people on other ActivityPub servers as "+
+			"private mentions: chats of two, or of up to 10 with admins and "+
 			"an invite link, each message kept encrypted under its chat's own key (messages.md). "+
-			"Who may write to somebody is their choice; anybody else's message waits as a request.").Federates(apidoc.Here)
+			"Who may write to somebody is their choice; anybody else's message waits as a request.").Federates(apidoc.Fediverse)
 	api := doc.On(e)
 
 	// Every route needs a token, and the token the scope it names: no app

@@ -23,13 +23,18 @@ type InternalHandler struct {
 }
 
 // Routes are abuse-report-service asking for the messages somebody
-// reports, and import-export-worker for a person's chats, for
-// their download.
+// reports, import-export-worker for a person's chats, for their download,
+// and activitypub-service for messages with the fediverse
+// (internal_remote.go).
 func (h *InternalHandler) Routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST "+servicecalls.MessagesPath, h.reported)
 	mux.HandleFunc("GET "+servicecalls.ChatsPath, h.chats)
 	mux.HandleFunc("GET "+servicecalls.ChatMessagesPath, h.chatMessages)
+	// activitypub-service's, for messages with the fediverse.
+	mux.HandleFunc("GET "+servicecalls.OutgoingMessagesPath, h.outgoing)
+	mux.HandleFunc("POST "+servicecalls.RemoteMessagesPath, h.remoteAdd)
+	mux.HandleFunc("DELETE "+servicecalls.RemoteMessagesPath, h.remoteDelete)
 	return mux
 }
 

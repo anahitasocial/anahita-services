@@ -161,7 +161,7 @@ type NodeInfoDocument struct {
 	OpenRegistrations bool `json:"openRegistrations"`
 	// How much it is used.
 	Usage nodeInfoUsage `json:"usage"`
-	// What the web app reads of the installation: `nodeName`, `nodeDescription`, `logoUrl`, `registrationMode`, `approvalRequired`, `invitationsAccepted`, `invitesFrom`, `groupsFrom`, `eventsFrom`, `channelsFrom`, `locationsFrom`, `minContentAccess`, `readAccess`, `networks`, `photoMaxFiles`, `siteRules`, `spamRemovalMaxDays`, `accountGraceDays`, `videoUploads`, `videoMaxBytes`, `videoMaxSeconds`, `animationMaxBytes`, `animationMaxSeconds`, `audioMaxBytes`, `audioMaxSeconds`, `audioMaxFiles`, `audioUploads`, `audioRecording`, `postMaxLength`, `postLinkLength`, `offers` (what the server offers: `profiles` and `posts`, and `messages`, false where instance.json switches message-service off), `stats` (what the server holds and handles, counted every hour: `people`, `groups`, `events` and `eventsComingUp`, here (`local`) and from other servers (`fediverse`, and `bluesky` for people); `activeMonth`, `local` and `elsewhere`; `nodes` and `edges`; `lastMonth`, its `items` and what was sent to the `fediverse` and to `bluesky`; and `countedAt`. Left out on a server closed to anybody not signed in), `termsOfServiceUrl`, `privacyPolicyUrl`, and the support contacts `supportEmail`, `supportPhone` and `supportWebsite`.
+	// What the web app reads of the installation: `nodeName`, `nodeDescription`, `logoUrl`, `registrationMode`, `approvalRequired`, `invitationsAccepted`, `invitesFrom`, `groupsFrom`, `eventsFrom`, `channelsFrom`, `locationsFrom`, `minContentAccess`, `readAccess`, `networks`, `photoMaxFiles`, `siteRules`, `spamRemovalMaxDays`, `accountGraceDays`, `videoUploads`, `videoMaxBytes`, `videoMaxSeconds`, `animationMaxBytes`, `animationMaxSeconds`, `audioMaxBytes`, `audioMaxSeconds`, `audioMaxFiles`, `audioUploads`, `audioRecording`, `postMaxLength`, `postLinkLength`, `offers` (what the server offers: `profiles` and `posts`, and `messages`, false where instance.json switches message-service off), `messages` (`encryptedAtRest`, true where messages are offered: they are kept sealed), `stats` (what the server holds and handles, counted every hour: `people`, `groups`, `events` and `eventsComingUp`, here (`local`) and from other servers (`fediverse`, and `bluesky` for people); `activeMonth`, `local` and `elsewhere`; `nodes` and `edges`; `lastMonth`, its `items` and what was sent to the `fediverse` and to `bluesky`; and `countedAt`. Left out on a server closed to anybody not signed in), `termsOfServiceUrl`, `privacyPolicyUrl`, and the support contacts `supportEmail`, `supportPhone` and `supportWebsite`.
 	Metadata map[string]any `json:"metadata"`
 }
 
@@ -390,6 +390,12 @@ func (h *nodeInfoHandler) Read(c echo.Context) error {
 			"profiles": offered.Profiles,
 			"posts":    offered.Posts,
 			"messages": offered.OffersService(an_constants.MessageService),
+		}
+		// Messages are kept sealed, each chat with its own key (roadmap
+		// row 123, phase 2): another Anahita server reads this, and shows
+		// the messages of people from here as it shows its own.
+		if offered.OffersService(an_constants.MessageService) {
+			document.Metadata["messages"] = map[string]any{"encryptedAtRest": true}
 		}
 	}
 	if stats := h.serverStats(); stats != nil {

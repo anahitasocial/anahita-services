@@ -555,7 +555,7 @@
     }
   },
   "info": {
-    "description": "Direct messages between people here: chats of two, or of up to 10 with admins and an invite link, each message kept encrypted under its chat's own key (messages.md). Who may write to somebody is their choice; anybody else's message waits as a request.",
+    "description": "Direct messages between people here, and with people on other ActivityPub servers as private mentions: chats of two, or of up to 10 with admins and an invite link, each message kept encrypted under its chat's own key (messages.md). Who may write to somebody is their choice; anybody else's message waits as a request.",
     "license": {
       "identifier": "Apache-2.0",
       "name": "Apache License 2.0"
@@ -2681,7 +2681,9 @@
     {
       "description": "Messages",
       "name": "message-service",
-      "x-federated": []
+      "x-federated": [
+        "fediverse"
+      ]
     }
   ]
 }

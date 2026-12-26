@@ -487,6 +487,10 @@ func (h *Handlers) received(ctx context.Context, from *remote.Actor, activity *a
 	if note == nil {
 		return nil
 	}
+	// For people alone: a message (messages.go).
+	if handled, err := h.receivedMessage(ctx, from, note, activity); handled || err != nil {
+		return err
+	}
 	if note.IsReply() {
 		return h.receivedReply(ctx, from, note, activity)
 	}
@@ -733,6 +737,10 @@ func (h *Handlers) withdrawn(from *remote.Actor, activity *ap.Activity) error {
 	// everybody.
 	if gone == from.ID {
 		return h.forget(kept)
+	}
+	// A message of theirs (messages.go).
+	if handled, err := h.messageWithdrawn(context.Background(), kept, gone); handled || err != nil {
+		return err
 	}
 	// An event of theirs (events_in.go).
 	if handled, err := h.eventWithdrawn(kept, gone); handled || err != nil {

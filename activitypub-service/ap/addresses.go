@@ -113,6 +113,12 @@ func (a Addresses) Picture(uuid string, position int) string {
 	return a.Site.API(fmt.Sprintf("/ap/notes/%s/pictures/%d", uuid, position))
 }
 
+// A message sent from here, and a chat, by the address other servers know
+// them by (anahita-web roadmap row 123, phase 2). Neither is served:
+// nobody fetches a message.
+func (a Addresses) Message(uuid string) string { return a.Site.API("/ap/messages/" + uuid) }
+func (a Addresses) Chat(uuid string) string    { return a.Site.API("/ap/chats/" + uuid) }
+
 // Key is the name of a person's signing key: their address, and which key.
 func (a Addresses) Key(uuid string) string { return a.Actor(uuid) + "#main-key" }
 

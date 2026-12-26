@@ -517,6 +517,10 @@ type ReceivedNote struct {
 	Replies json.RawMessage `json:"replies"`
 	// A video's captions or subtitles, as PeerTube sends them (captions.go).
 	SubtitleLanguage json.RawMessage `json:"subtitleLanguage"`
+	// The conversation it is in, by Mastodon's name and by the one other
+	// servers use: how a message is found in its chat (message.go).
+	Conversation json.RawMessage `json:"conversation"`
+	Context      json.RawMessage `json:"context"`
 	// Read because another post quotes it: what it quotes in turn is not
 	// read, only found among what is kept already.
 	ForAQuote bool `json:"-"`

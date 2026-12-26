@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 
+	"anahita-libs/event"
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/ratelimit"
 	"message/constants"
@@ -146,6 +147,7 @@ func (h *MessageHandler) Add(c echo.Context) error {
 	}
 	_ = h.Chats.MarkRead(ctx, chat.ID, viewer.ID, m.ID)
 	go h.mention(chat, body.Text, viewer)
+	h.sent(event.EventChatSent, chat, m.ID, viewer.ID)
 
 	resp := &MessageResponse{
 		ID:        m.ID,
@@ -187,6 +189,7 @@ func (h *MessageHandler) Delete(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	h.sent(event.EventChatMessageDeleted, chat, m.ID, viewer.ID)
 	return c.NoContent(http.StatusNoContent)
 }
 

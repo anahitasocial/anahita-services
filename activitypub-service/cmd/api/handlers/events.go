@@ -54,6 +54,10 @@ var EventTopics = []string{
 	// An answer to an event saved or taken back: one elsewhere's organiser
 	// is told (roadmap row 200).
 	"event.*.rsvp.v1",
+	// A message written, or taken back, in a chat with people elsewhere
+	// (anahita-web roadmap row 123, phase 2).
+	event.EventChatSent,
+	event.EventChatMessageDeleted,
 }
 
 // HandleEvent is told of something that happened here.
@@ -67,6 +71,12 @@ func (h *Handlers) HandleEvent(payload *event.EventPayload) error {
 
 	var err error
 	switch {
+	// A message in a chat with people elsewhere (messages.go).
+	case payload.Name == event.EventChatSent:
+		err = h.messageSent(ctx, payload.TargetID)
+	case payload.Name == event.EventChatMessageDeleted:
+		err = h.messageDeleted(ctx, payload.TargetID, payload.SubjectID)
+
 	case strings.HasPrefix(payload.Name, "edge.follow.") && payload.Action() == event.ActionAdded:
 		if err = h.requestAnswered(ctx, payload.ObjectID, payload.TargetID, true); err == nil {
 			err = h.localFollowed(ctx, payload.ObjectID, payload.TargetID)

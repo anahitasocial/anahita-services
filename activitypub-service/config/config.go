@@ -32,6 +32,10 @@ type Config struct {
 	// a report another server sent (ABUSE_REPORT_INTERNAL_HOST; roadmap row
 	// 177).
 	AbuseReportHost string
+	// Where message-service is, which keeps the messages that go to other
+	// servers and come from them (MESSAGE_INTERNAL_HOST; anahita-web
+	// roadmap row 123, phase 2).
+	MessageHost string
 	// How requests to other servers are signed (ACTIVITYPUB_HTTP_SIGNATURES;
 	// roadmap row 196): `cavage`, the default, draft-cavage and RFC 9421
 	// after a 400 or 401; `rfc9421`, RFC 9421 alone.
@@ -52,6 +56,10 @@ func NewConfig() *Config {
 	config.AbuseReportHost = strings.TrimSpace(os.Getenv("ABUSE_REPORT_INTERNAL_HOST"))
 	if config.AbuseReportHost == "" {
 		config.AbuseReportHost = "abuse-report-service"
+	}
+	config.MessageHost = strings.TrimSpace(os.Getenv("MESSAGE_INTERNAL_HOST"))
+	if config.MessageHost == "" {
+		config.MessageHost = "message-service"
 	}
 
 	return config

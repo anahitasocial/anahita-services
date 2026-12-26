@@ -98,6 +98,13 @@ const (
 	// them of being mentioned in it goes. The subject is them, the object
 	// the chat.
 	EventChatLeft = "message.chat.left.v1"
+	// Somebody here wrote in a chat with people on other servers, or took
+	// a message of theirs back (row 123, phase 2): activitypub-service
+	// sends it to them, or a Delete. The subject is who wrote, the object
+	// the chat, the target the message's id. Never the words, which
+	// activitypub-service asks message-service for (servicecalls).
+	EventChatSent           = "message.chat.sent.v1"
+	EventChatMessageDeleted = "message.chat.deleted.v1"
 
 	EventFormatNodeRepostAdded   = "node.repost.repost.%s.added.v1"
 	EventFormatNodeRepostDeleted = "node.repost.repost.%s.deleted.v1"
@@ -199,3 +206,6 @@ const (
 // ChatObjectType is the object of what message-service tells of: a chat,
 // kept there, and no node. Its id is a chat's, never a node's.
 const ChatObjectType = "chat"
+
+// ChatMessageObjectType is a message in a chat, as an event's target.
+const ChatMessageObjectType = "message"

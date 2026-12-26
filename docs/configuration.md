@@ -112,7 +112,9 @@ on the certificates.
 gateway never routes: `import-export-worker`, to find somebody or a post on
 another server and keep it, for an import (roadmap row 124); and
 abuse-report-service, to send a report to the server of what was reported
-([Abuse reports](abuse-reports.md#telling-its-own-server), row 177). Both
+([Abuse reports](abuse-reports.md#telling-its-own-server), row 177); and,
+activitypub-service alone, message-service, to ask which people here are
+on the fediverse ([Messages](messages.md#the-fediverse)). The
 callers find them at `ACTIVITYPUB_INTERNAL_HOST` and `ATPROTO_INTERNAL_HOST`,
 `activitypub-service` and `atproto-service` unless set.
 `abuse-report-service` answers there too: activitypub-service, with a
@@ -124,7 +126,9 @@ auth-service, with an appeal made at sign-in
 `message-service` answers there abuse-report-service, with the messages
 somebody reports ([Messages](messages.md#reports)), at
 `MESSAGE_INTERNAL_HOST`, `message-service` unless set; so does
-`import-export-worker`, for the chats in a download. With
+`import-export-worker`, for the chats in a download, and
+activitypub-service, for the messages that go to other servers and come
+from them. With
 `GRPC_TLS` off they answer plain HTTP there. Their certificates name them, and the
 development certificate is made again by `scripts/grpc-certs-init.sh` when
 it does not name every service.

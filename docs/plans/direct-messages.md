@@ -24,14 +24,14 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | --- | --- | --- |
 | 1 | Found on FediDB | ✅ 2026-11-03: banu.io and Anahita listed |
 | 2 | FediDB's feature list answered | ✅ 2026-11-03: [Features](../features.md) |
-| 3 | Messages here, in `message-service` | ✅ the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name, a photo and an invite link (2026-12-25); becoming a group (2026-12-26); the web app, in anahita-web's Embryo: the list, chats, requests, details, the settings, Send in a message and making a group (2026-12-26); the "New messages" line, Remove for me, mentions in a chat of several, replies, reactions and an emoji button on a desktop (2026-12-26); docs checked against the code (2026-12-26). Not built: suggesting a chat's followers to each other (decision 16), left for later |
-| 4 | Messages with the fediverse, in `activitypub-service` | ⬜ |
+| 3 | Messages here, in `message-service` | ✅ the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name, a photo and an invite link (2026-12-25); becoming a group (2026-12-26); the web app, in anahita-web's Embryo: the list, chats, requests, details, the settings, Send in a message and making a group (2026-12-26); the "New messages" line, Remove for me, mentions in a chat of several, replies, reactions and an emoji button on a desktop (2026-12-26); docs checked against the code (2026-12-26); released in v1.20.0 (2026-12-26). Not built: suggesting a chat's followers to each other (decision 16), left for later |
+| 4 | Messages with the fediverse, in `activitypub-service` | ⬜ the services, in Embryo: out and in, deletions, consent, the tables, NodeInfo's `encryptedAtRest`, tests and docs (2026-12-26); the web app, in anahita-web's Embryo: the marks of where a chat reaches, quieter bubbles, the line about their copy (2026-12-26). To do: tried against the federation lab; another Anahita server's `encryptedAtRest` read, for its people's bubbles to be drawn as this server's |
 | 5 | Messages with Bluesky, in `atproto-service` | ⬜ |
 | 6 | Encrypted chats, end to end, between people on Anahita | ⬜ when an operator asks for it (2026-12-24) |
 | 7 | Sup | ➖ left out (2026-12-24); looked at again when its version 1 is out, open, with a written protocol |
 | 8 | Germ | ➖ left out until it has a fuller specification (2026-12-20) |
 | 9 | Chats that mix the two networks | ➡️ roadmap row 230 |
-| 10 | Messages optional in the recipes | ⬜ in the release commit: classique, café, rendez-vous and forum (the user, 2026-12-26) |
+| 10 | Messages optional in the recipes | ✅ with v1.20.0 (2026-12-26): on in classique, café, rendez-vous and forum, left out of journal, galerie, vidéothèque and quartier |
 
 ## Contents
 
@@ -218,7 +218,7 @@ code and in what people read, and the people in it are its
     an Anahita server's that does not say so among them, are quieter, and
     a lock in the header and a line at the top of the chat say it in words
     (the user, 2026-12-26). Another Anahita server is taken at its word
-    (NodeInfo's `metadata`, as `messages.encrypted_at_rest`): anybody can
+    (NodeInfo's `metadata`, as `messages.encryptedAtRest`): anybody can
     run changed software. Built with item 4, when such a chat can first
     be; phase 1 has this server's alone.
 14. **Text and links only,** and kept that way (the user, 2026-12-25): no
@@ -315,18 +315,133 @@ two. It is roadmap row 230, its scope to be decided.
 
 ### The fediverse
 
-1. **Out:** a message to somebody on another server is a private mention:
-   a note addressed only to the people it names, which Mastodon and nearly
-   every server show as a direct message.
-2. **In:** a note addressed to nobody but named people, somebody here among
-   them, lands as a message in the chat it answers, or begins one,
-   where today it is dropped.
-3. **Groups** are loose on the fediverse: there is no conversation object,
-   each note names its people, and somebody added later does not see what
-   came before.
-4. **Text and links only,** as here: nothing goes out attached. A private
-   mention that comes in with a picture is kept as its text, with a line
-   that a picture was left out and a link to it on its own server.
+A message to somebody on another ActivityPub server is a **private
+mention**: a note addressed only to the people in the chat, which nearly
+every server shows as a direct message. Phase 2 builds it; this is its
+design (2026-12-26), from the code here and from what other servers send
+and accept.
+
+**Who may be in such a chat.**
+
+1. Somebody here writes to people on other servers only when they have
+   turned on the fediverse (`federating`): their name goes to those
+   servers. Everybody here in a chat with somebody from elsewhere has it
+   on, so a chat's admins can add somebody from another server only when
+   all of them do.
+2. People on other servers are graph nodes already, kept by
+   activitypub-service (`keep`); they become a chat's followers by their
+   node id, as anybody here does. A chat with any of them is a fediverse
+   chat (`network` is `activitypub` already).
+3. At most 10, as every chat. A note naming more is dropped.
+4. Only this server's people may open an invite link, be admins, or make
+   the chat a group: a chat with people from elsewhere never becomes one.
+
+**What message-service knows.** Still no network. Its new calls, on
+servicecalls, for activitypub-service alone:
+
+| Call | What |
+| --- | --- |
+| 1. `GET /internal/outgoing-messages?message=` | A message to send: its words, its author, the chat's other followers, the message it answers and the one before it |
+| 2. `POST /internal/remote-messages` | A message from elsewhere: its author, the people it names, its words, the message it answers or the chat it is in; message-service finds the chat or begins one, with consent, and answers the message's id |
+| 3. `DELETE /internal/remote-messages?id=&author_id=` | Its author took it back |
+
+And activitypub-service's, for message-service: `GET
+/internal/federating?people=`, which of these people here have the
+fediverse on. Somebody elsewhere who is gone is heard of on the bus, as a
+purge (`node.actor.activitypub.person.purged.v1`): their messages go with
+them.
+
+It publishes `message.chat.sent.v1` and `message.chat.deleted.v1`
+(writer, chat, message id), never the words, only for a chat with
+somebody from elsewhere. activitypub-service asks for the words over
+mutual TLS when it sends.
+
+**What activitypub-service keeps.** Two tables of its own, so that
+nothing of ActivityPub is in message-service:
+
+| Table | What |
+| --- | --- |
+| 1. `activitypub_messages` | Each message's ActivityPub id, both ways, with its chat, and who one sent from here went to |
+| 2. `activitypub_chats` | The `conversation` a chat is known by elsewhere, when it began elsewhere |
+
+**Out.**
+
+1. A `Create` of a `Note`, signed by the author's key: `to` every other
+   follower, here and elsewhere, `cc` empty, and a `Mention` in `tag` for
+   each of them. Without the `Mention`, a server that knows the person
+   files the note as limited, not direct, and it never reaches their
+   messages.
+2. The words as HTML, links linked, with no names written in front:
+   the `Mention` tags are enough.
+3. `inReplyTo` is the message answered, or the chat's newest message
+   before it. Threaded so, an answer to somebody's own message is not
+   held back as unasked for on their server.
+4. `conversation` and `context` are the chat's own address, or the one it
+   was known by when it began elsewhere.
+5. Its id is an address here that answers 404 to anybody (`/ap/messages/
+   {uuid}`): nobody fetches a direct message, and no server tested does.
+6. Delivered to each follower elsewhere, at the shared inbox where there
+   is one, through the delivery queue, as posts are.
+7. Deleting a message sends a `Delete` of a `Tombstone` to the same
+   inboxes.
+
+**In.**
+
+1. A `Create` of a `Note` (or of a `ChatMessage`) addressed to people
+   only: no Public, and no followers collection, in `to` or `cc`. One of
+   them is somebody here with the fediverse on; anybody else here named
+   who has it off is left out.
+2. The sender passes every check a post does: refused servers and
+   accounts, the only-chosen servers, and the signature. Unknown to this
+   server, they are fetched and kept (`known`).
+3. Its chat: the chat of the message it answers (`inReplyTo`), when the
+   sender is in it; or the chat known by its `conversation`; or, with the
+   same people, the chat of two between them, or one of several with
+   exactly those people; or a new chat, begun by the sender.
+4. Consent as for anybody: each person here's own choice of who may
+   write to them, with the follows the graph has, and blocks. A chat
+   begun from a limited server is always a request.
+5. The words: HTML made plain text, links kept as addresses, the names
+   of the chat's people at its start dropped. Pictures and files are left
+   out, with a line that they were and a link to the note on its own
+   server.
+6. A `Delete` of a message from its author takes it out; a `Delete` of
+   the person takes all their messages.
+7. Sealed with the chat's key as soon as it comes, as any message.
+
+**Seen.**
+
+1. The bubbles of people from other servers are quieter, and the chat's
+   header shows the fediverse's icon and name (decision 13). In the list
+   and the header, a chat shows where it reaches beyond this server, by
+   where its people are: the fediverse's icon with people on other
+   ActivityPub servers, other Anahita servers among them, Bluesky's with
+   people on Bluesky, both, or none for a chat that stays on this server
+   (the user, 2026-12-26). Anahita is on the fediverse too: the icon says
+   the chat leaves this server, not that its people are not on Anahita. Another
+   Anahita server that says `messages.encryptedAtRest` in its NodeInfo
+   has bubbles as this server's; this server says it from phase 2.
+2. The line at the top of the chat says that the copy on the other
+   server is theirs, and its administrators could read it.
+3. New message finds people on other servers too, by their address, as
+   the profile search does; the people one follows include theirs.
+
+**Here only.** Reactions, mentions and the "New messages" line are this
+server's: the other server never sees them. Replies go out as
+`inReplyTo`. Nobody elsewhere is told when somebody here reads, leaves
+or is added.
+
+**Decided** (the user, 2026-12-26):
+
+1. A message from elsewhere is kept whole up to 5,000 characters; one
+   longer is cut there. What goes out stays at 1,000.
+2. A message edited elsewhere (`Update`) stays as it first came: nothing
+   here is edited.
+3. A report of somebody from elsewhere keeps the messages here; the
+   report itself may go on to their server, without the messages, as a
+   post's may.
+4. A message from somebody elsewhere is left out of a download: nobody
+   elsewhere has the setting that lets theirs in.
 
 ### Bluesky
 

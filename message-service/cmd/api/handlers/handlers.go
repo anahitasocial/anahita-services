@@ -38,8 +38,12 @@ type Env struct {
 	// Counts chats begun and messages sent.
 	Limiter ratelimit.Counter
 	// Tells notification-service who was mentioned in a chat, and who
-	// read it or left it (mentions.go). None in a test.
+	// read it or left it (mentions.go), and activitypub-service of a
+	// message to send to other servers (remote.go). None in a test.
 	Announcer Announcer
+	// Asks activitypub-service which people here take part in the
+	// fediverse (remote.go). None in a test, where nobody does.
+	Calls Calls
 }
 
 type Handlers struct {
@@ -66,7 +70,8 @@ func NewHandlers(env *Env) *Handlers {
 
 // Refusals a client can tell apart.
 const (
-	// Nobody named can be written to: not a person here, or gone.
+	// Nobody named can be written to: not a person here or on the
+	// fediverse, or gone.
 	RefusedPeople = "people_not_found"
 	// One of them takes no messages from the viewer: their choice, or a
 	// block either way. Which is not said.
@@ -86,16 +91,23 @@ const (
 	RefusedReply = "reply_not_found"
 	// What was sent as a reaction is not one emoji.
 	RefusedEmoji = "emoji"
+	// Somebody here who would be in a chat with people on other servers
+	// has not turned on the fediverse.
+	RefusedFederation = "not_federating"
+	// A chat with people on other servers never becomes a group.
+	RefusedRemote = "remote"
 )
 
 var refusedDescriptions = map[string]string{
-	RefusedPeople:        "somebody named is not a person on this server",
+	RefusedPeople:        "somebody named is not a person here or on the fediverse",
 	RefusedCannotMessage: "somebody named does not take messages from the viewer",
 	RefusedLength:        "a message has words, a post, or both, and at most 1,000 characters",
 	RefusedPost:          "the post is not there, or the viewer may not see it",
 	RefusedName:          "a name has at most 100 characters, and a chat of two has none",
 	RefusedDirect:        "a chat of two has nobody added to it, no name and no invite link",
 	RefusedFull:          "a chat has at most 10 people in it",
+	RefusedFederation:    "everybody here in a chat with people on other servers has turned on the fediverse",
+	RefusedRemote:        "a chat with people on other servers never becomes a group",
 }
 
 func refuse(c echo.Context, status int, code string) error {

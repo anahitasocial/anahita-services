@@ -10,6 +10,31 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Upgrading
+
+- Migration `20261226000003_messages_fediverse`, run by the migration
+  job, adds `remote` to `chat_followers`, and the tables
+  `activitypub_messages` and `activitypub_chats`.
+
+### Added
+
+- Messages with the fediverse (roadmap row 123, phase 2): a chat may have
+  people from other ActivityPub servers in it, other Anahita servers
+  among them. What is written there goes to them as a private mention, to
+  them alone, threaded, and its deletion after it; a private mention from
+  there to somebody here is a message, in the chat it answers or with the
+  same people, or in a new one, by each person's own choice of who may
+  write to them, and always a request from a limited server. Everybody
+  here in such a chat must have the fediverse on. Words from elsewhere
+  are kept as plain text, up to 5,000 characters; pictures and files are
+  not kept, a line leads to them. activitypub-service finds
+  message-service at `MESSAGE_INTERNAL_HOST`, and message-service it at
+  `ACTIVITYPUB_INTERNAL_HOST`, each by its own name unless set.
+- NodeInfo says `"messages": { "encryptedAtRest": true }` in `metadata`
+  on a server with messages.
+
 ## v1.20.0 Birth, 2026-12-25
 
 ### Added

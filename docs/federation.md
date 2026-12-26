@@ -148,7 +148,10 @@ domain, is written down for later (`docs/plans/atproto-server.md`).
    written to Bluesky stays there, and can no longer be removed from here.
 6. **Only what is public goes out,** on either network: followers-only and
    members-only posts, a server kept to its members, and anybody who did not
-   turn federation on or connect an account send nothing.
+   turn federation on or connect an account send nothing. A message in a
+   chat with somebody from another ActivityPub server is the exception: it
+   goes to them alone, as a private mention
+   ([Messages](messages.md#the-fediverse)).
 7. **What comes in is copied in,** pictures included, into the
    installation's own storage, so that a reader's browser never asks another
    server for them. Pictures from elsewhere are removed after a while unless
@@ -1203,6 +1206,10 @@ A note from another server is kept when all of these are so:
 4. it has some text. A note that **answers another** is kept by
    [the rule for replies](#replies).
 
+A note addressed to people alone, with no Public and no followers
+collection, is a message, not a post: it goes to message-service
+([Messages](messages.md#the-fediverse)).
+
 It is kept as an ordinary note, owned by the node kept for its author, with
 its address as its `uri`. Its HTML is kept as Markdown with nothing in it
 that runs, at most 20,000 characters, dated when its author says it was
@@ -1582,7 +1589,9 @@ says, until it is known who sent it:
    `Announce` (a repost) and their `Undo`; `Update` and `Delete` of the
    person themselves; `Move` of the person to another account
    ([Somebody who moved](#somebody-who-moved)); `Flag`, a report from that
-   server ([Abuse reports](abuse-reports.md#reports-from-other-servers)).
+   server ([Abuse reports](abuse-reports.md#reports-from-other-servers));
+   and `Create` and `Delete` of a private mention, a message
+   ([Messages](messages.md#the-fediverse)).
    Everything else is answered `202` and ignored.
 
 A message of more than a megabyte is refused. What cannot be checked is

@@ -136,6 +136,9 @@ const (
 	// The longest message, in characters: Bluesky's chat's, so that a
 	// chat on either network takes the same.
 	MaxLength = 1000
+	// The longest message from another server: kept whole up to here,
+	// and cut beyond (the user, 2026-12-26).
+	MaxRemoteLength = 5000
 	// A page of messages, and of chats.
 	PageSize = 30
 	// A page asked for, at most.

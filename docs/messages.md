@@ -2,8 +2,10 @@
 
 [Documentation](README.md) › Messages
 
-Stays on this server: messages are between people here, for now. With the
-fediverse and Bluesky they come later (roadmap row 123, phases 2 and 3).
+On the fediverse; not on Bluesky: messages are between people here, and
+with people on other ActivityPub servers, other Anahita servers among
+them, as private mentions. With Bluesky they come later (roadmap row 123,
+phase 3).
 
 Direct messages between two people, or a few, in chats of their own. A
 chat is a small private group, kept for messages: its people are its
@@ -13,8 +15,8 @@ write to somebody is their own choice; anybody else's message waits as a
 request. Every message is kept encrypted, under a key of its chat's own.
 This page covers who may message whom, chats and requests, admins and the
 invite link, becoming a group, what a message holds, how it is kept,
-reading and leaving, mentions, blocks, reports, downloads, a server without
-messages, the settings, and where the code is.
+reading and leaving, mentions, blocks, reports, downloads, the fediverse, a
+server without messages, the settings, and where the code is.
 
 The routes are in the API reference:
 [message-service](api/index.html#message-service). The plan is
@@ -33,9 +35,10 @@ The routes are in the API reference:
 9. [Blocks](#blocks)
 10. [Reports](#reports)
 11. [Downloads and purging](#downloads-and-purging)
-12. [A server without messages](#a-server-without-messages)
-13. [Limits and settings](#limits-and-settings)
-14. [Where the code is](#where-the-code-is)
+12. [The fediverse](#the-fediverse)
+13. [A server without messages](#a-server-without-messages)
+14. [Limits and settings](#limits-and-settings)
+15. [Where the code is](#where-the-code-is)
 
 ## Who may message whom
 
@@ -46,7 +49,7 @@ Each person chooses who may write to them, in Settings › Privacy
 | --- | --- | --- |
 | 1. People I follow | `following` | The default |
 | 2. People I follow and my followers | `following_followers` | Their followers too, once they choose it |
-| 3. Anyone | `anyone` | Anybody here |
+| 3. Anyone | `anyone` | Anybody here, and, for somebody with the fediverse on, anybody on another ActivityPub server |
 | 4. Nobody | `nobody` | Nobody: no requests either |
 
 Following somebody never lets one write to them: nobody can follow a person
@@ -321,6 +324,64 @@ messages by picking them, at most 10, all that person's: `POST
 3. **No archive, and no deletion by age.** Leaving a chat takes it
    out of one's list. Messages are not deleted for being old.
 
+## The fediverse
+
+A chat may have people from other ActivityPub servers in it: a message
+there is a private mention, a note addressed to people alone. message-service
+knows no network; activitypub-service sends what is written in such a
+chat, and hands it what comes from there. The design is in the plan
+([The fediverse](plans/direct-messages.md#the-fediverse)).
+
+1. **Who may be in one.** Anybody here who has the fediverse on
+   ([Federation](federation.md)), and anybody on another ActivityPub
+   server, found as a profile is. With somebody from elsewhere in it,
+   every person here in the chat must have the fediverse on: their names
+   go to that server. Otherwise `422 not_federating`. Such a chat never
+   becomes a group (`409 remote`), and only people here open its invite
+   link or are its admins. A chat's people from elsewhere are marked
+   `remote` in `chat_followers`.
+2. **Going out.** Each message written in such a chat is told of on the
+   bus (`message.chat.sent.v1`, and `message.chat.deleted.v1` when taken
+   back), with no words. activitypub-service asks message-service for the
+   message on port 8443 (`servicecalls.OutgoingMessagesPath`) and sends a
+   `Create` of a `Note`: to the chat's other people, nobody in `cc`, a
+   `Mention` for each, in reply to the message before it, and in the
+   chat's `conversation`. Its words go as typed, never read as Markdown,
+   with links linked, and a shared post's address when anybody may read
+   it. Deleting it sends a `Delete` to the same inboxes.
+3. **Coming in.** A `Create` of a note addressed to no Public and no
+   followers collection, naming somebody here with the fediverse on, is a
+   message. Its chat is the one of the message it answers, or the one its
+   `conversation` is known by; or the chat with exactly its people; or a
+   new one, begun by its sender. Each person here takes it by their own
+   choice of who may write to them; from a limited server it is always a
+   request. Its words are made plain text, the names in front of them
+   dropped, up to **5,000 characters**, and cut beyond. Pictures and files
+   are not kept: a line with 📎 and the note's address says they were.
+   A changed message (`Update`) stays as it first came.
+4. **Taken back there,** a message is deleted here; somebody whose
+   account closed there, or who is refused here, goes with all their
+   messages: message-service hears it as a purge
+   (`node.actor.activitypub.person.purged.v1`).
+5. **What is kept of ActivityPub** is activitypub-service's:
+   `activitypub_messages`, each message's id between servers and, for one
+   sent from here, who it went to; and `activitypub_chats`, the
+   conversation each chat is known by.
+6. **Their copy is theirs.** Sealed here, a message sent to another server
+   is kept there as that server keeps it, where its administrators could
+   read it. NodeInfo says `"messages": { "encryptedAtRest": true }` in
+   `metadata` on a server with messages, so that another Anahita server
+   can tell.
+7. **Reports and downloads.** A report of somebody from elsewhere keeps
+   their messages here; the report itself may go to their server without
+   them. Their messages are left out of downloads, as anybody's who did
+   not let them in.
+
+message-service asks activitypub-service which people here have the
+fediverse on (`servicecalls.FederatingPath`), at
+`ACTIVITYPUB_INTERNAL_HOST`; activitypub-service finds message-service at
+`MESSAGE_INTERNAL_HOST` ([Configuration](configuration.md)).
+
 ## A server without messages
 
 message-service is optional. A server without it scales it to none and says
@@ -341,7 +402,7 @@ that it shows none on a server older than them.
 | People in a chat begun here | 10, the writer among them, those asked and asking too |
 | A chat's name | 100 characters |
 | A chat's photo | 10 MB, and 50 million pixels |
-| A message | 1,000 characters |
+| A message | 1,000 characters; one from another server, 5,000 |
 | Chats begun, people added, and chats asked to join | 20 an hour together, for each person |
 | Messages written | 30 a minute, for each person |
 
@@ -378,4 +439,5 @@ messages.
 | Downloads | `message-service/cmd/api/handlers/internal.go` (`chatMessages`); `import-export-service/archive/messages.go`, `import-export-service/worker/messages.go` |
 | Purging | `message-service/cmd/api/handlers/events.go`; `message-service/data/repositories/chats.go` (`Purge`) |
 | Reports | `message-service/cmd/api/handlers/internal.go`; `abuse-report-service/cmd/api/handlers/reports.go` (`reportedMessages`) |
+| The fediverse | `message-service/cmd/api/handlers/remote.go`, `internal_remote.go`; `activitypub-service/cmd/api/handlers/messages.go`; `activitypub-service/ap/message.go`; `migration-job/migrations/20261226000003_messages_fediverse.sql` |
 | Whether a server has messages | `graph-grpc-service/data/actor_features/instance.go` (`ServicesOff`), `auth-service/cmd/api/handlers/node_info.go` |
