@@ -29,6 +29,11 @@ spec:
             # index would read a few rows (docs/deploying.md, MySQL's own
             # settings).
             - --optimizer_switch=index_merge_intersection=off
+            # No stopwords in full-text indexes: the one on handles cuts
+            # them into pieces of two letters, and a rebuild with stopwords
+            # on leaves out every piece with an "a" or an "i" in it
+            # (docs/deploying.md, MySQL's own settings).
+            - --innodb_ft_enable_stopword=OFF
             # TLS only (mysql-tls.yml): a connection in plain text is
             # refused, whatever a client asks for.
             - --ssl-ca=/run/secrets/mysql/ca.crt

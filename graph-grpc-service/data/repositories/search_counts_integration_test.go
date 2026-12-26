@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"context"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -91,6 +92,46 @@ func TestSearchFindsAHandleByAnyPart(t *testing.T) {
 	}
 	if found := browse("actors", "zzq", 1); len(found) != 0 {
 		t.Errorf("zzq: want nothing, got %v", found)
+	}
+
+	// Only what holds the words, all of them in their order: "alice" is
+	// not "ce". Nor when the index was rebuilt with stopwords on, and has
+	// left out every piece with an "a" or an "i" (20261226000006).
+	if _, err := db.Exec(`INSERT INTO nodes (id,type,service,name,alias,access,enabled,created_at,updated_at) VALUES
+		 (43,'node.actor.person-service.person.v1','person-service','Someone','alice.example','public',1,NOW(),NOW()),
+		 (44,'node.actor.person-service.person.v1','person-service','Someone','ice-tea','public',1,NOW(),NOW())`); err != nil {
+		t.Fatal(err)
+	}
+	onlyAlice := func(when string) {
+		t.Helper()
+		if found := browse("actors", "alice", 1); !slices.Contains(found, 43) || slices.Contains(found, 44) {
+			t.Errorf("alice, %s: want 43 and not ice-tea (44), got %v", when, found)
+		}
+	}
+	onlyAlice("the index right")
+	conn, err := db.Conn(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	for _, statement := range []string{
+		"SET SESSION innodb_ft_enable_stopword = ON",
+		"ALTER TABLE nodes DROP KEY `ft_alias`",
+		"ALTER TABLE nodes ADD FULLTEXT KEY `ft_alias` (`alias`) WITH PARSER ngram",
+	} {
+		if _, err := conn.ExecContext(context.Background(), statement); err != nil {
+			t.Fatal(err)
+		}
+	}
+	onlyAlice("the index rebuilt with stopwords")
+	for _, statement := range []string{
+		"SET SESSION innodb_ft_enable_stopword = OFF",
+		"ALTER TABLE nodes DROP KEY `ft_alias`",
+		"ALTER TABLE nodes ADD FULLTEXT KEY `ft_alias` (`alias`) WITH PARSER ngram",
+	} {
+		if _, err := conn.ExecContext(context.Background(), statement); err != nil {
+			t.Fatal(err)
+		}
 	}
 
 	repo := NewSearchRepo(db).(*SearchRepo)

@@ -144,14 +144,18 @@ func isHandleSearch(keywords string) bool {
 // aliasHas is the condition that a handle holds what was searched for,
 // anywhere in it, as LIKE '%...%' would, through the index on handles
 // (ft_alias: two letters at a time, by MySQL's ngram parser, with no
-// stopwords). A phrase of one letter is shorter than the index's pieces,
+// stopwords). The index finds the few handles that may hold it, and LIKE
+// keeps those that do: an index rebuilt with stopwords on had left out
+// every piece with an "a" or an "i", and "alice" found every handle with
+// "ce" in it. A phrase of one letter is shorter than the index's pieces,
 // and is looked for as it was.
 func aliasHas(handle string) sq.Sqlizer {
 	phrase := strings.TrimSpace(strings.ReplaceAll(handle, `"`, ""))
+	like := sq.Like{"node.alias": "%" + handle + "%"}
 	if utf8.RuneCountInString(phrase) < 2 {
-		return sq.Like{"node.alias": "%" + handle + "%"}
+		return like
 	}
-	return sq.Expr("MATCH (node.alias) AGAINST (? IN BOOLEAN MODE)", `"`+phrase+`"`)
+	return sq.And{sq.Expr("MATCH (node.alias) AGAINST (? IN BOOLEAN MODE)", `"`+phrase+`"`), like}
 }
 
 // altTextHas is the condition that the alt text of one of a post's images

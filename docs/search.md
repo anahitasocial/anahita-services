@@ -247,8 +247,11 @@ wildcards are taken out, and a regular expression made of them is quoted.
 `nodes.alias`, MySQL's `ngram` parser, two letters a piece), by any part
 of them, as `LIKE '%…%'` found them: "isa" finds isabel, and
 "social.example" everybody of that server. The index is made with no
-stopwords (`innodb_ft_enable_stopword = OFF`, kept with it), or a piece
-that is one ("is", "an") would be left out. One letter, shorter than a
+stopwords (`innodb_ft_enable_stopword = OFF`, kept with it, and the
+server's own setting, so that a rebuild of the table keeps it), or a piece
+with one in it ("a", "i", "is") would be left out. A handle found by the
+index is then checked with `LIKE`, so that a loose match never shows the
+wrong profile. One letter, shorter than a
 piece, is looked for with `LIKE` as before. Unlike `LIKE` it minds
 accents: "ebe" does not find "ébène".
 

@@ -3027,3 +3027,13 @@ CREATE TABLE activitypub_servers (
 -- report (anahita-web row 123).
 ALTER TABLE abuse_reports
     ADD COLUMN `messages` mediumtext NULL AFTER `created_ip`;
+
+-- 20261226000006_search_alias_index_again: the full-text index on handles
+-- made again with no stopwords, for the columns added to nodes above
+-- rebuilt it with them, and left out every piece with an "a" or an "i".
+SET SESSION innodb_ft_enable_stopword = OFF;
+ALTER TABLE nodes
+    DROP KEY `ft_alias`;
+ALTER TABLE nodes
+    ADD FULLTEXT KEY `ft_alias` (`alias`) WITH PARSER ngram;
+SET SESSION innodb_ft_enable_stopword = ON;

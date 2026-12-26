@@ -440,7 +440,7 @@ patches:
 
 ### MySQL's own settings
 
-The `mysql` component starts MySQL with two settings the services need. A
+The `mysql` component starts MySQL with three settings the services need. A
 MySQL of your own, RDS included, needs them too, in its configuration or
 its parameter group:
 
@@ -448,6 +448,7 @@ its parameter group:
 | --- | --- |
 | `group_concat_max_len=64000` | Lists gathered in one column (a post's photos, a reason's profiles) are cut at 1,024 bytes otherwise |
 | `optimizer_switch=index_merge_intersection=off` | MySQL would otherwise join the indexes of columns that are NULL on nearly every row, as `deleted_at`, `root_id` and `archived_at` are, and read the whole table where one index reads a few rows |
+| `innodb_ft_enable_stopword=OFF` | The full-text index on handles cuts them into pieces of two letters. A table rebuilt with stopwords on leaves out every piece with "a" or "i" in it, and search then finds the wrong profiles |
 
 The second was found on banu.io on 2026-12-13, with the slow query log on:
 no query got slower without index merge intersection, and the

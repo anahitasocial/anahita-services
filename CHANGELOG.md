@@ -16,6 +16,11 @@ Releases before v1.0.17 are described on GitHub, under
 
 - Migration `20261226000005_atproto_accounts_messages`, run by the
   migration job, adds `messages` to `atproto_accounts`.
+- Migration `20261226000006_search_alias_index_again` makes the
+  full-text index on handles again, with no stopwords.
+- MySQL starts with `innodb_ft_enable_stopword=OFF`, in the `mysql`
+  component and the development stack. A MySQL of your own, RDS
+  included, needs it too (`docs/deploying.md`, MySQL's own settings).
 
 ### Added
 
@@ -23,6 +28,14 @@ Releases before v1.0.17 are described on GitHub, under
   messages, read from its token when it is connected and renewed, and
   said in `GET /atproto/settings` (`messages`): the first part of
   messages with Bluesky (roadmap row 123, phase 5).
+
+### Fixed
+
+- Search found profiles by handles that did not hold what was typed:
+  "alice" found every handle with "ce" in it. Adding a column to `nodes`
+  had rebuilt the index on handles with stopwords on, which left out
+  every piece with an "a" or an "i". A handle the index finds is now
+  checked with `LIKE` too.
 
 ## v1.21.1 Birth, 2026-12-26
 
