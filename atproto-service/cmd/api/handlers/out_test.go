@@ -148,6 +148,11 @@ func (f *fakeAccounts) EditBroken(id int64) error {
 	return nil
 }
 
+func (f *fakeAccounts) EditMessages(id int64, allowed bool) error {
+	f.kept[id].Messages = allowed
+	return nil
+}
+
 func (f *fakeAccounts) Delete(id int64) error {
 	delete(f.kept, id)
 	return nil

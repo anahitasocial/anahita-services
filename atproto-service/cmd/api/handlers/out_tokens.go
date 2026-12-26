@@ -77,6 +77,13 @@ func (h *Handlers) token(ctx context.Context, account *repositories.Account, fre
 	if err := h.Accounts.EditRefresh(account.PersonID, kept); err != nil {
 		return "", err
 	}
+	// A new app password may allow messages that the last did not, or the
+	// other way round: each pair of tokens says.
+	if allowed := bsky.AllowsMessages(session.AccessJWT); allowed != current.Messages {
+		if err := h.Accounts.EditMessages(account.PersonID, allowed); err != nil {
+			log.Println("keeping whether the account allows messages:", err)
+		}
+	}
 	h.remember(account.PersonID, session.AccessJWT)
 	return session.AccessJWT, nil
 }

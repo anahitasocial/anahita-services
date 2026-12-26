@@ -272,13 +272,18 @@
           "handle": {
             "description": "Its handle.",
             "type": "string"
+          },
+          "messages": {
+            "description": "Whether the app password it was connected with allows its direct messages. Without it, Bluesky's chats are not reached; connecting again with one that does is enough.",
+            "type": "boolean"
           }
         },
         "required": [
           "connected",
           "handle",
           "did",
-          "broken"
+          "broken",
+          "messages"
         ],
         "type": "object"
       },

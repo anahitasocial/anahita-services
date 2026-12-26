@@ -2077,6 +2077,9 @@ CREATE TABLE IF NOT EXISTS atproto_accounts (
     -- When the account's server last refused the token. NULL while it
     -- works.
     `broken_at` datetime DEFAULT NULL,
+    -- Whether the app password allows the account's direct messages
+    -- (20261226000005_atproto_accounts_messages).
+    `messages` tinyint(1) NOT NULL DEFAULT 0,
     -- The time of the last thing somebody on Bluesky did to what was
     -- written from here that was dealt with.
     `notified_at` datetime(3) DEFAULT NULL,

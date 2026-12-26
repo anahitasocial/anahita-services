@@ -10,6 +10,20 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Upgrading
+
+- Migration `20261226000005_atproto_accounts_messages`, run by the
+  migration job, adds `messages` to `atproto_accounts`.
+
+### Added
+
+- Whether a connected Bluesky account's app password allows its direct
+  messages, read from its token when it is connected and renewed, and
+  said in `GET /atproto/settings` (`messages`): the first part of
+  messages with Bluesky (roadmap row 123, phase 5).
+
 ## v1.21.1 Birth, 2026-12-26
 
 ### Added

@@ -20,6 +20,9 @@ type Account struct {
 	// When the account's server last refused the token: the account has
 	// to be connected again. Nil while it works.
 	BrokenAt *time.Time
+	// Whether the app password it was connected with allows its direct
+	// messages, which Bluesky asks when one is made (bsky.AllowsMessages).
+	Messages bool
 	// The time of the last thing somebody on Bluesky did to what was
 	// written from here that was dealt with.
 	NotifiedAt time.Time
@@ -40,6 +43,9 @@ type AccountsInterface interface {
 	Add(account *Account) error
 	EditRefresh(personID int64, refresh string) error
 	EditBroken(personID int64) error
+	// EditMessages says whether the account's tokens allow its direct
+	// messages, as the last ones it was given said.
+	EditMessages(personID int64, allowed bool) error
 	Delete(personID int64) error
 }
 
@@ -55,7 +61,7 @@ func NewAccounts(db *sql.DB) *Accounts {
 }
 
 const selectAccount = `
-SELECT person_id, did, handle, pds, refresh_token, broken_at, COALESCE(notified_at, created_at)
+SELECT person_id, did, handle, pds, refresh_token, broken_at, messages, COALESCE(notified_at, created_at)
 FROM atproto_accounts`
 
 const readAccount = selectAccount + `
@@ -68,7 +74,8 @@ ORDER BY person_id`
 func scanAccount(row interface{ Scan(...any) error }) (*Account, error) {
 	account := &Account{}
 	var broken sql.NullTime
-	err := row.Scan(&account.PersonID, &account.DID, &account.Handle, &account.PDS, &account.Refresh, &broken, &account.NotifiedAt)
+	err := row.Scan(&account.PersonID, &account.DID, &account.Handle, &account.PDS, &account.Refresh, &broken,
+		&account.Messages, &account.NotifiedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -167,14 +174,15 @@ func (repo *Accounts) Shadowed() ([]string, error) {
 }
 
 const saveAccount = `
-INSERT INTO atproto_accounts (person_id, did, handle, pds, refresh_token, broken_at, notified_at, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)
+INSERT INTO atproto_accounts (person_id, did, handle, pds, refresh_token, broken_at, messages, notified_at, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?)
 ON DUPLICATE KEY UPDATE
     did = VALUES(did),
     handle = VALUES(handle),
     pds = VALUES(pds),
     refresh_token = VALUES(refresh_token),
     broken_at = NULL,
+    messages = VALUES(messages),
     notified_at = VALUES(notified_at),
     updated_at = VALUES(updated_at)`
 
@@ -193,7 +201,7 @@ func (repo *Accounts) Add(account *Account) error {
 
 	now := time.Now().UTC()
 	_, err = repo.db.ExecContext(ctx, saveAccount,
-		account.PersonID, account.DID, account.Handle, account.PDS, account.Refresh, now, now, now)
+		account.PersonID, account.DID, account.Handle, account.PDS, account.Refresh, account.Messages, now, now, now)
 	return err
 }
 
@@ -221,6 +229,19 @@ func (repo *Accounts) EditBroken(personID int64) error {
 	defer cancel()
 
 	_, err := repo.db.ExecContext(ctx, setAccountBroken, time.Now().UTC(), personID)
+	return err
+}
+
+const setAccountMessages = `
+UPDATE atproto_accounts
+SET messages = ?
+WHERE person_id = ?`
+
+func (repo *Accounts) EditMessages(personID int64, allowed bool) error {
+	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
+	defer cancel()
+
+	_, err := repo.db.ExecContext(ctx, setAccountMessages, allowed, personID)
 	return err
 }
 

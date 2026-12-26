@@ -47,6 +47,10 @@ type Settings struct {
 	// The account's server no longer takes what was kept: it has to be
 	// connected again.
 	Broken bool `json:"broken"`
+	// Whether the app password it was connected with allows its direct
+	// messages. Without it, Bluesky's chats are not reached; connecting
+	// again with one that does is enough.
+	Messages bool `json:"messages"`
 }
 
 // Why an account could not be connected.
@@ -64,7 +68,8 @@ func settingsOf(account *repositories.Account) *Settings {
 	if account == nil {
 		return &Settings{}
 	}
-	return &Settings{Connected: true, Handle: account.Handle, DID: account.DID, Broken: account.BrokenAt != nil}
+	return &Settings{Connected: true, Handle: account.Handle, DID: account.DID, Broken: account.BrokenAt != nil,
+		Messages: account.Messages}
 }
 
 // canWrite says whether this installation writes to Bluesky at all.
@@ -231,6 +236,7 @@ func (h *Handlers) connect(ctx context.Context, personID int64, actor, password 
 	}
 	account := &repositories.Account{
 		PersonID: personID, DID: profile.DID, Handle: strings.ToLower(profile.Handle), PDS: pds, Refresh: refresh,
+		Messages: bsky.AllowsMessages(session.AccessJWT),
 	}
 	err = h.Accounts.Add(account)
 	switch {

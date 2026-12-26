@@ -18358,7 +18358,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-atproto.Settings" data-search="atproto.settings broken connected did handle">
+<div class="route schema" id="schema-atproto.Settings" data-search="atproto.settings broken connected did handle messages">
 <h3>atproto.Settings</h3>
 <p>Somebody&#39;s connection to Bluesky, as the web app is told.</p>
 <table>
@@ -18368,6 +18368,7 @@ who may call it: somebody signed in, with a token that carries `account:write`."
 <tr><td><code>connected</code> <span class="required">always</span></td><td>boolean</td><td>Whether an account is connected.</td></tr>
 <tr><td><code>did</code> <span class="required">always</span></td><td>string</td><td>Its lasting name on Bluesky.</td></tr>
 <tr><td><code>handle</code> <span class="required">always</span></td><td>string</td><td>Its handle.</td></tr>
+<tr><td><code>messages</code> <span class="required">always</span></td><td>boolean</td><td>Whether the app password it was connected with allows its direct messages. Without it, Bluesky&#39;s chats are not reached; connecting again with one that does is enough.</td></tr>
 </tbody>
 </table>
 </div>

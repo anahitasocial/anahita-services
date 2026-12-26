@@ -2563,10 +2563,20 @@ and whoever asked is told when it ends.
     anything else is left, since it would stand without what it answers.
 17. **Disconnecting** forgets the token. What was written stays on Bluesky,
     and can then be removed only there.
+18. **Messages.** Bluesky asks, when an app password is made, whether it
+    may reach the account's direct messages ("Allow access to your direct
+    messages"). Whether it does is read from the short token's scope
+    (`com.atproto.appPassPrivileged`, or `com.atproto.access` for the
+    account's own password), when it is connected and each time its tokens
+    are renewed, and kept (`atproto_accounts.messages`). Without it, a
+    person's card says their Bluesky chats are not reached, with **Allow
+    messages**, which connects the same account again with a new app
+    password; nothing else changes. Their chats in Messages are
+    [Messages](messages.md)' (roadmap row 123, phase 5).
 
 | Request | Does |
 | --- | --- |
-| `GET /atproto/settings` | Whether the viewer has connected an account: `connected`, `handle`, `did`, `broken`. `404 bluesky_writing_off` where the installation does not write to Bluesky |
+| `GET /atproto/settings` | Whether the viewer has connected an account: `connected`, `handle`, `did`, `broken`, and `messages`, whether its app password allows its direct messages (item 18). `404 bluesky_writing_off` where the installation does not write to Bluesky |
 | `PUT /atproto/settings` `{ "handle": "…", "app_password": "…" }` | Connects it. `404 bluesky_not_found`, `403 bluesky_denied` for a password that is not taken, `409 bluesky_taken` when somebody else here connected that account, `502 bluesky_failed`. Ten tries in ten minutes |
 | `DELETE /atproto/settings` | Disconnects |
 | `GET /atproto/settings/import-follows` | What that would do, before it is done: `following`, how many accounts the viewer follows on Bluesky; `most`, the most followed here in one go; `posts_of_each`, how many posts of each are read |

@@ -3,6 +3,7 @@ package bsky
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -39,6 +40,38 @@ type Session struct {
 	Handle     string `json:"handle"`
 	AccessJWT  string `json:"accessJwt"`
 	RefreshJWT string `json:"refreshJwt"`
+}
+
+// The scopes of a short token that may reach direct messages: given for
+// the account's own password, and for an app password made to allow them.
+// An ordinary app password's is "com.atproto.appPass".
+const (
+	scopeAccess     = "com.atproto.access"
+	scopePrivileged = "com.atproto.appPassPrivileged"
+)
+
+// AllowsMessages says whether a short token may reach the account's
+// direct messages: Bluesky's server passes chat on only for its own
+// password or an app password made with "Allow access to your direct
+// messages", and answers any other "Bad token method". The token's scope
+// says which, so nothing need be asked; it is read, not checked, for the
+// server checks it when it is used.
+func AllowsMessages(accessJWT string) bool {
+	parts := strings.Split(accessJWT, ".")
+	if len(parts) != 3 {
+		return false
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(parts[1], "="))
+	if err != nil {
+		return false
+	}
+	var claims struct {
+		Scope string `json:"scope"`
+	}
+	if json.Unmarshal(payload, &claims) != nil {
+		return false
+	}
+	return claims.Scope == scopeAccess || claims.Scope == scopePrivileged
 }
 
 // Ref names one record and exactly what it said when it was named.
