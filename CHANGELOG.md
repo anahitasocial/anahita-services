@@ -32,7 +32,9 @@ Releases before v1.0.17 are described on GitHub, under
   one they left: there is only ever one between two people, and leaving
   it takes it off one's list, its history kept; and each chat says how
   far the viewer has read (`read_message_id`), theirs alone, for a line
-  above what is new; `GET /people/?filter=following&oid=` the viewer's own id lists
+  above what is new; somebody added to a chat of several reads
+  only what is written after they join, in their download and in a
+  report too, for what came before is the others' alone; `GET /people/?filter=following&oid=` the viewer's own id lists
   only the people they follow, as groups and channels already could.
 - The OAuth scopes `messages:read` and `messages:write`, added to Anahita
   Web and Anahita Mobile by a migration. **Upgrading:** people sign in

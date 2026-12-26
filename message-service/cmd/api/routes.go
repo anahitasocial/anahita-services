@@ -123,7 +123,8 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"message them, as when a chat begins; and those asking to join by its invite link, "+
 			"who are in it from now. Those in it or asked already are left as they are. A chat "+
 			"has at most 10 people; one of two has nobody added: begin a new chat instead. Counted "+
-			"with the chats begun, 20 an hour.").
+			"with the chats begun, 20 an hour. Somebody added reads only what is written after "+
+			"they join; what came before stays the others' alone.").
 		Viewer(apidoc.SignedIn).
 		Scope(write).
 		Takes(&handlers.FollowersAddRequest{}).

@@ -116,7 +116,7 @@ func (h *ChatHandler) keep(ctx context.Context, chat *entities.Chat, group *an_e
 	var parts []*an_entities.AnahitaNode
 	var after int64
 	for {
-		page, err := h.Chats.MessagesAfter(ctx, chat.ID, after, 200)
+		page, err := h.Chats.MessagesAfter(ctx, chat.ID, after, time.Time{}, 200)
 		if err != nil {
 			return 0, err
 		}

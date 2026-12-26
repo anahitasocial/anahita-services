@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"anahita-libs/crypt"
+	an_entities "anahita-libs/data/entities"
 	"anahita-libs/servicecalls"
 	"message/constants"
 	"message/data/entities"
@@ -42,10 +43,10 @@ func (s *stored) Message(_ context.Context, id int64) (*entities.Message, error)
 	return nil, sql.ErrNoRows
 }
 
-func (s *stored) Messages(_ context.Context, _, beforeID int64, limit uint64) ([]*entities.Message, error) {
+func (s *stored) Messages(_ context.Context, _, beforeID int64, since time.Time, limit uint64) ([]*entities.Message, error) {
 	list := []*entities.Message{}
 	for i := len(s.messages) - 1; i >= 0 && uint64(len(list)) < limit; i-- {
-		if s.messages[i].ID < beforeID {
+		if s.messages[i].ID < beforeID && !s.messages[i].CreatedAt.Before(since) {
 			list = append(list, s.messages[i])
 		}
 	}
@@ -119,10 +120,10 @@ func TestAReportCarriesWhatWasPickedAndFiveBefore(t *testing.T) {
 	}
 }
 
-func (s *stored) MessagesAfter(_ context.Context, _, afterID int64, limit uint64) ([]*entities.Message, error) {
+func (s *stored) MessagesAfter(_ context.Context, _, afterID int64, since time.Time, limit uint64) ([]*entities.Message, error) {
 	list := []*entities.Message{}
 	for _, m := range s.messages {
-		if m.ID > afterID && uint64(len(list)) < limit {
+		if m.ID > afterID && !m.CreatedAt.Before(since) && uint64(len(list)) < limit {
 			list = append(list, m)
 		}
 	}
@@ -189,5 +190,33 @@ func TestADownloadHoldsOthersMessagesOnlyByTheirChoice(t *testing.T) {
 	h.Routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, servicecalls.ChatMessagesPath+"?person_id=30&chat_id=1", nil))
 	if rec.Code != http.StatusNotFound {
 		t.Errorf("somebody not in it: %d", rec.Code)
+	}
+}
+
+// THE RULE THIS GUARDS: in a chat of several, somebody added reads only
+// what is written after they join; what came before is the others' alone.
+// A chat of two keeps its history. (Reading, downloads and reports all ask
+// the repository from since; tried end to end on the dev stack.)
+func TestANewcomerReadsOnlyWhatComesAfter(t *testing.T) {
+	const naomi, amos, alex = 10, 20, 30
+	start := time.Now().Add(-time.Hour)
+	joined := start.Add(30 * time.Minute)
+	c := &entities.Chat{ID: 1, Followers: []*entities.Follower{
+		{PersonID: naomi, State: constants.StateAccepted, JoinedAt: start},
+		{PersonID: amos, State: constants.StateAccepted, JoinedAt: start},
+		{PersonID: alex, State: constants.StateAccepted, JoinedAt: joined},
+	}}
+	if got := since(c, &an_entities.Viewer{ID: alex}); !got.Equal(joined) {
+		t.Errorf("Alex reads from %v, want %v", got, joined)
+	}
+	if got := since(c, &an_entities.Viewer{ID: amos}); !got.Equal(start) {
+		t.Errorf("Amos reads from %v, want %v", got, start)
+	}
+	if got := since(c, &an_entities.Viewer{ID: 40}); got.Before(time.Now().Add(-time.Minute)) {
+		t.Errorf("somebody not in it reads from %v", got)
+	}
+	c.Direct = true
+	if got := since(c, &an_entities.Viewer{ID: alex}); !got.IsZero() {
+		t.Errorf("in a chat of two, read from %v, want its beginning", got)
 	}
 }

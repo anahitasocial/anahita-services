@@ -77,8 +77,9 @@ type ChatsInterface interface {
 	// newest.
 	AddMessage(ctx context.Context, m *entities.Message) (int64, error)
 	// Messages is a page of a chat's messages, newest first, those
-	// before beforeID when it is not 0.
-	Messages(ctx context.Context, chatID, beforeID int64, limit uint64) ([]*entities.Message, error)
+	// before beforeID when it is not 0, and none written before since:
+	// what somebody who joined then reads.
+	Messages(ctx context.Context, chatID, beforeID int64, since time.Time, limit uint64) ([]*entities.Message, error)
 	// Message is one message. sql.ErrNoRows when there is none.
 	Message(ctx context.Context, id int64) (*entities.Message, error)
 	// DeleteMessage deletes a message, and makes the one before it the
@@ -86,8 +87,8 @@ type ChatsInterface interface {
 	DeleteMessage(ctx context.Context, m *entities.Message) error
 
 	// MessagesAfter is a page of a chat's messages, oldest first,
-	// those after afterID: for a download.
-	MessagesAfter(ctx context.Context, chatID, afterID int64, limit uint64) ([]*entities.Message, error)
+	// those after afterID, and none written before since: for a download.
+	MessagesAfter(ctx context.Context, chatID, afterID int64, since time.Time, limit uint64) ([]*entities.Message, error)
 	// Purge takes a purged person out of every chat and deletes
 	// every message they wrote; the chats they were in.
 	Purge(ctx context.Context, personID int64) ([]int64, error)
@@ -323,20 +324,25 @@ func (r *chats) SetState(ctx context.Context, chatID, personID int64, state stri
 	return err
 }
 
-// upsertFollower puts somebody in a chat, as a follower: again, from
-// where they were, if they were in it before, their reading kept.
+// upsertFollower puts somebody in a chat, as a follower, from now: they
+// read what is written after, so what came before is read as far as it
+// goes, and nothing of it is new to them. Again, if they were in it
+// before, from now too.
 const upsertFollower = `
 	INSERT INTO chat_followers
 		(chat_id, person_id, role, state, last_read_id, joined_at)
-	VALUES
-		(?, ?, ?, ?, 0, ?)
+	SELECT
+		?, ?, ?, ?, c.last_message_id, ?
+	FROM chats c
+	WHERE c.id = ?
 	ON DUPLICATE KEY UPDATE
 		role = VALUES(role),
 		state = VALUES(state),
+		last_read_id = GREATEST(chat_followers.last_read_id, VALUES(last_read_id)),
 		joined_at = VALUES(joined_at)`
 
 func (r *chats) Put(ctx context.Context, chatID, personID int64, state string) error {
-	_, err := r.db.ExecContext(ctx, upsertFollower, chatID, personID, constants.RoleFollower, state, time.Now().UTC())
+	_, err := r.db.ExecContext(ctx, upsertFollower, chatID, personID, constants.RoleFollower, state, time.Now().UTC(), chatID)
 	return err
 }
 
@@ -594,16 +600,26 @@ const messageColumns = `
 	body,
 	created_at`
 
+// from is since as the database compares it: the zero time, a chat's
+// beginning, as the first moment it can hold.
+func from(since time.Time) time.Time {
+	if since.IsZero() {
+		return time.Unix(0, 0).UTC()
+	}
+	return since.UTC()
+}
+
 const selectMessages = `
 	SELECT` + messageColumns + `
 	FROM messages
 	WHERE chat_id = ?
 		AND (? = 0 OR id < ?)
+		AND created_at >= ?
 	ORDER BY id DESC
 	LIMIT ?`
 
-func (r *chats) Messages(ctx context.Context, chatID, beforeID int64, limit uint64) ([]*entities.Message, error) {
-	rows, err := r.db.QueryContext(ctx, selectMessages, chatID, beforeID, beforeID, limit)
+func (r *chats) Messages(ctx context.Context, chatID, beforeID int64, since time.Time, limit uint64) ([]*entities.Message, error) {
+	rows, err := r.db.QueryContext(ctx, selectMessages, chatID, beforeID, beforeID, from(since), limit)
 	if err != nil {
 		return nil, err
 	}
@@ -685,11 +701,12 @@ const selectMessagesAfter = `
 	FROM messages
 	WHERE chat_id = ?
 		AND id > ?
+		AND created_at >= ?
 	ORDER BY id
 	LIMIT ?`
 
-func (r *chats) MessagesAfter(ctx context.Context, chatID, afterID int64, limit uint64) ([]*entities.Message, error) {
-	rows, err := r.db.QueryContext(ctx, selectMessagesAfter, chatID, afterID, limit)
+func (r *chats) MessagesAfter(ctx context.Context, chatID, afterID int64, since time.Time, limit uint64) ([]*entities.Message, error) {
+	rows, err := r.db.QueryContext(ctx, selectMessagesAfter, chatID, afterID, from(since), limit)
 	if err != nil {
 		return nil, err
 	}

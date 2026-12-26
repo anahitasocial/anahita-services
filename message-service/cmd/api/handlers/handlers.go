@@ -171,6 +171,20 @@ func (env *Env) ours(ctx context.Context, id int64, viewer *an_entities.Viewer) 
 	return c, follower, 0
 }
 
+// since is when a person began to read a chat: in a chat of several, when
+// they joined it, for what was said before is the others' alone (the user,
+// 2026-12-26); in a chat of two, its beginning, for there is only ever one,
+// with its history.
+func since(c *entities.Chat, person *an_entities.Viewer) time.Time {
+	if c.Direct {
+		return time.Time{}
+	}
+	if f := c.Follower(person.ID); f != nil {
+		return f.JoinedAt
+	}
+	return time.Now()
+}
+
 // relation is the graph's relation of a to b; nil when it cannot be read.
 func (env *Env) relation(a, b int64) *an_entities.ActorRelation {
 	rel, err := env.Srv.SocialgraphGRPC.Read(a, b)
@@ -298,7 +312,7 @@ func (env *Env) response(ctx context.Context, c *entities.Chat, viewer *an_entit
 	// block, in a chat of more than two.
 	if c.LastMessageID > 0 {
 		hidden := env.hidden(c, viewer)
-		page, err := env.Chats.Messages(ctx, c.ID, 0, uint64(len(hidden)+1))
+		page, err := env.Chats.Messages(ctx, c.ID, 0, since(c, viewer), uint64(len(hidden)+1))
 		if err != nil {
 			log.Println(err)
 		}

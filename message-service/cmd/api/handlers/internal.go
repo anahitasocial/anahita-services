@@ -98,7 +98,7 @@ func (h *InternalHandler) chatMessages(w http.ResponseWriter, r *http.Request) {
 		servicecalls.Answer(w, status, 0, "not_found")
 		return
 	}
-	page, err := h.Chats.MessagesAfter(ctx, c.ID, number(r, "after"), pageOf(r))
+	page, err := h.Chats.MessagesAfter(ctx, c.ID, number(r, "after"), since(c, person), pageOf(r))
 	if err != nil {
 		log.Println(err)
 		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
@@ -178,12 +178,13 @@ func (h *InternalHandler) excerpt(ctx context.Context, asked servicecalls.Messag
 		return none, status, "not_found"
 	}
 	hidden := h.hidden(c, reporter)
+	from := since(c, reporter)
 
 	var author, first, last int64
 	list := []*entities.Message{}
 	for id := range picked {
 		m, err := h.Chats.Message(ctx, id)
-		if errors.Is(err, sql.ErrNoRows) || (err == nil && (m.ChatID != c.ID || hidden[m.AuthorID])) {
+		if errors.Is(err, sql.ErrNoRows) || (err == nil && (m.ChatID != c.ID || hidden[m.AuthorID] || m.CreatedAt.Before(from))) {
 			return none, http.StatusNotFound, "not_found"
 		}
 		if err != nil {
@@ -202,7 +203,7 @@ func (h *InternalHandler) excerpt(ctx context.Context, asked servicecalls.Messag
 	}
 
 	// The few before, as the reporter reads them: past anybody they block.
-	before, err := h.Chats.Messages(ctx, c.ID, first, uint64(constants.ReportBefore*(len(hidden)+1)))
+	before, err := h.Chats.Messages(ctx, c.ID, first, from, uint64(constants.ReportBefore*(len(hidden)+1)))
 	if err != nil {
 		log.Println(err)
 		return none, http.StatusInternalServerError, "failed"
@@ -219,7 +220,7 @@ func (h *InternalHandler) excerpt(ctx context.Context, asked servicecalls.Messag
 	}
 
 	// Those between, the newest of them first, as many as are kept.
-	between, err := h.Chats.Messages(ctx, c.ID, last, uint64(constants.ReportBetween*(len(hidden)+1)))
+	between, err := h.Chats.Messages(ctx, c.ID, last, from, uint64(constants.ReportBetween*(len(hidden)+1)))
 	if err != nil {
 		log.Println(err)
 		return none, http.StatusInternalServerError, "failed"

@@ -37,7 +37,7 @@ func (h *MessageHandler) Browse(c echo.Context) error {
 		limit = constants.PageSize
 	}
 
-	page, err := h.Chats.Messages(ctx, chat.ID, req.Before, limit+1)
+	page, err := h.Chats.Messages(ctx, chat.ID, req.Before, since(chat, viewer), limit+1)
 	if err != nil {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)

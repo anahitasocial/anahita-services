@@ -1108,7 +1108,7 @@
     },
     "/messages/chats/{id}/followers": {
       "post": {
-        "description": "An admin's. People here, each in it or asked by their own choice of who may message them, as when a chat begins; and those asking to join by its invite link, who are in it from now. Those in it or asked already are left as they are. A chat has at most 10 people; one of two has nobody added: begin a new chat instead. Counted with the chats begun, 20 an hour.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "description": "An admin's. People here, each in it or asked by their own choice of who may message them, as when a chat begins; and those asking to join by its invite link, who are in it from now. Those in it or asked already are left as they are. A chat has at most 10 people; one of two has nobody added: begin a new chat instead. Counted with the chats begun, 20 an hour. Somebody added reads only what is written after they join; what came before stays the others' alone.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
         "operationId": "postMessagesChatsByIdFollowers",
         "parameters": [
           {

@@ -89,7 +89,7 @@ What a chat's admins may do, in a chat of three or more:
 | --- | --- | --- |
 | 1. Name it | `PATCH /messages/chats/{id}` | `""` takes the name away |
 | 2. Give it a photo, or take it away | `POST`, `DELETE /messages/chats/{id}/avatar` | Its followers alone see it |
-| 3. Add people | `POST /messages/chats/{id}/followers` | Each in it or asked, by their own choice, as when a chat begins; 10 at most |
+| 3. Add people | `POST /messages/chats/{id}/followers` | Each in it or asked, by their own choice, as when a chat begins; 10 at most. They read only what is written after they join, in their downloads and reports too |
 | 4. Take somebody out | `DELETE /messages/chats/{id}/followers/{person_id}` | Nothing more of it reaches them; they are not told |
 | 5. Make somebody an admin, or a follower again | `PUT /messages/chats/{id}/followers/{person_id}/role` | A chat keeps at least one admin |
 | 6. Make its invite link | `POST /messages/chats/{id}/invite` | In place of the one it had, which stops working |

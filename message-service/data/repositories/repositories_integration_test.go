@@ -161,11 +161,11 @@ func TestChats(t *testing.T) {
 	}
 
 	// Newest first, a page at a time.
-	page, _ := r.Messages(ctx, cid, 0, 1)
+	page, _ := r.Messages(ctx, cid, 0, time.Time{}, 1)
 	if len(page) != 1 || page[0].ID != second || string(page[0].Body) != "two" {
 		t.Fatalf("first page %+v", page)
 	}
-	page, _ = r.Messages(ctx, cid, second, 10)
+	page, _ = r.Messages(ctx, cid, second, time.Time{}, 10)
 	if len(page) != 1 || page[0].ID != first {
 		t.Fatalf("next page %+v", page)
 	}
@@ -201,7 +201,7 @@ func TestChats(t *testing.T) {
 	if _, err := r.Read(ctx, cid); err != sql.ErrNoRows {
 		t.Fatalf("still there: %v", err)
 	}
-	if page, _ := r.Messages(ctx, cid, 0, 10); len(page) != 0 {
+	if page, _ := r.Messages(ctx, cid, 0, time.Time{}, 10); len(page) != 0 {
 		t.Fatal("its messages are still there")
 	}
 }
