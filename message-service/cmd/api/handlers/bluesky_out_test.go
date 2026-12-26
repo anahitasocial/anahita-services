@@ -244,6 +244,18 @@ func TestWhatIsDoneInABlueskyChatIsSaidToBluesky(t *testing.T) {
 		t.Errorf("told %+v", got)
 	}
 
+	// Mark all as read: as far as each chat's newest message.
+	b.chats.chats[chatID].LastMessageID = 3
+	if rec := ask((&ChatHandler{Env: env}).MarkAllRead, http.MethodPost, ""); rec.Code != http.StatusNoContent {
+		t.Errorf("all read: %d", rec.Code)
+	}
+	if got := bluesky.told(t); got.Action != servicecalls.BlueskyRead || got.MessageID != 3 {
+		t.Errorf("told %+v", got)
+	}
+	if got := b.chats.read[[2]int64{chatID, naomiHere}]; got != 3 {
+		t.Errorf("read as far as %d", got)
+	}
+
 	if rec := ask((&ChatHandler{Env: env}).Leave, http.MethodPost, ""); rec.Code != http.StatusNoContent {
 		t.Errorf("left: %d", rec.Code)
 	}

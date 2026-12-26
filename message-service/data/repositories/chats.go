@@ -71,6 +71,9 @@ type ChatsInterface interface {
 	EditInvite(ctx context.Context, chatID int64, inviteCode string, by int64) error
 	// MarkRead records the newest message a person read, never moving back.
 	MarkRead(ctx context.Context, chatID, personID, messageID int64) error
+	// UnreadChats is the chats a person accepted with a message they have
+	// not read, their followers left out.
+	UnreadChats(ctx context.Context, personID int64) ([]*entities.Chat, error)
 	// DeleteIfEmpty deletes a chat nobody is in any more, its key
 	// and its messages with it, and reports whether it did.
 	DeleteIfEmpty(ctx context.Context, chatID int64) (bool, error)
@@ -548,6 +551,33 @@ const updateRead = `
 func (r *chats) MarkRead(ctx context.Context, chatID, personID, messageID int64) error {
 	_, err := r.db.ExecContext(ctx, updateRead, messageID, chatID, personID, messageID)
 	return err
+}
+
+// selectUnreadChats is a person's accepted chats with a message newer
+// than the one they read last.
+const selectUnreadChats = `
+	SELECT` + chatColumns + `
+	FROM chat_followers m
+	JOIN chats c ON c.id = m.chat_id
+	WHERE m.person_id = ?
+		AND m.state = ?
+		AND c.last_message_id > m.last_read_id`
+
+func (r *chats) UnreadChats(ctx context.Context, personID int64) ([]*entities.Chat, error) {
+	rows, err := r.db.QueryContext(ctx, selectUnreadChats, personID, constants.StateAccepted)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []*entities.Chat
+	for rows.Next() {
+		c, err := scanChat(rows)
+		if err != nil {
+			return nil, err
+		}
+		list = append(list, c)
+	}
+	return list, rows.Err()
 }
 
 // countPresent is how many of this server's people are still in a chat:

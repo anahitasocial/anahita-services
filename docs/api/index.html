@@ -70,7 +70,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
-<li><a href="#message-service">Messages</a> <span class="count">31</span></li>
+<li><a href="#message-service">Messages</a> <span class="count">32</span></li>
 <li><a href="#recommendation-service">Recommendations</a> <span class="count">9</span></li>
 <li><a href="#import-export-service">Data exports and imports</a> <span class="count">10</span></li>
 </ul>
@@ -6922,6 +6922,22 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </tbody>
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).Add</code></p>
+</details>
+<details class="route" id="postMessagesChatsRead" data-search="post /messages/chats/read mark all as read every chat the viewer accepted, as far as its newest message; requests stay as they are. the viewer&#39;s alone: nobody else is told. in a chat on bluesky, bluesky is told too.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/chats/read</code> <span class="summary">Mark all as read</span></summary>
+<div class="description"><p>Every chat the viewer accepted, as far as its newest message; requests stay as they are. The viewer&#39;s alone: nobody else is told. In a chat on Bluesky, Bluesky is told too.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">204</td><td>marked</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).MarkAllRead</code></p>
 </details>
 <details class="route" id="getMessagesChatsById" data-search="get /messages/chats/{id} one chat without its messages, which are read with `get /messages/chats/{id}/messages`.
 

@@ -249,7 +249,8 @@ and how long it is, a chat's name and its photo.
    /messages/chats/{id}/read`); nobody is told that a message was
    read. A chat says how far its reader has read (`read_message_id`),
    to them alone, so that an app draws a line above what is new.
-   `GET /messages/unread` counts the chats with something
+   `POST /messages/chats/read` marks every chat one accepted read at
+   once, requests left as they are. `GET /messages/unread` counts the chats with something
    unread, the requests waiting, and the people asking to join the chats
    one is an admin of. That count is how somebody is told
    of a new message: it makes no notification, and is never emailed;

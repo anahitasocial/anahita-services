@@ -24,6 +24,8 @@ Releases before v1.0.17 are described on GitHub, under
   or an `EmojiReact` from there is a reaction here, and a favourite is
   ❤️. In a chat on Bluesky a reaction is Bluesky's own, both ways.
   Reactions are not likes: they stay out of the graph.
+- Mark all as read: `POST /messages/chats/read` marks every chat the
+  viewer accepted read at once, on Bluesky too; requests stay as they are.
 
 ## v1.22.0 Birth, 2026-12-26
 

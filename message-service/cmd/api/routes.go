@@ -314,6 +314,15 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusConflict, "the viewer has not accepted it").
 		Refuses(http.StatusNotFound, "the viewer is not in it")
 
+	g.POST("/chats/read", h.Chat.MarkAllRead, canWrite).
+		Summary("Mark all as read").
+		Describe("Every chat the viewer accepted, as far as its newest message; requests stay "+
+			"as they are. The viewer's alone: nobody else is told. In a chat on Bluesky, "+
+			"Bluesky is told too.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		SendsNothing(http.StatusNoContent, "marked")
+
 	g.POST("/chats/:id/read", h.Chat.MarkRead, canWrite).
 		Summary("Mark as read").
 		Describe("As far as a message. The viewer's alone: nobody else is told.").

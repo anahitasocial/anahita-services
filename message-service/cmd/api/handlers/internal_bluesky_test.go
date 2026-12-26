@@ -105,6 +105,17 @@ func (s *bskyChats) MarkRead(_ context.Context, chatID, personID, messageID int6
 	return nil
 }
 
+func (s *bskyChats) UnreadChats(_ context.Context, personID int64) ([]*entities.Chat, error) {
+	var list []*entities.Chat
+	for _, c := range s.chats {
+		f := c.Follower(personID)
+		if f != nil && f.State == constants.StateAccepted && c.LastMessageID > s.read[[2]int64{c.ID, personID}] {
+			list = append(list, c)
+		}
+	}
+	return list, nil
+}
+
 func (s *bskyChats) DeleteIfEmpty(_ context.Context, chatID int64) (bool, error) {
 	s.emptied = append(s.emptied, chatID)
 	return false, nil

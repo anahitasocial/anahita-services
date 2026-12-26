@@ -108,6 +108,27 @@ func (h *ChatHandler) MarkRead(c echo.Context) error {
 	return c.NoContent(http.StatusNoContent)
 }
 
+// MarkAllRead marks every chat the viewer accepted read, as far as its
+// newest message: Mark all as read. Requests stay as they are.
+func (h *ChatHandler) MarkAllRead(c echo.Context) error {
+	viewer := getViewer(c)
+	ctx := c.Request().Context()
+	chats, err := h.Chats.UnreadChats(ctx, viewer.ID)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	for _, chat := range chats {
+		if err := h.Chats.MarkRead(ctx, chat.ID, viewer.ID, chat.LastMessageID); err != nil {
+			log.Println(err)
+			return c.NoContent(http.StatusInternalServerError)
+		}
+		go h.tell(event.EventChatRead, chat, viewer.ID)
+		h.tellBluesky(chat, viewer.ID, servicecalls.BlueskyRead, chat.LastMessageID)
+	}
+	return c.NoContent(http.StatusNoContent)
+}
+
 // Unread is how many chats have a message the viewer has not read,
 // and how many requests wait for them: the badge beside Messages.
 func (h *ChatHandler) Unread(c echo.Context) error {

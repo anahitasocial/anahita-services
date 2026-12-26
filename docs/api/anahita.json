@@ -34013,6 +34013,36 @@
         "x-viewer": "signed_in"
       }
     },
+    "/messages/chats/read": {
+      "post": {
+        "description": "Every chat the viewer accepted, as far as its newest message; requests stay as they are. The viewer's alone: nobody else is told. In a chat on Bluesky, Bluesky is told too.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "postMessagesChatsRead",
+        "responses": {
+          "204": {
+            "description": "marked"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Mark all as read",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).MarkAllRead",
+        "x-viewer": "signed_in"
+      }
+    },
     "/messages/chats/{id}": {
       "get": {
         "description": "Without its messages, which are read with `GET /messages/chats/{id}/messages`.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
