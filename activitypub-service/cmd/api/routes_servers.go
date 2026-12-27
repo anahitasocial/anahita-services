@@ -157,6 +157,28 @@ func (r *Routes) serverRoutes(api *apidoc.Router) {
 			"page in the web app, the note's `url`").
 		Refuses(http.StatusNotFound, "there is no such post that went out")
 
+	ap_.GET("/notes/:uuid/likes", r.handler.NoteLikes, r.setViewer).
+		Summary("How many like a post").
+		Describe(server+"A `Collection` with only its `totalItems`: how many like a post that went "+
+			"out, and never who. The post carries it as its `likes`.").
+		Viewer(apidoc.Anyone).
+		Media(activity).
+		Takes(&handlers.NoteRef{}).
+		Unbound().
+		Sends(http.StatusOK, ap.Collection{}).
+		Refuses(http.StatusNotFound, "there is no such post that went out")
+
+	ap_.GET("/notes/:uuid/shares", r.handler.NoteShares, r.setViewer).
+		Summary("How many reposted a post").
+		Describe(server+"A `Collection` with only its `totalItems`: how many have reposted a post "+
+			"that went out, and never who. The post carries it as its `shares`.").
+		Viewer(apidoc.Anyone).
+		Media(activity).
+		Takes(&handlers.NoteRef{}).
+		Unbound().
+		Sends(http.StatusOK, ap.Collection{}).
+		Refuses(http.StatusNotFound, "there is no such post that went out")
+
 	ap_.GET("/collections/:uuid", r.handler.Collection, r.setViewer).
 		Summary("A collection of posts, as other servers see it").
 		Describe(server+"An `OrderedCollection` of the addresses of the posts in it, in order, of "+

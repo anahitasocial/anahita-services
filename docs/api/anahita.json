@@ -3201,7 +3201,7 @@
         "type": "object"
       },
       "activitypub.Collection": {
-        "description": "Collection is a list said only by how long it is: who follows somebody is theirs to know, and how many is all that is told.",
+        "description": "Collection is a list said only by how long it is: who follows somebody is theirs to know, and how many is all that is told. Inside a post, as its likes and shares, it has no context of its own.",
         "properties": {
           "@context": {},
           "id": {
@@ -3216,7 +3216,6 @@
           }
         },
         "required": [
-          "@context",
           "id",
           "type",
           "totalItems"
@@ -3621,6 +3620,10 @@
             "$ref": "#/components/schemas/activitypub.InteractionPolicy",
             "description": "Who may quote it: Mastodon offers its Quote button by it."
           },
+          "likes": {
+            "$ref": "#/components/schemas/activitypub.Collection",
+            "description": "How many like it and how many have reposted it, as counts alone. Mastodon shows them for a post from here, adding the likes and reposts made there, when it is sent the post or fetches it."
+          },
           "location": {
             "additionalProperties": {},
             "description": "Where it is: the first location its author chose for it, a `Place` (roadmap row 82, part 3b). Every one is also a `Place` in Tag.",
@@ -3646,6 +3649,9 @@
           "sensitive": {
             "description": "Its content warning (roadmap row 122): sensitive, which has what it carries blurred; and, for a post of words alone, the warning as its Summary, which Mastodon shows to be clicked past.",
             "type": "boolean"
+          },
+          "shares": {
+            "$ref": "#/components/schemas/activitypub.Collection"
           },
           "subtitleLanguage": {
             "description": "A video's captions or subtitles, as PeerTube sends them (captions.go).",
@@ -15031,6 +15037,50 @@
         "x-viewer": "anyone"
       }
     },
+    "/ap/notes/{uuid}/likes": {
+      "get": {
+        "description": "For other servers, in ActivityStreams (https://www.w3.org/TR/activitystreams-vocabulary/). A `Collection` with only its `totalItems`: how many like a post that went out, and never who. The post carries it as its `likes`.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getApNotesByUuidLikes",
+        "parameters": [
+          {
+            "description": "The post's UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/activity+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/activitypub.Collection"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "description": "there is no such post that went out"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How many like a post",
+        "tags": [
+          "activitypub-service"
+        ],
+        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).NoteLikes",
+        "x-viewer": "anyone"
+      }
+    },
     "/ap/notes/{uuid}/pictures/{position}": {
       "get": {
         "description": "For a server that was sent the post: a redirect to the picture in storage.\n\nWho may call it: anyone, signed in or not.",
@@ -15159,6 +15209,50 @@
           "activitypub-service"
         ],
         "x-handler": "activitypub/cmd/api/handlers.(*Handlers).Recording",
+        "x-viewer": "anyone"
+      }
+    },
+    "/ap/notes/{uuid}/shares": {
+      "get": {
+        "description": "For other servers, in ActivityStreams (https://www.w3.org/TR/activitystreams-vocabulary/). A `Collection` with only its `totalItems`: how many have reposted a post that went out, and never who. The post carries it as its `shares`.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getApNotesByUuidShares",
+        "parameters": [
+          {
+            "description": "The post's UUID.",
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/activity+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/activitypub.Collection"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "description": "there is no such post that went out"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How many reposted a post",
+        "tags": [
+          "activitypub-service"
+        ],
+        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).NoteShares",
         "x-viewer": "anyone"
       }
     },

@@ -41,6 +41,11 @@ func (a Addresses) Activity(uuid string) string { return a.Site.API("/ap/activit
 func (a Addresses) Note(uuid string) string       { return a.Site.NoteID(uuid) }
 func (a Addresses) NoteCreate(uuid string) string { return a.Note(uuid) + "/activity" }
 
+// NoteLikes and NoteShares are where a post here says how many like it and
+// how many have reposted it, and never who.
+func (a Addresses) NoteLikes(uuid string) string  { return a.Note(uuid) + "/likes" }
+func (a Addresses) NoteShares(uuid string) string { return a.Note(uuid) + "/shares" }
+
 // Collection is the address of a collection of posts between servers
 // (roadmap row 66), and CollectionCreate that of its making.
 func (a Addresses) Collection(uuid string) string       { return a.Site.CollectionID(uuid) }

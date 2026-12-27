@@ -60,6 +60,11 @@ type Note struct {
 	Audience string `json:"audience,omitempty"`
 	// A video's captions or subtitles, as PeerTube sends them (captions.go).
 	SubtitleLanguage []SentCaption `json:"subtitleLanguage,omitempty"`
+	// How many like it and how many have reposted it, as counts alone.
+	// Mastodon shows them for a post from here, adding the likes and
+	// reposts made there, when it is sent the post or fetches it.
+	Likes  *Collection `json:"likes,omitempty"`
+	Shares *Collection `json:"shares,omitempty"`
 }
 
 // SentPicture is one picture of a post, as it is sent: where to fetch it,
@@ -272,6 +277,9 @@ func NewNote(a Addresses, note, author *entities.AnahitaNode, links federation.L
 	if language := strings.TrimSpace(note.Language); language != "" && language != "und" {
 		sent.ContentMap = map[string]string{language: rendered.HTML}
 	}
+
+	sent.Likes = NewCount(a.NoteLikes(note.UUID), note.LikesCount)
+	sent.Shares = NewCount(a.NoteShares(note.UUID), note.RepostCount)
 
 	for _, mention := range rendered.Mentions {
 		sent.Tag = append(sent.Tag, Tag{Type: "Mention", Href: mention.Href, Name: mention.Name})

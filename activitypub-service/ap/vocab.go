@@ -179,9 +179,10 @@ type Image struct {
 }
 
 // Collection is a list said only by how long it is: who follows somebody
-// is theirs to know, and how many is all that is told.
+// is theirs to know, and how many is all that is told. Inside a post, as
+// its likes and shares, it has no context of its own.
 type Collection struct {
-	Context    any    `json:"@context"`
+	Context    any    `json:"@context,omitempty"`
 	ID         string `json:"id"`
 	Type       string `json:"type"`
 	TotalItems int64  `json:"totalItems"`
@@ -210,6 +211,21 @@ func NewCollection(id string, total int64) *Collection {
 		total = 0
 	}
 	return &Collection{Context: contextActivityStreams, ID: id, Type: "OrderedCollection", TotalItems: total}
+}
+
+// NewCount is a count inside a post: how many like it, or have reposted
+// it, as Mastodon sends its own and reads another server's.
+func NewCount(id string, total int64) *Collection {
+	if total < 0 {
+		total = 0
+	}
+	return &Collection{ID: id, Type: "Collection", TotalItems: total}
+}
+
+// WithContext is a count served at its own address.
+func (c *Collection) WithContext() *Collection {
+	c.Context = contextActivityStreams
+	return c
 }
 
 // JRD is a WebFinger answer: who a handle is, and where they are.

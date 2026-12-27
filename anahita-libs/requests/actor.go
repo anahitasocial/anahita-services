@@ -71,8 +71,8 @@ type ActorBrowseRequest struct {
 	// when somebody here follows it. Left out, only those here, as before.
 	From string `query:"from" validate:"omitempty,oneof=local remote all"`
 	// Not the viewer, nor whoever they follow, asked to follow or muted, nor
-	// anybody on a server they blocked for themselves, for Explore (the
-	// user, 2026-11-30). Nothing for a visitor.
+	// anybody on a server they blocked for themselves, for Explore
+	// (2026-11-30). Nothing for a visitor.
 	Unfollowed bool `query:"unfollowed" validate:"omitempty"`
 	// Only those filled in, as Explore lists them: a profile photo, and a
 	// bio or a cover photo; and, for a profile here, at least

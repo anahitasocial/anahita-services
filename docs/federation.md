@@ -460,6 +460,7 @@ No more than the person's public profile already shows a visitor.
 | `/ap/users/<uuid>/followers`, `/following` | How many, and never who |
 | `/ap/users/<uuid>/outbox` | How many posts, and not the posts |
 | `/ap/notes/<uuid>` | One public post, as other servers read it |
+| `/ap/notes/<uuid>/likes`, `/shares` | How many like the post and how many have reposted it, and never who |
 | `/ap/actor` | The installation itself, which signs what it asks of other servers in nobody's name. It has a key and nothing else: nobody follows it and it posts nothing |
 
 WebFinger answers for a handle on the API's host as well as on the handle's
@@ -850,6 +851,15 @@ for each server. It is sent as HTML made from its Markdown, with nothing in
 it that runs; the people it names and its first ten hashtags are links, and
 are listed beside the text; its language is said when its author said one. It can also
 be fetched, at `/ap/notes/<uuid>`.
+
+**A post says how many like it and how many have reposted it,** as its
+`likes` and `shares`: each a `Collection` with only its `totalItems`, also
+served at `/ap/notes/<uuid>/likes` and `/shares`, and never who. Mastodon
+reads them when it is sent the post or fetches it, and shows them with the
+likes and reposts made there since; a like made here later shows there
+once the post is fetched again or changed (2026-12-27). A like here of a
+post here goes nowhere else, as on Mastodon: a `Like` is sent only to the
+server of the post's author.
 
 Somebody it names on another server is a link to their profile's page, as
 Mastodon writes one, and listed beside the text by their address (a

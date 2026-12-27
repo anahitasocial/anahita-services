@@ -10,6 +10,15 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+- A post that goes to other servers says how many like it and how many
+  have reposted it, as its `likes` and `shares`, counts only, so Mastodon
+  shows the likes and reposts made here, and not only its own. Each is
+  also at `/ap/notes/{uuid}/likes` and `/shares`.
+
 ## v1.26.0 Birth, 2026-12-26
 
 ### Added

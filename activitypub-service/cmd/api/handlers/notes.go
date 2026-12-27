@@ -715,6 +715,42 @@ func (h *Handlers) Note(c echo.Context) error {
 	return pageOrActivity(c, described.URL, described.WithContext())
 }
 
+// NoteLikes says how many like a post that went out, and never who.
+func (h *Handlers) NoteLikes(c echo.Context) error {
+	return h.noteCount(c, func(note *entities.AnahitaNode) *ap.Collection {
+		return ap.NewCount(h.addresses.NoteLikes(note.UUID), note.LikesCount).WithContext()
+	})
+}
+
+// NoteShares says how many have reposted a post that went out, and never
+// who.
+func (h *Handlers) NoteShares(c echo.Context) error {
+	return h.noteCount(c, func(note *entities.AnahitaNode) *ap.Collection {
+		return ap.NewCount(h.addresses.NoteShares(note.UUID), note.RepostCount).WithContext()
+	})
+}
+
+// noteCount answers with one of a post's counts, where the post itself
+// would be answered.
+func (h *Handlers) noteCount(c echo.Context, count func(*entities.AnahitaNode) *ap.Collection) error {
+	uuid := c.Param("uuid")
+	if !uuidShape.MatchString(uuid) {
+		return c.NoContent(http.StatusNotFound)
+	}
+	if ok, _ := h.siteFederates(); !ok {
+		return c.NoContent(http.StatusNotFound)
+	}
+	note, err := h.Nodes.ReadByUUID(uuid)
+	if err != nil || note == nil || isCollection(note) {
+		return c.NoContent(http.StatusNotFound)
+	}
+	if author, _ := h.goesOut(note); author == nil {
+		return c.NoContent(http.StatusNotFound)
+	}
+	c.Response().Header().Set("Cache-Control", "public, max-age=180")
+	return activityJSON(c, count(note))
+}
+
 // Outbox says how many posts a person has sent out, and not which. A server
 // that follows them is sent each as it is made.
 func (h *Handlers) Outbox(c echo.Context) error {

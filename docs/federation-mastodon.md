@@ -179,7 +179,10 @@ met is answered 202 and set aside: there is nothing of theirs to change.
 
 1. **Counts.** Mastodon reads `outbox`, `followers` and `following` for
    their `totalItems` only. A collection with no `first` page is shown as
-   private: its count, but not its list.
+   private: its count, but not its list. A post's `likes` and `shares`,
+   written out in it, are read for their `totalItems` on every `Create`
+   and `Update` of it, even one that changes nothing else, and shown with
+   the likes and reposts made there since.
 2. **Pages.** Where it reads items, Mastodon follows `first` and then `next`,
    takes `items` or `orderedItems`, and keeps to pages on the profile's
    host.
@@ -232,3 +235,4 @@ met is answered 202 and set aside: there is nothing of theirs to change.
 | More than four pictures | ➖ Mastodon shows the first four |
 | Quote requests answered with a `QuoteAuthorization` | ✅ `ap/quote.go` |
 | Followers and following as counts | ✅ without `first`, so Mastodon shows them as private, as they are here |
+| A post's `likes` and `shares` with their `totalItems` | ✅ counts only, never who |
