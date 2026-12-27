@@ -249,6 +249,7 @@ func (h *InternalHandler) excerpt(ctx context.Context, asked servicecalls.Messag
 
 	sort.Slice(list, func(i, j int) bool { return list[i].ID < list[j].ID })
 	excerpt := servicecalls.Excerpt{AuthorID: author, Messages: []servicecalls.ExcerptMessage{}}
+	copies := &reportedCopies{env: h.Env, chat: c}
 	for _, m := range list {
 		opened := h.open(c, m)
 		// A notice is nobody's words, and is left out.
@@ -265,6 +266,13 @@ func (h *InternalHandler) excerpt(ctx context.Context, asked servicecalls.Messag
 		if opened.Post != nil {
 			item.PostID = opened.Post.ID
 		}
+		photos, err := copies.of(ctx, m.ID, opened.Photos, picked[m.ID])
+		if err != nil {
+			log.Println(err)
+			copies.undo()
+			return none, http.StatusInternalServerError, "failed"
+		}
+		item.Photos = photos
 		excerpt.Messages = append(excerpt.Messages, item)
 	}
 	return excerpt, http.StatusOK, ""

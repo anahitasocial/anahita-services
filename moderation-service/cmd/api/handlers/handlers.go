@@ -41,6 +41,9 @@ type Env struct {
 	// Seal keeps the copy of them, under the server's key. Nil when the
 	// key is not given: messages cannot be reported.
 	Seal crypt.Crypt
+	// The API's own address, which a report's photos are read at
+	// (site.Addresses.APIURL); "" in a test.
+	API string
 }
 
 // MessageReader reads the messages a person reports, as they read them.

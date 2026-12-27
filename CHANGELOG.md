@@ -19,6 +19,9 @@ Releases before v1.0.17 are described on GitHub, under
   chat's key before it is stored and read only through message-service
   ([Messages](docs/messages.md#what-a-message-holds)). Not in chats on
   Bluesky. The web app's side, and photos with the fediverse, are to come.
+- A report of messages keeps a copy of the photos of the messages picked,
+  at their medium size, for administrators to see, as long as the report
+  is kept ([Reports](docs/messages.md#reports)).
 
 ### Fixed
 
@@ -30,6 +33,10 @@ Releases before v1.0.17 are described on GitHub, under
 - A new table, `message_photos`, which migration-job makes by itself.
   file-grpc-service and message-service go together: message-service's
   photos are stored only by a file-grpc-service of this release.
+- moderation-service reads `DOMAIN_NAME` and `PUBLIC_API_URL`, for the
+  addresses of a report's photos. The Kubernetes base and Docker Compose
+  give them; a deployment of your own adds them, or administrators are
+  sent addresses on `localhost`.
 
 ## v1.26.1 Birth, 2026-12-27
 

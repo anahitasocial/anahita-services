@@ -51,6 +51,10 @@ const (
 	// looked at, as every file's are. Never given to a browser: they are
 	// opened, and sent, by message-service alone.
 	SealedPrefix = "assets/v1/message-service/photos/"
+	// ReportedPrefix is where moderation-service keeps a report's copy of
+	// the photos in the messages reported, sealed as they are
+	// (servicecalls.ReportedPhotosPrefix): the same rules as SealedPrefix.
+	ReportedPrefix = "assets/v1/moderation-service/reported/"
 
 	// How long a part's address can be written to. A part of a large file
 	// on a slow connection takes a while.

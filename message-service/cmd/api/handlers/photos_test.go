@@ -20,6 +20,8 @@ import (
 	"anahita-libs/crypt"
 	an_entities "anahita-libs/data/entities"
 	libs_services "anahita-libs/data/services"
+	"anahita-libs/images"
+	"anahita-libs/servicecalls"
 	"anahita-libs/validators"
 	"message/constants"
 	"message/data/entities"
@@ -372,4 +374,58 @@ func (s *staleRows) Stale(_ context.Context, _ time.Time, limit int) ([]*entitie
 		list = append(list, photo)
 	}
 	return list, nil
+}
+
+// THE RULE THIS GUARDS: a report keeps its own copy of the photos of the
+// messages picked, medium, sealed with a key the server's key opens, so
+// that it outlasts the message; the photos around them are only counted.
+func TestAReportCopiesThePickedMessagesPhotos(t *testing.T) {
+	p := newPhotoChat(t, constants.NetworkActivityPub)
+	for i := 0; i < 2; i++ {
+		if rec := p.add(t, bobbie, jpegPicture(t, 1600, 1200)); rec.Code != http.StatusCreated {
+			t.Fatalf("%d", rec.Code)
+		}
+	}
+	p.send(t, bobbie, 10, 1)
+	p.send(t, bobbie, 11, 2)
+
+	h := &InternalHandler{Env: p.env}
+	excerpt, status, _ := h.excerpt(context.Background(), servicecalls.MessagesAsked{ReporterID: chrisj, ChatID: 5, MessageIDs: []int64{11}})
+	if status != http.StatusOK || len(excerpt.Messages) != 2 {
+		t.Fatalf("answered %d, %d messages", status, len(excerpt.Messages))
+	}
+	before, reported := excerpt.Messages[0], excerpt.Messages[1]
+	if len(before.Photos) != 1 || before.Photos[0].Path != "" {
+		t.Errorf("the message before: %+v", before.Photos)
+	}
+	if len(reported.Photos) != 1 || reported.Photos[0].Path == "" || reported.Photos[0].Description != "Tycho Station" {
+		t.Fatalf("the message picked: %+v", reported.Photos)
+	}
+	copied := reported.Photos[0]
+	if !strings.HasPrefix(copied.Path, servicecalls.ReportedPhotosPrefix) {
+		t.Errorf("copied to %s", copied.Path)
+	}
+
+	// Its message and chat gone, the copy is still there, and opens with
+	// the server's key alone.
+	for path := range p.files.kept {
+		if strings.HasPrefix(path, "assets/v1/message-service/") {
+			delete(p.files.kept, path)
+		}
+	}
+	server, _ := crypt.NewLocalCrypt(strings.Repeat("p", 32))
+	key, err := crypt.OpenDataKey(server, copied.Key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain, err := key.Open(p.files.kept[copied.Path], servicecalls.ReportedPhotoBound(copied.Path))
+	if err != nil || !bytes.HasPrefix(plain, []byte{0xff, 0xd8}) {
+		t.Fatalf("opened %d bytes: %v", len(plain), err)
+	}
+	if w, _, _ := images.Dimensions(plain); w != 1080 {
+		t.Errorf("kept %d wide, want the medium size, 1080", w)
+	}
+	if _, err := key.Open(p.files.kept[copied.Path], servicecalls.ReportedPhotoBound(copied.Path+"x")); err == nil {
+		t.Error("opened as another report's")
+	}
 }

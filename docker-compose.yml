@@ -858,6 +858,11 @@ services:
       replicas: 1
     environment:
       ENV: ${ENV}
+      # The API's address, which a report's photos are read at by
+      # administrators (anahita-web row 250). Worked out from DOMAIN_NAME
+      # and ENV when PUBLIC_API_URL is not set.
+      DOMAIN_NAME: ${DOMAIN_NAME}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-}
       # How long a decision can be appealed: 20 days unless said.
       APPEAL_DAYS: ${APPEAL_DAYS:-}
       # Mutual TLS between the services. See docs/configuration.md, Internal calls.

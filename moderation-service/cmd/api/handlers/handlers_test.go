@@ -86,6 +86,9 @@ func (f *fakeCases) AddReport(target entities.Case, report entities.Report) (int
 		if existing.ReporterID == report.ReporterID && existing.ReporterServer == report.ReporterServer {
 			existing.ReasonKey, existing.Details = report.ReasonKey, report.Details
 			existing.RuleTitle, existing.RuleProfileID = report.RuleTitle, report.RuleProfileID
+			if report.Messages != "" {
+				existing.Messages = report.Messages
+			}
 			return open.ID, false, nil
 		}
 	}
@@ -186,6 +189,18 @@ func (f *fakeCases) BrowseReports(caseID int64) ([]*entities.Report, error) {
 	return f.reports[caseID], nil
 }
 
+func (f *fakeCases) BrowseReportsBy(reporterID int64) ([]*entities.Report, error) {
+	list := []*entities.Report{}
+	for _, reports := range f.reports {
+		for _, r := range reports {
+			if r.ReporterID == reporterID {
+				list = append(list, r)
+			}
+		}
+	}
+	return list, nil
+}
+
 func (f *fakeCases) BrowseForTarget(targetID, except int64) ([]*entities.Case, error) {
 	var list []*entities.Case
 	for _, c := range f.cases {
@@ -245,7 +260,19 @@ func (f *fakeCases) DeleteReportsBy(reporterID int64) (int64, error) {
 	defer f.mu.Unlock()
 
 	f.removedReporters = append(f.removedReporters, reporterID)
-	return 0, nil
+	var removed int64
+	for caseID, reports := range f.reports {
+		kept := []*entities.Report{}
+		for _, r := range reports {
+			if r.ReporterID == reporterID {
+				removed++
+				continue
+			}
+			kept = append(kept, r)
+		}
+		f.reports[caseID] = kept
+	}
+	return removed, nil
 }
 
 func (f *fakeCases) ForgetAddresses(before time.Time) (int64, error) {
@@ -485,10 +512,13 @@ func (f *fixture) call(method, path, body string, viewer *libs_entities.Viewer, 
 	if viewer != nil {
 		c.Set(libs_constants.ViewerContextKey, viewer)
 	}
+	// All at once: each SetParamNames replaces the names before it.
+	names, values := []string{}, []string{}
 	for name, value := range params {
-		c.SetParamNames(name)
-		c.SetParamValues(value)
+		names, values = append(names, name), append(values, value)
 	}
+	c.SetParamNames(names...)
+	c.SetParamValues(values...)
 
 	if err := handler(c); err != nil {
 		f.t.Fatalf("%s %s: %v", method, path, err)

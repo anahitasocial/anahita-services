@@ -143,6 +143,19 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusOK, responses.CaseDetail{}).
 		Refuses(http.StatusNotFound, "there is no such case")
 
+	reports.GET("/cases/:id/reports/:report_id/messages/:message_id/photos/:n", r.handler.Cases.PhotoRead).
+		Summary("A photo in a reported message").
+		Describe("The copy a report keeps of a photo in a message its reporter picked, at its "+
+			"medium size, opened: there as long as the report is, whatever became of the message "+
+			"(anahita-web row 250). `n` is its place among the message's `photos`, from 0. Not kept "+
+			"by the browser.").
+		Viewer(apidoc.Admin).
+		Scope(readCases).
+		Takes(&handlers.ReportedPhotoRead{}).
+		Media("image/jpeg").
+		Sends(http.StatusOK, []byte{}, "the photo: a JPEG, or a PNG with something see-through").
+		Refuses(http.StatusNotFound, "there is no such case, report, message or copied photo")
+
 	reports.POST("/cases/:id/resolve", r.handler.Cases.Resolve).
 		Summary("Decide a case").
 		Viewer(apidoc.Admin).

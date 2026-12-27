@@ -349,6 +349,37 @@ type ExcerptMessage struct {
 	Picked    bool      `json:"picked,omitempty"`
 	Withheld  bool      `json:"withheld,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
+	// Its photos (anahita-web row 250). In a report, those of a message
+	// the reporter picked are copied, each in its medium size, sealed, to
+	// Path; the others' are counted, with no Path.
+	Photos []ExcerptPhoto `json:"photos,omitempty"`
+}
+
+// ReportedPhotosPrefix is where the copies of the photos in a report are
+// kept, sealed, one folder for each report: kept as long as the report,
+// whatever becomes of the message and its chat.
+const ReportedPhotosPrefix = "assets/v1/moderation-service/reported/"
+
+// ExcerptPhoto is a photo of a message given to another service.
+type ExcerptPhoto struct {
+	// Where its copy is, sealed with Key under ReportedPhotosPrefix; ""
+	// when it was not copied.
+	Path string `json:"path,omitempty"`
+	// The key it is sealed with, itself sealed under the server's key
+	// (crypt.NewDataKey), which message-service and moderation-service
+	// both hold.
+	Key         string `json:"key,omitempty"`
+	Mimetype    string `json:"mimetype,omitempty"`
+	Width       int    `json:"width,omitempty"`
+	Height      int    `json:"height,omitempty"`
+	Description string `json:"description,omitempty"`
+}
+
+// ReportedPhotoBound is what a reported photo's copy is bound to as it is
+// sealed: where it is kept, so that no copy can be moved to another
+// report.
+func ReportedPhotoBound(path string) []byte {
+	return []byte("anahita reported photo\x00" + path)
 }
 
 // PostLimit is the answer: the most characters a profile's post may have,

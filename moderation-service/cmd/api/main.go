@@ -19,6 +19,7 @@ import (
 
 	"anahita-libs/constants"
 	"anahita-libs/sessions"
+	"anahita-libs/site"
 
 	_ "github.com/go-sql-driver/mysql"
 )
@@ -60,6 +61,7 @@ func main() {
 		// The messages somebody reports, from message-service (anahita-web
 		// row 123).
 		Messages: elsewhere,
+		API:      site.FromEnv().APIURL,
 	}
 	// Their copy is sealed under the server's key; without it, messages
 	// cannot be reported, and the rest goes on.

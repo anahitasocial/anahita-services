@@ -98,11 +98,11 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Run a server</p>
 <ul>
-<li><a href="#moderation-service">Moderation</a> <span class="count">17</span></li>
+<li><a href="#moderation-service">Moderation</a> <span class="count">18</span></li>
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">266</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">267</span></li>
 </ul>
 </nav>
 <main>
@@ -16310,6 +16310,34 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </table>
 <p class="handler">Answered by <code>moderation/cmd/api/handlers.(*casesHandler).Reopen</code></p>
 </details>
+<details class="route" id="getAbuseReportsCasesByIdReportsByReportIdMessagesByMessageIdPhotosByN" data-search="get /abuse-reports/cases/{id}/reports/{report_id}/messages/{message_id}/photos/{n} a photo in a reported message the copy a report keeps of a photo in a message its reporter picked, at its medium size, opened: there as long as the report is, whatever became of the message (anahita-web row 250). `n` is its place among the message&#39;s `photos`, from 0. not kept by the browser.
+
+who may call it: an administrator, with a token that carries `actors:read`.">
+<summary><span class="method get">GET</span> <code class="path">/abuse-reports/cases/{id}/reports/{report_id}/messages/{message_id}/photos/{n}</code> <span class="summary">A photo in a reported message</span></summary>
+<div class="description"><p>The copy a report keeps of a photo in a message its reporter picked, at its medium size, opened: there as long as the report is, whatever became of the message (anahita-web row 250). <code>n</code> is its place among the message&#39;s <code>photos</code>, from 0. Not kept by the browser.</p></div>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The case&#39;s id.</td></tr>
+<tr><td><code>report_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The report&#39;s id, in that case.</td></tr>
+<tr><td><code>message_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The message&#39;s id, in that report.</td></tr>
+<tr><td><code>n</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>Which of its photos, from 0.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>the photo: a JPEG, or a PNG with something see-through<div class="body">string <span class="media">image/jpeg</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>there is no such case, report, message or copied photo</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>moderation/cmd/api/handlers.(*casesHandler).PhotoRead</code></p>
+</details>
 <details class="route" id="postAbuseReportsCasesByIdResolve" data-search="post /abuse-reports/cases/{id}/resolve decide a case who may call it: an administrator, with a token that carries `actors:write`.">
 <summary><span class="method post">POST</span> <code class="path">/abuse-reports/cases/{id}/resolve</code> <span class="summary">Decide a case</span></summary>
 <p class="who"><strong>Who:</strong> an administrator, with <code>actors:write</code></p>
@@ -19878,7 +19906,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-moderation.ReportedMessage" data-search="moderation.reportedmessage author author_id created_at id picked post_id text">
+<div class="route schema" id="schema-moderation.ReportedMessage" data-search="moderation.reportedmessage author author_id created_at id photos picked post_id text">
 <h3>moderation.ReportedMessage</h3>
 <p>One message copied into a report.</p>
 <table>
@@ -19888,9 +19916,24 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tr><td><code>author_id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td>When it was written.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id in message-service.</td></tr>
+<tr><td><code>photos</code></td><td>list of <a href="#schema-moderation.ReportedPhoto">moderation.ReportedPhoto</a></td><td>Its photos (anahita-web row 250): those of a message picked, copied into the report at their medium size, each with its address; the others&#39; only counted, with none.</td></tr>
 <tr><td><code>picked</code> <span class="required">always</span></td><td>boolean</td><td>Whether the reporter picked it; the others came before.</td></tr>
 <tr><td><code>post_id</code></td><td>integer</td><td>The post it shared.</td></tr>
 <tr><td><code>text</code></td><td>string</td><td>Its words.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-moderation.ReportedPhoto" data-search="moderation.reportedphoto copied description height url width">
+<h3>moderation.ReportedPhoto</h3>
+<p>A photo of a message in a report.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>copied</code> <span class="required">always</span></td><td>boolean</td><td>Whether the report keeps a copy of it, read at URL.</td></tr>
+<tr><td><code>description</code></td><td>string</td><td></td></tr>
+<tr><td><code>height</code></td><td>integer</td><td></td></tr>
+<tr><td><code>url</code></td><td>string</td><td></td></tr>
+<tr><td><code>width</code></td><td>integer</td><td></td></tr>
 </tbody>
 </table>
 </div>

@@ -127,8 +127,14 @@ func (h *reportsHandler) Add(c echo.Context) error {
 		report.ReasonKey = reason.Key
 	}
 
+	// The photos this person's reports keep copies of, before: one this
+	// report replaces is removed once it is made.
+	var keptBefore map[string]bool
+	var copied []string
 	if req.Messages != nil {
-		sealed, status, refusal := h.reportedMessages(c, req, node, viewer.ID)
+		keptBefore = h.reportedPhotosOf(viewer.ID)
+		sealed, paths, status, refusal := h.reportedMessages(c, req, node, viewer.ID)
+		copied = paths
 		if status != 0 {
 			if refusal == "" {
 				return c.NoContent(status)
@@ -152,7 +158,13 @@ func (h *reportsHandler) Add(c echo.Context) error {
 	)
 	if err != nil {
 		log.Println("abuse report: could not store the report:", err)
+		if req.Messages != nil {
+			h.tidyReportedPhotos(viewer.ID, keptBefore, copied)
+		}
 		return c.NoContent(http.StatusInternalServerError)
+	}
+	if req.Messages != nil {
+		h.tidyReportedPhotos(viewer.ID, keptBefore, nil)
 	}
 
 	status := http.StatusOK
@@ -169,16 +181,17 @@ func (h *reportsHandler) Add(c echo.Context) error {
 }
 
 // reportedMessages reads the messages a person reports from
-// message-service, and seals them for the report; a status and a refusal
-// when they cannot be.
+// message-service, and seals them for the report, with where the copies
+// of their photos were put; a status and a refusal when they cannot be,
+// and then no copy is left.
 func (h *reportsHandler) reportedMessages(c echo.Context, req *requests.ReportAdd,
-	node *libs_entities.AnahitaNode, reporterID int64) (string, int, string) {
+	node *libs_entities.AnahitaNode, reporterID int64) (string, []string, int, string) {
 	if !node.IsPerson() || node.IsRemote() || req.Forward {
-		return "", http.StatusBadRequest, "messages_not_applicable"
+		return "", nil, http.StatusBadRequest, "messages_not_applicable"
 	}
 	if h.Messages == nil || h.Seal == nil {
 		log.Println("abuse report: messages cannot be reported: no server key (CRYPT_LOCAL_KEY) given")
-		return "", http.StatusServiceUnavailable, ""
+		return "", nil, http.StatusServiceUnavailable, ""
 	}
 	excerpt, err := h.Messages.Messages(c.Request().Context(), h.Config.MessageHost, servicecalls.MessagesAsked{
 		ReporterID: reporterID,
@@ -187,27 +200,31 @@ func (h *reportsHandler) reportedMessages(c echo.Context, req *requests.ReportAd
 	})
 	switch {
 	case errors.Is(err, servicecalls.ErrNotFound):
-		return "", http.StatusNotFound, ""
+		return "", nil, http.StatusNotFound, ""
 	case errors.Is(err, servicecalls.ErrMixed):
-		return "", http.StatusBadRequest, "messages_not_theirs"
+		return "", nil, http.StatusBadRequest, "messages_not_theirs"
 	case err != nil:
 		log.Println("abuse report: could not read the messages reported:", err)
-		return "", http.StatusServiceUnavailable, ""
+		return "", nil, http.StatusServiceUnavailable, ""
 	}
+	copied := copiedPhotos(excerpt.Messages)
 	if excerpt.AuthorID != node.ID {
-		return "", http.StatusBadRequest, "messages_not_theirs"
+		h.deleteReportedPhotos(copied)
+		return "", nil, http.StatusBadRequest, "messages_not_theirs"
 	}
 
 	plain, err := json.Marshal(excerpt.Messages)
 	if err != nil {
-		return "", http.StatusInternalServerError, ""
+		h.deleteReportedPhotos(copied)
+		return "", nil, http.StatusInternalServerError, ""
 	}
 	sealed, err := h.Seal.Encrypt(string(plain))
 	if err != nil {
 		log.Println("abuse report: could not seal the messages reported:", err)
-		return "", http.StatusServiceUnavailable, ""
+		h.deleteReportedPhotos(copied)
+		return "", nil, http.StatusServiceUnavailable, ""
 	}
-	return sealed, 0, ""
+	return sealed, copied, 0, ""
 }
 
 // forwardHost is the service that sends a report of a node on, or "" when

@@ -445,12 +445,14 @@ and what they are stored as (`file-grpc-service/data/services/uploads.go`):
 | What a worker makes of it | `assets/v1/video-service/videos/` | `video/mp4`, `image/jpeg`, `audio/mp4` or `text/vtt` |
 | A person's download of their data | `assets/v1/export-service/` | `application/zip` |
 
-One place holds what has nothing to look at in it: the photos in messages,
-each size sealed with its chat's key by message-service
-([Messages](messages.md#kept-encrypted)), under
-`assets/v1/message-service/photos/` alone, as `application/octet-stream`.
-They are never given to a browser by a link to the store: message-service
-opens them and sends them.
+Two places hold what has nothing to look at in it, stored as
+`application/octet-stream` and never given to a browser by a link to the
+store:
+
+| What | Where | Opened by |
+| --- | --- | --- |
+| The photos in messages, each size sealed with its chat's key ([Messages](messages.md#kept-encrypted)) | `assets/v1/message-service/photos/` | message-service |
+| A report's copies of them, sealed with the report's own key ([Reports](messages.md#reports)) | `assets/v1/moderation-service/reported/` | moderation-service |
 
 **Links expire.** Files are private. Each link handed to a browser is signed:
 

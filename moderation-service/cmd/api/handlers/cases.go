@@ -241,6 +241,7 @@ func (h *casesHandler) Read(c echo.Context) error {
 		mapped := mapper.Report(report)
 		if messages, ok := opened[report.ID]; ok {
 			mapped.Messages = mapper.Messages(messages)
+			h.photoURLs(item.ID, report.ID, mapped.Messages)
 		}
 		detail.Reports = append(detail.Reports, mapped)
 	}
@@ -253,7 +254,7 @@ func (h *casesHandler) Read(c echo.Context) error {
 
 // openMessages opens the messages copied into a report; nil when it has
 // none, or they cannot be opened, which is said in the log.
-func (h *casesHandler) openMessages(report *entities.Report) []servicecalls.ExcerptMessage {
+func (h *Env) openMessages(report *entities.Report) []servicecalls.ExcerptMessage {
 	if report.Messages == "" {
 		return nil
 	}

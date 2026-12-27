@@ -208,8 +208,10 @@ message-service sweeps them, files first. A message may be photos alone,
 but a chat's first message has none, for a photo is added to a chat there
 is. A description is up to 1,500 characters, sealed in the message's body.
 A chat on Bluesky takes no photos: Bluesky's chats have no room for them.
-Not yet built: photos going to and coming from the fediverse, and in
-reports and downloads (the plan, items 4 and 5).
+In a report, the photos of the messages picked are copied
+([Reports](#reports)). Not yet built: photos going to and coming from the
+fediverse, in downloads, and in a chat that becomes a group (the plan,
+items 4 and 5).
 
 A **shared post** is named by its id. The writer must be able to see it; it
 is kept as its id and its kind, and each reader reads it through the post's
@@ -371,10 +373,22 @@ messages by picking them, at most 10, all that person's: `POST
 2. **Kept as a copy,** sealed under the server's key, in the report
    (`abuse_reports.messages`): what was reported stays when the messages
    are deleted.
-3. **Only the administrators read it,** in the case, with who wrote each
+3. **Photos:** those of the messages picked are copied too, each at its
+   medium size, 1,080 pixels on its longest side: enough to judge it and
+   to read the words in a screenshot, without handing over the whole
+   (2026-12-27). message-service opens each with the chat's key and seals
+   it again with a key of the report's own, itself sealed under the
+   server's key, under `assets/v1/moderation-service/reported/`, a folder
+   for each report. Administrators read them at `GET
+   /abuse-reports/cases/{id}/reports/{report_id}/messages/{message_id}/photos/{n}`,
+   never kept by the browser. The photos of the messages around them are
+   only counted, for they are not what was reported. A copy goes when its
+   report keeps it no longer: reported again with other messages, a report
+   that could not be made, or a reporter purged.
+4. **Only the administrators read it,** in the case, with who wrote each
    message and which were picked. That is all anybody sees of a
    chat: nobody browses chats.
-4. **The person reported is not told,** as with any report.
+5. **The person reported is not told,** as with any report.
 
 ## Downloads and purging
 
@@ -625,7 +639,7 @@ messages.
 | Mentions | `message-service/cmd/api/handlers/mentions.go`; `notification-service/cmd/api/handlers/event_chat.go` |
 | Admins, followers and the invite link | `message-service/cmd/api/handlers/followers.go` |
 | A chat's photo | `message-service/cmd/api/handlers/avatar.go` |
-| Photos in messages | `message-service/cmd/api/handlers/photos.go` (`SweepPhotos`), `message-service/data/repositories/photos.go`; `message-service/seal/seal.go` (`SealPhoto`); `file-grpc-service/data/services/uploads.go` (`SealedPrefix`); `migration-job/migrations/20261227000001_message_photos.sql` |
+| Photos in messages | `message-service/cmd/api/handlers/photos.go` (`SweepPhotos`, `reportedCopies`); `moderation-service/cmd/api/handlers/reported_photos.go`; `message-service/data/repositories/photos.go`; `message-service/seal/seal.go` (`SealPhoto`); `file-grpc-service/data/services/uploads.go` (`SealedPrefix`); `migration-job/migrations/20261227000001_message_photos.sql` |
 | Becoming a group | `message-service/cmd/api/handlers/group.go`, `group_move.go`; `actor-service/cmd/api/handlers/group.go` (`from_chat`), `group_access.go`; `anahita-libs/permissions/medium.go` (`FromChat`, `IsChatArchive`); `graph-grpc-service/cmd/server/handlers/medium_thread_add.go` (`flat`, `quiet`) |
 | Sealing and the keys kept open | `message-service/seal/seal.go`; `anahita-libs/crypt/keys.go` |
 | The tables | `migration-job/migrations/20261225000001_messages.sql`, `20261225000005_chats.sql` (conversations made chats), `20261225000006_chat_avatar.sql`, `20261225000007_chat_group.sql`, `20261226000001_message_removals.sql`, `20261226000002_message_reactions.sql`; `20261225000003_abuse_report_messages.sql` (reports), `20261225000004_message_settings_downloads.sql` (the settings) |

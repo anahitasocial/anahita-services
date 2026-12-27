@@ -37,6 +37,9 @@ type CasesInterface interface {
 	Count(status, reasonKey string) (uint64, error)
 	Read(id int64) (*entities.Case, error)
 	BrowseReports(caseID int64) ([]*entities.Report, error)
+	// BrowseReportsBy lists the reports one person filed: which photos
+	// the reports keep copies of (anahita-web row 250).
+	BrowseReportsBy(reporterID int64) ([]*entities.Report, error)
 	// BrowseForProfile is the cases with a report against a group's or an
 	// event's rules, newest first, and CountForProfile how many; for one of
 	// its administrators (roadmap row 102, part 6b). Never the profile
@@ -257,6 +260,25 @@ const (
 		       COALESCE(messages, '')
 		  FROM abuse_reports
 		 WHERE case_id = ?
+		 ORDER BY created_at, id`
+
+	selectReportsByReporter = `
+		SELECT id,
+		       case_id,
+		       reporter_id,
+		       reporter_server,
+		       reason_key,
+		       details,
+		       rule_title,
+		       rule_profile_id,
+		       forwarded_to,
+		       forwarded_at,
+		       created_at,
+		       updated_at,
+		       created_ip,
+		       COALESCE(messages, '')
+		  FROM abuse_reports
+		 WHERE reporter_id = ?
 		 ORDER BY created_at, id`
 
 	selectOtherCasesOfTarget = `
@@ -573,10 +595,15 @@ func (r *cases) Read(id int64) (*entities.Case, error) {
 
 // BrowseReports lists a case's reports, oldest first.
 func (r *cases) BrowseReports(caseID int64) ([]*entities.Report, error) {
+	return r.reports(selectReportsOfCase, caseID)
+}
+
+// reports runs a query for reports, with its one argument.
+func (r *cases) reports(query string, arg int64) ([]*entities.Report, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), dbTimeout)
 	defer cancel()
 
-	rows, err := r.db.QueryContext(ctx, selectReportsOfCase, caseID)
+	rows, err := r.db.QueryContext(ctx, query, arg)
 	if err != nil {
 		return nil, err
 	}
@@ -594,6 +621,11 @@ func (r *cases) BrowseReports(caseID int64) ([]*entities.Report, error) {
 		list = append(list, report)
 	}
 	return list, rows.Err()
+}
+
+// BrowseReportsBy lists the reports one person filed, oldest first.
+func (r *cases) BrowseReportsBy(reporterID int64) ([]*entities.Report, error) {
+	return r.reports(selectReportsByReporter, reporterID)
 }
 
 // BrowseForTarget lists the other cases the same target has had, newest first.

@@ -29,6 +29,20 @@ spec:
                 configMapKeyRef:
                   name: anahita-config
                   key: ENV
+            # The API's address, which a report's photos are read at by
+            # administrators (anahita-web row 250). Worked out from
+            # DOMAIN_NAME and ENV when PUBLIC_API_URL is not set.
+            - name: DOMAIN_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: DOMAIN_NAME
+            - name: PUBLIC_API_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: PUBLIC_API_URL
+                  optional: true
             # How long a decision can be appealed: 20 days unless said.
             - name: APPEAL_DAYS
               valueFrom:

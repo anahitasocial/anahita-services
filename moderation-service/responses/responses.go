@@ -147,6 +147,20 @@ type ReportedMessage struct {
 	Picked bool `json:"picked"`
 	// When it was written.
 	CreatedAt time.Time `json:"created_at"`
+	// Its photos (anahita-web row 250): those of a message picked, copied
+	// into the report at their medium size, each with its address; the
+	// others' only counted, with none.
+	Photos []ReportedPhoto `json:"photos,omitempty"`
+}
+
+// ReportedPhoto is a photo of a message in a report.
+type ReportedPhoto struct {
+	Width       int    `json:"width,omitempty"`
+	Height      int    `json:"height,omitempty"`
+	Description string `json:"description,omitempty"`
+	// Whether the report keeps a copy of it, read at URL.
+	Copied bool   `json:"copied"`
+	URL    string `json:"url,omitempty"`
 }
 
 // Reported is the answer to a report: where it was sent on as well, when
@@ -305,7 +319,19 @@ func (m *Mapper) Messages(list []servicecalls.ExcerptMessage) []ReportedMessage 
 			PostID:    item.PostID,
 			Picked:    item.Picked,
 			CreatedAt: item.CreatedAt,
+			Photos:    reportedPhotos(item.Photos),
 		})
+	}
+	return mapped
+}
+
+func reportedPhotos(list []servicecalls.ExcerptPhoto) []ReportedPhoto {
+	if len(list) == 0 {
+		return nil
+	}
+	mapped := make([]ReportedPhoto, 0, len(list))
+	for _, p := range list {
+		mapped = append(mapped, ReportedPhoto{Width: p.Width, Height: p.Height, Description: p.Description, Copied: p.Path != ""})
 	}
 	return mapped
 }

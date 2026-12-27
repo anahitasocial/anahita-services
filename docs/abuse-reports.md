@@ -52,7 +52,8 @@ and `"forward": true` to send it to the server it is from as well
 ([Telling its own server](#telling-its-own-server)). A person's messages
 are reported with `"messages": { "chat_id": 9, "ids": [41, 44] }`
 beside their id: the messages picked, and those around them, are copied
-into the report ([Messages](messages.md#reports)).
+into the report, with the photos of those picked at their medium size
+([Messages](messages.md#reports)).
 
 | Answer | Meaning |
 | --- | --- |
@@ -337,7 +338,7 @@ reports then stay, naming an account that is only a reserved handle.
 | The person reported | Nothing of the report, or of who made it. A decision taken from its case, a post deleted or given a content warning, a profile turned off, deleted or archived, is told them with its reason, and may be appealed ([Appeals](appeals.md)) |
 | Their server, when the reporter ticked to tell it | On the fediverse, the reason and the words, from this server, never who made it. On Bluesky, the same from the reporter's own account, which Bluesky's moderators see |
 | Another server reporting something here | Nothing of what is decided |
-| Administrators and super administrators | Every case, every report, who made it, and where it was sent; every appeal, who made it, and who made the decision; the messages a report carries, and nothing else of a chat |
+| Administrators and super administrators | Every case, every report, who made it, and where it was sent; every appeal, who made it, and who made the decision; the messages a report carries, and the photos of those picked, and nothing else of a chat |
 
 The network address a report came from is stored with it and is not shown in
 the app. It is blanked 90 days after the report was filed; the report itself
@@ -354,7 +355,7 @@ administrator.
 | The service | `moderation-service/` |
 | Reporting something | `moderation-service/cmd/api/handlers/reports.go` (`Add`) |
 | Telling its own server | `moderation-service/cmd/api/handlers/reports.go` (`forward`), `activitypub-service/cmd/api/handlers/reports_out.go`, `atproto-service/cmd/api/handlers/reports_out.go`, `atproto-service/bsky/session.go` (`CreateReport`), `anahita-libs/servicecalls/servicecalls.go` (`SendReport`) |
-| Reporting messages | `moderation-service/cmd/api/handlers/reports.go` (`reportedMessages`), `message-service/cmd/api/handlers/internal.go`, `anahita-libs/servicecalls/servicecalls.go` (`Messages`); column `abuse_reports.messages` |
+| Reporting messages | `moderation-service/cmd/api/handlers/reports.go` (`reportedMessages`), `message-service/cmd/api/handlers/internal.go`, `anahita-libs/servicecalls/servicecalls.go` (`Messages`); column `abuse_reports.messages`; the photos: `moderation-service/cmd/api/handlers/reported_photos.go`, under `assets/v1/moderation-service/reported/` |
 | Reports from other servers | `activitypub-service/cmd/api/handlers/reports_in.go` (`flagged`), `moderation-service/cmd/api/handlers/internal.go` (`addFromServer`), `anahita-libs/servicecalls/servicecalls.go` (`AddServerReport`) |
 | The reasons list, and your own | `moderation-service/data/reasons/reasons.go` (`BuiltIn`, `Parse`, `Source`), `moderation-service/data/reasons/reasons.json`, setting `REASONS_PATH` |
 | What administrators do | `moderation-service/cmd/api/handlers/cases.go`, `moderation-service/cmd/api/permissions/permissions.go` |

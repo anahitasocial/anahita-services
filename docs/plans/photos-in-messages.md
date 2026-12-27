@@ -14,7 +14,7 @@ How messages work today is in [Messages](../messages.md).
 | 2 | message-service: photos made, sealed, stored and served | ✅ 2026-12-27; tried on the development stack |
 | 3 | file-grpc-service: a place for sealed files | ✅ 2026-12-27 |
 | 4 | activitypub-service: photos in and out, deleted with their message | ⬜ |
-| 5 | Download, reports, purging and a chat that becomes a group | ⬜ |
+| 5 | Download, reports, purging and a chat that becomes a group | ➡️ reports and purging ✅ 2026-12-27, the medium size kept (decided that day); downloads and groups next |
 | 6 | The web app: attach, show, the light box | ⬜ |
 | 7 | Tried with Mastodon and GoToSocial in the federation lab | ⬜ |
 | 8 | Docs and changelogs | ⬜ |
@@ -145,9 +145,13 @@ stays small: at most four photos a message, in chats of at most ten.
 
 1. **Download:** a person's own messages come with their photos, opened,
    the largest size; others' as their author's setting says, as for text.
-2. **Reports:** a report's copy of the messages it holds includes their
-   photos, kept as the report keeps the text, so that a moderator sees
-   what was sent.
+2. **Reports:** a report keeps its own copy of the photos of the messages
+   picked, at the medium size, 1,080 pixels: enough to judge, and to read
+   a screenshot's words (decided 2026-12-27). Sealed with a key of the
+   report's own, sealed under the server's key, so that it outlasts the
+   message and the chat. The photos of the messages around them are only
+   counted. moderation-service gives them to administrators, never kept
+   by the browser; a copy goes when its report no longer keeps it.
 3. **Purging** an account removes the photos of the messages it removes.
 4. **A chat that becomes a group:** kept messages become a topic and its
    replies; their photos become the replies' photos, made again by

@@ -9,6 +9,7 @@ import (
 	"image/png"
 	"testing"
 
+	"anahita-libs/servicecalls"
 	"file/config"
 )
 
@@ -96,9 +97,10 @@ func TestSealedFilesAreStoredOnlyInTheirOwnPlace(t *testing.T) {
 	storage := &Storage{config: config.Storage{AllowedTypes: config.DefaultAllowedTypes}}
 	sealed := []byte("\x8a\x1f sealed bytes <script>alert(1)</script>")
 
-	got, err := storage.typeFor(SealedPrefix+"7/abc_medium.sealed", sealed)
-	if err != nil || got != rawContentType {
-		t.Errorf("under the sealed place: %q, %v; want %q", got, err, rawContentType)
+	for _, path := range []string{SealedPrefix + "7/abc_medium.sealed", ReportedPrefix + "9f3a/12_0.sealed"} {
+		if got, err := storage.typeFor(path, sealed); err != nil || got != rawContentType {
+			t.Errorf("%s: %q, %v; want %q", path, got, err, rawContentType)
+		}
 	}
 	for _, path := range []string{
 		"assets/v1/message-service/chats/7/abc_small.jpg",
@@ -111,5 +113,13 @@ func TestSealedFilesAreStoredOnlyInTheirOwnPlace(t *testing.T) {
 	}
 	if got, err := storage.typeFor("assets/v1/photo-service/photo/7/a.png", pngBytes(t)); err != nil || got != "image/png" {
 		t.Errorf("a PNG elsewhere: %q, %v", got, err)
+	}
+}
+
+// moderation-service is told where a report's photos go by anahita-libs,
+// and this service lets them in by its own name for the place: the same.
+func TestTheReportedPlaceIsTheOneModerationUses(t *testing.T) {
+	if ReportedPrefix != servicecalls.ReportedPhotosPrefix {
+		t.Errorf("%q here, %q in servicecalls", ReportedPrefix, servicecalls.ReportedPhotosPrefix)
 	}
 }

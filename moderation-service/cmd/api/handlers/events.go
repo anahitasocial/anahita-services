@@ -40,6 +40,7 @@ func (h *eventsHandler) Handle(payload *event.EventPayload) error {
 	// A purged person's own reports go with them: what they wrote in one is
 	// theirs, and a purge removes everything a person wrote.
 	if strings.HasPrefix(payload.Name, "node.actor.") {
+		keptBefore := h.reportedPhotosOf(payload.ObjectID)
 		removed, err := h.Repos.Cases.DeleteReportsBy(payload.ObjectID)
 		if err != nil {
 			log.Printf("abuse report: could not remove the reports filed by %d: %v", payload.ObjectID, err)
@@ -48,6 +49,7 @@ func (h *eventsHandler) Handle(payload *event.EventPayload) error {
 		if removed > 0 {
 			log.Printf("abuse report: actor %d was purged, removed %d report(s) it filed", payload.ObjectID, removed)
 		}
+		h.tidyReportedPhotos(payload.ObjectID, keptBefore, nil)
 	}
 
 	closed, err := h.Repos.Cases.MarkTargetGone(payload.ObjectID)

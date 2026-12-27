@@ -2,7 +2,9 @@ package handlers
 
 import (
 	"context"
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -12,11 +14,13 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"anahita-libs/crypt"
 	an_entities "anahita-libs/data/entities"
 	libs_services "anahita-libs/data/services"
 	an_handlers "anahita-libs/handlers"
 	"anahita-libs/images"
 	"anahita-libs/ratelimit"
+	"anahita-libs/servicecalls"
 	"message/constants"
 	"message/data/entities"
 	"message/data/repositories"
@@ -440,4 +444,111 @@ func photoIDs(refs []entities.PhotoRef) []int64 {
 		ids = append(ids, ref.ID)
 	}
 	return ids
+}
+
+// reportedCopies copies the photos of the messages somebody reports into
+// the report (docs/messages.md#reports): those of a message picked, each
+// in its medium size, opened with the chat's key and sealed again with a
+// key of the report's own, under servicecalls.ReportedPhotosPrefix. So
+// they stay as long as the report, whatever becomes of the message and
+// its chat; moderation-service, which holds the server's key too, opens
+// them for the administrators. The photos of the messages around them are
+// only counted: they are not what was reported.
+type reportedCopies struct {
+	env  *Env
+	chat *entities.Chat
+	// One folder and one key for the report, made at its first photo.
+	folder string
+	key    *crypt.DataKey
+	sealed string
+	stored []string
+}
+
+// ReportedSize is the size a report keeps: enough to judge it, and to
+// read the words in a screenshot (2026-12-27).
+const ReportedSize = "medium"
+
+func (r *reportedCopies) of(ctx context.Context, messageID int64, refs []PhotoResponse, picked bool) ([]servicecalls.ExcerptPhoto, error) {
+	if len(refs) == 0 {
+		return nil, nil
+	}
+	ids := []int64{messageID}
+	rows, err := r.env.Photos.Of(ctx, r.chat.ID, ids)
+	if err != nil {
+		return nil, err
+	}
+	byID := map[int64]*entities.Photo{}
+	for _, p := range rows {
+		byID[p.ID] = p
+	}
+	list := []servicecalls.ExcerptPhoto{}
+	for n, ref := range refs {
+		p, ok := byID[ref.ID]
+		if !ok {
+			continue
+		}
+		item := servicecalls.ExcerptPhoto{Mimetype: p.Mimetype, Width: p.Width, Height: p.Height, Description: ref.Description}
+		if picked {
+			path, err := r.copy(p, messageID, n)
+			if err != nil {
+				return nil, err
+			}
+			item.Path, item.Key = path, r.sealed
+		}
+		list = append(list, item)
+	}
+	return list, nil
+}
+
+func (r *reportedCopies) copy(p *entities.Photo, messageID int64, n int) (string, error) {
+	if r.key == nil {
+		folder := make([]byte, 16)
+		if _, err := rand.Read(folder); err != nil {
+			return "", err
+		}
+		sealed, _, key, err := r.env.Keys.New()
+		if err != nil {
+			return "", err
+		}
+		r.folder = servicecalls.ReportedPhotosPrefix + hex.EncodeToString(folder) + "/"
+		r.key, r.sealed = key, sealed
+	}
+	read := libs_services.NewFileRequest().Read
+	read.Path = photoPath(r.chat.ID, p.Name, ReportedSize)
+	file, err := r.env.Srv.FilesGRPC.Read(read)
+	if err != nil {
+		return "", fmt.Errorf("photo %d, to report: %w", p.ID, err)
+	}
+	chatKey, err := r.env.Keys.Key(r.chat)
+	if err != nil {
+		return "", err
+	}
+	plain, err := seal.OpenPhoto(chatKey, r.chat.ID, p.ID, ReportedSize, file.Content)
+	if err != nil {
+		return "", err
+	}
+	path := fmt.Sprintf("%s%d_%d.%s", r.folder, messageID, n, constants.PhotoExtension)
+	sealed, err := r.key.Seal(plain, servicecalls.ReportedPhotoBound(path))
+	if err != nil {
+		return "", err
+	}
+	add := libs_services.NewFileRequest().Add
+	add.Path = path
+	add.Content = sealed
+	add.Mimetype = "application/octet-stream"
+	add.Size = int64(len(sealed))
+	if _, err := r.env.Srv.FilesGRPC.Add(add); err != nil {
+		return "", err
+	}
+	r.stored = append(r.stored, path)
+	return path, nil
+}
+
+// undo removes what was copied, when the report cannot be made.
+func (r *reportedCopies) undo() {
+	for _, path := range r.stored {
+		del := libs_services.NewFileRequest().Delete
+		del.Path = path
+		_ = r.env.Srv.FilesGRPC.Delete(del)
+	}
 }
