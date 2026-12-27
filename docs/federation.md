@@ -154,7 +154,9 @@ domain, is written down for later (`docs/plans/atproto-server.md`).
    ([Messages](messages.md#the-fediverse)).
 7. **What comes in is copied in,** pictures included, into the
    installation's own storage, so that a reader's browser never asks another
-   server for them. Pictures from elsewhere are removed after a while unless
+   server for them. A message's are not, for now: each is a line with 📎
+   and a link to it on its own server
+   ([Messages](messages.md#the-fediverse)). Pictures from elsewhere are removed after a while unless
    somebody here holds to the post (see
    [Pictures that are removed](#pictures-that-are-removed)).
 8. **Each person can take a copy of everything,** with

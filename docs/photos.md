@@ -100,7 +100,7 @@ When the images are refused the answer says why, and how many a post holds:
 | 404 | `file_not_found` | An upload that is gone, or an image the post does not have |
 | 403 | `upload_not_yours` | Somebody else's upload, or one made for another profile |
 | 415 | `file_unsupported` | Not a JPEG, a PNG, a WebP, a HEIC or an AVIF |
-| 413 | `file_too_large` | Over 10 MB, or over 50 megapixels |
+| 413 | `file_too_large` | Over 10 MB, or over 50 megapixels; or one of its stored sizes over 4 MB less 64 KB, the most the file service takes in one message |
 | 400 | `file_unreadable` | It could not be read as an image |
 
 **An upload nobody uses is removed after a day,** with everything stored for
@@ -174,6 +174,11 @@ A photo post carries its images as `files`, in order:
     "camera": { "make": "Fujifilm", "model": "X-T5", "aperture": 2.8, "…": "…" } }
 ]
 ```
+
+Each `url` is a signed address that works for a while only: two hours for
+a public post on a public profile, 15 minutes for anything else
+([Storage](configuration.md#storage)). The web app asks again for what it
+shows later.
 
 `camera` is there only where its author shares it; see
 [Camera details](#camera-details). `focal_point`, in each size, is where

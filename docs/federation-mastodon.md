@@ -113,6 +113,10 @@ there, or it came by a relay.
    | The author's own `followers` address in `to` | For followers |
    | Anything else | Direct |
 
+   A direct one naming somebody here is a message
+   ([Messages](messages.md#the-fediverse)); its pictures, up to four in
+   Mastodon, are kept as a line with 📎 and a link, not copied in.
+
    Public may be written in full, as `as:Public` or as `Public`. Profiles
    named in the audience become quiet mentions. An unlisted post is kept here as such, out of where posts are found
    for whoever does not follow its author
@@ -209,8 +213,9 @@ met is answered 202 and set aside: there is nothing of theirs to change.
 2. **RFC 9421 after a 400 or 401,** once, over `@method @target-uri`, and
    `content-digest` on a POST. Mastodon keeps no memory of which worked, so
    a server that refuses draft-cavage costs it two requests each time.
-3. **Every fetch is signed,** by Mastodon's own server profile when nobody
-   in particular is asking.
+3. **Every fetch of an object is signed,** by Mastodon's own server
+   profile when nobody in particular is asking. Pictures and other media
+   are fetched without a signature (`Remotable`, `app/models/concerns/remotable.rb`).
 4. **Retries.** Any 2xx is taken as done. A 401, 408 or 429 is tried again;
    any other 4xx is not.
 5. **Its profiles** have one RSA `publicKey`, no `assertionMethod`, and a

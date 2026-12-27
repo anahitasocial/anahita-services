@@ -395,7 +395,7 @@ chat, and hands it what comes from there. The design is in the plan
    chat's `conversation`. Its words go as typed, never read as Markdown,
    with links linked, and a shared post's address when anybody may read
    it. Deleting it sends a `Delete` to the same inboxes.
-3. **Coming in.** A `Create` of a note addressed to no Public and no
+3. **Coming in.** A `Create` of a `Note` or a `ChatMessage` addressed to no Public and no
    followers collection, naming somebody here with the fediverse on, is a
    message. Its chat is the one of the message it answers, or the one its
    `conversation` is known by; or the chat with exactly its people; or a
@@ -563,10 +563,21 @@ may message them ([Who may message whom](#who-may-message-whom)), and
 `in_downloads`, whether their messages go in other people's downloads,
 false unless they say so.
 
-message-service reads `DSN`, Valkey's settings (for the counts), the
-graph's and the file service's addresses, and the server's key:
-`CRYPT_BACKEND`, `CRYPT_LOCAL_KEY`, `AWS_KMS_KEY_ID` and `CRYPT_KMS_REGION`,
-the same as auth-service's. It refuses to start without the key.
+message-service reads:
+
+| Setting | What for |
+| --- | --- |
+| `DSN` | The database |
+| Valkey's settings | The counts |
+| `GRAPH_SERVICE_ADDR`, `FILE_SERVICE_ADDR` | Who follows and blocks whom; a chat's photo |
+| `AMQP_ADDR` | The bus: who is told |
+| `OAUTH_ISSUER`, `OAUTH_JWKS_URL` | Checking tokens |
+| `SECURE_COOKIE_KEY` | The session cookie, as every service |
+| `CRYPT_BACKEND`, `CRYPT_LOCAL_KEY`, `AWS_KMS_KEY_ID`, `CRYPT_KMS_REGION` | The server's key, the same as auth-service's |
+| `ACTIVITYPUB_INTERNAL_HOST`, `ATPROTO_INTERNAL_HOST`, `TRANSLATION_INTERNAL_HOST` | Where the other services answer; `activitypub-service`, `atproto-service` and `translation-service` by default |
+
+It refuses to start without the database, the graph, the file service,
+the bus, the token settings, the cookie key or the server's key.
 
 Every route needs a token with `messages:read` or `messages:write`
 ([OAuth](oauth.md#scopes)): no app given anything else reads or sends
@@ -586,10 +597,11 @@ messages.
 | A chat's photo | `message-service/cmd/api/handlers/avatar.go` |
 | Becoming a group | `message-service/cmd/api/handlers/group.go`, `group_move.go`; `actor-service/cmd/api/handlers/group.go` (`from_chat`), `group_access.go`; `anahita-libs/permissions/medium.go` (`FromChat`, `IsChatArchive`); `graph-grpc-service/cmd/server/handlers/medium_thread_add.go` (`flat`, `quiet`) |
 | Sealing and the keys kept open | `message-service/seal/seal.go`; `anahita-libs/crypt/keys.go` |
-| The tables | `migration-job/migrations/20261225000001_messages.sql`, `20261225000005_chats.sql` (conversations made chats), `20261225000006_chat_avatar.sql`, `20261225000007_chat_group.sql`, `20261226000001_message_removals.sql`, `20261226000002_message_reactions.sql` |
+| The tables | `migration-job/migrations/20261225000001_messages.sql`, `20261225000005_chats.sql` (conversations made chats), `20261225000006_chat_avatar.sql`, `20261225000007_chat_group.sql`, `20261226000001_message_removals.sql`, `20261226000002_message_reactions.sql`; `20261225000003_abuse_report_messages.sql` (reports), `20261225000004_message_settings_downloads.sql` (the settings) |
 | The scopes | `anahita-libs/constants/oauth_scopes.go`; `migration-job/migrations/20261225000002_messages_scopes.sql` |
 | Downloads | `message-service/cmd/api/handlers/internal.go` (`chatMessages`); `import-export-service/archive/messages.go`, `import-export-service/worker/messages.go` |
 | Purging | `message-service/cmd/api/handlers/events.go`; `message-service/data/repositories/chats.go` (`Purge`) |
 | Reports | `message-service/cmd/api/handlers/internal.go`; `moderation-service/cmd/api/handlers/reports.go` (`reportedMessages`) |
 | The fediverse | `message-service/cmd/api/handlers/remote.go`, `internal_remote.go`; `activitypub-service/cmd/api/handlers/messages.go`, `servers.go` (whose server keeps messages encrypted); `activitypub-service/ap/message.go`; `migration-job/migrations/20261226000003_messages_fediverse.sql`, `20261226000004_activitypub_servers.sql`, `20261226000008_messages_reactions_fediverse.sql` |
+| Bluesky | `message-service/cmd/api/handlers/internal_bluesky.go`, `bluesky_out.go`, `bluesky_looking.go`; `atproto-service/bsky/chat.go`; `atproto-service/cmd/api/handlers/chats_in.go`, `chats_out.go`; `migration-job/migrations/20261226000005_atproto_accounts_messages.sql`, `20261226000007_atproto_chats.sql` |
 | Whether a server has messages | `graph-grpc-service/data/actor_features/instance.go` (`ServicesOff`), `auth-service/cmd/api/handlers/node_info.go` |

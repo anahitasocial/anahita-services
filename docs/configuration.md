@@ -407,7 +407,9 @@ chat can be opened again.
 
 ## Storage
 
-Read by file-grpc-service. Uploaded files (avatars, covers, photos) go to an
+Read by file-grpc-service. Stored files (profile and cover photos, posts'
+photos, videos, sounds, captions, link previews, chats' photos and
+downloads) go to an
 object store that speaks the S3 API: AWS S3, another provider's, or one you
 run yourself such as [Garage](https://garagehq.deuxfleurs.fr/). There is no
 option to store files on the local disk.
@@ -427,11 +429,21 @@ option to store files on the local disk.
 The two headers default to off for other stores because a store that does not
 implement one refuses the upload. Turn them on if yours supports them.
 
-**What may be stored.** file-grpc-service looks at the bytes of every upload,
-ignores the type the caller declared, and stores only what is on the allowed
-list, under its real type. An HTML page or an SVG named `photo.png` is refused.
-A store serves a file back with the type it was given, and a browser acts on
-that type, so this is what keeps an upload from running script.
+**What may be stored.** file-grpc-service looks at the bytes of every file
+that passes through it, ignores the type the caller declared, and stores
+only what is on the allowed list, under its real type. An HTML page or an
+SVG named `photo.png` is refused. A store serves a file back with the type
+it was given, and a browser acts on that type, so this is what keeps an
+upload from running script.
+
+Large files do not pass through it, and are kept safe by where they may go
+and what they are stored as (`file-grpc-service/data/services/uploads.go`):
+
+| What | Where | Stored as |
+| --- | --- | --- |
+| A video a browser uploads | `assets/v1/video-service/uploads/` only, never given to a reader | `application/octet-stream` |
+| What a worker makes of it | `assets/v1/video-service/videos/` | `video/mp4`, `image/jpeg`, `audio/mp4` or `text/vtt` |
+| A person's download of their data | `assets/v1/export-service/` | `application/zip` |
 
 **Links expire.** Files are private. Each link handed to a browser is signed:
 
@@ -439,6 +451,8 @@ that type, so this is what keeps an upload from running script.
 | --- | --- | --- |
 | A public profile, or a public post on one, from here or from another server | From the start of the hour, the same link for every request in it, so that a browser keeps the picture | Two hours from the start of the hour: at least one more hour |
 | Anything else, a file to download, and a video's ranges | From now | 15 minutes |
+| A part of a video being uploaded | From now | One hour |
+| A file a worker reads or writes | From now | Two hours |
 
 A picture counts as public only when what it belongs to says `public`, as
 read from the database; anything else, an access not read included, gets
