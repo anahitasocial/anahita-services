@@ -2,7 +2,7 @@
 
 *Asked for by the user on 2026-12-26, after direct messages (row 123):
 "messages over TLS seems critical". Planned and built the same day, with
-both hops inside the cluster (the user). See anahita-web's
+both hops inside the cluster (the user); released in v1.23.0. See anahita-web's
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md)
 for order.*
 
@@ -139,4 +139,4 @@ release, as the base and the image tags do.
 | 4 | The gateway: answered over TLS, Traefik and ingress-nginx | ✅ 2026-12-26; `GATEWAY_TLS` its own setting, so that the overlays for development (`ENV=dev`, `GRPC_TLS=on`) go the same way as a live site, and docker-compose, with no ingress controller, sets it off |
 | 5 | Tried on dev and on k3d | ✅ 2026-12-26: on dev a message sent and deleted through the gateway, message-service refusing a caller with no certificate and plain text, `X25519MLKEM768` agreed; on k3d (k3s v1.35, Traefik 3.6.13, cert-manager, ingress-nginx 1.13) a request through each controller answered by the gateway's TLS server, one with no certificate refused, and a reissued certificate taken up by a reload; every combination of the settings through `tls.sh` and `nginx -t` |
 | 6 | Docs | ✅ 2026-12-26: messages.md, configuration.md, deploying.md, post-quantum.md, CHANGELOG |
-| 7 | Recipes and banu.io | ➡️ with the release: every Ingress to the gateway, the sign-up limit's too, names port `https` |
+| 7 | Recipes and banu.io | ✅ 2026-12-26, released in v1.23.0: every Ingress to the gateway names port `https`, in the recipes and on banu.io, where both hops answer over TLS |
