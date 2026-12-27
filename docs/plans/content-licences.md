@@ -39,8 +39,8 @@ post, travels with it to other servers, and can be searched by.
    no until its author says yes, with a default for each profile. The first
    plan's download endpoint is not needed.
 3. **Why it was kept for later** (2026-10-04): the licence would not reach
-   Mastodon or Bluesky. Since then FEP-6757 has been written, Pixelfed
-   sends and reads it, and the posts that are works in themselves (photos
+   Mastodon or Bluesky. Since then FEP-6757 has been written, photo-sharing
+   servers on the fediverse send and read it, and the posts that are works in themselves (photos
    with several pictures, videos, sounds) are built.
 
 ## The references
@@ -60,7 +60,7 @@ post, travels with it to other servers, and can be searched by.
    language or the legal code); CC0's and the Public Domain Mark's; and
    rightsstatements.org's for the rest, `https://rightsstatements.org/vocab/InC/1.0/`
    ("In copyright") standing for all rights reserved.
-4. Pixelfed sends and reads both (October 2026), on each picture and on
+4. Photo-sharing servers send and read both (October 2026), on each picture and on
    the post; it reads an address with or without its last `/`. Mastodon
    passes over them. Bluesky has no field for one.
 
@@ -130,7 +130,7 @@ On 2026-12-06, proposed here for us to read:
    others.
 8. **On the fediverse by FEP-6757:** `license` on each post and on each
    picture, video and sound it holds, and `preferredLicense` on a profile
-   whose default is not all rights reserved, as Pixelfed omits it then.
+   whose default is not all rights reserved, as photo-sharing servers omit it then.
    Addresses as in the table. A post from elsewhere keeps the `license` it
    comes with, shown as ours when it is one of ours, and as its address
    otherwise (an older Creative Commons licence, say).
@@ -211,9 +211,9 @@ the web app.
 2. Choosing a Creative Commons licence turns downloading on; `arr` leaves
    it as it was.
 3. A followers-only CC0 photo is not downloaded by a stranger.
-4. A post goes to Pixelfed with `license` on it and on each picture, and is
+4. A post goes to a photo-sharing server with `license` on it and on each picture, and is
    shown there with its licence; a profile with a default sends
-   `preferredLicense`. A post from Pixelfed keeps its licence here.
+   `preferredLicense`. A post from a photo-sharing server keeps its licence here.
 5. `nkc` and `us-gov` are not offered until the server turns them on, and
    then only to a profile an administrator set one for, which can post
    under no other; a licence taken out of the file still shows on the

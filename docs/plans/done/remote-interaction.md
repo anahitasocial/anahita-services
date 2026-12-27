@@ -31,8 +31,8 @@ cached profile."
    mastodon.social's templates as they were read on 2026-11-22. **Tried on
    banu.io on 2026-11-23, with v1.8.1:** we pressed Follow on a
    profile on mstdn.social, gave their handle on banu.io in Mastodon's own
-   dialog, signed in at banu.io, was brought back, and followed. Pixelfed
-   is still untried.
+   dialog, signed in at banu.io, was brought back, and followed. Other
+   servers are still untried.
 3. On the dev stack the web app asks WebFinger at `localhost` while handles
    are at the public domain, so + Follow does not show there for visitors,
    nor does the About card's handle; on a site, both are one domain.

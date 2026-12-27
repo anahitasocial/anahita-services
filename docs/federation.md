@@ -265,7 +265,7 @@ this installation is not on the fediverse: …
 A server that meets `ana@example.org` asks `example.org`, the web app's
 host, who that is. That host has to ask the API and give its answer, with a
 200, from its own address. A redirect is allowed by RFC 7033, but not every
-server follows one: Pixelfed's groups do not, and an Anahita group is then
+server follows one: some servers' groups do not, and an Anahita group is then
 not found by its handle there.
 
 | Asked of the web app's host | Answered by |
@@ -373,7 +373,7 @@ them. A public note they post arrives there within seconds.
 | What is seen | Likely why |
 | --- | --- |
 | Nobody here is found by their handle from another server | The web app's host does not answer `/.well-known/webfinger` with the API's answer (step 5). Try the `curl` of step 6 |
-| A group here is found by its address on Pixelfed, not by its handle | The web app's host answers `/.well-known/webfinger` with a redirect, which Pixelfed does not follow (step 5) |
+| A group here is found by its address on some servers, not by its handle | The web app's host answers `/.well-known/webfinger` with a redirect, which some servers do not follow (step 5) |
 | Failed deliveries to a Lemmy server, status 400, of what a group here repeated | Ordinary when it was a post or a comment made on that server: Lemmy takes nothing of its own back from another server, and a group repeats to all its followers' servers |
 | Somebody whom a group here unbanned is still banned on their Lemmy server | Lemmy ends the follows of whoever is banned, and takes nothing in a group of another server that nobody on it follows, the unban included. Lemmy's own servers have the same between them |
 | A second ban of somebody by a group here does not reach their Lemmy server | Lemmy keeps what it was sent for a week, and a group's ban of the same person has the same address each time: a ban within a week of the last is taken as one it had |
@@ -420,7 +420,7 @@ not on the fediverse yet.
 | What | How |
 | --- | --- |
 | Turning it on | One of its admins, in its settings (`PUT /activitypub/settings?person_id=<group>`), as for a channel. A server administrator reads it and does not choose for it. Only while the group is public, enabled and not on its way to being deleted |
-| What it is | A `Group`, one word, as Lemmy and NodeBB take it, at `/ap/users/<uuid>`, found by WebFinger by its handle; a handle is one profile's, person, channel or group. `manuallyApprovesFollowers` is never sent, which Pixelfed reads as a private group |
+| What it is | A `Group`, one word, as Lemmy and NodeBB take it, at `/ap/users/<uuid>`, found by WebFinger by its handle; a handle is one profile's, person, channel or group. `manuallyApprovesFollowers` is never sent, which some servers read as a private group |
 | Its moderators | `/ap/users/<uuid>/moderators`, its admins who are on the fediverse themselves, and nobody else; named as `moderators` (Pixelfed's) and `attributedTo` (Lemmy's), in Lemmy's terms |
 | Who posts in it | `postingRestrictedToMods` when only its admins may add notes, as its settings say |
 | Followed from elsewhere, with no rules | At once, as a person is, and `Accept` is sent |
@@ -932,7 +932,7 @@ no further than the post does:
 
 | Where | What |
 | --- | --- |
-| `location` | The first location chosen, a `Place` with its `name`, `latitude`, `longitude` and its page here as `url`, as Pixelfed sends and reads one: ActivityStreams allows several, but servers that read it expect one |
+| `location` | The first location chosen, a `Place` with its `name`, `latitude`, `longitude` and its page here as `url`, as photo-sharing servers on the fediverse send and read one: ActivityStreams allows several, but servers that read it expect one |
 | `tag` | Every location, the first included, as a `Place` with its point and its page as `href`, beside the mentions and hashtags |
 
 The composer sends the locations with the post (`location_ids`, up to five,
@@ -944,8 +944,8 @@ there. Nobody's own position is ever sent (roadmap row 94). See
 
 **A picture goes with how it was taken,** while its author shares it
 (Settings › Privacy, "Show camera details"): `exifData` on each picture, a
-list of `PropertyValue`s named after EXIF's tags, as Pixelfed sends them
-(FEP-ee3a), and the same read from other servers. Never where it was taken;
+list of `PropertyValue`s named after EXIF's tags, as photo-sharing servers send
+them (FEP-ee3a), and the same read from other servers. Never where it was taken;
 Mastodon passes over it ([Camera details](photos.md#camera-details)).
 
 **A picture goes with where its subject is:** `focalPoint` on each picture,
@@ -1300,9 +1300,9 @@ docker compose exec activitypub-service /app/app-binary reread https://social.ex
 
 **Its locations are tagged here** (roadmap row 82, part 4), unless the
 installation says `FEDERATION_LOCATIONS=off`. Every `Place` it names, its
-`location` (Pixelfed sends one with a post its author placed) and the
+`location` (photo-sharing servers send one with a post its author placed) and the
 `Place`s in its `tag`, at most five, is matched to a location here: one of
-the same name within 25 km, since Pixelfed's places are mostly cities whose
+the same name within 25 km, since the places of photo-sharing servers are mostly cities whose
 point differs from server to server; else any within 100 m. When none
 matches, one is made, with its name and its point kept to four decimals
 (about 11 m), put down to the post's author as a hashtag is to whoever first
@@ -1384,7 +1384,7 @@ server, after the server that sent it is answered
    is kept as a timeline. The post that tells timelines of a collection
    is not kept as a post of its own; a reply to it is kept under the
    collection.
-2. **From Pixelfed,** a `PostCollection`, read a page at a time. Its
+2. **From a photo-sharing server,** a `PostCollection`, read a page at a time. Its
    `Create` and `Update` are taken as Anahita's are, and the collections
    its profile lists (`postCollections`) are read when somebody there is
    first followed and, at most once a day, when their profile is opened

@@ -93,7 +93,7 @@ is gathered at the end, [for planning](#not-built).
 | Image focal point | yes | On photos, covers and profile photos, set by tapping where the subject is, and sent to and read from the fediverse: [Focal points](photos.md#focal-points) |
 | Sensitive media | yes | Pictures blurred behind a post's warning, here, as sent to both networks, and as received from them and each reader's choice of Show, Warn or Hide for each kind ([Content warnings](content-warnings.md#what-each-reader-chooses)) |
 | Removes location data from photos | yes | Every image is written out again without its metadata, keeping only its colour profile |
-| Camera details (EXIF) | yes | Camera, lens and settings on a photo's page, shared and sent to other servers as Pixelfed sends them when its author chooses, never where it was taken: [Camera details](photos.md#camera-details) |
+| Camera details (EXIF) | yes | Camera, lens and settings on a photo's page, shared and sent to other servers as photo-sharing servers send them, when its author chooses, never where it was taken: [Camera details](photos.md#camera-details) |
 | Albums or collections | yes | A photo post of up to twenty photos is an album; a collection gathers posts of any kind, in the order its curator chooses, a draft until published, and goes to the fediverse as an `OrderedCollection` and to Bluesky as a post ([Collections](collections.md)). A timeline gathers posts down a line of dates, each as precise as it is known, a year to a minute, with a caption, oldest or newest first ([Timelines](collections.md#timelines)) |
 | Photo filters | no | |
 

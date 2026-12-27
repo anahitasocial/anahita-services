@@ -305,7 +305,7 @@ over it:
 ```
 
 The post's `@context` says what `exifData`, `PropertyValue` and `value` are,
-as Pixelfed does. Read from other servers by those names and the older
+as photo-sharing servers do. Read from other servers by those names and the older
 ones (`DateTimeOriginal`, `ISOSpeedRatings`, `OffsetTimeOriginal`), at most
 64 of them, each at most 128 letters, the number taken from each value
 (`23 mm` is 23, `f/2.8` is 2.8). `FocalLengthIn35mmFilm` goes as EXIF
@@ -333,7 +333,7 @@ and on a profile photo; the middle until it is set.
 
 A point is two numbers, across and up, each from −1 to 1, the middle being
 `[0, 0]`: `[-1, 1]` is the top left corner. It is Mastodon's `focalPoint`,
-which Pixelfed reads and sends too, kept to two decimals
+which photo-sharing servers on the fediverse read and send too, kept to two decimals
 (`anahita-libs/focal`). The web app places a picture with CSS
 `object-position` from it, `(x + 1) / 2` across and `(1 − y) / 2` down, as
 Mastodon's web app does.
