@@ -16,18 +16,45 @@ and [Translating profiles](plans/done/profile-translation.md).
 
 ## Contents
 
-1. [Providers](#providers)
-2. [Which posts go where](#which-posts-go-where)
-3. [Endpoints](#endpoints)
-4. [A post's own words only](#a-posts-own-words-only)
-5. [Detecting a language](#detecting-a-language)
-6. [Messages](#messages)
-7. [Kept, and limited](#kept-and-limited)
-8. [How Bergamot runs](#how-bergamot-runs)
-9. [Settings](#settings)
-10. [Running it, and not running it](#running-it-and-not-running-it)
-11. [Where the code is](#where-the-code-is)
-12. [What is not built](#what-is-not-built)
+1. [Why the server translates](#why-the-server-translates)
+2. [Providers](#providers)
+3. [Which posts go where](#which-posts-go-where)
+4. [Endpoints](#endpoints)
+5. [A post's own words only](#a-posts-own-words-only)
+6. [Detecting a language](#detecting-a-language)
+7. [Messages](#messages)
+8. [Kept, and limited](#kept-and-limited)
+9. [How Bergamot runs](#how-bergamot-runs)
+10. [Settings](#settings)
+11. [Running it, and not running it](#running-it-and-not-running-it)
+12. [Where the code is](#where-the-code-is)
+13. [What is not built](#what-is-not-built)
+
+## Why the server translates
+
+Browsers have translators of their own, and a reader may use them, but they
+translate a whole page, and that falls short for a social app (the user,
+2026-12-27):
+
+1. **A feed mixes languages.** A browser judges the page's language as a
+   whole and offers to translate all of it, the app's own words with it: one
+   post in German among many in English gets no offer. Translate under each
+   post, profile or message translates the one that needs it.
+2. **Some browsers send the page to their maker's servers** to translate
+   it, a chat with it. Here a message goes to a translator this server runs
+   itself, the server that keeps it already, and nowhere else.
+3. **There is no browser** in the mobile app's web view, in the
+   command-line client or in other apps on the API: one route serves them
+   all.
+4. **Made once:** a post or a profile is translated once for everybody who
+   reads it, not again in each reader's browser.
+
+Where a whole page is in one other language, a group's in German, the
+browser's translator does well, and the web app marks each post with its
+language (`lang`) to help it. A server that runs no translator offers no
+Translate, and its people keep their browser's. A chat encrypted end to
+end, which the server cannot read, is translated on the device
+([Messages](#messages)).
 
 ## Providers
 
