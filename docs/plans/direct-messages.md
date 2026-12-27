@@ -27,7 +27,7 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | 3 | Messages here, in `message-service` | ✅ the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name, a photo and an invite link (2026-12-25); becoming a group (2026-12-26); the web app, in anahita-web's Embryo: the list, chats, requests, details, the settings, Send in a message and making a group (2026-12-26); the "New messages" line, Remove for me, mentions in a chat of several, replies, reactions and an emoji button on a desktop (2026-12-26); docs checked against the code (2026-12-26); released in v1.20.0 (2026-12-26). Not built: suggesting a chat's followers to each other (decision 16), left for later |
 | 4 | Messages with the fediverse, in `activitypub-service` | ✅ the services, in Embryo: out and in, deletions, consent, the tables, NodeInfo's `encryptedAtRest`, tests and docs (2026-12-26); the web app, in anahita-web's Embryo: the marks of where a chat reaches, quieter bubbles, the line about their copy (2026-12-26). Tried with Mastodon from dev, both ways, deletions too (2026-12-26); another server's `encryptedAtRest` read from its NodeInfo, its people's bubbles drawn as this server's (2026-12-26). Tried against GoToSocial in the federation lab: out, in, threaded both ways, a photo as its 📎 line, deletions both ways, its NodeInfo read (2026-12-26). Reactions both ways: a `Like` with the emoji out, `Like` and `EmojiReact` in, a favourite as ❤️ (2026-12-26). Released in v1.21.0; reactions to be released |
 | 5 | Messages with Bluesky, in `atproto-service` | ✅ built 2026-12-26, in both repositories' Embryo, as the user decided that day: each chat with its last 50 messages on connecting, then live from either app, every 10 minutes or 15 seconds while Anahita is open; written in as each person's own account, a message kept only once Bluesky has it; only Remove, for Bluesky deletes for the writer alone; groups read and written, made and managed in Bluesky's app; a chat of two begun here; chats kept, read only, after a disconnect ([Messages](../messages.md#bluesky)). Reactions both ways, as Bluesky's, one for each person here (2026-12-26). Left: trying it live against Bluesky, with a test account |
-| 6 | Encrypted chats, end to end, between people on Anahita | ⬜ when an operator asks for it (2026-12-24) |
+| 6 | Encrypted chats, end to end, between people on Anahita, on one server or several | ⬜ after the mobile app, roadmap row 138 (the user, 2026-12-26), which is the first place keys are kept; the web app keeps none |
 | 7 | Sup | ➖ left out (2026-12-24); looked at again when its version 1 is out, open, with a written protocol |
 | 8 | Germ | ➖ left out until it has a fuller specification (2026-12-20) |
 | 9 | Chats that mix the two networks | ➡️ roadmap row 230 |
@@ -482,9 +482,10 @@ Somebody starting a chat with people on Anahita may make it an
 **encrypted chat**; the others stay as
 [Part 3](#part-3-messages) has them. Only those who choose it meet keys on
 each device, a lost mobile and a backup passphrase, and a college can
-still follow up a report of harassment in the rest. Phase 4 is built when
-an operator asks for it, a newsroom keeping its sources, say; its design
-is written when it begins. It adds nothing to installing Anahita: the keys
+still follow up a report of harassment in the rest. Phase 4 is built
+after the mobile app (roadmap row 138), the user decided on 2026-12-26,
+in place of waiting for an operator to ask: a browser is no place to keep
+keys. Its design is written when it begins. It adds nothing to installing Anahita: the keys
 are on people's devices, and the server keeps and passes on what it
 cannot read.
 
@@ -499,17 +500,30 @@ cannot read.
    messages safe after a key is stolen, new ones safe again after a
    break-in), and is built for groups and for apps that talk to each
    other.
-2. **Keys on each device,** never on the server, with MLS from OpenMLS
-   (built to WebAssembly for the browser):
+2. **Keys on each mobile,** never on the server, and never in a browser
+   (the user, 2026-12-26), with MLS from OpenMLS, built to WebAssembly and
+   run inside the app:
 
-   | Where | Kept in | Sealed by |
-   | --- | --- | --- |
-   | A mobile app (`anahita-mobile`) | The app's own storage | A key in the iOS Keychain or the Android Keystore, held in the device's secure hardware |
-   | The browser | IndexedDB | A key made from a passkey (WebAuthn's PRF extension), so the passkey in the device's keychain unlocks it; where a browser lacks PRF, a key the page can use and never read (WebCrypto, not extractable) |
+   | Where | Keys | Kept in | Sealed by |
+   | --- | --- | --- | --- |
+   | The mobile app (`anahita-mobile`, row 138) | Yes | The app's own storage | A key in the iOS Keychain or the Android Keystore, held in the device's secure hardware |
+   | The browser | No | — | — |
+   | A desktop app, if people ask for one | Yes, as the mobile app | The app's own storage | A key in the computer's keychain |
 
-   That keeps the keys from a copied disk or browser profile. It does not
-   keep them from a script running in the page, which can use them while
-   it runs: hence item 7. Still to design when phase 4 begins: more than
+   A browser is no place for them. The refresh tokens are kept from it by
+   the web app's server (its BFF), but a key for encryption end to end
+   cannot be kept by a server, or it would not be end to end; and in a
+   browser any script in the page can use a key while it runs, a key the
+   page cannot read (WebCrypto, not extractable) or unlocks with a passkey
+   included, and that script comes from the server that keeps the
+   messages. So in the web app an encrypted chat is listed, and says to
+   open it on a mobile, as Signal has no web app. The mobile app wraps the
+   same code with Capacitor, but ships it in the signed app, from the
+   stores: it never loads its pages from a server, or the server could
+   change them. The iPhone's secure hardware keeps only P-256 keys and
+   MLS's usual suite uses X25519 and Ed25519, so the MLS keys are kept
+   sealed by a key the hardware holds, not in it, as Signal's and
+   WhatsApp's are. Still to design when phase 4 begins: more than
    one device, a lost device, a backup sealed with a key only the person
    holds, and what the server can still see (who writes to whom, when,
    and how much).
@@ -527,9 +541,9 @@ cannot read.
 6. **No falling back.** When somebody in a chat cannot have
    encryption end to end (their server does not have it), the
    chat says so and asks before it sends without it.
-7. **Said plainly:** the web app comes from the server it keeps the
-   messages from, a known limit of encryption in a web app; a mobile app
-   (`anahita-mobile`) does better.
+7. **Said plainly:** an encrypted chat is read and written on a mobile
+   only, and the web app says why: it comes from the server that keeps
+   the messages (item 2).
 8. **Reports** of an encrypted chat carry only what the person who
    reports chooses to send, decrypted on their device.
 9. **Germ** (https://github.com/germ-network/autonomous-comm-protocol)
@@ -583,4 +597,4 @@ written protocol; if Sup takes up MLS over ActivityPub,
 | 4 | Encrypted chats, end to end, between people on Anahita, its design written first | 10–15 |
 
 Phases 1 to 3 are built now and can be released on their own. Phase 4
-waits until an operator asks for it, and the user says when.
+comes after the mobile app, roadmap row 138 (the user, 2026-12-26).
