@@ -195,7 +195,7 @@ func TestMozillaCodes(t *testing.T) {
 func TestBergamotKeepsNothingOutsideItsDirectory(t *testing.T) {
 	b := NewBergamot(BergamotSettings{Dir: t.TempDir()})
 	c := &catalogue{attachments: "https://cdn.example/"}
-	for _, name := range []string{"../escaped", "models/../../escaped", "..", "."} {
+	for _, name := range []string{"../escaped", "models/../../escaped", "..", ".", "/etc/escaped", "", "a..b"} {
 		if _, err := b.keep(context.Background(), c, record{Name: name}, name); !errors.Is(err, ErrDown) ||
 			!strings.Contains(err.Error(), "not a name to keep") {
 			t.Errorf("%q: %v", name, err)

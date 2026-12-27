@@ -388,8 +388,12 @@ func (b *Bergamot) Translate(ctx context.Context, texts []string, from, to strin
 // keep is where a file is kept, fetching it first when it is not: checked
 // against its hash, unpacked, and checked again.
 func (b *Bergamot) keep(ctx context.Context, c *catalogue, r record, name string) (string, error) {
-	// Under BERGAMOT_DIR and nowhere else, whatever the catalogue named: the
-	// absolute path, then whether it begins with the directory's.
+	// Under BERGAMOT_DIR and nowhere else, whatever the catalogue named: no
+	// name that climbs ("..") or starts at the root, then the absolute path,
+	// and whether it begins with the directory's.
+	if strings.Contains(name, "..") || !filepath.IsLocal(name) {
+		return "", fmt.Errorf("%w: %q is not a name to keep", ErrDown, name)
+	}
 	root, err := filepath.Abs(b.settings.Dir)
 	if err != nil {
 		return "", err
