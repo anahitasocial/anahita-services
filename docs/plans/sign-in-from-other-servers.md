@@ -60,6 +60,14 @@ On 2026-12-26:
    profile alone: somebody signed in needs a session, their own settings
    and something the server's administrators can act on.
 3. **No sign-in buttons of commercial platforms.**
+4. **Anahita supplies identities too, in both ways, each configured for
+   what it is for** (the user, 2026-12-26: "Each scenario has its own
+   applications; it would be a matter of configuring them for each
+   scenario"). For a cluster of servers under one operator, one of them
+   the identity provider and the rest its consumers, each with an account
+   and a profile of its own: row 159. For anybody from any Anahita server,
+   signing in elsewhere as their own profile: this row
+   ([Anahita servers](#anahita-servers)).
 
 ## How each network proves who somebody is
 
@@ -106,6 +114,34 @@ Mastodon's OAuth API (Mastodon, GoToSocial, Pixelfed, Akkoma and others):
    the token, or it is refused.
 6. Servers without Mastodon's API (Misskey has MiAuth) are not taken at
    first: when somebody asks.
+
+### Anahita servers
+
+An Anahita server speaks ActivityPub, and could be taken as one above.
+auth-service is an OpenID Connect provider already, so another Anahita
+server is signed in from by OpenID Connect instead:
+
+1. The profile's server gives its OpenID Connect discovery document
+   (`/.well-known/openid-configuration`), which says it is an Anahita
+   server, and where to send people.
+2. Anahita is known there by its client ID document, with no
+   registration: that is row 236 (signing in from any client), which this
+   part waits for. Until then, an Anahita server is signed in from as any
+   ActivityPub server with Mastodon's API would be, if it offers it, or
+   not at all.
+3. The ID token's `sub` is the person's id there, its issuer that server,
+   checked against its keys, with the audience and a nonce; their
+   profile's address read from it must be the one webfinger found.
+4. The scope asked for is `openid` and `profile`: who they are, nothing
+   written as them.
+
+**Which of the two ways a server takes is the operator's setting,** for
+each provider:
+
+| Way | For | An account on the consumer | Set up by |
+| --- | --- | --- | --- |
+| A provider the operator chooses (row 159) | A cluster under one operator: a university's faculties, a company's teams | Its own, with a profile of its own and its own followers and posts | The operator, naming the provider in the consumer's settings |
+| Any Anahita server (this row) | Anybody from any Anahita server, with nothing set up between the two | A linked account, under the profile they have on their own server | Nobody: on when signing in from other servers is on |
 
 ### For both
 
@@ -187,7 +223,8 @@ each.
    account by the server's registration, a session whose viewer is the
    profile kept for them, the scopes given. About a session and a half.
 2. **ActivityPub:** discovery, registration per server, the flow,
-   `verify_credentials` and its checks. About a session.
+   `verify_credentials` and its checks; other Anahita servers by OpenID
+   Connect once row 236 is built. About a session.
 3. **The web app:** the line on the sign-in page, what somebody signed in
    from elsewhere sees (Messages, their settings), the onboarding of a
    first sign-in. About a session.
@@ -224,7 +261,7 @@ each.
 | Phase | | Notes |
 | --- | --- | --- |
 | 1. The core and AT Protocol | ⬜ | After row 123 is closed; order on the roadmap |
-| 2. ActivityPub | ⬜ | |
+| 2. ActivityPub | ⬜ | Other Anahita servers by OpenID Connect after row 236 |
 | 3. The web app | ⬜ | |
 | 4. Messages for linked accounts | ⬜ | Waits for Still open 1 |
 | Writing in Bluesky chats as themselves | ➖ | Later, Still open 5 |

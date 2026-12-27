@@ -84,6 +84,14 @@ On 2026-11-30:
     be asked for; until then, an organisation with SAML alone can reach
     Anahita through Keycloak.
 
+On 2026-12-26:
+
+11. **Two ways for Anahita to supply identities to Anahita, each
+    configured for what it is for:** this row for a cluster under one
+    operator, a consumer making an account and a profile of its own; and
+    row 252 for anybody from any Anahita server, signing in as their own
+    profile ([Signing in with a fediverse or Bluesky account](sign-in-from-other-servers.md#anahita-servers)).
+
 ## Proposed
 
 Claude Code's, on 2026-11-30, for the user to confirm when it is begun.
