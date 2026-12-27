@@ -89,6 +89,18 @@ Rastin Mehr; not a term of the licences.
 To report a vulnerability, see [SECURITY.md](SECURITY.md). Please don't open
 a public issue.
 
+## With thanks
+
+Pixelfed, the photo-sharing server for the fediverse made by Daniel
+Supernault and its contributors, has been a generous inspiration. It showed
+us how to run Mozilla's Bergamot for translation, from reading Mozilla's
+catalogue of models to keeping a post's mentions and links whole; how a
+photo's camera details travel between servers (`exifData`); and how photo
+collections and groups are shared across the fediverse, which is what we
+checked ours against. It is open source under the AGPL-3.0, as Anahita is,
+and it is made with real care for the people who share their pictures there.
+We are grateful for it.
+
 ## Licences
 
 | What | Licence |

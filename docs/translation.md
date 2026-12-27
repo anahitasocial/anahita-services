@@ -281,6 +281,10 @@ helper in the service's image runs it (`translation-service/bergamot`):
 What it does not have, or a post that has no pair through English, goes to
 the next provider. Its languages are in `GET /translations/languages`.
 
+Pixelfed's translator in the browser was our inspiration here, and we thank
+it: it showed how to read Mozilla's catalogue, drive the engine and keep a
+post's pieces whole.
+
 ## Settings
 
 Read by `translation-service` alone.

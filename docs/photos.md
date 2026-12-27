@@ -225,7 +225,8 @@ How each photo was taken (roadmap row 192 of anahita-web): the camera and
 lens, the focal length and its 35 mm equivalent, aperture, shutter and ISO,
 whether the flash fired, and when. Shared by a person who chooses to, off until they do, shown on a
 photo's own page and sent with it to other servers, as Flickr shows them and
-Pixelfed sends them.
+Pixelfed sends them. Pixelfed's camera details were our inspiration,
+and we thank it for them.
 
 **What is read, and what never is.** These, and nothing else:
 
