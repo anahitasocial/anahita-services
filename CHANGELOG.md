@@ -10,6 +10,16 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+- translation-service takes nothing from Mozilla's catalogue on trust:
+  Bergamot's files are fetched only over HTTPS from under the attachments'
+  address, every path stays under `BERGAMOT_DIR`, a file is streamed to
+  disk and refused past 256 MB packed or 512 MB unpacked, and what is kept
+  is readable by the service alone.
+
 ## v1.24.0 Birth, 2026-12-26
 
 ### Upgrading

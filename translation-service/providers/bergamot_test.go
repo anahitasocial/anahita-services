@@ -191,3 +191,97 @@ func TestMozillaCodes(t *testing.T) {
 		}
 	}
 }
+
+func TestBergamotKeepsNothingOutsideItsDirectory(t *testing.T) {
+	dir := t.TempDir()
+	for _, name := range []string{"../escaped", "models/../../escaped", "/etc/escaped", ".."} {
+		if _, err := inside(dir, name); err == nil && !strings.HasPrefix(name, "/") {
+			t.Errorf("%q was let out of the directory", name)
+		}
+	}
+	if file, err := inside(dir, "/etc/escaped"); err != nil || !strings.HasPrefix(file, dir) {
+		t.Errorf("an absolute name is kept under the directory: %q, %v", file, err)
+	}
+}
+
+func TestBergamotTakesOnlySafeNamesFromTheCatalogue(t *testing.T) {
+	files := func(source, architecture, kind string) []record {
+		var records []record
+		for _, k := range []string{"model", "vocab", kind} {
+			r := record{Name: k, Version: "3.0", FileType: k, Architecture: architecture,
+				SourceLanguage: source, TargetLanguage: "en"}
+			records = append(records, r)
+		}
+		return records
+	}
+	for _, bad := range [][]record{
+		files("../../x", "base-memory", "lex"),
+		files("fr", "../x", "lex"),
+		files("fr", "base-memory", "../../lex"),
+	} {
+		for pair, set := range choose(bad) {
+			if !safeName.MatchString(pair[:len(pair)-len("-en")]) {
+				t.Errorf("chosen: pair %s", pair)
+			}
+			for kind, r := range set {
+				if !safeName.MatchString(kind) || !safeName.MatchString(r.Architecture) {
+					t.Errorf("chosen: %s %s %+v", pair, kind, r)
+				}
+			}
+		}
+	}
+	if stableVersion.MatchString("4.0/../../x") {
+		t.Error("an engine version with a path in it passes")
+	}
+}
+
+func TestBergamotFetchesOnlyUnderItsAttachments(t *testing.T) {
+	for _, location := range []string{"", "/etc/passwd", "../x", "a/../../x", "http://elsewhere/x", "//elsewhere/x", "a?b", `a\b`} {
+		if got, err := attachment("https://cdn.example/files/", location); err == nil {
+			t.Errorf("%q fetched from %s", location, got)
+		}
+	}
+	got, err := attachment("https://cdn.example/files/", "main-workspace/translations/abc.zst")
+	if err != nil || got != "https://cdn.example/files/main-workspace/translations/abc.zst" {
+		t.Errorf("a file's address: %q, %v", got, err)
+	}
+
+	b := NewBergamot(BergamotSettings{Dir: t.TempDir()})
+	for _, base := range []string{"http://cdn.example/", "file:///etc/", "https://user:pw@cdn.example/", "ftp://cdn.example/"} {
+		if _, ok := b.allowedBase(base); ok {
+			t.Errorf("attachments at %s were taken", base)
+		}
+	}
+	if got, ok := b.allowedBase("https://cdn.example/files"); !ok || got != "https://cdn.example/files/" {
+		t.Errorf("HTTPS attachments: %q, %v", got, ok)
+	}
+	local := NewBergamot(BergamotSettings{Dir: t.TempDir(), Server: "http://mirror.example/v1"})
+	if _, ok := local.allowedBase("http://mirror.example/files/"); !ok {
+		t.Error("an operator's own HTTP mirror was refused")
+	}
+}
+
+func TestBergamotRefusesAFileThatUnpacksTooLarge(t *testing.T) {
+	var packed strings.Builder
+	w, _ := zstd.NewWriter(&packed)
+	w.Write(make([]byte, mostUnpacked+1))
+	w.Close()
+	sum := sha256.Sum256([]byte(packed.String()))
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, packed.String())
+	}))
+	defer server.Close()
+	dir := t.TempDir()
+	b := NewBergamot(BergamotSettings{Dir: dir, Server: server.URL})
+	c := &catalogue{attachments: server.URL + "/"}
+	r := record{Name: "big"}
+	r.Attachment.Location = "big.zst"
+	r.Attachment.Hash = hex.EncodeToString(sum[:])
+	if _, err := b.keep(context.Background(), c, r, "models/big"); !errors.Is(err, ErrDown) {
+		t.Fatalf("a file that unpacks past the limit: %v", err)
+	}
+	left, _ := filepath.Glob(filepath.Join(dir, "models", "*"))
+	if len(left) != 0 {
+		t.Errorf("left behind: %v", left)
+	}
+}

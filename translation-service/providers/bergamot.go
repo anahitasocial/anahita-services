@@ -2,7 +2,6 @@ package providers
 
 import (
 	"bufio"
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -12,6 +11,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -148,6 +148,18 @@ var emptyPlaceholder = regexp.MustCompile(`<x i="(\d+)"></x>`)
 // not "3.0a1".
 var stableVersion = regexp.MustCompile(`^(\d+)\.(\d+)$`)
 
+// A name from the catalogue that becomes part of a path on disk: a pair
+// ("zh-Hant-en"), an architecture, a kind of file. Letters, digits and
+// dashes only, so that none climbs out of BERGAMOT_DIR.
+var safeName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]{0,63}$`)
+
+// The most a file may hold, fetched and unpacked: Mozilla's are tens of
+// megabytes.
+const (
+	mostPacked   = 256 << 20
+	mostUnpacked = 512 << 20
+)
+
 func (b *Bergamot) read(ctx context.Context) (*catalogue, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -167,7 +179,11 @@ func (b *Bergamot) read(ctx context.Context) (*catalogue, error) {
 	}
 	if err := b.getJSON(ctx, strings.TrimRight(b.settings.Server, "/")+"/", &server); err == nil &&
 		server.Capabilities.Attachments.BaseURL != "" {
-		c.attachments = server.Capabilities.Attachments.BaseURL
+		if base, ok := b.allowedBase(server.Capabilities.Attachments.BaseURL); ok {
+			c.attachments = base
+		} else {
+			log.Printf("translation: Remote Settings names attachments at an address refused; using %s", defaultAttachments)
+		}
 	}
 
 	var engines struct{ Data []record }
@@ -176,7 +192,7 @@ func (b *Bergamot) read(ctx context.Context) (*catalogue, error) {
 	}
 	for _, r := range engines.Data {
 		if r.Name == "bergamot-translator" && r.FilterExpression == "" && major(r.Version) == engineMajor &&
-			newer(r.Version, c.engine.Version) {
+			stableVersion.MatchString(r.Version) && newer(r.Version, c.engine.Version) {
 			c.engine = r
 		}
 	}
@@ -200,7 +216,9 @@ func (b *Bergamot) read(ctx context.Context) (*catalogue, error) {
 func choose(records []record) map[string]pairFiles {
 	sets := map[string]pairFiles{} // by pair, architecture and version
 	for _, r := range records {
-		if r.FilterExpression != "" || major(r.Version) != modelsMajor || !stableVersion.MatchString(r.Version) {
+		if r.FilterExpression != "" || major(r.Version) != modelsMajor || !stableVersion.MatchString(r.Version) ||
+			!safeName.MatchString(r.SourceLanguage) || !safeName.MatchString(r.TargetLanguage) ||
+			!safeName.MatchString(r.Architecture) || !safeName.MatchString(r.FileType) {
 			continue
 		}
 		key := r.SourceLanguage + "-" + r.TargetLanguage + "|" + r.Architecture + "|" + r.Version
@@ -370,7 +388,10 @@ func (b *Bergamot) Translate(ctx context.Context, texts []string, from, to strin
 // keep is where a file is kept, fetching it first when it is not: checked
 // against its hash, unpacked, and checked again.
 func (b *Bergamot) keep(ctx context.Context, c *catalogue, r record, name string) (string, error) {
-	file := filepath.Join(b.settings.Dir, name)
+	file, err := inside(b.settings.Dir, name)
+	if err != nil {
+		return "", err
+	}
 	if _, err := os.Stat(file); err == nil {
 		return file, nil
 	}
@@ -382,8 +403,16 @@ func (b *Bergamot) keep(ctx context.Context, c *catalogue, r record, name string
 		return file, nil
 	}
 
+	address, err := attachment(c.attachments, r.Attachment.Location)
+	if err != nil {
+		return "", fmt.Errorf("%w: %s: %v", ErrDown, r.Name, err)
+	}
+	if err := os.MkdirAll(filepath.Dir(file), 0o750); err != nil {
+		return "", err
+	}
+
 	started := time.Now()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.attachments+r.Attachment.Location, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
 	if err != nil {
 		return "", err
 	}
@@ -395,44 +424,120 @@ func (b *Bergamot) keep(ctx context.Context, c *catalogue, r record, name string
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("%w: %s answered %d", ErrDown, r.Name, resp.StatusCode)
 	}
-	packed, err := io.ReadAll(io.LimitReader(resp.Body, 256<<20))
+
+	// The packed file to disk, hashed on the way; nothing held whole in
+	// memory.
+	packed, err := os.CreateTemp(filepath.Dir(file), ".packed-*")
+	if err != nil {
+		return "", err
+	}
+	defer os.Remove(packed.Name())
+	defer packed.Close()
+	packedHash := sha256.New()
+	n, err := io.Copy(io.MultiWriter(packed, packedHash), io.LimitReader(resp.Body, mostPacked+1))
 	if err != nil {
 		return "", fmt.Errorf("%w: %v", ErrDown, err)
 	}
-	if !hashIs(packed, r.Attachment.Hash) {
+	if n > mostPacked {
+		return "", fmt.Errorf("%w: %s is larger than %d MB", ErrDown, r.Name, mostPacked>>20)
+	}
+	if !sumIs(packedHash.Sum(nil), r.Attachment.Hash) {
 		return "", fmt.Errorf("%w: %s is not what Mozilla lists", ErrDown, r.Name)
 	}
+	if _, err := packed.Seek(0, io.SeekStart); err != nil {
+		return "", err
+	}
 
-	decoder, err := zstd.NewReader(bytes.NewReader(packed), zstd.WithDecoderMaxMemory(512<<20))
+	// Unpacked beside where it is kept, hashed again, then put in place.
+	decoder, err := zstd.NewReader(packed, zstd.WithDecoderMaxMemory(mostUnpacked))
 	if err != nil {
 		return "", err
 	}
 	defer decoder.Close()
-	unpacked, err := io.ReadAll(decoder)
+	partial, err := os.CreateTemp(filepath.Dir(file), ".unpacked-*")
+	if err != nil {
+		return "", err
+	}
+	defer os.Remove(partial.Name())
+	defer partial.Close()
+	unpackedHash := sha256.New()
+	size, err := io.Copy(io.MultiWriter(partial, unpackedHash), io.LimitReader(decoder, mostUnpacked+1))
 	if err != nil {
 		return "", fmt.Errorf("%w: %s: %v", ErrDown, r.Name, err)
 	}
-	if r.DecompressedHash != "" && !hashIs(unpacked, r.DecompressedHash) {
+	if size > mostUnpacked {
+		return "", fmt.Errorf("%w: %s unpacks to more than %d MB", ErrDown, r.Name, mostUnpacked>>20)
+	}
+	if r.DecompressedHash != "" && !sumIs(unpackedHash.Sum(nil), r.DecompressedHash) {
 		return "", fmt.Errorf("%w: %s, unpacked, is not what Mozilla lists", ErrDown, r.Name)
 	}
-
-	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+	if err := partial.Close(); err != nil {
 		return "", err
 	}
-	partial := file + ".partial"
-	if err := os.WriteFile(partial, unpacked, 0o644); err != nil {
+	if err := os.Chmod(partial.Name(), 0o640); err != nil {
 		return "", err
 	}
-	if err := os.Rename(partial, file); err != nil {
+	if err := os.Rename(partial.Name(), file); err != nil {
 		return "", err
 	}
-	log.Printf("translation: kept %s (%d MB) in %s", name, len(unpacked)>>20, time.Since(started).Round(time.Millisecond))
+	log.Printf("translation: kept %s (%d MB) in %s", name, size>>20, time.Since(started).Round(time.Millisecond))
 	return file, nil
 }
 
-func hashIs(data []byte, want string) bool {
-	sum := sha256.Sum256(data)
-	return hex.EncodeToString(sum[:]) == strings.ToLower(want)
+// allowedBase is the attachments' address Remote Settings names, when it
+// may be used: over HTTPS, or over HTTP only where BERGAMOT_MODELS_URL is
+// itself HTTP, a mirror the operator chose.
+func (b *Bergamot) allowedBase(base string) (string, bool) {
+	u, err := url.Parse(base)
+	if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+		return "", false
+	}
+	switch u.Scheme {
+	case "https":
+	case "http":
+		if !strings.HasPrefix(b.settings.Server, "http://") {
+			return "", false
+		}
+	default:
+		return "", false
+	}
+	if !strings.HasSuffix(u.Path, "/") {
+		u.Path += "/"
+	}
+	return u.String(), true
+}
+
+// attachment is a file's address: its location, a path under the
+// attachments' address and nowhere else.
+func attachment(base, location string) (string, error) {
+	if location == "" || strings.HasPrefix(location, "/") || strings.Contains(location, "\\") ||
+		strings.Contains(location, "://") || strings.Contains(location, "?") || strings.Contains(location, "#") {
+		return "", errors.New("a location that is not a path")
+	}
+	for _, part := range strings.Split(location, "/") {
+		if part == "" || part == "." || part == ".." {
+			return "", errors.New("a location that is not a path")
+		}
+	}
+	b, err := url.Parse(base)
+	if err != nil {
+		return "", err
+	}
+	return b.JoinPath(location).String(), nil
+}
+
+// inside is a path under dir, refused when it would be outside it.
+func inside(dir, name string) (string, error) {
+	file := filepath.Join(dir, name)
+	rel, err := filepath.Rel(dir, file)
+	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", fmt.Errorf("%w: %q is not a name to keep", ErrDown, name)
+	}
+	return file, nil
+}
+
+func sumIs(sum []byte, want string) bool {
+	return hex.EncodeToString(sum) == strings.ToLower(want)
 }
 
 func (b *Bergamot) getJSON(ctx context.Context, address string, into any) error {

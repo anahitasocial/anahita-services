@@ -135,14 +135,21 @@ helper in the service's image runs it (`translation-service/bergamot`):
    and unpacked, and kept in `BERGAMOT_DIR`. A pair is about 25 MB to
    fetch and 37 MB kept. The larger model of each pair (`base-memory`) is
    chosen where there are two.
-2. **Through English** where there is no model between two languages:
+2. **Nothing from the catalogue is taken on trust.** A file is fetched
+   only over HTTPS, from under the attachments' address (over HTTP only
+   where `BERGAMOT_MODELS_URL` is itself HTTP, a mirror of one's own); a
+   name that becomes a path is letters, digits and dashes, and every path
+   stays under `BERGAMOT_DIR`. A file is streamed to disk, hashed as it
+   comes, and refused past 256 MB packed or 512 MB unpacked. What is kept
+   is readable by the service alone.
+3. **Through English** where there is no model between two languages:
    French into German is French into English, then English into German,
    in one call.
-3. **One translation at a time** for each worker (`BERGAMOT_WORKERS`).
+4. **One translation at a time** for each worker (`BERGAMOT_WORKERS`).
    One holds about 600 MB with a few pairs in use, and its memory only
    grows: the helper is started again after 15 minutes unused, or once it
    holds 1,000 MB. The models load again from disk in a tenth of a second.
-4. **How long it takes,** measured on a laptop with two processors: a post
+5. **How long it takes,** measured on a laptop with two processors: a post
    in a quarter of a second, an article of 400 words in under two seconds,
    and the first of a pair a second more while it is fetched. A server's
    processors may take twice that.
