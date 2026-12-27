@@ -84,7 +84,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#timelines">Timelines</a> <span class="count">30</span></li>
 <li><a href="#like-service">Likes</a> <span class="count">3</span></li>
 <li><a href="#link-preview-service">Link previews</a> <span class="count">4</span></li>
-<li><a href="#translation-service">Translation</a> <span class="count">3</span></li>
+<li><a href="#translation-service">Translation</a> <span class="count">5</span></li>
 <li><a href="#hashtag-service">Hashtags</a> <span class="count">10</span></li>
 <li><a href="#location-service">Locations</a> <span class="count">10</span></li>
 <li><a href="#feed-service">Feeds</a> <span class="count">19</span></li>
@@ -102,7 +102,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">260</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">262</span></li>
 </ul>
 </nav>
 <main>
@@ -12832,6 +12832,31 @@ who may call it: somebody signed in, with a token that carries `media:read`.">
 </table>
 <p class="handler">Answered by <code>translation/cmd/api/handlers.(*translationsHandler).Translate</code></p>
 </details>
+<details class="route" id="getTranslationsDetections" data-search="get /translations/detections languages of posts and profiles the language each post and profile asked about is in, where it is known: a post&#39;s as its author gave it, or detected where they did not; a profile&#39;s about text as detected, or its owner&#39;s own. a client offers translate under one whose language is in `from` of languages and is not the reader&#39;s. one the reader may not see, or whose language is not known, is left out.
+
+who may call it: somebody signed in, with a token that carries `media:read`.">
+<summary><span class="method get">GET</span> <code class="path">/translations/detections</code> <span class="summary">Languages of posts and profiles</span></summary>
+<div class="description"><p>The language each post and profile asked about is in, where it is known: a post&#39;s as its author gave it, or detected where they did not; a profile&#39;s About text as detected, or its owner&#39;s own. A client offers Translate under one whose language is in <code>from</code> of Languages and is not the reader&#39;s. One the reader may not see, or whose language is not known, is left out.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>ids</code> <span class="required">required</span></td><td>query</td><td>string</td><td>Their ids, separated by commas: at most 50. At most 1000 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body">list of <a href="#schema-translation.Detection">translation.Detection</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>an id is not a number, or there are more than 50</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">429</td><td>the reader has asked about too many lately</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>translation/cmd/api/handlers.(*translationsHandler).BrowseDetections</code></p>
+</details>
 <details class="route" id="getTranslationsLanguages" data-search="get /translations/languages languages what may be translated here: from any language of `from` into any of `to`, other than a language into itself. a client offers translate under a post in one of `from`, for a reader whose language is in `to`.
 
 who may call it: somebody signed in.">
@@ -12846,6 +12871,35 @@ who may call it: somebody signed in.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>translation/cmd/api/handlers.(*translationsHandler).Languages</code></p>
+</details>
+<details class="route" id="postTranslationsProfiles" data-search="post /translations/profiles translate a profile its about text: a person&#39;s, a group&#39;s, an event&#39;s or a channel&#39;s, from here or from another server. its language is detected, and is its owner&#39;s own where it cannot be told; a profile that is not open to everybody is translated only by a translator the server runs itself.
+
+who may call it: somebody signed in, with a token that carries `media:read`.">
+<summary><span class="method post">POST</span> <code class="path">/translations/profiles</code> <span class="summary">Translate a profile</span></summary>
+<div class="description"><p>Its About text: a person&#39;s, a group&#39;s, an event&#39;s or a channel&#39;s, from here or from another server. Its language is detected, and is its owner&#39;s own where it cannot be told; a profile that is not open to everybody is translated only by a translator the server runs itself.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:read</code></p>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>language</code> <span class="required">always</span></td><td>string</td><td>The language wanted, as a language tag: <code>en</code>, <code>fr-CA</code>, <code>pt-BR</code>. At most 12 characters.</td></tr>
+<tr><td><code>profile_id</code> <span class="required">always</span></td><td>integer</td><td>The profile: a person, a group, an event or a channel, from here or from another server. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-translation.ProfileTranslation">translation.ProfileTranslation</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>language_invalid</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>there is no such profile, or the reader may not see it</td></tr>
+<tr><td class="status s4">422</td><td><code>language_unknown</code>, which language it is in cannot be told; <code>same_language</code>; or <code>pair_unsupported</code>, no translator here has the two languages, or it has no About text<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the reader has asked for too many lately</td></tr>
+<tr><td class="status s5">503</td><td><code>unavailable</code>, every translator that could have failed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>translation/cmd/api/handlers.(*translationsHandler).TranslateProfile</code></p>
 </details>
 </section>
 <section id="hashtag-service" class="service">
@@ -20139,6 +20193,17 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 </div>
+<div class="route schema" id="schema-translation.Detection" data-search="translation.detection id language">
+<h3>translation.Detection</h3>
+<p>The language a post&#39;s or a profile&#39;s words are in.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>The post or the profile.</td></tr>
+<tr><td><code>language</code> <span class="required">always</span></td><td>string</td><td>Its language, as a language tag without a region: <code>de</code>, <code>ja</code>.</td></tr>
+</tbody>
+</table>
+</div>
 <div class="route schema" id="schema-translation.Languages" data-search="translation.languages from to">
 <h3>translation.Languages</h3>
 <p>Languages are what a provider translates from and into. Any of From into any of To, other than a language into itself.</p>
@@ -20150,6 +20215,20 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 </div>
+<div class="route schema" id="schema-translation.ProfileTranslation" data-search="translation.profiletranslation content from language profile_id provider">
+<h3>translation.ProfileTranslation</h3>
+<p>A profile&#39;s About text in another language.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>content</code> <span class="required">always</span></td><td>string</td><td>The About text, in Markdown as the profile&#39;s own is.</td></tr>
+<tr><td><code>from</code> <span class="required">always</span></td><td>string</td><td>The language its About text is in, as detected, or its owner&#39;s own.</td></tr>
+<tr><td><code>language</code> <span class="required">always</span></td><td>string</td><td>The language it is in now, as it was asked for.</td></tr>
+<tr><td><code>profile_id</code> <span class="required">always</span></td><td>integer</td><td>The profile translated.</td></tr>
+<tr><td><code>provider</code> <span class="required">always</span></td><td>string</td><td>What translated it: <code>bergamot</code> or <code>deepl</code>, to be said under it.</td></tr>
+</tbody>
+</table>
+</div>
 <div class="route schema" id="schema-translation.Translation" data-search="translation.translation alt_texts content from language post_id provider title">
 <h3>translation.Translation</h3>
 <p>A post in another language. A field the post does not have is left out.</p>
@@ -20158,7 +20237,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tbody>
 <tr><td><code>alt_texts</code></td><td>list of <a href="#schema-translation.AltText">translation.AltText</a></td><td>A photo&#39;s descriptions of its pictures, by their place in it.</td></tr>
 <tr><td><code>content</code></td><td>string</td><td>The post&#39;s words, in Markdown as the post&#39;s own are.</td></tr>
-<tr><td><code>from</code> <span class="required">always</span></td><td>string</td><td>The language the post is written in, as its author said.</td></tr>
+<tr><td><code>from</code> <span class="required">always</span></td><td>string</td><td>The language the post is written in, as its author said, or as detected where they did not.</td></tr>
 <tr><td><code>language</code> <span class="required">always</span></td><td>string</td><td>The language it is in now, as it was asked for.</td></tr>
 <tr><td><code>post_id</code> <span class="required">always</span></td><td>integer</td><td>The post translated.</td></tr>
 <tr><td><code>provider</code> <span class="required">always</span></td><td>string</td><td>What translated it: <code>bergamot</code> or <code>deepl</code>, to be said under it.</td></tr>

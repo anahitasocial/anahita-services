@@ -702,4 +702,4 @@ posts](translation.md#settings).
 | `TRANSLATION_PROVIDERS` | The providers, in the order they are tried: `bergamot`, `deepl`, or both with a comma. Left out, none, and the service answers 404 |
 | `DEEPL_API_KEY` | DeepL's key, a secret. Left out, DeepL is not used |
 | `BERGAMOT_WORKERS` | How many Bergamot translations run at once, each about 600 MB. 1 unless said |
-| `BERGAMOT_DIR`, `BERGAMOT_MODELS_URL` | Where Bergamot's engine and models are kept, and where Mozilla lists them. See [Translating posts](translation.md#settings) |
+| `BERGAMOT_DIR`, `BERGAMOT_MODELS_URL` | Where Bergamot's engine and models are kept, and where Mozilla lists them. See [Translating posts and profiles](translation.md#settings) |

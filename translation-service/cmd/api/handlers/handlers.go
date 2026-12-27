@@ -21,6 +21,12 @@ type Translator interface {
 	Translate(ctx context.Context, texts []string, from, to string, open bool) (providers.Translated, error)
 }
 
+// Detector tells which language a text is in, among those given:
+// detect.Detector; a test has another. "" where it cannot tell for sure.
+type Detector interface {
+	Language(texts []string, among []string) string
+}
+
 // Cache keeps translations made: sessions.CacheInterface.
 type Cache interface {
 	Get(key string) (string, bool, error)
@@ -31,6 +37,7 @@ type Env struct {
 	Config     *config.Config
 	Srv        *services.Services
 	Translator Translator
+	Detector   Detector
 	Cache      Cache
 	Limiter    ratelimit.Counter
 	// MembersOnly is whether the server serves nothing to people who are

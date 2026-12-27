@@ -45,6 +45,32 @@ func (g *graph) FilterVisible(ids []int64, viewer *entities.Viewer) ([]int64, er
 	return out, nil
 }
 
+func (g *graph) BatchRead(req *libs_services.GraphNodeBatchReadRequest) ([]*entities.AnahitaNode, error) {
+	var out []*entities.AnahitaNode
+	for _, id := range req.IDs {
+		if node, ok := g.posts[id]; ok {
+			out = append(out, node)
+		}
+	}
+	return out, nil
+}
+
+// detector tells a language by a word in the text, and counts what it was
+// asked.
+type detector struct{ asked int }
+
+func (d *detector) Language(texts []string, among []string) string {
+	d.asked++
+	text := strings.Join(texts, " ")
+	switch {
+	case strings.Contains(text, "Rechtsanwältin"):
+		return "de"
+	case strings.Contains(text, "Bibliothécaire"), strings.Contains(text, "Sans langue"):
+		return "fr"
+	}
+	return ""
+}
+
 type media struct {
 	libs_services.MediaGRPCInterface
 	files []*entities.PhotoFile
@@ -60,7 +86,7 @@ type translator struct {
 }
 
 func (t *translator) Languages(context.Context) providers.Languages {
-	return providers.Languages{From: []string{"fr"}, To: []string{"en"}}
+	return providers.Languages{From: []string{"de", "fr"}, To: []string{"en"}}
 }
 
 func (t *translator) Translate(_ context.Context, texts []string, from, to string, open bool) (providers.Translated, error) {
@@ -102,8 +128,19 @@ func setUp() (*Handlers, *graph, *translator, cache) {
 				Name: "Le titre", Body: "Le texte", UpdatedAt: updated},
 			3: {ID: 3, Type: libs_constants.NodeMediumNoteEntityType, Body: "Sans langue"},
 			4: {ID: 4, Type: libs_constants.NodeMediumPhotoEntityType, Language: "fr", UpdatedAt: updated},
+			5: {ID: 5, Type: libs_constants.NodeMediumNoteEntityType, Body: "Rien à dire"},
+			// Profiles: from another server, saying no language; from
+			// here, its owner's own; and one whose words cannot be told.
+			10: {ID: 10, Type: "node.actor.activitypub-service.person.v1",
+				Body: "Bibliothécaire à **Tycho**", UpdatedAt: updated},
+			11: {ID: 11, Type: "node.actor.person-service.person.v1", Language: "en",
+				Body: "Rechtsanwältin in Berlin", UpdatedAt: updated},
+			12: {ID: 12, Type: "node.actor.person-service.person.v1", Language: "fr",
+				Body: "Moin", UpdatedAt: updated},
+			13: {ID: 13, Type: "node.actor.group-service.group.v1", Body: "Moin"},
 		},
-		readers: map[int64][]int64{1: {0, reader}, 2: {reader}, 3: {reader}, 4: {0, reader}},
+		readers: map[int64][]int64{1: {0, reader}, 2: {reader}, 3: {reader}, 4: {0, reader}, 5: {reader},
+			10: {0, reader, 8}, 11: {reader}, 12: {reader}, 13: {reader}},
 	}
 	tr := &translator{}
 	c := cache{}
@@ -112,6 +149,7 @@ func setUp() (*Handlers, *graph, *translator, cache) {
 			{Position: 0, AltText: "Un chat"}, {Position: 1}, {Position: 2, AltText: "Un chien"},
 		}}},
 		Translator: tr,
+		Detector:   &detector{},
 		Cache:      c,
 		Limiter:    &counter{},
 	})
@@ -119,16 +157,20 @@ func setUp() (*Handlers, *graph, *translator, cache) {
 }
 
 func ask(h *Handlers, body string, viewer *entities.Viewer) *httptest.ResponseRecorder {
+	return call(h.Translations.Translate, http.MethodPost, "/translations", body, viewer)
+}
+
+func call(route echo.HandlerFunc, method, target, body string, viewer *entities.Viewer) *httptest.ResponseRecorder {
 	e := echo.New()
 	e.Validator = validators.NewRequestValidator(validator.New())
-	req := httptest.NewRequest(http.MethodPost, "/translations", strings.NewReader(body))
+	req := httptest.NewRequest(method, target, strings.NewReader(body))
 	req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
 	rec := httptest.NewRecorder()
 	c := e.NewContext(req, rec)
 	if viewer != nil {
 		c.Set(libs_constants.ViewerContextKey, viewer)
 	}
-	h.Translations.Translate(c)
+	route(c)
 	return rec
 }
 
@@ -213,7 +255,7 @@ func TestRefusals(t *testing.T) {
 		}(), http.StatusNotFound, ""},
 		{"no such post", `{"post_id":99,"language":"en"}`, signedIn(), http.StatusNotFound, ""},
 		{"not a language", `{"post_id":1,"language":"english"}`, signedIn(), http.StatusBadRequest, "language_invalid"},
-		{"a post with no language", `{"post_id":3,"language":"en"}`, signedIn(), http.StatusUnprocessableEntity, "language_unknown"},
+		{"a post whose language cannot be told", `{"post_id":5,"language":"en"}`, signedIn(), http.StatusUnprocessableEntity, "language_unknown"},
 		{"the same language", `{"post_id":1,"language":"fr-CA"}`, signedIn(), http.StatusUnprocessableEntity, "same_language"},
 		{"a pair nobody has", `{"post_id":1,"language":"de"}`, signedIn(), http.StatusUnprocessableEntity, "pair_unsupported"},
 		{"no scope", `{"post_id":1,"language":"en"}`, func() *entities.Viewer {

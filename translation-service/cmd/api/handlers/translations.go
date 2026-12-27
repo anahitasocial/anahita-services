@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -70,7 +71,8 @@ type Translation struct {
 	PostID int64 `json:"post_id"`
 	// The language it is in now, as it was asked for.
 	Language string `json:"language"`
-	// The language the post is written in, as its author said.
+	// The language the post is written in, as its author said, or as
+	// detected where they did not.
 	From string `json:"from"`
 	// What translated it: `bergamot` or `deepl`, to be said under it.
 	Provider string `json:"provider"`
@@ -92,19 +94,12 @@ type AltText struct {
 
 // Translate answers with a post in the language asked for.
 func (h *translationsHandler) Translate(c echo.Context) error {
-	viewer := getViewer(c)
-	if viewer == nil || !viewer.Authenticated || viewer.ID <= 0 {
-		return c.NoContent(http.StatusUnauthorized)
+	viewer, status := whoAsks(c)
+	if status != 0 {
+		return c.NoContent(status)
 	}
-	if !viewer.HasScope(libs_constants.OAuthScopeMediaRead) {
-		return c.NoContent(http.StatusForbidden)
-	}
-
 	req := &TranslateRequest{}
-	if err := c.Bind(req); err != nil {
-		return c.NoContent(http.StatusBadRequest)
-	}
-	if err := c.Validate(req); err != nil {
+	if err := c.Bind(req); err != nil || c.Validate(req) != nil {
 		return c.NoContent(http.StatusBadRequest)
 	}
 	to, ok := language.Normalize(req.Language)
@@ -121,44 +116,135 @@ func (h *translationsHandler) Translate(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 
-	from := post.Language
-	if from == "" || from == language.Undetermined {
-		return refuse(c, http.StatusUnprocessableEntity, "language_unknown",
-			"The post does not say which language it is in.")
-	}
-	if providers.Base(from) == providers.Base(to) {
-		return refuse(c, http.StatusUnprocessableEntity, "same_language",
-			"The post is in that language already.")
+	from, refused := h.fromTo(c, post, to)
+	if refused != nil {
+		return refused()
 	}
 
 	key := fmt.Sprintf("translation:%d:%d:%d:%s", keptVersion, post.ID, post.UpdatedAt.Unix(), to)
-	if found, ok, _ := h.Cache.Get(key); ok {
-		translation := &Translation{}
-		if json.Unmarshal([]byte(found), translation) == nil {
-			return c.JSON(http.StatusOK, translation)
-		}
+	translation := &Translation{}
+	if h.found(key, translation) {
+		return c.JSON(http.StatusOK, translation)
 	}
-
 	if ratelimit.Exceeded(h.Limiter, "translate", fmt.Sprint(viewer.ID), translateLimit) {
 		return c.NoContent(http.StatusTooManyRequests)
 	}
 
-	translation, err := h.translate(c, post, from, to)
-	switch {
-	case errors.Is(err, providers.ErrPair):
-		return refuse(c, http.StatusUnprocessableEntity, "pair_unsupported",
-			"No translator here can translate this post into that language.")
-	case err != nil:
-		return refuse(c, http.StatusServiceUnavailable, "unavailable",
-			"Translation is not available now. Try again later.")
+	translation, err = h.translate(c, post, from, to)
+	if err != nil {
+		return failed(c, err)
 	}
+	h.keep(key, translation)
+	return c.JSON(http.StatusOK, translation)
+}
 
-	if stored, err := json.Marshal(translation); err == nil {
-		if err := h.Cache.Set(key, string(stored), kept); err != nil {
-			log.Println("translation: could not keep a translation:", err)
+// whoAsks is who asks, or what to answer them: 401 for nobody signed in,
+// 403 for a token that may not read posts and profiles.
+func whoAsks(c echo.Context) (*entities.Viewer, int) {
+	viewer := getViewer(c)
+	if viewer == nil || !viewer.Authenticated || viewer.ID <= 0 {
+		return nil, http.StatusUnauthorized
+	}
+	if !viewer.HasScope(libs_constants.OAuthScopeMediaRead) {
+		return nil, http.StatusForbidden
+	}
+	return viewer, 0
+}
+
+// fromTo is the language a post's or a profile's words are in, or the
+// refusal to send: none known, or the one asked for.
+func (h *translationsHandler) fromTo(c echo.Context, node *entities.AnahitaNode, to string) (string, func() error) {
+	from := h.languageOf(c.Request().Context(), node)
+	if from == "" {
+		return "", func() error {
+			return refuse(c, http.StatusUnprocessableEntity, "language_unknown",
+				"Which language it is in is not known.")
 		}
 	}
-	return c.JSON(http.StatusOK, translation)
+	if providers.Base(from) == providers.Base(to) {
+		return "", func() error {
+			return refuse(c, http.StatusUnprocessableEntity, "same_language",
+				"It is in that language already.")
+		}
+	}
+	return from, nil
+}
+
+// failed is the answer to a translation that could not be made.
+func failed(c echo.Context, err error) error {
+	if errors.Is(err, providers.ErrPair) {
+		return refuse(c, http.StatusUnprocessableEntity, "pair_unsupported",
+			"No translator here can translate it into that language.")
+	}
+	return refuse(c, http.StatusServiceUnavailable, "unavailable",
+		"Translation is not available now. Try again later.")
+}
+
+// found reads a translation kept under key into into, if there is one.
+func (h *translationsHandler) found(key string, into any) bool {
+	kept, ok, _ := h.Cache.Get(key)
+	return ok && json.Unmarshal([]byte(kept), into) == nil
+}
+
+// keep keeps a translation made, for whoever asks next.
+func (h *translationsHandler) keep(key string, translation any) {
+	stored, err := json.Marshal(translation)
+	if err != nil {
+		return
+	}
+	if err := h.Cache.Set(key, string(stored), kept); err != nil {
+		log.Println("translation: could not keep a translation:", err)
+	}
+}
+
+// languageOf is the language a node's words are in (plans/
+// profile-translation.md): a post's, the one its author gave it, and else
+// the one detected; a profile's, the one detected, and else its owner's
+// own, for they may write about themselves in another. "" where neither is
+// known. What is detected is kept as long as a translation, by the node and
+// when it was last changed.
+func (h *translationsHandler) languageOf(ctx context.Context, node *entities.AnahitaNode) string {
+	own := node.Language
+	if own == language.Undetermined {
+		own = ""
+	}
+	profile := strings.HasPrefix(node.Type, libs_constants.NodeActorPrefixEntityType)
+	if !profile && own != "" {
+		return own
+	}
+
+	key := fmt.Sprintf("translation:language:%d:%d:%d", keptVersion, node.ID, node.UpdatedAt.Unix())
+	detected, ok, _ := h.Cache.Get(key)
+	if !ok {
+		among := h.Translator.Languages(ctx).From
+		detected = h.Detector.Language(wordsOf(node), among)
+		// Kept only when there was something to choose from: a provider
+		// whose catalogue could not be read says no languages for now.
+		if len(among) > 1 {
+			stored := detected
+			if stored == "" {
+				stored = language.Undetermined
+			}
+			if err := h.Cache.Set(key, stored, kept); err != nil {
+				log.Println("translation: could not keep a language:", err)
+			}
+		}
+	}
+	if detected != "" && detected != language.Undetermined {
+		return detected
+	}
+	return own
+}
+
+// wordsOf is what a node's language is told from: its words as a translator
+// is given them, with what is set aside (addresses, mentions, hashtags)
+// marked, and a title somebody wrote.
+func wordsOf(node *entities.AnahitaNode) []string {
+	var texts []string
+	if titled[node.Type] {
+		texts = append(texts, pieces.Plain(node.Name).Texts...)
+	}
+	return append(texts, pieces.Markdown(node.Body).Texts...)
 }
 
 // translate sends every field of the post in one call.

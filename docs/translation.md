@@ -1,16 +1,18 @@
-# Translating posts
+# Translating posts and profiles
 
-Stays on this server, with Bergamot; a public post may be sent to DeepL
-where the server uses it.
+Stays on this server, with Bergamot; a public post or profile may be sent
+to DeepL where the server uses it.
 
 A post in another language can be read in the reader's own: its words, the
 title of an article, a topic, a collection or a timeline, and a photo's
-descriptions of its pictures. The server translates it, so the web app, the
+descriptions of its pictures. So can a profile's About text: a person's, a
+group's, an event's or a channel's. The server translates it, so the web app, the
 command-line client and a mobile app all have it from one request, and a
 translation is made once for everybody who asks for it.
 
 Its routes are in the API reference: [translation-service](api/index.html#translation-service).
-Why it is built this way is in the plan, [Translating posts](plans/done/translation.md).
+Why it is built this way is in the plans, [Translating posts](plans/done/translation.md)
+and [Translating profiles](plans/done/profile-translation.md).
 
 ## Contents
 
@@ -18,12 +20,13 @@ Why it is built this way is in the plan, [Translating posts](plans/done/translat
 2. [Which posts go where](#which-posts-go-where)
 3. [Endpoints](#endpoints)
 4. [A post's own words only](#a-posts-own-words-only)
-5. [Kept, and limited](#kept-and-limited)
-6. [How Bergamot runs](#how-bergamot-runs)
-7. [Settings](#settings)
-8. [Running it, and not running it](#running-it-and-not-running-it)
-9. [Where the code is](#where-the-code-is)
-10. [What is not built](#what-is-not-built)
+5. [Detecting a language](#detecting-a-language)
+6. [Kept, and limited](#kept-and-limited)
+7. [How Bergamot runs](#how-bergamot-runs)
+8. [Settings](#settings)
+9. [Running it, and not running it](#running-it-and-not-running-it)
+10. [Where the code is](#where-the-code-is)
+11. [What is not built](#what-is-not-built)
 
 ## Providers
 
@@ -43,15 +46,22 @@ translated, for the app to say under the translation.
 ## Which posts go where
 
 1. **Only what the reader may read.** A post the reader may not read is
-   answered 404, as one there is none of.
-2. **DeepL gets only what is open to everybody:** a post somebody who is not
-   signed in may read, from this server or from another (the user,
-   2026-12-26). A post for followers, a group's, or any post on a
+   answered 404, as one there is none of; so is a profile they may not see,
+   or see only the name and picture of.
+2. **DeepL gets only what is open to everybody:** a post or a profile
+   somebody who is not signed in may read, from this server or from another
+   (the user, 2026-12-26). A post for followers, a group's, or anything on a
    members-only server (`SITE_READ_ACCESS=registered`) goes to a provider
    that runs on this server alone, or is not translated.
-3. **A post that does not say its language is not translated.** Nothing
-   guesses a post's language ([The language of a post](post-language.md)).
-4. **Not into its own language.** A post in `fr-CA` is not translated into
+3. **A post is in the language its author gave it.** One that says none,
+   as many from other servers do not, is in the language detected, and is
+   not translated where that cannot be told
+   ([Detecting a language](#detecting-a-language)).
+4. **A profile's About text is in the language detected,** and its owner's
+   own where that cannot be told: a profile from another server says none,
+   and somebody here may write about themselves in another language than
+   they post in.
+5. **Not into its own language.** A post in `fr-CA` is not translated into
    `fr`: regions of one language are not translated into each other.
 
 ## Endpoints
@@ -59,10 +69,14 @@ translated, for the app to say under the translation.
 | Method | Path | What it does |
 | --- | --- | --- |
 | `POST` | `/translations` | `{"post_id", "language"}`: the post in that language |
+| `POST` | `/translations/profiles` | `{"profile_id", "language"}`: the profile's About text in that language |
+| `GET` | `/translations/detections?ids=` | The language of each post and profile named, at most 50, where it is known |
 | `GET` | `/translations/languages` | What may be translated here: `from` and `to`, as tags without a region |
 
-Both need somebody signed in. `POST /translations` needs the `media:read`
-scope.
+Each needs somebody signed in, and all but the last the `media:read`
+scope. A client offers Translate under a post or a profile whose language,
+said or detected, is in `from` and is not the reader's, where the reader's
+is in `to`.
 
 A translation:
 
@@ -78,13 +92,32 @@ A translation:
 }
 ```
 
+A profile translated:
+
+```json
+{
+  "profile_id": 179764,
+  "language": "en-CA",
+  "from": "de",
+  "provider": "bergamot",
+  "content": "Its About text, in Markdown as the profile's own is"
+}
+```
+
+The languages of posts and profiles, one the reader may not see or whose
+language is not known left out:
+
+```json
+[{ "id": 179764, "language": "de" }, { "id": 184392, "language": "ja" }]
+```
+
 | Status | `error` | Why |
 | --- | --- | --- |
 | 400 | `language_invalid` | The language asked for is not a language tag |
-| 404 | | No such post, or the reader may not read it |
-| 422 | `language_unknown` | The post does not say its language |
-| 422 | `same_language` | The post is in that language already |
-| 422 | `pair_unsupported` | No provider here has the two languages, or none may be given this post |
+| 404 | | No such post or profile, or the reader may not read it |
+| 422 | `language_unknown` | Which language it is in cannot be told |
+| 422 | `same_language` | It is in that language already |
+| 422 | `pair_unsupported` | No provider here has the two languages, none may be given it, or it has no words to translate |
 | 429 | | Too many translations asked for lately |
 | 503 | `unavailable` | Every provider that could have failed |
 
@@ -114,15 +147,43 @@ so that no address or mention goes missing. Bergamot puts tags back by
 lining up the words of the two languages, and may end a link or bold a
 word early, more often through English.
 
+## Detecting a language
+
+Bergamot and DeepL translate; they do not tell which language a text is in.
+translation-service does, with lingua-go (`translation-service/detect`), for
+a profile's About text and a post that says no language:
+
+1. **Among the languages this server translates from,** in lingua-go's low
+   accuracy mode: about 50 MB held, and a millisecond a text. Its high
+   accuracy mode holds 900 MB for the same languages.
+2. **Only when sure:** 0.95 or more, from 8 letters, and 3 words where it is
+   written in the Latin alphabet. "Hi!", "Moin" and "Vancouver, BC" could be
+   many languages; a few Chinese characters alone, Japanese as well as
+   Chinese.
+3. **Never Latin or Esperanto:** lingua-go takes much short English for
+   them, and few write in them. A post its author says is in one is still
+   translated.
+4. **Never kept on the post or the profile.** It only decides whether
+   Translate is offered: it hides nothing, and changes no feed
+   ([The language of a post](post-language.md)).
+
+Measured on 400 About texts from other servers, nearly all in English, about
+one in a hundred is told wrong: short English taken for another language,
+under which Translate is then offered. Most short texts in other languages
+are told, and a few are not.
+
 ## Kept, and limited
 
-- **Kept 30 days** in Valkey, by post, the time the post was last changed,
-  and language. A post that is changed is translated again; one that is
-  not is never translated twice in that time, whoever asks.
-- **20 translations a minute** for each person. One kept already is not
-  counted.
-- **Every field of a post in one call** to the provider, up to 50 texts in
-  each request to DeepL.
+1. **Kept 30 days** in Valkey, by post or profile, the time it was last
+   changed, and language. One that is changed is translated again; one that
+   is not is never translated twice in that time, whoever asks. The language
+   detected is kept as long, by the same.
+2. **20 translations a minute** for each person, posts and profiles
+   together. One kept already is not counted.
+3. **60 requests for languages a minute** for each person: a page of a list
+   is one.
+4. **Every field of a post in one call** to the provider, up to 50 texts in
+   each request to DeepL.
 
 ## How Bergamot runs
 
@@ -197,7 +258,8 @@ translated on its own page, not in a list.
 With Docker Compose, Bergamot runs as it comes; put `DEEPL_API_KEY` in
 `.env` for DeepL too. On Kubernetes, put `TRANSLATION_PROVIDERS` in
 `config.env`, and `DEEPL_API_KEY` in `secrets.env` for DeepL, then apply.
-Give the node room for Bergamot's memory, about 700 MB.
+Give the node room for Bergamot's memory, about 700 MB, and 50 MB more for
+detecting languages.
 
 It needs no database and no queue; it reads posts from the graph, keeps
 translations in Valkey, and goes out to Mozilla for Bergamot's files and to
@@ -207,7 +269,9 @@ DeepL. A new pod fetches the models it needs again.
 
 | Part | Where |
 | --- | --- |
-| The two routes | `translation-service/cmd/api/handlers/translations.go` |
+| Translating a post, and the languages | `translation-service/cmd/api/handlers/translations.go` |
+| Translating a profile, and the languages detected | `translation-service/cmd/api/handlers/profiles.go` |
+| Detecting a language | `translation-service/detect/detect.go` |
 | Providers, the order they are tried, and what they offer | `translation-service/providers/provider.go` |
 | DeepL | `translation-service/providers/deepl.go` |
 | Bergamot: the catalogue, the files kept, the helpers | `translation-service/providers/bergamot.go` |

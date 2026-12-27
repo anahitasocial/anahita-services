@@ -12,6 +12,16 @@ Releases before v1.0.17 are described on GitHub, under
 
 ## Embryo
 
+### Added
+
+- translation-service translates a profile's About text,
+  `POST /translations/profiles`, as it does a post.
+- translation-service detects the language of a profile's About text, and
+  of a post that says none, with lingua-go, among the languages it
+  translates from and only when sure; `GET /translations/detections` gives
+  the language of up to 50 posts and profiles at once. What is detected is
+  kept apart from the post, and only decides whether Translate is offered.
+
 ### Fixed
 
 - Bergamot takes Mozilla's desktop models where the catalogue keeps one

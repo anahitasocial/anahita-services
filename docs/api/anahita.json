@@ -10433,6 +10433,25 @@
         ],
         "type": "object"
       },
+      "translation.Detection": {
+        "description": "Detection is the language a post's or a profile's words are in.",
+        "properties": {
+          "id": {
+            "description": "The post or the profile.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "language": {
+            "description": "Its language, as a language tag without a region: `de`, `ja`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "language"
+        ],
+        "type": "object"
+      },
       "translation.Languages": {
         "description": "Languages are what a provider translates from and into. Any of From into any of To, other than a language into itself.",
         "properties": {
@@ -10463,6 +10482,40 @@
         ],
         "type": "object"
       },
+      "translation.ProfileTranslation": {
+        "description": "ProfileTranslation is a profile's About text in another language.",
+        "properties": {
+          "content": {
+            "description": "The About text, in Markdown as the profile's own is.",
+            "type": "string"
+          },
+          "from": {
+            "description": "The language its About text is in, as detected, or its owner's own.",
+            "type": "string"
+          },
+          "language": {
+            "description": "The language it is in now, as it was asked for.",
+            "type": "string"
+          },
+          "profile_id": {
+            "description": "The profile translated.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "provider": {
+            "description": "What translated it: `bergamot` or `deepl`, to be said under it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile_id",
+          "language",
+          "from",
+          "provider",
+          "content"
+        ],
+        "type": "object"
+      },
       "translation.Translation": {
         "description": "Translation is a post in another language. A field the post does not have is left out.",
         "properties": {
@@ -10478,7 +10531,7 @@
             "type": "string"
           },
           "from": {
-            "description": "The language the post is written in, as its author said.",
+            "description": "The language the post is written in, as its author said, or as detected where they did not.",
             "type": "string"
           },
           "language": {
@@ -55720,6 +55773,64 @@
         "x-viewer": "signed_in"
       }
     },
+    "/translations/detections": {
+      "get": {
+        "description": "The language each post and profile asked about is in, where it is known: a post's as its author gave it, or detected where they did not; a profile's About text as detected, or its owner's own. A client offers Translate under one whose language is in `from` of Languages and is not the reader's. One the reader may not see, or whose language is not known, is left out.\n\nWho may call it: somebody signed in, with a token that carries `media:read`.",
+        "operationId": "getTranslationsDetections",
+        "parameters": [
+          {
+            "description": "Their ids, separated by commas: at most 50.",
+            "in": "query",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "maxLength": 1000,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/translation.Detection"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "an id is not a number, or there are more than 50"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "429": {
+            "description": "the reader has asked about too many lately"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:read"
+            ]
+          }
+        ],
+        "summary": "Languages of posts and profiles",
+        "tags": [
+          "translation-service"
+        ],
+        "x-handler": "translation/cmd/api/handlers.(*translationsHandler).BrowseDetections",
+        "x-viewer": "signed_in"
+      }
+    },
     "/translations/languages": {
       "get": {
         "description": "What may be translated here: from any language of `from` into any of `to`, other than a language into itself. A client offers Translate under a post in one of `from`, for a reader whose language is in `to`.\n\nWho may call it: somebody signed in.",
@@ -55749,6 +55860,106 @@
           "translation-service"
         ],
         "x-handler": "translation/cmd/api/handlers.(*translationsHandler).Languages",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/translations/profiles": {
+      "post": {
+        "description": "Its About text: a person's, a group's, an event's or a channel's, from here or from another server. Its language is detected, and is its owner's own where it cannot be told; a profile that is not open to everybody is translated only by a translator the server runs itself.\n\nWho may call it: somebody signed in, with a token that carries `media:read`.",
+        "operationId": "postTranslationsProfiles",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "language": {
+                    "description": "The language wanted, as a language tag: `en`, `fr-CA`, `pt-BR`.",
+                    "maxLength": 12,
+                    "type": "string"
+                  },
+                  "profile_id": {
+                    "description": "The profile: a person, a group, an event or a channel, from here or from another server.",
+                    "format": "int64",
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "profile_id",
+                  "language"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/translation.ProfileTranslation"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`language_invalid`"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such profile, or the reader may not see it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`language_unknown`, which language it is in cannot be told; `same_language`; or `pair_unsupported`, no translator here has the two languages, or it has no About text"
+          },
+          "429": {
+            "description": "the reader has asked for too many lately"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`unavailable`, every translator that could have failed"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "media:read"
+            ]
+          }
+        ],
+        "summary": "Translate a profile",
+        "tags": [
+          "translation-service"
+        ],
+        "x-handler": "translation/cmd/api/handlers.(*translationsHandler).TranslateProfile",
         "x-viewer": "signed_in"
       }
     },

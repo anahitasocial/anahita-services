@@ -8,6 +8,7 @@ import (
 	"translation/cmd/api/handlers"
 	"translation/config"
 	"translation/data/services"
+	"translation/detect"
 	"translation/providers"
 
 	"anahita-libs/constants"
@@ -59,6 +60,7 @@ func main() {
 		Config:      config,
 		Srv:         services.NewServices(config),
 		Translator:  chain,
+		Detector:    &detect.Detector{},
 		Cache:       cache,
 		Limiter:     sessions.NewSession(config),
 		MembersOnly: policy.MembersOnly(),
