@@ -1,6 +1,6 @@
 module github.com/anahitasocial/anahita-services
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/gabriel-vasile/mimetype v1.4.13 // indirect

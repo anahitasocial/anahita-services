@@ -19,6 +19,11 @@ Releases before v1.0.17 are described on GitHub, under
   address, every path stays under `BERGAMOT_DIR`, a file is streamed to
   disk and refused past 256 MB packed or 512 MB unpacked, and what is kept
   is readable by the service alone.
+- Every image is built with Go 1.27.5, for seven advisories in Go's own
+  `net/http`, `mime/multipart` and `encoding/json`; every module takes
+  `golang.org/x/net` v0.64.0 for two of them.
+- translation-service takes `klauspost/compress` v1.21.0: a crafted zstd
+  file could stop the service (GHSA-fpmh-frq8-7rj8).
 
 ## v1.24.0 Birth, 2026-12-26
 
