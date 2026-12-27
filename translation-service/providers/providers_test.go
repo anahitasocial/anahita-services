@@ -175,3 +175,13 @@ func TestTheKeySaysWhichAddress(t *testing.T) {
 		t.Fatal("a free key goes to the free address, a paid one to the other")
 	}
 }
+
+func TestLocalLanguagesLeaveOthersOut(t *testing.T) {
+	here := &stub{name: "bergamot", local: true, languages: Languages{From: []string{"fr"}, To: []string{"en"}}}
+	there := &stub{name: "deepl", languages: Languages{From: []string{"de", "fr"}, To: []string{"en", "es"}}}
+	got := NewChain(there, here).LocalLanguages(context.Background())
+	want := Languages{From: []string{"fr"}, To: []string{"en"}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v, want %+v", got, want)
+	}
+}

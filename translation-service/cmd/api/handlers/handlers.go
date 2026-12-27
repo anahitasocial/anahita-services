@@ -18,6 +18,7 @@ import (
 // Translator is what translates: providers.Chain; a test has another.
 type Translator interface {
 	Languages(ctx context.Context) providers.Languages
+	LocalLanguages(ctx context.Context) providers.Languages
 	Translate(ctx context.Context, texts []string, from, to string, open bool) (providers.Translated, error)
 }
 
@@ -48,11 +49,13 @@ type Env struct {
 
 type Handlers struct {
 	Translations *translationsHandler
+	Internal     *InternalHandler
 }
 
 func NewHandlers(env *Env) *Handlers {
 	return &Handlers{
 		Translations: &translationsHandler{env},
+		Internal:     &InternalHandler{env},
 	}
 }
 

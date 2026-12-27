@@ -8171,6 +8171,10 @@
           "keep": {
             "type": "boolean"
           },
+          "language": {
+            "description": "The language its words are in, as a language tag without a region, where the server can tell for sure and translates from it: somebody else's message alone. An app offers Translate under one in another language than the reader's (`private` of GET /translations/languages).",
+            "type": "string"
+          },
           "notice": {
             "description": "A notice the chat shows in place of words, in the name of whoever did it: `group_asked`, an admin asked to make it a group, with `keep`, whether its messages are kept; `group_stopped`, somebody stopped it.",
             "type": "string"
@@ -8201,6 +8205,39 @@
           "author_id",
           "text",
           "created_at"
+        ],
+        "type": "object"
+      },
+      "message.MessageTranslation": {
+        "description": "MessageTranslation is a message's words in another language.",
+        "properties": {
+          "from": {
+            "description": "The language it was written in, as detected.",
+            "type": "string"
+          },
+          "language": {
+            "description": "The language it is in now, as it was asked for.",
+            "type": "string"
+          },
+          "message_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "provider": {
+            "description": "What translated it: `bergamot`.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Its words, translated; a mention, a hashtag and a link's address as they were.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "language",
+          "from",
+          "provider",
+          "text"
         ],
         "type": "object"
       },
@@ -10479,6 +10516,40 @@
         "required": [
           "from",
           "to"
+        ],
+        "type": "object"
+      },
+      "translation.LanguagesAnswer": {
+        "description": "LanguagesAnswer is what may be translated here.",
+        "properties": {
+          "from": {
+            "description": "Any of these into any of To, but a language into itself.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "private": {
+            "$ref": "#/components/schemas/translation.Languages",
+            "description": "What a provider that runs on this server translates: a message is translated only by one, and a client offers Translate under a message by these."
+          },
+          "to": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "private"
         ],
         "type": "object"
       },
@@ -35862,6 +35933,114 @@
         "x-viewer": "signed_in"
       }
     },
+    "/messages/chats/{id}/messages/{message_id}/translation": {
+      "post": {
+        "description": "Its words, in the language asked for, by a translator the server runs itself, never one elsewhere, for a message is private; nothing of it is kept. Its language is detected. Somebody's in the chat may ask, of a message they read. A server that does not run translation-service answers 503.\n\nWho may call it: somebody signed in, with a token that carries `messages:read`.",
+        "operationId": "postMessagesChatsByIdMessagesByMessageIdTranslation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "language": {
+                    "description": "The language wanted, as a language tag: `en`, `fr-CA`. The web app asks in its own language.",
+                    "maxLength": 12,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "language"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.MessageTranslation"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such message in a chat the viewer reads"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`language_unknown`, which language it is in cannot be told; `same_language`; or `pair_unsupported`, no translator here has the two languages, or it has no words"
+          },
+          "429": {
+            "description": "the reader has asked for too many lately"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`unavailable`, translation cannot be had now"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:read"
+            ]
+          }
+        ],
+        "summary": "Translate a message",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*MessageHandler).Translate",
+        "x-viewer": "signed_in"
+      }
+    },
     "/messages/chats/{id}/read": {
       "post": {
         "description": "As far as a message. The viewer's alone: nobody else is told.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
@@ -55833,14 +56012,14 @@
     },
     "/translations/languages": {
       "get": {
-        "description": "What may be translated here: from any language of `from` into any of `to`, other than a language into itself. A client offers Translate under a post in one of `from`, for a reader whose language is in `to`.\n\nWho may call it: somebody signed in.",
+        "description": "What may be translated here: from any language of `from` into any of `to`, other than a language into itself. A client offers Translate under a post in one of `from`, for a reader whose language is in `to`; under a message by `private`, what a translator the server runs itself has, for a message goes to no other.\n\nWho may call it: somebody signed in.",
         "operationId": "getTranslationsLanguages",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/translation.Languages"
+                  "$ref": "#/components/schemas/translation.LanguagesAnswer"
                 }
               }
             },

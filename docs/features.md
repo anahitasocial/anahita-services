@@ -71,8 +71,8 @@ is gathered at the end, [for planning](#not-built).
 | Long-form articles | yes | Articles, and topics |
 | Hashtags | yes | [Hashtags and locations](hashtags.md) |
 | Link previews | yes | [Link previews](link-previews.md) |
-| Translate posts | yes | Translate under a post, a reply or a feed's card in another language, by Bergamot, run by the server, and DeepL with a key for public posts ([Translating posts and profiles](translation.md)) |
-| Translate profiles | yes | Translate under a profile's About text, on its page and its card, its language detected ([Translating posts and profiles](translation.md)) |
+| Translate posts | yes | Translate under a post, a reply or a feed's card in another language, by Bergamot, run by the server, and DeepL with a key for public posts ([Translation](translation.md)) |
+| Translate profiles | yes | Translate under a profile's About text, on its page and its card, its language detected ([Translation](translation.md)) |
 
 ## Media
 

@@ -137,6 +137,27 @@ func (c *Chain) Languages(ctx context.Context) Languages {
 	return all
 }
 
+// LocalLanguages is what the providers that run on this server may
+// translate, together: a private message, or anything not open to
+// everybody, goes to them alone.
+func (c *Chain) LocalLanguages(ctx context.Context) Languages {
+	var all Languages
+	for _, p := range c.providers {
+		if !p.Local() {
+			continue
+		}
+		languages, ok := c.languagesOf(ctx, p)
+		if !ok {
+			continue
+		}
+		all.From = union(all.From, languages.From)
+		all.To = union(all.To, languages.To)
+	}
+	slices.Sort(all.From)
+	slices.Sort(all.To)
+	return all
+}
+
 // Translated is a chain's answer: the translations, and which provider made
 // them.
 type Translated struct {

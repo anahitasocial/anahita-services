@@ -328,12 +328,14 @@ five, under Profiles.
    7. [Reading, leaving and deleting](messages.md#reading-leaving-and-deleting)
    8. [Mentions](messages.md#mentions)
    9. [Blocks](messages.md#blocks)
-   10. [Reports](messages.md#reports)
-   11. [Downloads and purging](messages.md#downloads-and-purging)
-   12. [A server without messages](messages.md#a-server-without-messages)
-   13. [Limits and settings](messages.md#limits-and-settings)
-   14. [Where the code is](messages.md#where-the-code-is)
-   12. [Where the code is](messages.md#where-the-code-is)
+   10. [Translating](messages.md#translating)
+   11. [Reports](messages.md#reports)
+   12. [Downloads and purging](messages.md#downloads-and-purging)
+   13. [The fediverse](messages.md#the-fediverse)
+   14. [Bluesky](messages.md#bluesky)
+   15. [A server without messages](messages.md#a-server-without-messages)
+   16. [Limits and settings](messages.md#limits-and-settings)
+   17. [Where the code is](messages.md#where-the-code-is)
 
 ### Posts
 
@@ -397,18 +399,19 @@ five, under Profiles.
    9. [Cards in long writing](link-previews.md#cards-in-long-writing)
    10. [Where the code is](link-previews.md#where-the-code-is)
    11. [What is not built](link-previews.md#what-is-not-built)
-6. [Translating posts and profiles](translation.md) — a post or a profile's About text in the reader's language: the providers, which may go to DeepL, a post's own words only, and a language detected
+6. [Translation](translation.md) — a post, a profile's About text or a message in the reader's language: the providers, which may go to DeepL, a post's own words only, a language detected, and messages
    1. [Providers](translation.md#providers)
    2. [Which posts go where](translation.md#which-posts-go-where)
    3. [Endpoints](translation.md#endpoints)
    4. [A post's own words only](translation.md#a-posts-own-words-only)
    5. [Detecting a language](translation.md#detecting-a-language)
-   6. [Kept, and limited](translation.md#kept-and-limited)
-   7. [How Bergamot runs](translation.md#how-bergamot-runs)
-   8. [Settings](translation.md#settings)
-   9. [Running it, and not running it](translation.md#running-it-and-not-running-it)
-   10. [Where the code is](translation.md#where-the-code-is)
-   11. [What is not built](translation.md#what-is-not-built)
+   6. [Messages](translation.md#messages)
+   7. [Kept, and limited](translation.md#kept-and-limited)
+   8. [How Bergamot runs](translation.md#how-bergamot-runs)
+   9. [Settings](translation.md#settings)
+   10. [Running it, and not running it](translation.md#running-it-and-not-running-it)
+   11. [Where the code is](translation.md#where-the-code-is)
+   12. [What is not built](translation.md#what-is-not-built)
 7. [Hashtags and locations](hashtags.md) — how a post gets its hashtags, at most ten hashtags and five locations, and the hashtags offered while writing
    1. [How a post gets its hashtags](hashtags.md#how-a-post-gets-its-hashtags)
    2. [At most ten hashtags](hashtags.md#at-most-ten-hashtags)
@@ -595,7 +598,8 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
-| [Translating profiles](plans/done/profile-translation.md) | row 255 | done 2026-12-27: a profile's About text translated as a post is, under it on its page and its card; the language of a profile, and of a post that says none, detected with lingua-go and kept apart from it ([Translating posts and profiles](translation.md)) |
+| [Translating messages](plans/done/message-translation.md) | row 254 | done 2026-12-27: a message translated for somebody in its chat, by a translator the server runs itself, never DeepL, nothing kept; its language detected as an About text's; chats encrypted end to end would be translated on the device ([Translation](translation.md#messages)) |
+| [Translating profiles](plans/done/profile-translation.md) | row 255 | done 2026-12-27: a profile's About text translated as a post is, under it on its page and its card; the language of a profile, and of a post that says none, detected with lingua-go and kept apart from it ([Translation](translation.md)) |
 | [Translating posts](plans/done/translation.md) | row 62 | done 2026-12-27: `translation-service`, with Bergamot, Mozilla's engine run by the server through a Node helper with no key, and DeepL with one, given only what anybody may read; translations kept 30 days; Translate and Show original in the web app; tried on the development stack and on k3d. The recipes take it with the first release that has it ([Translating posts](translation.md)) |
 | [Messages over TLS inside the cluster](plans/done/tls-to-the-gateway.md) | row 248 | done 2026-12-26, released in v1.23.0: the ingress controller reaches the gateway, and the gateway message-service, over mutual TLS with the installation's authority, Traefik and ingress-nginx alike; `GATEWAY_TLS`; tried on the development stack, on k3d and on banu.io |
 | [Direct messages, and being found on the fediverse](plans/done/direct-messages.md) | 123 | done 2026-12-26, released in v1.20.0 to v1.22.1: found on FediDB and its questions answered; a message-service of its own, each chat a group in waiting, with admins, an invite link and becoming a group; every message kept encrypted under its chat's key, sealed under this server's; private mentions with the fediverse and Bluesky's chat through each person's own account, one network for each chat; reactions both ways; people in a chat suggested to each other, the chat never the reason. Encrypted end to end after the mobile app (row 138); chats that mix the networks are row 230; Sup and Germ left out |

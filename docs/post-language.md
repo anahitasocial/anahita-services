@@ -28,7 +28,7 @@ The routes that take a language are in the API reference: [text-service](api/ind
    tagged with theirs.
 3. **Custom feeds** can keep to posts in one language.
 4. **Translation,** which needs to know what it is translating from
-   ([Translating posts and profiles](translation.md)).
+   ([Translation](translation.md)).
 
 The author chooses. **Nothing tags a post with a guessed language.** A post
 whose author did not say has none, and that is deliberate: other servers show

@@ -10,6 +10,26 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- A message is translated for somebody in its chat,
+  `POST /messages/chats/{id}/messages/{message_id}/translation`, by a
+  translator the server runs itself, never DeepL, and nothing of it is
+  kept. message-service asks translation-service on port 8443, and sends
+  the language of the others' messages with them (`language`), as
+  translation-service detects it. `GET /translations/languages` says what
+  a translator run here has, under `private`.
+
+### Upgrading
+
+- translation-service has a certificate of its own,
+  `anahita-grpc-translation`, which cert-manager makes on `make apply`, and
+  answers on port 8443. In development, `make up` makes the development
+  certificate again, with translation-service on it: restart every service
+  after it.
+
 ## v1.25.0 Birth, 2026-12-26
 
 ### Added

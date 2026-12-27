@@ -89,6 +89,11 @@ func (t *translator) Languages(context.Context) providers.Languages {
 	return providers.Languages{From: []string{"de", "fr"}, To: []string{"en"}}
 }
 
+// LocalLanguages: the fake's provider runs here.
+func (t *translator) LocalLanguages(ctx context.Context) providers.Languages {
+	return t.Languages(ctx)
+}
+
 func (t *translator) Translate(_ context.Context, texts []string, from, to string, open bool) (providers.Translated, error) {
 	t.asked++
 	t.open = open

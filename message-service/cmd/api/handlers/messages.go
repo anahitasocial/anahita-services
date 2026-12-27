@@ -60,6 +60,7 @@ func (h *MessageHandler) Browse(c echo.Context) error {
 		}
 	}
 	h.decorate(ctx, chat, viewer, data)
+	h.addLanguages(ctx, viewer, data)
 	return c.JSON(http.StatusOK, MessagesResponse{Data: data, HasMore: more})
 }
 

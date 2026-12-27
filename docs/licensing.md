@@ -11,7 +11,7 @@ anybody can build on it, in any language, under any licence.
 | The examples in `examples/`, made to be copied | Apache License 2.0 | [`examples/LICENSE`](../examples/LICENSE) |
 | The API reference, `docs/api`, so that a client made from it may be under any licence | Apache License 2.0 | [`docs/api/LICENSE`](api/LICENSE) |
 | The documentation: `docs/` but for `docs/api`, and the Markdown files at the top | Creative Commons Attribution 4.0 (`CC-BY-4.0`); the commands, settings and code in it also under Apache 2.0 | [`LICENSE-DOCS`](../LICENSE-DOCS) |
-| Mozilla's translation engine glue, `translation-service/bergamot/bergamot-translator.js`, unchanged; the engine and models each server fetches from Mozilla are under the same licence ([Translating posts and profiles](translation.md)) | Mozilla Public License 2.0 (`MPL-2.0`) | [`translation-service/bergamot/LICENSE.bergamot`](../translation-service/bergamot/LICENSE.bergamot) |
+| Mozilla's translation engine glue, `translation-service/bergamot/bergamot-translator.js`, unchanged; the engine and models each server fetches from Mozilla are under the same licence ([Translation](translation.md)) | Mozilla Public License 2.0 (`MPL-2.0`) | [`translation-service/bergamot/LICENSE.bergamot`](../translation-service/bergamot/LICENSE.bergamot) |
 | The web app, [anahita-web](https://github.com/anahitasocial/anahita-web) | MIT | its `LICENSE` |
 | The MCP server for the docs, [anahita-mcp](https://github.com/anahitasocial/anahita-mcp) | MIT | its `LICENSE` |
 | The documentation of anahita-web, anahita-recipes and anahita-mcp | CC BY 4.0; the commands, settings and code in it also under MIT | each one's `LICENSE-DOCS` |

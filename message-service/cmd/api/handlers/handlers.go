@@ -50,6 +50,12 @@ type Env struct {
 	// Sends what is written in a chat on Bluesky there, and says what
 	// else is done in one (bluesky_out.go). None in a test.
 	Bluesky BlueskyChats
+	// Asks translation-service for a message in another language, and
+	// its language (translations.go). None in a test, but its own.
+	Translator Translator
+
+	// Each message's language, as translation-service told it.
+	languages languageMemory
 }
 
 type Handlers struct {

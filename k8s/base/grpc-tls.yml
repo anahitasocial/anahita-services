@@ -219,6 +219,32 @@ spec:
     name: anahita-grpc
     kind: Issuer
 ---
+# translation-service answers message-service on port 8443, with a
+# message's words (anahita-web row 254), and calls the gRPC services: its
+# certificate serves both ways.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: anahita-grpc-translation
+spec:
+  secretName: anahita-grpc-translation
+  commonName: translation-service
+  dnsNames:
+    - translation-service
+    - translation-service.anahita.svc
+    - translation-service.anahita.svc.cluster.local
+  usages:
+    - server auth
+    - client auth
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: anahita-grpc
+    kind: Issuer
+---
 # The gateway answers the ingress controller on port 443, and calls
 # message-service: its certificate serves both ways (anahita-web row 248).
 apiVersion: cert-manager.io/v1

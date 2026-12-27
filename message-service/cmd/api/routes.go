@@ -394,6 +394,23 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusConflict, "the viewer wrote it, in a chat not on Bluesky: delete it instead").
 		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer reads")
 
+	g.POST("/chats/:id/messages/:message_id/translation", h.Message.Translate, canRead).
+		Summary("Translate a message").
+		Describe("Its words, in the language asked for, by a translator the server runs itself, "+
+			"never one elsewhere, for a message is private; nothing of it is kept. Its language "+
+			"is detected. Somebody's in the chat may ask, of a message they read. A server that "+
+			"does not run translation-service answers 503.").
+		Viewer(apidoc.SignedIn).
+		Scope(read).
+		Takes(&handlers.MessageTranslateRequest{}).
+		Sends(http.StatusOK, handlers.MessageTranslation{}).
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{},
+			"`language_unknown`, which language it is in cannot be told; `same_language`; or "+
+				"`pair_unsupported`, no translator here has the two languages, or it has no words").
+		Refuses(http.StatusNotFound, "there is no such message in a chat the viewer reads").
+		Refuses(http.StatusTooManyRequests, "the reader has asked for too many lately").
+		Sends(http.StatusServiceUnavailable, responses.Refusal{}, "`unavailable`, translation cannot be had now")
+
 	g.PUT("/chats/:id/messages/:message_id/reaction", h.Reaction.Add, canWrite).
 		Summary("React to a message").
 		Describe("With one emoji, in place of the one the viewer had: one each. Sealed with the "+

@@ -30,6 +30,10 @@ type Config struct {
 	// atproto-service, told when somebody here has Anahita open, for
 	// their chats on Bluesky to be read often (roadmap row 123, phase 5).
 	AtprotoHost string
+	// translation-service, asked for a message's words in another language
+	// and their language (roadmap row 254). A server that does not run it
+	// answers nothing there, and its messages say no language.
+	TranslationHost string
 }
 
 func NewConfig() *Config {
@@ -41,6 +45,7 @@ func NewConfig() *Config {
 		AwsKmsKeyId:     os.Getenv("AWS_KMS_KEY_ID"),
 		ActivityPubHost: getenv.String("ACTIVITYPUB_INTERNAL_HOST", "activitypub-service"),
 		AtprotoHost:     getenv.String("ATPROTO_INTERNAL_HOST", "atproto-service"),
+		TranslationHost: getenv.String("TRANSLATION_INTERNAL_HOST", "translation-service"),
 	}
 }
 

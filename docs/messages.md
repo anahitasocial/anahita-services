@@ -33,13 +33,14 @@ The routes are in the API reference:
 7. [Reading, leaving and deleting](#reading-leaving-and-deleting)
 8. [Mentions](#mentions)
 9. [Blocks](#blocks)
-10. [Reports](#reports)
-11. [Downloads and purging](#downloads-and-purging)
-12. [The fediverse](#the-fediverse)
-13. [Bluesky](#bluesky)
-14. [A server without messages](#a-server-without-messages)
-15. [Limits and settings](#limits-and-settings)
-16. [Where the code is](#where-the-code-is)
+10. [Translating](#translating)
+11. [Reports](#reports)
+12. [Downloads and purging](#downloads-and-purging)
+13. [The fediverse](#the-fediverse)
+14. [Bluesky](#bluesky)
+15. [A server without messages](#a-server-without-messages)
+16. [Limits and settings](#limits-and-settings)
+17. [Where the code is](#where-the-code-is)
 
 ## Who may message whom
 
@@ -261,7 +262,7 @@ row 248):
 | The ingress controller | The gateway | Mutual TLS, the installation's own authority (`GATEWAY_TLS`) |
 | The gateway | message-service | Mutual TLS, the same authority (`GRPC_TLS`); message-service answers nobody else |
 | message-service | MySQL, Valkey, RabbitMQ | TLS ([Configuration](configuration.md#tls-to-mysql)) |
-| message-service | The other services, on port 8443 | Mutual TLS |
+| message-service | The other services, on port 8443, translation-service too | Mutual TLS |
 | activitypub-service, atproto-service | Other servers | HTTPS |
 
 Events about chats carry ids alone, never words. With `GRPC_TLS` or
@@ -316,6 +317,16 @@ A block either way, or of the server the other is on, stops a chat
 from beginning. In a chat of two it stops anybody writing in it. In
 one of more, what the person blocked writes is left out of what the one who
 blocked reads.
+
+## Translating
+
+Somebody's message in another language than the reader's has Translate
+under it, where the server runs Bergamot: its words are translated on this
+server alone, never by DeepL, and nothing of the translation is kept. Its
+language is detected, not said by its writer, and a short message may have
+none, nor Translate. The quote of a reply is not translated, only the
+reply's own words. How it works is in
+[Translation](translation.md#messages).
 
 ## Reports
 

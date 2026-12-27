@@ -13,7 +13,9 @@
 // person's chats, for their download; and, for messages with the
 // fediverse, activitypub-service and message-service asking each other
 // (row 123, phase 2): whether people here take part in the fediverse, a
-// message to send, and a message from elsewhere to add or take back.
+// message to send, and a message from elsewhere to add or take back; and
+// message-service asking translation-service for a message's words in
+// another language, and their language (row 254).
 //
 // On a port of its own, Port, which the gateway never routes, so nothing
 // from outside reaches it; and with TLS on, as everywhere but development,
@@ -122,6 +124,15 @@ const (
 	// did in a chat on Bluesky that Bluesky keeps for them as well: accept
 	// it, leave it, read it, remove a message from their own view.
 	BlueskyChatActionsPath = "/internal/bluesky-chat-actions"
+	// TranslationsPath is translation-service's: a message's words
+	// translated by a provider the installation runs itself, never one
+	// elsewhere, for a message is private (anahita-web row 254). Nothing
+	// of it is kept.
+	TranslationsPath = "/internal/translations"
+	// LanguagesPath is translation-service's too: the language of some
+	// messages' words, among those a provider the installation runs
+	// itself translates from, where it can be told for sure.
+	LanguagesPath = "/internal/languages"
 	// BlueskyConvosPath is atproto-service's too: whether a person here
 	// may write to somebody on Bluesky, as their account, and the chat of
 	// two between them there, begun when asked to.
@@ -410,6 +421,47 @@ var (
 	// ErrMixed: the messages picked are not all one other person's.
 	ErrMixed = errors.New("not one author")
 )
+
+// TextToTranslate is a message's words, and the language wanted.
+type TextToTranslate struct {
+	Text string `json:"text"`
+	// The language it is in, where it is known; detected otherwise.
+	From string `json:"from,omitempty"`
+	// The language wanted, as a language tag.
+	To string `json:"to"`
+}
+
+// TranslatedText is a message's words in the language asked for.
+type TranslatedText struct {
+	Text string `json:"text"`
+	// The language it was in.
+	From string `json:"from"`
+	// What translated it: `bergamot`.
+	Provider string `json:"provider"`
+}
+
+// TextsToTell are messages' words, whose languages are asked for.
+type TextsToTell struct {
+	Texts []string `json:"texts"`
+}
+
+// ToldLanguages are their languages, in the same order: "" where one
+// cannot be told.
+type ToldLanguages struct {
+	Languages []string `json:"languages"`
+}
+
+// TranslationRefused is a translation that cannot be made: Code is
+// `language_unknown`, `same_language` or `pair_unsupported`, as the
+// installation's own route says it.
+type TranslationRefused struct {
+	Code string
+}
+
+func (e *TranslationRefused) Error() string { return "translation refused: " + e.Code }
+
+// MostToTell is the most texts told in one call.
+const MostToTell = 100
 
 // Serve answers handler on Port, and returns only if it cannot.
 func Serve(handler http.Handler) error {
@@ -934,4 +986,55 @@ func (c *Client) send(ctx context.Context, method, host, path string, query url.
 	default:
 		return fmt.Errorf("%w: %s", ErrFailed, res.Status)
 	}
+}
+
+// Translate asks translation-service, at host, to translate a message's
+// words with a provider the installation runs itself. A refusal is a
+// *TranslationRefused.
+func (c *Client) Translate(ctx context.Context, host string, asked TextToTranslate) (TranslatedText, error) {
+	encoded, err := json.Marshal(asked)
+	if err != nil {
+		return TranslatedText{}, err
+	}
+	address := fmt.Sprintf("%s://%s:%s%s", c.scheme, host, c.port, TranslationsPath)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, address, bytes.NewReader(encoded))
+	if err != nil {
+		return TranslatedText{}, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	res, err := c.http.Do(req)
+	if err != nil {
+		return TranslatedText{}, fmt.Errorf("%w: %v", ErrFailed, err)
+	}
+	defer res.Body.Close()
+
+	switch res.StatusCode {
+	case http.StatusOK:
+		var translated TranslatedText
+		if err := json.NewDecoder(res.Body).Decode(&translated); err != nil {
+			return TranslatedText{}, fmt.Errorf("%w: %v", ErrFailed, err)
+		}
+		return translated, nil
+	case http.StatusUnprocessableEntity:
+		var refusal Refusal
+		_ = json.NewDecoder(res.Body).Decode(&refusal)
+		return TranslatedText{}, &TranslationRefused{Code: refusal.Error}
+	case http.StatusNotFound:
+		return TranslatedText{}, ErrNotFound
+	default:
+		return TranslatedText{}, fmt.Errorf("%w: %s", ErrFailed, res.Status)
+	}
+}
+
+// Languages asks translation-service, at host, the language of each of
+// some messages' words, at most MostToTell: "" where it cannot be told.
+func (c *Client) Languages(ctx context.Context, host string, texts []string) ([]string, error) {
+	var told ToldLanguages
+	if err := c.send(ctx, http.MethodPost, host, LanguagesPath, nil, TextsToTell{Texts: texts}, &told); err != nil {
+		return nil, err
+	}
+	if len(told.Languages) != len(texts) {
+		return nil, fmt.Errorf("%w: %d languages for %d texts", ErrFailed, len(told.Languages), len(texts))
+	}
+	return told.Languages, nil
 }

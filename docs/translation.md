@@ -1,12 +1,12 @@
-# Translating posts and profiles
+# Translation
 
 Stays on this server, with Bergamot; a public post or profile may be sent
-to DeepL where the server uses it.
+to DeepL where the server uses it, a message never.
 
 A post in another language can be read in the reader's own: its words, the
 title of an article, a topic, a collection or a timeline, and a photo's
 descriptions of its pictures. So can a profile's About text: a person's, a
-group's, an event's or a channel's. The server translates it, so the web app, the
+group's, an event's or a channel's, and a message in a chat. The server translates it, so the web app, the
 command-line client and a mobile app all have it from one request, and a
 translation is made once for everybody who asks for it.
 
@@ -21,12 +21,13 @@ and [Translating profiles](plans/done/profile-translation.md).
 3. [Endpoints](#endpoints)
 4. [A post's own words only](#a-posts-own-words-only)
 5. [Detecting a language](#detecting-a-language)
-6. [Kept, and limited](#kept-and-limited)
-7. [How Bergamot runs](#how-bergamot-runs)
-8. [Settings](#settings)
-9. [Running it, and not running it](#running-it-and-not-running-it)
-10. [Where the code is](#where-the-code-is)
-11. [What is not built](#what-is-not-built)
+6. [Messages](#messages)
+7. [Kept, and limited](#kept-and-limited)
+8. [How Bergamot runs](#how-bergamot-runs)
+9. [Settings](#settings)
+10. [Running it, and not running it](#running-it-and-not-running-it)
+11. [Where the code is](#where-the-code-is)
+12. [What is not built](#what-is-not-built)
 
 ## Providers
 
@@ -172,6 +173,39 @@ one in a hundred is told wrong: short English taken for another language,
 under which Translate is then offered. Most short texts in other languages
 are told, and a few are not.
 
+## Messages
+
+A message in a chat is translated for somebody in it, of a message they
+read (anahita-web row 254). message-service alone opens a chat's messages,
+kept sealed under its key ([Kept encrypted](messages.md#kept-encrypted)):
+
+1. **message-service asks, translation-service translates.** The web app
+   asks message-service
+   (`POST /messages/chats/{id}/messages/{message_id}/translation`), which
+   checks that the reader may read the message, opens it, and sends its
+   words to translation-service on port 8443, which the gateway never
+   routes (`servicecalls.TranslationsPath`), over mutual TLS.
+2. **Only a provider that runs on this server:** Bergamot, never DeepL. A
+   server with DeepL alone translates no message.
+3. **Nothing kept,** in Valkey or anywhere: a translation is made each time
+   it is asked for, and nothing of it is logged.
+4. **Its language detected** as an About text's is, among the languages a
+   provider here translates from. message-service asks once for each of
+   the others' messages a chat shows (`servicecalls.LanguagesPath`), keeps
+   the answer in its memory alone, by the message, and sends it with the
+   message (`language`). When translation-service does not answer, it is
+   asked again a minute later.
+5. **The reply's words alone.** A reply quotes the message it answers by
+   its id, never in its words, so the quote is neither told nor
+   translated.
+
+`GET /translations/languages` says what a provider here translates under
+`private`: the web app offers Translate under a message by it.
+
+A chat encrypted end to end, once there are such chats (after the mobile
+app, roadmap row 138), cannot be read by the server, and is translated on
+the device instead ([Translating messages](plans/done/message-translation.md)).
+
 ## Kept, and limited
 
 1. **Kept 30 days** in Valkey, by post or profile, the time it was last
@@ -179,7 +213,8 @@ are told, and a few are not.
    is not is never translated twice in that time, whoever asks. The language
    detected is kept as long, by the same.
 2. **20 translations a minute** for each person, posts and profiles
-   together. One kept already is not counted.
+   together, and 20 of messages, counted by message-service. One kept
+   already is not counted.
 3. **60 requests for languages a minute** for each person: a page of a list
    is one.
 4. **Every field of a post in one call** to the provider, up to 50 texts in
@@ -272,6 +307,8 @@ DeepL. A new pod fetches the models it needs again.
 | Translating a post, and the languages | `translation-service/cmd/api/handlers/translations.go` |
 | Translating a profile, and the languages detected | `translation-service/cmd/api/handlers/profiles.go` |
 | Detecting a language | `translation-service/detect/detect.go` |
+| A message translated, and messages' languages, for message-service | `translation-service/cmd/api/handlers/internal.go` |
+| Asking for them, and the route of a message's translation | `message-service/cmd/api/handlers/translations.go` |
 | Providers, the order they are tried, and what they offer | `translation-service/providers/provider.go` |
 | DeepL | `translation-service/providers/deepl.go` |
 | Bergamot: the catalogue, the files kept, the helpers | `translation-service/providers/bergamot.go` |

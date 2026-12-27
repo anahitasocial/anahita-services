@@ -14,6 +14,7 @@ import (
 	"anahita-libs/constants"
 	"anahita-libs/policy"
 	"anahita-libs/server"
+	"anahita-libs/servicecalls"
 	"anahita-libs/sessions"
 
 	"github.com/labstack/echo/v4"
@@ -74,7 +75,16 @@ func main() {
 		}
 	}
 
-	NewRoutes(handlers.NewHandlers(hEnv), authorize).Init(e)
+	all := handlers.NewHandlers(hEnv)
+	NewRoutes(all, authorize).Init(e)
+
+	// message-service's calls, for messages (anahita-web row 254), on a
+	// port the gateway never routes.
+	go func() {
+		if err := servicecalls.Serve(all.Internal.Routes()); err != nil {
+			log.Println("servicecalls:", err)
+		}
+	}()
 
 	// Served until told to stop, then stopped gracefully.
 	server.Run(e)

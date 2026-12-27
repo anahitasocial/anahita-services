@@ -4,7 +4,6 @@ import (
 	"net/http"
 
 	"translation/cmd/api/handlers"
-	"translation/providers"
 
 	"anahita-libs/apidoc"
 	libs_constants "anahita-libs/constants"
@@ -93,9 +92,10 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Summary("Languages").
 		Describe("What may be translated here: from any language of `from` into any of `to`, "+
 			"other than a language into itself. A client offers Translate under a post in one of "+
-			"`from`, for a reader whose language is in `to`.").
+			"`from`, for a reader whose language is in `to`; under a message by `private`, what a "+
+			"translator the server runs itself has, for a message goes to no other.").
 		Viewer(apidoc.SignedIn).
-		Sends(http.StatusOK, providers.Languages{})
+		Sends(http.StatusOK, handlers.LanguagesAnswer{})
 
 	return doc
 }

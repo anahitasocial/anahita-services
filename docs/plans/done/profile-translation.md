@@ -5,7 +5,7 @@ Asked for by the user on 2026-12-27, once posts were translated (row 62,
 another language translated as a post is. Roadmap row 255 of anahita-web,
 after row 250. Built on 2026-12-27, out of order at the user's asking, with
 lingua-go, the user's choice. How it works now is in
-[Translating posts and profiles](../../translation.md).
+[Translation](../../translation.md).
 
 ## Status
 

@@ -164,6 +164,8 @@ const (
 	// Messages sent, a minute.
 	MessagesPerMinute = 30
 	RateLimitMessages = "message_messages"
+	// Messages translated, a minute (anahita-web row 254).
+	RateLimitTranslations = "message_translations"
 
 	ChatsWindow    = time.Hour
 	MessagesWindow = time.Minute

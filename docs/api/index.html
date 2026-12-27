@@ -70,7 +70,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
-<li><a href="#message-service">Messages</a> <span class="count">32</span></li>
+<li><a href="#message-service">Messages</a> <span class="count">33</span></li>
 <li><a href="#recommendation-service">Recommendations</a> <span class="count">9</span></li>
 <li><a href="#import-export-service">Data exports and imports</a> <span class="count">10</span></li>
 </ul>
@@ -102,7 +102,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">262</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">264</span></li>
 </ul>
 </nav>
 <main>
@@ -7540,6 +7540,42 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*MessageHandler).Remove</code></p>
 </details>
+<details class="route" id="postMessagesChatsByIdMessagesByMessageIdTranslation" data-search="post /messages/chats/{id}/messages/{message_id}/translation translate a message its words, in the language asked for, by a translator the server runs itself, never one elsewhere, for a message is private; nothing of it is kept. its language is detected. somebody&#39;s in the chat may ask, of a message they read. a server that does not run translation-service answers 503.
+
+who may call it: somebody signed in, with a token that carries `messages:read`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/messages/{message_id}/translation</code> <span class="summary">Translate a message</span></summary>
+<div class="description"><p>Its words, in the language asked for, by a translator the server runs itself, never one elsewhere, for a message is private; nothing of it is kept. Its language is detected. Somebody&#39;s in the chat may ask, of a message they read. A server that does not run translation-service answers 503.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+<tr><td><code>message_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>language</code> <span class="required">always</span></td><td>string</td><td>The language wanted, as a language tag: <code>en</code>, <code>fr-CA</code>. The web app asks in its own language. At most 12 characters.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.MessageTranslation">message.MessageTranslation</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>there is no such message in a chat the viewer reads</td></tr>
+<tr><td class="status s4">422</td><td><code>language_unknown</code>, which language it is in cannot be told; <code>same_language</code>; or <code>pair_unsupported</code>, no translator here has the two languages, or it has no words<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the reader has asked for too many lately</td></tr>
+<tr><td class="status s5">503</td><td><code>unavailable</code>, translation cannot be had now<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*MessageHandler).Translate</code></p>
+</details>
 <details class="route" id="postMessagesChatsByIdRead" data-search="post /messages/chats/{id}/read mark as read as far as a message. the viewer&#39;s alone: nobody else is told.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
@@ -12857,16 +12893,16 @@ who may call it: somebody signed in, with a token that carries `media:read`.">
 </table>
 <p class="handler">Answered by <code>translation/cmd/api/handlers.(*translationsHandler).BrowseDetections</code></p>
 </details>
-<details class="route" id="getTranslationsLanguages" data-search="get /translations/languages languages what may be translated here: from any language of `from` into any of `to`, other than a language into itself. a client offers translate under a post in one of `from`, for a reader whose language is in `to`.
+<details class="route" id="getTranslationsLanguages" data-search="get /translations/languages languages what may be translated here: from any language of `from` into any of `to`, other than a language into itself. a client offers translate under a post in one of `from`, for a reader whose language is in `to`; under a message by `private`, what a translator the server runs itself has, for a message goes to no other.
 
 who may call it: somebody signed in.">
 <summary><span class="method get">GET</span> <code class="path">/translations/languages</code> <span class="summary">Languages</span></summary>
-<div class="description"><p>What may be translated here: from any language of <code>from</code> into any of <code>to</code>, other than a language into itself. A client offers Translate under a post in one of <code>from</code>, for a reader whose language is in <code>to</code>.</p></div>
+<div class="description"><p>What may be translated here: from any language of <code>from</code> into any of <code>to</code>, other than a language into itself. A client offers Translate under a post in one of <code>from</code>, for a reader whose language is in <code>to</code>; under a message by <code>private</code>, what a translator the server runs itself has, for a message goes to no other.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in</p>
 <h4>Answers</h4>
 <table class="answers">
 <tbody>
-<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-translation.Languages">translation.Languages</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-translation.LanguagesAnswer">translation.LanguagesAnswer</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 </tbody>
 </table>
@@ -19335,7 +19371,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.MessageResponse" data-search="message.messageresponse author_id chat_id created_at id keep notice post reactions reply_to text">
+<div class="route schema" id="schema-message.MessageResponse" data-search="message.messageresponse author_id chat_id created_at id keep language notice post reactions reply_to text">
 <h3>message.MessageResponse</h3>
 <p>One message.</p>
 <table>
@@ -19346,11 +19382,26 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tr><td><code>created_at</code> <span class="required">always</span></td><td>time</td><td></td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
 <tr><td><code>keep</code></td><td>boolean</td><td></td></tr>
+<tr><td><code>language</code></td><td>string</td><td>The language its words are in, as a language tag without a region, where the server can tell for sure and translates from it: somebody else&#39;s message alone. An app offers Translate under one in another language than the reader&#39;s (<code>private</code> of GET /translations/languages).</td></tr>
 <tr><td><code>notice</code></td><td>string</td><td>A notice the chat shows in place of words, in the name of whoever did it: <code>group_asked</code>, an admin asked to make it a group, with <code>keep</code>, whether its messages are kept; <code>group_stopped</code>, somebody stopped it.</td></tr>
 <tr><td><code>post</code></td><td><a href="#schema-message.SharedPost">message.SharedPost</a></td><td>The post it shares, by id and kind: read by each reader with their own permissions, through the post&#39;s own route.</td></tr>
 <tr><td><code>reactions</code></td><td>list of <a href="#schema-message.ReactionResponse">message.ReactionResponse</a></td><td>Who reacted, and with what: one emoji each, the earliest first.</td></tr>
 <tr><td><code>reply_to</code></td><td><a href="#schema-message.QuoteResponse">message.QuoteResponse</a></td><td>The message it answers, as the viewer may still read it.</td></tr>
 <tr><td><code>text</code> <span class="required">always</span></td><td>string</td><td>Its words; links in them are links, with no preview.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.MessageTranslation" data-search="message.messagetranslation from language message_id provider text">
+<h3>message.MessageTranslation</h3>
+<p>A message&#39;s words in another language.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>from</code> <span class="required">always</span></td><td>string</td><td>The language it was written in, as detected.</td></tr>
+<tr><td><code>language</code> <span class="required">always</span></td><td>string</td><td>The language it is in now, as it was asked for.</td></tr>
+<tr><td><code>message_id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>provider</code> <span class="required">always</span></td><td>string</td><td>What translated it: <code>bergamot</code>.</td></tr>
+<tr><td><code>text</code> <span class="required">always</span></td><td>string</td><td>Its words, translated; a mention, a hashtag and a link&#39;s address as they were.</td></tr>
 </tbody>
 </table>
 </div>
@@ -20212,6 +20263,18 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tbody>
 <tr><td><code>from</code> <span class="required">always</span></td><td>list of string or null</td><td>Languages translated from, as tags without a region: <code>fr</code>, <code>pt</code>.</td></tr>
 <tr><td><code>to</code> <span class="required">always</span></td><td>list of string or null</td><td>Languages translated into, the same way.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-translation.LanguagesAnswer" data-search="translation.languagesanswer from private to">
+<h3>translation.LanguagesAnswer</h3>
+<p>What may be translated here.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>from</code> <span class="required">always</span></td><td>list of string or null</td><td>Any of these into any of To, but a language into itself.</td></tr>
+<tr><td><code>private</code> <span class="required">always</span></td><td><a href="#schema-translation.Languages">translation.Languages</a></td><td>What a provider that runs on this server translates: a message is translated only by one, and a client offers Translate under a message by these.</td></tr>
+<tr><td><code>to</code> <span class="required">always</span></td><td>list of string or null</td><td></td></tr>
 </tbody>
 </table>
 </div>

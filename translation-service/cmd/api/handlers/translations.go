@@ -323,7 +323,20 @@ func (h *translationsHandler) Languages(c echo.Context) error {
 	if viewer == nil || !viewer.Authenticated || viewer.ID <= 0 {
 		return c.NoContent(http.StatusUnauthorized)
 	}
-	return c.JSON(http.StatusOK, h.Translator.Languages(c.Request().Context()))
+	ctx := c.Request().Context()
+	all := h.Translator.Languages(ctx)
+	return c.JSON(http.StatusOK, LanguagesAnswer{From: all.From, To: all.To, Private: h.Translator.LocalLanguages(ctx)})
+}
+
+// LanguagesAnswer is what may be translated here.
+type LanguagesAnswer struct {
+	// Any of these into any of To, but a language into itself.
+	From []string `json:"from"`
+	To   []string `json:"to"`
+	// What a provider that runs on this server translates: a message is
+	// translated only by one, and a client offers Translate under a
+	// message by these.
+	Private providers.Languages `json:"private"`
 }
 
 func refuse(c echo.Context, status int, code, description string) error {

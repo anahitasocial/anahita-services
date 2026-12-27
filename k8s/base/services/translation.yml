@@ -1,4 +1,4 @@
-# translation-service: Posts translated into the reader's language (docs/translation.md): Bergamot, run here, and DeepL with a key. With no provider set (TRANSLATION_PROVIDERS) it answers 404, and the web app shows no Translate. The gateway names it, so it is always here.
+# translation-service: Posts, profiles and messages translated into the reader's language (docs/translation.md): Bergamot, run here, and DeepL with a key. message-service asks it for messages on port 8443, which the gateway never routes. With no provider set (TRANSLATION_PROVIDERS) it answers 404, and the web app shows no Translate. The gateway names it, so it is always here.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -19,6 +19,10 @@ spec:
           ports:
             - name: http
               containerPort: 80
+            # message-service's calls, for messages (anahita-web row 254),
+            # over mutual TLS while GRPC_TLS is on.
+            - name: internal
+              containerPort: 8443
           env:
             - name: ENV
               valueFrom:
@@ -152,9 +156,12 @@ spec:
             sizeLimit: 2Gi
         # The certificate this service presents when it calls a gRPC
         # service, from k8s/base/grpc-tls.yml.
+        # Its own certificate, from k8s/base/grpc-tls.yml: presented when
+        # it calls a gRPC service, and when it answers message-service on
+        # port 8443.
         - name: grpc-tls
           secret:
-            secretName: anahita-grpc-client
+            secretName: anahita-grpc-translation
 ---
 apiVersion: v1
 kind: Service
@@ -167,3 +174,6 @@ spec:
     - name: http
       port: 80
       targetPort: http
+    - name: internal
+      port: 8443
+      targetPort: internal

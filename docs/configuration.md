@@ -132,7 +132,11 @@ somebody reports ([Messages](messages.md#reports)), at
 `MESSAGE_INTERNAL_HOST`, `message-service` unless set; so does
 `import-export-worker`, for the chats in a download;
 activitypub-service, for the messages that go to other servers and come
-from them; and atproto-service, for chats on Bluesky. With
+from them; and atproto-service, for chats on Bluesky.
+`translation-service` answers message-service there, with a message's
+words translated and the language of messages, at
+`TRANSLATION_INTERNAL_HOST`, `translation-service` unless set
+([Translation](translation.md#messages)). With
 `GRPC_TLS` off they answer plain HTTP there. Their certificates name them, and the
 development certificate is made again by `scripts/grpc-certs-init.sh` when
 it does not name every service.
@@ -702,4 +706,4 @@ posts](translation.md#settings).
 | `TRANSLATION_PROVIDERS` | The providers, in the order they are tried: `bergamot`, `deepl`, or both with a comma. Left out, none, and the service answers 404 |
 | `DEEPL_API_KEY` | DeepL's key, a secret. Left out, DeepL is not used |
 | `BERGAMOT_WORKERS` | How many Bergamot translations run at once, each about 600 MB. 1 unless said |
-| `BERGAMOT_DIR`, `BERGAMOT_MODELS_URL` | Where Bergamot's engine and models are kept, and where Mozilla lists them. See [Translating posts and profiles](translation.md#settings) |
+| `BERGAMOT_DIR`, `BERGAMOT_MODELS_URL` | Where Bergamot's engine and models are kept, and where Mozilla lists them. See [Translation](translation.md#settings) |

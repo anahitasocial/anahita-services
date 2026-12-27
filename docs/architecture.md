@@ -37,7 +37,9 @@ and send a report on to another server; moderation-service takes a
 report another server sent, and an appeal auth-service was handed at
 sign-in ([Appealing at sign-in](signing-in.md#appealing-at-sign-in));
 message-service gives moderation-service the messages somebody reports
-([Messages](messages.md#reports)); and atproto-service tells text-, photo- and
+([Messages](messages.md#reports)); translation-service translates a
+message for message-service, and tells it the language of messages
+([Translation](translation.md#messages)); and atproto-service tells text-, photo- and
 video-service how long a profile's posts may be: 300 where it has a Bluesky
 account connected ([Federation](federation.md#a-profiles-posts-held-to-300)).
 
@@ -67,7 +69,7 @@ react. Event names are versioned constants in `anahita-libs/event`, shaped
 | `identity-image-service` | 8096 | — | The avatars and covers of profiles and posts; see [Naming images](#naming-images) |
 | `feed-service` | 8098 | 50059 | Feeds and reposts |
 | `recommendation-service` | 8100 | | Suggestions of who to follow. Optional |
-| `translation-service` | 8109 | — | Posts and profiles' About texts translated into the reader's language, by Bergamot, Mozilla's engine run here through a Node helper, and DeepL with a key; the language of a text that says none detected with lingua-go. Keeps translations in Valkey. Optional: with no provider it answers 404. See [Translating posts and profiles](translation.md) |
+| `translation-service` | 8109 | — | Posts and profiles' About texts translated into the reader's language, by Bergamot, Mozilla's engine run here through a Node helper, and DeepL with a key; the language of a text that says none detected with lingua-go. Keeps translations in Valkey. Optional: with no provider it answers 404. See [Translation](translation.md) |
 | `link-preview-service` | 8101 | — | Fetches the page a link points to and keeps its title and picture, for the card on a note. The only service that connects to addresses people type. Optional. See [Link previews](link-previews.md) |
 | `syndication-service` | 8107 | — | A channel's website feed: finds it, checks its domain's proof, connects and disconnects it; takes WebSub hubs' calls. Goes only to public addresses. Optional. See [Channels](channels.md#its-feed) |
 | `syndication-worker` | — | — | Reads every channel's feed and posts what is new; looks at every proof again daily. Answers no requests |

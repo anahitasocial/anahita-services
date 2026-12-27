@@ -57,6 +57,8 @@ func main() {
 		Settings: repositories.NewSettings(db),
 		Keys:     seal.NewKeyring(serverKey),
 		Limiter:  sessions.NewSession(config),
+		// translation-service, for a message in another language.
+		Translator: calls,
 		// Connected when it first has something to tell.
 		Announcer: event.NewLazyPublisher(config),
 		Calls:     calls,

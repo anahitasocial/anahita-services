@@ -273,6 +273,11 @@ type MessageResponse struct {
 	ReplyTo *QuoteResponse `json:"reply_to,omitempty"`
 	// Who reacted, and with what: one emoji each, the earliest first.
 	Reactions []ReactionResponse `json:"reactions,omitempty"`
+	// The language its words are in, as a language tag without a region,
+	// where the server can tell for sure and translates from it: somebody
+	// else's message alone. An app offers Translate under one in another
+	// language than the reader's (`private` of GET /translations/languages).
+	Language string `json:"language,omitempty"`
 }
 
 // QuoteResponse is the message another answers: who wrote it and the start
