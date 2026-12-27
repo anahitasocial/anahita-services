@@ -12,6 +12,19 @@ Releases before v1.0.17 are described on GitHub, under
 
 ## Embryo
 
+### Upgrading
+
+- translation-service is a new image. It is in the Kubernetes base, the
+  overlays and Docker Compose, and the gateway sends `/translations` to
+  it. A server whose own overlay names each image and its version, as the
+  recipes do, adds it there: `anahita/translation-service` as
+  `ghcr.io/anahitasocial/translation-service` at this version.
+- It translates nothing until a provider is named: add
+  `TRANSLATION_PROVIDERS=bergamot` to `config.env` for Bergamot, with no
+  key, and give the machine about 700 MB more memory; add `deepl` and
+  `DEEPL_API_KEY` in `secrets.env` for DeepL
+  ([Translating posts](docs/translation.md#settings)).
+
 ### Added
 
 - translation-service: a post, a title and a photo's descriptions
