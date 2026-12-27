@@ -15,7 +15,7 @@ How messages work today is in [Messages](../messages.md).
 | 3 | file-grpc-service: a place for sealed files | ✅ 2026-12-27 |
 | 4 | activitypub-service: photos in and out, deleted with their message | ✅ 2026-12-27; tried on the development stack, by its token; with other servers in item 7 |
 | 5 | Download, reports, purging and a chat that becomes a group | ✅ 2026-12-27: reports (the medium size kept, decided that day), purging, downloads, and groups |
-| 6 | The web app: attach, show, the light box | ⬜ |
+| 6 | The web app: attach, show, the light box | ✅ 2026-12-27; looked at in headless Chrome at both sizes on the development stack |
 | 7 | Tried with Mastodon and GoToSocial in the federation lab | ⬜ |
 | 8 | Docs and changelogs | ⬜ |
 
@@ -178,11 +178,16 @@ stays small: at most four photos a message, in chats of at most ten.
    photo is not a post.
 4. **Bluesky chats:** no photo button; one line under the box says why.
 
-Built so far (2026-12-27): items 2 and 3, the routes in the API reference,
-and message-service's request limit raised to 11M, which also lets a
-chat's photo of more than 2 MB through, as its docs said it should. Until
-item 4, a message of photos alone in a chat with the fediverse goes there
-with no words and no pictures: no app sends one before item 6.
+As built (2026-12-27): the web app's photo slide show, not the posts'
+light box, whose side panel is a post's (its writer, replies, places and
+what cites it), opens a message's photos. It is still for them: it does
+not play or go round, and Download is a button in its bar, beside Close,
+for there is nothing else to put in a menu. The description is over each
+photo's foot. A photo's address is made one at the app's own API base,
+for the server names its public address, which on a development stack is
+another site than the app's, and the browser would not send the sign-in
+there. An administrator's case shows the messages of a report, which it
+did not before, with the copies of their photos.
 
 ## Order
 
