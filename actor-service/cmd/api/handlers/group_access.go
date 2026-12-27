@@ -42,7 +42,7 @@ func (h *groupHandler) EditAccess(c echo.Context) error {
 	}
 
 	// A group made of a chat stays private: making it public asks its
-	// followers' consent, which no workflow asks yet (plans/direct-messages.md,
+	// followers' consent, which no workflow asks yet (plans/done/direct-messages.md,
 	// Part 3, item 17).
 	if permissions.FromChat(actor.Meta) && req.Access != an_constants.AnahitaAccessFollowers {
 		return c.JSON(http.StatusForbidden, responses.Refusal{Error: permissions.ChatArchiveRefusal})

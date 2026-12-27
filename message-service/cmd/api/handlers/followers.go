@@ -16,7 +16,7 @@ import (
 )
 
 // A chat's admins name it, add and take out its followers, make others
-// admins, and make its invite link (plans/direct-messages.md, Part 3). A
+// admins, and make its invite link (plans/done/direct-messages.md, Part 3). A
 // chat of two has none of these: a new chat is begun with everybody
 // instead.
 

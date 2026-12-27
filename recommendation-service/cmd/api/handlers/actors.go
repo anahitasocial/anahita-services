@@ -143,8 +143,9 @@ func (h *actorsHandler) Browse(c echo.Context) error {
 		}
 	}
 
-	// By the viewer's own weights, where they have set any.
-	ranked := scoring.Rank(found, active, now, constants.WeightsFor(prefs.Weights))
+	// By the viewer's own weights, where they have set any, and the ones
+	// nobody sets: a chat shared counts, and is never said.
+	ranked := scoring.Rank(found, active, now, constants.RankingWeightsFor(prefs.Weights))
 
 	// Somebody who has been away for longer than the viewer chose is not
 	// suggested at all, whatever else speaks for them. A group that is

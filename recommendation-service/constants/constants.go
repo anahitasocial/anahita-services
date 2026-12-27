@@ -37,7 +37,8 @@ const (
 	ContextOnboarding = "onboarding"
 )
 
-// Why a profile is suggested, as the answer names it.
+// Why a profile is suggested, as the answer names it, but for
+// ReasonSharesAChat, which is never sent.
 const (
 	ReasonFollowsYou        = "follows_you"
 	ReasonFollowedByLeaders = "followed_by_leaders"
@@ -57,7 +58,12 @@ const (
 	// within an article or a topic (the user, 2026-10-16).
 	ReasonCited = "cited"
 	// People the viewer follows have cited them.
-	ReasonCitedByLeaders     = "cited_by_leaders"
+	ReasonCitedByLeaders = "cited_by_leaders"
+	// In a chat with the viewer, both having taken it. It counts, and is
+	// never said: a suggestion is never explained by a chat (decision 16 of
+	// plans/done/direct-messages.md). Not one of the weights somebody
+	// adjusts either.
+	ReasonSharesAChat        = "shares_a_chat"
 	MaxIDsInAReason          = 3
 	MaxCandidatesFromASignal = 200
 )
@@ -87,6 +93,28 @@ var Weights = map[string]Weight{
 	// As an invitation, and as a shared interest (the user, 2026-10-20).
 	ReasonPicturedWithYou:     {Each: 3, Most: 6},
 	ReasonPicturedWithLeaders: {Each: 2, Most: 8},
+}
+
+// What a reason that is never said counts for, by chat shared: as an
+// invitation, and two chats at most.
+var UnsaidWeights = map[string]Weight{
+	ReasonSharesAChat: {Each: 3, Most: 6},
+}
+
+// IsUnsaid says whether a reason counts without being sent.
+func IsUnsaid(reason string) bool {
+	_, unsaid := UnsaidWeights[reason]
+	return unsaid
+}
+
+// RankingWeightsFor is what suggestions are ranked by for somebody: their
+// weights (WeightsFor), and the ones nobody adjusts (UnsaidWeights).
+func RankingWeightsFor(own map[string]float64) map[string]Weight {
+	weights := WeightsFor(own)
+	for reason, weight := range UnsaidWeights {
+		weights[reason] = weight
+	}
+	return weights
 }
 
 // The most somebody may set a reason to count for, each time it is found.
@@ -131,6 +159,23 @@ var ReasonOrder = []string{
 	ReasonCited,
 	ReasonFeatured,
 	ReasonPopular,
+}
+
+// RankingOrder is ReasonOrder with the reasons never said, each where it
+// belongs: what suggestions are ranked by. ReasonOrder alone is what
+// somebody adjusts.
+var RankingOrder = rankingOrder()
+
+func rankingOrder() []string {
+	order := make([]string, 0, len(ReasonOrder)+len(UnsaidWeights))
+	for _, reason := range ReasonOrder {
+		order = append(order, reason)
+		// As personal as an invitation.
+		if reason == ReasonInviter {
+			order = append(order, ReasonSharesAChat)
+		}
+	}
+	return order
 }
 
 // How many people following a profile lately count as one, for `popular`:
@@ -193,3 +238,8 @@ const (
 	SuggestionsKeptFor  = 10 * time.Minute
 	SuggestionsKeptMost = 5000
 )
+
+// Somebody in a chat, as message-service keeps it in chat_followers.state:
+// not a request waiting, nor asking to join, turned down, left or taken
+// out.
+const ChatAccepted = "accepted"

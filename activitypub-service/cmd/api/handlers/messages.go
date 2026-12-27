@@ -30,7 +30,7 @@ import (
 // what comes from there. The ActivityPub id of each message, and the
 // conversation each chat is known by, are kept here (MessagesInterface).
 //
-// Docs: docs/plans/direct-messages.md, "The fediverse".
+// Docs: docs/plans/done/direct-messages.md, "The fediverse".
 
 // MessageCalls is what this service asks message-service:
 // servicecalls.Client, or a test's fake.

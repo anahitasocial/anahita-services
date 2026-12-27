@@ -717,3 +717,60 @@ func TestSignalsLeaveOutWhomTheViewerMuted(t *testing.T) {
 		t.Errorf("inviter and invited, Y muted and I's mute ended: %s", got)
 	}
 }
+
+// People in a chat with the viewer, both in it, are found, by how many
+// chats; nobody whose place in it is not taken, nor the viewer's, nor
+// anybody who may not be suggested. Decision 16 of
+// plans/done/direct-messages.md.
+func TestSignalsFindPeopleInAChatWithTheViewer(t *testing.T) {
+	db := testDB(t)
+	seed(t, db)
+
+	for _, stmt := range []string{
+		`DELETE FROM chat_followers`,
+		`INSERT INTO chat_followers (chat_id,person_id,state,joined_at) VALUES
+		 (1,1,'accepted',NOW()), (1,15,'accepted',NOW()), (1,16,'request',NOW()), (1,21,'accepted',NOW()),
+		 (2,1,'accepted',NOW()), (2,15,'accepted',NOW()), (2,17,'left',NOW()), (2,4,'asking',NOW()),
+		 (3,1,'request',NOW()), (3,18,'accepted',NOW()),
+		 (4,1,'left',NOW()), (4,19,'accepted',NOW())`,
+	} {
+		if _, err := db.Exec(stmt); err != nil {
+			t.Fatalf("seed: %v\n%s", err, stmt)
+		}
+	}
+	t.Cleanup(func() { db.Exec(`DELETE FROM chat_followers`) })
+
+	signals := NewSignals(db)
+	found, err := signals.Find(viewer, constants.KindPerson, true, false, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	hits := found[constants.ReasonSharesAChat]
+	// 15 in two chats with the viewer; 16 asked, 17 left, 4 asking, 18 in
+	// a chat the viewer has not taken, 19 in one the viewer left, and 21
+	// blocked by the viewer.
+	if got := fmt.Sprint(idsOf(hits)); got != "[15]" {
+		t.Fatalf("found %s", got)
+	}
+	if hit := hitFor(hits, gardenQ); hit.Count != 2 || len(hit.IDs) != 0 {
+		t.Errorf("in two chats, named through nothing: %+v", hit)
+	}
+
+	// What the viewer does, chats among it, not to be used.
+	found, err = signals.Find(viewer, constants.KindPerson, false, false, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(found[constants.ReasonSharesAChat]) != 0 {
+		t.Errorf("chats were used: %v", idsOf(found[constants.ReasonSharesAChat]))
+	}
+
+	// Groups are not in chats.
+	found, err = signals.Find(viewer, constants.KindGroup, true, false, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(found[constants.ReasonSharesAChat]) != 0 {
+		t.Errorf("a group was found through a chat: %v", found)
+	}
+}

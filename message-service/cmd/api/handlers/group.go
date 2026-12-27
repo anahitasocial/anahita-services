@@ -15,7 +15,7 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-// A chat becoming a group (plans/direct-messages.md, Part 3, item 17): an
+// A chat becoming a group (plans/done/direct-messages.md, Part 3, item 17): an
 // admin asks, choosing whether its messages are kept; everybody is told in
 // the chat, and for a day any follower may stop it, and anybody may take
 // their own messages out of what is kept. Then its admins may go on, for

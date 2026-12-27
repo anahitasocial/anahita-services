@@ -315,7 +315,7 @@ func (h *groupHandler) Add(c echo.Context) error {
 	}
 
 	// A group to take a chat in is its followers' alone, whatever was asked
-	// (plans/direct-messages.md, Part 3, item 17).
+	// (plans/done/direct-messages.md, Part 3, item 17).
 	fromChat := req.FromChat && h.nodeType == an_constants.NodeActorGroupEntityType
 	if fromChat {
 		req.Access = an_constants.AnahitaAccessFollowers

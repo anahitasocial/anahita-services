@@ -515,7 +515,7 @@
         "type": "object"
       },
       "message.SharedPost": {
-        "description": "SharedPost is a post shared in a message: read by each reader with their own permissions, never copied (plans/direct-messages.md, Part 3).",
+        "description": "SharedPost is a post shared in a message: read by each reader with their own permissions, never copied (plans/done/direct-messages.md, Part 3).",
         "properties": {
           "id": {
             "format": "int64",

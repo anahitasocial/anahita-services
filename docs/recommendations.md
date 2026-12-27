@@ -90,6 +90,8 @@ Each reason adds to a score, up to a most. The score is then kept in full for a 
 | `featured` | The installation's administrators featured them | 0.5 | 0.5 |
 | `popular` | Many people followed them in the last 30 days, counted in tens: 1 to 10 people are one, 11 to 20 two (`PopularStep`), so that thirty is more than three, and still less than one person the viewer follows | 0.5 | 2 |
 
+**A chat counts, and is never said.** Somebody in a chat with the viewer, both in it (not a request waiting, asking to join, turned down, left or taken out), adds 3 for each chat, at most 6, as an invitation does (`shares_a_chat`, a weight of its own in `UnsaidWeights`). It is never one of the `reasons` sent: a suggestion found through a chat alone comes with none, and the app says nothing under it. Nor is it among the weights somebody adjusts. People only; read from message-service's `chat_followers`, which is empty on a server with messages off ([Messages](messages.md); decision 16 of the [plan](plans/done/direct-messages.md)).
+
 Two profiles that score the same are in the order of their ids, so an answer is the same each time it is asked for.
 
 `shared_interest` looks only at public posts. The hashtags come back as the reason, and a reason must not say what is in a post the viewer could not read.
@@ -177,7 +179,7 @@ What the signals found for a viewer, and when each was last active, is kept for 
 | `suggest_groups` | To be suggested groups |
 | `suggest_events` | To be suggested events |
 | `suggest_channels` | To be suggested channels. Kept in `recommendation_preferences.suggest_channels` (migration `20261122000008_suggest_channels`) |
-| `use_activity` | That what they liked and wrote, and the photos they are in, may be used to choose for them. Off, `you_engaged`, `shared_interest`, `pictured_with_you` and `pictured_with_leaders` are not looked for. Who they follow is still used |
+| `use_activity` | That what they liked and wrote, and the photos they are in, may be used to choose for them. Off, `you_engaged`, `shared_interest`, `pictured_with_you`, `pictured_with_leaders` and the chats they are in are not looked for. Who they follow is still used |
 | `discoverable` | That they may be suggested to other people |
 
 Every choice is yes until its owner says otherwise. They are theirs to read and change and nobody else's.

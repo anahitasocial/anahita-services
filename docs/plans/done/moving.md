@@ -299,6 +299,6 @@ installation, and nothing there changes.
    **Moved to row 160 on 2026-11-18,** at the user's word: kept for when
    somebody moves between two Anahitas.
 
-Four of FediDB's questions ([direct-messages.md](../direct-messages.md#part-2-the-feature-list-answered))
+Four of FediDB's questions ([direct-messages.md](direct-messages.md#part-2-the-feature-list-answered))
 are these: moving with followers, accepting followers moving in, exporting
 one's data, and importing follows and blocks.

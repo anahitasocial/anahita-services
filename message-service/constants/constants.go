@@ -11,7 +11,7 @@ import (
 
 const MessageService = libs.MessageService
 
-// The network a chat is on, never both (plans/direct-messages.md,
+// The network a chat is on, never both (plans/done/direct-messages.md,
 // Part 4). Phase 1 makes only the first, among people here.
 const (
 	NetworkActivityPub = "activitypub"
@@ -69,7 +69,7 @@ const (
 	AvatarMaxStored = 4*1024*1024 - 64*1024
 )
 
-// Becoming a group (plans/direct-messages.md, Part 3, item 17).
+// Becoming a group (plans/done/direct-messages.md, Part 3, item 17).
 const (
 	// The day after an admin asks, through which any follower may stop it.
 	GroupNotice = 24 * time.Hour
@@ -126,7 +126,7 @@ const (
 var Allows = []string{AllowFollowing, AllowFollowingFollowers, AllowAnyone, AllowNobody}
 
 // What seals a message's body: its chat's key. An encrypted
-// chat's, MLS, would be another (plans/direct-messages.md, Part 5).
+// chat's, MLS, would be another (plans/done/direct-messages.md, Part 5).
 const SealChat = "chat"
 
 const (

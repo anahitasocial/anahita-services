@@ -13,7 +13,7 @@ import (
 )
 
 // Keys of their own, each sealed under the server's key (a Crypt): one for
-// each direct conversation (anahita-services docs/plans/direct-messages.md,
+// each direct conversation (anahita-services docs/plans/done/direct-messages.md,
 // Part 3). What a key seals is opened with that key alone, so that:
 //
 //  1. deleting the key, when everybody has left the conversation, leaves

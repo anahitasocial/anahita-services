@@ -34,7 +34,7 @@ func init() {
 }
 
 // GroupMove moves a chat into the group an admin made for it, the last of
-// the steps (plans/direct-messages.md, Part 3, item 17). The group is made
+// the steps (plans/done/direct-messages.md, Part 3, item 17). The group is made
 // as any is, by actor-service, with the rules that has; this keeps the
 // messages, if they are kept, as a topic and its replies, makes the chat's
 // admins the group's and its followers the group's, and deletes the chat.

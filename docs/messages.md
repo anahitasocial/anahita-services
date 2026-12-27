@@ -20,7 +20,7 @@ Bluesky, a server without messages, the settings, and where the code is.
 
 The routes are in the API reference:
 [message-service](api/index.html#message-service). The plan is
-[Direct messages](plans/direct-messages.md) (roadmap row 123).
+[Direct messages](plans/done/direct-messages.md) (roadmap row 123).
 
 ## Contents
 
@@ -92,6 +92,13 @@ begins it is its first admin; the others are its followers.
    again from the other person, its history is there, and writing in it
    brings it back. The other, if they left, is asked again, or is in it,
    by their choice, when one writes again; one who declined is not.
+6. **Suggested to each other.** People in the same chat, both in it, may
+   be suggested to each other as people to follow, by
+   recommendation-service. The chat is never given as the reason: a
+   suggestion found through a chat alone says nothing under it. With
+   "Use what I like and post to choose" off in one's suggestions, chats
+   are left out too
+   ([Recommendations](recommendations.md#why-somebody-is-suggested)).
 
 ## Admins, and the invite link
 
@@ -132,7 +139,7 @@ What a chat's admins may do, in a chat of three or more:
 A chat of three or more may become a group, a private one, when its
 followers do not stop it. Most stay chats. It is kept in message-service
 until then, and is nothing in the graph
-([the plan, Part 3, item 17](plans/direct-messages.md#part-3-messages)).
+([the plan, Part 3, item 17](plans/done/direct-messages.md#part-3-messages)).
 
 | Step | Who | Route |
 | --- | --- | --- |
@@ -223,7 +230,7 @@ the database cannot be read:
 4. **What a message says is never searched,** and never in the logs. Each
    message's `seal` says what sealed it, `chat` for all of them;
    one encrypted end to end would be another, beside it
-   ([the plan, Part 5](plans/direct-messages.md#part-5-encryption)).
+   ([the plan, Part 5](plans/done/direct-messages.md#part-5-encryption)).
 
 The server can read the messages while it runs: this keeps them from a
 stolen disk or backup, not from the people who run it. Exactly who could
@@ -340,7 +347,7 @@ A chat may have people from other ActivityPub servers in it: a message
 there is a private mention, a note addressed to people alone. message-service
 knows no network; activitypub-service sends what is written in such a
 chat, and hands it what comes from there. The design is in the plan
-([The fediverse](plans/direct-messages.md#the-fediverse)).
+([The fediverse](plans/done/direct-messages.md#the-fediverse)).
 
 1. **Who may be in one.** Anybody here who has the fediverse on
    ([Federation](federation.md)), and anybody on another ActivityPub

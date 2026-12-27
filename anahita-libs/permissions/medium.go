@@ -165,7 +165,7 @@ const ChannelFeedItemRefusal = "follows_its_website"
 
 // FromChatMetaKey marks a topic made of a chat's messages as the chat
 // became a group, and a group made of a chat (anahita-web roadmap row 123,
-// plans/direct-messages.md, Part 3, item 17).
+// plans/done/direct-messages.md, Part 3, item 17).
 const FromChatMetaKey = "from_chat"
 
 // ChatArchiveRefusal is why changing who may see or answer a chat's kept

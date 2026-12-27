@@ -2863,7 +2863,7 @@ CREATE TABLE group_removals (
 -- 20261225000001_messages, 20261225000005_chats, 20261225000006_chat_avatar
 -- and 20261225000007_chat_group: direct messages. The PHP site had none.
 -- Chats: a group in waiting, of two people or a few, on one network
--- (plans/direct-messages.md, Part 3). Kept here, apart from the graph,
+-- (plans/done/direct-messages.md, Part 3). Kept here, apart from the graph,
 -- until one becomes a group.
 CREATE TABLE chats (
     `id` bigint unsigned NOT NULL AUTO_INCREMENT,
@@ -2894,7 +2894,7 @@ CREATE TABLE chats (
     `invite_code` varchar(32) DEFAULT NULL,
     -- The admin who made it.
     `invite_by` bigint unsigned DEFAULT NULL,
-    -- Becoming a group (plans/direct-messages.md, Part 3, item 17): the
+    -- Becoming a group (plans/done/direct-messages.md, Part 3, item 17): the
     -- admin who asked, when, and whether its messages are kept, as a
     -- topic, or deleted. NULL when nobody asked, or it was stopped.
     `group_asked_by` bigint unsigned DEFAULT NULL,
@@ -2941,7 +2941,7 @@ CREATE TABLE messages (
     `chat_id` bigint unsigned NOT NULL,
     `author_id` bigint unsigned NOT NULL,
     -- What seals the body: 'chat', its chat's key. An encrypted chat's
-    -- would be 'mls' (plans/direct-messages.md, Part 5), beside it, with
+    -- would be 'mls' (plans/done/direct-messages.md, Part 5), beside it, with
     -- nothing to migrate.
     `seal` varchar(16) NOT NULL DEFAULT 'chat',
     -- Its words and the post it shares, if any, sealed.

@@ -150,3 +150,39 @@ func TestRankUsesTheViewersWeights(t *testing.T) {
 		t.Errorf("weights out of range were taken: %v", mixed)
 	}
 }
+
+// A chat shared counts, and is never said: somebody found through it
+// alone is suggested with no reason at all (decision 16 of
+// plans/done/direct-messages.md).
+func TestRankCountsAChatWithoutSayingIt(t *testing.T) {
+	found := map[string][]Hit{
+		constants.ReasonSharesAChat: {{ID: 4, Count: 5}, {ID: 5, Count: 1}},
+		constants.ReasonFollowsYou:  {{ID: 5, Count: 1}},
+	}
+
+	ranked := Rank(found, recently(4, 5), now, constants.RankingWeightsFor(nil))
+
+	// 5: follows you (4) + one chat (3) = 7. 4: five chats, at most 6.
+	if got := order(ranked); got != "[5 4]" {
+		t.Fatalf("order %s", got)
+	}
+	if ranked[0].Score != 7 || ranked[1].Score != 6 {
+		t.Errorf("scores %v %v", ranked[0].Score, ranked[1].Score)
+	}
+	if len(ranked[0].Reasons) != 1 || ranked[0].Reasons[0].Type != constants.ReasonFollowsYou {
+		t.Errorf("reasons for 5: %+v", ranked[0].Reasons)
+	}
+	if len(ranked[1].Reasons) != 0 {
+		t.Errorf("a chat was given as the reason: %+v", ranked[1].Reasons)
+	}
+
+	// Not one of the weights somebody adjusts.
+	if _, listed := constants.WeightsFor(nil)[constants.ReasonSharesAChat]; listed {
+		t.Error("a chat's weight is among the ones somebody sets")
+	}
+	for _, reason := range constants.ReasonOrder {
+		if constants.IsUnsaid(reason) {
+			t.Errorf("%s is among the reasons somebody adjusts", reason)
+		}
+	}
+}

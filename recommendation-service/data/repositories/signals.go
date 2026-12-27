@@ -225,6 +225,24 @@ WHERE theirs.invited_by = ?
   AND {{eligible}}
 LIMIT ?`
 
+// They are in a chat with the viewer, both in it: in how many. Requests,
+// chats turned down or left, asking to join and being taken out do not
+// count. message-service's table, read as auth-service's are; empty on a
+// server with messages off. Never sent as a reason
+// (constants.UnsaidWeights).
+const signalSharesAChat = `
+SELECT c.id, COUNT(DISTINCT mine.chat_id), ''
+FROM chat_followers AS mine
+JOIN chat_followers AS theirs ON theirs.chat_id = mine.chat_id
+JOIN nodes AS c ON c.id = theirs.person_id
+WHERE mine.person_id = ?
+  AND mine.state = ?
+  AND theirs.state = ?
+  AND {{eligible}}
+GROUP BY c.id
+ORDER BY 2 DESC, c.id
+LIMIT ?`
+
 // A group the viewer follows is hosting it. With which groups.
 const signalHostedByLeader = `
 SELECT c.id, COUNT(DISTINCT hosted.node_a_id), GROUP_CONCAT(DISTINCT hosted.node_a_id ORDER BY hosted.node_a_id)
@@ -618,6 +636,13 @@ func (r *Signals) Find(viewerID int64, kind string, useActivity, onlyColdStart b
 				with([]any{viewerID}, limit)...,
 			),
 			peopleOnly: true,
+		},
+		{
+			reason:        constants.ReasonSharesAChat,
+			query:         signalSharesAChat,
+			args:          with([]any{viewerID, constants.ChatAccepted, constants.ChatAccepted}, limit),
+			needsActivity: true,
+			peopleOnly:    true,
 		},
 		{
 			reason:       constants.ReasonHostedByLeader,

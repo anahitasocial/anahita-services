@@ -47,7 +47,7 @@ type Suggestion struct {
 // posted to. A profile with no date is taken as dormant. `weights` is how
 // much each reason counts for: the service's own, or the viewer's.
 func Rank(found map[string][]Hit, lastActive map[int64]time.Time, now time.Time, weights map[string]constants.Weight) []Suggestion {
-	byActor := gather(found, constants.ReasonOrder, weights)
+	byActor := gather(found, constants.RankingOrder, weights)
 	for _, suggestion := range byActor {
 		suggestion.Score *= activity(lastActive[suggestion.ActorID], now)
 	}
@@ -94,6 +94,10 @@ func gather(found map[string][]Hit, order []string, weights map[string]constants
 			}
 
 			suggestion.Score += points
+			// It counts, and is not said (constants.UnsaidWeights).
+			if constants.IsUnsaid(reason) {
+				continue
+			}
 			suggestion.Reasons = append(suggestion.Reasons, Reason{
 				Type:   reason,
 				Count:  hit.Count,

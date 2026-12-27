@@ -9,7 +9,7 @@ import (
 )
 
 // Chat is between two people, or a few, on one network: a group in
-// waiting, kept here until it becomes one (plans/direct-messages.md,
+// waiting, kept here until it becomes one (plans/done/direct-messages.md,
 // Part 3).
 type Chat struct {
 	ID      int64
@@ -164,7 +164,7 @@ type Reaction struct {
 }
 
 // SharedPost is a post shared in a message: read by each reader with their
-// own permissions, never copied (plans/direct-messages.md, Part 3).
+// own permissions, never copied (plans/done/direct-messages.md, Part 3).
 type SharedPost struct {
 	ID   int64  `json:"id"`
 	Type string `json:"type"`

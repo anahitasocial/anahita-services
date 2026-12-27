@@ -31,7 +31,7 @@ func BetweenOf(recipientToWriter, writerToRecipient *entities.ActorRelation) Bet
 }
 
 // Admit is where a recipient stands in a chat somebody begins with
-// them, by their choice of who may message them (plans/direct-messages.md,
+// them, by their choice of who may message them (plans/done/direct-messages.md,
 // Part 3): in it, asked as a request, or not at all. Following somebody
 // never lets one message them; their following one may.
 func Admit(allow string, between Between) (state string, ok bool) {

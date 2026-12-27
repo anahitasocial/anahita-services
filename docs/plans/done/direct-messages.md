@@ -23,15 +23,20 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | Item | What | Where it stands |
 | --- | --- | --- |
 | 1 | Found on FediDB | ✅ 2026-11-03: banu.io and Anahita listed |
-| 2 | FediDB's feature list answered | ✅ 2026-11-03: [Features](../features.md) |
-| 3 | Messages here, in `message-service` | ✅ the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name, a photo and an invite link (2026-12-25); becoming a group (2026-12-26); the web app, in anahita-web's Embryo: the list, chats, requests, details, the settings, Send in a message and making a group (2026-12-26); the "New messages" line, Remove for me, mentions in a chat of several, replies, reactions and an emoji button on a desktop (2026-12-26); docs checked against the code (2026-12-26); released in v1.20.0 (2026-12-26). Not built: suggesting a chat's followers to each other (decision 16), left for later |
-| 4 | Messages with the fediverse, in `activitypub-service` | ✅ the services, in Embryo: out and in, deletions, consent, the tables, NodeInfo's `encryptedAtRest`, tests and docs (2026-12-26); the web app, in anahita-web's Embryo: the marks of where a chat reaches, quieter bubbles, the line about their copy (2026-12-26). Tried with Mastodon from dev, both ways, deletions too (2026-12-26); another server's `encryptedAtRest` read from its NodeInfo, its people's bubbles drawn as this server's (2026-12-26). Tried against GoToSocial in the federation lab: out, in, threaded both ways, a photo as its 📎 line, deletions both ways, its NodeInfo read (2026-12-26). Reactions both ways: a `Like` with the emoji out, `Like` and `EmojiReact` in, a favourite as ❤️ (2026-12-26). Released in v1.21.0; reactions to be released |
-| 5 | Messages with Bluesky, in `atproto-service` | ✅ built 2026-12-26, in both repositories' Embryo, as the user decided that day: each chat with its last 50 messages on connecting, then live from either app, every 10 minutes or 15 seconds while Anahita is open; written in as each person's own account, a message kept only once Bluesky has it; only Remove, for Bluesky deletes for the writer alone; groups read and written, made and managed in Bluesky's app; a chat of two begun here; chats kept, read only, after a disconnect ([Messages](../messages.md#bluesky)). Reactions both ways, as Bluesky's, one for each person here (2026-12-26). Left: trying it live against Bluesky, with a test account |
+| 2 | FediDB's feature list answered | ✅ 2026-11-03: [Features](../../features.md) |
+| 3 | Messages here, in `message-service` | ✅ the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name, a photo and an invite link (2026-12-25); becoming a group (2026-12-26); the web app, in anahita-web's Embryo: the list, chats, requests, details, the settings, Send in a message and making a group (2026-12-26); the "New messages" line, Remove for me, mentions in a chat of several, replies, reactions and an emoji button on a desktop (2026-12-26); docs checked against the code (2026-12-26); released in v1.20.0 (2026-12-26); a chat's followers suggested to each other, the chat never the reason (decision 16, 2026-12-26) |
+| 4 | Messages with the fediverse, in `activitypub-service` | ✅ the services, in Embryo: out and in, deletions, consent, the tables, NodeInfo's `encryptedAtRest`, tests and docs (2026-12-26); the web app, in anahita-web's Embryo: the marks of where a chat reaches, quieter bubbles, the line about their copy (2026-12-26). Tried with Mastodon from dev, both ways, deletions too (2026-12-26); another server's `encryptedAtRest` read from its NodeInfo, its people's bubbles drawn as this server's (2026-12-26). Tried against GoToSocial in the federation lab: out, in, threaded both ways, a photo as its 📎 line, deletions both ways, its NodeInfo read (2026-12-26). Reactions both ways: a `Like` with the emoji out, `Like` and `EmojiReact` in, a favourite as ❤️ (2026-12-26). Released in v1.21.0, reactions in v1.22.1; tried on banu.io by the user, both ways (2026-12-26) |
+| 5 | Messages with Bluesky, in `atproto-service` | ✅ built 2026-12-26, in both repositories' Embryo, as the user decided that day: each chat with its last 50 messages on connecting, then live from either app, every 10 minutes or 15 seconds while Anahita is open; written in as each person's own account, a message kept only once Bluesky has it; only Remove, for Bluesky deletes for the writer alone; groups read and written, made and managed in Bluesky's app; a chat of two begun here; chats kept, read only, after a disconnect ([Messages](../../messages.md#bluesky)). Reactions both ways, as Bluesky's, one for each person here (2026-12-26). Tried live against Bluesky on banu.io by the user, reactions both ways (2026-12-26) |
 | 6 | Encrypted chats, end to end, between people on Anahita, on one server or several | ⬜ after the mobile app, roadmap row 138 (the user, 2026-12-26), which is the first place keys are kept; the web app keeps none |
 | 7 | Sup | ➖ left out (2026-12-24); looked at again when its version 1 is out, open, with a written protocol |
 | 8 | Germ | ➖ left out until it has a fuller specification (2026-12-20) |
 | 9 | Chats that mix the two networks | ➡️ roadmap row 230 |
 | 10 | Messages optional in the recipes | ✅ with v1.20.0 (2026-12-26): on in classique, café, rendez-vous and forum, left out of journal, galerie, vidéothèque and quartier |
+
+**Closed on 2026-12-26** (the user), to move on to the rest of the
+roadmap: phases 1 to 3 done and released, the plan moved to
+`docs/plans/done/`. Encrypted chats (item 6, phase 4) wait for the mobile
+app, row 138; chats that mix the networks are row 230.
 
 ## Contents
 
@@ -51,7 +56,7 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 The fediverse is thousands of servers that speak ActivityPub. A person
 there who sends somebody on Anahita a private message today is not heard:
 Anahita keeps a post from another server only when it is addressed to
-everybody ([Federation](../federation.md#posts-coming-in)), so the message
+everybody ([Federation](../../federation.md#posts-coming-in)), so the message
 is dropped, and neither of them is told. Somebody here who has connected
 Bluesky reads their Bluesky messages in Bluesky's app alone. And people
 here cannot write to each other at all.
@@ -63,27 +68,27 @@ here cannot write to each other at all.
 2. **Anahita is compatible with Mastodon in federation**, and not with its
    apps: it does not offer Mastodon's client API (`/api/v1/…`). Decided
    against for Anahita's own clients on 2026-10-12
-   ([cli-client.md](cli-client.md)).
+   ([cli-client.md](../cli-client.md)).
 3. **A Bluesky account is connected with an app password**
-   ([Federation](../federation.md)). Bluesky asks, when one is made,
+   ([Federation](../../federation.md)). Bluesky asks, when one is made,
    whether it may read and send messages; the Bluesky card says whether
    it does, and connects again with one that does.
 4. **Messages are built:** between people here, with the fediverse as
    private mentions, and with Bluesky through each person's own account
-   ([Messages](../messages.md)); see Status for what is left.
+   ([Messages](../../messages.md)); see Status for what is left.
 
 ## Part 1: found on FediDB
 
 **Done 2026-11-03.** banu.io submitted at https://fedidb.com/servers/submit,
 and Anahita known to FediDB as a software of its own. Each server from then
-on is found by its own NodeInfo; [Setting up](../setting-up.md) says how to
+on is found by its own NodeInfo; [Setting up](../../setting-up.md) says how to
 submit one.
 
 ## Part 2: the feature list, answered
 
 **Done 2026-11-03.** FediDB compares software by 128 questions, in eleven
 groups (https://fedidb.com/software/features). Each is answered for Anahita
-in [Features](../features.md), from the code, with each "no" either a row
+in [Features](../../features.md), from the code, with each "no" either a row
 of the roadmap or left out on purpose, with why. Kept up to date as rows
 are done.
 
@@ -191,7 +196,7 @@ code and in what people read, and the people in it are its
        in a report stays, as a case outlives what it was about.
     3. **No archive:** leaving a chat takes it out of one's list.
     4. **No deletion by age yet.** When deleting old posts automatically
-       is built ([Deleting old posts](old-posts.md)), messages join it,
+       is built ([Deleting old posts](../old-posts.md)), messages join it,
        kept unless the person says otherwise.
     5. **Disappearing messages, later,** designed with deleting old posts
        (the user, 2026-12-25): the chat holds the timer, not each message;
@@ -236,9 +241,12 @@ code and in what people read, and the people in it are its
     card goes with it. A post from another server that this server keeps
     is shown the same way; any other address stays a link.
 16. **Suggested to each other.** Followers of the same chat may be
-    suggested to each other as people to follow (the user, 2026-12-25):
-    `recommendation-service` asks `message-service`, inside the cluster.
-    The chat is never given as the reason.
+    suggested to each other as people to follow (the user, 2026-12-25).
+    `recommendation-service` reads `chat_followers` as it reads
+    auth-service's tables, with no call between them: 3 for each chat
+    both are in, at most 6, as an invitation counts, and only when the
+    viewer lets what they do be used. The chat is never given as the
+    reason, nor is its weight one somebody adjusts. Built 2026-12-26.
 17. **Becoming a group.** A chat of this server's people may become a
     group, through steps the admins are walked through (the user,
     2026-12-25). It is a choice, seldom made: most chats stay chats, and
@@ -289,7 +297,7 @@ code and in what people read, and the people in it are its
        /messages/chats/{id}/group`): its messages kept, if they are, its
        admins and follows with it, and the chat gone from
        `message-service`, its key with it
-       ([Messages](../messages.md#becoming-a-group)).
+       ([Messages](../../messages.md#becoming-a-group)).
 18. **To be decided:** an event from a chat, its followers invited to it
     (the user, 2026-12-25). A private group that federates, or is seen as
     a chat on other servers: a roadmap row of its own, after phase 2. Who
@@ -534,7 +542,7 @@ cannot read.
    changes.
 4. **Post-quantum:** the hybrid suite MLS is adding
    (`MLS_128_MLKEM768X25519_CHACHA20POLY1305_SHA384_MLDSA44`), if OpenMLS
-   has it by then, as [Post-quantum](../post-quantum.md) has it for the
+   has it by then, as [Post-quantum](../../post-quantum.md) has it for the
    rest.
 5. **Text and links only,** as in [Part 3](#part-3-messages): nothing
    attached, so nothing to encrypt beside the messages.

@@ -10,6 +10,15 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- People in the same chat may be suggested to each other as people to
+  follow. The chat counts towards the suggestion and is never given as
+  its reason; with "Use what I like and post to choose" off, chats are
+  not used.
+
 ## v1.22.1 Birth, 2026-12-26
 
 ### Upgrading
