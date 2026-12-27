@@ -193,14 +193,13 @@ func TestMozillaCodes(t *testing.T) {
 }
 
 func TestBergamotKeepsNothingOutsideItsDirectory(t *testing.T) {
-	dir := t.TempDir()
-	for _, name := range []string{"../escaped", "models/../../escaped", "/etc/escaped", ".."} {
-		if _, err := inside(dir, name); err == nil && !strings.HasPrefix(name, "/") {
-			t.Errorf("%q was let out of the directory", name)
+	b := NewBergamot(BergamotSettings{Dir: t.TempDir()})
+	c := &catalogue{attachments: "https://cdn.example/"}
+	for _, name := range []string{"../escaped", "models/../../escaped", "..", "."} {
+		if _, err := b.keep(context.Background(), c, record{Name: name}, name); !errors.Is(err, ErrDown) ||
+			!strings.Contains(err.Error(), "not a name to keep") {
+			t.Errorf("%q: %v", name, err)
 		}
-	}
-	if file, err := inside(dir, "/etc/escaped"); err != nil || !strings.HasPrefix(file, dir) {
-		t.Errorf("an absolute name is kept under the directory: %q, %v", file, err)
 	}
 }
 

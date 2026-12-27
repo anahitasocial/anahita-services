@@ -388,9 +388,15 @@ func (b *Bergamot) Translate(ctx context.Context, texts []string, from, to strin
 // keep is where a file is kept, fetching it first when it is not: checked
 // against its hash, unpacked, and checked again.
 func (b *Bergamot) keep(ctx context.Context, c *catalogue, r record, name string) (string, error) {
-	file, err := inside(b.settings.Dir, name)
+	// Under BERGAMOT_DIR and nowhere else, whatever the catalogue named: the
+	// absolute path, then whether it begins with the directory's.
+	root, err := filepath.Abs(b.settings.Dir)
 	if err != nil {
 		return "", err
+	}
+	file, err := filepath.Abs(filepath.Join(root, name))
+	if err != nil || !strings.HasPrefix(file, root+string(filepath.Separator)) {
+		return "", fmt.Errorf("%w: %q is not a name to keep", ErrDown, name)
 	}
 	if _, err := os.Stat(file); err == nil {
 		return file, nil
@@ -524,16 +530,6 @@ func attachment(base, location string) (string, error) {
 		return "", err
 	}
 	return b.JoinPath(location).String(), nil
-}
-
-// inside is a path under dir, refused when it would be outside it.
-func inside(dir, name string) (string, error) {
-	file := filepath.Join(dir, name)
-	rel, err := filepath.Rel(dir, file)
-	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return "", fmt.Errorf("%w: %q is not a name to keep", ErrDown, name)
-	}
-	return file, nil
 }
 
 func sumIs(sum []byte, want string) bool {
