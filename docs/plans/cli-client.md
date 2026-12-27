@@ -88,6 +88,10 @@ Items 3 and 4 are the sign-in work this client shares with the mobile app
    work of row 236, and nothing else: the web app's code is not the CLI's.
 7. **Text only unless asked.** Nothing is fetched that was not asked for:
    no pictures, no profile photos, no previews.
+8. **Encrypted chats, end to end, in the CLI too** (the user, 2026-12-27),
+   as in the mobile app: each install a device of its own, and messages
+   translated on the machine. See
+   [A conversation encrypted end to end](#a-conversation-encrypted-end-to-end).
 
 ## Design
 
@@ -106,7 +110,7 @@ Items 3 and 4 are the sign-in work this client shares with the mobile app
 | `anahita follow` / `unfollow <handle>` | People, groups and events |
 | `anahita events` / `rsvp <event> yes\|no\|maybe` | Events coming up, and answering one |
 | `anahita collections` / `add <post> <collection>` | The person's collections and timelines, and adding a post to one |
-| `anahita messages` / `message <handle>` | Conversations, and writing in one, once row 123 is built |
+| `anahita messages` / `message <handle> [--translate]` | Conversations, and writing in one; encrypted ones too, once row 123's phase 4 is built |
 | `anahita notifications` | What is new, and marks it read when asked |
 | `anahita profile [<handle>]` | A profile, or the person's own |
 | `anahita search <words>` | People and posts |
@@ -123,12 +127,37 @@ Items 3 and 4 are the sign-in work this client shares with the mobile app
    address; `--play` hands the address to `mpv` where it is installed.
 5. **Long text goes through the pager;** Markdown is shown as plain text,
    with its links listed underneath.
-6. **A conversation encrypted end to end** (row 123, phase 4) needs keys the
-   CLI does not hold: it is listed, and opened in the web app. Taking part
-   from the CLI waits until somebody asks.
+6. **A conversation encrypted end to end** (row 123, phase 4) is read and
+   written in the CLI, as below.
 7. **Only what the server offers:** a command for something the server has
    not got (direct messages, translation) says so, from its NodeInfo, as
    the web app does.
+
+### A conversation encrypted end to end
+
+Decided by the user on 2026-12-27, for when row 123's phase 4 is built,
+after the mobile app (row 138):
+
+1. **Each install is a device of its own.** MLS makes each device its own
+   member of a chat, so the CLI joins as a second mobile would, with keys
+   of its own; nothing is copied from the mobile app.
+2. **The same MLS as the mobile app's:** OpenMLS built to WebAssembly, run
+   inside the Go program by wazero, a WebAssembly runtime written in Go.
+   The CLI stays one program with nothing beside it, and needs no Rust or
+   C to build for three systems.
+3. **Keys sealed by the system's own store:** the macOS Keychain, the
+   Windows Credential Manager or the Secret Service on Linux. Over SSH,
+   or on a machine with none of them, by a passphrase asked for when the
+   CLI opens a chat.
+4. **Translated on the machine, with Bergamot,** as the mobile app does
+   it: Mozilla's WebAssembly engine run by wazero, with the same models
+   as translation-service, so a message reads the same translated wherever
+   it is read. A pair's model is fetched the first time it is needed and
+   kept. The server never translates these messages.
+5. **Measured first:** Bergamot under wazero, on a laptop of a few years
+   ago. If it is too slow, `--translate` hands the text to translateLocally
+   where it is installed, a desktop translator built on Bergamot, as
+   `--play` hands a video to `mpv`.
 
 ### Signing in
 
@@ -190,9 +219,10 @@ scopes it uses and no more.
 2. **Seeding our clients on every server,** in each server's defaults, in
    place of client ID metadata documents: simpler, but for our own clients
    alone, and a change to every server whenever one of them changes.
-3. **Running Bergamot in the CLI** to translate on the machine: C++ or
-   WebAssembly in a Go program that has nothing beside it. The server
-   translates (row 62).
+3. **Running Bergamot in the CLI for every post:** the server translates
+   posts, profiles and chats it keeps sealed (row 62). Bergamot runs in
+   the CLI only for chats encrypted end to end, which the server cannot
+   read.
 
 ## Estimate
 
@@ -203,6 +233,7 @@ scopes it uses and no more.
 | Kept pages, `--offline`, the outbox | ½ day |
 | GoReleaser, packages, its own docs | ½–1 day |
 | **In all** | **about 4–5 days**, after row 236 |
+| Later, encrypted chats and translating them, with row 123's phase 4 | 2–3 days |
 
 ## Verification
 
@@ -225,6 +256,7 @@ scopes it uses and no more.
 2. **Done:** [api-reference.md](done/api-reference.md), item 38.
 3. **For their commands:** direct messages (row 123) and translation
    (row 62); the CLI is released without them when they are not built yet.
+   Encrypted chats come with row 123's phase 4, after the mobile app.
 
 ## Documentation
 
@@ -242,3 +274,4 @@ scopes it uses and no more.
 | Plan | ✅ written again 2026-12-21 |
 | Signing in from any client (row 236) | ⬜ |
 | The client | ⬜ after row 236 |
+| Encrypted chats in the CLI | ⬜ with row 123's phase 4 (decided 2026-12-27) |

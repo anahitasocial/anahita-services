@@ -69,7 +69,9 @@ the reader's own device, and the server never offers to:
    in an encrypted chat as in any other. In the mobile app (row 138), as
    WebAssembly in its web view or as a native plugin of Mozilla's C++
    engine, chosen by measuring on a real phone: the engine held about
-   600 MB on the server with a few pairs loaded.
+   600 MB on the server with a few pairs loaded. In the CLI (row 67), the
+   same WebAssembly run by wazero inside the Go program (the user,
+   2026-12-27).
 2. **Its language told there too,** on the device: the system's own
    (Apple's NaturalLanguage, ML Kit's language identification), or a
    detector shipped with the app. The server sends no `language` for such
@@ -83,7 +85,7 @@ the reader's own device, and the server never offers to:
 The line stays: chats the server keeps sealed (every chat in the web app,
 whose browsers hold no keys, and chats with other servers, whose servers
 read them) are translated by translation-service; chats encrypted end to
-end (after the mobile app, row 138) on the device.
+end (after the mobile app, row 138) on the device or in the CLI.
 
 ## Phases
 

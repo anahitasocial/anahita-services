@@ -27,7 +27,7 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | 3 | Messages here, in `message-service` | ✅ the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name, a photo and an invite link (2026-12-25); becoming a group (2026-12-26); the web app, in anahita-web's Embryo: the list, chats, requests, details, the settings, Send in a message and making a group (2026-12-26); the "New messages" line, Remove for me, mentions in a chat of several, replies, reactions and an emoji button on a desktop (2026-12-26); docs checked against the code (2026-12-26); released in v1.20.0 (2026-12-26); a chat's followers suggested to each other, the chat never the reason (decision 16, 2026-12-26) |
 | 4 | Messages with the fediverse, in `activitypub-service` | ✅ the services, in Embryo: out and in, deletions, consent, the tables, NodeInfo's `encryptedAtRest`, tests and docs (2026-12-26); the web app, in anahita-web's Embryo: the marks of where a chat reaches, quieter bubbles, the line about their copy (2026-12-26). Tried with Mastodon from dev, both ways, deletions too (2026-12-26); another server's `encryptedAtRest` read from its NodeInfo, its people's bubbles drawn as this server's (2026-12-26). Tried against GoToSocial in the federation lab: out, in, threaded both ways, a photo as its 📎 line, deletions both ways, its NodeInfo read (2026-12-26). Reactions both ways: a `Like` with the emoji out, `Like` and `EmojiReact` in, a favourite as ❤️ (2026-12-26). Released in v1.21.0, reactions in v1.22.1; tried on banu.io by the user, both ways (2026-12-26) |
 | 5 | Messages with Bluesky, in `atproto-service` | ✅ built 2026-12-26, in both repositories' Embryo, as the user decided that day: each chat with its last 50 messages on connecting, then live from either app, every 10 minutes or 15 seconds while Anahita is open; written in as each person's own account, a message kept only once Bluesky has it; only Remove, for Bluesky deletes for the writer alone; groups read and written, made and managed in Bluesky's app; a chat of two begun here; chats kept, read only, after a disconnect ([Messages](../../messages.md#bluesky)). Reactions both ways, as Bluesky's, one for each person here (2026-12-26). Tried live against Bluesky on banu.io by the user, reactions both ways (2026-12-26) |
-| 6 | Encrypted chats, end to end, between people on Anahita, on one server or several | ⬜ after the mobile app, roadmap row 138 (the user, 2026-12-26), which is the first place keys are kept; the web app keeps none |
+| 6 | Encrypted chats, end to end, between people on Anahita, on one server or several | ⬜ after the mobile app, roadmap row 138 (the user, 2026-12-26), which is the first place keys are kept, and in the CLI too, row 67 (the user, 2026-12-27); the web app keeps none |
 | 7 | Sup | ➖ left out (2026-12-24); looked at again when its version 1 is out, open, with a written protocol |
 | 8 | Germ | ➖ left out until it has a fuller specification (2026-12-20) |
 | 9 | Chats that mix the two networks | ➡️ roadmap row 230 |
@@ -516,6 +516,7 @@ cannot read.
    | --- | --- | --- | --- |
    | The mobile app (`anahita-mobile`, row 138) | Yes | The app's own storage | A key in the iOS Keychain or the Android Keystore, held in the device's secure hardware |
    | The browser | No | — | — |
+   | The CLI (`anahita-cli`, row 67) | Yes, the same OpenMLS run by wazero (the user, 2026-12-27) | Its own directory | A key in the macOS Keychain, the Windows Credential Manager or the Secret Service on Linux; a passphrase where there is none, over SSH |
    | A desktop app, if people ask for one | Yes, as the mobile app | The app's own storage | A key in the computer's keychain |
 
    A browser is no place for them. The refresh tokens are kept from it by
@@ -525,7 +526,7 @@ cannot read.
    page cannot read (WebCrypto, not extractable) or unlocks with a passkey
    included, and that script comes from the server that keeps the
    messages. So in the web app an encrypted chat is listed, and says to
-   open it on a mobile, as Signal has no web app. The mobile app wraps the
+   open it on a mobile or in the CLI, as Signal has no web app. The mobile app wraps the
    same code with Capacitor, but ships it in the signed app, from the
    stores: it never loads its pages from a server, or the server could
    change them. The iPhone's secure hardware keeps only P-256 keys and
