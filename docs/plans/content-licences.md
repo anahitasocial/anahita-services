@@ -2,7 +2,7 @@
 
 *Roadmap item 19, planned on 2026-09-28, kept for later on 2026-10-04, and
 planned again on 2026-12-06 with ActivityPub's specifications and Flickr as
-its references (the user: "Flickr has been using their CC since the
+its references (in our words: "Flickr has been using their CC since the
 beginning of CC. They are a good example"). Not scheduled. See the
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md).*
 
@@ -66,8 +66,8 @@ post, travels with it to other servers, and can be searched by.
 
 ### Flickr
 
-Using Creative Commons since it began, and a good example (the user). Its
-help page, "Copyright Licenses on Flickr", as the user gave it on
+Using Creative Commons since it began, and a good example. Its
+help page, "Copyright Licenses on Flickr", as we gave it on
 2026-12-06:
 
 1. **Standard:** All Rights Reserved, Public Domain Work, and CC0 (Public
@@ -103,7 +103,7 @@ On 2026-09-28, and still so:
    Creative Commons licence cannot be taken back from copies already made.
 6. **An attribution line made by the server**, to copy.
 
-On 2026-12-06, proposed here for the user to read:
+On 2026-12-06, proposed here for us to read:
 
 7. **The catalogue is Flickr's,** in this order:
 

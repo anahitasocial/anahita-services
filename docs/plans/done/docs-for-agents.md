@@ -35,7 +35,7 @@ Most of them will never clone the repositories to change the code, and many will
 
 ### Added 2026-10-14: plain language, and keeping the docs true
 
-The user asked that the docs be "updated and descriptive for people to read and understand, otherwise they won't be useful", and asked whether plain language would make them worse for training AI; separate docs only if it had to, and hopefully not. It does not have to: plain language serves both, and a model reads clear, current text best, as a person does. So this item also takes on:
+We asked that the docs be "updated and descriptive for people to read and understand, otherwise they won't be useful", and asked whether plain language would make them worse for training AI; separate docs only if it had to, and hopefully not. It does not have to: plain language serves both, and a model reads clear, current text best, as a person does. So this item also takes on:
 
 - **A plain-language pass over both repositories' docs.** Much of the prose is roundabout ("somebody", "left alone", "as it comes", "what is due to go"). Rewritten in short, direct sentences, with one word for one thing throughout: "profile", not "actor", in what people read; "by default", not "as it comes". The facts, file paths, settings, endpoints and tables stay; only the way they are said changes. *Decided against on 2026-10-17: see [Where it stands](#where-it-stands-and-what-is-next-2026-10-17).*
 - **Keeping them true.** A sweep of both repositories on 2026-10-14 found about 57 statements the code no longer bore out (features "not built" that were, settings documented but never passed, services long merged) and one bug behind them. They were fixed; this item makes the sweep a habit: a short checklist in `AGENTS.md` (when a feature changes, grep the docs for it, and remove "not built yet" the day it is), and a check in `make test` that every link between pages and every heading anchor resolves.
@@ -47,7 +47,7 @@ The user asked that the docs be "updated and descriptive for people to read and 
 - **The MCP server only reads.** Docs, plans and the API reference. It has no way to the database, to a running site or to anything that changes something.
 - **It runs from a clone first, and is hosted as soon as the docs are public:** the people it is for have no clone.
 
-### Settled with the user on 2026-10-17
+### Settled on 2026-10-17
 
 - **Row 29 comes after row 27,** which changed the schema rules it writes
   down.
@@ -55,8 +55,8 @@ The user asked that the docs be "updated and descriptive for people to read and 
   how the user and their agent work together stays in `CLAUDE.md` (the web
   app's at the root, the services' in `.claude/`), which loads `AGENTS.md`
   with `@AGENTS.md` and adds only that.
-- **The plain-language pass begins with one page,** whose style the user
-  approves before the rest are done, one commit a page.
+- **The plain-language pass begins with one page,** whose style we
+  approve before the rest are done, one commit a page.
 - **The MCP server comes last** in this row: it serves the docs the rest
   improves.
 
@@ -229,7 +229,7 @@ pushed.
    writing a client (Building on it); starting configurations for kinds of
    site, which is row 30 (Making it your own). Each is a page to plan.
 
-**Settled with the user** (2026-10-17): the four lines of the services' old
+**Settled** (2026-10-17): the four lines of the services' old
 `.claude/CLAUDE.md` left out of part 1 come back, in both repositories. Asking
 before every commit, showing its message, and branching under `issues` on
 `main` go in each `CLAUDE.md`; Star Trek names in tests and "Founder & Core

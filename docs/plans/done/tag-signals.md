@@ -2,7 +2,7 @@
 
 *Roadmap row 104, planned 2026-10-20. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md) for order and dependencies.*
 
-**Status:** started 2026-10-20, before rows 91 to 93 after all (the user
+**Status:** started 2026-10-20, before rows 91 to 93 after all (we
 wanted time to think about anahita.io). Done 2026-10-20, both parts.
 
 ## Context
@@ -14,14 +14,14 @@ in it. Nothing else reads tags: recommendation-service suggests profiles
 from follows, invitations, citations, hashtags and likes, and reads neither
 mentions nor tags ([recommendations.md](../../recommendations.md)).
 
-The user, 2026-10-20, asked to use approved tags in suggestions and in
+On 2026-10-20, asked to use approved tags in suggestions and in
 search. An approved tag is a strong signal and a consented one: the person
 was there, and agreed to be named. Hashtags and follows are cheap to add; a
 tag is a sign of people knowing each other.
 
 ## Decisions
 
-Settled with the user on 2026-10-20:
+Settled on 2026-10-20:
 
 1. **Only approved tags,** never one waiting (`meta` `approved`).
 2. **Only public posts,** as `shared_interest` reads only public posts: a
@@ -82,7 +82,7 @@ One new weight in `graph-grpc-defaults/search_ranking.json`,
 - Custom feeds filtering by who is in a post.
 - Somebody on another server tagged here (row 103 left it for later).
 
-Settled with the user when the row began, 2026-10-20:
+Settled when the row began, 2026-10-20:
 
 6. **3 and 2** for the two reasons (at most 6 and 8), and **8** for search.
 7. **Posting a photo somebody is in counts as being in it with them,** the

@@ -2,7 +2,7 @@
 
 *Roadmap row 93, planned 2026-10-22. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md) for order and dependencies.*
 
-**Status:** done 2026-11-18. Phases 1 and 2 on 2026-10-26; phase 3 through the recipes; phase 4 written as an example, not run on EKS, at the user's word.
+**Status:** done 2026-11-18. Phases 1 and 2 on 2026-10-26; phase 3 through the recipes; phase 4 written as an example, not run on EKS.
 
 ## Context
 
@@ -38,12 +38,12 @@ video-worker for 512Mi, video-worker for 500m while it transcodes. About 2.5
 to 3 GB and 1.5 vCPU in use, with the cluster's own pods. On EKS that is
 more pods than one node takes unless prefix delegation is on.
 
-The user asked on 2026-10-22 for a manual for both, so that people can host
+We asked on 2026-10-22 for a manual for both, so that people can host
 Anahita affordably and with other cloud companies.
 
 ## Decisions
 
-Settled with the user on 2026-10-22:
+Settled on 2026-10-22:
 
 1. **Row 93 becomes this:** a manual for running Anahita on k3s, at any
    provider, and on EKS; it was "a low-cost EKS cluster" for one site.
@@ -59,7 +59,7 @@ Settled with the user on 2026-10-22:
 
 ## Settled in phase 1
 
-Each as recommended, settled with the user on 2026-10-26 unless said:
+Each as recommended, settled on 2026-10-26 unless said:
 
 1. **Ingress controller.** The manifests ask for ingress-nginx (`nginx`
    class, in `issuer.yml` and `ingress.yml`). k3s comes with Traefik.
@@ -86,7 +86,7 @@ Each as recommended, settled with the user on 2026-10-26 unless said:
    keeping 14 dumps under `backups/mysql/`. k3s's own datastore on one
    server is a file on the disk the snapshots cover.
 
-**Settled on 2026-10-26 (the user):** on one server, **MySQL runs in the
+**Settled on 2026-10-26:** on one server, **MySQL runs in the
 cluster**, not as a managed database. A small site's database is small:
 anahita.io's, after 13 years, was 140 MB, and a hundred active people add
 tens of MB a year, so it stays in memory, and one MySQL handles far more
@@ -98,12 +98,11 @@ managed one, in "Growing": thousands of active people, a database of several
 GB that no longer fits in memory, or a database CPU that runs hot for long
 stretches. The move is a dump, a restore and `MYSQL_HOST`.
 4. **Where to try the real server.** k3d on a developer's machine first;
-   then the first real site's own server is the trial (the user,
-   2026-10-26), not a second provider.
+   then the first real site's own server is the trial (2026-10-26), not a second provider.
 5. **Visitors' addresses.** auth-service reads `X-Forwarded-For`. Check that
    Traefik behind k3s's built-in load balancer (ServiceLB) passes the real
    address, and say how if not. Checked in k3d and on the real server.
-6. **No cluster but the one meant** (the user, 2026-10-26): the k3d targets
+6. **No cluster but the one meant** (2026-10-26): the k3d targets
    never write `~/.kube/config` and name their own kubeconfig in every
    call; `make k8s-start` keeps kubectl's context (`--keep-context`); both
    stop if the current context changed.
@@ -194,7 +193,7 @@ the load balancer, IRSA, RDS and ElastiCache or in the cluster, costs.
 - **No `docs/deploying-k3s.md`.** The recipes are the k3s manual: a folder to
   copy, every step one `make` word, and `docs/deploying.md` sends people to
   them first. A page here would have said the same less usefully.
-- **EKS is an example, not tried** (the user, 2026-11-18: "We don't have to
+- **EKS is an example, not tried** (2026-11-18: "We don't have to
   do an eks deployment"). The manual says so at its top, and that its sizes
   are to be replaced with one's own. eksctl checks a file only when signed
   in to an account, so `cluster.yml` is checked to parse, and the overlay

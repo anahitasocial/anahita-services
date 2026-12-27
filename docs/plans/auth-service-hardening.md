@@ -29,7 +29,7 @@ otherwise undo them here, in the belief it was fixing something.
   `cmd/api/handlers/auth_log.go:348` compares `authLog.CreatedBy != user.ID`
   after the read, with a comment explaining exactly why. The sibling did not,
   and it was the most serious finding of the review: the permission is
-  evaluated against the user named in the request while the row acted on comes
+  evaluated against we named in the request while the row acted on comes
   from a different parameter, so passing your own uid plus any auth log id
   force-logged-out someone else's session. Keep this.
 - **`authLogs.Trim`'s subquery is scoped.** `data/repositories/auth_logs.go:187`

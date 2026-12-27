@@ -7,7 +7,7 @@ thread's notes are for later.
 
 ## Context
 
-The user, 2026-10-19: "There is nothing worse than a disorganized and broken
+On 2026-10-19: "There is nothing worse than a disorganized and broken
 thread in the middle of a heated discussion or conversation, particularly
 political discourse during election times." Threads has an expanded
 composer for replies in which a person writes a thread of replies and posts
@@ -18,7 +18,7 @@ rest). A thread written as a thread reads whole everywhere.
 
 ## Decisions
 
-Settled with the user on 2026-10-19:
+Settled on 2026-10-19:
 
 1. **One go, in order, all or nothing.** The parts are posted together: if
    one fails, none is posted. They go out to other networks in order, each
@@ -26,7 +26,7 @@ Settled with the user on 2026-10-19:
 2. **Written here as a thread,** not split by the server: the writer decides
    where each part ends.
 3. **No numbering,** here or on other networks: the thread shows itself
-   (the user, 2026-10-19).
+   (2026-10-19).
 4. **Up to 10 parts** (`constants.ThreadPartsMax`).
 5. **Posts and replies alike:** a thread can begin a post, or answer one.
 

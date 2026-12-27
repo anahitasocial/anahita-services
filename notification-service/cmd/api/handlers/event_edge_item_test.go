@@ -134,7 +134,7 @@ func (e *itemEdges) BatchReadByFilters(req *an_services.GraphEdgeBatchReadByFilt
 	return out, nil
 }
 
-// THE RULE THIS GUARDS (decision 50, the user, 2026-12-07): a post put in a
+// THE RULE THIS GUARDS (decision 50, 2026-12-07): a post put in a
 // draft tells nobody, its author not able to open it; published, each
 // author of the posts in it is told then, of whoever put each in, and not
 // of their own.

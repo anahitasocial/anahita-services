@@ -102,7 +102,7 @@ func (h *eventHandler) HandleEvents(payload *event.EventPayload) error {
 	}
 
 	if strings.Contains(payload.Name, "node.medium.") {
-		// An edit tells nobody (the user, 2026-10-19): a name it newly
+		// An edit tells nobody (2026-10-19): a name it newly
 		// adds is a mention, told as one by actor-service.
 		if payload.Action() == event.ActionAdded {
 			err = h.eventFormatNodeMediumAdded(payload)

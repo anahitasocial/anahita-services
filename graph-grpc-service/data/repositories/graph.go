@@ -258,7 +258,7 @@ func (r *graphRepo) BrowseConnectionNodes(req *graphpb.BrowseConnectionNodesRequ
 }
 
 // setLiveNeighboursQuery is what a list of neighbours keeps of the deleted
-// and the disabled (the user, 2026-10-18).
+// and the disabled (2026-10-18).
 //
 // A profile scheduled for deletion (deleted, not yet purged) stays in a list
 // of profiles (who somebody follows, who follows them, a group's followers,
@@ -318,7 +318,7 @@ func setNeighbourSearchQuery(query sq.SelectBuilder, search string) sq.SelectBui
 
 // setFollowedByQuery keeps the neighbours that one actor follows. Asked of
 // a list of actors, it gives a person's Following tab, here and on other
-// servers alike (the user, 2026-12-12).
+// servers alike (2026-12-12).
 //
 // Asked of a profile's followers, it gives who that actor and the profile
 // have in common: the people the actor follows who follow the profile. It is
@@ -421,7 +421,7 @@ func mixesLocalAndRemote(types []string) bool {
 // setUnfollowedQuery leaves out the viewer, whoever they follow or asked to
 // follow, whoever they muted, and every profile on a server they blocked
 // for themselves: Explore shows somebody signed in what they have not found
-// yet, and nothing they turned away (the user, 2026-11-30). A follow runs
+// yet, and nothing they turned away (2026-11-30). A follow runs
 // from follower (a) to followed (b). Other lists of profiles keep the muted
 // and those on a blocked server, to be found again (mutedCondition).
 // Nothing for a visitor.
@@ -668,7 +668,7 @@ func trendingCutoff(window string) time.Time {
 // by when it was written, not when it came here, so that a profile's older
 // posts fetched when it is followed do not trend that day; and only what
 // anybody may see counts, so that what trends says nothing of what is kept
-// from view (the user, 2026-10-17). Not an unlisted post, whose author
+// from view (2026-10-17). Not an unlisted post, whose author
 // asked that it be left out of where posts are found (roadmap row 229).
 //
 // The edge's own date comes first, though a post counts by when it was
@@ -693,7 +693,7 @@ const trendingUse = `edge.created_at > ?
 // writer, or the profile tagged. Each profile is counted once, however many
 // of its posts carry the tag, so that one profile cannot make a tag trend;
 // and every kind of profile counts, people, groups, events and channels,
-// here and elsewhere (the user, 2026-10-18).
+// here and elsewhere (2026-10-18).
 const trendingProfile = `CASE WHEN tagged.type LIKE 'node.medium.%' THEN tagged.created_by ELSE tagged.id END`
 
 // The profiles that used each of some tags since a time, each once, as
@@ -775,7 +775,7 @@ func setBlockedLikersQuery(query sq.SelectBuilder, edgeTypes []string, direction
 )`, constants.EdgeBlockEntityType))
 }
 
-// Filled in, as Explore lists profiles (the user, 2026-11-30): a profile
+// Filled in, as Explore lists profiles (2026-11-30): a profile
 // photo, and a bio or a cover photo; and, for a profile here, at least so
 // many followers. A profile from another server is asked for no count, since
 // only its followers here are known.

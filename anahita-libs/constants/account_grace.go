@@ -10,7 +10,7 @@ import (
 // person by signing in again, a group or an event by an administrator.
 //
 // Thirty days unless the installation says otherwise in ACCOUNT_GRACE_DAYS
-// (the user, 2026-10-19), as GitHub, Google and Slack settle on. Too short,
+// (2026-10-19), as GitHub, Google and Slack settle on. Too short,
 // and somebody who deletes in anger or by accident has no real chance to
 // come back; too long, and the data of somebody who wanted to leave stays,
 // which is the opposite of what they asked for.

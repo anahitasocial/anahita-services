@@ -1,11 +1,10 @@
 # Events on other servers (roadmap row 200)
 
-anahita-web roadmap row 200, split from row 73 by the user on 2026-12-06,
+anahita-web roadmap row 200, split from row 73 by us on 2026-12-06,
 planned beside [federated-groups.md](federated-groups.md): "Devise your
 cleanest architecture that fits within the existing Anahita graph
 architecture and existing groups and events implementations." What the
-active projects send is the baseline, and Anahita may do more (the user,
-2026-12-06).
+active projects send is the baseline, and Anahita may do more (2026-12-06).
 
 An event here is sent to the fediverse and to Bluesky by its host, and
 people there answer going or maybe. People here answer events from the
@@ -76,11 +75,11 @@ takes them first, and activitypub-service's `DeleteAllWith` the answers to
 them. Friendica's `event_delete` sends nothing, which is Friendica's own
 (federation-lab.md). Mastodon was read, not run: it shows an `Event` as a
 post with its name and a link. Bluesky (phases 4 and 5) is tried from
-banu.io after the release, at the user's word (2026-12-12), as groups were
+banu.io after the release, (2026-12-12), as groups were
 (row 73), and so is the fediverse beyond the lab.
 
 Released in v1.16.0 (services) and v1.8.0 (web) on 2026-12-12, and on
-banu.io the same day. Row 200 is done at the user's word: trying it from
+banu.io the same day. Row 200 is done: trying it from
 banu.io, Bluesky with it, is maintenance from then on.
 
 ## Contents
@@ -134,7 +133,7 @@ July 2026 by one account of it; atmo.rsvp still uses them.
 
 ## Settled
 
-Proposed here, for the user to read.
+Proposed here, for us to read.
 
 1. **An event goes out with its host,** with no switch of its own: when it
    is open to everybody and its host is on the fediverse, or has a Bluesky

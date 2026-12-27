@@ -91,7 +91,7 @@ func TestASoundGoesWithItsSquarePicture(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-19, anahita-web row 205): an
+// THE RULE THIS GUARDS (2026-12-19, anahita-web row 205): an
 // audio album goes to the fediverse as its first four recordings, each
 // named, the first at the post's video address; with more, its words end
 // with its address here, where they all are.

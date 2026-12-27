@@ -1,6 +1,6 @@
 # Signing in with a fediverse or Bluesky account (roadmap row 252)
 
-*Raised by the user on 2026-12-26 while direct messages (row 123) were
+*Raised on 2026-12-26 while direct messages (row 123) were
 refined; planned the same day. Not begun. See anahita-web's
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md)
 for order.*
@@ -9,7 +9,7 @@ for order.*
 
 1. [Why](#why)
 2. [What it is and is not](#what-it-is-and-is-not)
-3. [Decided by the user](#decided-by-the-user)
+3. [Decided by us](#decided-by-us)
 4. [How each network proves who somebody is](#how-each-network-proves-who-somebody-is)
 5. [The linked account](#the-linked-account)
 6. [Still open](#still-open)
@@ -21,7 +21,7 @@ for order.*
 
 ## Why
 
-The user's words, on 2026-12-26: "if we allow authentication using a
+Our words, on 2026-12-26: "if we allow authentication using a
 fediverse or bluesky account, people can setup their own chat servers and
 have people from both universes communicate with each other." People
 already sign in to apps of the Atmosphere with their Bluesky account, and
@@ -43,14 +43,14 @@ somebody else's account. The messaging recipe (row 253) rests on it.
    the profile Anahita already keeps for them, from their own server.
 3. **It takes no password and keeps none.** Their own server proves who
    they are, each time.
-4. **It is not Google, GitHub or Facebook buttons** (the user, 2026-12-26).
+4. **It is not Google, GitHub or Facebook buttons** (2026-12-26).
    It takes identities from servers of the fediverse and the Atmosphere
    alone. An organisation's own accounts are row 159
    ([Signing in with an organisation's own accounts](organisation-sign-in.md)).
 5. **It is not moving an account here.** Their home server stays their
    home; moving is [Federation](../federation.md#moving-ones-own-account).
 
-## Decided by the user
+## Decided by us
 
 On 2026-12-26:
 
@@ -61,7 +61,7 @@ On 2026-12-26:
    and something the server's administrators can act on.
 3. **No sign-in buttons of commercial platforms.**
 4. **Anahita supplies identities too, in both ways, each configured for
-   what it is for** (the user, 2026-12-26: "Each scenario has its own
+   what it is for** (2026-12-26: "Each scenario has its own
    applications; it would be a matter of configuring them for each
    scenario"). For a cluster of servers under one operator, one of them
    the identity provider and the rest its consumers, each with an account
@@ -178,7 +178,7 @@ each provider:
 
 ## Still open
 
-For the user to decide when it is begun. Claude Code's proposals after
+For us to decide when it is begun. Claude Code's proposals after
 each.
 
 1. **Where their chats live.** A chat between somebody signed in here and
@@ -266,4 +266,4 @@ each.
 | 4. Messages for linked accounts | ⬜ | Waits for Still open 1 |
 | Writing in Bluesky chats as themselves | ➖ | Later, Still open 5 |
 
-Planned 2026-12-26, from the user's words that day.
+Planned 2026-12-26, from our words that day.

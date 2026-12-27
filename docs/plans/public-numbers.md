@@ -1,6 +1,6 @@
 # A server's numbers and cost (roadmap row 171)
 
-Asked for by the user on 2026-11-22, after counting banu.io: 29,224 nodes
+Asked for on 2026-11-22, after counting banu.io: 29,224 nodes
 and 10,917 edges, about a thousand arriving a day, for nine people, on one
 small machine at about US$35 a month. A server like that, few people and much
 passing through, is what most early servers running Anahita will be, and the
@@ -25,7 +25,7 @@ left (memory, on banu.io: 79% in use against 9% of the CPU).
 
 An endpoint on every server, and a quiet page in the web app, "This server in
 numbers", from About. Who may see it is one setting for the whole page, from
-the access levels a server has (the user, 2026-11-22):
+the access levels a server has (2026-11-22):
 
 | Setting | Who sees it |
 | --- | --- |

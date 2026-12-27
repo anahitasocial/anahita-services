@@ -168,8 +168,7 @@ func kindOf(collection string) string {
 // was written here, which is kept to the second, and its id's last three
 // digits as the milliseconds. The parts of a thread are written in the
 // same second, and Bluesky lists one post of those at the same moment, the
-// last: the first part was in no tab of its author's profile (the user,
-// 2026-11-17). Their ids follow each other, so they stay in order but for
+// last: the first part was in no tab of its author's profile (2026-11-17). Their ids follow each other, so they stay in order but for
 // a thread whose ids pass a thousand.
 func writtenAt(note *entities.AnahitaNode) time.Time {
 	at := note.CreatedAt
@@ -294,10 +293,10 @@ func (h *Handlers) record(ctx context.Context, w *write, upload uploader, video 
 		return nil, nil
 	}
 	// Cut to what Bluesky takes: the card is of the post itself, here,
-	// where the rest of it is (the user, 2026-10-17), when it carries
+	// where the rest of it is (2026-10-17), when it carries
 	// nothing else. A post has pictures or a card, not both. Not a
 	// channel's note from its feed: the whole of it is at its link, whose
-	// card it keeps, with its picture (the user, 2026-11-22).
+	// card it keeps, with its picture (2026-11-22).
 	if post.Cut && post.Embed == nil && !permissions.FromFeed(note.Meta) {
 		post.WithCard(h.Site.Web(fmt.Sprintf("/notes/%d", note.ID)), cutTitle(note), h.Site.Domain, nil)
 	}

@@ -2,7 +2,7 @@
 
 Two more ways for a super administrator to say which servers this server
 deals with, beside refusing one ([Servers that are refused](../../federation.md#servers-that-are-refused),
-row 108), both raised by the user on 2026-12-12 from FediDB's list:
+row 108), both raised on 2026-12-12 from FediDB's list:
 
 1. **Only chosen servers** (row 209, "Allowlist federation"): a switch,
    off by default, by which this server federates only with the servers on
@@ -34,7 +34,7 @@ row 108), both raised by the user on 2026-12-12 from FediDB's list:
 
 ## Decided
 
-Settled with the user on 2026-12-19. They chose to keep the allowed list in the app, not in a file of settings: one way to keep it, which every copy of the service reads.
+Settled on 2026-12-19. They chose to keep the allowed list in the app, not in a file of settings: one way to keep it, which every copy of the service reads.
 
 1. **The switch is in the app,** in Server settings › Federated, above the
    list of allowed servers, for super administrators. It cannot be turned

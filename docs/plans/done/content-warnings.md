@@ -1,12 +1,12 @@
 # Content warnings (roadmap row 122)
 
-Asked for by the user on 2026-11-03: "In Fediverse, both activitypub and
+Asked for on 2026-11-03: "In Fediverse, both activitypub and
 atproto, is there a way to flag a post as 18+ or violent content? Can we
 blur them with a warning so viewing them requires clicking on a view
 button?", and then: "We don't want to censor, but we want to give viewers
-consent." Shaped with the user the same day, after Bluesky's moderation
+consent." Shaped the same day, after Bluesky's moderation
 settings and Mastodon's content warnings. **Made with AI** added as a sixth
-kind on 2026-11-07, at the user's word, after asking how to tell AI images
+kind on 2026-11-07, after asking how to tell AI images
 apart ([Made with AI](#made-with-ai)). **Phase 1 built on 2026-11-09:** posts
 carry a warning, everybody at Warn ([Content warnings](../../content-warnings.md));
 **phase 3 on 2026-11-09 and 2026-11-15, phases 2, 4 and 5 on 2026-11-16:**

@@ -14,7 +14,7 @@ import (
 // every change, and what each person agreed to is kept beside it.
 
 // ProfileRulesMax is the most rules a profile may have: every line of a
-// checklist is to be read (the user, 2026-10-19).
+// checklist is to be read (2026-10-19).
 const ProfileRulesMax = 10
 
 // The longest a rule's title and its line of explanation may be.

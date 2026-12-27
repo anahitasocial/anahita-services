@@ -217,7 +217,7 @@ func (h *Handlers) repeatedInItsGroup(from *remote.Actor, note *entities.Anahita
 // deletes it, whose deletion goes to the group alone, and when its moderators
 // remove it (roadmap row 73). The repeat may quote the author's Create, or
 // the post itself. A post made here goes only when it is in the group or one
-// of its threads, in the group's name (the user, 2026-12-11).
+// of its threads, in the group's name (2026-12-11).
 func (h *Handlers) groupTookBack(group *entities.AnahitaNode, kept *repositories.RemoteActor, repeat *ap.Activity) error {
 	address := repeat.ObjectID()
 	if wrapped := repeat.Inner(); wrapped != nil && wrapped.ObjectID() != "" && (wrapped.Type == "Create" || wrapped.Type == "Update") {

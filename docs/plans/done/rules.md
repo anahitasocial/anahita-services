@@ -18,14 +18,14 @@
    takes only the current version. Tried in a browser at both sizes. The
    Terms' versions are left in the web app for now: their text is there
    too, and moving one without the other would split a document from its
-   version (to settle with the user).
-2b. **The site's rules at sign-up, on the server** (the user, 2026-10-19:
+   version (to settle).
+2b. **The site's rules at sign-up, on the server** (2026-10-19:
    the first super administrator should be reminded "on the server side
    when signup happens"): every page auth-service renders to make an
    account — the first super administrator's set-password page, open
    sign-up, an invitation's acceptance, a sign-up request — shows the rules
    as a plain checklist, all at once with a box each and no animation ("we
-   can be blunt and raw on the ux", the user), and the account is made with the
+   can be blunt and raw on the ux"), and the account is made with the
    agreement and its version recorded; without the current version ticked
    the server refuses. The first super administrator sees them whatever
    `SITE_RULES` says, and the boot log and the set-password email say them
@@ -36,7 +36,7 @@
    `20261122000005`) and recorded on approval; the boot log prints the rules.
    Tried on dev: a sign-up without the boxes refused, one with them made with
    the rules recorded. The email with the link does not carry them: the page
-   it opens does. **Changed the same day** (the user: "for the first time
+   it opens does. **Changed the same day** (in our words: "for the first time
    installation I want the super admins agree not to use Anahita for those
    purposes ... hard code those in the code ... those are my rules as the
    creator"): the first super administrator makes a pledge written in the
@@ -46,14 +46,14 @@
 3. The promises on the About page — done 2026-10-19: first on the page,
    under "Our promises to you", with "Read our rules" leading to `/rules`
    (anahita-web `containers/about/Promises.jsx`). The site's rules have a
-   page of their own, `/rules`, after the Terms (the user, the same day),
+   page of their own, `/rules`, after the Terms (the same day),
    each zooming forward once the one before is ticked.
 4. Remove as spam — done 2026-10-19: `POST /people/:id/spam` and
    `POST /groups/:id/spam` in actor-service, the purge with a `reason`
    (`removed-as-spam` logged with who decided); the case action
    `removed_as_spam`; in the web app, in the profile's menu and on a
    report's case. No proof of identity: asked once more instead. Only for
-   an account made in the last 30 days (`SPAM_REMOVAL_MAX_DAYS`; the user,
+   an account made in the last 30 days (`SPAM_REMOVAL_MAX_DAYS`;
    the same day), refused `too_old` otherwise. Asked for with it: the days a
    deleted profile can be brought back made a setting too,
    `ACCOUNT_GRACE_DAYS`, 30 unless said, one number for the sweeper, the
@@ -101,7 +101,7 @@
 
 ## Context
 
-The user, 2026-10-19, asked for:
+On 2026-10-19, asked for:
 
 1. **Group rules for joining:** an administrator sets rules that people agree
    to before they follow, shown on the group's profile at all times.
@@ -115,21 +115,21 @@ The user, 2026-10-19, asked for:
    the configuration; whoever installs Anahita is reminded of them once
    regardless.
 
-"An instance is one big fancy group after all" (the user): one checklist
+"An instance is one big fancy group after all": one checklist
 feature for all three.
 
 Asked for the same day, and planned here with the rules, since all three say
 what a site is and what it keeps to:
 
 4. **Promises on every site's About page,** of what Anahita itself keeps to,
-   in short and plain words, so that people read them (the user).
+   in short and plain words, so that people read them.
 5. **Removing an account as spam at once,** without the 30 days a deleted
    account waits: "by the time we get to it, it might be too late" (the
    user).
 
 ## Decisions
 
-Settled with the user on 2026-10-19:
+Settled on 2026-10-19:
 
 1. **A checklist, not a box of text.** Each rule is a short line with its own
    tick; Continue (or + Follow) is enabled only when all are ticked. Terms
@@ -145,18 +145,18 @@ Settled with the user on 2026-10-19:
    whatever the setting.
 
 6. **A group with rules takes a follow from another server as a request**
-   (the user): somebody elsewhere cannot tick a checklist. Groups and events
+  : somebody elsewhere cannot tick a checklist. Groups and events
    do not federate yet (row 73), so this is built when they do; recorded here
    so that it is.
 7. **Rules changed, agreed again,** for the site and for groups: before
-   their next post there (the user). For an event, changed rules are shown,
+   their next post there. For an event, changed rules are shown,
    not asked again.
-8. **The site's starting list is drafted here** for the user to approve (the
+8. **The site's starting list is drafted here** for us to approve (the
    user), from what progressive servers on the fediverse share: the
    Mastodon Server Covenant asks servers for "active moderation against
    racism, sexism, homophobia and transphobia".
 
-### The site's starting rules (approved by the user, 2026-10-19)
+### The site's starting rules (approved by 2026-10-19)
 
 Short, one tick each:
 
@@ -178,7 +178,7 @@ Short, one tick each:
 ### The promises (settled 2026-10-19)
 
 On the About page of every Anahita site, under **Our promises to you**, as
-the user chose them from what is built:
+we chose them from what is built:
 
 1. **Changed your mind?** You have 30 days to undo deleting your account.
    Just sign in again.
@@ -190,7 +190,7 @@ moderation and daily backups) are theirs to add. The Mastodon
 Server Covenant's four commitments (active moderation, daily backups, a
 second person with emergency access, three months' notice before closing)
 go in `docs/deploying.md` as good practice for operators, not as a
-requirement: the user can keep two of them, and a school or a small group
+requirement: we can keep two of them, and a school or a small group
 may keep fewer.
 
 ### Removing an account as spam
@@ -213,7 +213,7 @@ Proposed: not in this row.
 ### What a site says about itself, in one file (settled 2026-10-19)
 
 The site's rules and its promises are the operator's, in a file like the
-other defaults (the user: "the same way that we have <servicename>-defaults",
+other defaults (in our words: "the same way that we have <servicename>-defaults",
 and "same as signup rules"): `auth-defaults/site.json`, read by auth-service
 from `SITE_DEFAULTS_PATH` (`/app/defaults/site.json` in the image; mounted by
 docker-compose, a ConfigMap on Kubernetes), read again when it changes, and
@@ -248,7 +248,7 @@ the defaults kept when it cannot be read, as `search_ranking.json` is.
    rules are on (`SITE_RULES`).
 5. **An operator's own promises** (such as moderation and daily backups)
    are added to the file, with no change to the code.
-6. **On the service side** (the user): the web app keeps only its own
+6. **On the service side**: the web app keeps only its own
    words (the headings, "I agree"); what a site says comes from `GET /site`.
    The Terms of Service and Privacy Policy versions, now in the web app
    (`src/statics/legal`), move into the file too, so the server knows the
@@ -267,7 +267,7 @@ the defaults kept when it cannot be read, as `search_ranking.json` is.
 3. **The site's rules apply as well,** said in one line under the group's,
    so a group need not repeat them.
 
-**Reporting against a rule** (the user, 2026-10-19: in this row, as its last
+**Reporting against a rule** (2026-10-19: in this row, as its last
 part): a post in a group can be reported as breaking one of the group's
 rules, and the report reaches that group's administrators, as Reddit and
 Mastodon do; the site's rules are offered as reasons in the same way.

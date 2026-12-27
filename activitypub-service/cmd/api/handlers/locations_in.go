@@ -15,8 +15,7 @@ import (
 	"activitypub/ap"
 )
 
-// Locations from the fediverse (roadmap row 82, part 4; the user,
-// 2026-10-17 and 2026-10-19). A post kept from another server is tagged
+// Locations from the fediverse (roadmap row 82, part 4; 2026-10-17 and 2026-10-19). A post kept from another server is tagged
 // with the places it names, Pixelfed's `location` above all: each is matched
 // to a location here, or one is made, so that it shows among that
 // location's posts, in trending and nearby. Only on an installation that

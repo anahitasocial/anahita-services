@@ -2,7 +2,7 @@ package constants
 
 // How long what people write may be, the same in every service and in the
 // web app (anahita-web src/constants/limits.js), and fit for the networks
-// it goes to (the user, 2026-10-17). Counted in characters (runes); a
+// it goes to (2026-10-17). Counted in characters (runes); a
 // browser counts an emoji as two, so it is the stricter of the two.
 //
 // The validate tags of the requests carry these numbers too, as Go's struct
@@ -26,7 +26,7 @@ const (
 	PostBodyMax = 8000
 
 	// ThreadPartsMax is how many posts a thread written in one go may have
-	// (the user, 2026-10-19; roadmap row 101).
+	// (2026-10-19; roadmap row 101).
 	ThreadPartsMax = 10
 	// ArchivePartsMax is how many posts one quiet thread may have: a
 	// chat's messages kept as it becomes a group, sent a few hundred at a

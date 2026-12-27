@@ -71,7 +71,7 @@ func TestSetListPostFlagsAnswersForEachPost(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-08): a list that reads no owners,
+// THE RULE THIS GUARDS (2026-12-08): a list that reads no owners,
 // search's, a hashtag's, a location's, the saved posts and Cited by, still
 // says of each photo, video and sound whether the viewer may download it,
 // so that Download is in its menu wherever it is shown: when its author

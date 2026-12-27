@@ -11,11 +11,10 @@ import "time"
 //
 // A post's are RELATED posts, of any kind: an article and a photo can
 // belong together without looking alike. A profile's are SIMILAR profiles,
-// of its own kind only: people for a person, groups for a group (the user,
-// 2026-12-12).
+// of its own kind only: people for a person, groups for a group (2026-12-12).
 
 // The kinds of related post that may be asked for alone: the photo posts,
-// or every other kind, to go under them (the user, 2026-12-13).
+// or every other kind, to go under them (2026-12-13).
 const (
 	KindPhoto = "photo"
 	KindOther = "other"
@@ -129,9 +128,8 @@ const (
 
 // How many are sent at most, and what one must score to be sent at all:
 // none, rather than weak ones. A post's related posts come nine to a
-// page: of photos, the web app's grid of three rows of three (the user,
-// 2026-12-13). A profile's similar profiles come three to a page, the
-// three on its card (the user, 2026-12-13).
+// page: of photos, the web app's grid of three rows of three (2026-12-13). A profile's similar profiles come three to a page, the
+// three on its card (2026-12-13).
 const (
 	RelatedLimit = 9
 	SimilarLimit = 3

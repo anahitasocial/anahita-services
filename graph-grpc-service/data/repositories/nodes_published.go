@@ -7,7 +7,7 @@ import (
 
 // Published dates a draft that has just been published as made now: it is
 // a post from this moment, in a feed and elsewhere, not from when it was
-// begun (the user, 2026-10-16).
+// begun (2026-10-16).
 //
 // authorID, when it is not 0, is who it is by from now: a channel's draft is
 // its writer's while it is written, and the channel's once published

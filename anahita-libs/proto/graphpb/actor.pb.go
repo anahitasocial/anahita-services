@@ -278,25 +278,24 @@ type ActorBrowseRequest struct {
 	// (roadmap row 185 of anahita-web).
 	Discoverable bool `protobuf:"varint,11,opt,name=discoverable,proto3" json:"discoverable,omitempty"`
 	// Not the viewer, nor whoever the viewer follows or asked to follow:
-	// Explore, for somebody signed in (the user, 2026-11-30).
+	// Explore, for somebody signed in (2026-11-30).
 	Unfollowed bool `protobuf:"varint,12,opt,name=unfollowed,proto3" json:"unfollowed,omitempty"`
 	// Only those filled in, as Explore lists them: a profile photo, and a
 	// bio or a cover photo; and, here, at least explore_min_followers
 	// followers. Profiles from other servers need no count, since only
-	// their followers here are known (the user, 2026-11-30).
+	// their followers here are known (2026-11-30).
 	Explore             bool   `protobuf:"varint,13,opt,name=explore,proto3" json:"explore,omitempty"`
 	ExploreMinFollowers uint32 `protobuf:"varint,14,opt,name=explore_min_followers,json=exploreMinFollowers,proto3" json:"explore_min_followers,omitempty"`
 	// Only those this person is an admin of: a person's Administering
-	// tab, and where Add to collection may put a post (the user,
-	// 2026-12-12). Every admin is shown on the profile they look after,
+	// tab, and where Add to collection may put a post (2026-12-12). Every admin is shown on the profile they look after,
 	// so this tells nothing that is not told there.
 	AdministeredBy int64 `protobuf:"varint,15,opt,name=administered_by,json=administeredBy,proto3" json:"administered_by,omitempty"`
 	// Only those this person follows: a person's Following tab of groups,
-	// here and on other servers alike (the user, 2026-12-12).
+	// here and on other servers alike (2026-12-12).
 	FollowedBy int64 `protobuf:"varint,16,opt,name=followed_by,json=followedBy,proto3" json:"followed_by,omitempty"`
 	// One from another server only when somebody here follows it: the
 	// list of groups, where those from elsewhere are the ones people here
-	// chose (the user, 2026-12-12).
+	// chose (2026-12-12).
 	FollowedHereIfRemote bool `protobuf:"varint,17,opt,name=followed_here_if_remote,json=followedHereIfRemote,proto3" json:"followed_here_if_remote,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache

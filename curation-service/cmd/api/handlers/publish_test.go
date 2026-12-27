@@ -13,7 +13,7 @@ func (f *fakeMedia) Edit(node *entities.AnahitaNode, viewer *entities.Viewer) (*
 	return node, nil
 }
 
-// THE RULE THIS GUARDS (decisions 50 and 51, the user, 2026-12-07): a
+// THE RULE THIS GUARDS (decisions 50 and 51, 2026-12-07): a
 // draft collection is published by whoever made it, once; anybody else's
 // is not there to them, and one published already is a conflict.
 func TestADraftCollectionIsPublishedByWhoeverMadeIt(t *testing.T) {

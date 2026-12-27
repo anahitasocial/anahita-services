@@ -164,7 +164,7 @@ func (h *connectHandler) ConnectFeed(c echo.Context) error {
 
 	// Its newest few are posted, so that its followers see the feed has
 	// come; the rest are marked seen, so that they are not sent the site's
-	// whole past (the user, 2026-10-16).
+	// whole past (2026-10-16).
 	waiting, seen := firstPosts(read.Items)
 	if err := h.Srv.Items.AddWaiting(ctx, channel.ID, waiting); err != nil {
 		log.Println(err)
@@ -175,7 +175,7 @@ func (h *connectHandler) ConnectFeed(c echo.Context) error {
 	if err := h.Srv.Domains.ForProfile(ctx, domain.ID, channel.ID); err != nil {
 		log.Println(err)
 	}
-	// A channel with a feed is verified by it (the user, 2026-11-23); one
+	// A channel with a feed is verified by it (2026-11-23); one
 	// verified already keeps the domain it is verified for.
 	if channel.VerifiedDomain == "" {
 		if _, err := h.Srv.ActorsGRPC.EditVerifiedDomain(channel.ID, domain.Domain); err != nil {

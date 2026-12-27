@@ -106,7 +106,7 @@ func TestTheTemplateSaysTheDarkPage(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-19, anahita-web row 227): a page
+// THE RULE THIS GUARDS (2026-12-19, anahita-web row 227): a page
 // that is not a profile or a post, a hashtag's, a location's, a shared
 // feed's or a directory page, is shown by a card of its own, wide, its
 // line naming the server; drawn the first time its picture is asked for.

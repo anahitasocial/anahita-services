@@ -1,12 +1,12 @@
 # Peer review between servers
 
-*Roadmap row 242 of anahita-web. Asked for by the user on 2026-12-21, for
+*Roadmap row 242 of anahita-web. Asked for on 2026-12-21, for
 the Revue recipe ([revue.md](revue.md)). To be decided: a first sketch, its
 scope and time not settled.*
 
 ## The question
 
-Asked by the user on 2026-12-21: academic departments, each with a server
+Asked on 2026-12-21: academic departments, each with a server
 of the Revue recipe, upload and share research papers, and review papers
 from the other institutions their servers federate with. From start to
 finish, how does a researcher review a paper from another server? And each
@@ -26,8 +26,7 @@ paper comes with its data and supporting material, for its reviewers.
 | 71 | Licences on posts | The licence of a paper and of its data |
 | 123 | Direct messages: private addressing | Confidential review only (phase 2) |
 
-Anahita AI (row 117) and research papers come first (the user,
-2026-12-21). Peer review itself needs no model; the AI may help later (reviewers suggested by
+Anahita AI (row 117) and research papers come first (2026-12-21). Peer review itself needs no model; the AI may help later (reviewers suggested by
 meaning, the reviews in brief for the editor, data links checked), each a
 proposal a person confirms.
 

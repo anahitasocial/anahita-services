@@ -6,7 +6,7 @@ software by (https://fedidb.com/software/features), answered from the code on
 operator choosing software reads, and what FediDB's answers for Anahita are
 taken from. The same answers are on Anahita's page there, but for one:
 FediDB is told only what is built, so **planned** is No there until it is
-released, and then Yes with its version (the user, 2026-12-08: plans change,
+released, and then Yes with its version (2026-12-08: plans change,
 and features ship faster than a listing is reviewed).
 
 **Yes** is built; **partly** is done in Anahita's own way, said beside it;

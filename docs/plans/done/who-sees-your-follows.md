@@ -1,6 +1,6 @@
 # Who sees your followers and who you follow (roadmap row 151, done 2026-11-15)
 
-Asked for by the user on 2026-11-15: "people should have standard privacy
+Asked for on 2026-11-15: "people should have standard privacy
 settings for who gets to see their followers and followings without having
 to make their profiles more private." Today the lists of a profile's
 followers and of whom it follows are seen by whoever may see the profile

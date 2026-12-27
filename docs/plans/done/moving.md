@@ -1,10 +1,10 @@
 # Moving: who you follow, your followers, and your posts (roadmap row 124)
 
-Asked for by the user on 2026-11-03: export and import of who one follows;
+Asked for on 2026-11-03: export and import of who one follows;
 moving from one Anahita installation to another, "by initiating a request,
 moving their leaders over, and perhaps leaving a redirect mechanism to their
 new profile on the old server"; and moving between Anahita and Mastodon or
-servers like it. Brought forward on 2026-11-08, at the user's word ("focus
+servers like it. Brought forward on 2026-11-08, ("focus
 on helping people moving in and out"), before the WordPress import, with
 the lists that Mastodon, Misskey and Pixelfed move between them. Parts 1
 to 3 are built, and the row is done (2026-11-18). Part 4, bringing one's
@@ -85,7 +85,7 @@ Who one follows, blocks and mutes, and what one saved: the four kinds
 Anahita has of the lists the others move. Lists, one's own blocked servers
 and filters wait for those features (Out of scope).
 
-**Between two Anahitas, the download's JSON** (the user, 2026-11-08): a
+**Between two Anahitas, the download's JSON** (2026-11-08): a
 download from one Anahita, as a zip, is read whole by another. Its
 `data/following.json`, `blocked.json`, `muted.json` and `saved.json` carry
 more than Mastodon's files can: groups and events followed, people on
@@ -150,7 +150,7 @@ download (from this Anahita or another) or a single CSV from anywhere.
 Somebody on another server, followed, blocked or muted from here, moves
 their account, as Mastodon, Misskey and the rest let them. Needed whatever
 is decided about moving oneself, since it happens on other servers now.
-Decided with the user on 2026-11-08: follows, blocks and mutes carry over;
+Decided on 2026-11-08: follows, blocks and mutes carry over;
 each follower is told by a notification; the old profile says it moved.
 
 **Believed** when, as Mastodon checks it:
@@ -184,7 +184,7 @@ keeps its DID, which is what is kept.
 
 ## Part 3: moving yourself
 
-Decided with the user on 2026-11-08: the old account is limited, as
+Decided on 2026-11-08: the old account is limited, as
 Mastodon's is; a visitor to the old profile sees the notice of part 2, and
 is not sent on. Moving to another account on this same site is not offered:
 changing one's username does what it is for, and nothing else in the
@@ -296,7 +296,7 @@ installation, and nothing there changes.
    tried in the lab with GoToSocial, out and in.
 4. **Bringing your posts,** from Anahita, then perhaps from Mastodon: three
    to four sessions, decided apart.
-   **Moved to row 160 on 2026-11-18,** at the user's word: kept for when
+   **Moved to row 160 on 2026-11-18,**: kept for when
    somebody moves between two Anahitas.
 
 Four of FediDB's questions ([direct-messages.md](direct-messages.md#part-2-the-feature-list-answered))

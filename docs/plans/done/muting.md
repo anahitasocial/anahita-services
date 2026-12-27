@@ -2,7 +2,7 @@
 
 Planned on 2026-11-07 from FediDB's comparison with Mastodon ("Mute
 accounts", answered "no" in [features.md](../../features.md)); written on
-2026-11-08, when the row was reached, with the user's choices of that day.
+2026-11-08, when the row was reached, with our choices of that day.
 **Done 2026-11-08,** services and web.
 
 ## Contents
@@ -30,7 +30,7 @@ coming from Mastodon expect it, in its CSV too (row 124).
 
 ## What is settled
 
-The user's choices, 2026-11-08:
+Our choices, 2026-11-08:
 
 1. **Their posts go out of sight everywhere but their own profile:** the
    Following feed, custom feeds, a hashtag's and a location's posts, search,

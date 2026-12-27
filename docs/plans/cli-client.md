@@ -1,7 +1,7 @@
 # A command-line client for Anahita
 
 *Roadmap row 67 of anahita-web (item 42), recorded 2026-10-12 for later and
-planned again on 2026-12-21. The user has long wanted one. See the
+planned again on 2026-12-21. We have long wanted one. See the
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md)
 for order and dependencies.*
 
@@ -13,7 +13,7 @@ with text, or simply a liking for the command line. A client that asks only
 for text gives them Anahita in a few kilobytes. Scripts, and AI agents that
 run commands, can use it as easily as a person can.
 
-**What people will use it for** (the user, 2026-12-21):
+**What people will use it for** (2026-12-21):
 
 1. **Reading and posting on a poor connection.** A rural college, a field
    researcher on satellite, or somebody on a metered mobile plan reads the
@@ -71,11 +71,11 @@ Items 3 and 4 are the sign-in work this client shares with the mobile app
 ## Decisions
 
 1. **Our own client, against Anahita's API, and not a Mastodon-compatible
-   API on the server** (the user, 2026-10-12). See *Considered* below.
+   API on the server** (2026-10-12). See *Considered* below.
 2. **Made from the API reference.** Its calls and types are generated from
    `docs/api/anahita.json`, which is most of what makes it small, and the
    first real test of that reference by a client.
-3. **A repository of its own, `anahita-cli`** (the user, 2026-10-12): a
+3. **A repository of its own, `anahita-cli`** (2026-10-12): a
    client, as anahita-web is and `anahita-mobile` will be, with its own
    releases. The server work is row 236's.
 4. **One program, in Go,** with nothing to install beside it, for Linux,
@@ -83,12 +83,12 @@ Items 3 and 4 are the sign-in work this client shares with the mobile app
 5. **Any Anahita server,** with no setting on the server for it: its
    client ID is an address that describes it (row 236), as the mobile
    app's is.
-6. **The mobile app is anahita-web in Capacitor** (the user, 2026-11-07),
+6. **The mobile app is anahita-web in Capacitor** (2026-11-07),
    built at a hackathon in Q1 2027 (row 138). The two share the sign-in
    work of row 236, and nothing else: the web app's code is not the CLI's.
 7. **Text only unless asked.** Nothing is fetched that was not asked for:
    no pictures, no profile photos, no previews.
-8. **Encrypted chats, end to end, in the CLI too** (the user, 2026-12-27),
+8. **Encrypted chats, end to end, in the CLI too** (2026-12-27),
    as in the mobile app: each install a device of its own, and messages
    translated on the machine. See
    [A conversation encrypted end to end](#a-conversation-encrypted-end-to-end).
@@ -135,7 +135,7 @@ Items 3 and 4 are the sign-in work this client shares with the mobile app
 
 ### A conversation encrypted end to end
 
-Decided by the user on 2026-12-27, for when row 123's phase 4 is built,
+Decided on 2026-12-27, for when row 123's phase 4 is built,
 after the mobile app (row 138):
 
 1. **Each install is a device of its own.** MLS makes each device its own
@@ -213,7 +213,7 @@ scopes it uses and no more.
    Pixelfed do, so that every existing Mastodon client works. Much the
    larger piece of work, and those clients would show only what Mastodon
    has a place for: no groups, no events, no articles, none of the
-   audiences beyond Mastodon's four. **Decided against by the user on
+   audiences beyond Mastodon's four. **Decided against by us on
    2026-10-12:** Anahita's clients are built for Anahita, and show all of
    it.
 2. **Seeding our clients on every server,** in each server's defaults, in
@@ -264,7 +264,7 @@ scopes it uses and no more.
    port and the device flow (row 236's).
 2. **`anahita-cli`'s own docs:** installing, signing in, each command.
 3. **anahita.io:** a page for the CLI when it is released, with the seven
-   uses under [Context](#context) (the user, 2026-12-21).
+   uses under [Context](#context) (2026-12-21).
 
 ## Status
 

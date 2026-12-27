@@ -242,7 +242,7 @@ func TestATimelinesPostsCarryTheirDatesNewestFirstWhenChosen(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (decision 60, the user, 2026-12-08): once a post is
+// THE RULE THIS GUARDS (decision 60, 2026-12-08): once a post is
 // in a timeline, its date and caption are its owner's and admins' to
 // change; not even whoever asked for it to go in changes them.
 func TestOnlyTheTimelinesEditorsRedateAPost(t *testing.T) {

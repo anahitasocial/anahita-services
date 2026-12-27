@@ -13,7 +13,7 @@ import (
 // none.
 //
 // A location somebody here chose for a post goes out with it, as the post's
-// `location` and in its `tag` (the user, 2026-10-19: choosing it is their
+// `location` and in its `tag` (2026-10-19: choosing it is their
 // consent, for that post; roadmap row 82, part 3b). Nobody's own position is
 // sent (row 94).
 type Place struct {

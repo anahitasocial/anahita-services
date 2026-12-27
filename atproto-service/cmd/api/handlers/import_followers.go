@@ -41,7 +41,7 @@ const (
 	// The most followers brought here when the operator says nothing
 	// (`ATPROTO_FOLLOWERS_MOST`), the ones who followed most lately: each
 	// is a profile kept, with its picture, and ten thousand at once would
-	// weigh on a small server (the user, 2026-12-12). Larger lists, and
+	// weigh on a small server (2026-12-12). Larger lists, and
 	// leaving out accounts that look like spam, are roadmap row 212 of
 	// anahita-web.
 	followersMost = 1000

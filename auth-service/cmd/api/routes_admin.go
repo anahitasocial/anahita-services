@@ -239,8 +239,7 @@ func (r *Routes) adminRoutes(api *apidoc.Router) {
 		Sends(http.StatusConflict, refusal,
 			"`public_content_allowed`: new content may still be public here")
 
-	// A person's type, for an administrator, never their own (the user,
-	// 2026-10-18). See handlers/person_type.go.
+	// A person's type, for an administrator, never their own (2026-10-18). See handlers/person_type.go.
 	accounts.PATCH("/:id/person-type", h.Accounts.EditPersonType).
 		Summary("Change a person's type").
 		Describe("Registered, administrator or super administrator. An administrator may make "+

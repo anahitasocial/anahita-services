@@ -15,7 +15,7 @@ import (
 // What the instance offers (roadmap row 139, docs/instance-features.md):
 // instance.json, beside the files of each kind of profile and in their
 // form. An instance is one big actor, and every profile has only what it
-// has (the user, 2026-11-09).
+// has (2026-11-09).
 
 // InstanceFile is the file's name in the features directory.
 const InstanceFile = "instance.json"
@@ -112,8 +112,7 @@ func (in *Instance) ServicesOff() []string {
 // its kinds are not listed or the kind is among them. A reply is a kind of
 // text-service's of its own, offered where it is listed or where notes are,
 // since replies were notes before it was a kind: a site of photos alone
-// lists "reply" to keep the conversation under them (the user,
-// 2026-11-15).
+// lists "reply" to keep the conversation under them (2026-11-15).
 func (in *Instance) Offers(service, kind string) bool {
 	if in == nil {
 		return true

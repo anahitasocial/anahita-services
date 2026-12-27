@@ -73,7 +73,7 @@ func CanPostTo(viewer *entities.Viewer, owner *entities.AnahitaNode, rel *entiti
 
 	// A profile's collections and timelines are made by it and its admins
 	// alone, whatever its saved features say; its followers at most ask to
-	// add posts to them, approved first (ItemDecision, the user,
+	// add posts to them, approved first (ItemDecision,
 	// 2026-12-08).
 	if service == constants.CurationService {
 		if rel.HasAdmin {

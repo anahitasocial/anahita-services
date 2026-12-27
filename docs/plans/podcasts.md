@@ -1,6 +1,6 @@
 # Podcasts (roadmap row 191)
 
-*Asked about by the user on 2026-12-01, after a sound posted on banu.io
+*Asked about by us on 2026-12-01, after a sound posted on banu.io
 played from its profile's RSS feed in a reader: "does that mean I can
 start a podcast now?" Brainstormed the same day; what a podcast is, a
 channel or a kind of profile of its own, is to be decided. Not begun. See
@@ -41,7 +41,7 @@ person's notes and photos with its sounds among them.
 
 ## To be decided
 
-**What a podcast is** (the user, 2026-12-01: "we'll decide later. Right
+**What a podcast is** (2026-12-01: "we'll decide later. Right
 now we're just brainstorming"):
 
 | Way | What it is | About |
@@ -55,7 +55,7 @@ of its own. Claude Code suggested the middle way.
 
 ## Proposed
 
-Claude Code's, on 2026-12-01, for the user to confirm when it is begun,
+Claude Code's, on 2026-12-01, for us to confirm when it is begun,
 written for a channel; the same for a kind of profile of its own, but
 for where it is kept and shown.
 

@@ -116,7 +116,7 @@ nor anything else of its EXIF. How it was taken, the details of
 in it. The colour profile is carried to every size
 as the file had it (`anahita-libs/images/icc.go`), so that a photo taken in
 Display P3, as an iPhone takes one, keeps its colours; Go's encoders wrote
-none, and such a photo was shown as sRGB, duller (the user, 2026-11-29).
+none, and such a photo was shown as sRGB, duller (2026-11-29).
 Profile photos, cover photos and pictures from other servers are written
 the same way. What a file is, is decided from its bytes, not its name.
 
@@ -195,7 +195,7 @@ there are. See [Privacy](privacy.md).
 
 ## Describing a post's images
 
-A published post's images are final (the user, 2026-12-07): the same ones,
+A published post's images are final (2026-12-07): the same ones,
 in the same order, as other servers were sent them. To have others, the post
 is deleted and posted again, as many times as there are batches of twenty.
 What may change is what each shows, for people who cannot see it, and where
@@ -376,7 +376,7 @@ sensible name, **where whoever posted it has said so**.
 The switch is about this server's own download. A post that goes to the
 fediverse is a copy there, shown by that server its own way: Mastodon, for
 one, offers a download of every picture, video and sound, and ActivityPub
-has nothing to ask it not to (the user, 2026-11-29: keep sending them, and
+has nothing to ask it not to (2026-11-29: keep sending them, and
 say so). The setting's help says so too.
 
 1. **The switch.** `allow_download` on a photo post, off unless turned on.

@@ -1,6 +1,6 @@
 # Reports sent to other servers (roadmap row 177)
 
-*Asked for by the user on 2026-11-22, from FediDB's list ("Forward reports
+*Asked for on 2026-11-22, from FediDB's list ("Forward reports
 to other servers"). Planned and built 2026-12-05. See anahita-web's
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md)
 for order.*
@@ -10,7 +10,7 @@ for order.*
 1. [Why](#why)
 2. [What there is](#what-there-is)
 3. [What the neighbours do](#what-the-neighbours-do)
-4. [Decided by the user](#decided-by-the-user)
+4. [Decided by us](#decided-by-us)
 5. [Proposed](#proposed)
 6. [Phases](#phases)
 7. [Documentation](#documentation)
@@ -53,7 +53,7 @@ Read to work with them, not to copy them.
 A `Flag` is: `actor`, the server's actor; `object`, the profile, then the
 posts; `content`, the words. None of the three names who reported.
 
-## Decided by the user
+## Decided by us
 
 On 2026-12-05:
 

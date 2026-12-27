@@ -3,8 +3,8 @@
 A link to a hashtag, a location, a shared feed or a directory page of a
 server (Explore, Recommendations, People, Groups, Events, Channels,
 Hashtags, Locations, Feeds) is shown elsewhere with a picture of its own,
-drawn by the web shell, in place of the server's general card. Raised by
-the user on 2026-12-19, after redrawing banu.io's own card.
+drawn by the web shell, in place of the server's general card. Raised on
+2026-12-19, after we redrew banu.io's own card.
 
 ## What exists
 
@@ -21,7 +21,7 @@ the user on 2026-12-19, after redrawing banu.io's own card.
 
 ## Decided
 
-Settled with the user on 2026-12-19.
+Settled on 2026-12-19.
 
 1. **Every public page that is not a profile or a post** has a card:
    1. **A hashtag's page,** `/hashtags/caturday`.

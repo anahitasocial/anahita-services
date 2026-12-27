@@ -1,9 +1,9 @@
 # Anahita AI (item 95)
 
-Asked for by the user on 2026-10-29, from a brief with seven candidate
+Asked for on 2026-10-29, from a brief with seven candidate
 features: a model that helps administrators, authors and readers, run as a
 service of its own, with the model chosen by the installation. Nothing is
-built yet. The brief proposed statistics for administrators first; the user
+built yet. The brief proposed statistics for administrators first; we
 chose on 2026-10-29 to begin with the quickest and simplest instead,
 **alt-text drafts**, which is the work in progress. It needs no statistics,
 events or tables of its own, and takes every step from the composer to a
@@ -147,7 +147,7 @@ has it. Waits for item 43.
 
 ## Open science and the knowledge graph
 
-Asked for by the user on 2026-10-29: scientific and knowledge-graph uses,
+Asked for on 2026-10-29: scientific and knowledge-graph uses,
 for the research groups, libraries, universities and newsrooms Anahita is made
 for. Anahita began as tools for open learning and open science (item 50),
 and everything in it already sits on one graph ([the-graph.md](../the-graph.md)):
@@ -157,7 +157,7 @@ the world outside the server, the papers, datasets and topics posts talk
 about, as nodes of their own. **The model proposes; a person confirms.**
 Nothing it proposes becomes an edge until the post's author accepts it.
 
-**Order, set by the user on 2026-12-21:** this service, its alt-text drafts
+**Order, set by us on 2026-12-21:** this service, its alt-text drafts
 and then citations from papers come before research papers
 ([research-papers.md](research-papers.md), row 237) and peer review
 ([peer-review.md](peer-review.md), row 242), which build on them.

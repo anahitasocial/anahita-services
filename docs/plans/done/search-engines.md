@@ -1,10 +1,10 @@
 # Search engine indexing (roadmap row 174, done 2026-11-22)
 
-Asked for by the user on 2026-11-22, from FediDB's list ("Hide from search
+Asked for on 2026-11-22, from FediDB's list ("Hide from search
 engines"), consent first: search engines are asked not to index a person's
 profile and posts unless they say otherwise. Nothing is hidden: who may see
-them is the profile's privacy, unchanged (the user, 2026-11-22). The
-default is for new people only (the user, 2026-11-22): a profile made
+them is the profile's privacy, unchanged (2026-11-22). The
+default is for new people only (2026-11-22): a profile made
 before this keeps what it has today, and may be indexed.
 
 ## Status
@@ -48,14 +48,14 @@ before this keeps what it has today, and may be indexed.
 2. **Groups, events and channels** have the same switch in their own
    settings, for their admins. It is on for a new one: they are made to be
    found (row 121, events anybody can find). Only a person is asked first
-   (the user, 2026-11-22).
+   (2026-11-22).
 3. **Stored on the profile,** a column on `nodes`, `search_engines`
    `tinyint(1) NOT NULL DEFAULT 1`, so that every profile there is keeps
    being found, and a person's sign-up writes 0. Read and edited as
    `graph_access` is (row 151): `requests/actor.go`, `responses/actor.go`,
    graph-grpc-service's `actor_fields.go` and `nodes_edit.go`, and
    actor-service's routes for people, groups, events and channels.
-4. **It hides nothing** (the user, 2026-11-22): `noindex` asks search
+4. **It hides nothing** (2026-11-22): `noindex` asks search
    engines not to index a page. Who may see it is the profile's privacy,
    unchanged.
 
@@ -73,7 +73,7 @@ before this keeps what it has today, and may be indexed.
    page may be indexed, from the node it already reads, and the header is
    set beside the page. A search engine asks web-shell for every address,
    so this is enough without the web app.
-2. **Pages that list posts stay as they are** (the user, 2026-11-22). A hashtag's page, a
+2. **Pages that list posts stay as they are** (2026-11-22). A hashtag's page, a
    location's or a public feed may show a post from somebody who said no,
    as Mastodon's tag pages do; a search engine that runs the page's script
    may keep its words with the list's address. Leaving those posts out of

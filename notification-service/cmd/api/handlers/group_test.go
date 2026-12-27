@@ -51,7 +51,7 @@ func TestLikesOfOnePostAreOne(t *testing.T) {
 	}
 }
 
-// WHAT THIS GUARDS (decision 50, the user, 2026-12-07): posts of one's own
+// WHAT THIS GUARDS (decision 50, 2026-12-07): posts of one's own
 // put in one collection are one line, "Worf added 3 of your posts to …";
 // another collection's are their own.
 func TestPostsPutInOneCollectionAreOne(t *testing.T) {

@@ -127,7 +127,7 @@ const (
 )
 
 // Whether sound may be posted at all, and recorded in the web app's
-// composer, the installation's to say (the user, 2026-11-08: recording
+// composer, the installation's to say (2026-11-08: recording
 // people, and posting what one has no right to, are a site's to allow).
 //
 //	AUDIO_UPLOADS    audio posts, chosen or recorded: on unless "off", and

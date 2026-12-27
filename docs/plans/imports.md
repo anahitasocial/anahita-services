@@ -1,6 +1,6 @@
 # Imports, and moving a WordPress blog (roadmap row 142)
 
-Asked for by the user on 2026-11-07: a WordPress plugin that lists one's
+Asked for on 2026-11-07: a WordPress plugin that lists one's
 blog posts, sends the chosen ones to Anahita "with respect to their dates,
 order, and without pushing them out to the fediverse", then gives a
 redirect script "which I'll later use as a replacement for the wordpress
@@ -10,7 +10,7 @@ don't go through conventional APIs", and then: "I'm open to your
 suggestions regarding import/export services, just make it lean and clean."
 Planned the same day. Not built.
 
-**Reordered on 2026-11-08, at the user's word:** the WordPress import
+**Reordered on 2026-11-08:** the WordPress import
 waits; moving in and out comes first ([moving.md](done/moving.md)). Phase 1
 is built now, for a person's lists (who they follow, block and mute, and
 what they saved), without what only posts need: a past date and nothing
@@ -50,7 +50,7 @@ is a reader added to it, not a service of its own.
    for every import that is not an ordinary request: a WordPress blog,
    Mastodon's CSV, Anahita's own download, and later Mastodon's archive.
 2. **Renamed for both directions when imports are built:**
-   `import-export-service` and `import-export-worker` (the user, 2026-11-07).
+   `import-export-service` and `import-export-worker` (2026-11-07).
    **Done 2026-11-08,** with row 124: the module, its images, its
    Kubernetes names and the gateway's. Its addresses, `/exports`, and the
    tables did not change, and archives are still stored under

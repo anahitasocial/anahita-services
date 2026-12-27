@@ -42,7 +42,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 			"waveform and a listening card for Bluesky, at `/audio/{id}` in the web app and "+
 			"`/videos/{id}` here (audio.md). Optional: off until the installation "+
 			"turns video on (`AUDIO_UPLOADS` for sound).").Federates(apidoc.Fediverse, apidoc.Bluesky).
-		// A page of their own in the reference (the user, 2026-11-30): what
+		// A page of their own in the reference (2026-11-30): what
 		// is a sound's alone. Read, changed and deleted at the routes a
 		// video is.
 		Section("audio", "Audio posts",

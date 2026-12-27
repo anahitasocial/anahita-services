@@ -1,6 +1,6 @@
 # One clean schema: fold the migrations into a baseline
 
-*Roadmap item 27, planned 2026-10-03. **Done 2026-10-17,** before row 29 at the user's word. Done last, before the first public release. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md).*
+*Roadmap item 27, planned 2026-10-03. **Done 2026-10-17,** before row 29. Done last, before the first public release. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md).*
 
 ## Context
 `migration-job` has three ways to build a database, kept in step by hand:
@@ -37,7 +37,7 @@ whenever it is done, so these wait for this item, when the schema is being
 rewritten anyway. The reasoning is in `docs/architecture.md`, Naming images.
 
 - ~~`nodes.avatar_filename`~~ **Done on 2026-10-05**, ahead of this item at
-  the user's request: migration `20261009000001_avatar_filename.sql`. An
+  our request: migration `20261009000001_avatar_filename.sql`. An
   actor's avatar has its own column, and `filename` is the file a node is.
   When the migrations are folded, the column simply belongs in the clean
   `init.sql`, and the move of old values in `legacy/upgrade.sql`.
@@ -84,7 +84,7 @@ A phase is finished only when these pages match the code.
 
 ## What was built (2026-10-17)
 
-1. **The PHP upgrade was broken, and is fixed.** Run on the user's copy of
+1. **The PHP upgrade was broken, and is fixed.** Run on our copy of
    anahita.io's production database (2022-09-06), `legacy/upgrade.sql` stopped
    at `pinned_at`, which used `updated_at` before the PHP names were renamed
    to it; every PHP site's upgrade would have stopped there. Then the two
@@ -95,7 +95,7 @@ A phase is finished only when these pages match the code.
    (`legacy/fixtures/php-schema.sql`) through `legacy/upgrade.sql` into
    another, on a throwaway MySQL, compared column by column and index by
    index. It fails on the old file with the error the upgrade stopped at.
-3. **NULL only where it means something** (asked for by the user the same
+3. **NULL only where it means something** (asked for by us the same
    day: "We want our databases to be pristine whether we create them from
    scratch or migrating an existing Anahita instance"). Every PHP-era table
    says what it holds; NULL is kept for references, an address elsewhere, a
@@ -125,8 +125,8 @@ A phase is finished only when these pages match the code.
 - **"Portrait" is not retired:** it is in 93 places in the services and 46
   in the web app, and in the API, which makes it a change of its own, not of
   the schema.
-- **There is no staging database** (the user, 2026-10-17): only a fresh one
-  and the user's copy of production through the upgrade.
+- **There is no staging database** (2026-10-17): only a fresh one
+  and our copy of production through the upgrade.
 
 ## Status
 

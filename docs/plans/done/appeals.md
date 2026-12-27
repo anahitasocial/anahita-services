@@ -1,6 +1,6 @@
 # Appealing a moderation decision (item 158)
 
-Asked about by the user on 2026-11-17, and put after the moderation log on
+Asked about by us on 2026-11-17, and put after the moderation log on
 2026-12-20. Planned on 2026-12-24, with its four decisions settled by the
 user the same day, and built the same day. Roadmap row 158 of anahita-web, built on the
 [moderation log](../../moderation-log.md) (row 232), whose entries are the
@@ -50,7 +50,7 @@ either way.
 8. **Only auth-service sends email** (`mail_senders_test.go`). Everything
    else is told under the bell.
 
-## The four decisions (the user, 2026-12-24)
+## The four decisions (2026-12-24)
 
 1. **A disabled account appeals at sign-in.** Once the password is right,
    the sign-in page says the account is disabled, gives the reason, and
@@ -367,8 +367,7 @@ Built on 2026-12-24 ([Notifications](../../notifications.md), anahita-web
    the `summary` as text, tags out and at most 1,000 letters, in the
    viewer's moderation reason.
 3. **`removed_by_group`** is told under a ninth choice, `removals`, "Posts
-   removed from groups and events", on to begin with (the user,
-   2026-12-24). The list adds `removal`; a removal nobody is told of goes
+   removed from groups and events", on to begin with (2026-12-24). The list adds `removal`; a removal nobody is told of goes
    a day on, with the keeping of read notifications.
 4. **The web app** says "Rocinante removed your post “…”", the reason under
    it as a decision's is.

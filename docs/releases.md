@@ -13,7 +13,7 @@ Anahita's releases have two names, as they have had since its first years:
 A server runs a Birth release. It names the version in its overlay, so that
 it changes only when its operator changes it: [Images](deploying.md#images).
 
-**Embryo on banu.io first** (the user, 2026-11-08, as in the PHP Anahita's
+**Embryo on banu.io first** (2026-11-08, as in the PHP Anahita's
 days): Anahita's maintainers run the web app's Embryo, anahita-web's
 `main`, on their own server, banu.io, and tag a Birth release only once what
 it brings has been tried there and works. A server may run the web app's
@@ -24,7 +24,7 @@ Birth releases.
 ## With Anahita Web
 
 The services lead; Anahita Web, and every other client (the mobile app,
-the CLI), follows (the user, 2026-11-09). A client has its own versions,
+the CLI), follows (2026-11-09). A client has its own versions,
 released at its own pace: a fix to the web app is a release of the web
 app, and nothing is tagged here for it. Each client release says which
 services releases it works with, in one line at the top of its changelog
@@ -45,7 +45,7 @@ services; from v1.2.3 on, each has its own.
 
 `v<major>.<minor>.<patch>`. Anahita is built and released continuously, and
 moves forward a release at a time; the number says what a server has to do
-about each (the user, 2026-11-08):
+about each (2026-11-08):
 
 | Part | Goes up when |
 | --- | --- |

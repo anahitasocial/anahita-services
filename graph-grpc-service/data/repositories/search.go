@@ -107,8 +107,7 @@ func handleOf(keywords string) string {
 // What is written as a handle, an `@` and then no space, is looked for in
 // handles alone: somebody typing `@rastin` is looking for a profile, and
 // handles alone are what their full-text index answers at once, where any
-// LIKE '%...%' beside it in the condition reads every node (the user,
-// 2026-12-11).
+// LIKE '%...%' beside it in the condition reads every node (2026-12-11).
 //
 // The images and the people in them are each a set found once, by the
 // words, and a node is looked for in it: asked of each node in turn, as

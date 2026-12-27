@@ -106,7 +106,7 @@ const eligibleEvent = `AND c.ends_at > NOW()
 // here. Only the ones kept here can be suggested; this installation knows
 // of nobody else. A group or an event from the fediverse is suggested the
 // same way, kept here because somebody here follows it or its organiser
-// (the user, 2026-12-12).
+// (2026-12-12).
 //
 // Somebody on Bluesky can be followed by anybody here. Somebody on the
 // fediverse, or a group or an event there, can be followed or answered

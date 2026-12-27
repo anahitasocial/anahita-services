@@ -134,7 +134,7 @@ Row 20, on branch `m7-discovery`. What the service does is in `docs/recommendati
 - **Onboarding is not changed.** `context=onboarding` is answered, and nothing asks it yet.
 - **`GET /recommendations/dismissals`** was added, for the list in settings.
 
-**Added the same day, at the user's asking**
+**Added the same day**
 
 - **Events are suggested,** with a reason of their own: a group the viewer follows is hosting it.
 - **Each person can set their own weights,** from 0 to 10 for each reason, kept with their choices. The plan had weights as the installation's configuration; these are each person's, as the custom feeds plan says a ranked feed's would be.

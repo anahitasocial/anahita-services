@@ -1,6 +1,6 @@
 # A profile's link card (roadmap row 172)
 
-Asked for by the user on 2026-11-23: a profile shared as a link shows a
+Asked for on 2026-11-23: a profile shared as a link shows a
 small square, its profile photo alone, beside the words, or nothing when it
 has no photo. It is to show a card instead, at the shape link previews show
 best.
@@ -14,7 +14,7 @@ best.
    initials' circle the web app draws where there is none.
 3. The handle, `@rastin@banu.io`, in white.
 
-The name and the description are not on it (the user, 2026-11-23). A name
+The name and the description are not on it (2026-11-23). A name
 can be in any script, and a card drawn on the server has only the fonts it
 is given, not the device's, which draw every script in the web app; the
 fonts for Chinese, Japanese and Korean alone are 15 to 20 MB. A handle is
@@ -74,7 +74,7 @@ show a profile's link, and the cards looked at at their real size.
 
 1. Planned 2026-11-23; built 2026-12-06; released in v1.12.3; checked on
    banu.io 2026-12-08, the card read as Mastodon's fetcher reads it.
-2. **Changed from the plan, with the user, 2026-12-06.** The ground is the
+2. **Changed from the plan, 2026-12-06.** The ground is the
    charcoal of the app's dark mode, the theme's dark page (`#303030` unless
    the theme says otherwise), not white, with the handle in white. Where
    there is no cover there is no band: the server's colour was tried there

@@ -1,6 +1,6 @@
 # Lists of profiles (roadmap row 189)
 
-*Raised by the user on 2026-11-30, for later: "we do need lists for
+*Raised on 2026-11-30, for later: "we do need lists for
 organizing our followers especially when we are following a lot of
 profiles." Kept for later the same day. Not scheduled. See anahita-web's
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md).*
@@ -12,7 +12,7 @@ makes its query cost more. Somebody following a few thousand wants lists of
 hundreds. A list is a set of profiles, cheap at a few thousand; a feed is a
 query. The two together: a list as a feed's source.
 
-## Decided by the user
+## Decided by us
 
 On 2026-11-30:
 

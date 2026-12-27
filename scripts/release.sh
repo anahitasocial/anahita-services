@@ -5,7 +5,7 @@
 #
 # The services lead; Anahita Web and the other clients have their own
 # versions, each saying which services releases it works with, and are
-# released on their own (the user, 2026-11-09).
+# released on their own (2026-11-09).
 #
 # This repository is looked at first, and nothing changes unless it is
 # ready: on main, clean, level with GitHub, the version after its newest

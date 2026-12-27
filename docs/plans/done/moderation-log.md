@@ -1,6 +1,6 @@
 # A moderation log (item 232)
 
-Raised by the user on 2026-12-20, since FediDB shows Anahita's moderation
+Raised on 2026-12-20, since FediDB shows Anahita's moderation
 audit log as "partly" and Mastodon's and Pixelfed's as "yes": one list of
 what administrators do, kept for good and read in the app. Planned on
 2026-12-24, and done the same day: [Moderation log](../../moderation-log.md).
@@ -45,7 +45,7 @@ No service lists any of these records; reading them takes SQL.
 
 ### 1. The table, the writer, and what is known already
 
-1. `moderation_log`, kept for good (the user, 2026-12-24):
+1. `moderation_log`, kept for good (2026-12-24):
 
    | Column | Holds |
    | --- | --- |
@@ -122,8 +122,7 @@ its handle (`refused-account`), with its network and address in
 ### 5. Read: `GET /moderation-log`
 
 In auth-service, beside the other routes of Administration. For every
-administrator, the whole log, each other's actions included (the user,
-2026-12-24): newest first, `start` and `limit`, and two filters:
+administrator, the whole log, each other's actions included (2026-12-24): newest first, `start` and `limit`, and two filters:
 
 1. `actor_id`: who did it. `GET /moderation-log/actors` lists the
    administrators who appear in it.
@@ -140,8 +139,7 @@ answered `kind_unknown`. nginx sends `/moderation-log` to auth-service.
 
 ### 6. Web: the Log tab under Administration
 
-`/admin/log`, the last tab, for every administrator (the user,
-2026-12-24). One flat list with infinite scroll; each line says who did
+`/admin/log`, the last tab, for every administrator (2026-12-24). One flat list with infinite scroll; each line says who did
 what to what, and when, in one sentence: "Amos limited social.example".
 Two selects above it: who, and the kind. What it was done to leads to
 it while it is there; one gone is its name alone. Every action's
@@ -161,7 +159,7 @@ sentence in the five bases.
 
 ## Settled
 
-Settled with the user on 2026-12-24:
+Settled on 2026-12-24:
 
 1. **Every administrator reads the whole log,** super administrators'
    actions included.

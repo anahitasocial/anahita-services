@@ -1,6 +1,6 @@
 # Following from another server (roadmap row 134, done 2026-11-23)
 
-Asked for by the user on 2026-11-07, and confirmed on 2026-11-22: "I should
+Asked for on 2026-11-07, and confirmed on 2026-11-22: "I should
 be able to follow someone on any other ActivityPub instance and they should
 be able to follow anyone on an Anahita instance without having to copy
 their handle, put it in the search box and then follow their locally
@@ -29,7 +29,7 @@ cached profile."
 2. Not tried from the dev stack against a real Mastodon or Pixelfed, so
    that it did not reach out under its own domain: the tests use
    mastodon.social's templates as they were read on 2026-11-22. **Tried on
-   banu.io on 2026-11-23, with v1.8.1:** the user pressed Follow on a
+   banu.io on 2026-11-23, with v1.8.1:** we pressed Follow on a
    profile on mstdn.social, gave their handle on banu.io in Mastodon's own
    dialog, signed in at banu.io, was brought back, and followed. Pixelfed
    is still untried.
@@ -72,7 +72,7 @@ give `banu.io` or their whole handle, and their server sends them home.
    2. `https://w3id.org/fep/3b86/Object`, with `{object}`;
    3. `https://w3id.org/fep/3b86/Follow`, with `{object}`.
 2. **`/authorize_interaction?uri=`** is a page of the web app, the path
-   Mastodon and Pixelfed use (the user, 2026-11-22). `uri` is an address or
+   Mastodon and Pixelfed use (2026-11-22). `uri` is an address or
    a handle, `acct:` or not.
    1. Signed in, it asks the lookup (`api.federation.lookup`), then opens
       what is found: a profile, with + Follow at hand, or a post, with Like,
@@ -92,7 +92,7 @@ give `banu.io` or their whole handle, and their server sends them home.
 They read a profile or a post here, not signed in, and have an account on
 Mastodon, Pixelfed or another server.
 
-1. **Where it is offered** (settled by the user on 2026-11-23):
+1. **Where it is offered** (settled on 2026-11-23):
    1. On a profile that federates, the **+ Follow** a visitor sees opens a
       small dialog: their handle, for their own server, or Sign in, for an
       account here.

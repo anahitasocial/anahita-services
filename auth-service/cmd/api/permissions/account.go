@@ -55,7 +55,7 @@ func (prm *AccountPerm) CanMakeRegistered(viewer *entities.Viewer) error {
 
 // CanEditPersonType gates changing a person's type at all: administrators and
 // super administrators. Which change each may make is
-// constants.MayChangePersonType (the user, 2026-10-18), which needs the
+// constants.MayChangePersonType (2026-10-18), which needs the
 // person's type and is asked by the handler; that nobody changes their own is
 // graph-grpc's to refuse, where every caller meets it.
 func (prm *AccountPerm) CanEditPersonType(viewer *entities.Viewer) error {

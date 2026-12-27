@@ -62,7 +62,7 @@ func TestFocalPointsGoWithTheirImages(t *testing.T) {
 	}
 }
 
-// A published post's images are final (the user, 2026-12-07): what each
+// A published post's images are final (2026-12-07): what each
 // shows and its focal point change, but not which there are nor their
 // order.
 func TestPublishedImagesAreFinal(t *testing.T) {

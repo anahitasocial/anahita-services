@@ -213,7 +213,7 @@ search options:
 | --- | --- |
 | `all` (the default) | Everything below |
 | `posts` | Every kind of post: notes, articles, topics, photos and videos |
-| `media` | Photos and videos alone, as other networks mean media (the user, 2026-10-20) |
+| `media` | Photos and videos alone, as other networks mean media (2026-10-20) |
 | `actors` | Profiles: people, groups, events and channels, here and elsewhere |
 | `feeds` | Custom feeds people have shared |
 

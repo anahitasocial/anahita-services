@@ -105,7 +105,7 @@ func TestReadProgress(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-19): sound is made for music, at
+// THE RULE THIS GUARDS (2026-12-19): sound is made for music, at
 // 256 kbit/s, its range never pressed: one gain for the whole of it, toward
 // -16 LUFS, down for a loud master, up for a quiet voice only as far as its
 // peaks allow under -1.5 dB, and none at all for silence or a change too

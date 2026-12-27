@@ -430,7 +430,7 @@ func (h *inviteHandler) Accept(c echo.Context) error {
 	// same session sign-in writes (writeViewerSession), indexed against
 	// its owner, so that a password reset or the account's deletion ends
 	// it. Written here by hand, it was not, and nothing could revoke it
-	// (the user, 2026-11-22; roadmap row 170).
+	// (2026-11-22; roadmap row 170).
 	if err := h.writeViewerSession(c, user); err != nil {
 		log.Println(err)
 		return h.renderError(c, "Something Went Wrong",

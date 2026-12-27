@@ -8,7 +8,7 @@ import "strings"
 // may send either; an old Mac wrote \r. Kept as they came, the same post was
 // stored differently by who wrote it, and a code block carried \r into what
 // a reader copied. Only the line breaks change: a text is shown, and given
-// back to be edited, as it was composed (the user, 2026-10-16).
+// back to be edited, as it was composed (2026-10-16).
 func newlines(text string) string {
 	if !strings.Contains(text, "\r") {
 		return text

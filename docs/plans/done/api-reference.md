@@ -117,7 +117,7 @@ A and B are worth having alone: they settle the form, and every service after is
 | Item | State |
 | --- | --- |
 | Plan | written 2026-10-11 |
-| Phases A and B | done 2026-10-15, before the Website profile (row 38, then called Pulse) at the user's word, so that its routes are described as they are written |
+| Phases A and B | done 2026-10-15, before the Website profile (row 38, then called Pulse), so that its routes are described as they are written |
 | Phase C | done 2026-10-15: all 19 services with routes are described, 344 routes in all; export-service's routes moved from its `main.go` to a `routes.go`, where the members-only guard reads them |
 | Phase D | done 2026-10-15: `docs/api/index.html`, and a link from each prose page to its routes |
 | Phase E | done 2026-10-15: the answers the handler tests get are checked against the reference, in every service that has handler tests |
@@ -145,11 +145,11 @@ A and B are worth having alone: they settle the form, and every service after is
 - **`docs/api.md` corrects the plan on 404:** reading a post the viewer may not see answers `403`, and a removed one `410`; it is not always `404`. Refusals are listed per route.
 - **The shared shapes are described once:** the fields of `anahita-libs/responses` used by the reference carry comments now (109 had none; what is left are self-evident address parts).
 - **Checked with Redocly's linter:** no errors of structure. It flags `/hashtags/` for its trailing slash, which is the route's real address, and the 501-only route for having no 2xx or 4xx answer.
-- **`PATCH /hashtags/:alias` answered 501 whoever asks.** Removed on 2026-10-15 at the user's word, with the unused `Add` beside it: nothing called it, and a hashtag is made from the words of posts, so changing one here would disagree with them. `NotBuilt` stays in apidoc for a route of the kind.
+- **`PATCH /hashtags/:alias` answered 501 whoever asks.** Removed on 2026-10-15, with the unused `Add` beside it: nothing called it, and a hashtag is made from the words of posts, so changing one here would disagree with them. `NotBuilt` stays in apidoc for a route of the kind.
 
 ### Found while describing, and put right
 
-Each was found by describing a service, and put right on 2026-10-15 at the user's word ("clearly inconsistencies in the code"), with the web app where it had to change:
+Each was found by describing a service, and put right on 2026-10-15 ("clearly inconsistencies in the code"), with the web app where it had to change:
 
 - **Setting an avatar or a cover** answered with Go's field names (`Url`, `Size`, `Width`, `Height`); it answers with `url` and `size` as every other picture is sent (`responses.NewAvatar`). The web app reads it camel-cased, so it is unchanged.
 - **A notification's own fields were camelCase** (`createdAt`, `updatedAt`, `isRead`); they are `created_at`, `updated_at` and `is_read`. The web app reads them camel-cased, so it is unchanged.

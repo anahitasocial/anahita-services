@@ -9,7 +9,7 @@ import (
 
 // tagLocations ties a post, as it is made, to the locations its author chose
 // for it, before it is announced, so that it goes to other servers with them
-// (the user, 2026-10-19; roadmap row 82, part 3b). Up to five, as a post may
+// (2026-10-19; roadmap row 82, part 3b). Up to five, as a post may
 // have, the first chosen first; the same one twice once; what is not a
 // location, or was deleted, is passed over. A tag that cannot be made does
 // not undo the post: it is logged, and can be added from the post's page.

@@ -571,7 +571,7 @@ func (r *eventsRepo) BrowseOpen(viewer *entities.Viewer, filter entities.EventDi
 		if filter.Online {
 			query = query.Where("event.online_url <> ''")
 		}
-		// As Explore lists them (the user, 2026-11-30): with a picture and
+		// As Explore lists them (2026-11-30): with a picture and
 		// a description, and no count of followers, which a new event has
 		// not had the time to gather.
 		if filter.Explore {

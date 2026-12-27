@@ -160,7 +160,7 @@ func (r *nodesRepo) Browse(req *requests.NodeBrowseRequest) ([]*entities.Anahita
 
 	// A list of profiles from here and from other servers together puts
 	// those here first, so that the people and groups of this server are
-	// not lost among the many it has met elsewhere (the user, 2026-12-12).
+	// not lost among the many it has met elsewhere (2026-12-12).
 	// The order asked for runs within each.
 	if mixesLocalAndRemote(req.Types) && !req.Featured && req.NearbyLatitude == 0 && req.NearbyLongitude == 0 {
 		query = query.OrderBy(localFirst)

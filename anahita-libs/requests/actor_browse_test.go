@@ -30,7 +30,7 @@ func TestGraphOrderingLeavesTheFeaturedListToItsOwnOrder(t *testing.T) {
 
 // A person's Administering tab lists what they look after, and nothing
 // else narrows it: the web app sent `filter` and `oid`, and they were not
-// read, so the tab listed every group and channel (the user, 2026-12-12).
+// read, so the tab listed every group and channel (2026-12-12).
 func TestAdministeringNarrowsToWhatAPersonLooksAfter(t *testing.T) {
 	for _, tc := range []struct {
 		name   string

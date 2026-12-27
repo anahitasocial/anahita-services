@@ -43,7 +43,7 @@ on feed cards.
 
 ## Context
 
-The user, 2026-10-19: tag people in pictures and videos. It is not a
+On 2026-10-19: tag people in pictures and videos. It is not a
 mention: a mention is a name in the words, saying "this is for you"; a tag
 says "this person is in it". Tags feed search and recommendations, and
 people can choose not to be tagged, or to approve each tag first.
@@ -54,7 +54,7 @@ made between them and the post (`actor-service/data/services/mentions.go`).
 
 ## Decisions
 
-Settled with the user on 2026-10-19:
+Settled on 2026-10-19:
 
 1. **A tag is an edge** between the post and the person, as a mention is,
    of its own kind; search and recommendations read it.
@@ -64,7 +64,7 @@ Settled with the user on 2026-10-19:
 3. **"Who can mention you?"**: its narrowest choice is labelled **Nobody**
    (it is `admins` in the code), in every base.
 
-Settled with the user the same day, when the row began:
+Settled the same day, when the row began:
 
 4. **A list of who is in it,** not a spot on the picture: "Tag people"
    picks profiles, and their names show under the picture or the video. A

@@ -2,7 +2,7 @@
 
 ## Context
 
-The user, 2026-11-16, after posting a quote on banu.io: "neither mastodon
+On 2026-11-16, after posting a quote on banu.io: "neither mastodon
 nor bluesky show the post I quote posted". Until now a quote went out as
 the note around it alone (docs/federation.md, "Not sent"), so on Mastodon
 and Bluesky it read as a plain post with nothing to say it quoted anything.

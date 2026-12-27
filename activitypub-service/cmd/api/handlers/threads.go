@@ -31,8 +31,7 @@ import (
 // thread that began elsewhere, its replies are read from where it began:
 // the post's `replies` collection, page by page, then the collection of
 // each reply in turn, each reply read from its own server. Everybody's
-// public replies, as the thread reads on its own server (the user,
-// 2026-12-14), and only when it is opened, never for threads nobody looks
+// public replies, as the thread reads on its own server (2026-12-14), and only when it is opened, never for threads nobody looks
 // at.
 
 const (

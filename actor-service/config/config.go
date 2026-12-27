@@ -33,7 +33,7 @@ type Config struct {
 	// calendar file. Optional; without it the link is left out.
 	WebOrigin string
 	// How many followers a profile here needs to be listed on Explore,
-	// beside being filled in (the user, 2026-11-30). 0 for a new server.
+	// beside being filled in (2026-11-30). 0 for a new server.
 	ExploreMinFollowers uint32
 }
 

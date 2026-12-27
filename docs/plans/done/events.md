@@ -167,7 +167,7 @@ Tests: `TestEventListsAndWhoIsGoing` on a real database; `handlers/event_ics_tes
 Server only.
 
 - **`host_group_id` when an event is made,** for somebody who administers that group. The host is an edge from the group to the event (`edge.actor.host.v1`), set once.
-- **The group's administrators are copied onto the event** as its own administrators when it is made (`carryOverAdmins`). Nothing is asked of the group afterwards: the user chose this on 2026-10-10, over working out an event's administrators from its host each time. Somebody who later becomes or stops being an administrator of the group is added to or removed from the event by hand.
+- **The group's administrators are copied onto the event** as its own administrators when it is made (`carryOverAdmins`). Nothing is asked of the group afterwards: we chose this on 2026-10-10, over working out an event's administrators from its host each time. Somebody who later becomes or stops being an administrator of the group is added to or removed from the event by hand.
 - **`GET /groups/:id/events/?filter=upcoming|past`:** the events a group hosts, each only if the viewer may see it. Following the host is not following the event.
 - **The event says who hosts it** (`event.host`), when the viewer may see that group.
 
@@ -212,11 +212,11 @@ Every actor's alias is in one namespace (`nodes.unique_alias`), since a handle i
 
 Migration `20261018000001_events_take_no_handle` gives an event NULL in that column, like everything that is not an actor; `init.sql` and `legacy/upgrade.sql` say the same. Rehearsed on a copy of the schema as it was, and compared with a new one. Test: `TestEventsTakeNoHandle`.
 
-Found while answering the user's question about who may make an event, which this had to come before.
+Found while answering our question about who may make an event, which this had to come before.
 
 ### Who may make an event: 2026-10-10
 
-`EVENTS_FROM`, a setting of its own, decided by the user: `registered` unless an installation sets it higher. Read by actor-service, which enforces it, and published by auth-service in NodeInfo as `eventsFrom`, which is what the web app's + on the Events page follows. `GROUPS_FROM` is unchanged. An event for a group is its administrators' to make whatever either says.
+`EVENTS_FROM`, a setting of its own, decided by us: `registered` unless an installation sets it higher. Read by actor-service, which enforces it, and published by auth-service in NodeInfo as `eventsFrom`, which is what the web app's + on the Events page follows. `GROUPS_FROM` is unchanged. An event for a group is its administrators' to make whatever either says.
 
 ### For a host group's followers, and a place on the form: 2026-10-10
 
@@ -228,14 +228,14 @@ Tests: `TestEventsHostedByAGroup` covers the open event, the relation and that b
 
 ### An address on the event: 2026-10-10
 
-The place field on the form searched the site's locations, and the user pointed out the problem with adding a missing one from there: a location is public and shared, so an event at somebody's home would put their home on the map. Decided by the user: the form takes an address, stored on the event's own node in the address fields every node has, and tagging a location stays a separate thing somebody may choose to do.
+The place field on the form searched the site's locations, and we pointed out the problem with adding a missing one from there: a location is public and shared, so an event at somebody's home would put their home on the map. Decided by us: the form takes an address, stored on the event's own node in the address fields every node has, and tagging a location stays a separate thing somebody may choose to do.
 
 - `address`, `city`, `state_province`, `postal_code` and `country` on `POST` and `PATCH /events`, written to the node's `geo_*` fields. For an event they are written whatever they are, so one given can be taken off.
 - Sent as `event.address` to whoever is going or looks after the event, with `has_address` for everybody else, by the flag that decides the online address. In the calendar file as its place, for the same people.
 
 ### A map of the address: 2026-10-10
 
-The user asked for the address in the About card of the event's page, with a map. A map needs the address looked up by a geocoder, and the two configured are public services unless an installation runs its own, so each address looked up is sent to them. Built as something whoever makes the event chooses, off unless chosen.
+We asked for the address in the About card of the event's page, with a map. A map needs the address looked up by a geocoder, and the two configured are public services unless an installation runs its own, so each address looked up is sent to them. Built as something whoever makes the event chooses, off unless chosen.
 
 - `show_map` on `POST` and `PATCH /events`. With it set and an address given, actor-service looks the address up (`setEventPlace`, six seconds at most) and stores the point in the node's `geo_latitude` and `geo_longitude`. Without it, or with no address, the point is cleared. An address that is not found is kept without a point, and the event is saved all the same.
 - Saving again with the same address keeps the point and looks nothing up.
@@ -246,7 +246,7 @@ The user asked for the address in the About card of the event's page, with a map
 
 ### Decided against
 
-- **Turning an event into a group,** and starting a group from one. Raised by the user on 2026-10-10 and dropped the same day.
+- **Turning an event into a group,** and starting a group from one. Raised on 2026-10-10 and dropped the same day.
 
 ## Status
 

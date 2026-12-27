@@ -10,8 +10,7 @@ import (
 )
 
 // Each person's own steps for search's Most relevant (ranking.Adjustable,
-// ranking.Steps), as they have their own for recommendations (the user,
-// 2026-10-16). Only what they have set is kept; the rest is as the
+// ranking.Steps), as they have their own for recommendations (2026-10-16). Only what they have set is kept; the rest is as the
 // installation has it.
 
 const readSearchPreferences = `

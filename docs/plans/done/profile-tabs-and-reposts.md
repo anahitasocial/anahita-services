@@ -102,15 +102,15 @@ a note with no thread. `GET /notes/:id` of a reply now carries `root`, and the
 page shows what it answers above it and, below, the part of the thread that
 is under it. Replying there answers that reply.
 
-**Where a reply was said.** Asked for by the user once the list was in front
+**Where a reply was said.** Asked for by us once the list was in front
 of them: a reply is very often to a post on somebody else's profile or in a
 group, and the reply's own owner is its author. Every reply in the list, and
 a reply read on its own, is sent `root` with `root.owner`, the profile the
 thread is on, and it is shown above the reply. The list fills the page in a
-masonry, like the lists of notes, articles and photos, also at the user's
+masonry, like the lists of notes, articles and photos, also at our
 asking.
 
-**People only.** The plan gave groups the same tabs and the setting. The user
+**People only.** The plan gave groups the same tabs and the setting. We
 ruled that out: only people reply and repost. A group's profile has the Posts
 tab alone, there is no switch in a group's settings, and no route for one.
 

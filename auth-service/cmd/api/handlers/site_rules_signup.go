@@ -21,7 +21,7 @@ import (
 // ruleLine is one rule as a page shows it, in the reader's language.
 type ruleLine struct {
 	// Its place in the list, from 1, or 0 in a list of three or fewer,
-	// which is not numbered (the user, 2026-10-19).
+	// which is not numbered (2026-10-19).
 	Number int
 	Title  string
 	Body   string

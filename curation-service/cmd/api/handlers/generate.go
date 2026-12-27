@@ -165,7 +165,7 @@ func (h *CollectionHandler) gather(req *GenerateRequest, viewer *entities.Viewer
 }
 
 // mayGather is whether terms may put a post in a timeline on the profile
-// ownerID (the user, 2026-12-16): any post on that profile, whoever may see
+// ownerID (2026-12-16): any post on that profile, whoever may see
 // it, so that a private group's or event's timeline holds its own private
 // posts, and a person's their own; anything else only when it is public
 // information, the post and the profile it is on both public. Its maker

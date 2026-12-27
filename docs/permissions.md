@@ -420,7 +420,7 @@ person, the default) or `approve` ("Followers, approved first"). Then a
 follower's post waits until the profile or an admin approves it, and goes
 in as theirs; they may take it out, and its date and caption are the
 profile's (`permissions.ItemDecision`; `followers`, saved before
-approval existed, is read as `approve`; the user, 2026-12-08). See
+approval existed, is read as `approve`; 2026-12-08). See
 [Collections](collections.md#what-is-in-it).
 
 ### Liking a reply
@@ -657,7 +657,7 @@ nothing after it ends the sentence: "thanks @worf." names `worf`.
    post, never its author. Taken out of the post in an edit, the news of
    it goes from everybody told (`edge.mention.actor-service.deleted.v1`).
 4. **A mention is not a citation.** A post naming a post cites it; naming a
-   profile mentions it (the user, 2026-10-17).
+   profile mentions it (2026-10-17).
 5. **The web app offers profiles while writing** (anahita-web row 198):
    `@` and a few letters offer the profiles whose handle or name has them,
    from `GET /search/?scope=actors&sort=relevant`, whom the writer follows
@@ -986,11 +986,11 @@ administrator is made from `SUPER_ADMIN_EMAIL` (see
 | Of whom | A person here: not a group, not a profile from another server, not a deleted person |
 | Recorded | In `node_deletion_logs`, as `made-registered`, `made-admin` or `made-super-admin`, with who did it; and in the [moderation log](moderation-log.md), as `account-type-changed`, with the type before and after |
 | When it takes effect | At the person's next token, within fifteen minutes |
-| Who is told it | The person themselves and the server's administrators. A profile's `person_type`, read alone or in the list of people, is left out for anybody else, signed in or not: it would tell a stranger whom to aim at, and nobody else has a use for it (`actor-service/responses/person.go`, `typeFor`; the user, 2026-10-28) |
+| Who is told it | The person themselves and the server's administrators. A profile's `person_type`, read alone or in the list of people, is left out for anybody else, signed in or not: it would tell a stranger whom to aim at, and nobody else has a use for it (`actor-service/responses/person.go`, `typeFor`; 2026-10-28) |
 
 What sets a super administrator apart is the installation's configuration and
 its system tasks, which is why an administrator may add administrators but not
-make a super administrator or remove anybody's type (the user, 2026-10-18).
+make a super administrator or remove anybody's type (2026-10-18).
 
 Nobody changing their own account type is what keeps a super administrator: the last
 one can only be demoted by another, and there is no other. One who wants to

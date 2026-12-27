@@ -1,6 +1,6 @@
 # HTTP Message Signatures (roadmap row 196)
 
-anahita-web roadmap row 196, asked for by the user on 2026-12-05 after
+anahita-web roadmap row 196, asked for on 2026-12-05 after
 reading Evan Prodromou's
 [Upgrading Fediverse cryptography](https://ghost.evanp.me/upgrading-fediverse-cryptography/)
 (the same day): "Let's do it now, I want our PQC to be done tonight".

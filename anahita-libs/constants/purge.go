@@ -17,8 +17,7 @@ const EnvSpamRemovalMaxDays = "SPAM_REMOVAL_MAX_DAYS"
 
 // SpamRemovalMaxDaysDefault is how new, unless the installation says
 // otherwise: spam is new, and an account that has been here longer is
-// disabled or deleted, with the thirty days to bring it back (the user,
-// 2026-10-19).
+// disabled or deleted, with the thirty days to bring it back (2026-10-19).
 const SpamRemovalMaxDaysDefault = 30
 
 // SpamRemovalMaxDays is how many days after it was made an account may still

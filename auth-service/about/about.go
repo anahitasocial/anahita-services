@@ -34,7 +34,7 @@ const DefaultPath = "/app/defaults/site.json"
 const EnvPath = "SITE_DEFAULTS_PATH"
 
 // MaxItems is the most rules or promises a list may have: every line of a
-// checklist is to be read (the user, 2026-10-19).
+// checklist is to be read (2026-10-19).
 const MaxItems = 10
 
 //go:embed default.json

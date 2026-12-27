@@ -511,7 +511,7 @@ sends in their actor, kept each time it is read. A profile read before this
 counts as not discoverable until it is read again. Bluesky has no such
 choice, so a profile from there is listed unless its owner asked Bluesky
 not to show it to people who are not signed in, the `!no-unauthenticated`
-label on it (the user, 2026-11-30): public, as far as Bluesky can say,
+label on it (2026-11-30): public, as far as Bluesky can say,
 and kept each time atproto-service reads it (`bsky.Public`).
 
 ## Looking somebody up on another server
@@ -1031,7 +1031,7 @@ other finds the post in through `object`:
 | `startTime` | Its date, from the first moment of the year, month or day it names; a day and a time with the zone it was given in |
 | `datePrecision` | How precise the date is: `year`, `month`, `day` or `minute`, Anahita's own word, declared in the context as `https://www.anahita.io/ns#datePrecision` |
 
-**Not sent:** topics (the user, 2026-10-17: they stay here); anything in a group;
+**Not sent:** topics (2026-10-17: they stay here); anything in a group;
 a quoted post itself, which a quote names ([Quotes](#quotes));
 the card for a link. Somebody who starts following is sent what is posted
 from then on, and nothing from before.
@@ -1499,8 +1499,7 @@ reply in it, and its replies are read from where it began:
    is over; what is not done goes on for a minute at most.
 
 Everybody's public replies, as the thread reads on its own server, and
-only when it is opened, never for threads nobody looks at (the user,
-2026-12-14). A reply sent here later by somebody nobody follows is still
+only when it is opened, never for threads nobody looks at (2026-12-14). A reply sent here later by somebody nobody follows is still
 not kept: it is read when the thread is next opened.
 
 Taken away where it was written, it is taken away here, the thread is

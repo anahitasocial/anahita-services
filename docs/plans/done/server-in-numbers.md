@@ -1,8 +1,8 @@
 # A server in numbers (item 233)
 
-Asked for by the user on 2026-12-19, after `make stats` on banu.io, and
+Asked for on 2026-12-19, after `make stats` on banu.io, and
 placed after appeals on 2026-12-20. Roadmap row 233 of anahita-web. Planned
-on 2026-12-24, its two open choices settled by the user the same day, and
+on 2026-12-24, its two open choices settled by us the same day, and
 built the same day.
 
 A server with few people of its own may be busy with many elsewhere: banu.io
@@ -34,19 +34,19 @@ no machine's figures, only what the server holds and handles.
 
 1. **`usage` stays as the standard has it:** this server's own people and
    posts, as FediDB and crawlers read it. Everything else goes under
-   `metadata.stats` (the user, 2026-12-20).
+   `metadata.stats` (2026-12-20).
 2. **Counted every hour,** by graph-grpc-service, and asked of it by
    auth-service as `ReadInstance` is: never counted on a request.
-3. **Five lines on the default Home** (the user, 2026-12-20): people here and
+3. **Five lines on the default Home** (2026-12-20): people here and
    on other servers; groups here and elsewhere; events coming up here and
    elsewhere; active this month here and elsewhere; things kept. Edges and
    what was sent stay in NodeInfo alone.
 4. **A section of their own,** "This server in numbers", after the four
    reasons; the strip under Sign in and Join keeps only the two networks,
-   so that no count is said twice (the user, 2026-12-24).
+   so that no count is said twice (2026-12-24).
 5. **A server closed to anybody not signed in** (`readAccess` `registered`)
    publishes no `metadata.stats`, and its Home shows none, as its
-   `protocols` are empty already (the user, 2026-12-24).
+   `protocols` are empty already (2026-12-24).
 
 ## What is counted
 
@@ -131,7 +131,7 @@ anahita-web `docs/architecture.md`):
    of people active was shortened to "12 active this month, 14 on other
    servers", so that it does not wrap on a mobile. Where a server says no
    numbers, the top keeps its people and posts.
-4. **banu.io**, invite-only but open to read, shows them (the user asked).
+4. **banu.io**, invite-only but open to read, shows them (we asked).
 
 ## Not in this plan
 

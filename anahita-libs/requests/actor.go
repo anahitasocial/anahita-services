@@ -65,8 +65,7 @@ type ActorBrowseRequest struct {
 	// caller asks for an ordering; see the browse handlers.
 	Featured bool `query:"featured" validate:"omitempty"`
 	// People and groups: those here, `local`, those from other servers,
-	// `remote`, or both in one list, `all`, those here first (the user,
-	// 2026-12-12). People either way only those that chose to be
+	// `remote`, or both in one list, `all`, those here first (2026-12-12). People either way only those that chose to be
 	// discovered, or on Bluesky did not ask to be hidden from visitors
 	// (roadmap row 185 of anahita-web); a group from another server only
 	// when somebody here follows it. Left out, only those here, as before.
@@ -77,7 +76,7 @@ type ActorBrowseRequest struct {
 	Unfollowed bool `query:"unfollowed" validate:"omitempty"`
 	// Only those filled in, as Explore lists them: a profile photo, and a
 	// bio or a cover photo; and, for a profile here, at least
-	// EXPLORE_PROFILES_MIN_FOLLOWERS followers (the user, 2026-11-30).
+	// EXPLORE_PROFILES_MIN_FOLLOWERS followers (2026-11-30).
 	Explore bool `query:"explore" validate:"omitempty"`
 	IDs     []int64
 }

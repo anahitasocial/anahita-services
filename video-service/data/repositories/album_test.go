@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// THE RULE THIS GUARDS (the user, 2026-12-19, anahita-web row 205): an
+// THE RULE THIS GUARDS (2026-12-19, anahita-web row 205): an
 // audio album's post is made once every recording it was begun with is
 // done, the ones that failed left out; or, after a wait, of whatever was
 // made, those never sent given up. Never while one is still being sent or

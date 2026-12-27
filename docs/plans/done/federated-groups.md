@@ -1,8 +1,8 @@
 # Groups on the fediverse (roadmap row 73)
 
-anahita-web roadmap row 73, taken back by the user on 2026-11-29 and
+anahita-web roadmap row 73, taken back by us on 2026-11-29 and
 planned on 2026-12-06, after Pixelfed and Lemmy began federating groups
-and the user cloned Friendica and NodeBB to compare: "Devise your cleanest
+and we cloned Friendica and NodeBB to compare: "Devise your cleanest
 architecture that fits within the existing Anahita graph architecture and
 existing groups and events implementations." Events are a plan of their
 own, [federated-events.md](federated-events.md) (row 200).
@@ -12,7 +12,7 @@ here is followed and posted in from other servers. A post in a group is
 always its author's own, and the group repeats it to its followers.
 
 We speak ActivityPub and FEP-1b12, the group FEP, as written, and no
-project's dialect of it (the user, 2026-12-06). What the others do is read
+project's dialect of it (2026-12-06). What the others do is read
 only to check that what we send is understood. Pixelfed matters most: its
 communities are the ones Anahita is likeliest to share a social graph with.
 
@@ -208,7 +208,7 @@ people with tests; the lab tried that both ways.
    `Delete`, and the post stayed here, by the graph's rule that nothing
    sent from elsewhere removes what was made here. Now it is removed here
    too, in the group's name, when it is in the group or one of its threads
-   (`removedByGroupThere`, in `groups_in.go`; the user, 2026-12-11): the
+   (`removedByGroupThere`, in `groups_in.go`; 2026-12-11): the
    group reads the same on both servers, as FEP-1b12 has it.
 3. The web app's host answered `/.well-known/webfinger` with a redirect to
    the API, which RFC 7033 allows and Pixelfed's groups do not follow, so a
@@ -229,7 +229,7 @@ people with tests; the lab tried that both ways.
 7. Friendica's group takes back its repeat when its moderators remove a
    post, too, and a post made here stayed. It is removed here now, as in
    note 2, in the group's name and only when it is in the group or one of
-   its threads (the user, 2026-12-11).
+   its threads (2026-12-11).
 8. NodeBB sends a topic as an `Article`, always with a title, and a post in
    a group was kept only as a `Note` or a `Page`: nothing NodeBB posted in a
    group arrived, either way. An `Article` is kept as a `Page` is, as a post
@@ -246,7 +246,7 @@ people with tests; the lab tried that both ways.
     for them stays while such a post, or a post made here in their group,
     is left. The hourly round removes it once nothing hangs from it
     (`federation.LeftBehind`), and the sweeper no longer takes an emptied
-    post from elsewhere for an account in its grace (the user, 2026-12-11).
+    post from elsewhere for an account in its grace (2026-12-11).
 
 **What Lemmy does that is left as it is, in phase 6:**
 
@@ -368,7 +368,7 @@ agree, and what they agree on is FEP-1b12.
 
 ## Settled
 
-Proposed here, for the user to read.
+Proposed here, for us to read.
 
 1. **A group is on the fediverse when its admins turn it on,** in its
    settings (Federated), as a channel's do, and only while it is open to
@@ -399,7 +399,7 @@ Proposed here, for the user to read.
    a `Mention`, so Mastodon shows where it was posted.
 6. **As what:** a note, a photo post, a video post and an audio post as
    they go now; an article as an `Article`. A topic, which stays here on a
-   person's profile (the user, 2026-10-17), goes from a group as a `Page`
+   person's profile (2026-10-17), goes from a group as a `Page`
    with its title as `name`, the post Lemmy and the forums are made of.
 7. **A reply in a group's thread** goes as replies go
    ([Replies](../../federation.md#replies)), with `audience`, and the group

@@ -1,6 +1,6 @@
 # TLS to Valkey (roadmap row 195)
 
-anahita-web roadmap row 195, asked for by the user on 2026-12-05 after row
+anahita-web roadmap row 195, asked for on 2026-12-05 after row
 194 ([TLS to MySQL and RabbitMQ](database-and-bus-tls.md)): the
 `valkey` component, in the cluster, is the last of the services' own
 connections in plain text. Garage is not part of it
@@ -91,7 +91,7 @@ with OpenSSL 3.5.
 
 ## Settled
 
-Both settled by the user on 2026-12-05: "off (false) on dev stack, and on
+Both settled on 2026-12-05: "off (false) on dev stack, and on
 (true) outside dev".
 
 
@@ -110,7 +110,7 @@ Both settled by the user on 2026-12-05: "off (false) on dev stack, and on
 
 ## Garage
 
-No row for Garage, decided 2026-12-05 (the user). Garage's S3 API has no
+No row for Garage, decided 2026-12-05. Garage's S3 API has no
 TLS of its own: its docs leave it to a proxy in front, one more piece to
 run and renew. And Garage runs only in the recipes on one server, where
 its traffic never leaves the machine; banu.io and the `aws` overlay use S3

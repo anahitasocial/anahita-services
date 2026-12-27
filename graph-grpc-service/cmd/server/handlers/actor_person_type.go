@@ -15,7 +15,7 @@ import (
 	"graph/data/repositories"
 )
 
-// EditPersonType changes a person's type (the user, 2026-10-18; the floor
+// EditPersonType changes a person's type (2026-10-18; the floor
 // decided 2026-09-07, docs/plans/actor-profile-management.md).
 //
 // Who may make which change is constants.MayChangePersonType: an

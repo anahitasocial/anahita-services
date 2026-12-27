@@ -145,7 +145,7 @@ whole thread.
 
 ### The post's author moderates their thread (added 2026-10-04)
 
-Asked for by the user on 2026-10-04: whoever wrote the post a thread hangs
+Asked for on 2026-10-04: whoever wrote the post a thread hangs
 from can remove a reply from it, for everybody.
 
 The list above lets the owner of the *profile* delete a reply. That covers a
@@ -309,7 +309,7 @@ Nothing is migrated. New replies are notes, and old comments keep working.
 | Decisions 1–5 | decided 2026-09-28 (see [Decisions and schedule](#decisions-and-schedule-2026-09-28-roadmap-item-7)) |
 | Phase 1 | done 2026-10-05, on branch `m5-conversations`; see [What was built: phase 1](#what-was-built-phase-1-2026-10-05) |
 | Phase 2 | done 2026-10-05; see [What was built: phase 2](#what-was-built-phase-2-2026-10-05) |
-| Who can reply, per post | done 2026-10-05; see [What was built: who can reply](#what-was-built-who-can-reply-2026-10-05). Asked for by the user after phase 2; this is the "reply controls" that decision 4 left for later |
+| Who can reply, per post | done 2026-10-05; see [What was built: who can reply](#what-was-built-who-can-reply-2026-10-05). Asked for by us after phase 2; this is the "reply controls" that decision 4 left for later |
 | Phase 3 | done 2026-10-05; see [What was built: phase 3](#what-was-built-phase-3-2026-10-05) |
 
 
@@ -384,7 +384,7 @@ Every comment is a reply. `comment-service` is still deployed, with nothing to s
 **Found on the way.**
 - **The first version took over five minutes.** One statement deleted the edges of orphaned comments by joining on "this end or that end", which MySQL cannot use an index for. As two statements, one for each end, the whole migration takes two seconds.
 - **The first version left 2,126 posts with the wrong count.** It recounted only posts that had a reply to count, so a post whose replies are all switched off kept its old number. Both were found by the rehearsal.
-- **A thread sent replies without what the viewer may do with them** (phase 1), so nobody was offered edit or delete on their own reply. Found by the user. A thread now sends each reply in full, and a test reads what is sent.
+- **A thread sent replies without what the viewer may do with them** (phase 1), so nobody was offered edit or delete on their own reply. Found by us. A thread now sends each reply in full, and a test reads what is sent.
 
 **Not done in this phase.**
 - **Reposting a reply, shown with the post it answers.** Nothing stops a reply being reposted through the API; the thread has no button for it and a feed does not show the context.
@@ -494,7 +494,7 @@ thread itself uses. A test purges somebody from the middle of a thread.
   which is what they convert.
 
 **The `comments:write` scope is removed** from the catalog and from the
-seeded clients, in a step of its own after this phase, once the user had said
+seeded clients, in a step of its own after this phase, once we had said
 there is no live installation. Client records made before then still name it:
 they are cleared and seeded again.
 

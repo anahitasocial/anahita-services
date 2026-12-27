@@ -33,8 +33,7 @@ and [Translating profiles](plans/done/profile-translation.md).
 ## Why the server translates
 
 Browsers have translators of their own, and a reader may use them, but they
-translate a whole page, and that falls short for a social app (the user,
-2026-12-27):
+translate a whole page, and that falls short for a social app (2026-12-27):
 
 1. **A feed mixes languages.** A browser judges the page's language as a
    whole and offers to translate all of it, the app's own words with it: one
@@ -78,7 +77,7 @@ translated, for the app to say under the translation.
    or see only the name and picture of.
 2. **DeepL gets only what is open to everybody:** a post or a profile
    somebody who is not signed in may read, from this server or from another
-   (the user, 2026-12-26). A post for followers, a group's, or anything on a
+   (2026-12-26). A post for followers, a group's, or anything on a
    members-only server (`SITE_READ_ACCESS=registered`) goes to a provider
    that runs on this server alone, or is not translated.
 3. **A post is in the language its author gave it.** One that says none,

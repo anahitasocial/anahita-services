@@ -128,7 +128,7 @@ func TestAPublicNoteGoesToFollowersOnce(t *testing.T) {
 
 // An article goes out as an Article: its title, its first paragraph of
 // words as its summary, all of it as its content, the page it is read at,
-// and its cover. A topic does not go out (the user, 2026-10-17).
+// and its cover. A topic does not go out (2026-10-17).
 func TestAnArticleGoesOutAsAnArticle(t *testing.T) {
 	w := notesWorld()
 	article := w.note()

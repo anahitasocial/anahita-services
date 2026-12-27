@@ -93,7 +93,7 @@ func (h *mediumHandler) syncEmbeds(medium *entities.AnahitaNode) {
 	}
 
 	// A post cites posts. A profile it embeds is named, a mention, and not
-	// a citation: actor-service keeps those (the user, 2026-10-17).
+	// a citation: actor-service keeps those (2026-10-17).
 	cited := []int64{}
 	for _, post := range found.Posts {
 		cited = append(cited, post.ID)

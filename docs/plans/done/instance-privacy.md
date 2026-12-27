@@ -181,7 +181,7 @@ with the post.
 - `leaders` is accepted by the server on a person's profile and not offered
   when writing: it is not an audience anybody picks.
 
-**The control on an existing post is the same button** (asked for by the user
+**The control on an existing post is the same button** (asked for by us
 on 2026-10-04). `controls/medium/Access.jsx` was a bare globe or padlock
 opening a list of level names; it now uses the composer's button
 (`components/AudienceButton.jsx`), and a post the viewer may edit carries
@@ -354,7 +354,7 @@ visitor gets there.
 
 ### Tests and documentation, gone over (2026-10-05)
 
-Asked for by the user before trying the settings by hand.
+Asked for by us before trying the settings by hand.
 
 **Tests added,** all of which run without a database:
 - A signed-in person is never refused on a members-only site and never sent a
@@ -376,7 +376,7 @@ audiences, both settings and how they combine, how to set and check them, what
 the web app does, and where each rule is enforced and tested.
 `configuration.md` keeps the two variables and points there.
 
-### Found when the user tried it (2026-10-05)
+### Found when we tried it (2026-10-05)
 
 On a preview site, opening a post showed a raw error, `[object Object]`. The
 post's page asked for its comments, the server refused as designed, and

@@ -1,10 +1,10 @@
 # Translating profiles, and detecting a language
 
-Asked for by the user on 2026-12-27, once posts were translated (row 62,
+Asked for on 2026-12-27, once posts were translated (row 62,
 [Translating posts](translation.md)): a profile's About text in
 another language translated as a post is. Roadmap row 255 of anahita-web,
-after row 250. Built on 2026-12-27, out of order at the user's asking, with
-lingua-go, the user's choice. How it works now is in
+after row 250. Built on 2026-12-27, out of order, with
+lingua-go, our choice. How it works now is in
 [Translation](../../translation.md).
 
 ## Status

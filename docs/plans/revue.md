@@ -1,6 +1,6 @@
 # Revue, a recipe for academic departments
 
-*Roadmap row 243 of anahita-web. Asked for by the user on 2026-12-21. To be
+*Roadmap row 243 of anahita-web. Asked for on 2026-12-21. To be
 decided: a first sketch, its scope and time not settled.*
 
 ## What it is for

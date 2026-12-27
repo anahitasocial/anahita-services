@@ -238,7 +238,7 @@ func (h *mediumHandler) Edit(ctx context.Context, req *graphpb.MediumEditRequest
 	//
 	// Nor for a draft, which nobody else sees; and a draft just published
 	// is announced as a post made now, as if it had been added, so that
-	// what tells of a new post tells of it (the user, 2026-10-16).
+	// what tells of a new post tells of it (2026-10-16).
 	go func() {
 		if node.LibraryOnly || node.Draft {
 			return

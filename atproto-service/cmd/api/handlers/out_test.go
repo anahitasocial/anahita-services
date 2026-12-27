@@ -967,7 +967,7 @@ func TestTheCardOfALinkGoesWithItsPicture(t *testing.T) {
 
 // A channel's note from its feed, cut to fit, keeps the card of its link,
 // with its picture: the whole of it is there. A person's note cut to fit
-// leads to itself here instead (the user, 2026-11-22).
+// leads to itself here instead (2026-11-22).
 func TestALongNoteFromAFeedKeepsItsLinksCard(t *testing.T) {
 	w, _ := writingWorld(t)
 	w.connect()
@@ -1005,7 +1005,7 @@ func TestALongNoteFromAFeedKeepsItsLinksCard(t *testing.T) {
 
 // An article goes to Bluesky as a post of its title and opening, cut to
 // fit, with a card that leads to it here, its cover the card's picture. A
-// topic stays here (the user, 2026-10-17).
+// topic stays here (2026-10-17).
 func TestAnArticleGoesToBlueskyWithACardToIt(t *testing.T) {
 	w, _ := writingWorld(t)
 	w.connect()

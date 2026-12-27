@@ -45,7 +45,7 @@ func GenerateUniqueFilename(contentType string) (string, error) {
 
 // JPEGQuality is how every JPEG is written: 85, the usual balance of size
 // and detail for photographs, as most networks keep them. Go's own default
-// is 75, which showed. (The user, 2026-10-16.)
+// is 75, which showed. (2026-10-16.)
 const JPEGQuality = 85
 
 var jpegOptions = &jpeg.Options{Quality: JPEGQuality}

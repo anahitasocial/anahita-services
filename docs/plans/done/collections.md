@@ -1,6 +1,6 @@
 # Collections: posts gathered, in order
 
-*Roadmap item 34, row 66, raised by the user on 2026-10-06; timelines added
+*Roadmap item 34, row 66, raised on 2026-10-06; timelines added
 on 2026-11-29; albums, playlists, dates as precise as they are known, and
 federation by the specifications on 2026-12-06; the service's name and
 what an item may be on 2026-12-07. **Begun 2026-12-07.** Narrowed the same
@@ -12,7 +12,7 @@ albums are row 205.*
 ## Contents
 
 1. [What it is](#what-it-is)
-2. [Decided by the user](#decided-by-the-user)
+2. [Decided by us](#decided-by-us)
 3. [What exists today](#what-exists-today)
 4. [What the others do](#what-the-others-do)
 5. [Design](#design)
@@ -42,7 +42,7 @@ of up to twenty photos is an album, shown in more ways than one, and an
 audio post of many recordings will be an audio album. Videos are gathered in a
 collection.
 
-## Decided by the user
+## Decided by us
 
 On 2026-10-06:
 
@@ -123,7 +123,7 @@ On 2026-12-07:
     (`/albums/12`) and layout, as every other kind of post has: what each
     holds is checked by its type, and each federates its own way. The kind
     is chosen when one is made and never changes. An album holds photos
-    only and a playlist videos only (the user, 2026-12-07). Each kind has
+    only and a playlist videos only (2026-12-07). Each kind has
     its own tab on a profile and its own item in a post's menu, "Add to
     album" or "Add to timeline", as "Add to collection" is. (Collections
     and timelines alone since decision 41.)
@@ -131,7 +131,7 @@ On 2026-12-07:
     dialog of its posts as short rows, dragged into order by a handle, and
     kept on Save (`PATCH .../items {order}`). Rows, not the page's cards,
     because a card can fill a mobile's screen; an album's and a playlist's
-    rows show a larger picture (the user, 2026-12-07).
+    rows show a larger picture (2026-12-07).
 25. **A timeline's label for each post is on its edge,** the short text
     beside the post, such as a date or a stage: written with the post's
     place, and shown and edited in its row in Arrange.
@@ -225,7 +225,7 @@ On 2026-12-07, before albums went out:
     too, typed `PostCollection` beside it, so that Pixelfed, with half a
     million accounts, and other Anahita servers keep the collection itself
     and follow it through its `Add` and `Remove`; the post is what
-    everybody else sees (the user, 2026-12-07). What is added later sends
+    everybody else sees (2026-12-07). What is added later sends
     no `Update`: Bluesky cannot edit a post, and Mastodon would mark it
     edited and tell nobody; the link shows it as it is now.
 40. *(Playlists superseded by decision 42.)* **Playlists and timelines
@@ -239,7 +239,7 @@ On 2026-12-07, in the evening, when the scope was narrowed:
     made into a collection, which is a list of many kinds. On its own
     page: Masonry; Grid, squares of one size; the carousel there is; and
     a Slide show, full screen. Not Stacked, one under another: a photo
-    was too large to be seen whole on the screen (the user, 2026-12-07). The album kind
+    was too large to be seen whole on the screen (2026-12-07). The album kind
     that was built that day, its uploader and quiet photo posts were taken
     out before any release.
 42. **An audio album is an audio post of many recordings,** as a photo post is
@@ -301,31 +301,30 @@ Later on 2026-12-07, when curating was taken out of the composer:
     title and **Publish** as the main action at the foot of its card; its
     cover is put in the band at its top, as any collection's is, before
     or after. Its citations and who added each post (Added by) are made
-    as posts are put in, draft or not (the user, 2026-12-07): Cited by
+    as posts are put in, draft or not (2026-12-07): Cited by
     already shows only what its viewer may see, so a draft's are seen by
     its owner alone. A post's author is told when the draft is published,
     of the posts in it then, and not before: told earlier, they would be
-    sent to a page they cannot open (the user, 2026-12-07). Told once for
+    sent to a page they cannot open (2026-12-07). Told once for
     the collection, however many of theirs it holds ("Worf added 3 of your
     posts to Mornings aboard"); after, posts of theirs put in the same
     collection within a day are folded into that one, as likes on a post
     are. Cited by alone is not enough: it is read a post at a time, and
-    knowing is what lets an author take their post out (the user,
-    2026-12-07). It stays in the Reposts kind, to be turned off there.
+    knowing is what lets an author take their post out (2026-12-07). It stays in the Reposts kind, to be turned off there.
 51. **Publish** sends a collection to other servers once, as a `Create`
     of its `OrderedCollection`, with its announcement post (decision 45);
     from then, a post put in or taken out is an `Add` or a `Remove`, any
     other change an `Update`. Only a public collection goes out, as only
     public posts do: one for followers, mutuals or its owner alone stays
     on this server. Publishing at a time chosen ahead comes later, in a
-    row of its own (the user, 2026-12-07).
+    row of its own (2026-12-07).
 52. **Suggested collections,** in this row: Add to collection lists first
     those likely to fit the post, from curation-service, which reads the
     owner's own collections and the post alone, nothing anybody did: those
     holding posts with its hashtags, then those holding its author's
     posts, then those added to most recently. The first few are marked
     **Suggested**.
-53. **Saved stays apart** for now (the user, 2026-12-07): bookmarks, private,
+53. **Saved stays apart** for now (2026-12-07): bookmarks, private,
     many more than a collection's 200, and not citations. Add to collection
     is on posts in Saved as on any other, so what was saved can be
     curated later.
@@ -334,9 +333,8 @@ Later on 2026-12-07, when curating was taken out of the composer:
     **Remove from collection**, asked first as on the collection's page,
     so that it is done without opening the collection. Taking one's post
     out of anybody's collection is built already, here and by a `Remove`
-    from the author's own server (the user, 2026-12-07).
-55. **Anahita gives Anahita everything; others get a post** (the user,
-    2026-12-07). Between Anahita servers a collection, and a timeline when
+    from the author's own server (2026-12-07).
+55. **Anahita gives Anahita everything; others get a post** (2026-12-07). Between Anahita servers a collection, and a timeline when
     it is built, goes whole and stays current: its `Create`, an `Update`
     for every change, an `Add` or a `Remove` for each post, its `Delete`.
     Anahita provides more than the others do. Servers that show no
@@ -394,7 +392,7 @@ On 2026-12-08, evening, after the timeline was tried in the light box:
     its own page. A card's ⋮ (Edit, Reset, Remove) replaced Arrange in a
     timeline, and its posts glide to their places after a change.
 60. **Who can add, as built** (decision 26 made smaller): consent in
-    the act of adding, as a wiki has it (the user, 2026-12-08). A
+    the act of adding, as a wiki has it (2026-12-08). A
     profile's collections and timelines are made and filled by the
     profile and its admins (an event's hosts) alone. Its Permissions tab
     says whether its followers may ask: "Only me" (admins on a group or
@@ -415,7 +413,7 @@ On 2026-12-09:
     photos are, with a cover image, shown as a list of its recordings with
     one player that plays them in order or shuffled, as music players do.
     Not only music: birdsong or a telescope's recordings too, so named
-    "audio album", not "music album" (the user, 2026-12-12). Row 205.
+    "audio album", not "music album" (2026-12-12). Row 205.
 62. **Receiving now, as part of this row:** collections and timelines
     from other servers are received (decision 48), not left for later.
 
@@ -626,7 +624,7 @@ When it is public and its profile federates (decisions 39, 44, 45, 47):
 9. **Its author is told:** "Naomi added your post to her timeline", and
    from the post's ⋮, or from the notification, can take it out.
 10. **A group's setting:** who may add to its collections is who may post
-   collections there, the setting it has already (the user, 2026-12-07).
+   collections there, the setting it has already (2026-12-07).
 
 ## Estimate
 
@@ -674,11 +672,11 @@ timelines 2; Who can add 1.
 
 | Item | | Notes |
 | --- | --- | --- |
-| Collections' shape | ✅ | The user, 2026-10-06 |
-| Timelines, citations, adding from any post, notifying the author, groups' setting, cards and the theatre, a timeline's cover | ✅ | The user, 2026-11-29 |
-| Federation by the specifications, dates as precise as known, Arrange, Add to collection on any post, pinned collections | ✅ | The user, 2026-12-06 |
-| Two kinds, curation-service; albums are posts; living collections; receiving | ✅ | The user, 2026-12-07, decisions 41 to 48 |
-| Curating outside the composer, drafts with their audience, Publish, suggestions, Saved apart | ✅ | The user, 2026-12-07, decisions 49 to 53; authors told on Publish |
+| Collections' shape | ✅ | 2026-10-06 |
+| Timelines, citations, adding from any post, notifying the author, groups' setting, cards and the theatre, a timeline's cover | ✅ | 2026-11-29 |
+| Federation by the specifications, dates as precise as known, Arrange, Add to collection on any post, pinned collections | ✅ | 2026-12-06 |
+| Two kinds, curation-service; albums are posts; living collections; receiving | ✅ | 2026-12-07, decisions 41 to 48 |
+| Curating outside the composer, drafts with their audience, Publish, suggestions, Saved apart | ✅ | 2026-12-07, decisions 49 to 53; authors told on Publish |
 | 1. Collections, end to end: curation-service, items as citations, who sees what, pins, the author told, an `OrderedCollection` to the fediverse, the Collections tab, Add to collection, Remove, Arrange, reading beside its details or in the masonry, and the light box | ✅ | The services and the web app, 2026-12-07 |
 | 2. Albums as a kind of collection | ➖ | Built and taken out on 2026-12-07, before any release (decision 41) |
 | 3. A published post's pictures final, their descriptions and focal points in its Edit | ✅ | 2026-12-07 (decision 43) |

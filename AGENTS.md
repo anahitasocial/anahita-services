@@ -42,7 +42,7 @@ throwaway container with `docker rm -fv`, which takes its volume too.
 People, groups and places made up for a test, an example or the dev seed
 are named after characters and places from five shows, as Faker names them
 (`faker-ruby/faker`, `tv_shows`): Star Trek, Stargate, Doctor Who, The Expanse
-and The IT Crowd, and no others (the user, 2026-11-08). She, he and they among
+and The IT Crowd, and no others (2026-11-08). She, he and they among
 them, and some with no pronouns. Their names and places only: no logos,
 insignia or lines quoted from the shows.
 
@@ -50,8 +50,7 @@ insignia or lines quoted from the shows.
 
 Search the web for it early, as one of the first things to try, not the
 last: the error's own words, the software and its versions, the symptom.
-Somebody else has often met it already and found why (the user,
-2026-11-15: MySQL that never started on GitHub's runners was a known
+Somebody else has often met it already and found why (2026-11-15: MySQL that never started on GitHub's runners was a known
 AppArmor bug in containerd, found by one search after six runs spent
 narrowing it down). Search with the error and the software's names, never
 with anything private: no domains, keys, addresses or people of ours. Then
@@ -95,7 +94,7 @@ check what is found against the code and the logs before acting on it.
 3. Live sites run on Kubernetes; docker-compose is for development.
 4. In zsh, write `"${var}:latest"`, not `$var:latest` (`:l` is a modifier).
 5. **BREAD** names what is done with a thing, in code and in addresses:
-   **Browse, Read, Edit, Add, Delete** (the user, 2026-11-07). `Add`, not
+   **Browse, Read, Edit, Add, Delete** (2026-11-07). `Add`, not
    `Create` or `New`; `Edit`, not `Update`; `Browse`, not `List`; `Delete`,
    not `Remove`. What a person does that is not one of the five keeps its
    own verb (`Follow`, `Approve`, `Rsvp`). Go's own forms stay: `NewX` for
@@ -106,7 +105,7 @@ check what is found against the code and the logs before acting on it.
       or `Upsert`; `Read`, not `Get`, `Show` or `Fetch`.
    2. Adding or taking away a thing is `Add` and `Delete`, even when a
       person's action has a word of its own: a reaction is added, not
-      "reacted" (the user, 2026-12-25).
+      "reacted" (2026-12-25).
    3. A field of a thing that exists is `Edit` and the field:
       `EditCaptions`, `EditEnabled`.
    4. Two things in one handler or repository take their names, `AddReaction`,
@@ -115,7 +114,7 @@ check what is found against the code and the logs before acting on it.
       things in one repository is fine where it is the more efficient. Speed
       comes first, then what reads well to people and agents alike.
    5. Struct setters, caches and key-value stores keep `Get` and `Set`.
-6. **Mobile**, not "phone", in code and the docs (the user, 2026-11-07).
+6. **Mobile**, not "phone", in code and the docs (2026-11-07).
    "Phone" only where phone numbers are meant, and what goes with them, as
    text messages (SMS): `SUPPORT_PHONE`, "a verified phone number". Names
    that are not ours stay as they are (iPhone).
@@ -143,14 +142,14 @@ check what is found against the code and the logs before acting on it.
 9. Minimal: built for what people do often, not for every case that could
    arise. A rare need is met by what is there already (a username changed,
    not an account moved within the server), or waits until somebody asks for
-   it; when in doubt, leave it out (the user, 2026-11-08).
+   it; when in doubt, leave it out (2026-11-08).
 10. The composer is a guided, step-by-step workflow for making content,
    which makes sure nothing incomplete goes to other servers: not a CMS
    where things are made bare and filled in later. Every kind of post is
    made there, and goes out once, complete. Curating is not making:
    collections and timelines are formed outside it, where posts are found,
    with Add to collection. A new one is a draft, seen by its owner alone
-   and sent nowhere, until Publish (the user, 2026-12-07).
+   and sent nowhere, until Publish (2026-12-07).
 
 ## Wording, in anything people read
 
@@ -170,7 +169,7 @@ check what is found against the code and the logs before acting on it.
 7. Releases are **Embryo** (the main branch) and **Birth** (a tagged
    release), not alpha and beta.
 8. **Server** for one Anahita, the word the fediverse and the Atmosphere
-   both use (the user, 2026-11-30): **this server** for one's own, never
+   both use (2026-11-30): **this server** for one's own, never
    "this site", for Anahita is an app, not a website; **other servers**,
    or **federated servers**, where both networks are meant, in place of
    "the fediverse and Bluesky". Never "instance", the fediverse's word
@@ -180,7 +179,7 @@ check what is found against the code and the logs before acting on it.
    (`SITE_READ_ACCESS`). The computer it runs on is the **machine** or
    the **VM**; Kubernetes' are **nodes**.
 9. **The fediverse** or **ActivityPub servers**, never "Mastodon", where
-   any server that speaks ActivityPub is meant (the user, 2026-12-11): "Post
+   any server that speaks ActivityPub is meant (2026-12-11): "Post
    on the fediverse", "people on ActivityPub servers across the
    fediverse". Mastodon is named only for what is its own: its CSV, its
    API, how it shows something. Example handles and servers are
@@ -209,7 +208,7 @@ check what is found against the code and the logs before acting on it.
    of the API reference says the same (`Federates`, `apidoc.Here` for
    none). `make docs_check` names a page that does not, and
    `scripts/check_docs_federated.py` lists the pages that are not about a
-   feature (the user, 2026-12-11).
+   feature (2026-12-11).
 
 ## Steps, in docs people follow
 

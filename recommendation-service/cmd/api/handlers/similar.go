@@ -315,7 +315,7 @@ func strongest(ranked []scoring.Suggestion, most int) []scoring.Suggestion {
 
 // ofKind is the photo posts among them, or every other, in their order:
 // beside a post, the web app shows the photos as a grid of pictures, and a
-// few of the rest as rows under it (the user, 2026-12-13).
+// few of the rest as rows under it (2026-12-13).
 func (h *similarHandler) ofKind(ranked []scoring.Suggestion, photos bool) ([]scoring.Suggestion, error) {
 	ids := make([]int64, 0, len(ranked))
 	for _, each := range ranked {
@@ -372,7 +372,7 @@ func (h *similarHandler) forViewer(ranked []scoring.Suggestion, viewer *entities
 
 // notFollowed leaves out the profiles the viewer follows, or asked to
 // follow: a similar profile or a suggestion is one to find, and those are
-// found already (the user, 2026-12-13). Nothing is asked for a visitor. When the social
+// found already (2026-12-13). Nothing is asked for a visitor. When the social
 // graph cannot say, all of them are kept: the Follow buttons beside them
 // say Following, which is better than no list.
 func (env *Env) notFollowed(kept []scoring.Suggestion, viewer *entities.Viewer) []scoring.Suggestion {
@@ -443,7 +443,7 @@ func (h *similarHandler) readPosts(kept []scoring.Suggestion, viewer *entities.V
 }
 
 // markViewerState says which of the posts the viewer likes and reposted,
-// for the buttons under them, as a feed says (the user, 2026-12-13: See
+// for the buttons under them, as a feed says (2026-12-13: See
 // all steps through them in the web app's light box). Said to the viewer alone; a visitor is told
 // nothing. A failure leaves it unsaid and is logged.
 func (h *similarHandler) markViewerState(posts map[int64]*entities.AnahitaNode, viewer *entities.Viewer) {

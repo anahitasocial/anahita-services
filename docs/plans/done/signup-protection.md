@@ -1,6 +1,6 @@
 # Sign-ups when many come at once (roadmap row 190)
 
-*Asked for by the user on 2026-11-30: "Let's say we open up registrations
+*Asked for on 2026-11-30: "Let's say we open up registrations
 tomorrow and thousands of people start signing up, does our system and
 ux/ui scale for that?" Wanted by the end of December 2026. Begun 2026-12-05. See
 anahita-web's
@@ -11,7 +11,7 @@ for order.*
 
 1. [Why](#why)
 2. [What there is](#what-there-is)
-3. [Decided by the user](#decided-by-the-user)
+3. [Decided by us](#decided-by-us)
 4. [Proposed](#proposed)
 5. [Phases](#phases)
 6. [Documentation](#documentation)
@@ -44,7 +44,7 @@ address, 10 from one network, 3 confirmation emails an hour to one
 address. The services' production overlays (`k3s`, `generic`, `aws`)
 start `closed`; the recipes start in `approval`.
 
-## Decided by the user
+## Decided by us
 
 On 2026-11-30:
 
@@ -72,7 +72,7 @@ On 2026-12-05, when it was begun:
 
 ## Proposed
 
-Claude Code's, on 2026-11-30; confirmed by the user on 2026-12-05.
+Claude Code's, on 2026-11-30; confirmed on 2026-12-05.
 
 ### What stops most
 

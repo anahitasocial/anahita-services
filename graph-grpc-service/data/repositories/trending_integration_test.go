@@ -12,8 +12,7 @@ import (
 //	ACCESS_TEST_DSN="root@tcp(127.0.0.1:13309)/fresh?parseTime=true" \
 //	  go test ./data/repositories/ -run TestTrending -v
 //
-// WHAT THIS GUARDS. A tag trends by the profiles that used it (the user,
-// 2026-10-18): the writers of posts carrying it and the profiles tagged with
+// WHAT THIS GUARDS. A tag trends by the profiles that used it (2026-10-18): the writers of posts carrying it and the profiles tagged with
 // it, of every kind, each once however many times. A post counts by when it
 // was written and a profile by when it was tagged, not by when the profile
 // was made; and only what anybody may see counts. The same for hashtags and

@@ -1,10 +1,10 @@
 # Content Credentials (roadmap row 131)
 
-Asked for by the user on 2026-11-07, after asking how to tell AI images and
+Asked for on 2026-11-07, after asking how to tell AI images and
 videos apart: "let's definitely implement C2PA checking". Planned the same
 day, and checked again on 2026-12-06. Not built. **After groups, events and
-collections** (rows 73, 200, 66): the user, 2026-12-06, while they are the
-only one posting on banu.io.
+collections** (rows 73, 200, 66), decided 2026-12-06, while we are the
+only ones posting on banu.io.
 
 ## Status
 

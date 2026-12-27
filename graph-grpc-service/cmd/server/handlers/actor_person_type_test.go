@@ -12,7 +12,7 @@ import (
 
 // Refused before anything is read: nobody, anybody who is not an
 // administrator, anybody changing their own, which is what keeps the last
-// super administrator, and a type there is not (the user, 2026-10-18).
+// super administrator, and a type there is not (2026-10-18).
 // Which change an administrator may make is constants.MayChangePersonType,
 // tested in anahita-libs.
 func TestSetPersonTypeRefusesBeforeReading(t *testing.T) {

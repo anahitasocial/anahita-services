@@ -1,6 +1,6 @@
 # Unlisted posts from other servers (item 229)
 
-Raised by the user on 2026-12-20: a post its author on another server
+Raised on 2026-12-20: a post its author on another server
 asked to be left out of where posts are found, kept here as public today
 and so shown there. Planned on 2026-12-23. Roadmap row 229 of anahita-web.
 
@@ -94,7 +94,7 @@ after a page is read. A post put in by hand stays its maker's choice.
 
 ## Settled
 
-Settled with the user on 2026-12-20, in the row:
+Settled on 2026-12-20, in the row:
 
 1. Left out of those places **for anybody who does not follow its
    author**, with the same filters as limited servers (row 210).

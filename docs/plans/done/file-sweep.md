@@ -1,6 +1,6 @@
 # Sweeping away stored files nothing names
 
-anahita-web roadmap row 106. Planned 2026-10-28, asked for by the user after
+anahita-web roadmap row 106. Planned 2026-10-28, asked for by us after
 banu.io's files were moved (its row 16). Done 2026-11-07.
 
 ## Why

@@ -59,7 +59,7 @@ func listedAsAsked(sb sq.SelectBuilder, library, drafts bool, viewer *entities.V
 // listedOrLibrary is a list of posts as it is asked for: the viewer's own
 // media library, which is everything of theirs of the kind asked for, what
 // is in it only as well as what they posted, as WordPress's media library
-// is (the user, 2026-10-16); or any other list, which holds none of what is
+// is (2026-10-16); or any other list, which holds none of what is
 // in a library only. A library is nobody's but its author's.
 func listedOrLibrary(sb sq.SelectBuilder, library bool, viewer *entities.Viewer) sq.SelectBuilder {
 	if !library {

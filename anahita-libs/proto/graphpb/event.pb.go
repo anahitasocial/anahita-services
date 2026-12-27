@@ -654,7 +654,7 @@ type EventBrowseRequest struct {
 	// said going or maybe to.
 	Following bool `protobuf:"varint,11,opt,name=following,proto3" json:"following,omitempty"`
 	// Only those filled in, as Explore lists them: a picture, its profile
-	// or cover photo, and a description (the user, 2026-11-30).
+	// or cover photo, and a description (2026-11-30).
 	Explore       bool `protobuf:"varint,12,opt,name=explore,proto3" json:"explore,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -130,8 +130,7 @@ by id through the graph's `FilterVisible`. A test keeps the two in step:
 
 ## Who is never told
 
-1. **Anybody, of an edit.** Changing a post tells nobody (the user,
-   2026-10-19); a name an edit adds is a mention, and told as one.
+1. **Anybody, of an edit.** Changing a post tells nobody (2026-10-19); a name an edit adds is a mention, and told as one.
 2. **Whoever did it**, of their own doing.
 3. **A profile on another server,** of a like, a repost, a reply, a quote, a
    mention or a follow: its own server is told, by federation.

@@ -97,7 +97,7 @@ func editPersonType(t *testing.T, personType string, proved bool, id int64, body
 	return rec, graph, te
 }
 
-// Who may change a person's type, and to what (the user, 2026-10-18): an
+// Who may change a person's type, and to what (2026-10-18): an
 // administrator makes administrators of registered people; the rest is a
 // super administrator's; nobody changes their own; always after a proof.
 func TestEditPersonType(t *testing.T) {

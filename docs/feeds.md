@@ -239,7 +239,7 @@ built in, not a node, whose definition is fixed (`feeds.Explore`):
 ```
 
 1. What was written on this server and on the others it knows, in one
-   list, as every feed holds them (the user, 2026-11-30), by people who
+   list, as every feed holds them (2026-11-30), by people who
    chose to be discovered: here by their own setting, elsewhere by what
    their server says, and on Bluesky unless they asked to be hidden from
    visitors. No replies and, as in every custom feed, no reposts.

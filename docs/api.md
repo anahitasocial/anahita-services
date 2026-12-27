@@ -241,7 +241,7 @@ call it. A route registered in a loop is not seen. Two routes that share a
 description take it with `With`:
 `previews.GET("/", h, r.authorize).With(readPreview)`.
 
-**Laid out for people to read** (the user, 2026-11-18): a blank line between
+**Laid out for people to read** (2026-11-18): a blank line between
 routes; each group opened by a heading, `// --- Custom feeds ---`, and a
 sentence or two on what it is for and who may call it (`r.authorize`, a
 token needed; `r.setViewer`, open, the caller known when a token is sent);

@@ -1,6 +1,6 @@
 # Refusing servers from a file
 
-anahita-web roadmap row 108. Asked for by the user on 2026-10-27; built
+anahita-web roadmap row 108. Asked for on 2026-10-27; built
 2026-12-05, as [Servers that are refused](../../federation.md#servers-that-are-refused)
 describes it.
 

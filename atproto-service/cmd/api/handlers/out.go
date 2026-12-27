@@ -300,7 +300,7 @@ func (h *Handlers) localPosted(ctx context.Context, noteID int64) error {
 	// A video post is written once it has its video.
 	isVideo := note.Type == videos.NodeType && videos.FromMeta(note.Meta) != nil
 	// An article, as a post of its title and opening with a card that leads
-	// to it. A topic stays here (the user, 2026-10-17).
+	// to it. A topic stays here (2026-10-17).
 	isArticle := note.Type == constants.NodeMediumArticleEntityType
 	// An audio post, as its title and opening with a card that leads to it:
 	// Bluesky has no sound (roadmap row 137).
@@ -341,7 +341,7 @@ func (h *Handlers) localPosted(ctx context.Context, noteID int64) error {
 		if note.OwnerID != note.CreatedBy || note.Access != constants.AnahitaAccessPublic {
 			// Not one that goes out. If it went before, open to everybody
 			// and not now, it is taken back, as the fediverse takes it back
-			// (the user, 2026-10-16); one never sent has nothing to take.
+			// (2026-10-16); one never sent has nothing to take.
 			return h.localRemoved(ctx, note.ID)
 		}
 		return h.begin(ctx, account, repositories.SentPost, note.ID, "", note.ID)

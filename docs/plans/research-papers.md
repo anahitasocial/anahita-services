@@ -1,11 +1,11 @@
 # Research papers, and the citations between them
 
-*Roadmap row 237 of anahita-web. Asked for by the user on 2026-12-21. To be
+*Roadmap row 237 of anahita-web. Asked for on 2026-12-21. To be
 decided: a first sketch, its scope and time not settled.*
 
 ## The question
 
-Asked by the user on 2026-12-21: several Anahita servers, each a
+Asked on 2026-12-21: several Anahita servers, each a
 department of a university (psychology, long COVID research, climate
 change), at several universities. When a researcher uploads a paper, find
 whether it cites a paper uploaded here or on another of those servers; make
@@ -20,7 +20,7 @@ the University of Toronto) can be proven?
    or a topic to the post it cites ([The graph](../the-graph.md)), counted by
    search and suggestions and never fading
    ([How things are found](../how-things-are-found.md)). Only articles and
-   topics cite (the user, 2026-12-12); papers would join them.
+   topics cite (2026-12-12); papers would join them.
 2. **No paper, and no PDF:** the kinds of post are notes, articles, topics,
    photos, sounds, videos, collections and timelines.
 3. **Groups on the fediverse** (row 73): a group's posts reach every server
@@ -28,7 +28,7 @@ the University of Toronto) can be proven?
 4. **Verified domains** (row 63): a profile or a group proves a domain with
    a DNS record.
 5. **Anahita AI** ([anahita-ai.md](anahita-ai.md), row 117) comes first
-   (the user, 2026-12-21): its alt-text drafts, then "Citations from
+   (2026-12-21): its alt-text drafts, then "Citations from
    papers", the citation analysis this plan builds on. Matching a
    reference by its DOI, Crossref and OpenAlex needs no model; the AI's
    part is what they cannot settle.
@@ -96,7 +96,7 @@ After Anahita runs its own PDS (row 72):
 
 ### Where Anahita AI comes in
 
-Before this plan, by the user's order of 2026-12-21: the service, its
+Before this plan, by our order of 2026-12-21: the service, its
 alt-text drafts, then citations from papers, which reads a paper's details
 and proposes what a reference is when the reader and Crossref cannot settle
 it. Then the knowledge graph's topics, methods and datasets, and related
@@ -161,7 +161,7 @@ Anahita AI's part is the AI plan's.
 ## Depends on
 
 Anahita AI (row 117) first, its alt-text drafts and citations from papers
-(the user, 2026-12-21). Then three rows built for every recipe first (the user, 2026-12-21): files
+(2026-12-21). Then three rows built for every recipe first (2026-12-21): files
 attached to a post, with links signed for named people (row 238), for the
 PDF and its data; versions people can see (row 240), for a paper's next
 version; and being told one's post was cited (row 241), the notification

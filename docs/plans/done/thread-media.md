@@ -1,6 +1,6 @@
 # Pictures, GIFs, videos and sounds in a thread's notes (roadmap row 143)
 
-Asked for by the user on 2026-11-08, from Threads' composer, where each
+Asked for on 2026-11-08, from Threads' composer, where each
 note of a thread can carry pictures, a GIF, a video or a sound. Planned the
 same day.
 
@@ -46,7 +46,7 @@ the composer hides Add to thread as soon as a photo is added.
 
 1. **Mastodon:** each post of a thread may carry up to four pictures, or
    one video or sound. Its own web app has no thread composer: a thread is
-   written by replying to one's own post, one at a time (the user, on
+   written by replying to one's own post, one at a time (we did, on
    mastodon.world, 2026-11-08); some apps write a thread at once.
 2. **Bluesky:** its app writes a thread with pictures or a video in each
    post.
@@ -58,7 +58,7 @@ so it reads whole on Mastodon and Bluesky.
 
 ## Decisions
 
-1. **Photos first, then the rest** (the user, 2026-11-08: "add it to the
+1. **Photos first, then the rest** (2026-11-08: "add it to the
    plan and make it happen").
 2. **Any note, the first too.** A note with pictures is a photo post in the
    thread, as a reply with pictures is; with words alone, a note.
@@ -99,7 +99,7 @@ Estimate: 2 sessions.
 2. `allow_download` on the thread's request, for the first part's
    pictures; tagging the first part's people, as on a photo post, by the web
    app once the thread is made.
-3. In the composer, at the user's word the same day: every note's Photo,
+3. In the composer, the same day: every note's Photo,
    GIF, Video and Audio icons under its words, not at the dialog's foot;
    the writer's name above each note, with its place in the thread
    ("2/3"); the words at 15 px.

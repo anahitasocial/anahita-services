@@ -763,7 +763,7 @@ func (h *actorHandler) purgeable(id int64, req *graphpb.ActorPurgeBatchRequest, 
 		return nil, purgeRefusedLastSuperAdmin
 	}
 
-	// Spam is new (the user, 2026-10-19): an account here longer than the
+	// Spam is new (2026-10-19): an account here longer than the
 	// installation allows is not removed this way, which has no way back.
 	if req.Reason == constants.PurgeReasonSpam && tooOldForSpam(actor.CreatedAt, time.Now(), constants.SpamRemovalMaxDays()) {
 		return nil, purgeRefusedTooOld

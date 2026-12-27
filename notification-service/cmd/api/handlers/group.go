@@ -22,7 +22,7 @@ func groupKey(item *entities.Notification) string {
 	case NotificationTypeActorFollow:
 		return fmt.Sprintf("actor_follow:%d", item.Target.ID)
 	// Posts of one's own put in one collection: "Worf added 3 of your posts
-	// to Mornings aboard" (decision 50, the user, 2026-12-07).
+	// to Mornings aboard" (decision 50, 2026-12-07).
 	case NotificationTypeCollectionItemAdd:
 		return fmt.Sprintf("collection_item_add:%d", item.Object.ID)
 	// "Worf and Dax mentioned you in a chat".

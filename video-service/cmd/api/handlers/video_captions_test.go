@@ -21,7 +21,7 @@ func (l limitsOf) CaptionMax(ctx context.Context, profileID int64) int64 {
 }
 
 // THE RULE THIS GUARDS: a caption file is held to the smallest limit of
-// the networks its post goes to (the user, 2026-12-23): Bluesky's 20,000
+// the networks its post goes to (2026-12-23): Bluesky's 20,000
 // bytes where the post goes there, a megabyte where it does not, as a
 // private post, one in the media library, or a profile with no Bluesky
 // account.

@@ -1,8 +1,8 @@
 # Messages over TLS inside the cluster (roadmap row 248)
 
-*Asked for by the user on 2026-12-26, after direct messages (row 123):
+*Asked for on 2026-12-26, after direct messages (row 123):
 "messages over TLS seems critical". Planned and built the same day, with
-both hops inside the cluster (the user); released in v1.23.0. See anahita-web's
+both hops inside the cluster; released in v1.23.0. See anahita-web's
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md)
 for order.*
 
@@ -10,7 +10,7 @@ for order.*
 
 1. [Why](#why)
 2. [Where a message goes](#where-a-message-goes)
-3. [Decided by the user](#decided-by-the-user)
+3. [Decided by us](#decided-by-us)
 4. [What is built](#what-is-built)
 5. [Settings](#settings)
 6. [Upgrading](#upgrading)
@@ -40,7 +40,7 @@ transit all the way.
 
 Events about chats (hop 4, RabbitMQ) carry ids only, never words.
 
-## Decided by the user
+## Decided by us
 
 1. **Both hops,** 2 and 3, not hop 3 alone, so that "encrypted in transit"
    holds on a cluster of several nodes too (2026-12-26).

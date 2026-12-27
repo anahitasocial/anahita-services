@@ -25,7 +25,7 @@ func cutTitle(note *entities.AnahitaNode) string {
 		return title
 	}
 	// In plain words: a card's title shows no Markdown, and a link in it
-	// is its words or its short address (the user, 2026-11-16).
+	// is its words or its short address (2026-11-16).
 	words := strings.Fields(bsky.PlainText(note.Body))
 	opening := strings.Join(words, " ")
 	if letters := []rune(opening); len(letters) > 80 {

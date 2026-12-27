@@ -67,7 +67,7 @@ func (h *Handlers) goesOutAsPost(note *entities.AnahitaNode) (*entities.AnahitaN
 	isVideo := note.Type == videos.NodeType && videos.FromMeta(note.Meta) != nil
 	// An audio post, as a note with its sound (roadmap row 137).
 	isVideo = isVideo || (note.Type == videos.AudioNodeType && videos.AudioFromMeta(note.Meta) != nil)
-	// An article, as an Article. A topic stays here (the user, 2026-10-17).
+	// An article, as an Article. A topic stays here (2026-10-17).
 	isArticle := note.Type == constants.NodeMediumArticleEntityType
 	// A collection of posts, as an OrderedCollection (roadmap row 66).
 	isArticle = isArticle || isCollection(note)

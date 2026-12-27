@@ -27,7 +27,7 @@ var mentionKinds = []string{
 }
 
 // eventFormatEdgeMentionAdded tells somebody here that a post named them
-// (the user, 2026-10-17), or named a channel, a group or an event they
+// (2026-10-17), or named a channel, a group or an event they
 // look after: its admins, an event's hosts (roadmap row 199). actor-service
 // has already kept the mention only where a person lets this author name
 // them (permissions.CanMention); a channel, a group and an event may always

@@ -29,7 +29,7 @@ import (
 // everybody's replies stay on Bluesky. When somebody opens such a thread,
 // its replies are read from Bluesky's public reader, in one request, and
 // kept with whoever wrote them: everybody's public replies, as the thread
-// reads on Bluesky (the user, 2026-12-14), and only when it is opened.
+// reads on Bluesky (2026-12-14), and only when it is opened.
 
 const (
 	// The most replies kept, and new profiles read, for one thread.

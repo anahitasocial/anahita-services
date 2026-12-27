@@ -273,7 +273,7 @@ func TestASharedCustomFeedsFeed(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-19, anahita-web row 226): an
+// THE RULE THIS GUARDS (2026-12-19, anahita-web row 226): an
 // album's item lists every picture or recording as Media RSS, each with
 // what it shows or its name, each at an address that asks each time
 // whether it may be seen; its enclosure stays the first.

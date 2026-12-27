@@ -16,7 +16,7 @@ var ProfileTypes = []string{
 }
 
 // MentionPermission is the permission a person sets for who may mention
-// them (the user, 2026-10-17), under socialgraph-service: one of the access
+// them (2026-10-17), under socialgraph-service: one of the access
 // levels a like takes. Left unset, anybody signed in may.
 const (
 	MentionPermission        = "mention"

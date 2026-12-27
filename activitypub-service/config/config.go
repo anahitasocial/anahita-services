@@ -20,7 +20,7 @@ type Config struct {
 	// other servers. Empty for none.
 	LinkPreviewURL string
 	// Whether a post from elsewhere is tagged with the locations it names
-	// (FEDERATION_LOCATIONS): on unless it says `off` (the user, 2026-10-19;
+	// (FEDERATION_LOCATIONS): on unless it says `off` (2026-10-19;
 	// roadmap row 82, part 4).
 	TakesLocations bool
 	// How the private half of each person's signing key is kept: encrypted,

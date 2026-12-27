@@ -164,8 +164,7 @@ and nothing is read again when a choice changes.
 4. **A post with one** shows the warning with its kind's icon and
    **View** over its photo, GIF, video or sound, drawn blurred behind it so
    that the card keeps its height and nothing jumps, and its words as they
-   are, as Bluesky and Mastodon show a post marked sensitive (the user,
-   2026-11-09); a link's card under them is blurred too. A post of words
+   are, as Bluesky and Mastodon show a post marked sensitive (2026-11-09); a link's card under them is blurred too. A post of words
    alone, and an article or a topic, whose words may hold pictures, have
    the warning over all of it. View opens it for that showing of the page.
    The same in feeds, on profiles, on a post's own page, in replies,

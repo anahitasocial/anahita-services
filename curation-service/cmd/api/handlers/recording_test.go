@@ -230,7 +230,7 @@ func TestARecordingOfThePastGathersWhatArrivesLate(t *testing.T) {
 
 // THE RULE THIS GUARDS: a recording is what the server allows: a way of
 // recording it offers, and no more days than it lets a recording run. A
-// start may be years back (the user, 2026-12-16).
+// start may be years back (2026-12-16).
 func TestARecordingIsWhatTheServerAllows(t *testing.T) {
 	h, _, _ := recordingWorld()
 	h.Config.RecordingEvery = []string{"daily"}
@@ -284,7 +284,7 @@ func TestARunEndsAfterItsDaysOrAtItsEnd(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (row 220, the user, 2026-12-16): a recording its
+// THE RULE THIS GUARDS (row 220, 2026-12-16): a recording its
 // maker asked to be published when done publishes its draft when a run
 // ends by itself; without asking, it stays a draft, for Publish.
 func TestARecordingIsPublishedWhenDoneIfAsked(t *testing.T) {
@@ -357,7 +357,7 @@ func TestRunningRecordingsAreTheirMakers(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (row 220, the user, 2026-12-16): Record with terms
+// THE RULE THIS GUARDS (row 220, 2026-12-16): Record with terms
 // records a timeline made by hand, or changes what a recorded one
 // gathers. What is in it stays, without being put in twice; what its
 // maker took out stays out; Publish when done is a draft's alone; terms

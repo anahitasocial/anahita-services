@@ -4,7 +4,7 @@ An audio post of many recordings, as a photo post is of many photos: up
 to 20, uploaded at once, with a cover image, shown as a list of its
 recordings with one player that plays them in order or shuffled, as music
 players do. Not only music: birdsong or a telescope's recordings too, so
-it is an **audio album**, not a music album (the user, 2026-12-12;
+it is an **audio album**, not a music album (2026-12-12;
 [collections.md](collections.md), decisions 42 and 61). No video
 album: videos are gathered in a collection.
 
@@ -26,7 +26,7 @@ album: videos are gathered in a collection.
 
 ## Decided
 
-Settled with the user on 2026-12-19.
+Settled on 2026-12-19.
 
 1. **One kind:** an album is an audio post of more than one recording,
    not a new node type. A post of one is as today. The first recording

@@ -14,7 +14,7 @@ const EdgeMediumItemRequestType = "edge.medium.item-request.v1"
 // Who may add to a profile's collections and timelines, the `collection`
 // and `timeline` permissions of curation-service: the profile itself and
 // its admins alone, the default; or also its followers, each post they add
-// waiting for approval first (the user, 2026-12-08). Nobody puts a post in
+// waiting for approval first (2026-12-08). Nobody puts a post in
 // somebody else's collection at once, and nobody but the profile and its
 // admins makes one there.
 const (

@@ -27,7 +27,7 @@ func IsGivenPersonType(personType string) bool {
 }
 
 // MayChangePersonType reports whether somebody of viewerType may change a
-// person from one type to another (the user, 2026-10-18).
+// person from one type to another (2026-10-18).
 //
 // What sets a super administrator apart is the installation's configuration
 // and its system tasks, so an administrator may make somebody registered an

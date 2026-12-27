@@ -1,6 +1,6 @@
 # Animated images: GIF, APNG and animated WebP, through the video service
 
-*Roadmap item 41, planned 2026-10-12 at the user's asking. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md) for order and dependencies.*
+*Roadmap item 41, planned 2026-10-12. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md) for order and dependencies.*
 
 ## Context
 

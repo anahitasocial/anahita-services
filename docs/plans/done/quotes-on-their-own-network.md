@@ -5,7 +5,7 @@ server whether Quote is offered, and needed no change.
 
 ## Context
 
-The user, 2026-11-19: somebody on Mastodon who lets a post be quoted has
+On 2026-11-19: somebody on Mastodon who lets a post be quoted has
 consented to a quote on the fediverse, not to their post being carried to
 Bluesky, though it is public; and the same the other way round. Anahita is
 on both, so a quote is always kept here; past that, it goes only to the
@@ -95,7 +95,7 @@ read on posts that came in. With this row:
    keeps its words without the quoted post (taken out as an author takes
    theirs out). Its writer is not told.
 
-The composer says nothing of where a quote goes (the user, 2026-11-19):
+The composer says nothing of where a quote goes (2026-11-19):
 the rules are clear and followed, and a person can do nothing other than
 respect the consent, so there is nothing to tell them before they post.
 
@@ -106,7 +106,7 @@ respect the consent, so there is nothing to tell them before they post.
    for the postgate.
 2. anahita-web: nothing; Quote is offered as the server says.
 3. anahita.io: a new blog post when this is built, saying that we changed
-   our mind and refined the design (the user, 2026-11-19). The post
+   our mind and refined the design (2026-11-19). The post
    "Quotes that reach Mastodon and Bluesky" stays as it was written; it says
    a declined quote goes out without the quote, which this row changes.
    Its two screenshots, of a channel's post rather than of a quote, were

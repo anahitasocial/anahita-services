@@ -11,7 +11,7 @@ import (
 
 // People, groups and events from other servers can be suggested, those
 // from the fediverse only to somebody on the fediverse; channels are this
-// server's own (the user, 2026-12-12).
+// server's own (2026-12-12).
 func TestEligibleElsewhere(t *testing.T) {
 	for _, tc := range []struct {
 		kind string

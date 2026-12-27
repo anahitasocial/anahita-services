@@ -48,7 +48,7 @@ server's number.
 A deleted account is hidden immediately and its sessions are ended. Nothing it
 owns is touched, so restoring it brings it back whole.
 
-Hidden, except from those with an edge to it (the user, 2026-10-18): its
+Hidden, except from those with an edge to it (2026-10-18): its
 followers and its administrators still find it in their lists of who they
 follow and what they look after, and on its profile, labelled **Scheduled for
 deletion** with the days left, so an administrator can get back to it and
@@ -183,7 +183,7 @@ deleted account waits, since by the time those run out it may be too late.
    `yourself`, as a batch purge refuses them.
 3. **Only a new account,** made in the last 30 days (`SPAM_REMOVAL_MAX_DAYS`):
    spam is new, and one here longer is disabled or deleted instead, with the
-   30 days to bring it back (the user, 2026-10-19). An older one is refused
+   30 days to bring it back (2026-10-19). An older one is refused
    with `too_old`, and the web app offers the action only while it may.
 4. **Recorded** in `node_deletion_logs` as `removed-as-spam` with who decided,
    when it is asked for; the purge then writes its own rows (`purged`,

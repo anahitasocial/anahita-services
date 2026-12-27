@@ -1,6 +1,6 @@
 # A second profile posting to a Bluesky account
 
-anahita-web roadmap row 110. Asked for by the user on 2026-10-28, who wanted
+anahita-web roadmap row 110. Asked for on 2026-10-28, who wanted
 the posts of their blog, a Website here (@rastinmehr), on the Bluesky
 account their own profile (@rastin) is connected to.
 

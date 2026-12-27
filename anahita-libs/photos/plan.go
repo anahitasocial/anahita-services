@@ -161,7 +161,7 @@ func PlanFiles(
 // DescribeFiles is a published post's images with what each shows and its
 // focal point changed, or says why not.
 //
-// Once a post is published its images are final (the user, 2026-12-07):
+// Once a post is published its images are final (2026-12-07):
 // the same ones, in the same order, as other servers were sent them. To
 // have others, the post is deleted and posted again. What may change is
 // what each shows, for people who cannot see it, and where its subject is,

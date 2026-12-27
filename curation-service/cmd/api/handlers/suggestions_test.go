@@ -21,7 +21,7 @@ func (g *suggestingGraph) SuggestCollections(ownerID, postID int64, nodeType str
 	return g.ids, nil
 }
 
-// THE RULE THIS GUARDS (decision 52, the user, 2026-12-07): the suggested
+// THE RULE THIS GUARDS (decision 52, 2026-12-07): the suggested
 // collections are the viewer's own unless another profile is named, in
 // the graph's order, of the ones the viewer may see.
 func TestSuggestedCollectionsAreTheOnesTheViewerMaySee(t *testing.T) {

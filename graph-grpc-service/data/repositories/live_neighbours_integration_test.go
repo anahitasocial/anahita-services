@@ -13,7 +13,7 @@ import (
 //	ACCESS_TEST_DSN="root@tcp(127.0.0.1:13309)/fresh?parseTime=true" \
 //	  go test ./data/repositories/ -run TestFollowingKeeps -v
 //
-// WHAT THIS GUARDS (the user, 2026-10-18). A profile scheduled for deletion
+// WHAT THIS GUARDS (2026-10-18). A profile scheduled for deletion
 // stays in the list for its followers and administrators, who see it
 // labelled and can find their way back to restore it, and for super
 // administrators, and for nobody else; once purged it is gone. A disabled profile

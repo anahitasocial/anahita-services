@@ -1,6 +1,6 @@
 # Captions and subtitles for videos (item 231)
 
-Raised by the user on 2026-12-20 and put first of what was left the same
+Raised on 2026-12-20 and put first of what was left the same
 day: a video's words, shown on it by the browser's own controls, for
 somebody who cannot hear it, is somewhere quiet, or does not speak its
 language. Planned on 2026-12-23. Roadmap row 231 of anahita-web.
@@ -32,7 +32,7 @@ read also as a plain address, as it sent it before. A track is fetched
 from any server not refused here, since a server may keep its files with
 another.
 
-What was settled with the user is at the end.
+What was settled is at the end.
 
 ## What there is
 
@@ -98,14 +98,14 @@ What was settled with the user is at the end.
    is on unless the viewer's browser turns one on itself. The label is the
    track's own, or its language's name in the viewer's language
    (`Intl.DisplayNames`). Captions and subtitles are not told apart: no
-   player asks people to choose between them (the user, 2026-12-23).
+   player asks people to choose between them (2026-12-23).
 4. The light box and every list that plays a video use `VideoPlayer.jsx`,
    so they have them too. A GIF made into a clip (`LoopingClip.jsx`) has
    none.
 
 ### Limits
 
-Settled by the user on 2026-12-23, as a rule for every limit: a post is
+Settled on 2026-12-23, as a rule for every limit: a post is
 held to the smallest limit of the networks it goes to, and one that goes
 to none to Anahita's own, larger one. For captions, Bluesky's where the
 post goes there, 1 MB where it does not.
@@ -149,7 +149,7 @@ Bluesky when it is larger than 20,000 bytes.
 
 ## Settled
 
-Settled with the user on 2026-12-23:
+Settled on 2026-12-23:
 
 1. **Nothing here writes or edits captions.** They are made elsewhere, in
    a video editor, a captioning tool or by YouTube, and only shown here.

@@ -15,7 +15,7 @@ import (
 // Removing an account as spam (roadmap row 102): a moderator's decision, so
 // an administrator's as well as a super administrator's, and at once and for
 // good, without the thirty days a deleted account waits. "By the time we get
-// to it, it might be too late" (the user, 2026-10-19).
+// to it, it might be too late" (2026-10-19).
 //
 // The purge a super administrator asks for, with three differences: an
 // administrator may; never an administrator's or a super administrator's

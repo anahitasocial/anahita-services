@@ -46,7 +46,7 @@ func mentioned(text, domain string, people []*an_entities.AnahitaNode, writer in
 
 // mention tells notification-service of everybody a message mentions, in
 // a chat of several: they are told who and where, never the words (roadmap
-// row 123, the user, 2026-12-25). In a chat of two, the other reads
+// row 123, 2026-12-25). In a chat of two, the other reads
 // everything already. Only those in the chat, not those asked or asking.
 // Done after the message is sent, so that nobody waits for it.
 func (env *Env) mention(chat *entities.Chat, text string, viewer *an_entities.Viewer) {

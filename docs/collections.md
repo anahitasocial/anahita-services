@@ -54,7 +54,7 @@ server that does not want them says so in its `instance.json`:
 A collection is curated where posts are found, not in the composer, which
 is for making posts: Add to collection on any post makes one, with its
 title and its audience, as a **draft** (`draft`), holding that post
-(the user, 2026-12-07).
+(2026-12-07).
 
 1. **Seen by whoever made it alone,** as an article's draft is, and in no
    list but their drafts (`GET /collections/:owner_id/?drafts=1`). On a
@@ -94,8 +94,7 @@ collection to the post, the one edge an article's embedded posts are
 
 Whoever may change the collection puts posts in, takes them out and orders
 them: the profile it is on, or its admins or hosts, and nobody else; nothing
-goes in a profile's collections without its consent (the user,
-2026-12-08). Its `collection` and `timeline` settings (`add_permissions`)
+goes in a profile's collections without its consent (2026-12-08). Its `collection` and `timeline` settings (`add_permissions`)
 say whether its followers may ask: `admins`, the default, or `approve`;
 the profile names the kinds a viewer may ask for in `authorized.asks`.
 Then a follower's `PUT` answers `202`, and the post waits for approval,
@@ -124,7 +123,7 @@ the ones holding posts with its hashtags first, then the ones holding its
 author's posts, the viewer's most recently added to first among equals;
 at most three, none holding it already, each one the viewer may see.
 They are worked out from the profile's collections and the post alone,
-when asked, and nothing is kept (the user, 2026-12-07).
+when asked, and nothing is kept (2026-12-07).
 
 Its author is told (`collection_item_add`, in the reposts kind of
 [Notifications](notifications.md)), when they may see the collection and
@@ -231,7 +230,7 @@ It is sent to `POST /timelines/:owner_id/` with the rest, as JSON:
 3. **As its maker may see them,** read as a feed is, by the graph
    (`FeedCustomService.Browse`, with `gathering`), a page of 40 at a time from the end back
    to the start; then, of those, **the profile's own and what is public**
-   (the user, 2026-12-16; `mayGather`): any post on the profile the
+   (2026-12-16; `mayGather`): any post on the profile the
    timeline is on, whoever may see it, so a private group's or event's
    timeline holds its own private posts and a person's their own; any
    other only when the post and the profile it is on are both public.

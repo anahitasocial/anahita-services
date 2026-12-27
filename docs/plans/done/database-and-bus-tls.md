@@ -1,6 +1,6 @@
 # TLS to MySQL and RabbitMQ (roadmap row 194)
 
-*Asked for by the user on 2026-12-05, after the post-quantum audit of that
+*Asked for on 2026-12-05, after the post-quantum audit of that
 day found the calls between the services encrypted and these two
 connections not encrypted at all. Its four open points settled by the
 user the same day, as proposed; begun the same day. See anahita-web's
@@ -100,7 +100,7 @@ recorded now could not be read later.
 
 ## Settled
 
-The user, 2026-12-05: "I'm ok with your proposed yes", for all four.
+On 2026-12-05: "I'm ok with your proposed yes", for all four.
 
 
 1. **Passwords alone, or certificates too?** The services hold client

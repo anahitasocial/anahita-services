@@ -1,6 +1,6 @@
 # Translating messages
 
-Asked for by the user on 2026-12-27, once posts were translated (row 62,
+Asked for on 2026-12-27, once posts were translated (row 62,
 [Translating posts](translation.md)): people who write in different
 languages talk to each other in a chat, each reading the other in their
 own. Roadmap row 254 of anahita-web. Built on 2026-12-27, after row 255
@@ -57,21 +57,20 @@ gave the server a way to detect a language. How it works is in
 
 ## Later: chats the server cannot read
 
-Asked by the user on 2026-12-27: does this still work once messages are
+Asked on 2026-12-27: does this still work once messages are
 encrypted end to end, or the server knows nothing of them? No. The server
 translates a message because it can open it; one it cannot read it can
 neither tell the language of nor translate. Those chats are translated on
 the reader's own device, and the server never offers to:
 
-1. **On the device, with Bergamot** (the user, 2026-12-27): the message is
+1. **On the device, with Bergamot** (2026-12-27): the message is
    opened there anyway, and the words never leave it. The same engine and
    models as translation-service, so a message reads the same translated
    in an encrypted chat as in any other. In the mobile app (row 138), as
    WebAssembly in its web view or as a native plugin of Mozilla's C++
    engine, chosen by measuring on a real phone: the engine held about
    600 MB on the server with a few pairs loaded. In the CLI (row 67), the
-   same WebAssembly run by wazero inside the Go program (the user,
-   2026-12-27).
+   same WebAssembly run by wazero inside the Go program (2026-12-27).
 2. **Its language told there too,** on the device: the system's own
    (Apple's NaturalLanguage, ML Kit's language identification), or a
    detector shipped with the app. The server sends no `language` for such

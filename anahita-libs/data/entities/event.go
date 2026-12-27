@@ -41,6 +41,6 @@ type EventDiscoverFilter struct {
 	// going or maybe to.
 	Following bool
 	// Only those filled in, as Explore lists them: a picture, its profile
-	// or cover photo, and a description (the user, 2026-11-30).
+	// or cover photo, and a description (2026-11-30).
 	Explore bool
 }

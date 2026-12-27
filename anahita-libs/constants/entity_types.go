@@ -75,7 +75,7 @@ const (
 	// A citation: from a post to a post of this installation it shows
 	// within its text, an address on a line of its own in an article or a
 	// topic. Written by text-service as the post is saved; for search and
-	// recommendations to tell which posts belong together (the user named
+	// recommendations to tell which posts belong together (we named
 	// it, 2026-10-16).
 	EdgeMediumCitationType = "edge.medium.citation.v1"
 	// From a profile to one of its collections, pinned to the top of its

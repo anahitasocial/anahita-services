@@ -299,7 +299,7 @@ func TestAnAudioCardSaysWhereAndHowLong(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-19, anahita-web row 205): an
+// THE RULE THIS GUARDS (2026-12-19, anahita-web row 205): an
 // audio album goes to Bluesky as its first recording, a video as a sound
 // alone does, and its words end with its address here, where they all
 // are.

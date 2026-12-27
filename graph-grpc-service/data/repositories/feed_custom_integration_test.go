@@ -216,7 +216,7 @@ func TestCustomFeedSourcesFiltersAndExclusions(t *testing.T) {
 		{"a place or a profile, any", `{"sources":{"actors":[2]},"filters":{"locations_any":[110]},"match":"any"}`, []int64{feedBobPublic, feedBobFollowers, feedCarolFrench}},
 		{"any, its language still narrowing", `{"sources":{"actors":[4]},"filters":{"hashtags_any":["garden"],"language":"fr"},"match":"any"}`, []int64{feedCarolFrench}},
 		{"any, its kind of post still narrowing", `{"sources":{"actors":[4]},"filters":{"hashtags_any":["garden"],"media_types":["photo"]},"match":"any"}`, []int64{feedGroupPhoto}},
-		// Who wrote it narrows, whatever match says (the user, 2026-12-16):
+		// Who wrote it narrows, whatever match says (2026-12-16):
 		// Carol's #garden photo, posted in the cyclists' group, and not
 		// her reply, nor Bob's.
 		{"#garden written by Carol", `{"filters":{"hashtags_any":["garden"],"authors":[4]}}`, []int64{feedGroupPhoto}},

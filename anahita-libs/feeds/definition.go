@@ -32,7 +32,7 @@ const (
 // Limits. Constants: a feed is cheap to make and is read often.
 const (
 	// A feed of a region, or of every newsroom, is made of many of each
-	// (the user, 2026-11-01). Actors, hashtags and locations are found by
+	// (2026-11-01). Actors, hashtags and locations are found by
 	// index. A keyword is two LIKEs read through every post that does not
 	// match: 40 cost about 2 seconds over 94,000 short posts when almost
 	// none match, growing with both. A site far bigger needs an index
@@ -117,7 +117,7 @@ type Filters struct {
 	// The language a post was written in, as its author said: "en", "fr".
 	Language string `json:"language"`
 	// Posts tied to a place within a distance of a point, or carrying a
-	// location of their own there (the user, 2026-10-17: "a near me feed,
+	// location of their own there (2026-10-17: "a near me feed,
 	// and set the radius"). Nil for anywhere.
 	Near *Near `json:"near,omitempty"`
 	// Where a post was written: "" anywhere, "here" on this installation,
@@ -132,7 +132,7 @@ type Filters struct {
 	// by their author, wherever they were posted.
 	DiscoverableOnly bool `json:"discoverable_only,omitempty"`
 	// Posts written by any of these profiles, wherever they were posted:
-	// "every time I had a coffee", by me alone (the user, 2026-12-16). It
+	// "every time I had a coffee", by me alone (2026-12-16). It
 	// narrows whatever Match says, as the kinds of post do. Empty for
 	// anybody.
 	Authors []int64 `json:"authors,omitempty"`
@@ -141,7 +141,7 @@ type Filters struct {
 // Near is a point and how far around it, in kilometres.
 //
 // Live, the point is wherever whoever reads the feed is, sent with each
-// page they read and kept nowhere (the user, 2026-10-17: "read the location
+// page they read and kept nowhere (2026-10-17: "read the location
 // live rather than recording the point"): a feed of what is near me, for
 // whoever reads it. Its point is kept empty, and set for one reading only
 // (AtPoint).
@@ -570,8 +570,7 @@ func orEmptyWords(words []string) []string {
 }
 
 // Explore is the feed of Explore's Posts tab (anahita-web roadmap row 185):
-// what was written here and on other servers, in one list (the user,
-// 2026-11-30), by people who chose to be discovered, with at least
+// what was written here and on other servers, in one list (2026-11-30), by people who chose to be discovered, with at least
 // minReactions reactions from others that this server knows of, and
 // without replies. Read with its reader as its owner, it leaves out their
 // own posts and what they follow; a visitor follows nobody. Newest first,

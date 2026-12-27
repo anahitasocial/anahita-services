@@ -56,7 +56,7 @@ func (config *Config) MustValidate() {
 // `administrators` (the default) keeps it to administrators, as it always
 // was. A location is a name others search for and tag their posts with,
 // which is why it is kept to administrators until an installation says
-// otherwise (the user, 2026-10-18). Editing and deleting one stay with
+// otherwise (2026-10-18). Editing and deleting one stay with
 // administrators whatever this says.
 func (config *Config) GetLocationsFrom() string {
 	value := constants.NormalizeRoleLevel(config.LocationsFrom)

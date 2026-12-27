@@ -1,6 +1,6 @@
 # Refusing an account from another network
 
-anahita-web roadmap row 116. Planned 2026-10-29, asked for by the user:
+anahita-web roadmap row 116. Planned 2026-10-29, asked for by us:
 "we should be able to block an account on Fediverse or Bluesky site wide.
 Right now we can only block a Fediverse server."
 
@@ -18,12 +18,12 @@ until its owner changes the handle.
 
 ## Decided
 
-| What | Decided (the user, 2026-10-29) |
+| What | Decided (2026-10-29) |
 | --- | --- |
 | Who | **Administrators**, as for removing a post or acting on a report: it is moderating one account. Refusing a server stays with super administrators |
 | What is here from them | **Removed** when they are refused: their profile, posts, replies, likes and follows, as when their server says they were deleted. Let back, they can be looked up again; what was removed does not come back |
 | The word | **Refuse**, as for servers. A block is each person's own |
-| Where the list is | **Site settings → Fediverse**, in two tabs: **Servers** (the list there is now) and **Accounts**. Administrators open Site settings for this tab alone, and see only Accounts in it (the user, 2026-10-29) |
+| Where the list is | **Site settings → Fediverse**, in two tabs: **Servers** (the list there is now) and **Accounts**. Administrators open Site settings for this tab alone, and see only Accounts in it (2026-10-29) |
 
 ## What a refused account is
 
@@ -135,4 +135,4 @@ Strings in the five base languages.
 | --- | --- |
 | Plan | written 2026-10-29 |
 | Parts 1 to 6 | done 2026-10-29, tried on the development stack: a fediverse account refused and removed at once, a Bluesky one within thirty seconds, refusals again and of a profile here turned away, the list searched, both let back |
-| Who sees the list | administrators open Site settings for the Fediverse tab's Accounts alone; the servers stay super administrators' (the user, 2026-10-29) |
+| Who sees the list | administrators open Site settings for the Fediverse tab's Accounts alone; the servers stay super administrators' (2026-10-29) |

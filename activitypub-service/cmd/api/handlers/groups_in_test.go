@@ -199,7 +199,7 @@ func (f *fakeRemovals) Delete(id int64, viewer *entities.Viewer) error {
 
 // THE RULE THIS GUARDS: a post made here in a group of another server, which
 // the group's moderators removed, goes here too, in the group's name, so the
-// group reads the same on both servers (the user, 2026-12-11). Only a post in
+// group reads the same on both servers (2026-12-11). Only a post in
 // that group: nothing else made here is removed from elsewhere.
 func TestAGroupsRemovalOfAPostMadeHereTakesItAway(t *testing.T) {
 	for _, inGroup := range []bool{true, false} {
@@ -289,7 +289,7 @@ func TestAGroupsRepeatOfAPostMadeHereInItIsNotARepost(t *testing.T) {
 // post away, as Friendica's groups say its author's deletion; its repeat may
 // quote the author's Create. A post made here goes too, in the group's name,
 // as Friendica's groups say its moderators' removal, but only when it is in
-// the group (the user, 2026-12-11).
+// the group (2026-12-11).
 func TestAGroupTakingBackItsRepeatTakesThePostAway(t *testing.T) {
 	for name, quoted := range map[string]string{
 		"the post":     `"` + postID + `"`,

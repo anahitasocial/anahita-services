@@ -1,13 +1,13 @@
 # Translating posts (item 43)
 
-Asked for by the user on 2026-10-12, once posts from the fediverse were being
+Asked for on 2026-10-12, once posts from the fediverse were being
 read here: a **Translate** button under a post that is in another language,
 as Mastodon has. Roadmap row 62 of anahita-web: done 2026-12-27, every
 phase. It takes
 the place of the "Translate item" sketched at the end of
 [content-language.md](content-language.md).
 
-Settled by the user on 2026-12-20: translation is done on the server, by a
+Settled on 2026-12-20: translation is done on the server, by a
 `translation-service` of its own, in Go, with **Bergamot**, run by the
 server itself, and **DeepL** behind one interface. Bergamot took the place
 of LibreTranslate the same day.
@@ -34,7 +34,7 @@ everybody who reads the post, and nobody downloads models on mobile data.
 | **Bergamot** | The engine of Firefox's translations (Marian, MPL-2.0), with Mozilla's models: small, quantised, for ordinary processors. Runs in `translation-service`'s own image; nothing leaves the server, and it works offline once a pair's model is kept | Turns it on. Models are fetched the first time a pair is asked for |
 | **DeepL** | A company in Germany. Better translations, and languages Mozilla does not have. Paid by the character, with a free tier | Gives a key |
 
-1. **The recipes run Bergamot by default** (the user, 2026-12-20), with no
+1. **The recipes run Bergamot by default** (2026-12-20), with no
    key: every server translates from its first day. A DeepL key may be
    added, as the first to try or as the one after Bergamot.
 2. **Both, one after the other:** the second is used for a pair the first
@@ -166,7 +166,7 @@ What follows from it:
 
 ## Settled when it was built
 
-By the user, 2026-12-26:
+By us, 2026-12-26:
 
 1. **A post from another server goes to DeepL** as one from here does:
    when it is open to everybody, with no setting. It is public already,

@@ -108,11 +108,11 @@ func (h *groupHandler) Browse(c echo.Context) error {
 	gReq.ExploreMinFollowers = h.exploreMinFollowers()
 	gReq.IncludeAskable = listsAskable(viewer, req.Featured, req.Disabled)
 	// A person's Administering tab: the groups or channels they look after
-	// (the user, 2026-12-12). It was sent and not read, so the tab listed
+	// (2026-12-12). It was sent and not read, so the tab listed
 	// them all.
 	gReq.AdministeredBy = req.AdministeredBy()
 	// Their Following tab: what they follow, here and elsewhere alike
-	// (the user, 2026-12-12). It was sent and not read either.
+	// (2026-12-12). It was sent and not read either.
 	gReq.FollowedBy = req.FollowedBy(viewer.ID)
 	gReq.Ordering = req.GraphOrdering(c.QueryParam("ordering") != "")
 	if err := c.Validate(gReq); err != nil {

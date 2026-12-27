@@ -1,6 +1,6 @@
 # Word filters (roadmap row 211)
 
-Raised by the user on 2026-12-12 from FediDB's list of features ("Word
+Raised on 2026-12-12 from FediDB's list of features ("Word
 filters", answered "no" in [features.md](../../features.md)), and settled the
 same day: at least what the fediverse's best-known servers offer, since an
 organisation choosing a platform looks for it, even if few use it. Planned

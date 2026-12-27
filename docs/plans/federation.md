@@ -263,7 +263,7 @@ Written by hand with small JSON structs and an HTTP-signature library (`github.c
    5. mentions of remote people (`@user@host`) and Create delivery to the people mentioned.
 2. **Phase 3, richer content:**
    1. photos and attachments both ways (AT blobs, AP `Document` / `Image`);
-   2. **articles and topics**, designed with the user on 2026-10-16 (who likes
+   2. **articles and topics**, designed on 2026-10-16 (who likes
       how the fediverse handles long writing):
       1. **An article goes as an ActivityPub `Article`:** its title as `name`,
          its excerpt as `summary`, its cover as `image` (the public
@@ -297,7 +297,7 @@ Written by hand with small JSON structs and an HTTP-signature library (`github.c
    1. sending reports as `Flag` activities and to Bluesky moderation (ties into item 4b's `atproto_reason`);
    2. consuming Bluesky labelers;
    3. user-level domain mutes;
-   4. **block lists, for blocking many accounts at once** (asked for by the user on 2026-10-04, after Bluesky's moderation lists): a person makes or subscribes to a list of accounts and blocks or mutes everybody on it in one step, and the block follows the list as it changes. On Bluesky these are `app.bsky.graph.list` records with `listblock`, so subscribing to an existing Bluesky list can work directly. ActivityPub has no shared format; Mastodon imports and exports blocks as CSV, which is the least to support there. Locally a list is a node and a subscription an edge, checked by the same block rule the access gates already apply;
+   4. **block lists, for blocking many accounts at once** (asked for on 2026-10-04, after Bluesky's moderation lists): a person makes or subscribes to a list of accounts and blocks or mutes everybody on it in one step, and the block follows the list as it changes. On Bluesky these are `app.bsky.graph.list` records with `listblock`, so subscribing to an existing Bluesky list can work directly. ActivityPub has no shared format; Mastodon imports and exports blocks as CSV, which is the least to support there. Locally a list is a node and a subscription an edge, checked by the same block rule the access gates already apply;
    5. relays.
 5. **Phase 6, portability:**
    1. account `Move` in and out;
@@ -307,7 +307,7 @@ Written by hand with small JSON structs and an HTTP-signature library (`github.c
 
 ## Phase 2a — replies, both ways (ActivityPub; agreed 2026-10-12)
 
-Asked for by the user once following and posting worked against Mastodon
+Asked for by us once following and posting worked against Mastodon
 itself: the next thing anybody does is answer. It is done before AT
 Protocol, and it is the first part of phase 2; likes, reposts and mentions
 of people elsewhere are separate steps after it.
@@ -399,7 +399,7 @@ an edit and a deletion of each.
 
 ## Phase 2b — likes and reposts, both ways (ActivityPub; agreed 2026-10-12)
 
-Asked for by the user after replies worked against Mastodon: "Do the likes
+Asked for by us after replies worked against Mastodon: "Do the likes
 and reposts work?" They did not cross. Done before AT Protocol, likes
 first.
 
@@ -464,7 +464,7 @@ servers cut off, or add a "read only" setting with those two behaviours.
 
 A photo post holds 4 images today (`constants.PhotoMaxFiles`, item 17). To be
 looked at again once federation is built, when what other servers do with a
-longer post can be seen and not guessed. The user would like 10.
+longer post can be seen and not guessed. We would like 10.
 
 **What is known.**
 - **Bluesky allows more than 4.** `app.bsky.embed.images` stops at 4, but
@@ -695,8 +695,8 @@ alike.
    and a deletion going out.
 6. **Found:** the composer does not say that a post kept to followers will
    not be shared with the fediverse, which the plan asked for.
-7. **To look at with a note that is left up:** the user's click on a hashtag
-   in a note of theirs, on Mastodon, went to this installation's address
+7. **To look at with a note that is left up:** our click on a hashtag
+   in a note of ours, on Mastodon, went to this installation's address
    and not to Mastodon's own page for the hashtag. What was sent has the
    shape Mastodon's own notes have (a link marked as a hashtag, and the
    hashtags listed beside the text). Whether Mastodon kept the hashtags can
@@ -732,7 +732,7 @@ alike.
    person's own server. Tried in the lab: two notes alice had posted before
    anybody followed her arrived when she was followed.
 4. **First contact with Mastodon itself,** by accident and to good effect:
-   the user looked up their own account on mastodon.world from the lab, and
+   we looked up their own account on mastodon.world from the lab, and
    it was found and understood. The lab reaches the internet, and Mastodon
    answers for a public profile without being able to check who asks. So
    **the lab now writes only to servers whose names end in `.test`**: what
@@ -769,7 +769,7 @@ rewritten around a guide to setting it up.
 4. **Considered and not chosen: leaving quietly,** by simply not answering
    any more. Other servers would keep the profile and every post they were
    sent, in public, for good, which is the opposite of what somebody who
-   turns it off or makes their profile private is asking for. The user
+   turns it off or makes their profile private is asking for. We
    chose to keep to what the fediverse does (2026-10-13).
 5. **A stranger's `Delete` of themselves is taken unchecked.** Checking
    would mean asking a server for the key of an account it has just
@@ -1165,7 +1165,7 @@ what one keeps back is heard from the next. The post arrived eight seconds
 after the service was started again with this. `ATPROTO_JETSTREAM_URL`
 takes several addresses, with commas between.
 
-**Added the same day, asked for by the user ("So, read only main posts?
+**Added the same day, asked for by us ("So, read only main posts?
 Nothing else?"): replies and reposts coming in.** A reply by somebody
 followed is kept under what it answers, when that is kept here; the first
 reading of somebody's posts takes their answers to themselves too
@@ -1178,7 +1178,7 @@ replies by people nobody here follows, videos.
 
 ### AT Protocol, two ways by a connected account, 2026-10-12
 
-**Decided by the user on 2026-10-12, in place of waiting for a domain:**
+**Decided on 2026-10-12, in place of waiting for a domain:**
 asked whose account somebody here should act as on Bluesky, they chose
 "link existing account": each person connects the Bluesky account they
 already have, and what they do here goes out as it. Running a PDS and
@@ -1197,7 +1197,7 @@ Bluesky card in a person's settings under Privacy, and the note under a
 reply that says it stays here is shown only to somebody who has not
 connected.
 
-**Not tried against Bluesky itself:** connecting needs the user's own app
+**Not tried against Bluesky itself:** connecting needs our own app
 password. Everything up to the account's server is covered by tests with
 that server stood in for.
 
@@ -1224,7 +1224,7 @@ on Bluesky do to what was written from here read back once a minute
 of another server. Fixed on the way: a like taken back before it reached
 Bluesky was written afterwards.
 
-**Tried against Bluesky itself by the user:** connecting, a note going
+**Tried against Bluesky itself by us:** connecting, a note going
 out, a reply. **Not yet:** a photo post, a card's picture, a follow, and
 what comes back.
 
@@ -1239,7 +1239,7 @@ one is made here through the graph as the person's own, marked in its meta
 remembered in `atproto_sent` like what is written from here. Not their
 replies yet, nor what they posted before connecting.
 
-**2026-10-13, after a day of the user's own use.** A follow, three likes
+**2026-10-13, after a day of our own use.** A follow, three likes
 and a repost made from here were each found among the records of the
 user's Bluesky account, written within two seconds of being made here. The
 listener had dropped its connection a number of times with "the connection
@@ -1250,7 +1250,7 @@ asking is now done beside the loop. Following here whoever is followed on
 Bluesky now takes a number (25 unless said, 500 at most) and can be asked
 about first (`GET /atproto/settings/import-follows`).
 
-**What is taken back on Bluesky, 2026-10-13.** The user had an account
+**What is taken back on Bluesky, 2026-10-13.** We had an account
 like and repost two posts that went out from here, and then undo both;
 they stayed here. An account is not told of an undoing. The service now
 asks Bluesky's reader, every five minutes, who likes and has reposted each

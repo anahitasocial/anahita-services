@@ -7,7 +7,7 @@ import (
 )
 
 // Explore lists the profiles filled in enough to show somebody deciding
-// whether to join (the user, 2026-11-30): a profile photo, and a bio or a
+// whether to join (2026-11-30): a profile photo, and a bio or a
 // cover photo; and, for a profile here, at least so many followers. One
 // from another server is asked for no count.
 //

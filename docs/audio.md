@@ -49,13 +49,13 @@ it, and keeps **one file** to play:
 
 1. **AAC at 256 kbit/s in an M4A** (`audio.m4a`), stereo, at the sound's
    own sample rate up to 48 kHz, made to start at once, with nothing else
-   of the file: good enough for music (the user, 2026-12-19, anahita-web
+   of the file: good enough for music (2026-12-19, anahita-web
    roadmap row 226).
 2. **Toward an even loudness,** the loudness podcasts are made at (-16
    LUFS), by one gain for the whole sound: measured first (ffmpeg's
    `loudnorm`, measuring only), then brought down if it is loud, or up if
    it is quiet as far as its peaks stay under -1.5 dB. A quiet voice note
-   is heard as easily as any sound (the user, 2026-11-29), and music keeps
+   is heard as easily as any sound (2026-11-29), and music keeps
    its range as it was mastered: nothing presses it, as the one-pass
    levelling before 2026-12-19 did. Sounds made before stay as they were:
    their uploads are not kept.

@@ -1,6 +1,6 @@
 # Replies of any kind: a reply with pictures, a GIF or a video
 
-*Roadmap item 53, raised by the user on 2026-10-14. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md) for order and dependencies.*
+*Roadmap item 53, raised on 2026-10-14. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md) for order and dependencies.*
 
 ## Context
 
@@ -74,11 +74,11 @@ Where a reply is still a note only:
 
 ## Later: articles and topics as responses
 
-An article or a topic can be a reply as well; nothing in the graph or the rules for threads stands in the way, only a way to post one (text-service's article and topic routes take no parent, and the reply box offers neither). Recorded with the user on 2026-10-14 for later: **a response to a post**, as on Medium. Somebody writes an article, or opens a topic, about a post somebody else made, from something like "Write a response" under it. It is in the post's thread like any reply, its own title and length kept, and it goes out as a reply too: to Mastodon as an `Article` answering the post, shown there with its title and a link; to Bluesky as a reply with the start of its text and a link.
+An article or a topic can be a reply as well; nothing in the graph or the rules for threads stands in the way, only a way to post one (text-service's article and topic routes take no parent, and the reply box offers neither). Recorded on 2026-10-14 for later: **a response to a post**, as on Medium. Somebody writes an article, or opens a topic, about a post somebody else made, from something like "Write a response" under it. It is in the post's thread like any reply, its own title and length kept, and it goes out as a reply too: to Mastodon as an `Article` answering the post, shown there with its title and a link; to Bluesky as a reply with the start of its text and a link.
 
 ## Status
 
 | Item | State |
 | --- | --- |
 | Plan | written 2026-10-14 |
-| Implementation | done 2026-10-14: photo and video replies in services and the web app, tried by the user against Mastodon and Bluesky the same day and working |
+| Implementation | done 2026-10-14: photo and video replies in services and the web app, tried by us against Mastodon and Bluesky the same day and working |

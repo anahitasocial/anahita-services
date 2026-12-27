@@ -148,7 +148,7 @@ A group or an event on a server of the fediverse is suggested the same
 way, among the groups or the events, with its whole handle: only the ones
 kept here, since somebody here follows the group or the event's
 organiser, and only to a person who is on the fediverse themselves, who
-alone can follow or answer it (the user, 2026-12-12).
+alone can follow or answer it (2026-12-12).
 
 ## Who is never suggested
 

@@ -1,6 +1,6 @@
 # Camera details (roadmap row 192)
 
-*Asked for by the user on 2026-12-05, after Flickr's photo pages: a photo's
+*Asked for on 2026-12-05, after Flickr's photo pages: a photo's
 camera, lens and settings, shared when its author chooses and sent to other
 servers as Pixelfed is about to send them. Planned the same day from
 Pixelfed's own code (its `newui` branch, 2026-12-04). Built 2026-12-05, as
@@ -114,7 +114,7 @@ post's text for it, which Pixelfed would then show twice.
 
 ## Decided
 
-The user, 2026-12-05:
+On 2026-12-05:
 
 1. A setting for each profile, **off** until its owner turns it on, under
    Settings › Privacy. Nothing in the composer: it would crowd it.

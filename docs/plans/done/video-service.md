@@ -118,7 +118,7 @@ The services, 2026-10-11. The page that describes them is [Videos](../../videos.
 
 - **There is no post until the video is ready.** The plan made the node when the upload began and hid it until it was `ready`. Instead the upload row carries what the post will say, and the worker makes the post last. Nothing in the graph has to know about a post that is not finished, and an abandoned upload leaves no node behind.
 - **One table, `video_uploads`**, is the upload, the job and its record. No separate `videos` and `video_jobs`: what a video post has is in its node's `meta`.
-- **Sizes are `1080,720,360`** by default, and up to 4K by setting, at the user's request (2026-10-11). The plan had 720 and 360.
+- **Sizes are `1080,720,360`** by default, and up to 4K by setting, (2026-10-11). The plan had 720 and 360.
 - **Files are reached through `/videos/:id/files/:name`**, which asks who may see the post and redirects to a signed address. The plan assumed stable public media addresses, which do not exist.
 - **How much was uploaded is asked of the store** when an upload is finished, and the worker checks again as it reads.
 - **The worker tidies up abandoned uploads itself**; the account sweeper is not involved.

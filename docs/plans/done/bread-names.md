@@ -1,6 +1,6 @@
 # BREAD names in the services' code (roadmap row 127)
 
-Asked for by the user on 2026-11-07, after anahita-web's code and addresses
+Asked for on 2026-11-07, after anahita-web's code and addresses
 were given BREAD names the same day: "we would want to stick to BREAD as much
 as possible." The rule is in [AGENTS.md](../../../AGENTS.md#code), rule 5:
 **Browse, Read, Edit, Add, Delete**. Planned for later the same day, and

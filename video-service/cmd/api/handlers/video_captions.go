@@ -134,8 +134,7 @@ func (h *videoHandler) UploadCaptions(c echo.Context) error {
 }
 
 // captionMax is how large a caption file of the upload's video may be:
-// the smallest limit of the networks its post goes to (the user,
-// 2026-12-23). Bluesky's where it goes there: a post open to everybody on
+// the smallest limit of the networks its post goes to (2026-12-23). Bluesky's where it goes there: a post open to everybody on
 // its writer's own profile, a channel's on the channel's, or a reply,
 // which goes where its thread does; 1 MB where it goes nowhere that takes
 // less, as a private post, one on a group's page or in the media library.

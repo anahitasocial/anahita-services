@@ -21,7 +21,7 @@ func TestAdmit(t *testing.T) {
 		ok      bool
 	}{
 		// The default: those they follow, in; anybody else, a request.
-		// Following them is not enough (the user, 2026-12-25).
+		// Following them is not enough (2026-12-25).
 		{"default, they follow", constants.AllowFollowing, follows, constants.StateAccepted, true},
 		{"default, a follower", constants.AllowFollowing, follower, constants.StateRequest, true},
 		{"default, a stranger", constants.AllowFollowing, stranger, constants.StateRequest, true},

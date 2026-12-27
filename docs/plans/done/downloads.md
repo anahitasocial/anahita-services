@@ -1,6 +1,6 @@
 # Downloading what a post holds
 
-*Roadmap item 37, raised by the user 2026-10-11. To be built with the video service (item 16), in M8. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md).*
+*Roadmap item 37, raised by us 2026-10-11. To be built with the video service (item 16), in M8. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md).*
 
 ## Context
 
@@ -15,7 +15,7 @@ Somebody looking at a photo, and later a video or a file attached to a post, sho
 
 ## Decisions
 
-Made with the user on 2026-10-11.
+Made on 2026-10-11.
 
 1. **A switch on each post**, "Allow download", off unless turned on.
 2. **A default on each profile**: a person and a group each say what their new posts start with. A photographer, or a group that shares its pictures, sets it once.

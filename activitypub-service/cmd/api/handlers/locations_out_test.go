@@ -37,7 +37,7 @@ func relocatedEvent(id int64, objectType string) *event.EventPayload {
 	return &event.EventPayload{Name: "edge.location.location.added.v1", ObjectID: id, ObjectType: objectType}
 }
 
-// THE RULE THIS GUARDS (the user, 2026-10-19; roadmap row 82, part 3b): a
+// THE RULE THIS GUARDS (2026-10-19; roadmap row 82, part 3b): a
 // post goes out with the locations its author chose for it, the first as its
 // `location`, as servers that read one expect, and every one as a `Place` in
 // its `tag`, each with its point and the page it is read at here. A post

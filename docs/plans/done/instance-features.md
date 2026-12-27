@@ -1,12 +1,12 @@
 # What a site offers (roadmap row 139, its first part)
 
-Asked for by the user on 2026-11-09, for the recipes: "We should be able to
+Asked for on 2026-11-09, for the recipes: "We should be able to
 switch off articles, topics, events, and websites", and then, of where to
 say so: "An Anahita instance is basically one big fancy actor." Each kind
 of profile already has a file saying which kinds of post it has
 (`graph-grpc-defaults/actor_features/`); the instance gets one too,
 `instance.json`, and every profile has only what the instance has. JSON, as
-the other files are (the user, 2026-11-09). The rest of row 139, how lists
+the other files are (2026-11-09). The rest of row 139, how lists
 are laid out and the tutorials, was done in anahita-web on 2026-11-18 (see
 Status).
 
@@ -22,7 +22,7 @@ Status).
 ## Why
 
 Anahita is small services, each doing one thing, where Mastodon and
-Pixelfed are each one application (the user, 2026-11-09). A site that
+Pixelfed are each one application (2026-11-09). A site that
 offers only notes and photos, the `coffeehouse` recipe, should neither run
 what it does not offer nor show it: no Articles in a composer, no Events
 in a menu, and the server refusing them all the same.
@@ -119,6 +119,6 @@ Moving them into the file alone is for a later minor release.
 
 Plan written on 2026-11-09, and its first two phases, the services and the web app, built the same night; the coffeehouse recipe follows.
 
-2026-11-15: `reply` a kind of its own (the user: a gallery or a theatre needs no notes, only the replies under its posts), offered where it is listed or where `note` is; tried on the dev stack as a gallery, through the API and the web app.
+2026-11-15: `reply` a kind of its own (a gallery or a theatre needs no notes, only the replies under its posts), offered where it is listed or where `note` is; tried on the dev stack as a gallery, through the API and the web app.
 
 2026-11-18: row 139 done. The coffeehouse recipe is `café` in anahita-recipes. In anahita-web: `REACT_APP_FEED_VIEW`, the site's default layout of feeds and profiles on a wide screen (`stream` or `columns`), a visitor's own choice first; no grid, left out until asked for; and "Your own theme, step by step" in its `docs/customising.md`, linked from every recipe.

@@ -1,13 +1,13 @@
 # Testing and scaling Anahita (roadmap row 141)
 
-Asked for by the user on 2026-11-07, after asking what Mastodon's and
+Asked for on 2026-11-07, after asking what Mastodon's and
 Pixelfed's monoliths do at scale that Anahita does not: "write a plan for
 testing and scaling up anahita". Planned the same day. Not started, and
-**kept for later on 2026-11-08, at the user's word:** Anahita as it is can
+**kept for later on 2026-11-08:** Anahita as it is can
 take tens of thousands, and no server is likely to pass several thousand
 people for a while; it is last in the roadmap's order.
 
-Two pieces were taken out of it and done on 2026-12-11, at the user's word,
+Two pieces were taken out of it and done on 2026-12-11,
 for the release after v1.14.0:
 
 | Item | From | Status |
@@ -65,7 +65,7 @@ system built the same way: Go services, MySQL, RabbitMQ, Redis, Kubernetes.
 
 ## The target
 
-Set by the user on 2026-11-03: **100,000 active people on one server, with
+Set by us on 2026-11-03: **100,000 active people on one server, with
 room toward a few hundred thousand.** Millions on one server is not a goal: the
 fediverse grows by many servers, not one large one.
 
@@ -179,7 +179,7 @@ Nothing can be tuned that cannot be seen.
 
 Amazon RDS for MySQL, and Aurora, give one address that writes and reads,
 and addresses that only read, Aurora's one reader address spreading reads
-over all its replicas (the user, 2026-11-07). A server on one machine has the
+over all its replicas (2026-11-07). A server on one machine has the
 same with a MySQL replica and ProxySQL.
 
 1. **Two addresses:** `DSN` writes, `DSN_READ` reads, and a service without
@@ -208,7 +208,7 @@ same with a MySQL replica and ProxySQL.
 Measured on a copy of banu.io (28,536 nodes, 10,769 edges, 2026-11-22,
 code-health row 170): a search for "coffee" takes about 300 ms to count and
 180 to 310 ms for a page, the count shown on the search page's scope tabs.
-Left as it is until this phase, at the user's word: quick enough at
+Left as it is until this phase: quick enough at
 banu.io's size. Searching as people type stays: each word is searched as
 the start of a word (boolean mode, `coffe*`), so "coffe" still finds
 "coffee"; only the middle of a word ("ffee") is no longer found. Words of

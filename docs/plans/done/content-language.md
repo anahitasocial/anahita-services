@@ -99,7 +99,7 @@ A phase is finished only when these pages match the code. anahita-services pages
 
 ## What was built (2026-10-05)
 
-A smaller form of this plan, chosen with the user after asking whether the
+A smaller form of this plan, chosen after asking whether the
 feature was needed at all. They looked at Bluesky's composer and decided it
 was; the recommendation was to build what an author's choice needs and leave
 out what guesses.
@@ -142,7 +142,7 @@ starts.
 **Not checked.** Posting with a language through the running stack, and the
 button, the setting and the `lang` attribute in a browser.
 
-**Found when the user tried it (2026-10-05).** A note posted in Persian was
+**Found when we tried it (2026-10-05).** A note posted in Persian was
 saved with no language. "The plumbing through the graph was already there"
 above was wrong: the column, the request field and the repository's insert
 were, but graph-grpc's handlers copy a post's fields one by one and

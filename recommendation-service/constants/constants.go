@@ -55,7 +55,7 @@ const (
 	// they posted. `ids` are those people (roadmap row 104).
 	ReasonPicturedWithLeaders = "pictured_with_leaders"
 	// Others have cited them: their profile, or posts of theirs, shown
-	// within an article or a topic (the user, 2026-10-16).
+	// within an article or a topic (2026-10-16).
 	ReasonCited = "cited"
 	// People the viewer follows have cited them.
 	ReasonCitedByLeaders = "cited_by_leaders"
@@ -84,13 +84,12 @@ var Weights = map[string]Weight{
 	ReasonYouEngaged:        {Each: 2, Most: 8},
 	// By the ten who followed lately, up to four tens: a profile thirty
 	// people followed is more of a suggestion than one three did, and
-	// still less than one somebody the viewer follows follows (the user,
-	// 2026-10-29). See PopularStep.
+	// still less than one somebody the viewer follows follows (2026-10-29). See PopularStep.
 	ReasonPopular:        {Each: 0.5, Most: 2},
 	ReasonCited:          {Each: 1, Most: 4},
 	ReasonCitedByLeaders: {Each: 3, Most: 9},
 	ReasonFeatured:       {Each: 0.5, Most: 0.5},
-	// As an invitation, and as a shared interest (the user, 2026-10-20).
+	// As an invitation, and as a shared interest (2026-10-20).
 	ReasonPicturedWithYou:     {Each: 3, Most: 6},
 	ReasonPicturedWithLeaders: {Each: 2, Most: 8},
 }

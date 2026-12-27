@@ -5,15 +5,15 @@ package about
 //
 // Not the site's rules, which are the operator's (site.json) and agreed to
 // by everybody who joins: this is what Anahita's creator, Rastin Mehr, asks of
-// whoever runs it (the user, 2026-10-19: "those are my rules as the
+// whoever runs it (2026-10-19: "those are my rules as the
 // creator"). So it is written here, in the code, and no configuration can
 // change it or turn it off.
 //
 // A promise, not a licence: it speaks to the person's sense of
 // responsibility to the people who will trust them, and binds nobody in law
-// (the user: "I don't want it to be a legal binding license"). Anahita's
+// (in our words: "I don't want it to be a legal binding license"). Anahita's
 // licences are unchanged. Each item finishes "I won't use Anahita to:", so
-// that a tick is a promise not to. The words are the user's, settled
+// that a tick is a promise not to. The words are ours, settled
 // 2026-10-19.
 
 // PledgeVersion is raised when the promise's words change.

@@ -12,7 +12,7 @@ import (
 )
 
 // Changing a person's type: registered, administrator or super administrator
-// (the user, 2026-10-18). An administrator may make somebody registered an
+// (2026-10-18). An administrator may make somebody registered an
 // administrator; making a super administrator, and taking a type away, are a
 // super administrator's (constants.MayChangePersonType). Always after proving
 // who they are, and never their own, which graph-grpc refuses so that the last

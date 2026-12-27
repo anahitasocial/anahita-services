@@ -10,7 +10,7 @@ import (
 
 // mailSenders are the only services that may send email: auth-service, for
 // accounts, invitations, signups and a group's deletion, and the mail
-// service itself. Notifications are never emailed (the user, 2026-10-19);
+// service itself. Notifications are never emailed (2026-10-19);
 // the services that make them must not be able to (docs/notifications.md).
 var mailSenders = []string{"auth-service", "mail-grpc-service"}
 

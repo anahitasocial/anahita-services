@@ -1,7 +1,7 @@
 # Verified domains (roadmap row 63)
 
 Planned on 2026-10-02 as item 26, taken out of M9 on 2026-10-13, and
-planned again on 2026-11-23, at the user's word: "I prefer the domain
+planned again on 2026-11-23: "I prefer the domain
 verification approach, it's the most solid for profile verification." A
 profile proves it holds a domain by a DNS record, and shows it with a mark:
 a school's, a newsroom's or a person's own site, said by the one place
@@ -45,8 +45,7 @@ nobody else can write.
    `announceMarked`, and `updated_at`), and in the Domain card the link to
    paste on the site, for a person or a channel. Tried on the development
    stack: the actor's document, and a lapse sent on as an edit.
-5. The `_atproto` record as a second proof is left out (the user,
-   2026-12-05): checking it needs the DID only atproto-service keeps, and
+5. The `_atproto` record as a second proof is left out (2026-12-05): checking it needs the DID only atproto-service keeps, and
    the `_anahita` record proves a domain for everybody (Settled, 8).
 6. Phase 5 (2026-12-05): tried with a real domain, rastinmehr.com, on the
    development stack: the token added as a second TXT value beside a
@@ -76,7 +75,7 @@ nobody else can write.
    ([Channels](../../channels.md#proving-a-domain)), through the same
    `anahita-libs/domains`, built to be shared. A channel may also prove it
    by a file on its site; a profile by the record alone, the most solid
-   (the user, 2026-11-23). Bluesky's `_atproto` record is not a second
+   (2026-11-23). Bluesky's `_atproto` record is not a second
    proof (Settled, 8).
 3. **Looked up as a channel's is** (`domains.Checker`), and rate-limited,
    as lookups are.
@@ -105,7 +104,7 @@ checker and the daily look; the same for each kind of profile, as
 
 1. **Here: a badge beside the name** wherever the name is shown, the
    profile's header, cards and posts, saying the profile is verified; the
-   domain in its tooltip and in the About card (the user, 2026-11-23). The
+   domain in its tooltip and in the About card (2026-11-23). The
    handle stays as it is: a domain in its place would read as a Bluesky
    handle, which a server of the fediverse cannot look up, and would hide
    the handle people elsewhere follow by. The profile's answer carries
@@ -133,7 +132,7 @@ checker and the daily look; the same for each kind of profile, as
 ## Out of scope
 
 1. Proving a domain by a link on the site (`rel="me"`): Mastodon does that
-   itself, and DNS is what the user chose.
+   itself, and DNS is what we chose.
 2. Setting a Bluesky handle from here: whether an app password may is not
    settled, and Bluesky's own app does it.
 3. Marks for accounts from elsewhere, and a WebFinger file for one's own
@@ -143,31 +142,30 @@ checker and the daily look; the same for each kind of profile, as
 
 ## Settled
 
-1. **A badge beside the name, everywhere the name is** (the user,
-   2026-11-23), not the domain as a handle.
-2. **People, groups and channels** (the user, 2026-11-23), by whoever may
+1. **A badge beside the name, everywhere the name is** (2026-11-23), not the domain as a handle.
+2. **People, groups and channels** (2026-11-23), by whoever may
    edit the profile.
-3. **A channel with a feed is verified by it** (the user, 2026-11-23: "it
+3. **A channel with a feed is verified by it** (2026-11-23: "it
    is fair to count the channel's Atom or RSS feed as an automatic proof").
    A feed is connected only once its site's domain is proved, by the record
    or the file, and looked at again each day (`not_proved`,
    [Channels](../../channels.md#proving-a-domain)): that proof is the
    channel's, with nothing more to do. A channel with no feed proves its
    domain as a person or a group does.
-4. **A verified channel that adds a feed** (the user, 2026-11-23): a feed
+4. **A verified channel that adds a feed** (2026-11-23): a feed
    on its domain or under it (`domains.Site.Covers`) connects on the proof
    it has, with no second token; a feed on another domain is proved first,
    as now, and the channel keeps the domain it is verified for. Taking a
    feed off takes nothing else: the proof stands, looked at each day.
-5. **The routes in syndication-service** (the user, 2026-12-05), where the
+5. **The routes in syndication-service** (2026-12-05), where the
    table, the checker and the daily look are already, not in actor-service
    by a servicecall. It sets `nodes.verified` through graph-grpc-service.
-6. **One lapse for every profile** (the user, 2026-12-05): gone a week, as
+6. **One lapse for every profile** (2026-12-05): gone a week, as
    a channel's proof, not three failures in a row.
 7. **The mark is kept on the node** (2026-12-05): `nodes.verified_domain`
    beside `verified`, so that every profile answer, and the fediverse's
    (phase 4), carries the domain with no call to syndication-service.
-8. **No `_atproto` proof** (the user, 2026-12-05): it needs the person's
+8. **No `_atproto` proof** (2026-12-05): it needs the person's
    DID, which only atproto-service keeps, and no service asks another for
    it; the `_anahita` record proves a domain for Bluesky's people too.
 

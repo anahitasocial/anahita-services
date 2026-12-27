@@ -112,7 +112,7 @@ var AvatarSizes = []AvatarSize{
 // Who may message somebody (Settings › Privacy). Anybody else's message
 // waits as a request, but with AllowNobody, which takes none.
 const (
-	// People they follow: the default (the user, 2026-12-25).
+	// People they follow: the default (2026-12-25).
 	AllowFollowing = "following"
 	// People they follow, and their followers.
 	AllowFollowingFollowers = "following_followers"
@@ -131,13 +131,13 @@ const SealChat = "chat"
 
 const (
 	// The most people in a chat begun here, whoever began it
-	// among them (the user, 2026-12-25).
+	// among them (2026-12-25).
 	MaxPeople = 10
 	// The longest message, in characters: Bluesky's chat's, so that a
 	// chat on either network takes the same.
 	MaxLength = 1000
 	// The longest message from another server: kept whole up to here,
-	// and cut beyond (the user, 2026-12-26).
+	// and cut beyond (2026-12-26).
 	MaxRemoteLength = 5000
 	// A page of messages, and of chats.
 	PageSize = 30

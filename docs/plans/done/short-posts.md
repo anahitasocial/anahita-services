@@ -1,6 +1,6 @@
 # Short posts of 500 characters (roadmap row 144)
 
-Asked for by the user on 2026-11-08: "I think it's time that we lower our
+Asked for on 2026-11-08: "I think it's time that we lower our
 char limit for notes and replies." Planned the same day.
 
 **Status:** done 2026-11-08.
@@ -45,7 +45,7 @@ and on Threads is 500 characters, and anything longer is a thread.
 
 ## Decisions
 
-Settled with the user on 2026-11-08:
+Settled on 2026-11-08:
 
 1. **500 characters** for every short post: notes, replies, a thread's
    notes, and the words of a photo, video or audio post. A post that goes
@@ -81,7 +81,7 @@ Settled with the user on 2026-11-08:
 
 Estimate: 1 to 2 sessions.
 
-**Done 2026-11-08,** as planned, with these besides, at the user's word
+**Done 2026-11-08,** as planned, with these besides, at our word
 the same day:
 
 1. **No refusal code of its own:** a post too long is refused with 400, as

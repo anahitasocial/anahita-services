@@ -1,11 +1,11 @@
 # Audio and video from everywhere (roadmap rows 120 and 137)
 
-Row 120, asked for by the user on 2026-11-01 after a Bluesky post came with
+Row 120, asked for on 2026-11-01 after a Bluesky post came with
 its words only: videos from other servers played here. Row 137, from
 FediDB's comparison with Mastodon, Pixelfed and Loops (2026-11-07): audio
 posts, and the sounds that arrive from the fediverse played here. Built
 together: both are a file from elsewhere copied on demand, and both use
-video-service's worker and ffmpeg. Decided with the user on 2026-11-08:
+video-service's worker and ffmpeg. Decided on 2026-11-08:
 copied on first play, one size kept, audio a kind of post of its own, up
 to an hour. Phases 1 and 2 built 2026-11-08; phase 3 not.
 

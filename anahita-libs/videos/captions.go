@@ -36,7 +36,7 @@ const (
 	CaptionMaxBytes = 1 << 20
 	// CaptionBlueskyMaxBytes is the largest Bluesky takes
 	// (app.bsky.embed.video's captions). A post is held to the smallest
-	// limit of the networks it goes to (the user, 2026-12-23).
+	// limit of the networks it goes to (2026-12-23).
 	CaptionBlueskyMaxBytes = 20000
 )
 

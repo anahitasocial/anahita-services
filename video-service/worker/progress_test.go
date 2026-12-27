@@ -8,7 +8,7 @@ import (
 	"video/encode"
 )
 
-// THE RULE THIS GUARDS (the user, 2026-12-19, anahita-web row 226): how
+// THE RULE THIS GUARDS (2026-12-19, anahita-web row 226): how
 // much of an upload is made is kept as it goes, so that it is seen to
 // move: never back, at most every few seconds, the whole of it at once,
 // and a step's seconds told as its share of the whole.

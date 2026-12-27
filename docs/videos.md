@@ -233,7 +233,7 @@ apart: no player asks people to choose between them.
 
 A post's limit for a caption file is the smallest of the networks it goes
 to: 20,000 bytes, Bluesky's, where it goes to Bluesky, and 1 MB where it
-does not (the user, 2026-12-23). It goes to Bluesky when its writer, or
+does not (2026-12-23). It goes to Bluesky when its writer, or
 the channel it is on, has a Bluesky account connected and working, and it
 is open to everybody on that profile, or a reply; atproto-service says
 which profiles those are, with the 300 letters (`GET
@@ -401,7 +401,7 @@ Kubernetes.
 | `ANIMATION_MAX_BYTES` | The largest GIF or animated PNG taken. 25 MB (`26214400`) unless said, and never more than `VIDEO_MAX_BYTES` |
 | `ANIMATION_MAX_SECONDS` | The longest one. `30` unless said, and never more than `VIDEO_MAX_SECONDS` |
 | `AUDIO_UPLOADS` | `off` where no sound may be posted, chosen or recorded; on unless said, where videos may be. Off, no profile has audio posts (no Audio button, no Audio tab), `video-service` refuses a sound (`audio_off`), and those posted already go on being shown. Read by `graph-grpc-service`, `video-service` and `auth-service` |
-| `AUDIO_RECORDING` | `on` where the web app may offer to record a sound with the microphone; off unless said, and never where `AUDIO_UPLOADS` is off. Recording people, and posting what one has no right to, are a server's to allow (the user, 2026-11-08): read the [terms](https://github.com/anahitasocial/anahita-web/blob/main/src/statics/legal/tos.md) first. A recording arrives as a file, as one chosen does, so this says what is offered, not what is taken. Read by `auth-service`, which says it in NodeInfo |
+| `AUDIO_RECORDING` | `on` where the web app may offer to record a sound with the microphone; off unless said, and never where `AUDIO_UPLOADS` is off. Recording people, and posting what one has no right to, are a server's to allow (2026-11-08): read the [terms](https://github.com/anahitasocial/anahita-web/blob/main/src/statics/legal/tos.md) first. A recording arrives as a file, as one chosen does, so this says what is offered, not what is taken. Read by `auth-service`, which says it in NodeInfo |
 | `AUDIO_MAX_BYTES` | The largest file taken to make an audio post. 500 MB unless said |
 | `AUDIO_MAX_SECONDS` | The longest audio post. `3600`, an hour, unless said |
 | `AUDIO_MAX_FILES` | How many recordings an audio album may hold: 20 unless said, and never more. See [Audio albums](audio.md#audio-albums) |

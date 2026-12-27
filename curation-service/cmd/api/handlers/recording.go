@@ -439,7 +439,7 @@ func (h *CollectionHandler) answerRecording(c echo.Context, timelineID int64) er
 }
 
 // recordAnew records a timeline with new terms and times (anahita-web
-// roadmap row 220, the user, 2026-12-16): one made by hand, to gather an
+// roadmap row 220, 2026-12-16): one made by hand, to gather an
 // event's posts as it happens, or one recorded already, to change what it
 // gathers. Its terms are checked, and its window read, before anything is
 // kept, so that terms that find too much change nothing. What it gathered

@@ -15,7 +15,7 @@ import (
 // Publish makes a draft, an article or a topic still being written, a post:
 // from now, seen by whoever its audience says, and announced as one made now
 // (the graph dates it and tells of it as added). What it shows within itself
-// is cited then. Its author's alone to do (the user, 2026-10-16).
+// is cited then. Its author's alone to do (2026-10-16).
 func (h *mediumHandler) Publish(c echo.Context) error {
 	viewer := getViewer(c)
 	req := &requests.MediumPublishRequest{}

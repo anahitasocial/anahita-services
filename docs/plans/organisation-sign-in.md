@@ -1,6 +1,6 @@
 # Signing in with an organisation's own accounts (roadmap row 159)
 
-*Asked for by the user on 2026-11-17, then meant for 2027; widened on
+*Asked for on 2026-11-17, then meant for 2027; widened on
 2026-11-30 to OpenID Connect, CAS and LDAP, and SAML when an organisation
 asks: all three in the first quarter of 2027, OpenID Connect first. Not
 begun. See anahita-web's
@@ -11,7 +11,7 @@ for order.*
 
 1. [Why](#why)
 2. [What it is and is not](#what-it-is-and-is-not)
-3. [Decided by the user](#decided-by-the-user)
+3. [Decided by us](#decided-by-us)
 4. [Proposed](#proposed)
 5. [Still open](#still-open)
 6. [What exists today](#what-exists-today)
@@ -22,7 +22,7 @@ for order.*
 
 ## Why
 
-The user's words, on 2026-11-30: "people from an organization can use their
+Our words, on 2026-11-30: "people from an organization can use their
 existing creds and methods of authentication to log in their anahita
 accounts."
 
@@ -32,7 +32,7 @@ company has its accounts already, in a directory or a
 provider of its own, and with several Anahita servers, one for each faculty
 or team, wants one account for all of them: "one anahita server can be an
 identity supplier and a number of other anahita servers can be consumers of
-the anahita supplier" (the user, 2026-11-30).
+the anahita supplier" (2026-11-30).
 
 ## What it is and is not
 
@@ -49,7 +49,7 @@ the anahita supplier" (the user, 2026-11-30).
 4. **Anahita supplies OAuth 2.0 and OpenID Connect only.** It is not a SAML
    identity provider, a CAS server or a directory.
 
-## Decided by the user
+## Decided by us
 
 On 2026-11-17:
 
@@ -94,7 +94,7 @@ On 2026-12-26:
 
 ## Proposed
 
-Claude Code's, on 2026-11-30, for the user to confirm when it is begun.
+Claude Code's, on 2026-11-30, for us to confirm when it is begun.
 
 ### For every kind
 
@@ -207,4 +207,4 @@ entry (LDAP), each mapped by a setting where they are named otherwise.
 | 5. LDAP | ⬜ | First quarter of 2027 |
 | 6. SAML | ➖ | When an organisation asks |
 
-Planned 2026-11-30, from the user's decisions of 2026-11-17 and 2026-11-30.
+Planned 2026-11-30, from our decisions of 2026-11-17 and 2026-11-30.

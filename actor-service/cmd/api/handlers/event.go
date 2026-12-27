@@ -679,7 +679,7 @@ func (h *eventHandler) hostGroup(groupID int64, viewer *entities.Viewer) (*entit
 // They are the event's own administrators from then on. Nothing is asked of
 // the group afterwards: somebody who later joins or leaves the group's
 // administrators is added to or taken off the event by hand, like anybody
-// else. That was the user's choice, and it keeps "who looks after this
+// else. That was our choice, and it keeps "who looks after this
 // actor" one question with one answer, everywhere it is asked.
 //
 // Whoever made the event is one already. A failure for one of them is

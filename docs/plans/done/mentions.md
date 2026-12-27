@@ -1,6 +1,6 @@
 # Mentions, finished (roadmap row 199)
 
-anahita-web roadmap row 199, asked for by the user on 2026-12-06 after a
+anahita-web roadmap row 199, asked for on 2026-12-06 after a
 post naming `@rastin@mastodon.world` and `@anahita`: "let's not leave the
 mentions unfinished. Let's polish them further." What row 81 began (a post
 naming a profile is a mention, [permissions.md](../../permissions.md#mentions))
@@ -26,7 +26,7 @@ to.
    group after `@rocin`, at a desktop's and a mobile's size. Test note and
    group deleted. Not tried against Bluesky or a real fediverse server.
 2. Row 5: released in services v1.12.2, and on banu.io; done 2026-12-06,
-   at the user's word. Looking a profile up there is slow, which a larger
+  . Looking a profile up there is slow, which a larger
    server is to answer (banu.io's own plan), not this row.
 
 ## Contents
@@ -66,7 +66,7 @@ to.
 
 ## Settled
 
-The user, 2026-12-06:
+On 2026-12-06:
 
 1. **A channel's and a group's admins, and an event's hosts, are told** of
    a mention of it, each when they may see the post, never the one who
@@ -78,7 +78,7 @@ The user, 2026-12-06:
 3. **Somebody on the fediverse, on Bluesky**, which has no mention for
    them: the handle as written, a link to their profile's page.
 
-Proposed, and taken unless the user says otherwise:
+Proposed, and taken unless we say otherwise:
 
 4. A Bluesky handle is `@` and a domain: letters, digits and hyphens in
    parts joined by dots, at least two, with no second `@`. A full stop

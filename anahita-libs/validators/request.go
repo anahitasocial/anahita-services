@@ -46,7 +46,7 @@ func (cv *RequestValidator) Validate(i interface{}) error {
 // a profile on another server ("O'Brien", "@ana@example.org",
 // "https://pixelfed.social/dansup"). It refused everything but unaccented
 // Latin letters, so a search in French or German, or for an address, was
-// answered 400 (the user, 2026-10-19). Nothing here is written into SQL: the
+// answered 400 (2026-10-19). Nothing here is written into SQL: the
 // words are bound parameters, LIKE's wildcards are taken out
 // (sanitizeSearchString) and a regular expression made of them is quoted
 // (regexp.QuoteMeta).

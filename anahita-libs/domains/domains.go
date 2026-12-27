@@ -164,7 +164,7 @@ func (c *Checker) Check(ctx context.Context, site Site, token string) (string, e
 }
 
 // CheckRecord looks in the TXT record alone: how a profile proves its
-// domain, the most solid of the two (the user, 2026-11-23). ErrNotFound
+// domain, the most solid of the two (2026-11-23). ErrNotFound
 // when it is not there.
 func (c *Checker) CheckRecord(ctx context.Context, site Site, token string) error {
 	if c.inRecord(ctx, site, token) {

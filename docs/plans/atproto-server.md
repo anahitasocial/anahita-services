@@ -1,12 +1,12 @@
 # Anahita as an AT Protocol server (item 51)
 
-*Roadmap row 72 of anahita-web. Recorded on 2026-10-14 at the user's
+*Roadmap row 72 of anahita-web. Recorded on 2026-10-14 at our
 asking; planned again on 2026-12-21, **for Q2 2027, once the mobile app
 (row 138) and the command-line client (row 67) are out**.*
 
 ## The question
 
-Asked by the user on 2026-10-14: how much work would it be for Anahita to be
+Asked on 2026-10-14: how much work would it be for Anahita to be
 an atproto server, the way it is an ActivityPub one, and can it be both?
 Asked again on 2026-12-21: what it takes to be a PDS rather than a Bluesky
 app, whether somebody can bring their Bluesky account with them, and where
@@ -63,7 +63,7 @@ PDS beside the services, and `atproto-service` would look after it:
 
 ## Bringing a Bluesky account here
 
-Asked by the user on 2026-12-21. AT Protocol is made for it, and Bluesky
+Asked on 2026-12-21. AT Protocol is made for it, and Bluesky
 lets an account move back to its own PDS too.
 
 1. **The account keeps its DID,** its lasting identity. Its followers stay

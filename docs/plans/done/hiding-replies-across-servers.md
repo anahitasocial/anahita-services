@@ -1,6 +1,6 @@
 # Hiding a reply from others, across servers (item 44)
 
-Raised by the user on 2026-10-12, on seeing "Hide" on a reply that had come
+Raised on 2026-10-12, on seeing "Hide" on a reply that had come
 from Mastodon. Begun and finished 2026-10-15: see *Progress* at the end. **What is wanted was said the same day: hidden
 everywhere, preferably,** wherever the post is read, and not only on this
 installation.
@@ -25,29 +25,29 @@ is what there is already.
 
 ## How it is used
 
-The user's own habit, on Threads: hide a reply they do not like, then block
+Our own habit, on Threads: hide a reply they do not like, then block
 whoever wrote it. "Generally they are bots or rude people." So hiding is
 the first of two steps of looking after one's own thread, and the second
 is often wanted, and not always:
 
-- **Hiding and blocking stay two separate actions.** Decided by the user
+- **Hiding and blocking stay two separate actions.** Decided by us
   the same day: "Sometimes I just want to hide a comment but not
   necessarily block the author." There is no "hide and block" in one step,
   and hiding never blocks.
-- **Why a block hides, in the user's words:** on Threads "I have to first
+- **Why a block hides, in our words:** on Threads "I have to first
   hide a reply on my post and then block the person who replied, otherwise
   others continue to see the reply, but I can't see the person and their
   reply." A block alone leaves the reply up for everybody but the one
   person who can no longer see it to take it down. Here one block does
   both, on what is the blocker's.
 - **Blocking somebody hides what they have left, without asking.** Decided
-  by the user the same day: "You don't even have to ask. When I block
+  by us the same day: "You don't even have to ask. When I block
   someone I don't want to see their replies either." So a block takes out
   of sight, for every reader, what the blocked person has put on the
   blocker's profile: their replies under the blocker's posts, their likes,
-  and anything else of theirs there. (The user first said the same of
+  and anything else of theirs there. (We first said the same of
   profiles the blocker administers; see the decision on groups below.)
-  - **Only there.** Said by the user next: "Unless the post belongs to
+  - **Only there.** Said by us next: "Unless the post belongs to
     another profile, in that case when I block someone the reply remains.
     It's up to the post owner and author to hide replies." A block reaches
     the blocker's own posts and profiles and no further: under somebody
@@ -57,13 +57,13 @@ is often wanted, and not always:
   - Hidden, not deleted: what they wrote is theirs, and comes back if the
     block is lifted.
   - **A person's block does not reach the groups they administer.**
-    Decided by the user on 2026-10-15: it "will really complicate things".
+    Decided on 2026-10-15: it "will really complicate things".
     A group blocks somebody in its own right, done by one of its
     administrators; the services allow it already, and such a block hides
     what the blocked person left in the group as a person's does. The web
     app has no way to do it yet: item 55
     ([group-blocks.md](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/done/group-blocks.md)).
-    Groups are not on ActivityPub for now (the user, the same day), so a
+    Groups are not on ActivityPub for now (the same day), so a
     group's block is told to no other server.
   - To look at first: what a block does today to what the blocked person
     already left, for readers other than the blocker.

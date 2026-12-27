@@ -214,7 +214,7 @@ func TestAGeneratedTimelineGoesInAtItsDates(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-16): terms put in a timeline any
+// THE RULE THIS GUARDS (2026-12-16): terms put in a timeline any
 // post on the timeline's own profile, whoever may see it, so a private
 // group's timeline holds its own private posts; anything else only when
 // it is public information, the post and its profile both public. That its

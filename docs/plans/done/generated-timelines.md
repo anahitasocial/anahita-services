@@ -1,6 +1,6 @@
 # Auto-generated timelines (roadmap row 203)
 
-*Raised by the user on 2026-12-08 as a way to make a timeline, and built on
+*Raised on 2026-12-08 as a way to make a timeline, and built on
 2026-12-09. Recording, phase 2, row 206, built on 2026-12-15.
 See anahita-web's
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md).*
@@ -13,7 +13,7 @@ unfolded, a class's field trip) is many posts by many people, found the
 way a custom feed finds them. An auto-generated timeline gathers them at
 once: what was posted, matching a feed's terms, between two moments.
 
-## Decided by the user
+## Decided by us
 
 1. **A way to make a timeline,** from a custom feed's terms and a start and
    an end (2026-12-08).
@@ -57,7 +57,7 @@ once: what was posted, matching a feed's terms, between two moments.
    and the terms are to be narrowed. The dialog counts them first, as the
    terms change.
 4. **A draft,** each post at the minute it was posted, with no caption,
-   newest first, what happened last on top (the user, 2026-12-09).
+   newest first, what happened last on top (2026-12-09).
    Its authors are told on Publish, as for any draft.
 5. **Never wider than a reader's view:** a published timeline shows each
    post only to whoever could see it anyway, as every timeline does.

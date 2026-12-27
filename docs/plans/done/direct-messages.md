@@ -1,20 +1,20 @@
 # Direct messages, and being found on the fediverse (roadmap row 123)
 
-Asked for by the user on 2026-11-03: "Considering that there are many
+Asked for on 2026-11-03: "Considering that there are many
 Mastodon instances out there, shall we build a direct messaging feature?",
 after asking whether Anahita can use Sup (https://getsup.net), a messenger
-for the fediverse from the makers of Pixelfed. Its maker answered the user's
+for the fediverse from the makers of Pixelfed. Its maker answered our
 question from banu.io the same day: "It checks the server on FediDB first,
 does your software have nodeinfo support? If not, that is why." Then the
 user: "we need to list Anahita on FediDB and also I like to run a check with
 you against their feature matrix."
 
-Planned again by the user on 2026-12-20: messaging that works with both
+Planned again on 2026-12-20: messaging that works with both
 networks, the fediverse and Bluesky (the Atmosphere), each chat's
 network shown in the colour of its bubbles, and encryption end to end
 where it can be had.
 
-Sup itself left out by the user on 2026-12-24: messages are built for
+Sup itself left out on 2026-12-24: messages are built for
 Anahita's own sake, and a Sup user reaches people here through the
 fediverse like anybody else ([Part 6](#part-6-sup)).
 
@@ -25,15 +25,15 @@ fediverse like anybody else ([Part 6](#part-6-sup)).
 | 1 | Found on FediDB | ✅ 2026-11-03: banu.io and Anahita listed |
 | 2 | FediDB's feature list answered | ✅ 2026-11-03: [Features](../../features.md) |
 | 3 | Messages here, in `message-service` | ✅ the service, its API and its docs, reports, the download and purging (2026-12-25); chats as groups in waiting, with followers, admins, a name, a photo and an invite link (2026-12-25); becoming a group (2026-12-26); the web app, in anahita-web's Embryo: the list, chats, requests, details, the settings, Send in a message and making a group (2026-12-26); the "New messages" line, Remove for me, mentions in a chat of several, replies, reactions and an emoji button on a desktop (2026-12-26); docs checked against the code (2026-12-26); released in v1.20.0 (2026-12-26); a chat's followers suggested to each other, the chat never the reason (decision 16, 2026-12-26) |
-| 4 | Messages with the fediverse, in `activitypub-service` | ✅ the services, in Embryo: out and in, deletions, consent, the tables, NodeInfo's `encryptedAtRest`, tests and docs (2026-12-26); the web app, in anahita-web's Embryo: the marks of where a chat reaches, quieter bubbles, the line about their copy (2026-12-26). Tried with Mastodon from dev, both ways, deletions too (2026-12-26); another server's `encryptedAtRest` read from its NodeInfo, its people's bubbles drawn as this server's (2026-12-26). Tried against GoToSocial in the federation lab: out, in, threaded both ways, a photo as its 📎 line, deletions both ways, its NodeInfo read (2026-12-26). Reactions both ways: a `Like` with the emoji out, `Like` and `EmojiReact` in, a favourite as ❤️ (2026-12-26). Released in v1.21.0, reactions in v1.22.1; tried on banu.io by the user, both ways (2026-12-26) |
-| 5 | Messages with Bluesky, in `atproto-service` | ✅ built 2026-12-26, in both repositories' Embryo, as the user decided that day: each chat with its last 50 messages on connecting, then live from either app, every 10 minutes or 15 seconds while Anahita is open; written in as each person's own account, a message kept only once Bluesky has it; only Remove, for Bluesky deletes for the writer alone; groups read and written, made and managed in Bluesky's app; a chat of two begun here; chats kept, read only, after a disconnect ([Messages](../../messages.md#bluesky)). Reactions both ways, as Bluesky's, one for each person here (2026-12-26). Tried live against Bluesky on banu.io by the user, reactions both ways (2026-12-26) |
-| 6 | Encrypted chats, end to end, between people on Anahita, on one server or several | ⬜ after the mobile app, roadmap row 138 (the user, 2026-12-26), which is the first place keys are kept, and in the CLI too, row 67 (the user, 2026-12-27); the web app keeps none |
+| 4 | Messages with the fediverse, in `activitypub-service` | ✅ the services, in Embryo: out and in, deletions, consent, the tables, NodeInfo's `encryptedAtRest`, tests and docs (2026-12-26); the web app, in anahita-web's Embryo: the marks of where a chat reaches, quieter bubbles, the line about their copy (2026-12-26). Tried with Mastodon from dev, both ways, deletions too (2026-12-26); another server's `encryptedAtRest` read from its NodeInfo, its people's bubbles drawn as this server's (2026-12-26). Tried against GoToSocial in the federation lab: out, in, threaded both ways, a photo as its 📎 line, deletions both ways, its NodeInfo read (2026-12-26). Reactions both ways: a `Like` with the emoji out, `Like` and `EmojiReact` in, a favourite as ❤️ (2026-12-26). Released in v1.21.0, reactions in v1.22.1; tried on banu.io by us, both ways (2026-12-26) |
+| 5 | Messages with Bluesky, in `atproto-service` | ✅ built 2026-12-26, in both repositories' Embryo, as we decided that day: each chat with its last 50 messages on connecting, then live from either app, every 10 minutes or 15 seconds while Anahita is open; written in as each person's own account, a message kept only once Bluesky has it; only Remove, for Bluesky deletes for the writer alone; groups read and written, made and managed in Bluesky's app; a chat of two begun here; chats kept, read only, after a disconnect ([Messages](../../messages.md#bluesky)). Reactions both ways, as Bluesky's, one for each person here (2026-12-26). Tried live against Bluesky on banu.io by us, reactions both ways (2026-12-26) |
+| 6 | Encrypted chats, end to end, between people on Anahita, on one server or several | ⬜ after the mobile app, roadmap row 138 (2026-12-26), which is the first place keys are kept, and in the CLI too, row 67 (2026-12-27); the web app keeps none |
 | 7 | Sup | ➖ left out (2026-12-24); looked at again when its version 1 is out, open, with a written protocol |
 | 8 | Germ | ➖ left out until it has a fuller specification (2026-12-20) |
 | 9 | Chats that mix the two networks | ➡️ roadmap row 230 |
 | 10 | Messages optional in the recipes | ✅ with v1.20.0 (2026-12-26): on in classique, café, rendez-vous and forum, left out of journal, galerie, vidéothèque and quartier |
 
-**Closed on 2026-12-26** (the user), to move on to the rest of the
+**Closed on 2026-12-26**, to move on to the rest of the
 roadmap: phases 1 to 3 done and released, the plan moved to
 `docs/plans/done/`. Encrypted chats (item 6, phase 4) wait for the mobile
 app, row 138; chats that mix the networks are row 230.
@@ -99,7 +99,7 @@ which knows no network. The two network services are its adapters
 ([Part 4](#part-4-the-two-networks)), so that ActivityPub and AT Protocol
 code stays in the services that are theirs.
 
-**A chat is a group in waiting** (the user, 2026-12-25): a small private
+**A chat is a group in waiting** (2026-12-25): a small private
 group, locked to messaging, whose messages are encrypted. It is shaped
 like a group, with followers and admins, so that it can become one; it is
 kept apart from the graph until it does. "Chat" is the word for it, in the
@@ -110,7 +110,7 @@ code and in what people read, and the people in it are its
    followers, and one admin, the one who began it; one of three or more
    may have a name and a photo. A chat has at most 10 followers, as a
    group message in Discord and Slack: a conversation, not a community,
-   which a group is (the user, 2026-12-25). It may have several admins,
+   which a group is (2026-12-25). It may have several admins,
    who add and remove followers, make others admins, and rename it. A chat
    follows nobody. Anybody may leave; when the last admin leaves, the
    follower there longest becomes one. Writing again to the same person
@@ -130,7 +130,7 @@ code and in what people read, and the people in it are its
    accepts. Making a new link ends the old one. The code is kept as it is,
    so that admins can share it again: it opens nothing alone.
 4. **Consent first.** Who may message somebody is their own choice, in
-   Settings › Privacy (the user, 2026-12-25):
+   Settings › Privacy (2026-12-25):
 
    | Choice | Who may message them |
    | --- | --- |
@@ -148,8 +148,7 @@ code and in what people read, and the people in it are its
    Each chat has a key of its own, made when it begins, which seals its
    messages; that key is kept in the chat's row, sealed under the server's
    key, the one that already keeps the Bluesky tokens (`CRYPT_LOCAL_KEY`,
-   or KMS), with the version of the server's key that sealed it (the user,
-   2026-12-25). So:
+   or KMS), with the version of the server's key that sealed it (2026-12-25). So:
 
    | What | Why |
    | --- | --- |
@@ -163,7 +162,7 @@ code and in what people read, and the people in it are its
    secret, and there is nothing new to set up. The server can still read
    the messages while it runs; only [Part 5](#part-5-encryption) stops
    that. The copy on the other's server is theirs to keep, and the chat
-   says so. Kept encrypted all the same (the user, 2026-12-24): many chats
+   says so. Kept encrypted all the same (2026-12-24): many chats
    never leave this server, a stolen backup is the commonest leak, and it
    is this server's copy its operator answers for.
 6. **One shape for both kinds.** A message's body is stored as a sealed
@@ -178,7 +177,7 @@ code and in what people read, and the people in it are its
 9. **Safety.** A message can be reported. The person reporting picks the
    messages; those, up to five before them and up to 20 between them,
    are copied into the report, and that is all an administrator sees of a
-   chat: nobody browses chats (the user, 2026-12-25).
+   chat: nobody browses chats (2026-12-25).
 10. **Kept, and deleted.** Deleting a message deletes it for everybody
     where the network allows it, and says so where it does not (Bluesky).
     1. **The download** of somebody's data holds each chat they follow,
@@ -186,7 +185,7 @@ code and in what people read, and the people in it are its
        when that person allows it, by a setting of their own, beside who
        may message them: "Include my messages in other people's
        downloads", **off by default**, given once, in advance, for every
-       chat; nobody is asked when they join one (the user, 2026-12-25).
+       chat; nobody is asked when they join one (2026-12-25).
        Where messages are left out, the chat keeps its order and says
        whose are not included, so that nothing is read out of its place.
        A request never answered is left out. A report's copy is not a
@@ -199,18 +198,18 @@ code and in what people read, and the people in it are its
        is built ([Deleting old posts](../old-posts.md)), messages join it,
        kept unless the person says otherwise.
     5. **Disappearing messages, later,** designed with deleting old posts
-       (the user, 2026-12-25): the chat holds the timer, not each message;
+       (2026-12-25): the chat holds the timer, not each message;
        a message past it is no longer shown, and one sweep a day deletes
        what has passed, messages and old posts alike.
 11. **Told.** By the count of unread chats on Messages, and only there: a
     new message is not a notification, so nothing is said twice, and who
-    messages whom stays out of the notifications (the user, 2026-12-25).
+    messages whom stays out of the notifications (2026-12-25).
     Never emailed. The one exception is a mention in a chat of several,
     only of somebody in it: a notification says who and where, never the
     words, and `chats` in Settings › Notifications turns it off (the
     user, 2026-12-26).
     Reactions tell nobody: one emoji from each person, another replacing
-    it, sealed with the chat's key like a message (the user, 2026-12-26).
+    it, sealed with the chat's key like a message (2026-12-26).
 12. **Live.** In phase 1 the web app asks: every few seconds for the chat
     that is open, every 30 to 60 seconds for the count, and not at all
     while its tab is hidden. Later, if asking costs too much, the server
@@ -224,11 +223,11 @@ code and in what people read, and the people in it are its
     their NodeInfo that they keep messages encrypted; any other server's,
     an Anahita server's that does not say so among them, are quieter, and
     a lock in the header and a line at the top of the chat say it in words
-    (the user, 2026-12-26). Another Anahita server is taken at its word
+    (2026-12-26). Another Anahita server is taken at its word
     (NodeInfo's `metadata`, as `messages.encryptedAtRest`): anybody can
     run changed software. Built with item 4, when such a chat can first
     be; phase 1 has this server's alone.
-14. **Text and links only,** and kept that way (the user, 2026-12-25): no
+14. **Text and links only,** and kept that way (2026-12-25): no
     pictures, videos or sounds in a message. A link is a link, with no
     preview: a preview would have the server visit what a private message
     holds.
@@ -241,15 +240,14 @@ code and in what people read, and the people in it are its
     card goes with it. A post from another server that this server keeps
     is shown the same way; any other address stays a link.
 16. **Suggested to each other.** Followers of the same chat may be
-    suggested to each other as people to follow (the user, 2026-12-25).
+    suggested to each other as people to follow (2026-12-25).
     `recommendation-service` reads `chat_followers` as it reads
     auth-service's tables, with no call between them: 3 for each chat
     both are in, at most 6, as an invitation counts, and only when the
     viewer lets what they do be used. The chat is never given as the
     reason, nor is its weight one somebody adjusts. Built 2026-12-26.
 17. **Becoming a group.** A chat of this server's people may become a
-    group, through steps the admins are walked through (the user,
-    2026-12-25). It is a choice, seldom made: most chats stay chats, and
+    group, through steps the admins are walked through (2026-12-25). It is a choice, seldom made: most chats stay chats, and
     nothing in a chat leads towards it. Its followers stay its followers,
     its admins its admins.
     1. **Asked.** An admin asks for it from the chat's menu, and chooses
@@ -257,7 +255,7 @@ code and in what people read, and the people in it are its
        knows before they are asked to agree.
     2. **A day to stop it.** Everybody in the chat is told in the chat,
        with what becomes of the messages, and nothing changes for 24 hours
-       (the user, 2026-12-25). Until then any one follower may stop it,
+       (2026-12-25). Until then any one follower may stop it,
        and anybody may leave, or take their own messages out of what is
        kept. When the day has passed, the chat shows its admins that they
        may go on (its `group` is `ready`: nothing runs on a clock); if
@@ -272,8 +270,7 @@ code and in what people read, and the people in it are its
        says so before. Followers who join the group later read them too,
        and the chat says that as well. Deleted, they go with the chat's
        key. The topic's audience is set on the topic itself, so it stays
-       with the followers whatever becomes of the group (the user,
-       2026-12-25): a post is never seen more widely than its group, nor
+       with the followers whatever becomes of the group (2026-12-25): a post is never seen more widely than its group, nor
        than its own audience. Nobody can change it, admins included, where
        any other post's audience can be.
     4. **Its steps.** One admin goes on, through the steps of making a
@@ -290,7 +287,7 @@ code and in what people read, and the people in it are its
        Until then the group's Access cannot be changed. Being private, it
        stays out of search and suggestions for anybody who does not follow
        it, as every followers-only group does, with nothing new to build
-       (the user, 2026-12-25).
+       (2026-12-25).
     6. **Then the graph.** Only at Create is it a profile: the group is
        made by actor-service as any group is (`POST /groups/` with
        `from_chat`), then the chat moves into it (`PUT
@@ -299,7 +296,7 @@ code and in what people read, and the people in it are its
        `message-service`, its key with it
        ([Messages](../../messages.md#becoming-a-group)).
 18. **To be decided:** an event from a chat, its followers invited to it
-    (the user, 2026-12-25). A private group that federates, or is seen as
+    (2026-12-25). A private group that federates, or is seen as
     a chat on other servers: a roadmap row of its own, after phase 2. Who
     may see something by a list of people, rather than an audience: not
     now.
@@ -308,7 +305,7 @@ code and in what people read, and the people in it are its
 
 ## Part 4: the two networks
 
-**One network for each chat** (the user, 2026-12-20). There are
+**One network for each chat** (2026-12-20). There are
 two kinds, never both in one:
 
 | Kind | Who can be in it | Carried by | Encrypted end to end |
@@ -427,7 +424,7 @@ nothing of ActivityPub is in message-service:
    where its people are: the fediverse's icon with people on other
    ActivityPub servers, other Anahita servers among them, Bluesky's with
    people on Bluesky, both, or none for a chat that stays on this server
-   (the user, 2026-12-26). Anahita is on the fediverse too: the icon says
+   (2026-12-26). Anahita is on the fediverse too: the icon says
    the chat leaves this server, not that its people are not on Anahita. Another
    Anahita server that says `messages.encryptedAtRest` in its NodeInfo
    has bubbles as this server's; this server says it from phase 2.
@@ -438,12 +435,12 @@ nothing of ActivityPub is in message-service:
 
 **Here only.** Mentions and the "New messages" line are this server's:
 the other server never sees them. Reactions go out, as a `Like` with the
-emoji, and come in, a favourite as ❤️ (the user, 2026-12-26: reactions
+emoji, and come in, a favourite as ❤️ (2026-12-26: reactions
 are how people answer, not likes for the graph). Replies go out as
 `inReplyTo`. Nobody elsewhere is told when somebody here reads, leaves
 or is added.
 
-**Decided** (the user, 2026-12-26):
+**Decided** (2026-12-26):
 
 1. A message from elsewhere is kept whole up to 5,000 characters; one
    longer is cut there. What goes out stays at 1,000.
@@ -480,18 +477,18 @@ passes the request on to `did:web:api.bsky.chat`.
 ## Part 5: encryption
 
 **End to end, between people on Anahita**, on the same server or on two
-(the user, 2026-12-20). Neither of the others can have it: the fediverse
+(2026-12-20). Neither of the others can have it: the fediverse
 has no messages encrypted end to end that its servers use, and Bluesky's
 chat is not encrypted end to end, nor can anything else be read in
 Bluesky's app.
 
-**A choice, and built when it is asked for** (the user, 2026-12-24).
+**A choice, and built when it is asked for** (2026-12-24).
 Somebody starting a chat with people on Anahita may make it an
 **encrypted chat**; the others stay as
 [Part 3](#part-3-messages) has them. Only those who choose it meet keys on
 each device, a lost mobile and a backup passphrase, and a college can
 still follow up a report of harassment in the rest. Phase 4 is built
-after the mobile app (roadmap row 138), the user decided on 2026-12-26,
+after the mobile app (roadmap row 138), we decided on 2026-12-26,
 in place of waiting for an operator to ask: a browser is no place to keep
 keys. Its design is written when it begins. It adds nothing to installing Anahita: the keys
 are on people's devices, and the server keeps and passes on what it
@@ -509,14 +506,14 @@ cannot read.
    break-in), and is built for groups and for apps that talk to each
    other.
 2. **Keys on each mobile,** never on the server, and never in a browser
-   (the user, 2026-12-26), with MLS from OpenMLS, built to WebAssembly and
+   (2026-12-26), with MLS from OpenMLS, built to WebAssembly and
    run inside the app:
 
    | Where | Keys | Kept in | Sealed by |
    | --- | --- | --- | --- |
    | The mobile app (`anahita-mobile`, row 138) | Yes | The app's own storage | A key in the iOS Keychain or the Android Keystore, held in the device's secure hardware |
    | The browser | No | — | — |
-   | The CLI (`anahita-cli`, row 67) | Yes, the same OpenMLS run by wazero (the user, 2026-12-27) | Its own directory | A key in the macOS Keychain, the Windows Credential Manager or the Secret Service on Linux; a passphrase where there is none, over SSH |
+   | The CLI (`anahita-cli`, row 67) | Yes, the same OpenMLS run by wazero (2026-12-27) | Its own directory | A key in the macOS Keychain, the Windows Credential Manager or the Secret Service on Linux; a passphrase where there is none, over SSH |
    | A desktop app, if people ask for one | Yes, as the mobile app | The app's own storage | A key in the computer's keychain |
 
    A browser is no place for them. The refresh tokens are kept from it by
@@ -563,7 +560,7 @@ cannot read.
 
 ## Part 6: Sup
 
-**Left out** by the user on 2026-12-24. What its site said that day
+**Left out** by us on 2026-12-24. What its site said that day
 (https://getsup.net/features):
 
 1. **Due in 2027,** from Pixelfed Inc.; open source at version 1, with a
@@ -592,8 +589,7 @@ written protocol; if Sup takes up MLS over ActivityPub,
 3. Sup, for now ([Part 6](#part-6-sup)).
 4. Mastodon's client API as a whole.
 5. A hosted messaging service of Anahita's own, as Sup is: all messages
-   through one server is what Anahita is there to replace (the user,
-   2026-12-24).
+   through one server is what Anahita is there to replace (2026-12-24).
 6. Calls, voice and video (roadmap row 69).
 
 ## Phases
@@ -606,4 +602,4 @@ written protocol; if Sup takes up MLS over ActivityPub,
 | 4 | Encrypted chats, end to end, between people on Anahita, its design written first | 10–15 |
 
 Phases 1 to 3 are built now and can be released on their own. Phase 4
-comes after the mobile app, roadmap row 138 (the user, 2026-12-26).
+comes after the mobile app, roadmap row 138 (2026-12-26).

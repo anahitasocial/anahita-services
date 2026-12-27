@@ -2,7 +2,7 @@
 
 anahita-web roadmap row 136, planned on 2026-11-07 from FediDB's
 comparison with Mastodon and Pixelfed, its plan to be written when it was
-reached; asked about again by the user on 2026-12-06 ("Would we benefit
+reached; asked about again by us on 2026-12-06 ("Would we benefit
 from setting focal points in our images and avatars?"), written then, and
 put second in the order settled that day.
 
@@ -37,7 +37,7 @@ Notes, 2026-12-06:
    the point, and under it each shape the picture is cut to. A photo's
    point is saved with its post; a cover's and a profile photo's at once,
    with `PATCH /covers/:node_id/` and `PATCH /avatars/:node_id/`. A cover
-   is dragged into place over its band instead, at the user's word the
+   is dragged into place over its band instead, the
    same day: its point is worked out from where it is dragged
    (anahita-web's `components/CoverReposition.jsx`).
 6. **Done 2026-12-06,** looked at in headless Chrome at both sizes with a
@@ -58,7 +58,7 @@ be cut off:
 
 | Where | Shape | In the web app |
 | --- | --- | --- |
-| A photo post's slides in feeds and lists | the frame's, the photo filling it (the user, 2026-10-28) | `components/PhotoSlides.jsx` |
+| A photo post's slides in feeds and lists | the frame's, the photo filling it (2026-10-28) | `components/PhotoSlides.jsx` |
 | A profile's cover, on its card and its page | 3 to 1 | `components/ActorCard.jsx`, `containers/actors/Read/ActorHeader.jsx` |
 | An article's cover in a summary | 16 to 9 | `components/LongSummary.jsx` |
 | A profile photo | a square, seen round | `containers/actors/Forms/Avatar.jsx` and wherever one is shown |
@@ -80,12 +80,12 @@ Read in their code on 2026-12-06.
 3. **Bluesky** keeps a picture's shape and no point.
 
 It is not in ActivityPub's core vocabulary: an addition Anahita makes, as
-it may (the user, 2026-12-06), which changes nothing for a server that
+it may (2026-12-06), which changes nothing for a server that
 does not read it.
 
 ## Settled
 
-Proposed here, for the user to read.
+Proposed here, for us to read.
 
 1. **One point a picture,** two numbers as Mastodon's, the middle unless
    set. Kept beside the picture's size and its description: on each photo

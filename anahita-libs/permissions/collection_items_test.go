@@ -23,7 +23,7 @@ func profileAdding(access string) *entities.AnahitaNode {
 	return owner
 }
 
-// THE RULE THIS GUARDS (roadmap row 66, decision 60, the user, 2026-12-08):
+// THE RULE THIS GUARDS (roadmap row 66, decision 60, 2026-12-08):
 // nothing goes in a profile's collections without its consent. The profile
 // and its admins put posts in at once; its followers, where it lets them,
 // ask, and each post waits for approval; nobody else may. Nobody but the

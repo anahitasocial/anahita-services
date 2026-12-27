@@ -12,8 +12,7 @@ const PhotoServiceName = "photo-service"
 
 // How many images one photo post can hold.
 //
-// Twenty unless the installation says fewer, in PHOTO_MAX_FILES (the user,
-// 2026-10-19; roadmap row 100): twenty, as Instagram and Pixelfed; fewer
+// Twenty unless the installation says fewer, in PHOTO_MAX_FILES (2026-10-19; roadmap row 100): twenty, as Instagram and Pixelfed; fewer
 // where a server wants to hold less. Never more than twenty. A stock
 // Mastodon server and Bluesky show four: they are sent the first four, or
 // all, with a link to the post here, where the rest are.

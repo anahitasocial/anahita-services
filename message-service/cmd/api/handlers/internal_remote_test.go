@@ -104,7 +104,7 @@ func TestAChatReachesOutWhileSomebodyFromElsewhereIsInIt(t *testing.T) {
 }
 
 // THE RULE THIS GUARDS: a message from elsewhere is kept whole up to
-// 5,000 characters, and cut there (the user, 2026-12-26).
+// 5,000 characters, and cut there (2026-12-26).
 func TestALongMessageFromElsewhereIsCutAt5000(t *testing.T) {
 	long := make([]rune, constants.MaxRemoteLength+10)
 	for i := range long {

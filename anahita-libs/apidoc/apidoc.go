@@ -66,7 +66,7 @@ type Service struct {
 // Network is a network beyond this server: what a part of the API makes
 // goes out to it, or stays here. Every part says which, so that whoever
 // reads the reference knows at once (anahita-web docs/plans/roadmap.md,
-// the user, 2026-12-11).
+// 2026-12-11).
 type Network string
 
 const (

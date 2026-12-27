@@ -18,8 +18,7 @@ import (
 )
 
 // How long what another server said of somebody is believed before it is
-// asked again, when their profile is opened here: an hour (the user,
-// 2026-11-07), so that a change there shows almost as soon as anybody
+// asked again, when their profile is opened here: an hour (2026-11-07), so that a change there shows almost as soon as anybody
 // looks. At most one fetch an hour for a profile, and only when it is
 // opened, which costs their server nothing beside what its followers'
 // servers ask.

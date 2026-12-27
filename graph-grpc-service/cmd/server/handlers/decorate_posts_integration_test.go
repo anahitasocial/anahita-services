@@ -19,7 +19,7 @@ import (
 //	ACCESS_TEST_DSN="root@tcp(127.0.0.1:13309)/fresh?parseTime=true" \
 //	  go test ./cmd/server/handlers/ -run TestAFoundPost -v
 //
-// WHAT THIS GUARDS (the user, 2026-12-08): a post in a list says
+// WHAT THIS GUARDS (2026-12-08): a post in a list says
 // whether the viewer liked, reposted and saved it, as a feed's posts do, so
 // that the row under it shows Like and Repost as they are; it says so to
 // the viewer alone, of their own doing, and a signed-out viewer is told

@@ -154,7 +154,7 @@ than after it, since (A) is a special case of (C) and would be thrown away.
 - Feeds are **nodes**, **private ("Only me") by default**. The owner can make a feed public or followers-only, and others can follow and pin it.
 - **Chronological only** (newest first).
 
-### Confirmed and extended by the user: 2026-10-11
+### Confirmed and extended by us: 2026-10-11
 
 - **The default feed is chronological:** posts from the actors the viewer follows, newest first. Many people are unhappy with algorithmic feeds, and the default is not one.
 - **A ranked feed, when one is built, is never the site's.** It is a feed somebody makes: they choose the parameters and the weight of each, save them with that feed, and call it what they like. That is their "For You", and they can have several.
@@ -162,7 +162,7 @@ than after it, since (A) is a special case of (C) and would be thrown away.
 
 ### The name: custom feeds (user, 2026-10-11)
 
-The feature is called **custom feeds**, everywhere a person reads it: the menu, the editor, the buttons, the help. The user chose it over "your algorithm" as better for the people using it and for telling others about it, "algorithm" being a word many now dislike. So: "Create a custom feed", "Edit feed", "Copy this feed" where the sections below say "Your algorithm" and "Copy this algorithm". One ordered by weights, when there are such feeds, is a custom feed like any other, named by whoever made it: nobody is shown the words "ranked feed" or "algorithmic feed". The user asked for this in particular. "Algorithm" and "generator" stay as words for the code and for these plans.
+The feature is called **custom feeds**, everywhere a person reads it: the menu, the editor, the buttons, the help. We chose it over "your algorithm" as better for the people using it and for telling others about it, "algorithm" being a word many now dislike. So: "Create a custom feed", "Edit feed", "Copy this feed" where the sections below say "Your algorithm" and "Copy this algorithm". One ordered by weights, when there are such feeds, is a custom feed like any other, named by whoever made it: nobody is shown the words "ranked feed" or "algorithmic feed". We asked for this in particular. "Algorithm" and "generator" stay as words for the code and for these plans.
 
 ### "Each feed is your own algorithm"
 - The definition below **is** the feed's algorithm, and the editor is where people build it. The web app presents it that way: a "Your algorithm" editor, not a settings form.
@@ -285,18 +285,18 @@ Row 19, on branch `m7-discovery` in both repos. What a feed is and how it is use
 - **The hashtag shortcut is in the web app:** it makes the feed and pins it with the ordinary endpoints.
 - **Wording:** "custom feed", "Copy this feed". Nothing a person reads says "algorithm".
 
-**Added the same day, after the user tried it**
+**Added the same day, after we tried it**
 
 - A feed is put on its maker's home page when it is made, and the web app lists the feeds on the home page under Home in the left menu, with "Custom feed" under them to make another. The separate "Custom feeds" entry in the menu went; the list page is reached from the end of the tabs on Home.
 - Tests for the endpoints (`feed-service/cmd/api/handlers/custom_feed_test.go`), which had none.
 
-- The editor became a dialog, at the user's asking, with phones in mind: it is the whole screen on one. It had a second step that previewed the feed, which the user took out the same day: saving opens the feed itself. `POST /feeds/preview` is still served and the web app no longer calls it. A person owns 10 feeds at most, not 20, the number the home page holds, so that every feed made is listed in the menu.
+- The editor became a dialog, with phones in mind: it is the whole screen on one. It had a second step that previewed the feed, which we took out the same day: saving opens the feed itself. `POST /feeds/preview` is still served and the web app no longer calls it. A person owns 10 feeds at most, not 20, the number the home page holds, so that every feed made is listed in the menu.
 
-- A feed has an icon, one of sixteen that follow what a feed can be made of, chosen in the editor and kept by name beside the definition (`feeds.Stored`). The form is in the page for a new feed and for changing one, both reached from the list of feeds ("Customize feeds" under Home): the user tried a dialog, and a dialog opened from Home, and took both out as more than was needed.
+- A feed has an icon, one of sixteen that follow what a feed can be made of, chosen in the editor and kept by name beside the definition (`feeds.Stored`). The form is in the page for a new feed and for changing one, both reached from the list of feeds ("Customize feeds" under Home): we tried a dialog, and a dialog opened from Home, and took both out as more than was needed.
 
-- Discover: a list of the feeds people have shared (`GET /feeds/discover`), as a second tab on the page of feeds, at the user's asking, so that other people's feeds, which will be many, are not in one list with the viewer's own.
+- Discover: a list of the feeds people have shared (`GET /feeds/discover`), as a second tab on the page of feeds, so that other people's feeds, which will be many, are not in one list with the viewer's own.
 
-- Shared feeds are found by the site's search, among the other results and under a Feeds tab of their own (`scope=feeds`). The user first had Discover moved into search as that tab, then asked for feeds to be results like any other, which meant the graph's search query learning about them. `GET /feeds/discover` is still served and no longer called.
+- Shared feeds are found by the site's search, among the other results and under a Feeds tab of their own (`scope=feeds`). We first had Discover moved into search as that tab, then asked for feeds to be results like any other, which meant the graph's search query learning about them. `GET /feeds/discover` is still served and no longer called.
 
 **Not tried**
 

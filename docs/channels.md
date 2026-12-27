@@ -193,7 +193,7 @@ a time, so more than one may run.
 
 ## The feed's notes
 
-Each new item becomes a note of the channel (the user, 2026-10-16: a site's
+Each new item becomes a note of the channel (2026-10-16: a site's
 item, shown here, is a short post pointing elsewhere, as a person sharing a
 link is, and not writing done here):
 

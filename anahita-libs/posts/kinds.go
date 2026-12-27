@@ -23,7 +23,7 @@ type Kind struct {
 	// "notes", for /notes/12.
 	Path string
 	// Federates says whether it goes to the fediverse and to Bluesky, for
-	// somebody who chose that. A topic stays here (the user, 2026-10-17).
+	// somebody who chose that. A topic stays here (2026-10-17).
 	Federates bool
 }
 

@@ -1,6 +1,6 @@
 # Narrowing a collection by its posts' tags (roadmap row 204)
 
-*Asked for by the user on 2026-12-08, after the first collection published
+*Asked for on 2026-12-08, after the first collection published
 on banu.io: at first the posts' locations on the collection's map, then,
 the same evening, a widget of its own that narrows the collection by the
 tags its posts carry. Planned the same day. See anahita-web's
@@ -10,7 +10,7 @@ tags its posts carry. Planned the same day. See anahita-web's
 
 1. [Why](#why)
 2. [Words](#words)
-3. [Decided by the user](#decided-by-the-user)
+3. [Decided by us](#decided-by-us)
 4. [What exists today](#what-exists-today)
 5. [Design](#design)
 6. [Documentation](#documentation)
@@ -36,7 +36,7 @@ and mentions are only words in its text.
    only the posts that carry the chosen tags stay; the rest are hidden.
 3. **Tags** are a post's hashtags, locations and mentions.
 
-## Decided by the user
+## Decided by us
 
 On 2026-12-08:
 
@@ -189,9 +189,9 @@ Row 66 (collections); row 82 (locations on posts), done.
 
 | Item | | Notes |
 | --- | --- | --- |
-| Tags when asked for, narrowing in a widget of its own, three parts, several tags, its own map | ✅ | The user, 2026-12-08 |
+| Tags when asked for, narrowing in a widget of its own, three parts, several tags, its own map | ✅ | 2026-12-08 |
 | 1. `decoratePosts` in graph-grpc, every list moved to it, the test naming them | ✅ | 2026-12-08: thirteen handlers; `decorate_posts_test.go` names them, and why each other one sending nodes is no list of posts |
 | 2. `include=tags`: hashtags, locations and mentions read once a list, on the node and in the JSON | ✅ | 2026-12-08: `PostTags` on the node (field 111), `include_tags` on `MediumBatchReadRequest`; tested against MySQL; on dev, one query for a collection's nine posts' hashtags and locations |
 | 3. A collection's posts ask for their tags | ✅ | 2026-12-08: `GET /collections/:id/items?include=tags` |
-| 4. The Narrow widget: its three parts, the map, choosing several, the line, View | ✅ | 2026-12-08: anahita-web `collections/Narrow.jsx` and `narrowing.js`; a dialog opened by Narrow on the collection's card, in both views, so the posts keep the page, the tags chosen above them (the user, 2026-12-08); View in a chip's menu, by a long press on a touch screen or the context menu elsewhere |
+| 4. The Narrow widget: its three parts, the map, choosing several, the line, View | ✅ | 2026-12-08: anahita-web `collections/Narrow.jsx` and `narrowing.js`; a dialog opened by Narrow on the collection's card, in both views, so the posts keep the page, the tags chosen above them (2026-12-08); View in a chip's menu, by a long press on a touch screen or the context menu elsewhere |
 | 5. The docs and the changelogs | ✅ | 2026-12-08 |

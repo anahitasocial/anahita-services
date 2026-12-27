@@ -166,7 +166,7 @@ func TestAdminBypassesAccessGates(t *testing.T) {
 
 // An administrator's own blocks hold in a list of profiles: every other
 // gate is passed, and somebody they blocked, or who blocked them, is still
-// left out (the user, 2026-11-30).
+// left out (2026-11-30).
 func TestAdminListOfProfilesLeavesOutTheirBlocks(t *testing.T) {
 	admin := entities.NewViewer()
 	admin.ID = 7

@@ -1,6 +1,6 @@
 # Deleting one's old posts (roadmap row 132)
 
-Asked for by the user on 2026-11-07, from FediDB's list of features
+Asked for on 2026-11-07, from FediDB's list of features
 ("Automatically delete old posts", answered "no" in
 [features.md](../features.md)). Planned the same day. Not built.
 

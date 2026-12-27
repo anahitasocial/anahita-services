@@ -1,6 +1,6 @@
 # Websites become channels (roadmap row 147)
 
-Asked for by the user on 2026-11-15: a profile for an organization (a
+Asked for on 2026-11-15: a profile for an organization (a
 business, a non-profit, a newsroom), a brand or a project (research, an
 experiment, open source), which only it posts on. "I want to post Anahita
 updates and pictures, and I don't want those pictures on my personal photo
@@ -26,7 +26,7 @@ a website whose admins post as it, with the feed one thing it may have.
 
 ## The name
 
-**Channel**, settled by the user on 2026-11-15: a common word, as person,
+**Channel**, settled on 2026-11-15: a common word, as person,
 group and event are, and already the word people know for a profile that
 only its owner posts on and that others follow, like, reply to and share.
 A plain word for the thing can be anybody's (the reason Website was chosen
@@ -173,14 +173,14 @@ From the check of both repositories on 2026-11-15:
    reference; every link to the old page fixed.
 2. anahita-web: `docs/architecture.md`, `docs/README.md`, the roadmap's
    wording where it names websites as they are now.
-3. anahita.io, once channels are built (the user, 2026-11-15): the home
+3. anahita.io, once channels are built (2026-11-15): the home
    page's features (`src/data/home.js`, "Websites"), the services page
    (`src/data/services.js`, syndication-service and its doc link to
    `websites`), the API's Profiles page (`src/app/api/actor/page.jsx`),
    and the docs it carries from this repository. Channels written as what
    they are for, posting as an organization or a project, with the feed
    one thing a channel may have.
-4. anahita-recipes, once channels are built (the user, 2026-11-15): every
+4. anahita-recipes, once channels are built (2026-11-15): every
    recipe's README and `instance.json` that names websites (all seven, and
    `commons`' table of services), `docs/what-runs.py` (`PROFILES` and the
    descriptions) and the diagrams it draws. syndication-service then runs

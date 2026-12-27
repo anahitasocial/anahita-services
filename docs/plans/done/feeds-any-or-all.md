@@ -2,12 +2,12 @@
 
 ## Context
 
-The user, 2026-11-15: "I should be able to say any posts with these keywords
+On 2026-11-15: "I should be able to say any posts with these keywords
 or any posts from these profiles or these hashtags." Today a custom feed's
 sources (profiles I follow, chosen profiles) add up, but every kind of filter
 narrows them (docs/feeds.md, "The definition"): chosen profiles AND a hashtag
 AND a keyword AND a location. "Posts from Naomi, or anything tagged #ceres"
-cannot be made. Settled with the user the same day:
+cannot be made. Settled the same day:
 
 1. **One choice for the whole feed**, not AND/OR on each filter: that would
    be logic with hidden brackets, and feeds that show nothing.
@@ -32,7 +32,7 @@ The definition gains one key, `match`: `"any"` or `"all"`.
 3. The whole-site rule stays: with no source, a feed needs a hashtag, a
    keyword, a location or an area (`Check` in anahita-libs/feeds).
 4. With `any` and `following`: the people one follows plus everything with
-   the hashtag, from anywhere, which is the case the user described.
+   the hashtag, from anywhere, which is the case we described.
 
 ## Changes
 

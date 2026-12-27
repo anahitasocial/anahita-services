@@ -178,8 +178,7 @@ func (s *Source) Weights() Weights {
 	return s.weights
 }
 
-// What somebody may adjust for themselves, and how far (the user,
-// 2026-10-16: as they adjust their recommendations). Each is a step that
+// What somebody may adjust for themselves, and how far (2026-10-16: as they adjust their recommendations). Each is a step that
 // multiplies the installation's own weight: Off, Less, As is, More, Much
 // more. So what the operator tunes still holds for everybody, and each
 // person leans it their way; what words match where is not theirs to move.

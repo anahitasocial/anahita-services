@@ -13,7 +13,7 @@ import (
 const suggestedCollections = 3
 
 // Suggested names which of a profile's collections suit a post, the best
-// first, for Add to collection to mark (decision 52, the user,
+// first, for Add to collection to mark (decision 52,
 // 2026-12-07): those holding posts with its hashtags, then those holding
 // its author's posts. Of the ones the viewer may see; the viewer's own
 // unless `owner_id` names another profile. None holds the post already.

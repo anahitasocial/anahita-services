@@ -380,7 +380,7 @@ WHERE n.id = ?`
 // lasts, blocked or blocked by, on a server they refused; the node, or
 // whoever it belongs to or was written by. And a profile they turned down
 // with its ✕, wherever it was suggested: on Recommendations, or as like
-// another profile (the user, 2026-12-13).
+// another profile (2026-12-13).
 const hiddenFrom = `
 SELECT n.id
 FROM nodes AS n

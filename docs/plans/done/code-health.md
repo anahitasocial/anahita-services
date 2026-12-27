@@ -1,9 +1,9 @@
 # Code health (roadmap row 170)
 
-A review of anahita-services, asked for by the user on 2026-11-22: what
+A review of anahita-services, asked for on 2026-11-22: what
 needs refactoring, where the code repeats itself or does more work than it
 needs to, and what is dead. Its findings, numbered as they were reported,
-are the work below, in five phases. The user chose the order: the bugs,
+are the work below, in five phases. We chose the order: the bugs,
 then the quick wins for speed, then the rest as rows of their own.
 
 How it was found: `deadcode` (from each service's `main`, and for
@@ -84,7 +84,7 @@ On a copy of banu.io's data, with `EXPLAIN`, before and after:
 
 ## Phase 5: repeated code
 
-The federation fan-out, moved here from phase 4 at the user's word, since
+The federation fan-out, moved here from phase 4, since
 the code it touches is reworked here:
 
 20. Federation fan-out: built once, one insert, the sender read once;
@@ -189,7 +189,7 @@ another row. **Done 2026-11-22.** What each one came to is in the notes after th
    more than the page and answers `has_more`, and the gRPC `Count` it called
    is removed. 17 needs nothing: a profile's tabs are quick. 21: the seven
    twin indexes dropped (`20261122000025`); nodes' and edges' indexes went
-   from 61 to 54 MB and nothing read slower. At the user's word: search
+   from 61 to 54 MB and nothing read slower. At our word: search
    (18) waits for row 141, which plans it, with these figures; trending (19)
    is left out; the fan-out (20) moves to phase 5. The copy of banu.io's
    data was deleted once measured.

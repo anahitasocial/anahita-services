@@ -125,8 +125,7 @@ func (n *Note) WithAudio(a Addresses, post *entities.AnahitaNode, audio *videos.
 	// Its picture (roadmap row 184 of anahita-web): square, the cover,
 	// the file's picture or the author's photo, as Mastodon's player shows
 	// one, cut to a square from its middle. The wide listening card would
-	// show only the grey between its picture and its length (the user,
-	// 2026-11-29); it is for Bluesky and link previews.
+	// show only the grey between its picture and its length (2026-11-29); it is for Bluesky and link previews.
 	icon := &SentIcon{
 		Type:      "Image",
 		MediaType: videos.MimePoster,
@@ -410,7 +409,7 @@ type Posted struct {
 }
 
 // WithWarning carries a post's content warning (roadmap row 122), as the
-// web app shows it (the user, 2026-11-09): a post with a photo, a video or
+// web app shows it (2026-11-09): a post with a photo, a video or
 // a sound is sensitive, its pictures blurred and its words shown; one of
 // words alone has the warning as its summary, which hides them. An
 // article keeps its summary, its opening.

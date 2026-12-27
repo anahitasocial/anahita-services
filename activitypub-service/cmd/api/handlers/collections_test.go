@@ -306,7 +306,7 @@ func TestACollectionDeletedIsADelete(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (decision 55, the user, 2026-12-07): the servers
+// THE RULE THIS GUARDS (decision 55, 2026-12-07): the servers
 // that show no OrderedCollection are told of a collection by a post, once,
 // when it first goes out: its title, its description, its page and its
 // cover, with the collection's own address as an object link (FEP-e232),
@@ -366,7 +366,7 @@ func TestACollectionIsAnnouncedOnceByAPost(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (decisions 50 and 51, the user, 2026-12-07): a draft
+// THE RULE THIS GUARDS (decisions 50 and 51, 2026-12-07): a draft
 // collection is sent nowhere, not when a post is put in it and not by the
 // sweep; published, it goes out as it is then, with what it holds.
 func TestADraftCollectionGoesNowhereUntilPublished(t *testing.T) {
@@ -402,7 +402,7 @@ func TestADraftCollectionGoesNowhereUntilPublished(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-08, after the first collection
+// THE RULE THIS GUARDS (2026-12-08, after the first collection
 // on banu.io): a reply to a collection goes out, answering its
 // announcement, the post every server was sent of it, so that a server
 // that shows no collection shows the reply under that post; and a reply

@@ -24,7 +24,7 @@ const (
 	AccountKindPerson = "person"
 	AccountKindGroup  = "group"
 	// Events, so a super administrator can find one that was deleted, which
-	// no other list shows (the user, 2026-10-18).
+	// no other list shows (2026-10-18).
 	AccountKindEvent = "event"
 	// Channels too, for the same reason: every kind of profile here can be
 	// scheduled for deletion, and this is where a super administrator finds it.

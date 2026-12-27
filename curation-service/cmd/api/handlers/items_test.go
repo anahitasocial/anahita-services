@@ -530,7 +530,7 @@ func TestPuttingPostsInIsLimited(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (decision 60, the user, 2026-12-08): nothing goes in
+// THE RULE THIS GUARDS (decision 60, 2026-12-08): nothing goes in
 // a profile's collections without its consent. Its followers, where its
 // setting lets them, ask, and the post waits, in no list of its posts, until
 // whoever may change it approves it, when it goes in as put in by whoever
@@ -637,7 +637,7 @@ func TestWhoeverPutAPostInTakesItOut(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-08): a post somebody else put
+// THE RULE THIS GUARDS (2026-12-08): a post somebody else put
 // in says who, so the profile's own picks are told from theirs; what the
 // profile or the collection's maker put in says nothing.
 func TestAPostPutInBySomebodyElseSaysWho(t *testing.T) {
@@ -684,7 +684,7 @@ func (f *fakeGraph) BrowseNeighbours(req *services.GrapBrowseNeighboursRequest) 
 
 // THE RULE THIS GUARDS: a collection says how many of its posts the viewer
 // may see, counted as its list of posts counts them, so that the number
-// under its title is the number of posts under it (the user, 2026-12-07).
+// under its title is the number of posts under it (2026-12-07).
 func TestACollectionSaysHowManyOfItsPostsTheViewerMaySee(t *testing.T) {
 	h, _ := world(holdensNote, hiddenPost)
 	graph := &fakeGraph{total: 1}

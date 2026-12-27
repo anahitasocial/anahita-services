@@ -1,6 +1,6 @@
 # Keeping what comes from other servers within bounds (item 47)
 
-Raised by the user on 2026-10-13: "We may want to clip the imported content
+Raised on 2026-10-13: "We may want to clip the imported content
 from the fediverse and limit them to the latest 100 from each outside
 profile. It should be a number set by the sys admin", and then: "for a
 small budget operation they could easily get overwhelmed". Built
@@ -115,7 +115,7 @@ Whatever the numbers say:
 
 ## What is written here is not clipped
 
-Asked by the user: only what comes from elsewhere, or what is written
+Asked by us: only what comes from elsewhere, or what is written
 here too? Only what comes from elsewhere. That is a copy, and the thing
 itself is still on its own server. What somebody wrote here is theirs, is
 the only one there is, and is not an operator's to delete by a setting: it

@@ -66,7 +66,7 @@ type NodeBrowseRequest struct {
 	// anahita-web).
 	Discoverable bool
 	// Not the viewer, nor whoever they follow or asked to follow: Explore,
-	// for somebody signed in (the user, 2026-11-30).
+	// for somebody signed in (2026-11-30).
 	Unfollowed bool
 	// Actors only: those this person is an admin of, when not 0.
 	AdministeredBy int64
@@ -78,7 +78,7 @@ type NodeBrowseRequest struct {
 	// Only those filled in, as Explore lists them: a profile photo, and a
 	// bio or a cover photo; and, for a profile here, at least
 	// ExploreMinFollowers followers. One from another server needs no
-	// count: only its followers here are known (the user, 2026-11-30).
+	// count: only its followers here are known (2026-11-30).
 	Explore             bool
 	ExploreMinFollowers uint32
 	// Actors only: also the ones the viewer may not see but may ask to
@@ -142,7 +142,7 @@ type NodeCountRequest struct {
 	// anahita-web).
 	Discoverable bool
 	// Not the viewer, nor whoever they follow or asked to follow: Explore,
-	// for somebody signed in (the user, 2026-11-30).
+	// for somebody signed in (2026-11-30).
 	Unfollowed bool
 	// Actors only: those this person is an admin of, when not 0.
 	AdministeredBy int64
@@ -154,7 +154,7 @@ type NodeCountRequest struct {
 	// Only those filled in, as Explore lists them: a profile photo, and a
 	// bio or a cover photo; and, for a profile here, at least
 	// ExploreMinFollowers followers. One from another server needs no
-	// count: only its followers here are known (the user, 2026-11-30).
+	// count: only its followers here are known (2026-11-30).
 	Explore             bool
 	ExploreMinFollowers uint32
 	// Actors only: also the ones the viewer may not see but may ask to

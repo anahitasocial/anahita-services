@@ -1,6 +1,6 @@
 # Asking to follow on the fediverse (roadmap row 130)
 
-Asked for by the user on 2026-11-07: "some profiles on Mastodon require
+Asked for on 2026-11-07: "some profiles on Mastodon require
 request to follow, but on Anahita, their profile shows only Follow. Is there
 a way to detect a Request to follow on Mastodon and display it correctly on
 Anahita?" Planned the same day. **Done the same day:** built as below, with
@@ -28,7 +28,7 @@ waiting, and accepted.
 2. **The button says "Request to follow",** as it does for a profile here
    that is seen only by its followers, and as Mastodon says it. Once asked,
    it reads "Requested", and pressing it again takes the request back. The
-   same labels, already in every language, for both (the user, 2026-11-07).
+   same labels, already in every language, for both (2026-11-07).
 3. **Only the fediverse.** Bluesky has no requests to follow.
 
 ## What there is now

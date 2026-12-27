@@ -152,7 +152,7 @@ five more found while checking.
 
 ### The limited profile, 2026-10-09
 
-Follow requests worked through the API after step 0 and nothing in the web app could make one: somebody who cannot see a profile was refused the whole page. The user chose, the same day: **a limited profile on the profile page, and a list-item card in the lists.**
+Follow requests worked through the API after step 0 and nothing in the web app could make one: somebody who cannot see a profile was refused the whole page. We chose, the same day: **a limited profile on the profile page, and a list-item card in the lists.**
 
 - A profile that lets people ask shows its name, alias, picture and verified mark to somebody signed in whom it has not blocked (`permissions.CanSeeLimitedProfile`, `responses.LimitedActor`).
 - `GET /people/:alias` and `GET /groups/:id` answer 200 with that, marked `restricted`, where they answered 403.

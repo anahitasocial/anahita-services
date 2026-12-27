@@ -11,7 +11,7 @@ import (
 // MentionsInterface keeps a node's mention edges in step with the profiles
 // its text names.
 //
-// A mention is a post naming a profile (the user, 2026-10-17): a person, a
+// A mention is a post naming a profile (2026-10-17): a person, a
 // group or an event, here or elsewhere, by its @handle or by its address on a
 // line of its own, embedded. A post naming a post is a citation, and is
 // text-service's to keep (handlers/embeds.go).

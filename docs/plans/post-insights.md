@@ -1,6 +1,6 @@
 # Post insights: views, replies, reposts, quotes and likes
 
-> **Set aside on 2026-10-05.** The user decided against insights: no view
+> **Set aside on 2026-10-05.** We decided against insights: no view
 > counts, daily or otherwise. What was built instead is a **post's activity**,
 > the counts of likes, reposts, quotes and replies with who did each, from
 > lists that already existed plus `GET /notes/:id/quotes`. See

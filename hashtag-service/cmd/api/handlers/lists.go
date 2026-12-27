@@ -13,8 +13,7 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-// The lists of the Hashtags page beside what is trending (the user,
-// 2026-10-17): the hashtags somebody follows, and every hashtag, from A to
+// The lists of the Hashtags page beside what is trending (2026-10-17): the hashtags somebody follows, and every hashtag, from A to
 // Z or the most used first, to search. A hashtag is counted by the posts it
 // is on that anybody may see, and the viewer's own; one on none of those
 // is listed only to somebody who follows it.

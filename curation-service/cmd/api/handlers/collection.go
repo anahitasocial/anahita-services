@@ -35,8 +35,7 @@ type CollectionHandler struct {
 // CollectionAddRequest is a new collection, empty: posts are put in it
 // afterwards, one at a time. Made where posts are found, with Add to
 // collection, as a draft: seen by whoever made it alone, and sent nowhere,
-// until it is published (POST /collections/{id}/publish; the user,
-// 2026-12-07).
+// until it is published (POST /collections/{id}/publish; 2026-12-07).
 type CollectionAddRequest struct {
 	// The profile it is made on.
 	OwnerID int64 `param:"owner_id" validate:"required,numeric"`
@@ -472,7 +471,7 @@ func (h *CollectionHandler) onAfterFetched(c echo.Context, item *entities.Anahit
 
 // countItems says how many posts in a collection the viewer may see: the
 // total its list of posts (Items) has, through the same gate, asked for one.
-// The web app shows it under the collection's title (the user, 2026-12-07).
+// The web app shows it under the collection's title (2026-12-07).
 func (h *CollectionHandler) countItems(item *entities.AnahitaNode, viewer *entities.Viewer) error {
 	if !posts.IsCollection(item.Type) || h.Srv.GraphGRPC == nil {
 		return nil

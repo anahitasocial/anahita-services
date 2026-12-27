@@ -57,7 +57,7 @@ type Removals interface {
 // removedByGroupThere is a post made here in a group of another server, or
 // a reply here in one of its threads, that the group removed, as its
 // moderators do: it goes here too, in the group's name, so that the group
-// reads the same on both servers (roadmap row 73; the user, 2026-12-11).
+// reads the same on both servers (roadmap row 73; 2026-12-11).
 // Nothing else sent from elsewhere removes what was made here.
 //
 // Its author is told, naming the group, with the reason its moderator gave

@@ -96,7 +96,7 @@ func (a *AnahitaNode) GetPortraits() (map[string]AnahitaNodeImage, error) {
 		// The longest side of each, a photo standing up measured by its
 		// height (images.FitLongest): 1080 for a feed, as most networks
 		// show one, up to 2048 for the whole of it, Bluesky's 2000 near
-		// enough (the user, 2026-10-16). Photos kept before were measured
+		// enough (2026-10-16). Photos kept before were measured
 		// by their width; their files are as they were.
 		case PortraitSizeXXLarge:
 			width = 2048

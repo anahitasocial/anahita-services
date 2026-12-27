@@ -2,7 +2,7 @@ package validators
 
 import "testing"
 
-// What a search may hold (the user, 2026-10-19): words in any language,
+// What a search may hold (2026-10-19): words in any language,
 // names with apostrophes, handles and the addresses of profiles elsewhere;
 // and not what has no place in one.
 func TestSearchQuery(t *testing.T) {

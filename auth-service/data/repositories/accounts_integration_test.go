@@ -297,8 +297,7 @@ func TestRealEventAccounts(t *testing.T) {
 }
 
 // Channels are listed too: every kind of profile here can be scheduled for
-// deletion, and a super administrator finds it in this list (the user,
-// 2026-10-18).
+// deletion, and a super administrator finds it in this list (2026-10-18).
 func TestRealChannelAccounts(t *testing.T) {
 	repo := seedAccounts(t)
 

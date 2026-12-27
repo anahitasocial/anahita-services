@@ -51,7 +51,7 @@ func near(a, b color.Color) bool {
 	return d(ar, br) && d(ag, bg) && d(ab, bb)
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-19, anahita-web row 227): a
+// THE RULE THIS GUARDS (2026-12-19, anahita-web row 227): a
 // page's card is Material UI's greys, its icon white in a darker circle on
 // the left, its name white, a grey rule, and its plain line light grey,
 // every icon a page asks for drawn.

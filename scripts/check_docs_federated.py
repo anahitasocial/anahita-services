@@ -2,8 +2,7 @@
 """Check that every page of the docs about a feature says, first, where it goes.
 
 Whoever starts reading a page should know at once whether what it describes
-reaches the fediverse, Bluesky, both, or stays on this server (the user,
-2026-12-11). So the first paragraph under a page's title, after the trail
+reaches the fediverse, Bluesky, both, or stays on this server (2026-12-11). So the first paragraph under a page's title, after the trail
 of links if it has one, opens with one of four sentences:
 
     On the fediverse and Bluesky

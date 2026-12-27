@@ -1,13 +1,13 @@
 # Threads that read as threads (roadmap row 126)
 
-Asked for by the user on 2026-11-07, of a thread they had posted on banu.io:
+Asked for on 2026-11-07, of a thread they had posted on banu.io:
 "there is no way for people to understand that this is a thread unless they
 click on it. We also need char counters in our composer and only make the
 + Add to thread enabled once we reach a char limit (mastodon or bsky
 whichever comes first). Also, do we have the option of just copy pasting a
 long text and automatically breaking it into threads instead of the author
 having to break their text into smaller cuts?" Planned for later the same
-day, at the user's word, after row 125, and done that day.
+day, after row 125, and done that day.
 
 ## Contents
 
@@ -22,7 +22,7 @@ day, at the user's word, after row 125, and done that day.
 
 ## Settled
 
-With the user on 2026-11-07:
+On 2026-11-07:
 
 1. **In a list, the first note and the next,** joined by a line, as Bluesky
    and Threads show a thread, then one quiet link to the whole of it.

@@ -1,7 +1,7 @@
 # Notifications: right, then worth acting on
 
 *Roadmap rows 96 and 97, planned 2026-10-19 from an audit of notifications
-in both repositories, asked for by the user the same day ("our
+in both repositories, asked for by us the same day ("our
 notifications need some love"). See the
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md)
 for order and dependencies.*
@@ -44,7 +44,7 @@ That much is sound, and stays. The audit found the rest wanting:
 
 ## Decisions
 
-Settled with the user on 2026-10-19:
+Settled on 2026-10-19:
 
 - **No email for notifications.** In-app only, and a test keeps it so: no
   service but auth-service and mail-grpc-service may use the mail client.
@@ -58,7 +58,7 @@ Settled with the user on 2026-10-19:
 - **Actions inside notifications** where there is an obvious next step
   (row 97).
 
-Proposed in this plan, for the user to overrule:
+Proposed in this plan, for us to overrule:
 
 - **A notification about something the reader may no longer see is
   deleted** when the list finds it, as a reply's are when it goes: one that
@@ -114,7 +114,7 @@ Proposed in this plan, for the user to overrule:
     and `(recipient_id, created_at)` for the list; `comment_id` becomes
     `bigint`, as every id is. The unused `meta` column goes. The
     notifications there are go with the change, and the PHP site's are not
-    carried over: none is worth keeping (the user, 2026-10-19).
+    carried over: none is worth keeping (2026-10-19).
 12. **The mail rule as a test:** a Go test fails if any service but
     auth-service and mail-grpc-service imports the mail client.
 
@@ -189,7 +189,7 @@ still, and quicker when it matters.
 
 ## Row 97: notifications worth acting on
 
-Planned with row 96, begun 2026-10-19. Settled with the user that day:
+Planned with row 96, begun 2026-10-19. Settled that day:
 
 - **Read when opened or acted on:** clicking a notification, or using one
   of its actions, marks it read; seeing it in the list does not, so the dot

@@ -74,7 +74,7 @@ func (h *eventHandler) itemDeleted(payload *event.EventPayload) error {
 // collectionPublished tells the authors of the posts in a collection that
 // has just been published, or made in the open, that their posts are in it:
 // while it was a draft they were told nothing, as they could not have
-// opened it (decision 50, the user, 2026-12-07). Each post as if it had been
+// opened it (decision 50, 2026-12-07). Each post as if it had been
 // put in now, by whoever put it in; the list shows a collection's as one
 // line for each who reads it (group.go). One that fails is logged, and the
 // rest are still told.

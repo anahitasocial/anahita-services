@@ -25,14 +25,14 @@ each takes, and what happens now:
 2. Nothing tells the writer. The composer does not say that a note going to
    Bluesky will be cut at 300 letters.
 
-The user, 2026-10-19: fix those gaps; and raise the pictures in a post above
+On 2026-10-19: fix those gaps; and raise the pictures in a post above
 four, telling the writer that "only the first 4 photos will go out with a
 link back to the original post", rather than splitting one post into several
 on other networks. Pixelfed and Misskey show every picture of a post.
 
 ## Decisions
 
-Settled with the user on 2026-10-19:
+Settled on 2026-10-19:
 
 1. **A fediverse post is one object for every server**, so it cannot be
    split for one server and not another. It carries every picture, each with
@@ -42,9 +42,9 @@ Settled with the user on 2026-10-19:
 3. **The composer says so, once, in a line**, only for a writer whose posts go
    out (`federation` on for that profile), and only when it applies: more
    than 300 letters for Bluesky, more than four pictures for either.
-4. **Twenty pictures per post** (the user, 2026-10-19), as Instagram and
+4. **Twenty pictures per post** (2026-10-19), as Instagram and
    Pixelfed; **fewer where an installation says so** in `PHOTO_MAX_FILES`
-   (the user, the same day: "some servers may want to cap the file
+   (the same day: "some servers may want to cap the file
    uploads"). Never more than twenty.
 5. **The link back is the post's address,** shown without its scheme, on a
    line of its own: it needs no words in any language.

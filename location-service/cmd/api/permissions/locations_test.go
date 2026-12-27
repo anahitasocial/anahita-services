@@ -15,8 +15,7 @@ func viewerOf(personType string) *entities.Viewer {
 	return viewer
 }
 
-// Who may add a location follows LOCATIONS_FROM, by rank (the user,
-// 2026-10-18); editing and deleting stay with administrators.
+// Who may add a location follows LOCATIONS_FROM, by rank (2026-10-18); editing and deleting stay with administrators.
 func TestWhoMayAddALocation(t *testing.T) {
 	for _, each := range []struct {
 		level      string

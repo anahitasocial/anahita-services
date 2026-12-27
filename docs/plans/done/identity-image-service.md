@@ -1,17 +1,17 @@
 # One identity image service: avatars and covers merged
 
-*Roadmap item 31, raised by the user on 2026-10-05 and done the same day. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md).*
+*Roadmap item 31, raised on 2026-10-05 and done the same day. See the [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md).*
 
 ## Context
 
-Avatars were served by `avatar-service` and covers by `cover-service`. After people and groups were merged ([actor-service.md](actor-service.md)) the user asked whether these two should be merged as well, or avatars moved into actor-service, and what the right names are.
+Avatars were served by `avatar-service` and covers by `cover-service`. After people and groups were merged ([actor-service.md](actor-service.md)) we asked whether these two should be merged as well, or avatars moved into actor-service, and what the right names are.
 
 Measured: each had two routes, set and remove by node id; about 650 and 730 lines; the same steps in the same order. They differed in which permission they asked about and which column they wrote.
 
 ## Decisions
 
 - **Merge the two into one service of their own,** not into actor-service. Covers belong to posts as well as to actors, so half would not fit there. And opening pictures people upload is the heaviest and riskiest thing done with them: kept apart, a hostile or huge file cannot slow the service every profile is read from.
-- **The name is `identity-image-service`,** chosen by the user. An avatar says who something is; it is not decoration, which ruled out "artwork". "Identity media" was the user's first form of it; "image" was preferred because "media" already means posts in this codebase. "Image service" alone was too general, and "branding" too commercial.
+- **The name is `identity-image-service`,** chosen by us. An avatar says who something is; it is not decoration, which ruled out "artwork". "Identity media" was our first form of it; "image" was preferred because "media" already means posts in this codebase. "Image service" alone was too general, and "branding" too commercial.
 - **Addresses do not change:** `/avatars/` and `/covers/`, with the same form fields. The web app is untouched.
 - **Stored addresses do not change:** `assets/v2/avatar-service/…` and `assets/v2/cover-service/…` are where every avatar and cover already is.
 - **"Avatar" stays as the word.** It is what Mastodon and Bluesky call the field.
@@ -47,7 +47,7 @@ Measured: each had two routes, set and remove by node id; about 650 and 730 line
 
 ## Added the same day: `avatar_filename`
 
-The user asked for the rename now and not with item 27, since the services had just been merged.
+We asked for the rename now and not with item 27, since the services had just been merged.
 
 - **Migration `20261009000001_avatar_filename.sql`**, with `init.sql` and `legacy/upgrade.sql`: `nodes.avatar_filename`, placed after `filename`; every actor's `filename` moved into it and cleared. Nothing moves in storage.
 - **`AvatarFilename`** on the node entity and in the protobuf, read and written by graph-grpc for the node itself and for the owner, author and editor read alongside a post. `Filename` on an actor is now always empty.

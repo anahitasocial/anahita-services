@@ -2,7 +2,7 @@ package constants
 
 import "testing"
 
-// Who may change a person's type, from what to what (the user, 2026-10-18):
+// Who may change a person's type, from what to what (2026-10-18):
 // an administrator makes administrators of registered people; everything
 // else is a super administrator's.
 func TestMayChangePersonType(t *testing.T) {

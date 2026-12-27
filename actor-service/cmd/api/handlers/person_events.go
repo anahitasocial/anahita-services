@@ -34,8 +34,7 @@ func (h *personHandler) updateTags(payload *event.EventPayload) error {
 	}
 
 	// Who it names: by @handle, and by a profile's address on a line of
-	// its own, embedded, which is a mention too, not a citation (the user,
-	// 2026-10-17).
+	// its own, embedded, which is a mention too, not a citation (2026-10-17).
 	named := append([]string{}, item.Mentions...)
 	named = append(named, embeds.Find(item.Body, site.FromEnv().IsOurs).Profiles...)
 

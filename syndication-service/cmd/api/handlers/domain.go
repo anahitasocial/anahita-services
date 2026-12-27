@@ -22,7 +22,7 @@ import (
 // A profile's verified domain (roadmap row 63 of anahita-web): a person, a
 // group or a channel proves it holds a domain by a TXT record, and shows it
 // with a mark. Here, beside a channel's proof, with the same table, checker
-// and daily look (the user, 2026-12-05). See docs/profiles.md.
+// and daily look (2026-12-05). See docs/profiles.md.
 type domainHandler struct {
 	*Env
 }
@@ -383,7 +383,7 @@ func kindOf(c echo.Context) string {
 }
 
 // fromFeed says whether the profile is a channel reading a feed: its domain
-// is the feed's (the user, 2026-11-23).
+// is the feed's (2026-11-23).
 func (h *domainHandler) fromFeed(c echo.Context, profile *entities.AnahitaNode) (bool, error) {
 	if profile.Type != an_constants.NodeActorChannelEntityType {
 		return false, nil

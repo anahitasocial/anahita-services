@@ -603,7 +603,7 @@ func TestEventsThatAreOn(t *testing.T) {
 		t.Errorf("Alice, who follows nobody going: %v, want nothing", got)
 	}
 
-	// As Explore lists them (the user, 2026-11-30): with a picture and a
+	// As Explore lists them (2026-11-30): with a picture and a
 	// description. The block party has a cover and a description; the
 	// picnic a description and no picture.
 	if _, err := db.Exec(`UPDATE nodes SET cover_filename = 'party.jpg', body = 'Bring a chair' WHERE id = 904`); err != nil {

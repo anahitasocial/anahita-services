@@ -345,7 +345,7 @@ func TestExploreIsAFeedLikeAnyOther(t *testing.T) {
 	}
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-16): who wrote a post narrows a
+// THE RULE THIS GUARDS (2026-12-16): who wrote a post narrows a
 // feed, and is enough to look at the whole site through: "every coffee I
 // had" is a hashtag and its author. Left out of what is stored when not
 // asked for, so that a feed saved before reads the same.

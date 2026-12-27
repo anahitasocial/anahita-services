@@ -1,6 +1,6 @@
 # What is yours, and what you take part in (roadmap row 146, done 2026-11-16)
 
-Asked for by the user on 2026-11-15, while planning channels (row 147):
+Asked for on 2026-11-15, while planning channels (row 147):
 each person chooses, for each profile they follow, whether its posts reach
 them as notifications or only in their feed; and taking part in a post
 should tell them of the people they follow there, not of everybody. Settled
@@ -38,13 +38,13 @@ Unfollow post ends a thread.
 | A new post from a profile you follow | Told while its notifications are on, the default | You choose Turn off, on the notification or on the profile |
 
 Liking a post subscribes you to nothing: people like a lot, and would be
-told of a lot (the user, 2026-11-15).
+told of a lot (2026-11-15).
 
 ## A profile's posts
 
 1. **A new follow is notified of the profile's posts,** as now. On a site
    of a few thousand people, each following a few, being told when they
-   post is wanted (the user, 2026-11-15).
+   post is wanted (2026-11-15).
 2. **The Following button** (today "Unfollow", which unfollows at once)
    becomes **Following**, with a menu: **Notify me of posts**, on or off,
    then **Unfollow**. The same for a person, a group, an event and a

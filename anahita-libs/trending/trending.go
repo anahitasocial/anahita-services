@@ -1,6 +1,6 @@
 // Package trending says over what span of time hashtags and places are
 // trending: the operator's choice, or what suits the installation, widened
-// when it holds too few (the user, 2026-10-17).
+// when it holds too few (2026-10-17).
 package trending
 
 import (

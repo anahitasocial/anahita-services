@@ -1,6 +1,6 @@
 # RSS feeds (roadmap row 186)
 
-Asked for by the user on 2026-11-29: "Will it make sense to add an RSS
+Asked for on 2026-11-29: "Will it make sense to add an RSS
 feed of our browse views?" Mastodon has one for every profile
 (`/@ana.rss`) and for every hashtag (`/tags/climate.rss`); Bluesky has one
 for every profile. A reader is how many people follow a blog, a newsroom
@@ -71,7 +71,7 @@ Mastodon and Bluesky show none: the address is found from the page.
 3. Atom and JSON Feed: RSS 2.0 alone is read by every reader.
 
 A profile that asked search engines not to index it (Settings › Privacy,
-`search_engines`) still has a feed (the user, 2026-11-29): a reader is not
+`search_engines`) still has a feed (2026-11-29): a reader is not
 a search engine, and what is in it is public.
 
 ## Phases

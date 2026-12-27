@@ -135,7 +135,7 @@ func work(t *testing.T, f *fixture) {
 	t.Fatal("never done")
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-19, anahita-web row 205): an
+// THE RULE THIS GUARDS (2026-12-19, anahita-web row 205): an
 // audio album is one post, made once its last recording is, of them all
 // in order, each named by its uploader, else its file's title, else its
 // file's name.
@@ -226,7 +226,7 @@ func (b *badOne) ProbeSound(ctx context.Context, path string, max int) (*encode.
 	return b.fakeEncoder.ProbeSound(ctx, path, max)
 }
 
-// THE RULE THIS GUARDS (the user, 2026-12-19, anahita-web row 226): an
+// THE RULE THIS GUARDS (2026-12-19, anahita-web row 226): an
 // album's cover image is the one chosen for it, and each recording keeps
 // the picture its own file carried, the first's too; only the first is
 // made a video for Bluesky.

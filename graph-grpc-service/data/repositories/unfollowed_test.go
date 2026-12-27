@@ -29,7 +29,7 @@ func TestUnfollowedLeavesOutTheViewerAndWhoTheyFollow(t *testing.T) {
 }
 
 // A person's Administering tab, and the places Add to collection offers:
-// the actors an admin edge runs to from them (the user, 2026-12-12).
+// the actors an admin edge runs to from them (2026-12-12).
 func TestAdministeredByKeepsWhatAPersonLooksAfter(t *testing.T) {
 	query := generatedSQL(t, func(b sq.SelectBuilder) sq.SelectBuilder {
 		return setAdministeredByQuery(b, 7)

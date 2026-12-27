@@ -163,7 +163,7 @@ func ProbeSound(ctx context.Context, path string, maxSeconds int) (*SoundInfo, s
 // EncodeSound makes the one file an audio post keeps: its first sound, as
 // AAC at 256 kbit/s in an M4A, at its own sample rate up to 48 kHz, made to
 // start playing before it has all arrived, and nothing else of the file.
-// High enough for music (the user, 2026-12-19: "I can't think of any
+// High enough for music (2026-12-19: "I can't think of any
 // scenarios that less quality would be useful").
 //
 // Its loudness is measured first and brought toward the loudness podcasts

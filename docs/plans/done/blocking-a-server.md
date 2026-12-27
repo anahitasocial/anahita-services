@@ -1,6 +1,6 @@
 # Blocking a server yourself (roadmap row 152, done 2026-11-16)
 
-Asked for by the user on 2026-11-15, from FediDB's list of features: "A
+Asked for on 2026-11-15, from FediDB's list of features: "A
 person should be able to block a whole server from their own profile and
 feed; right now only the super admins can block a whole server from the
 site settings." Today a server is refused for everybody, by a super
