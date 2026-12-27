@@ -70,7 +70,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
-<li><a href="#message-service">Messages</a> <span class="count">33</span></li>
+<li><a href="#message-service">Messages</a> <span class="count">35</span></li>
 <li><a href="#recommendation-service">Recommendations</a> <span class="count">9</span></li>
 <li><a href="#import-export-service">Data exports and imports</a> <span class="count">10</span></li>
 </ul>
@@ -102,7 +102,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">264</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">266</span></li>
 </ul>
 </nav>
 <main>
@@ -6859,6 +6859,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tbody>
 <tr><td><code>name</code></td><td>string</td><td>A name for a chat of three or more, up to 100 characters; never for a chat of two.</td></tr>
 <tr><td><code>people</code> <span class="required">always</span></td><td>list of integer</td><td>The people to write to, here, besides the viewer: one to nine. At least 1 of them. At most 9 of them.</td></tr>
+<tr><td><code>photos</code></td><td>list of <a href="#schema-message.PhotoField">message.PhotoField</a></td><td>Its photos, in order: up to four, each added to the chat by the writer with POST /messages/chats/{id}/photos and not yet sent. A message may be photos alone. Not in a chat&#39;s first message.</td></tr>
 <tr><td><code>post</code></td><td><a href="#schema-message.PostRef">message.PostRef</a></td><td>A post shared, which the writer may see: each reader sees it as they may, never a copy.</td></tr>
 <tr><td><code>reply_to</code></td><td>integer</td><td>The message this one answers, in the same chat, which the writer reads: quoted above it. At least 1.</td></tr>
 <tr><td><code>text</code></td><td>string</td><td>Its words, up to 1,000 characters. May be left out when it shares a post.</td></tr>
@@ -6873,7 +6874,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
 <tr><td class="status s4">403</td><td>cannot_message<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">409</td><td>bluesky_account<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">422</td><td>people_not_found; length; post_not_found; name; bluesky_alone<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>people_not_found; length; post_not_found; name; bluesky_alone; photos<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td>the viewer began 20 chats in the last hour</td></tr>
 <tr><td class="status s5">502</td><td>not_sent<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -7388,11 +7389,11 @@ who may call it: somebody signed in, with a token that carries `messages:read`."
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*MessageHandler).Browse</code></p>
 </details>
-<details class="route" id="postMessagesChatsByIdMessages" data-search="post /messages/chats/{id}/messages write in a chat words, up to 1,000 characters, a post shared, or both; `reply_to` quotes a message of the chat above it. answering a request accepts it. in a chat of two, a block either way refuses it. in a chat of several, `@alias` of somebody in it tells them, never the words. in a chat on bluesky it goes there at once, as the viewer&#39;s own bluesky account, and is kept only once it is there. 30 a minute.
+<details class="route" id="postMessagesChatsByIdMessages" data-search="post /messages/chats/{id}/messages write in a chat words, up to 1,000 characters, a post shared, up to four photos added to the chat first (`photos`, each with a `description`), or some of each; `reply_to` quotes a message of the chat above it. answering a request accepts it. in a chat of two, a block either way refuses it. in a chat of several, `@alias` of somebody in it tells them, never the words. in a chat on bluesky it goes there at once, as the viewer&#39;s own bluesky account, and is kept only once it is there. 30 a minute.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
 <summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/messages</code> <span class="summary">Write in a chat</span></summary>
-<div class="description"><p>Words, up to 1,000 characters, a post shared, or both; <code>reply_to</code> quotes a message of the chat above it. Answering a request accepts it. In a chat of two, a block either way refuses it. In a chat of several, <code>@alias</code> of somebody in it tells them, never the words. In a chat on Bluesky it goes there at once, as the viewer&#39;s own Bluesky account, and is kept only once it is there. 30 a minute.</p></div>
+<div class="description"><p>Words, up to 1,000 characters, a post shared, up to four photos added to the chat first (<code>photos</code>, each with a <code>description</code>), or some of each; <code>reply_to</code> quotes a message of the chat above it. Answering a request accepts it. In a chat of two, a block either way refuses it. In a chat of several, <code>@alias</code> of somebody in it tells them, never the words. In a chat on Bluesky it goes there at once, as the viewer&#39;s own Bluesky account, and is kept only once it is there. 30 a minute.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7405,6 +7406,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <table>
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
+<tr><td><code>photos</code></td><td>list of <a href="#schema-message.PhotoField">message.PhotoField</a></td><td>Its photos, in order: up to four, each added to the chat by the writer with POST /messages/chats/{id}/photos and not yet sent. A message may be photos alone. Not in a chat&#39;s first message.</td></tr>
 <tr><td><code>post</code></td><td><a href="#schema-message.PostRef">message.PostRef</a></td><td>A post shared, which the writer may see: each reader sees it as they may, never a copy.</td></tr>
 <tr><td><code>reply_to</code></td><td>integer</td><td>The message this one answers, in the same chat, which the writer reads: quoted above it. At least 1.</td></tr>
 <tr><td><code>text</code></td><td>string</td><td>Its words, up to 1,000 characters. May be left out when it shares a post.</td></tr>
@@ -7419,7 +7421,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">403</td><td>cannot_message<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
 <tr><td class="status s4">409</td><td>bluesky_account<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">422</td><td>length; post_not_found; reply_not_found<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>length; post_not_found; reply_not_found; photos<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td>the viewer wrote 30 messages in the last minute</td></tr>
 <tr><td class="status s5">502</td><td>not_sent<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -7575,6 +7577,63 @@ who may call it: somebody signed in, with a token that carries `messages:read`."
 </tbody>
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*MessageHandler).Translate</code></p>
+</details>
+<details class="route" id="postMessagesChatsByIdPhotos" data-search="post /messages/chats/{id}/photos add a photo, to send a picture in the form&#39;s `photo` field, up to 10 mb and 50 million pixels, for a message the viewer is about to send in the chat: made in the sizes a post&#39;s photo is, each kept encrypted under the chat&#39;s key, and named in the message&#39;s `photos`. seen by its sender alone until then; removed after a day if never sent. not in a chat on bluesky, which takes none. 30 a minute.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/photos</code> <span class="summary">Add a photo, to send</span></summary>
+<div class="description"><p>A picture in the form&#39;s <code>photo</code> field, up to 10 MB and 50 million pixels, for a message the viewer is about to send in the chat: made in the sizes a post&#39;s photo is, each kept encrypted under the chat&#39;s key, and named in the message&#39;s <code>photos</code>. Seen by its sender alone until then; removed after a day if never sent. Not in a chat on Bluesky, which takes none. 30 a minute.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-message.PhotoResponse">message.PhotoResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>file_required; file_unreadable<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>photos<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">413</td><td>file_too_large<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">415</td><td>file_unsupported<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the viewer added 30 photos in the last minute</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*PhotoHandler).Add</code></p>
+</details>
+<details class="route" id="getMessagesChatsByIdPhotosByPhotoIdBySize" data-search="get /messages/chats/{id}/photos/{photo_id}/{size} a photo in a message one size of it, opened for somebody who may read its message: in the chat since before it was sent, as the messages are, not removed by them, and not by somebody they block; or not yet sent, for whoever added it. kept by the browser for a day, for the viewer alone.
+
+who may call it: somebody signed in, with a token that carries `messages:read`.">
+<summary><span class="method get">GET</span> <code class="path">/messages/chats/{id}/photos/{photo_id}/{size}</code> <span class="summary">A photo in a message</span></summary>
+<div class="description"><p>One size of it, opened for somebody who may read its message: in the chat since before it was sent, as the messages are, not removed by them, and not by somebody they block; or not yet sent, for whoever added it. Kept by the browser for a day, for the viewer alone.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+<tr><td><code>photo_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+<tr><td><code>size</code> <span class="required">required</span></td><td>path</td><td>string</td><td> One of <code>square</code>, <code>small</code>, <code>medium</code>, <code>large</code>, <code>xlarge</code>, <code>xxlarge</code>, <code>original</code>.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>the photo: a JPEG, or a PNG with something see-through<div class="body">string <span class="media">image/jpeg</span></div></td></tr>
+<tr><td class="status s3">304</td><td>the browser has it already</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>there is no such photo the viewer may see</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*PhotoHandler).Read</code></p>
 </details>
 <details class="route" id="postMessagesChatsByIdRead" data-search="post /messages/chats/{id}/read mark as read as far as a message. the viewer&#39;s alone: nobody else is told.
 
@@ -19417,7 +19476,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.MessageResponse" data-search="message.messageresponse author_id chat_id created_at id keep language notice post reactions reply_to text">
+<div class="route schema" id="schema-message.MessageResponse" data-search="message.messageresponse author_id chat_id created_at id keep language notice photos post reactions reply_to text">
 <h3>message.MessageResponse</h3>
 <p>One message.</p>
 <table>
@@ -19430,6 +19489,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tr><td><code>keep</code></td><td>boolean</td><td></td></tr>
 <tr><td><code>language</code></td><td>string</td><td>The language its words are in, as a language tag without a region, where the server can tell for sure and translates from it: somebody else&#39;s message alone. An app offers Translate under one in another language than the reader&#39;s (<code>private</code> of GET /translations/languages).</td></tr>
 <tr><td><code>notice</code></td><td>string</td><td>A notice the chat shows in place of words, in the name of whoever did it: <code>group_asked</code>, an admin asked to make it a group, with <code>keep</code>, whether its messages are kept; <code>group_stopped</code>, somebody stopped it.</td></tr>
+<tr><td><code>photos</code></td><td>list of <a href="#schema-message.PhotoResponse">message.PhotoResponse</a></td><td>Its photos, in order. In a chat&#39;s newest message, in the list of chats, by id alone.</td></tr>
 <tr><td><code>post</code></td><td><a href="#schema-message.SharedPost">message.SharedPost</a></td><td>The post it shares, by id and kind: read by each reader with their own permissions, through the post&#39;s own route.</td></tr>
 <tr><td><code>reactions</code></td><td>list of <a href="#schema-message.ReactionResponse">message.ReactionResponse</a></td><td>Who reacted, and with what: one emoji each, the earliest first.</td></tr>
 <tr><td><code>reply_to</code></td><td><a href="#schema-message.QuoteResponse">message.QuoteResponse</a></td><td>The message it answers, as the viewer may still read it.</td></tr>
@@ -19472,6 +19532,31 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 </div>
+<div class="route schema" id="schema-message.PhotoField" data-search="message.photofield description id">
+<h3>message.PhotoField</h3>
+<p>A photo a message sends, and what it shows, in words.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>description</code> <span class="required">always</span></td><td>string</td><td>Up to 1,500 characters.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.PhotoResponse" data-search="message.photoresponse description height id urls width">
+<h3>message.PhotoResponse</h3>
+<p>A photo in a message.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>description</code></td><td>string</td><td>What it shows, in words, as its sender wrote it.</td></tr>
+<tr><td><code>height</code></td><td>integer</td><td></td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>urls</code></td><td>map of string</td><td>The address of each size, at message-service, which opens it for whoever may see it: square, small, medium, large, xlarge, xxlarge and original, as a post&#39;s photo has. Read with the viewer&#39;s own session, as any other route.</td></tr>
+<tr><td><code>width</code></td><td>integer</td><td>Its size in pixels, the largest kept: a message keeps its place before the photo arrives.</td></tr>
+</tbody>
+</table>
+</div>
 <div class="route schema" id="schema-message.PostRef" data-search="message.postref id">
 <h3>message.PostRef</h3>
 <p>PostRef names a post by its id.</p>
@@ -19482,7 +19567,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.QuoteResponse" data-search="message.quoteresponse author_id gone id post text">
+<div class="route schema" id="schema-message.QuoteResponse" data-search="message.quoteresponse author_id gone id photos post text">
 <h3>message.QuoteResponse</h3>
 <p>The message another answers: who wrote it and the start of what it says, up to 200 characters, for an app to cut shorter; or, when the viewer cannot read it any more, deleted, removed, or written before they joined, <code>gone</code> alone.</p>
 <table>
@@ -19491,6 +19576,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tr><td><code>author_id</code></td><td>integer</td><td></td></tr>
 <tr><td><code>gone</code></td><td>boolean</td><td></td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>photos</code></td><td>integer</td><td>How many photos it has.</td></tr>
 <tr><td><code>post</code></td><td>boolean</td><td>Whether it shares a post.</td></tr>
 <tr><td><code>text</code></td><td>string</td><td></td></tr>
 </tbody>

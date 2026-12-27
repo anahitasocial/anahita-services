@@ -85,3 +85,33 @@ func TestKeyringKeeps(t *testing.T) {
 		t.Fatalf("a key that cannot be opened: %v", err)
 	}
 }
+
+// THE RULE THIS GUARDS: a photo's size opens only as itself, in its own
+// chat: never as another photo, another size, or in another chat.
+func TestPhotoIsBoundToItsChatPhotoAndSize(t *testing.T) {
+	ring := keyring(t)
+	_, _, key, err := ring.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	picture := []byte("\xff\xd8\xff a photo of Ceres Station")
+	sealed, err := SealPhoto(key, 3, 9, "medium", picture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(sealed), "Ceres") {
+		t.Fatal("the photo is in the clear")
+	}
+	plain, err := OpenPhoto(key, 3, 9, "medium", sealed)
+	if err != nil || string(plain) != string(picture) {
+		t.Fatalf("opened %q: %v", plain, err)
+	}
+	for _, moved := range []struct {
+		chat, photo int64
+		size        string
+	}{{4, 9, "medium"}, {3, 10, "medium"}, {3, 9, "large"}} {
+		if _, err := OpenPhoto(key, moved.chat, moved.photo, moved.size, sealed); err == nil {
+			t.Errorf("opened as chat %d, photo %d, %s", moved.chat, moved.photo, moved.size)
+		}
+	}
+}

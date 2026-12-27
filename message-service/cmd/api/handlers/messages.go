@@ -12,6 +12,7 @@ import (
 	"anahita-libs/servicecalls"
 	"message/constants"
 	"message/data/entities"
+	"message/data/repositories"
 	"message/seal"
 
 	"github.com/labstack/echo/v4"
@@ -89,6 +90,15 @@ func (h *MessageHandler) Add(c echo.Context) error {
 		}
 		body.ReplyTo = req.ReplyTo
 	}
+	photos, refused, err := h.photosFor(ctx, chat, viewer, req.Photos)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	if refused != "" {
+		return refuse(c, http.StatusUnprocessableEntity, refused)
+	}
+	body.Photos = photos
 
 	if chat.Direct {
 		for _, other := range chat.Followers {
@@ -146,6 +156,20 @@ func (h *MessageHandler) Add(c echo.Context) error {
 		log.Println(err)
 		return c.NoContent(http.StatusInternalServerError)
 	}
+	// Its photos name it, all or none: one sent meanwhile with another
+	// message takes this one back.
+	if len(photos) > 0 {
+		if err := h.Photos.Attach(ctx, chat.ID, viewer.ID, m.ID, photoIDs(photos)); err != nil {
+			if err := h.Chats.DeleteMessage(ctx, m); err != nil {
+				log.Printf("message: taking back %d, its photos taken: %v", m.ID, err)
+			}
+			if errors.Is(err, repositories.ErrPhotoTaken) {
+				return refuse(c, http.StatusUnprocessableEntity, RefusedPhotos)
+			}
+			log.Println(err)
+			return c.NoContent(http.StatusInternalServerError)
+		}
+	}
 	// On Bluesky, as the author's own account; kept here only once it is
 	// there.
 	if onBluesky(chat) {
@@ -168,6 +192,7 @@ func (h *MessageHandler) Add(c echo.Context) error {
 		Post:      body.Post,
 		CreatedAt: m.CreatedAt,
 		ReplyTo:   replyOf(body),
+		Photos:    photoRefs(body),
 	}
 	h.decorate(ctx, chat, viewer, []*MessageResponse{resp})
 	return c.JSON(http.StatusCreated, resp)

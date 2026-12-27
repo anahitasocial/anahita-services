@@ -73,7 +73,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusOK, handlers.ChatResponse{}, "written in the chat there is").
 		Sends(http.StatusUnprocessableEntity, responses.Refusal{},
 			handlers.RefusedPeople, handlers.RefusedLength, handlers.RefusedPost, handlers.RefusedName,
-			handlers.RefusedBlueskyAlone).
+			handlers.RefusedBlueskyAlone, handlers.RefusedPhotos).
 		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBlueskyAccount).
 		Sends(http.StatusBadGateway, responses.Refusal{}, handlers.RefusedNotSent).
 		Sends(http.StatusForbidden, responses.Refusal{}, handlers.RefusedCannotMessage).
@@ -354,7 +354,8 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 
 	g.POST("/chats/:id/messages", h.Message.Add, canWrite).
 		Summary("Write in a chat").
-		Describe("Words, up to 1,000 characters, a post shared, or both; `reply_to` quotes a "+
+		Describe("Words, up to 1,000 characters, a post shared, up to four photos added to the chat "+
+			"first (`photos`, each with a `description`), or some of each; `reply_to` quotes a "+
 			"message of the chat above it. Answering a request accepts it. In a chat of two, a "+
 			"block either way refuses it. In a chat of several, `@alias` of somebody in it tells "+
 			"them, never the words. In a chat on Bluesky it goes there at once, as the viewer's "+
@@ -365,10 +366,44 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusBadGateway, responses.Refusal{}, handlers.RefusedNotSent).
 		Takes(&handlers.MessageAddRequest{}).
 		Sends(http.StatusCreated, handlers.MessageResponse{}).
-		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedLength, handlers.RefusedPost, handlers.RefusedReply).
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedLength, handlers.RefusedPost, handlers.RefusedReply, handlers.RefusedPhotos).
 		Sends(http.StatusForbidden, responses.Refusal{}, handlers.RefusedCannotMessage).
 		Refuses(http.StatusNotFound, "the viewer is not in it").
 		Refuses(http.StatusTooManyRequests, "the viewer wrote 30 messages in the last minute")
+
+	// --- Photos in messages ---
+
+	g.POST("/chats/:id/photos", h.Photo.Add, canWrite).
+		Summary("Add a photo, to send").
+		Describe("A picture in the form's `photo` field, up to 10 MB and 50 million pixels, for a "+
+			"message the viewer is about to send in the chat: made in the sizes a post's photo is, "+
+			"each kept encrypted under the chat's key, and named in the message's `photos`. Seen by "+
+			"its sender alone until then; removed after a day if never sent. Not in a chat on "+
+			"Bluesky, which takes none. 30 a minute.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.PhotoAddRequest{}).
+		Sends(http.StatusCreated, handlers.PhotoResponse{}).
+		Sends(http.StatusBadRequest, responses.Refusal{}, handlers.RefusedFileRequired, handlers.RefusedFileUnreadable).
+		Sends(http.StatusUnsupportedMediaType, responses.Refusal{}, handlers.RefusedFileUnsupported).
+		Sends(http.StatusRequestEntityTooLarge, responses.Refusal{}, handlers.RefusedFileTooLarge).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedPhotos).
+		Refuses(http.StatusNotFound, "the viewer is not in it").
+		Refuses(http.StatusTooManyRequests, "the viewer added 30 photos in the last minute")
+
+	g.GET("/chats/:id/photos/:photo_id/:size", h.Photo.Read, canRead).
+		Summary("A photo in a message").
+		Describe("One size of it, opened for somebody who may read its message: in the chat since "+
+			"before it was sent, as the messages are, not removed by them, and not by somebody "+
+			"they block; or not yet sent, for whoever added it. Kept by the browser for a day, "+
+			"for the viewer alone.").
+		Viewer(apidoc.SignedIn).
+		Scope(read).
+		Takes(&handlers.PhotoReadRequest{}).
+		Media("image/jpeg").
+		Sends(http.StatusOK, []byte{}, "the photo: a JPEG, or a PNG with something see-through").
+		SendsNothing(http.StatusNotModified, "the browser has it already").
+		Refuses(http.StatusNotFound, "there is no such photo the viewer may see")
 
 	g.DELETE("/chats/:id/messages/:message_id", h.Message.Delete, canWrite).
 		Summary("Delete a message").

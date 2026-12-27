@@ -408,8 +408,8 @@ chat can be opened again.
 ## Storage
 
 Read by file-grpc-service. Stored files (profile and cover photos, posts'
-photos, videos, sounds, captions, link previews, chats' photos and
-downloads) go to an
+photos, videos, sounds, captions, link previews, chats' photos, the
+photos in messages, sealed, and downloads) go to an
 object store that speaks the S3 API: AWS S3, another provider's, or one you
 run yourself such as [Garage](https://garagehq.deuxfleurs.fr/). There is no
 option to store files on the local disk.
@@ -444,6 +444,13 @@ and what they are stored as (`file-grpc-service/data/services/uploads.go`):
 | A video a browser uploads | `assets/v1/video-service/uploads/` only, never given to a reader | `application/octet-stream` |
 | What a worker makes of it | `assets/v1/video-service/videos/` | `video/mp4`, `image/jpeg`, `audio/mp4` or `text/vtt` |
 | A person's download of their data | `assets/v1/export-service/` | `application/zip` |
+
+One place holds what has nothing to look at in it: the photos in messages,
+each size sealed with its chat's key by message-service
+([Messages](messages.md#kept-encrypted)), under
+`assets/v1/message-service/photos/` alone, as `application/octet-stream`.
+They are never given to a browser by a link to the store: message-service
+opens them and sends them.
 
 **Links expire.** Files are private. Each link handed to a browser is signed:
 

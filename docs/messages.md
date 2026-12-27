@@ -186,9 +186,30 @@ until then, and is nothing in the graph
 
 ## What a message holds
 
-Words, up to 1,000 characters, a post shared, or both: text and links only,
-and kept that way. No pictures, videos or sounds; a link is a link, with no
-preview, which would have the server visit what a private message holds.
+Words, up to 1,000 characters, a post shared, up to four photos, or some
+of each. No videos or sounds; a link is a link, with no preview, which
+would have the server visit what a private message holds.
+
+A **photo** is added to the chat first, `POST
+/messages/chats/{id}/photos` with the picture in the form's `photo` field,
+and named in the message that sends it, `photos: [{id, description}]`
+(roadmap row 250 of anahita-web;
+[the plan](plans/photos-in-messages.md)). It is checked and made as a
+post's photo is ([Photos](photos.md)): up to 10 MB and 50 million pixels,
+in the same seven sizes, from a 640 square to 2,048 pixels on its longest
+side, with the camera's details left behind. Each size is sealed with the
+chat's key before it is stored ([Kept encrypted](#kept-encrypted)), and
+read at message-service itself, `GET
+/messages/chats/{id}/photos/{photo_id}/{size}`, never at an address of the
+store's. Until it is sent, only its sender sees it; then whoever may read
+its message, as long as the message is there. One never sent is removed
+after a day, and one whose message or chat is gone within ten minutes:
+message-service sweeps them, files first. A message may be photos alone,
+but a chat's first message has none, for a photo is added to a chat there
+is. A description is up to 1,500 characters, sealed in the message's body.
+A chat on Bluesky takes no photos: Bluesky's chats have no room for them.
+Not yet built: photos going to and coming from the fediverse, and in
+reports and downloads (the plan, items 4 and 5).
 
 A **shared post** is named by its id. The writer must be able to see it; it
 is kept as its id and its kind, and each reader reads it through the post's
@@ -224,11 +245,18 @@ the database cannot be read:
    sealed: nobody's words can be moved under another's name. A reaction
    is sealed with the same key, bound to its chat, its message and whoever
    reacted.
-3. **Once nobody is in a chat,** it is deleted with its key and its
+3. **Each size of a photo is sealed** with the same key, bound to its
+   chat, the photo and the size, before it goes to the store, under
+   `assets/v1/message-service/photos/{chat id}/`. The store holds only
+   what it cannot read, whatever `STORAGE_SSE` says; message-service opens
+   a size for somebody who may see it, and sends it with
+   `Cache-Control: private`. Its size in pixels is kept in the clear, in
+   `message_photos`, so that a message keeps its place before it arrives.
+4. **Once nobody is in a chat,** it is deleted with its key and its
    messages. A backup taken before then holds its messages, but not the
    key to them unless it holds the server's key too: keep `CRYPT_LOCAL_KEY`
    out of the database's backups.
-4. **What a message says is never searched,** and never in the logs. Each
+5. **What a message says is never searched,** and never in the logs. Each
    message's `seal` says what sealed it, `chat` for all of them;
    one encrypted end to end would be another, beside it
    ([the plan, Part 5](plans/done/direct-messages.md#part-5-encryption)).
@@ -554,6 +582,8 @@ that it shows none on a server older than them.
 | People in a chat begun here | 10, the writer among them, those asked and asking too |
 | A chat's name | 100 characters |
 | A chat's photo | 10 MB, and 50 million pixels |
+| A message's photos | 4, each 10 MB and 50 million pixels at most, each description 1,500 characters |
+| Photos added | 30 a minute, for each person |
 | A message | 1,000 characters; one from another server, 5,000 |
 | Chats begun, people added, and chats asked to join | 20 an hour together, for each person |
 | Messages written | 30 a minute, for each person |
@@ -595,6 +625,7 @@ messages.
 | Mentions | `message-service/cmd/api/handlers/mentions.go`; `notification-service/cmd/api/handlers/event_chat.go` |
 | Admins, followers and the invite link | `message-service/cmd/api/handlers/followers.go` |
 | A chat's photo | `message-service/cmd/api/handlers/avatar.go` |
+| Photos in messages | `message-service/cmd/api/handlers/photos.go` (`SweepPhotos`), `message-service/data/repositories/photos.go`; `message-service/seal/seal.go` (`SealPhoto`); `file-grpc-service/data/services/uploads.go` (`SealedPrefix`); `migration-job/migrations/20261227000001_message_photos.sql` |
 | Becoming a group | `message-service/cmd/api/handlers/group.go`, `group_move.go`; `actor-service/cmd/api/handlers/group.go` (`from_chat`), `group_access.go`; `anahita-libs/permissions/medium.go` (`FromChat`, `IsChatArchive`); `graph-grpc-service/cmd/server/handlers/medium_thread_add.go` (`flat`, `quiet`) |
 | Sealing and the keys kept open | `message-service/seal/seal.go`; `anahita-libs/crypt/keys.go` |
 | The tables | `migration-job/migrations/20261225000001_messages.sql`, `20261225000005_chats.sql` (conversations made chats), `20261225000006_chat_avatar.sql`, `20261225000007_chat_group.sql`, `20261226000001_message_removals.sql`, `20261226000002_message_reactions.sql`; `20261225000003_abuse_report_messages.sql` (reports), `20261225000004_message_settings_downloads.sql` (the settings) |

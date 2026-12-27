@@ -166,7 +166,58 @@ const (
 	RateLimitMessages = "message_messages"
 	// Messages translated, a minute (anahita-web row 254).
 	RateLimitTranslations = "message_translations"
+	// Photos added, a minute: as many as messages.
+	PhotosPerMinute = 30
+	RateLimitPhotos = "message_photos"
 
 	ChatsWindow    = time.Hour
 	MessagesWindow = time.Minute
 )
+
+// Photos in messages (anahita-web roadmap row 250;
+// plans/photos-in-messages.md): a post's limits and sizes, each size sealed
+// with the chat's key before it is stored.
+const (
+	// Its sizes' folder: assets/v1/message-service/photos/{chat id}/. The
+	// file service stores what is under it as it is, unread, for it is
+	// sealed (file-grpc-service, SealedPrefix).
+	PhotoFolder = "assets/v1/message-service/photos/%d/"
+	// What each sealed size's name ends with.
+	PhotoExtension = "sealed"
+	// The most photos in a message: Mastodon's, in a private mention.
+	MaxPhotos = 4
+	// The largest file taken, the most pixels, and the largest size
+	// stored, sealed: a post's photo's (photo-service).
+	PhotoMaxBytes  = 10 * 1024 * 1024
+	PhotoMaxPixels = 50_000_000
+	PhotoMaxStored = 4*1024*1024 - 64*1024
+	// The longest side of the largest size.
+	PhotoMaxSide = 2048
+	// The longest description: Mastodon's, so that it goes whole.
+	MaxPhotoDescription = 1500
+	// How long a photo added and never sent is kept.
+	PhotoUnsentFor = 24 * time.Hour
+	// How often what is no longer anybody's is swept.
+	PhotoSweepEvery = 10 * time.Minute
+)
+
+// PhotoSize is one size a photo in a message is stored in: its longest
+// side, or a square of it.
+type PhotoSize struct {
+	Name   string
+	Side   int
+	Square bool
+}
+
+// PhotoSizes are a post's photo's (anahita-libs/data/entities
+// node_portrait.go), so that the app shows either the same way. The
+// original is the largest kept, up to PhotoMaxSide; Side 0 says so.
+var PhotoSizes = []PhotoSize{
+	{Name: "square", Side: 640, Square: true},
+	{Name: "small", Side: 640},
+	{Name: "medium", Side: 1080},
+	{Name: "large", Side: 1440},
+	{Name: "xlarge", Side: 1920},
+	{Name: "xxlarge", Side: 2048},
+	{Name: "original"},
+}

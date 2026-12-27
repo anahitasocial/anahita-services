@@ -139,6 +139,10 @@ func (h *ChatHandler) Add(c echo.Context) error {
 		return refuse(c, http.StatusUnprocessableEntity, RefusedName)
 	}
 
+	// A photo is added to a chat there is: none in its first message.
+	if len(req.Photos) > 0 {
+		return refuse(c, http.StatusUnprocessableEntity, RefusedPhotos)
+	}
 	body, refused := h.body(req.MessageFields, viewer)
 	if refused != "" {
 		return refuse(c, http.StatusUnprocessableEntity, refused)

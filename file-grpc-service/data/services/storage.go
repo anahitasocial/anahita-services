@@ -191,9 +191,9 @@ func (s *Storage) Add(file *filepb.File) error {
 	return s.put(file)
 }
 
-// put uploads a file after checking what it actually is.
+// put uploads a file after checking what it actually is (typeFor).
 func (s *Storage) put(file *filepb.File) error {
-	contentType, err := s.admit(file.Content)
+	contentType, err := s.typeFor(file.Path, file.Content)
 	if err != nil {
 		return err
 	}
@@ -221,6 +221,16 @@ func (s *Storage) put(file *filepb.File) error {
 
 	_, err = s.client.PutObject(ctx, input)
 	return err
+}
+
+// typeFor is what a file is stored as: what its bytes say, as admit
+// decides; or, under SealedPrefix alone, application/octet-stream, for a
+// sealed photo's bytes say nothing, and it is never given to a browser.
+func (s *Storage) typeFor(path string, content []byte) (string, error) {
+	if strings.HasPrefix(path, SealedPrefix) && !strings.Contains(path, "..") {
+		return rawContentType, nil
+	}
+	return s.admit(content)
 }
 
 // admit decides whether content may be stored, and under what content type.

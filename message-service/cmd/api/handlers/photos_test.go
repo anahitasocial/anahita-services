@@ -1,0 +1,375 @@
+package handlers
+
+import (
+	"bytes"
+	"context"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"image"
+	"image/color"
+	"image/jpeg"
+	"mime/multipart"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	an_constants "anahita-libs/constants"
+	"anahita-libs/crypt"
+	an_entities "anahita-libs/data/entities"
+	libs_services "anahita-libs/data/services"
+	"anahita-libs/validators"
+	"message/constants"
+	"message/data/entities"
+	"message/data/repositories"
+	"message/data/services"
+	"message/seal"
+
+	"github.com/go-playground/validator/v10"
+	"github.com/labstack/echo/v4"
+)
+
+// files is the file service, kept in memory.
+type files struct {
+	libs_services.FilesGRPCInterface
+	kept map[string][]byte
+}
+
+func (f *files) Add(req *libs_services.FileAddRequest) (*an_entities.File, error) {
+	f.kept[req.Path] = req.Content
+	return &an_entities.File{Path: req.Path}, nil
+}
+
+func (f *files) Read(req *libs_services.FileReadRequest) (*an_entities.File, error) {
+	content, ok := f.kept[req.Path]
+	if !ok {
+		return nil, sql.ErrNoRows
+	}
+	return &an_entities.File{Path: req.Path, Content: content}, nil
+}
+
+func (f *files) Delete(req *libs_services.FileDeleteRequest) error {
+	delete(f.kept, req.Path)
+	return nil
+}
+
+// photoRows is message_photos, kept in memory.
+type photoRows struct {
+	repositories.PhotosInterface
+	rows map[int64]*entities.Photo
+	next int64
+}
+
+func (r *photoRows) Add(_ context.Context, p *entities.Photo) (int64, error) {
+	r.next++
+	p.ID = r.next
+	p.CreatedAt = time.Now()
+	r.rows[p.ID] = p
+	return p.ID, nil
+}
+
+func (r *photoRows) Read(_ context.Context, id int64) (*entities.Photo, error) {
+	if p, ok := r.rows[id]; ok {
+		return p, nil
+	}
+	return nil, sql.ErrNoRows
+}
+
+func (r *photoRows) Unsent(_ context.Context, chatID, by int64, ids []int64) ([]*entities.Photo, error) {
+	list := []*entities.Photo{}
+	for _, id := range ids {
+		if p, ok := r.rows[id]; ok && p.ChatID == chatID && p.AddedBy == by && p.MessageID == 0 {
+			list = append(list, p)
+		}
+	}
+	return list, nil
+}
+
+func (r *photoRows) Of(_ context.Context, chatID int64, messageIDs []int64) ([]*entities.Photo, error) {
+	list := []*entities.Photo{}
+	for _, p := range r.rows {
+		for _, id := range messageIDs {
+			if p.ChatID == chatID && p.MessageID == id {
+				list = append(list, p)
+			}
+		}
+	}
+	return list, nil
+}
+
+func (r *photoRows) Delete(_ context.Context, id int64) error {
+	delete(r.rows, id)
+	return nil
+}
+
+// removable is a chat kept in memory, whose messages one may remove.
+type removable struct {
+	*stored
+	removed map[int64]bool
+}
+
+func (s *removable) MessagesIn(_ context.Context, personID, chatID int64, ids []int64) ([]*entities.Message, error) {
+	list := []*entities.Message{}
+	for _, m := range s.messages {
+		for _, id := range ids {
+			if m.ID == id && m.ChatID == chatID && !s.removed[m.ID] {
+				list = append(list, m)
+			}
+		}
+	}
+	return list, nil
+}
+
+func jpegPicture(t *testing.T, w, h int) []byte {
+	t.Helper()
+	img := image.NewRGBA(image.Rect(0, 0, w, h))
+	for x := 0; x < w; x++ {
+		img.Set(x, x%h, color.RGBA{R: 200, G: 90, A: 255})
+	}
+	var buf bytes.Buffer
+	if err := jpeg.Encode(&buf, img, nil); err != nil {
+		t.Fatal(err)
+	}
+	return buf.Bytes()
+}
+
+type photoChat struct {
+	env   *Env
+	files *files
+	rows  *photoRows
+	chats *removable
+	key   *crypt.DataKey
+}
+
+// The people in these tests, from five shows.
+const (
+	bobbie = int64(31)
+	chrisj = int64(32)
+	moss   = int64(33)
+)
+
+func newPhotoChat(t *testing.T, network string) *photoChat {
+	t.Helper()
+	server, err := crypt.NewLocalCrypt(strings.Repeat("p", 32))
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys := seal.NewKeyring(server)
+	sealed, version, key, err := keys.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := &entities.Chat{ID: 5, Direct: true, Network: network, SealedKey: sealed, KeyVersion: version,
+		Followers: []*entities.Follower{
+			{PersonID: bobbie, State: constants.StateAccepted},
+			{PersonID: chrisj, State: constants.StateAccepted},
+		}}
+	f := &files{kept: map[string][]byte{}}
+	rows := &photoRows{rows: map[int64]*entities.Photo{}}
+	chats := &removable{stored: &stored{c: c}, removed: map[int64]bool{}}
+	env := &Env{Chats: chats, Photos: rows, Keys: keys, Srv: &services.Services{FilesGRPC: f},
+		API: "https://api.social.example"}
+	return &photoChat{env: env, files: f, rows: rows, chats: chats, key: key}
+}
+
+func (p *photoChat) add(t *testing.T, by int64, picture []byte) *httptest.ResponseRecorder {
+	t.Helper()
+	var form bytes.Buffer
+	w := multipart.NewWriter(&form)
+	part, _ := w.CreateFormFile("photo", "rocinante.jpg")
+	_, _ = part.Write(picture)
+	_ = w.Close()
+	req := httptest.NewRequest(http.MethodPost, "/", &form)
+	req.Header.Set("Content-Type", w.FormDataContentType())
+	return p.call(by, req, []string{"id"}, []string{"5"}, (&PhotoHandler{Env: p.env}).Add)
+}
+
+func (p *photoChat) read(t *testing.T, by, photoID int64, size string) *httptest.ResponseRecorder {
+	t.Helper()
+	return p.call(by, httptest.NewRequest(http.MethodGet, "/", nil),
+		[]string{"id", "photo_id", "size"}, []string{"5", fmt.Sprint(photoID), size}, (&PhotoHandler{Env: p.env}).Read)
+}
+
+func (p *photoChat) call(by int64, req *http.Request, names, values []string, handle echo.HandlerFunc) *httptest.ResponseRecorder {
+	e := echo.New()
+	e.Validator = validators.NewRequestValidator(validator.New())
+	rec := httptest.NewRecorder()
+	c := e.NewContext(req, rec)
+	c.SetParamNames(names...)
+	c.SetParamValues(values...)
+	viewer := an_entities.NewViewer()
+	viewer.ID = by
+	c.Set(an_constants.ViewerContextKey, viewer)
+	_ = handle(c)
+	return rec
+}
+
+// send is the message a photo goes with, kept as MessageHandler.Add
+// keeps it.
+func (p *photoChat) send(t *testing.T, by, messageID, photoID int64) {
+	t.Helper()
+	body, err := seal.Seal(p.key, 5, by, entities.Body{Photos: []entities.PhotoRef{{ID: photoID, Description: "Tycho Station"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.chats.messages = append(p.chats.messages, &entities.Message{
+		ID: messageID, ChatID: 5, AuthorID: by, Body: body, CreatedAt: time.Now()})
+	p.rows.rows[photoID].MessageID = messageID
+}
+
+// THE RULE THIS GUARDS: a photo in a message is stored sealed, in every
+// size a post's photo has, under its chat's own place: nothing of it in
+// the clear in the store.
+func TestAPhotoIsStoredSealedInEverySize(t *testing.T) {
+	p := newPhotoChat(t, constants.NetworkActivityPub)
+	rec := p.add(t, bobbie, jpegPicture(t, 1600, 900))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("%d %s", rec.Code, rec.Body.String())
+	}
+	var got PhotoResponse
+	_ = json.Unmarshal(rec.Body.Bytes(), &got)
+	if got.ID != 1 || got.Width != 1600 || got.Height != 900 {
+		t.Errorf("answered %+v", got)
+	}
+	if got.URLs["medium"] != "https://api.social.example/messages/chats/5/photos/1/medium" {
+		t.Errorf("medium at %q", got.URLs["medium"])
+	}
+	if len(p.files.kept) != len(constants.PhotoSizes) {
+		t.Fatalf("stored %d files", len(p.files.kept))
+	}
+	for path, content := range p.files.kept {
+		if !strings.HasPrefix(path, "assets/v1/message-service/photos/5/") || !strings.HasSuffix(path, ".sealed") {
+			t.Errorf("stored at %s", path)
+		}
+		if bytes.HasPrefix(content, []byte{0xff, 0xd8}) || bytes.Contains(content, []byte("JFIF")) {
+			t.Errorf("%s is in the clear", path)
+		}
+	}
+}
+
+// THE RULE THIS GUARDS: a photo is seen by its sender alone until it is
+// sent; then by whoever reads its message, and by nobody who removed it.
+func TestAPhotoIsSeenOnlyByWhoMayReadItsMessage(t *testing.T) {
+	p := newPhotoChat(t, constants.NetworkActivityPub)
+	if rec := p.add(t, bobbie, jpegPicture(t, 800, 600)); rec.Code != http.StatusCreated {
+		t.Fatalf("%d %s", rec.Code, rec.Body.String())
+	}
+
+	if rec := p.read(t, bobbie, 1, "small"); rec.Code != http.StatusOK || rec.Header().Get("Content-Type") != "image/jpeg" ||
+		!bytes.HasPrefix(rec.Body.Bytes(), []byte{0xff, 0xd8}) {
+		t.Errorf("its sender, before it is sent: %d %q", rec.Code, rec.Header().Get("Content-Type"))
+	}
+	if rec := p.read(t, chrisj, 1, "small"); rec.Code != http.StatusNotFound {
+		t.Errorf("the other, before it is sent: %d", rec.Code)
+	}
+	if rec := p.read(t, moss, 1, "small"); rec.Code != http.StatusNotFound {
+		t.Errorf("somebody not in the chat: %d", rec.Code)
+	}
+
+	p.send(t, bobbie, 11, 1)
+	rec := p.read(t, chrisj, 1, "large")
+	if rec.Code != http.StatusOK || rec.Header().Get("Cache-Control") != "private, max-age=86400" {
+		t.Errorf("the other, once sent: %d %q", rec.Code, rec.Header().Get("Cache-Control"))
+	}
+	if rec := p.read(t, chrisj, 1, "huge"); rec.Code != http.StatusBadRequest {
+		t.Errorf("a size there is not: %d", rec.Code)
+	}
+
+	p.chats.removed[11] = true
+	if rec := p.read(t, chrisj, 1, "large"); rec.Code != http.StatusNotFound {
+		t.Errorf("removed by the reader: %d", rec.Code)
+	}
+}
+
+// THE RULE THIS GUARDS: Bluesky takes no photos in a chat, so none is
+// added to one there.
+func TestAChatOnBlueskyTakesNoPhotos(t *testing.T) {
+	p := newPhotoChat(t, constants.NetworkATProto)
+	if rec := p.add(t, bobbie, jpegPicture(t, 400, 300)); rec.Code != http.StatusConflict {
+		t.Errorf("%d %s", rec.Code, rec.Body.String())
+	}
+	if len(p.files.kept) != 0 {
+		t.Errorf("stored %d files", len(p.files.kept))
+	}
+}
+
+// THE RULE THIS GUARDS: a message sends up to four photos, each its
+// writer's in that chat and not yet sent, each description at most 1,500
+// characters.
+func TestAMessageSendsOnlyItsWritersUnsentPhotos(t *testing.T) {
+	p := newPhotoChat(t, constants.NetworkActivityPub)
+	for i := 0; i < 6; i++ {
+		by := bobbie
+		if i == 5 {
+			by = chrisj
+		}
+		if rec := p.add(t, by, jpegPicture(t, 200, 100)); rec.Code != http.StatusCreated {
+			t.Fatalf("%d %s", rec.Code, rec.Body.String())
+		}
+	}
+	p.send(t, bobbie, 11, 4)
+	viewer := an_entities.NewViewer()
+	viewer.ID = bobbie
+	chat := p.chats.c
+	ctx := context.Background()
+
+	refs, refused, err := p.env.photosFor(ctx, chat, viewer, []PhotoField{{ID: 1, Description: "Ceres"}, {ID: 2}})
+	if err != nil || refused != "" || len(refs) != 2 || refs[0].Description != "Ceres" {
+		t.Errorf("two of hers: %v %q %v", refs, refused, err)
+	}
+	for name, asked := range map[string][]PhotoField{
+		"five":                 {{ID: 1}, {ID: 2}, {ID: 3}, {ID: 5}, {ID: 1}},
+		"the same one twice":   {{ID: 1}, {ID: 1}},
+		"one sent already":     {{ID: 4}},
+		"somebody else's":      {{ID: 6}},
+		"one there is not":     {{ID: 99}},
+		"too long to describe": {{ID: 1, Description: strings.Repeat("a", 1501)}},
+	} {
+		if _, refused, _ := p.env.photosFor(ctx, chat, viewer, asked); refused != RefusedPhotos {
+			t.Errorf("%s: %q", name, refused)
+		}
+	}
+}
+
+// THE RULE THIS GUARDS: what is nobody's any more is swept, files first:
+// a photo whose files could not be removed is kept, to try again.
+func TestStalePhotosAreSweptFilesFirst(t *testing.T) {
+	p := newPhotoChat(t, constants.NetworkActivityPub)
+	for i := 0; i < 2; i++ {
+		if rec := p.add(t, bobbie, jpegPicture(t, 200, 100)); rec.Code != http.StatusCreated {
+			t.Fatalf("%d", rec.Code)
+		}
+	}
+	stale := &staleRows{photoRows: p.rows}
+	failing := map[int64]bool{2: true}
+	sweepPhotos(context.Background(), stale, func(photo *entities.Photo) error {
+		if failing[photo.ID] {
+			return fmt.Errorf("the store did not answer")
+		}
+		return p.env.deletePhotoFiles(photo)
+	})
+	if _, ok := p.rows.rows[1]; ok {
+		t.Error("photo 1 is still kept")
+	}
+	if _, ok := p.rows.rows[2]; !ok {
+		t.Error("photo 2 was forgotten with its files still there")
+	}
+	if len(p.files.kept) != len(constants.PhotoSizes) {
+		t.Errorf("%d files left, want photo 2's alone", len(p.files.kept))
+	}
+}
+
+// staleRows calls every photo stale.
+type staleRows struct {
+	*photoRows
+}
+
+func (s *staleRows) Stale(_ context.Context, _ time.Time, limit int) ([]*entities.Photo, error) {
+	list := []*entities.Photo{}
+	for _, photo := range s.rows {
+		list = append(list, photo)
+	}
+	return list, nil
+}

@@ -34,7 +34,7 @@ const (
 )
 
 func init() {
-	refusedDescriptions[RefusedFileRequired] = "the form has no file in its `avatar` field"
+	refusedDescriptions[RefusedFileRequired] = "the form has no file in its `avatar` field, or a photo's in its `photo` field"
 	refusedDescriptions[RefusedFileUnsupported] = "the file is not a picture this server takes"
 	refusedDescriptions[RefusedFileTooLarge] = "the picture is larger than 10 MB, or than 50 million pixels"
 	refusedDescriptions[RefusedFileUnreadable] = "the picture cannot be read"

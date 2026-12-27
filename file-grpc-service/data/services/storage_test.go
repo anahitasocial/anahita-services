@@ -89,3 +89,27 @@ func TestTheAllowedTypesAreConfigurable(t *testing.T) {
 		t.Errorf("a PNG with only image/gif allowed: err = %v", err)
 	}
 }
+
+// A photo in a message is sealed (anahita-web row 250): stored as it is,
+// unread, as what no browser acts on, and only in its own place.
+func TestSealedFilesAreStoredOnlyInTheirOwnPlace(t *testing.T) {
+	storage := &Storage{config: config.Storage{AllowedTypes: config.DefaultAllowedTypes}}
+	sealed := []byte("\x8a\x1f sealed bytes <script>alert(1)</script>")
+
+	got, err := storage.typeFor(SealedPrefix+"7/abc_medium.sealed", sealed)
+	if err != nil || got != rawContentType {
+		t.Errorf("under the sealed place: %q, %v; want %q", got, err, rawContentType)
+	}
+	for _, path := range []string{
+		"assets/v1/message-service/chats/7/abc_small.jpg",
+		"assets/v1/photo-service/photo/7/abc_medium.jpg",
+		SealedPrefix + "../chats/7/abc.html",
+	} {
+		if got, err := storage.typeFor(path, sealed); !errors.Is(err, ErrTypeNotAllowed) {
+			t.Errorf("%s: %q, %v; want ErrTypeNotAllowed", path, got, err)
+		}
+	}
+	if got, err := storage.typeFor("assets/v1/photo-service/photo/7/a.png", pngBytes(t)); err != nil || got != "image/png" {
+		t.Errorf("a PNG elsewhere: %q, %v", got, err)
+	}
+}

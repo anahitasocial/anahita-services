@@ -10,6 +10,27 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- Photos in messages, in message-service's API: up to four in a message,
+  checked and made as a post's photos are, each size sealed with the
+  chat's key before it is stored and read only through message-service
+  ([Messages](docs/messages.md#what-a-message-holds)). Not in chats on
+  Bluesky. The web app's side, and photos with the fediverse, are to come.
+
+### Fixed
+
+- A chat's photo of more than 2 MB is taken, up to the 10 MB its docs
+  say.
+
+### Upgrading
+
+- A new table, `message_photos`, which migration-job makes by itself.
+  file-grpc-service and message-service go together: message-service's
+  photos are stored only by a file-grpc-service of this release.
+
 ## v1.26.1 Birth, 2026-12-27
 
 ### Fixed

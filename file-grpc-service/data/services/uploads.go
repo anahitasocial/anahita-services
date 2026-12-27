@@ -44,6 +44,13 @@ const (
 	// old name, which archives already made are kept under (renamed
 	// 2026-11-08, roadmap row 124).
 	ExportsPrefix = "assets/v1/export-service/"
+	// SealedPrefix is where message-service keeps the photos in messages,
+	// each size sealed with its chat's key (anahita-web roadmap row 250):
+	// stored as they are, as application/octet-stream, for there is
+	// nothing to look at in them. Only there; anywhere else the bytes are
+	// looked at, as every file's are. Never given to a browser: they are
+	// opened, and sent, by message-service alone.
+	SealedPrefix = "assets/v1/message-service/photos/"
 
 	// How long a part's address can be written to. A part of a large file
 	// on a slow connection takes a while.

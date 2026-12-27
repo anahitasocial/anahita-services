@@ -137,6 +137,27 @@ func OpenReaction(key *crypt.DataKey, r *entities.Reaction) (string, error) {
 	return string(plain), nil
 }
 
+// photoBound is what each size of a photo is bound to: its chat, the
+// photo and the size, so that none can be moved to another chat, photo or
+// size.
+func photoBound(chatID, photoID int64, size string) []byte {
+	return fmt.Appendf(nil, "anahita photo\x00chat:%d\x00photo:%d\x00size:%s", chatID, photoID, size)
+}
+
+// SealPhoto seals one size of a photo in a chat.
+func SealPhoto(key *crypt.DataKey, chatID, photoID int64, size string, content []byte) ([]byte, error) {
+	return key.Seal(content, photoBound(chatID, photoID, size))
+}
+
+// OpenPhoto opens what SealPhoto sealed for the same chat, photo and size.
+func OpenPhoto(key *crypt.DataKey, chatID, photoID int64, size string, sealed []byte) ([]byte, error) {
+	plain, err := key.Open(sealed, photoBound(chatID, photoID, size))
+	if err != nil {
+		return nil, fmt.Errorf("photo %d, %s: %w", photoID, size, err)
+	}
+	return plain, nil
+}
+
 // Open opens what Seal sealed for the same chat and author.
 func Open(key *crypt.DataKey, m *entities.Message) (entities.Body, error) {
 	var body entities.Body

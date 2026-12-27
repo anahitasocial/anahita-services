@@ -108,6 +108,33 @@ type MessageFields struct {
 	// The message this one answers, in the same chat, which the writer
 	// reads: quoted above it.
 	ReplyTo int64 `json:"reply_to" validate:"omitempty,min=1"`
+	// Its photos, in order: up to four, each added to the chat by the
+	// writer with POST /messages/chats/{id}/photos and not yet sent. A
+	// message may be photos alone. Not in a chat's first message.
+	Photos []PhotoField `json:"photos" validate:"omitempty"`
+}
+
+// PhotoField is a photo a message sends, and what it shows, in words.
+type PhotoField struct {
+	ID int64 `json:"id" validate:"required,numeric,min=1"`
+	// Up to 1,500 characters.
+	Description string `json:"description" validate:"omitempty"`
+}
+
+// PhotoResponse is a photo in a message.
+type PhotoResponse struct {
+	ID int64 `json:"id"`
+	// Its size in pixels, the largest kept: a message keeps its place
+	// before the photo arrives.
+	Width  int `json:"width,omitempty"`
+	Height int `json:"height,omitempty"`
+	// What it shows, in words, as its sender wrote it.
+	Description string `json:"description,omitempty"`
+	// The address of each size, at message-service, which opens it for
+	// whoever may see it: square, small, medium, large, xlarge, xxlarge
+	// and original, as a post's photo has. Read with the viewer's own
+	// session, as any other route.
+	URLs map[string]string `json:"urls,omitempty"`
 }
 
 // PostRef names a post by its id.
@@ -273,6 +300,9 @@ type MessageResponse struct {
 	ReplyTo *QuoteResponse `json:"reply_to,omitempty"`
 	// Who reacted, and with what: one emoji each, the earliest first.
 	Reactions []ReactionResponse `json:"reactions,omitempty"`
+	// Its photos, in order. In a chat's newest message, in the list of
+	// chats, by id alone.
+	Photos []PhotoResponse `json:"photos,omitempty"`
 	// The language its words are in, as a language tag without a region,
 	// where the server can tell for sure and translates from it: somebody
 	// else's message alone. An app offers Translate under one in another
@@ -290,7 +320,9 @@ type QuoteResponse struct {
 	Text     string `json:"text,omitempty"`
 	// Whether it shares a post.
 	Post bool `json:"post,omitempty"`
-	Gone bool `json:"gone,omitempty"`
+	// How many photos it has.
+	Photos int  `json:"photos,omitempty"`
+	Gone   bool `json:"gone,omitempty"`
 }
 
 // ReactionResponse is somebody's reaction to a message.

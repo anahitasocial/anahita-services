@@ -11,8 +11,8 @@ How messages work today is in [Messages](../messages.md).
 | Item | What | Where it stands |
 | --- | --- | --- |
 | 1 | Docs of both repositories checked against the code | ✅ 2026-12-27; what was wrong is fixed first (below) |
-| 2 | message-service: photos made, sealed, stored and served | ⬜ |
-| 3 | file-grpc-service: a place for sealed files | ⬜ |
+| 2 | message-service: photos made, sealed, stored and served | ✅ 2026-12-27; tried on the development stack |
+| 3 | file-grpc-service: a place for sealed files | ✅ 2026-12-27 |
 | 4 | activitypub-service: photos in and out, deleted with their message | ⬜ |
 | 5 | Download, reports, purging and a chat that becomes a group | ⬜ |
 | 6 | The web app: attach, show, the light box | ⬜ |
@@ -168,6 +168,12 @@ stays small: at most four photos a message, in chats of at most ten.
    menu (rule 13) and the description under it. No Share: a message's
    photo is not a post.
 4. **Bluesky chats:** no photo button; one line under the box says why.
+
+Built so far (2026-12-27): items 2 and 3, the routes in the API reference,
+and message-service's request limit raised to 11M, which also lets a
+chat's photo of more than 2 MB through, as its docs said it should. Until
+item 4, a message of photos alone in a chat with the fediverse goes there
+with no words and no pictures: no app sends one before item 6.
 
 ## Order
 

@@ -431,7 +431,7 @@ Videos work the same way, with `/videos/` in place of `/photos/`; see
 | | |
 | --- | --- |
 | Images in a post | 20, or fewer with `PHOTO_MAX_FILES` |
-| One uploaded file | 10 MB, which is what the gateway lets one request carry (`client_max_body_size` in `nginx.conf`). The two services that take images, photo-service and identity-image-service, allow a request of 11M for it (`constants.ImageRequestBodyMaxSizeLimit`); until 2026-10-10 they used the general 2M, which refused anything larger before this limit was reached |
+| One uploaded file | 10 MB, which is what the gateway lets one request carry (`client_max_body_size` in `nginx.conf`). The services that take images, photo-service, identity-image-service and message-service (a chat's photo, and the photos in messages), allow a request of 11M for it (`constants.ImageRequestBodyMaxSizeLimit`); until 2026-10-10 they used the general 2M, which refused anything larger before this limit was reached |
 | Pixels in one image | 50 million |
 | Formats | JPEG, PNG, WebP, HEIC and AVIF, each kept as JPEG, or PNG where something is see-through ([What is stored](#what-is-stored)). An animated PNG is kept still, as its first picture; a GIF or an animated PNG that is to move is posted as a video, which loops (see [Videos](videos.md#gifs-and-animated-pngs)) |
 | A description | 2,000 characters written here (what Bluesky's own app takes); 10,000 kept from another server (Mastodon's) |

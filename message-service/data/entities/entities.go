@@ -151,6 +151,32 @@ type Body struct {
 	// The message this one answers, in the same chat: quoted above it,
 	// as each reader may still read it.
 	ReplyTo int64 `json:"reply_to,omitempty"`
+	// Its photos, in order, each with what it shows in words.
+	Photos []PhotoRef `json:"photos,omitempty"`
+}
+
+// PhotoRef is a photo a message holds, by its id in message_photos, and
+// its description, sealed with the message.
+type PhotoRef struct {
+	ID          int64  `json:"id"`
+	Description string `json:"description,omitempty"`
+}
+
+// Photo is a photo added to a chat: sealed in every size under
+// constants.PhotoFolder, and named by its message once that is sent.
+type Photo struct {
+	ID     int64
+	ChatID int64
+	// 0 until its message is sent.
+	MessageID int64
+	AddedBy   int64
+	// Its files' name, before the size: {Name}_{size}.sealed.
+	Name string
+	// What it is once opened: image/jpeg or image/png.
+	Mimetype  string
+	Width     int
+	Height    int
+	CreatedAt time.Time
 }
 
 // Reaction is the one emoji somebody reacted to a message with, sealed in

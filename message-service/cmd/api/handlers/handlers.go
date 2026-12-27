@@ -33,6 +33,11 @@ type Env struct {
 	Srv      *services.Services
 	Chats    repositories.ChatsInterface
 	Settings repositories.SettingsInterface
+	// The photos in messages (photos.go).
+	Photos repositories.PhotosInterface
+	// The API's own address, which a photo's sizes are read at
+	// (site.Addresses.APIURL); "" in a test.
+	API string
 	// Each chat's key, opened and kept.
 	Keys *seal.Keyring
 	// Counts chats begun and messages sent.
@@ -62,6 +67,7 @@ type Handlers struct {
 	Chat     *ChatHandler
 	Message  *MessageHandler
 	Reaction *ReactionHandler
+	Photo    *PhotoHandler
 	Settings *SettingsHandler
 	// Whether the viewer may write to somebody.
 	Person *PersonHandler
@@ -76,6 +82,7 @@ func NewHandlers(env *Env) *Handlers {
 		Chat:     &ChatHandler{Env: env},
 		Message:  &MessageHandler{Env: env},
 		Reaction: &ReactionHandler{Env: env},
+		Photo:    &PhotoHandler{Env: env},
 		Settings: &SettingsHandler{Env: env},
 		Person:   &PersonHandler{Env: env},
 		Internal: &InternalHandler{Env: env},
@@ -128,7 +135,7 @@ const (
 var refusedDescriptions = map[string]string{
 	RefusedPeople:         "somebody named is not a person here or on the fediverse",
 	RefusedCannotMessage:  "somebody named does not take messages from the viewer",
-	RefusedLength:         "a message has words, a post, or both, and at most 1,000 characters",
+	RefusedLength:         "a message has words, a post, photos, or some of each, and at most 1,000 characters",
 	RefusedPost:           "the post is not there, or the viewer may not see it",
 	RefusedName:           "a name has at most 100 characters, and a chat of two has none",
 	RefusedDirect:         "a chat of two has nobody added to it, no name and no invite link",
@@ -160,9 +167,11 @@ func (env *Env) limited(scope string, viewer *an_entities.Viewer, limit ratelimi
 
 // body checks and reads what a message says: its words, and the post it
 // shares, which the viewer must be able to see. "" and nil, or a refusal.
+// Its photos are checked apart (photosFor), for they are the chat's; here
+// only whether it has any, for then it needs no words.
 func (env *Env) body(fields MessageFields, viewer *an_entities.Viewer) (entities.Body, string) {
 	length := utf8.RuneCountInString(fields.Text)
-	if length > constants.MaxLength || (length == 0 && fields.Post == nil) {
+	if length > constants.MaxLength || (length == 0 && fields.Post == nil && len(fields.Photos) == 0) {
 		return entities.Body{}, RefusedLength
 	}
 	body := entities.Body{Text: fields.Text}
@@ -290,6 +299,7 @@ func (env *Env) open(c *entities.Chat, m *entities.Message) *MessageResponse {
 		Keep:      body.Keep,
 		CreatedAt: m.CreatedAt,
 		ReplyTo:   replyOf(body),
+		Photos:    photoRefs(body),
 	}
 }
 

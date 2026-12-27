@@ -265,3 +265,79 @@ func TestSettings(t *testing.T) {
 		t.Fatalf("after delete %q", allow)
 	}
 }
+
+// THE RULE THIS GUARDS: a photo is sent with one message alone, all of a
+// message's or none; and what is nobody's any more is found to sweep:
+// never sent within a day, or whose message or chat is gone.
+func TestPhotos(t *testing.T) {
+	ctx := context.Background()
+	db := realDB(t)
+	if _, err := db.Exec("DELETE FROM message_photos"); err != nil {
+		t.Fatal(err)
+	}
+	chats := NewChats(db)
+	photos := NewPhotos(db)
+	cid, first := begin(t, chats, naomi, map[int64]string{naomi: constants.StateAccepted, amos: constants.StateAccepted}, "one")
+
+	add := func(by int64, at time.Time) int64 {
+		t.Helper()
+		id, err := photos.Add(ctx, &entities.Photo{ChatID: cid, AddedBy: by, Name: "abc", Mimetype: "image/jpeg",
+			Width: 800, Height: 600, CreatedAt: at})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	now := time.Now().UTC().Truncate(time.Second)
+	a, b, amosOwn := add(naomi, now), add(naomi, now), add(amos, now)
+	old := add(naomi, now.Add(-48*time.Hour))
+
+	unsent, err := photos.Unsent(ctx, cid, naomi, []int64{a, b, amosOwn})
+	if err != nil || len(unsent) != 2 {
+		t.Fatalf("unsent %d: %v", len(unsent), err)
+	}
+	if err := photos.Attach(ctx, cid, naomi, first, []int64{a, amosOwn}); err != ErrPhotoTaken {
+		t.Errorf("with Amos's: %v", err)
+	}
+	if p, _ := photos.Read(ctx, a); p.MessageID != 0 {
+		t.Error("attached in part")
+	}
+	if err := photos.Attach(ctx, cid, naomi, first, []int64{a, b}); err != nil {
+		t.Fatal(err)
+	}
+	if err := photos.Attach(ctx, cid, naomi, first, []int64{a}); err != ErrPhotoTaken {
+		t.Errorf("sent twice: %v", err)
+	}
+	of, err := photos.Of(ctx, cid, []int64{first})
+	if err != nil || len(of) != 2 || of[0].Width != 800 {
+		t.Errorf("of the message: %d %v", len(of), err)
+	}
+
+	stale, err := photos.Stale(ctx, now.Add(-24*time.Hour), 100)
+	if err != nil || len(stale) != 1 || stale[0].ID != old {
+		t.Errorf("stale before: %v %v", stale, err)
+	}
+	m, err := chats.Message(ctx, first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := chats.DeleteMessage(ctx, m); err != nil {
+		t.Fatal(err)
+	}
+	stale, _ = photos.Stale(ctx, now.Add(-24*time.Hour), 100)
+	if len(stale) != 3 {
+		t.Errorf("stale once the message is gone: %d, want 3", len(stale))
+	}
+	if err := chats.Delete(ctx, cid); err != nil {
+		t.Fatal(err)
+	}
+	stale, _ = photos.Stale(ctx, now.Add(-24*time.Hour), 100)
+	if len(stale) != 4 {
+		t.Errorf("stale once the chat is gone: %d, want 4", len(stale))
+	}
+	for _, p := range stale {
+		if err := photos.Delete(ctx, p.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

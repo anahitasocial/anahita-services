@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"anahita-libs/server"
 	"anahita-libs/servicecalls"
 	"anahita-libs/sessions"
+	"anahita-libs/site"
 	"message/cmd/api/handlers"
 	"message/config"
 	"message/data/repositories"
@@ -33,7 +35,9 @@ func main() {
 		log.Fatalf("the server's key: %v", err)
 	}
 
-	e := server.New(config.IsDev(), constants.RequestBodyMaxSizeLimit)
+	// A photo, for a chat or a message, is up to 10 MB: what photo-service
+	// and identity-image-service take, as nginx lets through.
+	e := server.New(config.IsDev(), constants.ImageRequestBodyMaxSizeLimit)
 
 	// Who asks, from the token: every route needs one.
 	authorize, _ := server.SignIn(config)
@@ -50,11 +54,13 @@ func main() {
 		log.Fatalf("the client of the other services: %v", err)
 	}
 
-	h := handlers.NewHandlers(&handlers.Env{
+	env := &handlers.Env{
 		Config:   config,
 		Srv:      services.NewServices(config),
 		Chats:    repositories.NewChats(db),
 		Settings: repositories.NewSettings(db),
+		Photos:   repositories.NewPhotos(db),
+		API:      site.FromEnv().APIURL,
 		Keys:     seal.NewKeyring(serverKey),
 		Limiter:  sessions.NewSession(config),
 		// translation-service, for a message in another language.
@@ -64,7 +70,11 @@ func main() {
 		Calls:     calls,
 		Looking:   calls,
 		Bluesky:   calls,
-	})
+	}
+	h := handlers.NewHandlers(env)
+
+	// The photos that are nobody's any more, swept every ten minutes.
+	go handlers.SweepPhotos(context.Background(), env)
 
 	NewRoutes(h, authorize).Init(e)
 
