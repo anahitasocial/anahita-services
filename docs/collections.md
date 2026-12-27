@@ -380,7 +380,7 @@ by the collection's rule for who may reply
 collection's post there.
 
 **From other servers** (decision 48): the collections and timelines of
-somebody followed from here, on another Anahita server or a photo-sharing server,
+somebody followed from here, on another Anahita server or on Pixelfed,
 are kept as they are there, their posts in their order, and kept current
 as they change there ([Posts coming
 in](federation.md#posts-coming-in)). They are read-only here: listed in

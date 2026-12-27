@@ -21,7 +21,7 @@ of LibreTranslate the same day.
 
 ## Why on the server
 
-Translating in the browser needs no service and sends nothing anywhere, but it serves
+Pixelfed's way needs no service and sends nothing anywhere, but it serves
 only a browser. Anahita has more clients: `anahita-cli` (row 67), one Go
 program that cannot easily carry Bergamot's C++ or its WebAssembly, and
 `anahita-mobile`. One API serves them all, a translation is made once for
@@ -67,8 +67,10 @@ build is the one used here.
 5. **A few workers, and memory kept in hand:** a model nobody has used for
    a while is let go.
 
-Another server's model list and its handling of
-the engine and of a post's pieces, in the browser, showed the way; none of its code is carried here.
+Pixelfed's model list (`TranslationModelService.php`) and its handling of
+the engine and of a post's pieces (`bergamot.ts`, `segments.ts`) show the
+way; Pixelfed and anahita-services are both AGPL-3.0, so what is taken is
+taken with credit.
 
 ## Sketch
 
@@ -197,7 +199,7 @@ What was settled while it was built, 2026-12-26:
 What was settled while it was built, 2026-12-26:
 
 1. **Mozilla's own glue,** `bergamot-translator.js` from Firefox's
-   source, unchanged, with its MPL-2.0
+   source, the same file Pixelfed carries, unchanged, with its MPL-2.0
    licence in the image and in `NOTICE`. The engine is fetched like the
    models, from `translations-wasm-v2`, major version 4.
 2. **Placeholders filled for Bergamot alone,** `<x i="0">0</x>`: in HTML,

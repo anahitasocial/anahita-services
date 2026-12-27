@@ -281,7 +281,7 @@ shell knows nothing of people; the API does. So for three addresses the
 shell asks the API the same question, at the same path, and gives its answer
 as it came: its status, its `Content-Type` and its body, with
 `Access-Control-Allow-Origin: *`. A redirect would be allowed (RFC 7033), but
-not every server follows one, and some servers' groups do not:
+not every server follows one, and Pixelfed's groups do not:
 
 | Address | What it is for |
 | --- | --- |

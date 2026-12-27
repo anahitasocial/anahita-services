@@ -13,8 +13,8 @@ always its author's own, and the group repeats it to its followers.
 
 We speak ActivityPub and FEP-1b12, the group FEP, as written, and no
 project's dialect of it (2026-12-06). What the others do is read
-only to check that what we send is understood. Photo-sharing servers matter most:
-their communities are the ones Anahita is likeliest to share a social graph with.
+only to check that what we send is understood. Pixelfed matters most: its
+communities are the ones Anahita is likeliest to share a social graph with.
 
 ## Status
 
@@ -109,7 +109,7 @@ Phase 4, posts from elsewhere in it, is next.
    Following outright, and asking from here, still need them agreed.
 2. The settled rule 3's "never `manuallyApprovesFollowers`" holds even for
    a group with rules: its follows from elsewhere are requests here all the
-   same, and some servers would read the flag as a private group.
+   same, and Pixelfed would read the flag as a private group.
 3. A change or a deletion is repeated as the group's `Announce` of the
    author's `Update` or `Delete`, not as an `Undo` of its first `Announce`:
    that is how Lemmy and Pixelfed's branch read a group taking a post back,
@@ -177,11 +177,11 @@ the others, is next, after deployment.
    as a group of another server names none here.
 
 **Phase 6 is done** (2026-12-11): tried in the federation lab against
-a photo-sharing server's groups, which the lab now runs
+Pixelfed's groups (its `newui` branch), which the lab now runs
 ([Pixelfed and its groups](../../federation-lab.md#pixelfed-and-its-groups)).
 Following a group there, its posts kept here, posting and replying both
 ways and an author's own deletion work; so do a group here followed from
-there, its posts repeated, its admins' removal and their block. Then
+Pixelfed, its posts repeated, its admins' removal and their block. Then
 against Lemmy 0.19.21, the version real servers run
 ([Lemmy and its communities](../../federation-lab.md#lemmy-and-its-communities)):
 the same, both ways, and a moderator's removal of a post made here takes
@@ -195,7 +195,7 @@ the same, both ways, once its topics, which are `Article`s, were kept
 (note 8); its admin's deletion of a topic made here takes it away here, by
 its taken-back repeat. What the lab left on the development stack was
 cleared and the lab emptied (note 9). Then from banu.io, on v1.15.0:
-real groups on other servers followed and their posts kept (the
+real groups on Pixelfed and others followed and their posts kept (the
 user, 2026-12-11). Nothing was posted in them, so as not to trouble their
 people with tests; the lab tried that both ways.
 
@@ -211,11 +211,11 @@ people with tests; the lab tried that both ways.
    (`removedByGroupThere`, in `groups_in.go`; 2026-12-11): the
    group reads the same on both servers, as FEP-1b12 has it.
 3. The web app's host answered `/.well-known/webfinger` with a redirect to
-   the API, which RFC 7033 allows and some servers' groups do not follow, so a
+   the API, which RFC 7033 allows and Pixelfed's groups do not follow, so a
    group here was not found by its handle there. The web shell now gives
    the API's answer itself, with a 200 (`wellKnown`, in
    `web-shell/shell/server.go`).
-4. Some servers name a group here and its followers by the host of their
+4. Pixelfed names a group here and its followers by the host of their
    actor's address, `api.example.org`, not the handle's. Left as it is: it
    is where the actors are, and WebFinger answers for both.
 5. A group elsewhere repeating a post made here in it was kept as a repost
@@ -279,7 +279,7 @@ people with tests; the lab tried that both ways.
    it answers `Reject`, and leaves the request unanswered until it times
    out. Nor does it read a group's `Block`.
 4. It names a group here by the host of its address,
-   `name@api.example.org`, as some servers do (note 4 above); a person by
+   `name@api.example.org`, as Pixelfed does (note 4 above); a person by
    their handle.
 5. It repeats a reply made here, in a group here, back to the group, in its
    own server's name and with a key that is not that one's; refused, and
@@ -428,8 +428,8 @@ Proposed here, for us to read.
     `Create`) is kept as a post on it, written by its author, fetched as
     any profile from elsewhere is. A `Page`, or an `Article` (NodeBB's
     topic), keeps its `name` as its first
-    line, unless its words begin with it already, or it is a
-    photo-sharing server's `Photo` or `Photos`, said of pictures with no words. It is then in its followers' feeds with
+    line, unless its words begin with it already, or it is Pixelfed's
+    `Photo` or `Photos`, said of pictures with no words. It is then in its followers' feeds with
     nothing changed in the feeds, which show what the profiles they follow
     own.
 12. **Posting in a group elsewhere** is for somebody on the fediverse who
@@ -437,7 +437,7 @@ Proposed here, for us to read.
     the group and written by them, and goes as a `Create` with `audience`,
     to the group's inbox and to their own followers' servers.
 13. **Only what is public.** A private group, here or elsewhere, waits for
-    pending joins on other servers to settle, and Bluesky waits for Communities
+    Pixelfed's pending joins to settle, and Bluesky waits for Communities
     (below).
 14. **Who follows a group is not said,** only how many, as for a person.
 
@@ -496,7 +496,7 @@ its `meta`, for `postingRestrictedToMods` and for showing them.
    records with members alone and are likely what they will be made of.
    Groups go to Bluesky when Communities have a lexicon to match.
 2. **Private groups,** on either network, after public ones work.
-3. **`Join` and `Leave`,** which only one photo-sharing server sends so far; read as
+3. **`Join` and `Leave`,** which only Pixelfed's branch sends; read as
    `Follow` and `Undo` if it ships them.
 4. **Locking a thread and pinning** (`Lock`, `featured`), which Lemmy has,
    until somebody asks.

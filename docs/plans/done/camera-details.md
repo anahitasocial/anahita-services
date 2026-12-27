@@ -2,8 +2,8 @@
 
 *Asked for on 2026-12-05, after Flickr's photo pages: a photo's
 camera, lens and settings, shared when its author chooses and sent to other
-servers as photo-sharing servers on the fediverse send them. Planned the same day
-from one such server's own code (2026-12-04). Built 2026-12-05, as
+servers as Pixelfed is about to send them. Planned the same day from
+Pixelfed's own code (its `newui` branch, 2026-12-04). Built 2026-12-05, as
 [Camera details](../../photos.md#camera-details) describes it. See
 anahita-web's
 [roadmap](https://github.com/anahitasocial/anahita-web/blob/main/docs/plans/roadmap.md)
@@ -13,7 +13,7 @@ for order.*
 
 1. [Why](#why)
 2. [What there is](#what-there-is)
-3. [How a photo-sharing server does it](#how-a-photo-sharing-server-does-it)
+3. [How Pixelfed does it](#how-pixelfed-does-it)
 4. [How Mastodon does it](#how-mastodon-does-it)
 5. [Decided](#decided)
 6. [Proposed](#proposed)
@@ -26,8 +26,9 @@ for order.*
 
 Photographers like to say how a picture was made, and others like to know:
 the camera and lens, and the focal length, aperture, shutter and ISO it was
-taken at. Flickr shows them under every photo. Photo-sharing servers on
-the fediverse show them too and send them to other servers, reading and sending the same (FEP-ee3a), so a photo posted on
+taken at. Flickr shows them under every photo. Pixelfed's next release
+shows them too and sends them to other servers, and Vernissage reads and
+sends the same (FEP-ee3a), so a photo posted on
 one shows its details on the others.
 
 ## What there is
@@ -45,7 +46,7 @@ one shows its details on the others.
    out as a `SentPicture` (`activitypub-service/ap/note.go`), with its
    type, address, size and alt text.
 
-## How a photo-sharing server does it
+## How Pixelfed does it
 
 1. **What is read from a photo** (`app/Services/Media/CameraDetails.php`):
    the camera (make and model, made readable: "FUJIFILM" becomes
@@ -109,7 +110,7 @@ metadata, as Anahita does, and neither sends nor reads `exifData`. A
 picture's properties it reads are its type, address, alt text, size,
 `blurhash` and `focalPoint`; any other it passes over. So `exifData` sent
 to Mastodon is harmless, and shows nothing there; nothing is added to a
-post's text for it, which photo-sharing servers would then show twice.
+post's text for it, which Pixelfed would then show twice.
 
 ## Decided
 
@@ -123,7 +124,9 @@ On 2026-12-05:
 4. On a photo's page, one short line that opens a small dialog with the
    details.
 5. Built as suits Anahita's own architecture, not as a copy of
-   another server's; what must match is what crosses between servers, so that Anahita and other servers work together seamlessly. Sent and read as `exifData`, as photo-sharing servers on the fediverse send and read it; the fediverse only, nothing to Bluesky, which has nowhere to
+   Pixelfed's; what must match is what crosses between servers, so that
+   Anahita, Mastodon and Pixelfed work together seamlessly. Sent and read
+   as `exifData`, as Pixelfed sends it, which Vernissage reads too; the fediverse only, nothing to Bluesky, which has nowhere to
    put them.
 6. "Taken on" beside "Posted on".
 7. Read from every photo uploaded, and shown and sent only while the
@@ -140,7 +143,7 @@ On 2026-12-05:
    is written out again, with goexif, and keeps the eight details as a
    small JSON in `photo_uploads.camera`, then `photo_files.camera` once
    posted (`NULL` when a photo has none). The camera's make and model are
-   made readable as photo-sharing servers make them. Nothing else is read.
+   made readable as Pixelfed makes them. Nothing else is read.
 2. **The setting.** `share_camera_details` on the person, off. Settings ›
    Privacy: "Show camera details", with "The camera, lens and settings
    your photos were taken with, and when, on your photos and on other
@@ -154,7 +157,7 @@ On 2026-12-05:
    none while the setting is off. Turning it on or off sends nothing by
    itself: a post's next Update carries the change.
 5. **Read from other servers.** `exifData` of an incoming picture, by the
-   names photo-sharing servers read, held to their limits, into
+   names Pixelfed reads, held to Pixelfed's limits, into
    `photo_files.camera`; an Update replaces it. Shown whatever the setting
    of anybody here.
 6. **Shown.** On a photo's page, under the picture in view, one line in
@@ -167,7 +170,7 @@ On 2026-12-05:
 
 ## Left for later
 
-1. Correcting or hiding one photo's details, which some photo-sharing servers have.
+1. Correcting or hiding one photo's details, which Pixelfed has.
 2. A choice of where others' details are shown, or not at all.
 3. Details for a photo in an article, a profile or cover photo.
 
@@ -176,7 +179,7 @@ On 2026-12-05:
 1. **Reading and the setting** (services): goexif at upload, the two
    columns, the setting, `camera` in the API. About 1 session.
 2. **Federation** (services): `exifData` out and in, its context, tests
-   with the form photo-sharing servers send. About ½ session.
+   with Pixelfed's form. About ½ session.
 3. **The photo page** (web): the switch, the line, the dialog, "Taken on",
    strings in five languages. About 1 session.
 
@@ -194,5 +197,5 @@ On 2026-12-05:
 | Phase | | Notes |
 | --- | --- | --- |
 | 1. Reading and the setting | ✅ | Read from the file by the server, from the original by the browser when it draws a photo again |
-| 2. Federation | ✅ | Tried with a photo-sharing server's own JSON in tests, not yet with such a server |
+| 2. Federation | ✅ | Tried with Pixelfed's own JSON in tests, not yet with a Pixelfed server |
 | 3. The photo page | ✅ | |

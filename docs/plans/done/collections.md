@@ -222,8 +222,8 @@ On 2026-12-07, before albums went out:
     description, how many photos or posts, and the link to its page here;
     to Bluesky as its title and description with a card of its cover,
     which leads to its page. A collection goes as its `OrderedCollection`
-    too, typed `PostCollection` beside it, so that photo-sharing servers on the
-    fediverse and other Anahita servers keep the collection itself
+    too, typed `PostCollection` beside it, so that Pixelfed, with half a
+    million accounts, and other Anahita servers keep the collection itself
     and follow it through its `Add` and `Remove`; the post is what
     everybody else sees (2026-12-07). What is added later sends
     no `Update`: Bluesky cannot edit a post, and Mastodon would mark it
@@ -279,7 +279,7 @@ On 2026-12-07, in the evening, when the scope was narrowed:
     its `Create`, `Update`, `Delete`, `Add` and `Remove`, its posts fetched
     as other servers' posts are, at most 200 posts and 100 collections a
     profile, and fetched again after a day; shown read-only in that
-    profile's Collections tab. From a photo-sharing server, its `PostCollection` is a
+    profile's Collections tab. From Pixelfed, its `PostCollection` is a
     collection. **The order:** a photo post's views; then a release; then
     collections as drafts with Publish and its cover; then receiving;
     timelines and Who can add after. (Drafts made outside the composer
@@ -447,7 +447,7 @@ On 2026-12-09:
 Read in their code on 2026-12-06, to check that what is sent is
 understood; what is sent follows the specifications.
 
-1. **Photo-sharing servers** (2026-12-05) federate their collections
+1. **Pixelfed** (its `newui` branch, 2026-12-05) federates its collections
    as an `OrderedCollection` of its posts' addresses, with `name`,
    `summary`, `image`, `attributedTo` and `url`: `Create`, `Update` and
    `Delete` to its owner's followers, and `Add` and `Remove` of each item
@@ -569,7 +569,7 @@ An installation that does not want them does not deploy it.
 When it is public and its profile federates (decisions 39, 44, 45, 47):
 
 1. **A collection** is an `OrderedCollection`, typed `PostCollection` too
-   for photo-sharing servers, at `/ap/collections/<uuid>`: `name` its title, `summary`
+   for Pixelfed, at `/ap/collections/<uuid>`: `name` its title, `summary`
    its description, `image` its cover, `attributedTo` its profile, `url`
    its page here, and `orderedItems` the addresses of the posts in it, in
    order, that a visitor could see and that other servers have (a post
@@ -682,7 +682,7 @@ timelines 2; Who can add 1.
 | 3. A published post's pictures final, their descriptions and focal points in its Edit | ✅ | 2026-12-07 (decision 43) |
 | 4. A photo post's views: Masonry, Grid, the carousel, a Slide show | ✅ | The web app, 2026-12-07 (decision 41); Stacked built and taken out the same day, its photos too large to be seen whole |
 | 5. Drafts made from Add to collection with their audience, the Draft chip and Publish, the announcement post, authors told once, suggested collections, Remove in Cited by | ✅ | Done 2026-12-08; begun 2026-12-07 (decisions 49 to 52, 54, 55); drafts, Publish, authors told once, suggested collections and Remove in Cited by in the services and the web app; the announcement post in activitypub-service |
-| 6. Receiving collections from other servers | ✅ | Done 2026-12-09 (decisions 48, 62): from another Anahita server and from photo-sharing servers, kept from their own servers, read-only, in the profile's tabs when some are kept ([Posts coming in](../../federation.md#posts-coming-in)); at most 100 posts each, as a collection here holds, not 200 |
+| 6. Receiving collections from other servers | ✅ | Done 2026-12-09 (decisions 48, 62): from another Anahita server and from Pixelfed, kept from their own servers, read-only, in the profile's tabs when some are kept ([Posts coming in](../../federation.md#posts-coming-in)); at most 100 posts each, as a collection here holds, not 200 |
 | 7. Timelines: dates as precise as known and captions, MUI's Timeline, newest first, sent as decision 47 says | ✅ | Done 2026-12-08 (decisions 27 to 29, 47, 56 to 58): `timeline.v1` at `/timelines/` with dates, captions, their order and newest first ([Timelines](../../collections.md#timelines)), sent to other servers as decision 47 says ([Posts going out](../../federation.md#posts-going-out)); in the web app, a Timelines tab, Add to timeline, a card's ⋮ with Edit (its date and caption together), Reset and Remove, the cards gliding to their new places, no Arrange, the page on MUI's Timeline (`@mui/lab`), small cards alternating on either side, Oldest first or Newest first on the page |
 | 8. Who can add: the profile's setting, Added by | ✅ | Decisions 26, 60 |
 | 9. Audio albums, audio posts of many recordings | ➡️ | Row 205 (decision 42, made precise by 61) |

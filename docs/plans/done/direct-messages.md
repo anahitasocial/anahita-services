@@ -3,7 +3,7 @@
 Asked for on 2026-11-03: "Considering that there are many
 Mastodon instances out there, shall we build a direct messaging feature?",
 after asking whether Anahita can use Sup (https://getsup.net), a messenger
-for the fediverse from the makers of a photo-sharing server. Its maker answered our
+for the fediverse from the makers of Pixelfed. Its maker answered our
 question from banu.io the same day: "It checks the server on FediDB first,
 does your software have nodeinfo support? If not, that is why." Then the
 user: "we need to list Anahita on FediDB and also I like to run a check with
@@ -563,7 +563,7 @@ cannot read.
 **Left out** by us on 2026-12-24. What its site said that day
 (https://getsup.net/features):
 
-1. **Due in 2027,** from the same makers; open source at version 1, with a
+1. **Due in 2027,** from Pixelfed Inc.; open source at version 1, with a
    Sup Server one can run oneself.
 2. **Signs in** through a server's Mastodon client API: "Mastodon and
    servers compatible with its API, plus Pixelfed and Loops". It checks a

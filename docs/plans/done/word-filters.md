@@ -90,9 +90,9 @@ filters by name, with a + in its header. Each filter has:
    ended, and can be started again.
 6. **Posts**, one by one, added from a post's menu (**Filter this post**)
    into a filter chosen there, for a post the words do not catch. Up to 10
-   per filter, as on other servers.
+   per filter, as on Pixelfed.
 
-Limits, as on other servers, each a constant here:
+Limits, as on Pixelfed, each a constant here:
 
 1. 20 filters a person;
 2. 10 words or phrases a filter;
