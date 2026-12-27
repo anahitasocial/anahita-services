@@ -2,10 +2,10 @@
 
 Asked for by the user on 2026-10-12, once posts from the fediverse were being
 read here: a **Translate** button under a post that is in another language,
-as Mastodon has. Roadmap row 62 of anahita-web: phase 1, measuring, done
-2026-12-26. It takes
+as Mastodon has. Roadmap row 62 of anahita-web: done 2026-12-27, every
+phase. It takes
 the place of the "Translate item" sketched at the end of
-[content-language.md](done/content-language.md).
+[content-language.md](content-language.md).
 
 Settled by the user on 2026-12-20: translation is done on the server, by a
 `translation-service` of its own, in Go, with **Bergamot**, run by the
@@ -219,6 +219,31 @@ What was settled while it was built, 2026-12-26:
    English in 2.0 s the first time, the engine and the pair fetched with
    it; into German through English in 1.6 s; 531 MB held with two pairs.
 
+## Built, phase 4
+
+What was settled while it was built, 2026-12-27:
+
+1. **The answer's fields are the post's,** `title` and `content`, so that a
+   client puts a translation where the post's words were. The kept
+   translations' key has a version, raised with the change, so none in the
+   older shape is read.
+2. **Translate is offered** under a feed's card, a card in a list, a post's
+   page, the light box and a reply, to whoever is signed in, when the
+   post's language and the reader's differ and both are offered here. An
+   article or a topic is translated on its own page, not on its card; a
+   video from elsewhere is not translated. "by DeepL" is said when DeepL
+   made it. Translated descriptions of pictures are in the answer, and not
+   shown yet.
+3. **The recipes take it with the first release that has it,** as they
+   took `curation-service`: they run released images, and this one is in
+   none yet. Every recipe runs Bergamot, café and forum included: their
+   machines have 4 GB, and they run no video.
+4. **The k3d overlay runs Bergamot,** as Docker Compose does.
+5. **Tried on k3d,** 2026-12-27: a French post into English by Bergamot in
+   4.7 s the first time, the engine and the pair fetched with it, into
+   German through English in 2.2 s, and 6 ms once kept; 75 MB of models on
+   the pod's disk.
+
 ## Phases
 
 | Phase | What | Days |
@@ -237,6 +262,6 @@ Language on posts (item 20, done). Nothing else.
 | Item | What | Where it stands |
 | --- | --- | --- |
 | 1 | Measuring Bergamot, and its models' licence | ✅ 2026-12-26: [Measured](#measured-2026-12-26) |
-| 2 | `translation-service`: the request, translations kept, limits, DeepL | ✅ 2026-12-26: [Translating posts](../translation.md) |
-| 3 | Bergamot: the Node helper, models, through English, a post's pieces | ✅ 2026-12-26: [How Bergamot runs](../translation.md#how-bergamot-runs) |
-| 4 | The web app: Translate and Show original; the recipes | ⬜ |
+| 2 | `translation-service`: the request, translations kept, limits, DeepL | ✅ 2026-12-26: [Translating posts](../../translation.md) |
+| 3 | Bergamot: the Node helper, models, through English, a post's pieces | ✅ 2026-12-26: [How Bergamot runs](../../translation.md#how-bergamot-runs) |
+| 4 | The web app: Translate and Show original; the recipes | ✅ 2026-12-27: [Built, phase 4](#built-phase-4); the recipes take it with the first release that has it |

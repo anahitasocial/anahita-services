@@ -148,7 +148,7 @@ func TestANoteIsTranslatedAndKept(t *testing.T) {
 	}
 	var got Translation
 	json.Unmarshal(rec.Body.Bytes(), &got)
-	if got.Body != "BONJOUR @amos" || got.Name != "" || got.Language != "en-CA" || got.From != "fr" ||
+	if got.Content != "BONJOUR @amos" || got.Title != "" || got.Language != "en-CA" || got.From != "fr" ||
 		got.Provider != "deepl" {
 		t.Fatalf("got %+v", got)
 	}
@@ -173,7 +173,7 @@ func TestAPostForSomeIsNotOpen(t *testing.T) {
 	}
 	var got Translation
 	json.Unmarshal(rec.Body.Bytes(), &got)
-	if got.Name != "LE TITRE" || got.Body != "LE TEXTE" {
+	if got.Title != "LE TITRE" || got.Content != "LE TEXTE" {
 		t.Fatalf("got %+v", got)
 	}
 }

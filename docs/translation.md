@@ -10,7 +10,7 @@ command-line client and a mobile app all have it from one request, and a
 translation is made once for everybody who asks for it.
 
 Its routes are in the API reference: [translation-service](api/index.html#translation-service).
-Why it is built this way is in the plan, [Translating posts](plans/translation.md).
+Why it is built this way is in the plan, [Translating posts](plans/done/translation.md).
 
 ## Contents
 
@@ -72,8 +72,8 @@ A translation:
   "language": "en-CA",
   "from": "fr",
   "provider": "deepl",
-  "name": "The title, for an article",
-  "body": "Its words, in Markdown as the post's own are",
+  "title": "The title, for an article",
+  "content": "Its words, in Markdown as the post's own are",
   "alt_texts": [{ "position": 0, "alt_text": "What the first picture shows" }]
 }
 ```
@@ -178,6 +178,13 @@ can run, it answers 404 to both routes, and the web app shows no Translate.
 A server that does not run it at all answers 502 at `/translations`, which
 the web app takes the same way.
 
+The web app asks for the languages once a page load, signed in only, and
+offers Translate under a post, a reply and a feed's card whose language is
+not the reader's and that a provider here can translate. The translation
+takes the post's place, with "Translated from French" under it, "by DeepL"
+when DeepL made it, and Show original. An article or a topic is
+translated on its own page, not in a list.
+
 With Docker Compose, Bergamot runs as it comes; put `DEEPL_API_KEY` in
 `.env` for DeepL too. On Kubernetes, put `TRANSLATION_PROVIDERS` in
 `config.env`, and `DEEPL_API_KEY` in `secrets.env` for DeepL, then apply.
@@ -201,7 +208,7 @@ DeepL. A new pod fetches the models it needs again.
 
 ## What is not built
 
-- **Translate in the web app,** and Bergamot in the recipes (plans, phase
-  4).
+- **Translated descriptions of pictures in the web app.** The answer
+  carries them; the web app shows a post's title and words only.
 - **Models kept in the server's storage,** for a second replica or a new
   pod to share; each fetches its own from Mozilla.

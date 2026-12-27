@@ -40,6 +40,10 @@ var translateLimit = ratelimit.Limit{Max: 20, Window: time.Minute}
 // translated again, for its time of change is in the key.
 const kept = 30 * 24 * time.Hour
 
+// The version of what is kept: a change of the answer's fields is a new
+// one, so that nothing kept in the old form is sent.
+const keptVersion = 2
+
 // titled are the kinds of post whose name is a title somebody wrote. A
 // note's or a photo's is not shown.
 var titled = map[string]bool{
@@ -71,9 +75,9 @@ type Translation struct {
 	// What translated it: `bergamot` or `deepl`, to be said under it.
 	Provider string `json:"provider"`
 	// The title of an article, a topic, a collection or a timeline.
-	Name string `json:"name,omitempty"`
+	Title string `json:"title,omitempty"`
 	// The post's words, in Markdown as the post's own are.
-	Body string `json:"body,omitempty"`
+	Content string `json:"content,omitempty"`
 	// A photo's descriptions of its pictures, by their place in it.
 	AltTexts []AltText `json:"alt_texts,omitempty"`
 }
@@ -127,7 +131,7 @@ func (h *translationsHandler) Translate(c echo.Context) error {
 			"The post is in that language already.")
 	}
 
-	key := fmt.Sprintf("translation:%d:%d:%s", post.ID, post.UpdatedAt.Unix(), to)
+	key := fmt.Sprintf("translation:%d:%d:%d:%s", keptVersion, post.ID, post.UpdatedAt.Unix(), to)
 	if found, ok, _ := h.Cache.Get(key); ok {
 		translation := &Translation{}
 		if json.Unmarshal([]byte(found), translation) == nil {
@@ -206,8 +210,8 @@ func (h *translationsHandler) translate(c echo.Context, post *entities.AnahitaNo
 		at += len(d.Texts)
 	}
 
-	translation.Name = rebuilt[0]
-	translation.Body = rebuilt[1]
+	translation.Title = rebuilt[0]
+	translation.Content = rebuilt[1]
 	for i := range alts {
 		translation.AltTexts = append(translation.AltTexts, AltText{Position: positions[i], AltText: rebuilt[2+i]})
 	}

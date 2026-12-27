@@ -71,7 +71,7 @@ is gathered at the end, [for planning](#not-built).
 | Long-form articles | yes | Articles, and topics |
 | Hashtags | yes | [Hashtags and locations](hashtags.md) |
 | Link previews | yes | [Link previews](link-previews.md) |
-| Translate posts | partly | On the server, by Bergamot, run by the server, and DeepL with a key ([Translating posts](translation.md)); the button in the web app to come ([Translation](plans/translation.md)) |
+| Translate posts | yes | Translate under a post, a reply or a feed's card in another language, by Bergamot, run by the server, and DeepL with a key for public posts ([Translating posts](translation.md)) |
 
 ## Media
 
@@ -222,12 +222,11 @@ Every **no** and **planned** above, gathered for planning.
 
 **Planned,** each with its plan:
 
-1. Translating posts: [Translation](plans/translation.md)
-2. An official mobile app, Anahita Mobile
-3. Deleting old posts automatically: [Deleting old posts](plans/old-posts.md)
-4. Lists of profiles: [Lists](plans/lists.md)
-5. Podcast feeds: [Podcasts](plans/podcasts.md)
-6. Signing in with an organisation's accounts:
+1. An official mobile app, Anahita Mobile
+2. Deleting old posts automatically: [Deleting old posts](plans/old-posts.md)
+3. Lists of profiles: [Lists](plans/lists.md)
+4. Podcast feeds: [Podcasts](plans/podcasts.md)
+5. Signing in with an organisation's accounts:
    [Signing in with an organisation's accounts](plans/organisation-sign-in.md)
 
 **Decided against, or put off, with why:**

@@ -10473,7 +10473,7 @@
             },
             "type": "array"
           },
-          "body": {
+          "content": {
             "description": "The post's words, in Markdown as the post's own are.",
             "type": "string"
           },
@@ -10485,10 +10485,6 @@
             "description": "The language it is in now, as it was asked for.",
             "type": "string"
           },
-          "name": {
-            "description": "The title of an article, a topic, a collection or a timeline.",
-            "type": "string"
-          },
           "post_id": {
             "description": "The post translated.",
             "format": "int64",
@@ -10496,6 +10492,10 @@
           },
           "provider": {
             "description": "What translated it: `bergamot` or `deepl`, to be said under it.",
+            "type": "string"
+          },
+          "title": {
+            "description": "The title of an article, a topic, a collection or a timeline.",
             "type": "string"
           }
         },
