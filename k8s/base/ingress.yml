@@ -7,6 +7,17 @@ metadata:
   annotations:
     # The gateway's own limit, so an upload is not refused one hop earlier.
     nginx.ingress.kubernetes.io/proxy-body-size: 10m
+    # The gateway over mutual TLS (anahita-web roadmap row 248): its
+    # certificate checked against the installation's authority, by the
+    # name gateway, and anahita-grpc-ingress presented (grpc-tls.yml).
+    # The namespace is named: a site in another changes it here.
+    # k8s/components/traefik says the same to Traefik.
+    nginx.ingress.kubernetes.io/backend-protocol: HTTPS
+    nginx.ingress.kubernetes.io/proxy-ssl-secret: anahita/anahita-grpc-ingress
+    nginx.ingress.kubernetes.io/proxy-ssl-verify: "on"
+    nginx.ingress.kubernetes.io/proxy-ssl-name: gateway
+    nginx.ingress.kubernetes.io/proxy-ssl-server-name: "on"
+    nginx.ingress.kubernetes.io/proxy-ssl-protocols: TLSv1.3
 spec:
   ingressClassName: nginx
   rules:
@@ -19,4 +30,4 @@ spec:
               service:
                 name: gateway
                 port:
-                  name: http
+                  name: https

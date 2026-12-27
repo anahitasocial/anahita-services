@@ -15,10 +15,18 @@ services:
       # The web app's origin, the one origin allowed to call the API with
       # the session cookie.
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      # Answered on port 80, with no ingress controller in front of it;
+      # with GRPC_TLS on, it reaches message-service over mutual TLS, as
+      # on a live site (nginx/tls.sh).
+      GATEWAY_TLS: "off"
+      ENV: ${ENV}
+      GRPC_TLS: ${GRPC_TLS:-on}
     volumes:
         - ./nginx/nginx.conf:/etc/nginx/nginx.conf
         - ./nginx/templates:/etc/nginx/templates:ro
         - ./nginx/index.html:/etc/nginx/html/index.html
+        - ./nginx/tls.sh:/docker-entrypoint.d/40-anahita-tls.sh:ro
+        - ./grpc-certs:/run/secrets/grpc:ro
     networks:
       anahita-network:
         ipv4_address: 172.20.1.2

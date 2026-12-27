@@ -15,7 +15,7 @@ spec:
               service:
                 name: gateway
                 port:
-                  name: http
+                  name: https
     - host: auth.localhost
       http:
         paths:
@@ -25,7 +25,7 @@ spec:
               service:
                 name: gateway
                 port:
-                  name: http
+                  name: https
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress

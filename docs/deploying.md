@@ -189,16 +189,23 @@ mutual TLS, described under
 [Internal calls](configuration.md#internal-calls). `k8s/base/grpc-tls.yml`
 sets it up, and there is nothing to configure:
 
-- cert-manager creates an authority for this installation alone, a
-  certificate for each gRPC service, one each for activitypub-service,
-  atproto-service, abuse-report-service and message-service, which also answer the other
-  services' calls on port 8443
-  ([Internal calls](configuration.md#internal-calls)), and one that every
-  other caller presents.
-- Each is valid for 90 days and renewed 30 days before it ends. The services
-  pick up a renewed certificate within a minute or two, without a restart.
-- A pod waits to start until its certificate exists, which takes a few
-  seconds on the first deployment.
+1. cert-manager creates an authority for this installation alone, a
+   certificate for each gRPC service, one each for activitypub-service,
+   atproto-service, abuse-report-service and message-service, which also answer the other
+   services' calls on port 8443
+   ([Internal calls](configuration.md#internal-calls)), and one that every
+   other caller presents.
+2. Two more carry every request over TLS inside the cluster:
+   `anahita-grpc-gateway`, the gateway's, and `anahita-grpc-ingress`, which
+   the ingress controller presents to it. An Ingress names the gateway's
+   port `https`; Traefik learns how to reach it from `k8s/components/traefik`,
+   ingress-nginx from the annotations in `base/ingress.yml`, which name the
+   `anahita` namespace. The gateway reaches message-service over TLS too
+   ([Internal calls](configuration.md#internal-calls)).
+3. Each is valid for 90 days and renewed 30 days before it ends. The services and the gateway
+   pick up a renewed certificate within a minute or two, without a restart.
+4. A pod waits to start until its certificate exists, which takes a few
+   seconds on the first deployment.
 
 To see them: `kubectl --kubeconfig ~/.kube/<your-site>.yaml -n anahita get certificates`.
 
@@ -210,7 +217,10 @@ Any holder of a certificate from the authority may call any gRPC service.
 There is no rule yet about which service may call which.
 
 If a service mesh such as Linkerd already encrypts traffic between pods, set
-`GRPC_TLS=off` in `config.env` and leave this to the mesh.
+`GRPC_TLS=off` in `config.env` and leave this to the mesh. The gateway is
+then reached in plain HTTP too: name its port `http` in your Ingresses, and
+take out the Traefik component's `ServersTransport` and its annotations
+on the gateway's Service.
 
 On a cluster of several machines, encrypt the network between them as a
 whole, for what is not encrypted on its own: the `garage` component, whose
@@ -586,14 +596,14 @@ spec:
               service:
                 name: gateway
                 port:
-                  name: http
+                  name: https
           - path: /signup/confirm
             pathType: Prefix
             backend:
               service:
                 name: gateway
                 port:
-                  name: http
+                  name: https
 ~~~
 
 `/signup` exactly, and `/signup/confirm` with what is under it: not
@@ -741,7 +751,7 @@ Uploads go to the Garage that docker-compose runs, so `make up` first if you
 want them to work. To reach the API, either forward a port:
 
 ~~~sh
-kubectl --context minikube -n anahita port-forward service/gateway 8080:80
+kubectl --context minikube -n ingress-nginx port-forward service/ingress-nginx-controller 8080:80
 curl http://localhost:8080/nodeinfo/2.1
 ~~~
 

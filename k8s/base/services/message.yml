@@ -19,8 +19,14 @@ spec:
         - name: message-service
           image: anahita/message-service
           ports:
+            # /ping alone, for the probes, while GRPC_TLS is on; the API
+            # with it off.
             - name: http
               containerPort: 80
+            # The API, over mutual TLS, for the gateway alone, while
+            # GRPC_TLS is on (anahita-web roadmap row 248).
+            - name: https
+              containerPort: 443
             # The messages somebody reports, for abuse-report-service
             # (servicecalls), never routed by the gateway.
             - name: internal
@@ -225,7 +231,8 @@ spec:
               readOnly: true
       volumes:
         # Its own certificate, from k8s/base/grpc-tls.yml: presented when
-        # it calls a gRPC service, and when it answers on port 8443.
+        # it calls a gRPC service, and when it answers on port 443 (the
+        # gateway) and 8443 (the other services).
         - name: grpc-tls
           secret:
             secretName: anahita-grpc-message
@@ -247,6 +254,9 @@ spec:
     - name: http
       port: 80
       targetPort: http
+    - name: https
+      port: 443
+      targetPort: https
     - name: internal
       port: 8443
       targetPort: internal

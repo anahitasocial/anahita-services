@@ -11,6 +11,7 @@ package server
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"log"
@@ -21,6 +22,7 @@ import (
 	"syscall"
 	"time"
 
+	"anahita-libs/grpctls"
 	an_mw "anahita-libs/middleware"
 	"anahita-libs/validators"
 
@@ -32,6 +34,10 @@ import (
 
 // Port is where an API service is reached, behind the gateway.
 const Port = "80"
+
+// TLSPort is where an API service that RunOverTLS is reached, behind the
+// gateway, while GRPC_TLS is on.
+const TLSPort = "443"
 
 // ShutdownWait is how long requests in flight are given to finish when a
 // service is told to stop.
@@ -109,6 +115,78 @@ func run(e *echo.Echo, address string) {
 	if err := e.Shutdown(wait); err != nil {
 		log.Printf("stopping: %v", err)
 	}
+}
+
+// RunOverTLS is Run for a service whose requests carry what must never
+// cross the cluster's network in the clear: messages (anahita-web roadmap
+// row 248). With GRPC_TLS on, e is served on TLSPort over mutual TLS,
+// with the service's own certificate, to a caller holding one from the
+// installation's authority, which the gateway does
+// (anahita-libs/grpctls); Port then answers /ping alone, for the probes.
+// With GRPC_TLS off, it is Run. It ends the process if a server cannot
+// start.
+func RunOverTLS(e *echo.Echo) {
+	config, err := grpctls.InternalServerConfig()
+	if err != nil {
+		log.Fatalf("TLS: %v", err)
+	}
+	if config == nil {
+		Run(e)
+		return
+	}
+	secure, err := net.Listen("tcp", ":"+TLSPort)
+	if err != nil {
+		log.Fatal(err)
+	}
+	plain, err := net.Listen("tcp", ":"+Port)
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("answering over mutual TLS on :%s; on :%s, /ping alone", TLSPort, Port)
+	ctx, stop := stopping()
+	defer stop()
+	runOverTLS(ctx, e, config, secure, plain)
+}
+
+// runOverTLS serves e over TLS on secure, and /ping on plain, until ctx
+// ends, then stops both gracefully.
+func runOverTLS(ctx context.Context, e *echo.Echo, config *tls.Config, secure, plain net.Listener) {
+	answered := &http.Server{
+		Handler:           e,
+		TLSConfig:         config,
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+	ping := http.NewServeMux()
+	ping.HandleFunc("GET /ping", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("pong"))
+	})
+	probes := &http.Server{Handler: ping, ReadHeaderTimeout: 10 * time.Second}
+
+	failed := make(chan error, 2)
+	go func() {
+		if err := answered.ServeTLS(secure, "", ""); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			failed <- err
+		}
+	}()
+	go func() {
+		if err := probes.Serve(plain); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			failed <- err
+		}
+	}()
+
+	select {
+	case err := <-failed:
+		log.Fatal(err)
+	case <-ctx.Done():
+	}
+
+	log.Printf("stopping: finishing what is in flight, for up to %s", ShutdownWait)
+	wait, cancel := context.WithTimeout(context.Background(), ShutdownWait)
+	defer cancel()
+	if err := answered.Shutdown(wait); err != nil {
+		log.Printf("stopping: %v", err)
+	}
+	_ = probes.Shutdown(wait)
 }
 
 // ServeGRPC serves s on lis until the process is told to stop, then stops

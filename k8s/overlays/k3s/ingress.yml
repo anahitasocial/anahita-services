@@ -26,7 +26,7 @@ spec:
               service:
                 name: gateway
                 port:
-                  name: http
+                  name: https
     - host: auth.example.org
       http:
         paths:
@@ -36,7 +36,7 @@ spec:
               service:
                 name: gateway
                 port:
-                  name: http
+                  name: https
 ---
 # Garage's public name, STORAGE_PUBLIC_ENDPOINT in config.env. Remove this
 # with the garage component.

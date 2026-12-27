@@ -40,6 +40,8 @@ remain enough.
 | Connection | Key agreement | Where it is set |
 | --- | --- | --- |
 | A browser or an app to the server | `X25519MLKEM768`, with Traefik v3 or any ingress built on Go 1.24 or later, or on OpenSSL 3.5 | The ingress controller ([Deploying](deploying.md#what-you-need)) |
+| The ingress controller to the gateway | `X25519MLKEM768`: Traefik (Go) offers it, the gateway's nginx (OpenSSL 3.5) takes it; ingress-nginx as its own OpenSSL offers; each side shows a certificate | `GATEWAY_TLS` ([Internal calls](configuration.md#internal-calls)) |
+| The gateway to message-service | `X25519MLKEM768`, nginx's OpenSSL 3.5 to Go, tried 2026-12-26; each side shows a certificate | `GRPC_TLS` ([Internal calls](configuration.md#internal-calls)) |
 | One service to another, over gRPC | `X25519MLKEM768`, both sides Go; each side shows a certificate | `GRPC_TLS` ([Internal calls](configuration.md#internal-calls)) |
 | The services to RabbitMQ | `X25519MLKEM768`, offered first by RabbitMQ 4.4 on Erlang 29 and OpenSSL 3.5 | `AMQP_TLS` ([TLS to RabbitMQ](configuration.md#tls-to-rabbitmq)) |
 | The services to Valkey | `X25519MLKEM768`, with OpenSSL 3.5 in the `valkey` image; a managed Valkey, as its provider offers | `VALKEY_TLS` ([TLS to Valkey](configuration.md#tls-to-valkey)) |

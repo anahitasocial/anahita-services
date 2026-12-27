@@ -1,0 +1,15 @@
+# How Traefik reaches the gateway: over TLS, the gateway's certificate
+# checked against the installation's authority by the name gateway, and
+# anahita-grpc-ingress presented, for the gateway answers nobody else
+# (k8s/base/grpc-tls.yml; anahita-web roadmap row 248). Its ca.crt is the
+# authority; cert-manager keeps both in step.
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: gateway
+spec:
+  serverName: gateway
+  rootCAs:
+    - secret: anahita-grpc-ingress
+  certificatesSecrets:
+    - anahita-grpc-ingress

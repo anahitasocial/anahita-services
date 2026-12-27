@@ -87,8 +87,9 @@ certificate authority. A caller without one is refused.
 
 | Variable | Used by | Value |
 | --- | --- | --- |
-| `GRPC_TLS` | all | `on` or `off`. Unset means `on`, except with `ENV=dev`. `docker-compose.yml` sets `on` |
-| `GRPC_TLS_DIR` | all | The directory holding `tls.crt`, `tls.key` and `ca.crt`. Default `/run/secrets/grpc` |
+| `GRPC_TLS` | all, and the gateway | `on` or `off`. Unset means `on`, except with `ENV=dev`. `docker-compose.yml` sets `on` |
+| `GRPC_TLS_DIR` | all, and the gateway | The directory holding `tls.crt`, `tls.key` and `ca.crt`. Default `/run/secrets/grpc` |
+| `GATEWAY_TLS` | the gateway | `on` or `off`: whether the ingress controller reaches the gateway over mutual TLS. Unset means as `GRPC_TLS`. `docker-compose.yml` sets `off`, for there is no ingress controller in front of it |
 
 1. **In docker-compose** `scripts/grpc-certs-init.sh` makes a development
    authority and one certificate in `./grpc-certs`, which every service
@@ -134,6 +135,27 @@ from them; and atproto-service, for chats on Bluesky. With
 `GRPC_TLS` off they answer plain HTTP there. Their certificates name them, and the
 development certificate is made again by `scripts/grpc-certs-init.sh` when
 it does not name every service.
+
+**Messages, from the ingress controller to message-service** (anahita-web
+roadmap row 248), go over mutual TLS on both hops inside the cluster, so
+that a message crosses no network in the clear:
+
+1. **The ingress controller to the gateway,** with `GATEWAY_TLS` on: the
+   gateway answers on port 443 alone, to a caller presenting
+   `anahita-grpc-ingress`; Traefik presents it through the
+   `ServersTransport` in `k8s/components/traefik`, ingress-nginx through
+   the Ingress's `proxy-ssl-secret`. Port 80 then answers `/ping` alone,
+   for the probes. Every route goes this way, not only messages.
+2. **The gateway to message-service,** with `GRPC_TLS` on: message-service
+   answers its API on port 443 alone, to a caller with a certificate from
+   the authority; port 80 answers `/ping` alone. docker-compose does
+   this too, so it is tried on every developer's machine.
+
+nginx/tls.sh decides both when the gateway starts, and reloads nginx
+within a minute of a renewed certificate. With either off, an Ingress
+names the gateway's port `http`, and the Traefik component's annotations
+and `ServersTransport` come out: what a service mesh that encrypts the
+cluster's network needs.
 
 A service written in another language joins in by loading the same three
 files in its gRPC library: present `tls.crt` and `tls.key`, trust `ca.crt`,

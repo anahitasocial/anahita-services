@@ -250,6 +250,24 @@ read them:
 What is not sealed: who is in which chat, when each message was written
 and how long it is, a chat's name and its photo.
 
+**On its way, a message is encrypted on every hop,** in transit as at
+rest; not end to end, for the server reads it, as above
+([Internal calls](configuration.md#internal-calls); anahita-web roadmap
+row 248):
+
+| From | To | How |
+| --- | --- | --- |
+| The app | The ingress controller | HTTPS, the server's public certificate |
+| The ingress controller | The gateway | Mutual TLS, the installation's own authority (`GATEWAY_TLS`) |
+| The gateway | message-service | Mutual TLS, the same authority (`GRPC_TLS`); message-service answers nobody else |
+| message-service | MySQL, Valkey, RabbitMQ | TLS ([Configuration](configuration.md#tls-to-mysql)) |
+| message-service | The other services, on port 8443 | Mutual TLS |
+| activitypub-service, atproto-service | Other servers | HTTPS |
+
+Events about chats carry ids alone, never words. With `GRPC_TLS` or
+`GATEWAY_TLS` off, as with a service mesh that encrypts the cluster's
+network itself, the mesh carries this instead.
+
 ## Reading, leaving and deleting
 
 1. **What is unread** is the viewer's alone (`POST

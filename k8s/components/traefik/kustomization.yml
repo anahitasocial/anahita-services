@@ -3,8 +3,17 @@
 #
 # Traefik sets no limit on a request's size; the gateway's own (10 MB, in
 # nginx/nginx.conf) is the one that applies.
+#
+# Traefik reaches the gateway over mutual TLS (anahita-web roadmap row
+# 248): the gateway's Service tells it to, through the ServersTransport in
+# servers-transport.yml, which checks the gateway's certificate against the
+# installation's authority and presents anahita-grpc-ingress. Turning
+# GRPC_TLS off takes these out as well (docs/configuration.md).
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
+
+resources:
+  - servers-transport.yml
 
 patches:
   - target:
@@ -16,3 +25,26 @@ patches:
         value: traefik
       - op: remove
         path: /metadata/annotations/nginx.ingress.kubernetes.io~1proxy-body-size
+      - op: remove
+        path: /metadata/annotations/nginx.ingress.kubernetes.io~1backend-protocol
+      - op: remove
+        path: /metadata/annotations/nginx.ingress.kubernetes.io~1proxy-ssl-secret
+      - op: remove
+        path: /metadata/annotations/nginx.ingress.kubernetes.io~1proxy-ssl-verify
+      - op: remove
+        path: /metadata/annotations/nginx.ingress.kubernetes.io~1proxy-ssl-name
+      - op: remove
+        path: /metadata/annotations/nginx.ingress.kubernetes.io~1proxy-ssl-server-name
+      - op: remove
+        path: /metadata/annotations/nginx.ingress.kubernetes.io~1proxy-ssl-protocols
+  # The transport is named <namespace>-<name>: a site in a namespace
+  # other than anahita changes it here.
+  - target:
+      kind: Service
+      name: gateway
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          traefik.ingress.kubernetes.io/service.serversscheme: https
+          traefik.ingress.kubernetes.io/service.serverstransport: anahita-gateway@kubernetescrd

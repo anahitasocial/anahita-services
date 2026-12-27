@@ -27,8 +27,14 @@ spec:
         - name: gateway
           image: anahita/nginx
           ports:
+            # /ping alone, for the probes, while GATEWAY_TLS is on; every
+            # route with it off.
             - name: http
               containerPort: 80
+            # Every route, over mutual TLS, for the ingress controller
+            # alone, while GATEWAY_TLS is on (anahita-web roadmap row 248).
+            - name: https
+              containerPort: 443
           env:
             # The web app's origin, the one origin allowed to call the API
             # with the session cookie.
@@ -37,12 +43,34 @@ spec:
                 configMapKeyRef:
                   name: anahita-config
                   key: WEB_ORIGIN
+            # Whether it reaches message-service over mutual TLS (GRPC_TLS:
+            # unset means on, except with ENV=dev), and is reached so
+            # (GATEWAY_TLS: unset, as GRPC_TLS), nginx/tls.sh.
+            - name: GATEWAY_TLS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: GATEWAY_TLS
+                  optional: true
+            - name: ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: ENV
+            - name: GRPC_TLS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: GRPC_TLS
+                  optional: true
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: /ping
               port: http
             periodSeconds: 10
           livenessProbe:
-            tcpSocket:
+            httpGet:
+              path: /ping
               port: http
             initialDelaySeconds: 10
             periodSeconds: 30
@@ -50,6 +78,17 @@ spec:
             requests:
               cpu: 25m
               memory: 32Mi
+          volumeMounts:
+            - name: grpc-tls
+              mountPath: /run/secrets/grpc
+              readOnly: true
+      volumes:
+        # Its own certificate, from k8s/base/grpc-tls.yml: presented to
+        # the ingress controller and to message-service. A renewed one is
+        # read within a minute (nginx/tls.sh).
+        - name: grpc-tls
+          secret:
+            secretName: anahita-grpc-gateway
 ---
 apiVersion: v1
 kind: Service
@@ -59,6 +98,11 @@ spec:
   selector:
     app: gateway
   ports:
+    # What an Ingress names while GATEWAY_TLS is on (the default).
+    - name: https
+      port: 443
+      targetPort: https
+    # What it names with GATEWAY_TLS off.
     - name: http
       port: 80
       targetPort: http

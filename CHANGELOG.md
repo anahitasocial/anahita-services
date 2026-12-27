@@ -12,6 +12,25 @@ Releases before v1.0.17 are described on GitHub, under
 
 ## Embryo
 
+### Upgrading
+
+- Every Ingress that leads to the gateway names its port `https`, not
+  `http`: change your own `ingress.yml`, and the sign-up limit's Ingress
+  if you have one, before applying. cert-manager issues two new
+  certificates, `anahita-grpc-gateway` and `anahita-grpc-ingress`, by
+  itself. A site with `GRPC_TLS=off` keeps `http`
+  ([Internal calls](docs/configuration.md#internal-calls)).
+
+### Changed
+
+- Every request is encrypted inside the cluster too: the ingress
+  controller reaches the gateway over mutual TLS, Traefik and
+  ingress-nginx alike, and the gateway reaches message-service so. A
+  message crosses no network in the clear, from the app to the database.
+  message-service answers its API to the gateway alone, on port 443; port
+  80 answers `/ping`. `GATEWAY_TLS` turns off the first hop, for a
+  service mesh.
+
 ### Added
 
 - People in the same chat may be suggested to each other as people to

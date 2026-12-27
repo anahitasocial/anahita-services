@@ -81,6 +81,8 @@ func main() {
 		}
 	}()
 
-	// Served until told to stop, then stopped gracefully.
-	server.Run(e)
+	// Served until told to stop, then stopped gracefully: over mutual TLS,
+	// to the gateway, while GRPC_TLS is on, so that no message crosses the
+	// cluster's network in the clear (anahita-web roadmap row 248).
+	server.RunOverTLS(e)
 }

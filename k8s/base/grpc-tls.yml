@@ -193,9 +193,9 @@ spec:
     name: anahita-grpc
     kind: Issuer
 ---
-# message-service answers on port 8443 abuse-report-service, with the
-# messages somebody reports (anahita-web row 123); and it calls the gRPC
-# services: its certificate serves both ways.
+# message-service answers the gateway on port 443, with every message
+# (anahita-web row 248), and the other services on port 8443 (row 123);
+# and it calls the gRPC services: its certificate serves both ways.
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
@@ -209,6 +209,55 @@ spec:
     - message-service.anahita.svc.cluster.local
   usages:
     - server auth
+    - client auth
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: anahita-grpc
+    kind: Issuer
+---
+# The gateway answers the ingress controller on port 443, and calls
+# message-service: its certificate serves both ways (anahita-web row 248).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: anahita-grpc-gateway
+spec:
+  secretName: anahita-grpc-gateway
+  commonName: gateway
+  dnsNames:
+    - gateway
+    - gateway.anahita.svc
+    - gateway.anahita.svc.cluster.local
+  usages:
+    - server auth
+    - client auth
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: anahita-grpc
+    kind: Issuer
+---
+# What the ingress controller presents to the gateway, Traefik through
+# its ServersTransport (k8s/components/traefik), ingress-nginx through
+# the Ingress's proxy-ssl-secret (base/ingress.yml); and the authority it
+# checks the gateway against, in ca.crt (anahita-web row 248).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: anahita-grpc-ingress
+spec:
+  secretName: anahita-grpc-ingress
+  commonName: anahita-grpc-ingress
+  dnsNames:
+    - anahita-grpc-ingress
+  usages:
     - client auth
   duration: 2160h
   renewBefore: 720h
