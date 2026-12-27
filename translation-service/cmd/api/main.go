@@ -39,6 +39,13 @@ func main() {
 	var list []providers.Provider
 	for _, name := range config.Providers {
 		switch name {
+		case "bergamot":
+			list = append(list, providers.NewBergamot(providers.BergamotSettings{
+				Server:  config.BergamotServer,
+				Dir:     config.BergamotDir,
+				Helper:  config.BergamotHelper,
+				Workers: config.BergamotWorkers,
+			}))
 		case "deepl":
 			list = append(list, providers.NewDeepL(config.DeepLKey, config.DeepLURL))
 		}

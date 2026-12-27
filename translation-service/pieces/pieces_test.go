@@ -72,6 +72,14 @@ func TestWhatATranslatorLosesIsKept(t *testing.T) {
 	}
 }
 
+func TestBergamotsSpacing(t *testing.T) {
+	d := Markdown("Merci @amos pour #Tycho !")
+	got := d.Rebuild([]string{`Thank you <x i="0">0</x> for <x i="1">1</x>!`})
+	if got != "Thank you @amos for #Tycho!" {
+		t.Fatalf("got %q", got)
+	}
+}
+
 func TestSelfClosingAndEntities(t *testing.T) {
 	d := Markdown("Merci @amos")
 	got := d.Rebuild([]string{`Thanks <x i="0"/> &amp; bye &#39;`})

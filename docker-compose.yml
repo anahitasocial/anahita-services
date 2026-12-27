@@ -936,8 +936,8 @@ services:
         ipv4_address: 172.20.1.37
 
 # translation-service - posts translated into the reader's language
-# (docs/translation.md). DeepL with a key, DEEPL_API_KEY in .env; without
-# one it runs and answers 404, and the web app shows no Translate.
+# (docs/translation.md): Bergamot, run here, then DeepL where DEEPL_API_KEY
+# is in .env. The engine and models are kept in translation-models.
   translation-service:
     build:
       context: .
@@ -966,10 +966,12 @@ services:
       OAUTH_ISSUER: ${OAUTH_ISSUER}
       OAUTH_JWKS_URL: ${OAUTH_JWKS_URL:-http://auth-service:80/.well-known/jwks.json}
       # The providers, in the order they are tried, and DeepL's key.
-      TRANSLATION_PROVIDERS: ${TRANSLATION_PROVIDERS:-deepl}
+      TRANSLATION_PROVIDERS: ${TRANSLATION_PROVIDERS:-bergamot,deepl}
       DEEPL_API_KEY: ${DEEPL_API_KEY:-}
+      BERGAMOT_WORKERS: ${BERGAMOT_WORKERS:-1}
     volumes:
       - ./grpc-certs:/run/secrets/grpc:ro
+      - translation-models:/var/lib/translation
     networks:
       anahita-network:
         ipv4_address: 172.20.1.72
@@ -2045,6 +2047,9 @@ networks:
                 - subnet: 11.11.11.0/29
 
 volumes:
+    # translation-service's Bergamot engine and models, fetched from Mozilla
+    # once and kept.
+    translation-models:
     # What the lab's GoToSocial keeps. `make fedi_lab_reset` empties it.
     fedi-lab-gotosocial:
     # What the lab's Pixelfed keeps. `make fedi_lab_pixelfed_reset` empties it.

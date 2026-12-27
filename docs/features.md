@@ -71,7 +71,7 @@ is gathered at the end, [for planning](#not-built).
 | Long-form articles | yes | Articles, and topics |
 | Hashtags | yes | [Hashtags and locations](hashtags.md) |
 | Link previews | yes | [Link previews](link-previews.md) |
-| Translate posts | partly | On the server, by DeepL with a key ([Translating posts](translation.md)); Bergamot, run by the server, and the button in the web app to come ([Translation](plans/translation.md)) |
+| Translate posts | partly | On the server, by Bergamot, run by the server, and DeepL with a key ([Translating posts](translation.md)); the button in the web app to come ([Translation](plans/translation.md)) |
 
 ## Media
 

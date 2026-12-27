@@ -9,7 +9,9 @@
 //	<i>…</i>          italic, *…* (<em> for _…_)
 //	<a i="n">…</a>    a link's words; its address is kept here
 //	<x i="n"></x>     something not to translate, kept here: an address, a
-//	                  mention, a hashtag, code, a picture
+//	                  mention, a hashtag, code, a picture. A provider may
+//	                  put something in it (Bergamot does); what is inside
+//	                  is thrown away
 //	<br>              a line break inside a paragraph
 //
 // What marks a line (a heading's #, a list's -, a quote's >), blank lines and
@@ -367,12 +369,23 @@ func unmark(markup string, kept []string) string {
 	var links []int // the address of each link still open
 
 	pos := 0
+	inside := false // within a placeholder, whose words are thrown away
 	for _, m := range tagPattern.FindAllStringSubmatchIndex(markup, -1) {
-		out.WriteString(html.UnescapeString(markup[pos:m[0]]))
+		if !inside {
+			out.WriteString(html.UnescapeString(markup[pos:m[0]]))
+		}
 		pos = m[1]
 
 		closing := m[2] != m[3]
+		selfClosing := m[8] != m[9]
 		name := strings.ToLower(markup[m[4]:m[5]])
+		if name == "x" && closing {
+			inside = false
+			continue
+		}
+		if inside {
+			continue
+		}
 		attrs := markup[m[6]:m[7]]
 		index := -1
 		if a := indexAttr.FindStringSubmatch(attrs); a != nil {
@@ -382,11 +395,12 @@ func unmark(markup string, kept []string) string {
 		}
 
 		switch {
-		case name == "x" && !closing && index >= 0:
-			if !used[index] {
+		case name == "x" && !closing:
+			if index >= 0 && !used[index] {
 				out.WriteString(kept[index])
 				used[index] = true
 			}
+			inside = !selfClosing
 		case name == "a" && !closing:
 			out.WriteString("[")
 			links = append(links, index)
@@ -410,7 +424,9 @@ func unmark(markup string, kept []string) string {
 			out.WriteString("\n")
 		}
 	}
-	out.WriteString(html.UnescapeString(markup[pos:]))
+	if !inside {
+		out.WriteString(html.UnescapeString(markup[pos:]))
+	}
 
 	for len(links) > 0 {
 		index := links[len(links)-1]

@@ -1,4 +1,4 @@
-# translation-service: Posts translated into the reader's language (docs/translation.md). With no provider set (TRANSLATION_PROVIDERS, and DEEPL_API_KEY for DeepL) it answers 404, and the web app shows no Translate. The gateway names it, so it is always here.
+# translation-service: Posts translated into the reader's language (docs/translation.md): Bergamot, run here, and DeepL with a key. With no provider set (TRANSLATION_PROVIDERS) it answers 404, and the web app shows no Translate. The gateway names it, so it is always here.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -112,6 +112,14 @@ spec:
                   name: anahita-secrets
                   key: DEEPL_API_KEY
                   optional: true
+            # How many Bergamot translations run at once, each about
+            # 600 MB. 1 unless said.
+            - name: BERGAMOT_WORKERS
+              valueFrom:
+                configMapKeyRef:
+                  name: anahita-config
+                  key: BERGAMOT_WORKERS
+                  optional: true
           readinessProbe:
             httpGet:
               path: /ping
@@ -123,15 +131,25 @@ spec:
               port: http
             initialDelaySeconds: 10
             periodSeconds: 30
+          # Bergamot's engine holds about 600 MB with a few pairs in use,
+          # and is started again past 1,000 MB (docs/translation.md).
           resources:
             requests:
               cpu: 25m
-              memory: 32Mi
+              memory: 64Mi
           volumeMounts:
             - name: grpc-tls
               mountPath: /run/secrets/grpc
               readOnly: true
+            # Bergamot's engine and models, fetched from Mozilla when first
+            # needed: about 37 MB for each pair of languages.
+            - name: models
+              mountPath: /var/lib/translation
       volumes:
+        # Kept while the pod lives; a new pod fetches what it needs again.
+        - name: models
+          emptyDir:
+            sizeLimit: 2Gi
         # The certificate this service presents when it calls a gRPC
         # service, from k8s/base/grpc-tls.yml.
         - name: grpc-tls

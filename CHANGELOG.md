@@ -16,9 +16,10 @@ Releases before v1.0.17 are described on GitHub, under
 
 - translation-service: a post, a title and a photo's descriptions
   translated into the reader's language with `POST /translations`, by
-  DeepL with a key (`TRANSLATION_PROVIDERS`, `DEEPL_API_KEY`). DeepL is
-  given only what anybody may read; a translation is kept 30 days. With
-  no provider it answers 404 ([Translating posts](docs/translation.md)).
+  Bergamot, Mozilla's engine run by the server with no key, and by DeepL
+  with one (`TRANSLATION_PROVIDERS`, `DEEPL_API_KEY`). DeepL is given only
+  what anybody may read; a translation is kept 30 days. With no provider
+  it answers 404 ([Translating posts](docs/translation.md)).
 
 ## v1.23.0 Birth, 2026-12-26
 

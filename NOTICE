@@ -20,3 +20,10 @@ auth-service/screening/disposable_email_domains.txt is the
 disposable-email-domains list
 (https://github.com/disposable-email-domains/disposable-email-domains),
 dedicated to the public domain under CC0 1.0.
+
+translation-service/bergamot/bergamot-translator.js is Mozilla's, from
+Firefox (toolkit/components/translations), generated from the
+mozilla/translations repository, under the Mozilla Public License 2.0
+(MPL-2.0; see translation-service/bergamot/LICENSE.bergamot). It is not
+changed. The engine it loads, and the models, are fetched by each server
+from Mozilla and are under the same licence.

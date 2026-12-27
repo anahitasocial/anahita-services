@@ -1,7 +1,7 @@
 # Translating posts
 
-Stays on this server, but for a public post sent to DeepL where the server
-uses it.
+Stays on this server, with Bergamot; a public post may be sent to DeepL
+where the server uses it.
 
 A post in another language can be read in the reader's own: its words, the
 title of an article, a topic, a collection or a timeline, and a photo's
@@ -19,19 +19,23 @@ Why it is built this way is in the plan, [Translating posts](plans/translation.m
 3. [Endpoints](#endpoints)
 4. [A post's own words only](#a-posts-own-words-only)
 5. [Kept, and limited](#kept-and-limited)
-6. [Settings](#settings)
-7. [Running it, and not running it](#running-it-and-not-running-it)
-8. [Where the code is](#where-the-code-is)
-9. [What is not built](#what-is-not-built)
+6. [How Bergamot runs](#how-bergamot-runs)
+7. [Settings](#settings)
+8. [Running it, and not running it](#running-it-and-not-running-it)
+9. [Where the code is](#where-the-code-is)
+10. [What is not built](#what-is-not-built)
 
 ## Providers
 
 | Provider | What it is | Runs on this server |
 | --- | --- | --- |
-| `deepl` | DeepL, a company in Germany, with a key from it. A free key and a paid one both work; the key says which, by `:fx` at its end | No |
-| `bergamot` | The engine of Firefox's translations, with Mozilla's models. Not built yet: [What is not built](#what-is-not-built) | Yes |
+| `bergamot` | The engine of Firefox's translations, with Mozilla's models, fetched from Mozilla the first time each pair of languages is asked for. No key, and nothing leaves the server: [How Bergamot runs](#how-bergamot-runs) | Yes |
+| `deepl` | DeepL, a company in Germany, with a key from it. Better translations, and languages Mozilla has no model for. A free key and a paid one both work; the key says which, by `:fx` at its end | No |
 
-`TRANSLATION_PROVIDERS` names them in the order they are tried. The next is
+`TRANSLATION_PROVIDERS` names them in the order they are tried:
+`bergamot,deepl` translates here, and with DeepL what Bergamot cannot;
+`deepl,bergamot` with DeepL first, and here when DeepL is out of quota or
+the post is not open to everybody. The next is
 tried when one does not have the two languages, has used up its quota, has
 had too many requests, or cannot be reached. The answer says which one
 translated, for the app to say under the translation.
@@ -106,7 +110,9 @@ put back together from the answer (`translation-service/pieces`):
   in it.
 
 Something kept aside that a provider loses is put at the end of its line,
-so that no address or mention goes missing.
+so that no address or mention goes missing. Bergamot puts tags back by
+lining up the words of the two languages, and may end a link or bold a
+word early, more often through English.
 
 ## Kept, and limited
 
@@ -118,15 +124,44 @@ so that no address or mention goes missing.
 - **Every field of a post in one call** to the provider, up to 50 texts in
   each request to DeepL.
 
+## How Bergamot runs
+
+Bergamot is C++, built by Mozilla as WebAssembly for Firefox. A small Node
+helper in the service's image runs it (`translation-service/bergamot`):
+
+1. **The engine and the models are fetched** from Mozilla's Remote
+   Settings (`translations-wasm-v2` and `translations-models-v2`) the first
+   time they are needed, checked against the hashes Mozilla lists, packed
+   and unpacked, and kept in `BERGAMOT_DIR`. A pair is about 25 MB to
+   fetch and 37 MB kept. The larger model of each pair (`base-memory`) is
+   chosen where there are two.
+2. **Through English** where there is no model between two languages:
+   French into German is French into English, then English into German,
+   in one call.
+3. **One translation at a time** for each worker (`BERGAMOT_WORKERS`).
+   One holds about 600 MB with a few pairs in use, and its memory only
+   grows: the helper is started again after 15 minutes unused, or once it
+   holds 1,000 MB. The models load again from disk in a tenth of a second.
+4. **How long it takes,** measured on a laptop with two processors: a post
+   in a quarter of a second, an article of 400 words in under two seconds,
+   and the first of a pair a second more while it is fetched. A server's
+   processors may take twice that.
+
+What it does not have, or a post that has no pair through English, goes to
+the next provider. Its languages are in `GET /translations/languages`.
+
 ## Settings
 
 Read by `translation-service` alone.
 
 | Variable | What it does | Default |
 | --- | --- | --- |
-| `TRANSLATION_PROVIDERS` | The providers, in the order they are tried, separated by commas: `deepl` | Empty: none. `deepl` in `docker-compose.yml` |
+| `TRANSLATION_PROVIDERS` | The providers, in the order they are tried, separated by commas: `bergamot`, `deepl` | Empty: none. `bergamot,deepl` in `docker-compose.yml` |
 | `DEEPL_API_KEY` | DeepL's key, from a secret. Without it DeepL is left out, and the log says so | Empty |
 | `DEEPL_URL` | Another address for DeepL's API, for a test | The one the key says |
+| `BERGAMOT_WORKERS` | How many Bergamot translations run at once, each about 600 MB | 1 |
+| `BERGAMOT_DIR` | Where the engine and the models are kept | `/var/lib/translation`: a volume in `docker-compose.yml`, an `emptyDir` on Kubernetes |
+| `BERGAMOT_MODELS_URL` | Mozilla's Remote Settings, where the engine and the models are listed | `https://firefox.settings.services.mozilla.com/v1` |
 
 It also reads the shared settings: `SECURE_COOKIE_KEY`, `VALKEY_*`,
 `GRAPH_SERVICE_ADDR`, `OAUTH_ISSUER`, `OAUTH_JWKS_URL`, `GRPC_TLS` and
@@ -143,12 +178,14 @@ can run, it answers 404 to both routes, and the web app shows no Translate.
 A server that does not run it at all answers 502 at `/translations`, which
 the web app takes the same way.
 
-With Docker Compose, put `DEEPL_API_KEY` in `.env`. On Kubernetes, put
-`TRANSLATION_PROVIDERS` in `config.env` and `DEEPL_API_KEY` in
-`secrets.env`, then apply.
+With Docker Compose, Bergamot runs as it comes; put `DEEPL_API_KEY` in
+`.env` for DeepL too. On Kubernetes, put `TRANSLATION_PROVIDERS` in
+`config.env`, and `DEEPL_API_KEY` in `secrets.env` for DeepL, then apply.
+Give the node room for Bergamot's memory, about 700 MB.
 
-It needs no database and no queue; it reads posts from the graph, and keeps
-translations in Valkey.
+It needs no database and no queue; it reads posts from the graph, keeps
+translations in Valkey, and goes out to Mozilla for Bergamot's files and to
+DeepL. A new pod fetches the models it needs again.
 
 ## Where the code is
 
@@ -157,11 +194,14 @@ translations in Valkey.
 | The two routes | `translation-service/cmd/api/handlers/translations.go` |
 | Providers, the order they are tried, and what they offer | `translation-service/providers/provider.go` |
 | DeepL | `translation-service/providers/deepl.go` |
+| Bergamot: the catalogue, the files kept, the helpers | `translation-service/providers/bergamot.go` |
+| The Node helper, and Mozilla's engine glue (MPL-2.0) | `translation-service/bergamot/` |
 | A post taken apart and put back | `translation-service/pieces/pieces.go` |
 | Settings | `translation-service/config/config.go` |
 
 ## What is not built
 
-- **Bergamot,** run by this server, with no key: the recipes' default once
-  it is built (plans, phase 3).
-- **Translate in the web app,** and the recipes (plans, phase 4).
+- **Translate in the web app,** and Bergamot in the recipes (plans, phase
+  4).
+- **Models kept in the server's storage,** for a second replica or a new
+  pod to share; each fetches its own from Mozilla.

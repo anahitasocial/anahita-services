@@ -6,14 +6,14 @@ import (
 	"log"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 
 	"anahita-libs/settings"
 )
 
-// The providers that may be named in TRANSLATION_PROVIDERS. Bergamot is
-// added with its Node helper (plans/translation.md, phase 3).
-var known = []string{"deepl"}
+// The providers that may be named in TRANSLATION_PROVIDERS.
+var known = []string{"bergamot", "deepl"}
 
 type Config struct {
 	settings.Common
@@ -27,6 +27,13 @@ type Config struct {
 	// Unset, the one the key says.
 	DeepLURL string
 
+	// Bergamot's settings: BERGAMOT_MODELS_URL, BERGAMOT_DIR,
+	// BERGAMOT_WORKERS, and BERGAMOT_HELPER, where the helper's script is.
+	BergamotServer  string
+	BergamotDir     string
+	BergamotWorkers int
+	BergamotHelper  string
+
 	DomainName string
 }
 
@@ -36,7 +43,15 @@ func NewConfig() *Config {
 		DeepLKey: strings.TrimSpace(os.Getenv("DEEPL_API_KEY")),
 		DeepLURL: strings.TrimSpace(os.Getenv("DEEPL_URL")),
 
+		BergamotServer:  strings.TrimSpace(os.Getenv("BERGAMOT_MODELS_URL")),
+		BergamotDir:     orDefault(os.Getenv("BERGAMOT_DIR"), "/var/lib/translation"),
+		BergamotWorkers: 1,
+		BergamotHelper:  orDefault(os.Getenv("BERGAMOT_HELPER"), "/app/bergamot/helper.js"),
+
 		DomainName: os.Getenv("DOMAIN_NAME"),
+	}
+	if n, err := strconv.Atoi(os.Getenv("BERGAMOT_WORKERS")); err == nil && n > 0 {
+		config.BergamotWorkers = n
 	}
 	for _, name := range strings.Split(os.Getenv("TRANSLATION_PROVIDERS"), ",") {
 		name = strings.ToLower(strings.TrimSpace(name))
@@ -79,4 +94,11 @@ func (config *Config) Validate() error {
 
 func (config *Config) GetDomainName() string {
 	return config.DomainName
+}
+
+func orDefault(value, otherwise string) string {
+	if value = strings.TrimSpace(value); value != "" {
+		return value
+	}
+	return otherwise
 }

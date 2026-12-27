@@ -194,6 +194,31 @@ What was settled while it was built, 2026-12-26:
    it, and nginx does not start with a name it cannot find. With no
    provider it answers 404, so a server that sets nothing loses nothing.
 
+## Built, phase 3
+
+What was settled while it was built, 2026-12-26:
+
+1. **Mozilla's own glue,** `bergamot-translator.js` from Firefox's
+   source, the same file Pixelfed carries, unchanged, with its MPL-2.0
+   licence in the image and in `NOTICE`. The engine is fetched like the
+   models, from `translations-wasm-v2`, major version 4.
+2. **Placeholders filled for Bergamot alone,** `<x i="0">0</x>`: in HTML,
+   Bergamot moved the spaces around an empty one ("you  <x></x>for"), and
+   DeepL put a filled one in quotation marks. Package pieces makes them
+   empty, and the Bergamot provider fills them. Through English, Bergamot
+   may put a link's end a word early (`[das](…) Programm`): it lines words
+   up between the languages, and does not always find the right one.
+3. **Models on the service's own disk,** a volume with Docker Compose and
+   an `emptyDir` on Kubernetes, not the server's storage: a pair is 25 MB
+   from Mozilla's CDN, and a new pod fetches what it needs again. Sharing
+   them through storage is left for when somebody runs more than one
+   replica.
+4. **No setting for the helper's memory:** it starts again after 15
+   minutes unused or past 1,000 MB, constants in `providers/bergamot.go`.
+5. **Measured on the development stack** (Docker on a Mac): a post into
+   English in 2.0 s the first time, the engine and the pair fetched with
+   it; into German through English in 1.6 s; 531 MB held with two pairs.
+
 ## Phases
 
 | Phase | What | Days |
@@ -213,5 +238,5 @@ Language on posts (item 20, done). Nothing else.
 | --- | --- | --- |
 | 1 | Measuring Bergamot, and its models' licence | ✅ 2026-12-26: [Measured](#measured-2026-12-26) |
 | 2 | `translation-service`: the request, translations kept, limits, DeepL | ✅ 2026-12-26: [Translating posts](../translation.md) |
-| 3 | Bergamot: the Node helper, models, through English, a post's pieces | ⬜ |
+| 3 | Bergamot: the Node helper, models, through English, a post's pieces | ✅ 2026-12-26: [How Bergamot runs](../translation.md#how-bergamot-runs) |
 | 4 | The web app: Translate and Show original; the recipes | ⬜ |

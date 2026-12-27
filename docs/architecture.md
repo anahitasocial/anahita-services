@@ -67,7 +67,7 @@ react. Event names are versioned constants in `anahita-libs/event`, shaped
 | `identity-image-service` | 8096 | — | The avatars and covers of profiles and posts; see [Naming images](#naming-images) |
 | `feed-service` | 8098 | 50059 | Feeds and reposts |
 | `recommendation-service` | 8100 | | Suggestions of who to follow. Optional |
-| `translation-service` | 8109 | — | Posts translated into the reader's language, by DeepL with a key. Keeps translations in Valkey. Optional: with no provider it answers 404. See [Translating posts](translation.md) |
+| `translation-service` | 8109 | — | Posts translated into the reader's language, by Bergamot, Mozilla's engine run here through a Node helper, and DeepL with a key. Keeps translations in Valkey. Optional: with no provider it answers 404. See [Translating posts](translation.md) |
 | `link-preview-service` | 8101 | — | Fetches the page a link points to and keeps its title and picture, for the card on a note. The only service that connects to addresses people type. Optional. See [Link previews](link-previews.md) |
 | `syndication-service` | 8107 | — | A channel's website feed: finds it, checks its domain's proof, connects and disconnects it; takes WebSub hubs' calls. Goes only to public addresses. Optional. See [Channels](channels.md#its-feed) |
 | `syndication-worker` | — | — | Reads every channel's feed and posts what is new; looks at every proof again daily. Answers no requests |
