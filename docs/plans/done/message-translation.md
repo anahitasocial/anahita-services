@@ -63,12 +63,17 @@ translates a message because it can open it; one it cannot read it can
 neither tell the language of nor translate. Those chats are translated on
 the reader's own device, and the server never offers to:
 
-1. **On the device:** the message is opened there anyway. Bergamot run on
-   the device, or the system's own translator, Apple's Translation
-   framework or Google's ML Kit, both offline. The words never leave it.
-2. **Its language told there too,** by the system's own (Apple's
-   NaturalLanguage, ML Kit's language identification). The server sends no
-   `language` for such a message, for it would have to read it.
+1. **On the device, with Bergamot** (the user, 2026-12-27): the message is
+   opened there anyway, and the words never leave it. The same engine and
+   models as translation-service, so a message reads the same translated
+   in an encrypted chat as in any other. In the mobile app (row 138), as
+   WebAssembly in its web view or as a native plugin of Mozilla's C++
+   engine, chosen by measuring on a real phone: the engine held about
+   600 MB on the server with a few pairs loaded.
+2. **Its language told there too,** on the device: the system's own
+   (Apple's NaturalLanguage, ML Kit's language identification), or a
+   detector shipped with the app. The server sends no `language` for such
+   a message, for it would have to read it.
 3. **The models' fetching tells which languages somebody reads:** the
    common ones come with the app, or are fetched from this server with no
    account named.
