@@ -2,7 +2,8 @@
 
 Asked for by the user on 2026-10-12, once posts from the fediverse were being
 read here: a **Translate** button under a post that is in another language,
-as Mastodon has. Planned, not built: roadmap row 62 of anahita-web. It takes
+as Mastodon has. Roadmap row 62 of anahita-web: phase 1, measuring, done
+2026-12-26. It takes
 the place of the "Translate item" sketched at the end of
 [content-language.md](done/content-language.md).
 
@@ -118,15 +119,50 @@ taken with credit.
 | `TRANSLATION_PROVIDERS` | The providers to use, in the order they are tried: `bergamot`, `deepl`, or both separated by a comma | `bergamot` in the recipes; empty, no translation, otherwise |
 | `DEEPL_API_KEY` | The DeepL key, from a secret. A free key and a paid one both work: the key says which | empty |
 | `BERGAMOT_MODELS_URL` | Where Mozilla's list of models is read | Mozilla's |
-| `BERGAMOT_WORKERS` | How many translations run at once | to be measured |
+| `BERGAMOT_WORKERS` | How many translations run at once, each an engine of its own, about 600 MB | 1 |
 
-## First, before the rest is built
+## Measured, 2026-12-26
 
-1. **Measure** Bergamot's memory for one, three and six pairs, and its
-   speed on a post and on an article, on a machine the size of banu.io's.
-   What it comes to decides `BERGAMOT_WORKERS`, how long a model is kept,
-   and whether the smallest recipes run it.
-2. **Check the licence** of Mozilla's models, and say it in the docs.
+Phase 1, before the rest is built. Mozilla's engine (`bergamot-translator`
+v0.6.0, from Remote Settings' `translations-wasm-v2`) and models
+(`translations-models-v2`, the `base-memory` kind), run by Node 22 in a
+Linux container held to 2 processors and 1 GB, as banu.io's machine has 2
+(arm64, 8 GB). The texts were written for it: a post of 252 characters and
+an article of 431 words, in French.
+
+| What | Measured |
+| --- | --- |
+| The catalogue | 115 pairs: 57 languages from English, 58 into it; two others go through English |
+| A pair | About 25 MB to fetch, 37 MB unpacked (model 32 MB, lexicon, vocabulary) |
+| Memory, the engine alone | 62 MB |
+| Memory, pairs loaded and not yet used | 125 MB for one, 240 MB for three, 327 MB for six |
+| Memory, pairs used | 287 MB after a post with one pair; 364 MB after an article; 489 MB with two pairs used, 583 MB with three; 599 MB after 20 more articles. It levels off, and never comes back down: WebAssembly's memory only grows |
+| A post | 0.12 s; through English (French to German) 0.21 s |
+| An article of 431 words | 1.6 s |
+| Loading a pair | 0.1 s |
+| Quality | Good: "The neighborhood library opens its doors on Saturday for a day dedicated to old cards" (*cartes*, here maps), and good German through English |
+
+The processors were a Mac's; banu.io's Graviton cores are slower, perhaps by
+half, so a post there is near a quarter of a second and a long article a few
+seconds. One engine translates one text at a time, on one processor.
+
+What follows from it:
+
+1. **`BERGAMOT_WORKERS` is 1** unless said: each worker is an engine of its
+   own and as much memory again. A queue is enough, since a post is
+   translated once for everybody.
+2. **Memory is let go by restarting the helper,** not by dropping a model:
+   the helper starts again after a while unused, or past a size, and the
+   models it keeps on disk load again in a tenth of a second.
+3. **About 700 MB** for the service at most, with a few pairs in use. banu.io
+   has room for it. A recipe for the smallest machines (café, forum) may
+   leave it off; to settle with the recipes, in phase 4.
+4. **The licence:** the engine and the models are both MPL-2.0, checked in
+   their records and in the models' repository
+   (`mozilla/firefox-translations-models`, archived in 2025: the models are
+   now delivered through Remote Settings). MPL-2.0 is file by file, and
+   goes with AGPL-3.0: the image carries the engine's JavaScript with its
+   licence; the models are fetched by each server, not shipped.
 
 ## To decide when it is built
 
@@ -147,3 +183,12 @@ taken with credit.
 ## Depends on
 
 Language on posts (item 20, done). Nothing else.
+
+## Status
+
+| Item | What | Where it stands |
+| --- | --- | --- |
+| 1 | Measuring Bergamot, and its models' licence | ✅ 2026-12-26: [Measured](#measured-2026-12-26) |
+| 2 | `translation-service`: the request, translations kept, limits, DeepL | ⬜ |
+| 3 | Bergamot: the Node helper, models, through English, a post's pieces | ⬜ |
+| 4 | The web app: Translate and Show original; the recipes | ⬜ |
