@@ -51,9 +51,15 @@ The current catalog: `openid`, `profile`, `email`, `offline_access`,
 `notifications:read`, `notifications:write`, `taxonomy:write`,
 `account:read`, `account:write`, `messages:read`, `messages:write`,
 `oauth:read`, `oauth:write`. message-service checks its two on every
-route: a token without them is answered 403 `insufficient_scope`, and
-somebody signed in before they were added signs in once more
+route: a token without them is answered 403 `insufficient_scope`
 ([Messages](messages.md)).
+
+**A scope added to Anahita's own apps reaches people at their next
+refresh,** within 15 minutes, with no signing in again: a refresh by a
+client that skips the consent screen (first-party with `skip_consent`)
+gives the client's scopes as they are now, less what the person may not
+hold. Any other client's refreshed token keeps what it was given
+([Staying signed in](signing-in.md#staying-signed-in)).
 
 **A moved account's tokens** are minted without `media:write`,
 `likes:write`, `socialgraph:write`, `taxonomy:write` and `messages:write`

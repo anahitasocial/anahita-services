@@ -220,6 +220,15 @@ others wait for it, up to two seconds, and take up the new access token. A
 session is ended only when its refresh token is over: spent, revoked, expired,
 unknown, or its account refused.
 
+**A renewed pair carries the app's scopes as they are now,** for Anahita's
+own apps, the ones that skip the consent screen (first-party with
+`skip_consent`: anahita-web and anahita-mobile): the client's scopes, less
+what the person may not hold, as signing in gives them. A release that adds
+a scope reaches everybody within 15 minutes, with nobody signing in again;
+and somebody who is no longer an administrator loses the administrators'
+scopes at the same renewal. Any other app's pair keeps the scopes the
+person agreed to: nobody agreed to more (anahita-web roadmap row 249).
+
 What the session holds, in its cookie or in Valkey, is sealed with
 `SECURE_COOKIE_KEY` by AES-GCM: it cannot be read, and one changed by so much
 as a bit is refused and taken as no session at all, so its holder signs in

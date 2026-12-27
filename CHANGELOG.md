@@ -23,6 +23,13 @@ Releases before v1.0.17 are described on GitHub, under
 
 ### Changed
 
+- A scope a release adds to Anahita's own apps reaches people at their
+  next refresh, within 15 minutes, with no signing in again: anahita-web
+  and anahita-mobile, which skip the consent screen, are given their
+  scopes as they are now each time a token is renewed, less what the
+  person may not hold. Any other app keeps the scopes the person agreed
+  to. Somebody who is no longer an administrator loses the
+  administrators' scopes at the same renewal.
 - Every request is encrypted inside the cluster too: the ingress
   controller reaches the gateway over mutual TLS, Traefik and
   ingress-nginx alike, and the gateway reaches message-service so. A

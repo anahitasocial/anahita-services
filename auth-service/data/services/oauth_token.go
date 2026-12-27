@@ -160,8 +160,9 @@ func (s *OAuthService) IssueClientAccessToken(
 // gets ErrRefreshTokenRaced — not reuse, because cascading would revoke the
 // pair the winner just issued to a user who did nothing wrong.
 //
-// If requestedScopes is non-empty, it must be a subset of the original
-// grant.
+// The new pair's scopes are the old token's, but for Anahita's own apps:
+// see refreshedScopes. If requestedScopes is non-empty, it must be a
+// subset of those.
 func (s *OAuthService) RefreshTokenPair(
 	ctx context.Context,
 	refreshPlaintext string,
@@ -217,15 +218,6 @@ func (s *OAuthService) RefreshTokenPair(
 		return nil, errors.New("refresh token does not belong to this client")
 	}
 
-	grantedScopes := stored.Scopes
-	if requestedScopes != "" {
-		narrowed, err := NarrowScopes(stored.Scopes, requestedScopes)
-		if err != nil {
-			return nil, err
-		}
-		grantedScopes = narrowed
-	}
-
 	user, err := s.Repos.Users.ReadByID(stored.UserID)
 	if err != nil {
 		return nil, fmt.Errorf("resolve person: %w", err)
@@ -235,6 +227,15 @@ func (s *OAuthService) RefreshTokenPair(
 	// refreshAdmitsAccount for why it is refused rather than revoked.
 	if err := refreshAdmitsAccount(user); err != nil {
 		return nil, err
+	}
+
+	grantedScopes := s.refreshedScopes(stored, client, user)
+	if requestedScopes != "" {
+		narrowed, err := NarrowScopes(grantedScopes, requestedScopes)
+		if err != nil {
+			return nil, err
+		}
+		grantedScopes = narrowed
 	}
 
 	// Claim the old token. This is the serialization point for the whole
@@ -359,6 +360,27 @@ func refreshAdmitsAccount(user *entities.User) error {
 // hash, and returns both the plaintext (for the response) and the
 // persisted entity (for callers that want metadata, including the
 // BIGINT id needed for the refresh_token_id claim).
+// refreshedScopes is what a refreshed pair carries (anahita-web roadmap
+// row 249). An app of Anahita's own, which skips the consent screen
+// (first-party with SkipConsent, as anahita-web and anahita-mobile are),
+// gets its scopes as they are now, as signing in would give them: the
+// client's, less what the person may not hold. So a release that adds a
+// scope reaches everybody at their next refresh, and a person who is no
+// longer an administrator loses its scopes there too. Any other app keeps
+// what it was given, for that is what the person agreed to, and nobody
+// agreed to more. An own app whose client allows the person nothing keeps
+// what it had: a client row emptied by mistake signs nobody out.
+func (s *OAuthService) refreshedScopes(stored *entities.OAuthRefreshToken, client *entities.OAuthClient, user *entities.User) string {
+	if !client.FirstParty || !client.SkipConsent {
+		return stored.Scopes
+	}
+	current := s.AvailableScopesForConsent(client, user)
+	if len(current) == 0 {
+		return stored.Scopes
+	}
+	return strings.Join(current, " ")
+}
+
 func (s *OAuthService) persistRefreshToken(
 	userID int64,
 	clientID string,
