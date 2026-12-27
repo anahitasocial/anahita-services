@@ -15,9 +15,11 @@ Releases before v1.0.17 are described on GitHub, under
 ### Fixed
 
 - A post that goes to other servers says how many like it and how many
-  have reposted it, as its `likes` and `shares`, counts only, so Mastodon
-  shows the likes and reposts made here, and not only its own. Each is
-  also at `/ap/notes/{uuid}/likes` and `/shares`.
+  have reposted it, as its `likes` and `shares`, counts only, never who.
+  Other servers can now show the likes and reposts made here, and not only
+  their own. Each is also at `/ap/notes/{uuid}/likes` and `/shares`.
+- Other servers read these counts when they are sent a post or a change to
+  it. A post sent before this release shows them there once it is edited.
 
 ## v1.26.0 Birth, 2026-12-26
 
