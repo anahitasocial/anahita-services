@@ -112,10 +112,7 @@ func (h *mediumHandler) AddThread(ctx context.Context, req *graphpb.MediumThread
 	var made []*entities.AnahitaNode
 	var err error
 	if req.Flat {
-		if len(files) > 0 {
-			return nil, status.Error(codes.InvalidArgument, "a flat thread has no images")
-		}
-		made, err = h.env.Repos.Nodes.AddFlatThread(parent, parts)
+		made, err = h.env.Repos.Nodes.AddFlatThread(parent, parts, files)
 	} else {
 		made, err = h.env.Repos.Nodes.AddThread(parent, parts, files)
 	}

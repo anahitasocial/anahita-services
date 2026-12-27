@@ -149,3 +149,38 @@ func TestAThreadsPicturesAreMadeWithIt(t *testing.T) {
 		t.Errorf("%d parts left behind, upload kept: %v", left, uploads == 1)
 	}
 }
+
+// A chat's messages kept in a group (anahita-web roadmap row 250): a flat
+// thread, every part answering the first, a part with photos holding them,
+// stored already and named by message-service, with no uploads.
+func TestAFlatThreadsPicturesAreMadeWithIt(t *testing.T) {
+	db := accessTestDB(t)
+	seedRepliesFixture(t, db)
+	repo := NewNodesRepo(db)
+
+	photoPart := threadPart("Thread test kept photos")
+	photoPart.Type = "node.medium.photo-service.photo.v1"
+	photoPart.Service = "photo-service"
+	files := map[int]PartFiles{2: {Files: []*entities.PhotoFile{
+		{Filename: "thread-test-flat-a.jpg", Mimetype: "image/jpeg", Width: 2048, Height: 1365, AltText: "The docks on Tycho"},
+		{Filename: "thread-test-flat-b.png", Mimetype: "image/png", Width: 640, Height: 640},
+	}}}
+	made, err := repo.AddFlatThread(nil, []*entities.AnahitaNode{threadPart("Thread test kept first"), threadPart("Thread test kept words"), photoPart}, files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		for _, part := range made {
+			db.Exec(`DELETE FROM photo_files WHERE node_id = ?`, part.ID)
+			db.Exec(`DELETE FROM nodes WHERE id = ?`, part.ID)
+		}
+	})
+	if made[1].ParentID != made[0].ID || made[2].ParentID != made[0].ID || made[2].RootID != made[0].ID {
+		t.Errorf("not flat: parents %d, %d; root %d", made[1].ParentID, made[2].ParentID, made[2].RootID)
+	}
+	var count int
+	var filename, alt string
+	if err := db.QueryRow(`SELECT COUNT(*), MIN(n.filename), MAX(f.alt_text) FROM nodes n JOIN photo_files f ON f.node_id = n.id WHERE n.id = ?`, made[2].ID).Scan(&count, &filename, &alt); err != nil || count != 2 || filename != "thread-test-flat-a.jpg" || alt != "The docks on Tycho" {
+		t.Errorf("the part's pictures: %d, %q, %q (err %v)", count, filename, alt, err)
+	}
+}

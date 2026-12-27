@@ -177,8 +177,15 @@ until then, and is nothing in the graph
    encrypted, and whoever follows the group later reads them too; the chat
    says so when it is asked. A shared post is kept as its address on this
    server, on a line of its own after the words: the topic shows it as the
-   post's card, and a reply as a link. Notices, and the messages of anybody
-   who took theirs out or left, are not kept. The topic is its followers' alone and answered by nobody: who may
+   post's card, and a reply as a link. A message with photos is a photo
+   post, its author's reply with pictures, its photos no longer encrypted:
+   each size is opened and stored where photo-service keeps a post's, as
+   photo-service would have made it, with its description. The topic holds
+   no pictures, so the photos of a first message are a reply of its
+   author's just under it. On a server that offers no photo posts
+   (`instance.json`), the words are kept and the photos go with the chat.
+   Notices, and the messages of anybody who took theirs out or left, are
+   not kept. The topic is its followers' alone and answered by nobody: who may
    see it, open replies or reply cannot be changed, by anybody (403,
    `kept_for_its_followers`). The graph writes up to 500 at a time, all or
    none (`MediaGRPC.AddArchive`), and tells nobody; if a part cannot be
@@ -210,9 +217,9 @@ is. A description is up to 1,500 characters, sealed in the message's body.
 A chat on Bluesky takes no photos: Bluesky's chats have no room for them.
 In a report, the photos of the messages picked are copied
 ([Reports](#reports)); a download holds them opened
-([Downloads and purging](#downloads-and-purging)). Not yet built: photos
-going to and coming from the fediverse, and in a chat that becomes a group
-(the plan, items 4 and 5).
+([Downloads and purging](#downloads-and-purging)); a chat that becomes a
+group keeps them, opened ([Becoming a group](#becoming-a-group)). Not yet
+built: photos going to and coming from the fediverse (the plan, item 4).
 
 A **shared post** is named by its id. The writer must be able to see it; it
 is kept as its id and its kind, and each reader reads it through the post's
@@ -645,7 +652,7 @@ messages.
 | Admins, followers and the invite link | `message-service/cmd/api/handlers/followers.go` |
 | A chat's photo | `message-service/cmd/api/handlers/avatar.go` |
 | Photos in messages | `message-service/cmd/api/handlers/photos.go` (`SweepPhotos`, `reportedCopies`); `moderation-service/cmd/api/handlers/reported_photos.go`; `message-service/data/repositories/photos.go`; `message-service/seal/seal.go` (`SealPhoto`); `file-grpc-service/data/services/uploads.go` (`SealedPrefix`); `migration-job/migrations/20261227000001_message_photos.sql` |
-| Becoming a group | `message-service/cmd/api/handlers/group.go`, `group_move.go`; `actor-service/cmd/api/handlers/group.go` (`from_chat`), `group_access.go`; `anahita-libs/permissions/medium.go` (`FromChat`, `IsChatArchive`); `graph-grpc-service/cmd/server/handlers/medium_thread_add.go` (`flat`, `quiet`) |
+| Becoming a group | `message-service/cmd/api/handlers/group.go`, `group_move.go`, `group_photos.go` (photos); `actor-service/cmd/api/handlers/group.go` (`from_chat`), `group_access.go`; `anahita-libs/permissions/medium.go` (`FromChat`, `IsChatArchive`); `graph-grpc-service/cmd/server/handlers/medium_thread_add.go` (`flat`, `quiet`) |
 | Sealing and the keys kept open | `message-service/seal/seal.go`; `anahita-libs/crypt/keys.go` |
 | The tables | `migration-job/migrations/20261225000001_messages.sql`, `20261225000005_chats.sql` (conversations made chats), `20261225000006_chat_avatar.sql`, `20261225000007_chat_group.sql`, `20261226000001_message_removals.sql`, `20261226000002_message_reactions.sql`; `20261225000003_abuse_report_messages.sql` (reports), `20261225000004_message_settings_downloads.sql` (the settings) |
 | The scopes | `anahita-libs/constants/oauth_scopes.go`; `migration-job/migrations/20261225000002_messages_scopes.sql` |

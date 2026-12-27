@@ -198,9 +198,10 @@ func (r *nodesRepo) AddThread(parent *entities.AnahitaNode, parts []*entities.An
 
 // AddFlatThread is AddThread with every part answering the same post, as a
 // topic's replies do: `parent`, or else the first part. A chat's messages
-// kept as it becomes a group (anahita-web roadmap row 123).
-func (r *nodesRepo) AddFlatThread(parent *entities.AnahitaNode, parts []*entities.AnahitaNode) ([]*entities.AnahitaNode, error) {
-	return r.addThread(parent, parts, nil, true)
+// kept as it becomes a group (anahita-web roadmap row 123), with the
+// images of the parts that were messages with photos (row 250).
+func (r *nodesRepo) AddFlatThread(parent *entities.AnahitaNode, parts []*entities.AnahitaNode, files map[int]PartFiles) ([]*entities.AnahitaNode, error) {
+	return r.addThread(parent, parts, files, true)
 }
 
 func (r *nodesRepo) addThread(parent *entities.AnahitaNode, parts []*entities.AnahitaNode, files map[int]PartFiles, flat bool) ([]*entities.AnahitaNode, error) {

@@ -45,7 +45,9 @@ type MediaGRPCInterface interface {
 	// answering the first, or each answering parentID when it is not 0;
 	// and tells nobody: a chat's messages kept as it becomes a group
 	// (anahita-web roadmap row 123). Up to constants.ArchivePartsMax.
-	AddArchive(parentID int64, parts []*entities.AnahitaNode, viewer *entities.Viewer) ([]*entities.AnahitaNode, error)
+	// partFiles are the images of the parts that are photo posts, by their
+	// place: messages with photos (row 250).
+	AddArchive(parentID int64, parts []*entities.AnahitaNode, viewer *entities.Viewer, partFiles map[int]ThreadPartFiles) ([]*entities.AnahitaNode, error)
 
 	// Delete removes a media
 	Delete(id int64, viewer *entities.Viewer) error
@@ -332,7 +334,7 @@ func (srv *MediaGRPC) AddWithLocations(item *entities.AnahitaNode, viewer *entit
 }
 
 // AddArchive makes posts in one go, flat and quiet (MediaGRPCInterface).
-func (srv *MediaGRPC) AddArchive(parentID int64, parts []*entities.AnahitaNode, viewer *entities.Viewer) ([]*entities.AnahitaNode, error) {
+func (srv *MediaGRPC) AddArchive(parentID int64, parts []*entities.AnahitaNode, viewer *entities.Viewer, partFiles map[int]ThreadPartFiles) ([]*entities.AnahitaNode, error) {
 	client, err := srv.getClient()
 	if err != nil {
 		return nil, err
@@ -351,8 +353,14 @@ func (srv *MediaGRPC) AddArchive(parentID int64, parts []*entities.AnahitaNode, 
 		Flat:  true,
 		Quiet: true,
 	}
-	for _, part := range parts {
+	for position, part := range parts {
 		req.Parts = append(req.Parts, NodeToGrpc(part))
+		if each, ok := partFiles[position]; ok {
+			req.PartFiles = append(req.PartFiles, &graphpb.ThreadPartFiles{
+				Position: int32(position),
+				Files:    photoFilesToGrpc(each.Files),
+			})
+		}
 	}
 	resp, err := client.AddThread(context.Background(), req)
 	if err != nil {

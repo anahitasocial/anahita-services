@@ -25,6 +25,9 @@ Releases before v1.0.17 are described on GitHub, under
 - Download your data holds the photos of your messages, opened, at the
   largest size kept, and of other people's where they let their messages
   go in downloads ([Download your data](docs/data-export.md)).
+- A chat that becomes a group keeps its photos: a kept message with photos
+  is its author's reply with pictures, no longer encrypted
+  ([Becoming a group](docs/messages.md#becoming-a-group)).
 
 ### Fixed
 
@@ -35,7 +38,9 @@ Releases before v1.0.17 are described on GitHub, under
 
 - A new table, `message_photos`, which migration-job makes by itself.
   file-grpc-service and message-service go together: message-service's
-  photos are stored only by a file-grpc-service of this release.
+  photos are stored only by a file-grpc-service of this release. So do
+  graph-grpc-service and message-service: a chat with photos becomes a
+  group only with a graph of this release.
 - moderation-service reads `DOMAIN_NAME` and `PUBLIC_API_URL`, for the
   addresses of a report's photos. The Kubernetes base and Docker Compose
   give them; a deployment of your own adds them, or administrators are

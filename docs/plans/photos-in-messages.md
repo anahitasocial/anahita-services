@@ -14,7 +14,7 @@ How messages work today is in [Messages](../messages.md).
 | 2 | message-service: photos made, sealed, stored and served | ✅ 2026-12-27; tried on the development stack |
 | 3 | file-grpc-service: a place for sealed files | ✅ 2026-12-27 |
 | 4 | activitypub-service: photos in and out, deleted with their message | ⬜ |
-| 5 | Download, reports, purging and a chat that becomes a group | ➡️ reports and purging ✅ 2026-12-27, the medium size kept (decided that day); downloads ✅ 2026-12-27; groups next |
+| 5 | Download, reports, purging and a chat that becomes a group | ✅ 2026-12-27: reports (the medium size kept, decided that day), purging, downloads, and groups |
 | 6 | The web app: attach, show, the light box | ⬜ |
 | 7 | Tried with Mastodon and GoToSocial in the federation lab | ⬜ |
 | 8 | Docs and changelogs | ⬜ |
@@ -154,9 +154,14 @@ stays small: at most four photos a message, in chats of at most ten.
    by the browser; a copy goes when its report no longer keeps it.
 3. **Purging** an account removes the photos of the messages it removes.
 4. **A chat that becomes a group:** kept messages become a topic and its
-   replies; their photos become the replies' photos, made again by
-   photo-service and no longer sealed, since they are the group's posts
-   from then on. Deleted with the history, if the chat chose that.
+   replies; their photos become the replies' photos, no longer sealed,
+   since they are the group's posts from then on. Deleted with the
+   history, if the chat chose that. As built (2026-12-27): not made again
+   by photo-service, for message-service has every size already, made by
+   the same code; each is opened and stored where photo-service keeps a
+   post's, and the graph takes them with the thread (`AddArchive`, flat,
+   now with images). A first message's photos are a reply under the
+   topic, which holds none.
 
 ### The web app
 

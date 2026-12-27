@@ -19,6 +19,8 @@ import (
 	"message/data/entities"
 
 	"github.com/labstack/echo/v4"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 // RefusedGroupUnsuited is a group a chat cannot move into: not made for a
@@ -104,8 +106,9 @@ func suited(chat *entities.Chat, group *an_entities.AnahitaNode, viewer *an_enti
 // is kept as its address on this server, on a line of its own after the
 // words, which a topic draws as the post itself and a reply as a link; it
 // is read with each reader's own permissions, as in the chat, never
-// copied. It answers the topic, 0 when nothing was left to keep. If a
-// later part cannot be written, what was written is deleted.
+// copied. A message's photos make its reply a photo post, stored opened
+// from then on (keptPhotos). It answers the topic, 0 when nothing was left
+// to keep. If a later part cannot be written, what was written is deleted.
 func (h *ChatHandler) keep(ctx context.Context, chat *entities.Chat, group *an_entities.AnahitaNode, viewer *an_entities.Viewer) (int64, error) {
 	kept := map[int64]bool{}
 	for _, f := range chat.Followers {
@@ -113,7 +116,7 @@ func (h *ChatHandler) keep(ctx context.Context, chat *entities.Chat, group *an_e
 	}
 
 	web := site.FromEnv().Web
-	var parts []*an_entities.AnahitaNode
+	var list []keptMessage
 	var after int64
 	for {
 		page, err := h.Chats.MessagesAfter(ctx, chat.ID, after, time.Time{}, 200)
@@ -132,19 +135,54 @@ func (h *ChatHandler) keep(ctx context.Context, chat *entities.Chat, group *an_e
 			if opened.Notice != "" {
 				continue
 			}
-			body := keptBody(opened.Text, opened.Post, web)
-			if body == "" {
+			each := keptMessage{message: m, body: keptBody(opened.Text, opened.Post, web), photos: opened.Photos}
+			if each.body == "" && len(each.photos) == 0 {
 				continue
 			}
-			parts = append(parts, archived(group, m, body, len(parts) == 0))
+			list = append(list, each)
 		}
 		if len(page) < 200 {
 			break
 		}
 	}
-	if len(parts) == 0 {
+	if len(list) == 0 {
 		return 0, nil
 	}
+
+	topicID, err := h.writeKept(ctx, chat, group, viewer, list, true)
+	if err != nil && hasPhotos(list) && status.Code(err) == codes.PermissionDenied {
+		// A server that offers no photo posts (instance.json): the words
+		// are kept, and the photos go with the chat.
+		log.Printf("chat %d: its photos are not kept in group %d: %v", chat.ID, group.ID, err)
+		return h.writeKept(ctx, chat, group, viewer, list, false)
+	}
+	return topicID, err
+}
+
+// writeKept writes the messages kept, with their photos or without them.
+func (h *ChatHandler) writeKept(ctx context.Context, chat *entities.Chat, group *an_entities.AnahitaNode, viewer *an_entities.Viewer, list []keptMessage, withPhotos bool) (int64, error) {
+	var photos map[int64][]*an_entities.PhotoFile
+	var stored []string
+	forget := func() {
+		for _, path := range stored {
+			del := libs_services.NewFileRequest().Delete
+			del.Path = path
+			if err := h.Srv.FilesGRPC.Delete(del); err != nil {
+				log.Printf("chat %d: deleting %s kept from it: %v", chat.ID, path, err)
+			}
+		}
+	}
+	var owners map[int64]*an_entities.AnahitaNode
+	if withPhotos && hasPhotos(list) {
+		var err error
+		photos, stored, err = h.keptPhotos(ctx, chat, list)
+		if err != nil {
+			forget()
+			return 0, err
+		}
+		owners = h.keptOwners(list, viewer)
+	}
+	parts, files := keptParts(group, list, photos, owners)
 
 	var made []int64
 	undo := func() {
@@ -153,11 +191,18 @@ func (h *ChatHandler) keep(ctx context.Context, chat *entities.Chat, group *an_e
 				log.Printf("chat %d: deleting post %d kept from it: %v", chat.ID, made[i], err)
 			}
 		}
+		forget()
 	}
 	var topicID int64
-	for len(parts) > 0 {
-		n := min(len(parts), an_constants.ArchivePartsMax)
-		written, err := h.Srv.MediaGRPC.AddArchive(topicID, parts[:n], viewer)
+	for from := 0; from < len(parts); from += an_constants.ArchivePartsMax {
+		to := min(len(parts), from+an_constants.ArchivePartsMax)
+		batch := map[int]libs_services.ThreadPartFiles{}
+		for position, each := range files {
+			if position >= from && position < to {
+				batch[position-from] = each
+			}
+		}
+		written, err := h.Srv.MediaGRPC.AddArchive(topicID, parts[from:to], viewer, batch)
 		if err != nil {
 			undo()
 			return 0, err
@@ -168,7 +213,6 @@ func (h *ChatHandler) keep(ctx context.Context, chat *entities.Chat, group *an_e
 		if topicID == 0 && len(written) > 0 {
 			topicID = written[0].ID
 		}
-		parts = parts[n:]
 	}
 	return topicID, nil
 }

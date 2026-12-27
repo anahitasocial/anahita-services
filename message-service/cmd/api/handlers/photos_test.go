@@ -473,3 +473,88 @@ func TestADownloadHoldsPhotosByTheMessagesRules(t *testing.T) {
 		t.Errorf("somebody not in the chat: %d", code)
 	}
 }
+
+// THE RULES THIS GUARDS: as a chat becomes a group, a message kept with
+// photos is a photo post of its author's, its photos stored opened in
+// every size, where photo-service keeps a post's; the topic holds none, so
+// a first message's photos are a reply under it; and a photo gone is left
+// out.
+func TestAKeptMessagesPhotosBecomeAPhotoReply(t *testing.T) {
+	p := newPhotoChat(t, constants.NetworkActivityPub)
+	for _, by := range []int64{bobbie, chrisj, chrisj} {
+		if rec := p.add(t, by, jpegPicture(t, 400, 300)); rec.Code != http.StatusCreated {
+			t.Fatalf("%d", rec.Code)
+		}
+	}
+	p.send(t, bobbie, 10, 1)
+	p.send(t, chrisj, 11, 2)
+	p.send(t, chrisj, 12, 3)
+	delete(p.rows.rows, 3)
+	at := func(id int64) *entities.Message {
+		for _, m := range p.chats.messages {
+			if m.ID == id {
+				return m
+			}
+		}
+		t.Fatalf("no message %d", id)
+		return nil
+	}
+	list := []keptMessage{
+		{message: at(10), photos: []PhotoResponse{{ID: 1, Description: "Tycho Station"}}},
+		{message: at(11), body: "The docks", photos: []PhotoResponse{{ID: 2}}},
+		{message: at(12), body: "Gone now", photos: []PhotoResponse{{ID: 3}}},
+	}
+
+	h := &ChatHandler{Env: p.env}
+	photos, stored, err := h.keptPhotos(context.Background(), &entities.Chat{ID: 5, SealedKey: p.chats.stored.c.SealedKey, KeyVersion: p.chats.stored.c.KeyVersion}, list)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(stored) != 2*len(constants.PhotoSizes) {
+		t.Fatalf("%d files stored", len(stored))
+	}
+	for _, path := range stored {
+		if !strings.HasPrefix(path, "assets/v1/photo-service/photo/31/") && !strings.HasPrefix(path, "assets/v1/photo-service/photo/32/") {
+			t.Errorf("stored at %s", path)
+		}
+		if !bytes.HasPrefix(p.files.kept[path], []byte{0xff, 0xd8}) {
+			t.Errorf("%s is not an opened JPEG", path)
+		}
+	}
+	first := photos[10]
+	if len(first) != 1 || first[0].AltText != "Tycho Station" || first[0].Width != 400 || first[0].Height != 300 || first[0].Mimetype != "image/jpeg" {
+		t.Errorf("the first message's photo: %+v", first)
+	}
+	if len(photos[12]) != 0 {
+		t.Error("a photo gone was kept")
+	}
+
+	group := &an_entities.AnahitaNode{ID: 90, Name: "Rocinante crew", Type: an_constants.NodeActorGroupEntityType}
+	owners := map[int64]*an_entities.AnahitaNode{bobbie: {ID: bobbie, AllowDownload: true}}
+	parts, files := keptParts(group, list, photos, owners)
+	if len(parts) != 4 {
+		t.Fatalf("%d parts", len(parts))
+	}
+	topic, under, docks, gone := parts[0], parts[1], parts[2], parts[3]
+	if topic.Name != "Rocinante crew" || topic.Body != "" || topic.OwnerID != 90 {
+		t.Errorf("the topic: %q %q %d", topic.Name, topic.Body, topic.OwnerID)
+	}
+	if under.Type != an_constants.NodeMediumPhotoEntityType || under.OwnerID != bobbie || !under.AllowDownload || under.Filename != first[0].Filename {
+		t.Errorf("the first message's photos under the topic: %+v", under)
+	}
+	if docks.Type != an_constants.NodeMediumPhotoEntityType || docks.Body != "The docks" || docks.OwnerID != chrisj || docks.AllowDownload {
+		t.Errorf("a reply with words and a photo: %+v", docks)
+	}
+	if gone.Type != an_constants.NodeMediumNoteEntityType || gone.Body != "Gone now" {
+		t.Errorf("a message whose photo is gone keeps its words: %+v", gone)
+	}
+	if len(files) != 2 || len(files[1].Files) != 1 || len(files[2].Files) != 1 || files[0].Files != nil {
+		t.Errorf("images by place: %+v", files)
+	}
+
+	// Words alone, as before photos: a topic and a note.
+	plain, none := keptParts(group, []keptMessage{{message: at(10), body: "Hello"}, {message: at(11), body: "Hi"}}, nil, nil)
+	if len(plain) != 2 || plain[0].Body != "Hello" || plain[1].Type != an_constants.NodeMediumNoteEntityType || len(none) != 0 {
+		t.Errorf("words alone: %d parts, %d with images", len(plain), len(none))
+	}
+}
