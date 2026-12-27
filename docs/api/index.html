@@ -84,6 +84,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#timelines">Timelines</a> <span class="count">30</span></li>
 <li><a href="#like-service">Likes</a> <span class="count">3</span></li>
 <li><a href="#link-preview-service">Link previews</a> <span class="count">4</span></li>
+<li><a href="#translation-service">Translation</a> <span class="count">3</span></li>
 <li><a href="#hashtag-service">Hashtags</a> <span class="count">10</span></li>
 <li><a href="#location-service">Locations</a> <span class="count">10</span></li>
 <li><a href="#feed-service">Feeds</a> <span class="count">19</span></li>
@@ -101,7 +102,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">257</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">260</span></li>
 </ul>
 </nav>
 <main>
@@ -12768,6 +12769,85 @@ who may call it: anyone, signed in or not.">
 <p class="handler">Answered by <code>linkpreview/cmd/api/handlers.(*previewsHandler).Image</code></p>
 </details>
 </section>
+<section id="translation-service" class="service">
+<p class="group">Posts</p>
+<h2>Translation <code>translation-service</code></h2>
+<p class="federated">Stays on this server.</p>
+<p>A post in the reader&#39;s language, translated by this server&#39;s own translator or by DeepL, whichever the server runs, and kept for everybody who asks next. Optional: a server may not run it, and then answers 404 or 502 here (<a href="../translation.md">translation.md</a>).</p>
+<details class="route" id="postTranslations" data-search="post /translations translate a post its words, the title of an article, a topic, a collection or a timeline, and a photo&#39;s descriptions of its pictures, in one answer. a post that is not open to everybody is translated only by a translator the server runs itself.
+
+who may call it: somebody signed in, with a token that carries `media:read`.">
+<summary><span class="method post">POST</span> <code class="path">/translations</code> <span class="summary">Translate a post</span></summary>
+<div class="description"><p>Its words, the title of an article, a topic, a collection or a timeline, and a photo&#39;s descriptions of its pictures, in one answer. A post that is not open to everybody is translated only by a translator the server runs itself.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:read</code></p>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>language</code> <span class="required">always</span></td><td>string</td><td>The language wanted, as a language tag: <code>en</code>, <code>fr-CA</code>, <code>pt-BR</code>. The web app asks in its own language. At most 12 characters.</td></tr>
+<tr><td><code>post_id</code> <span class="required">always</span></td><td>integer</td><td>The post: a note, an article, a topic, a photo, a reply, from here or from another server. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-translation.Translation">translation.Translation</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>language_invalid</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>there is no such post, or the reader may not read it</td></tr>
+<tr><td class="status s4">422</td><td><code>language_unknown</code>, the post does not say its language; <code>same_language</code>; or <code>pair_unsupported</code>, no translator here has the two languages<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the reader has asked for too many lately</td></tr>
+<tr><td class="status s5">503</td><td><code>unavailable</code>, every translator that could have failed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>translation/cmd/api/handlers.(*translationsHandler).Translate</code></p>
+</details>
+<details class="route" id="postTranslations2" data-search="post /translations/ translate a post its words, the title of an article, a topic, a collection or a timeline, and a photo&#39;s descriptions of its pictures, in one answer. a post that is not open to everybody is translated only by a translator the server runs itself.
+
+who may call it: somebody signed in, with a token that carries `media:read`.">
+<summary><span class="method post">POST</span> <code class="path">/translations/</code> <span class="summary">Translate a post</span></summary>
+<div class="description"><p>Its words, the title of an article, a topic, a collection or a timeline, and a photo&#39;s descriptions of its pictures, in one answer. A post that is not open to everybody is translated only by a translator the server runs itself.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>media:read</code></p>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>language</code> <span class="required">always</span></td><td>string</td><td>The language wanted, as a language tag: <code>en</code>, <code>fr-CA</code>, <code>pt-BR</code>. The web app asks in its own language. At most 12 characters.</td></tr>
+<tr><td><code>post_id</code> <span class="required">always</span></td><td>integer</td><td>The post: a note, an article, a topic, a photo, a reply, from here or from another server. At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-translation.Translation">translation.Translation</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>language_invalid</code><div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>there is no such post, or the reader may not read it</td></tr>
+<tr><td class="status s4">422</td><td><code>language_unknown</code>, the post does not say its language; <code>same_language</code>; or <code>pair_unsupported</code>, no translator here has the two languages<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the reader has asked for too many lately</td></tr>
+<tr><td class="status s5">503</td><td><code>unavailable</code>, every translator that could have failed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>translation/cmd/api/handlers.(*translationsHandler).Translate</code></p>
+</details>
+<details class="route" id="getTranslationsLanguages" data-search="get /translations/languages languages what may be translated here: from any language of `from` into any of `to`, other than a language into itself. a client offers translate under a post in one of `from`, for a reader whose language is in `to`.
+
+who may call it: somebody signed in.">
+<summary><span class="method get">GET</span> <code class="path">/translations/languages</code> <span class="summary">Languages</span></summary>
+<div class="description"><p>What may be translated here: from any language of <code>from</code> into any of <code>to</code>, other than a language into itself. A client offers Translate under a post in one of <code>from</code>, for a reader whose language is in <code>to</code>.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-translation.Languages">translation.Languages</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>translation/cmd/api/handlers.(*translationsHandler).Languages</code></p>
+</details>
+</section>
 <section id="hashtag-service" class="service">
 <p class="group">Posts</p>
 <h2>Hashtags <code>hashtag-service</code></h2>
@@ -20045,6 +20125,44 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
 <tbody>
 <tr><td><code>parts</code> <span class="required">always</span></td><td>list of <a href="#schema-MediumNode">MediumNode</a> or null</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-translation.AltText" data-search="translation.alttext alt_text position">
+<h3>translation.AltText</h3>
+<p>One picture&#39;s description.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>alt_text</code> <span class="required">always</span></td><td>string</td><td>What the picture shows, in the language asked for.</td></tr>
+<tr><td><code>position</code> <span class="required">always</span></td><td>integer</td><td>Its place in the post, from 0.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-translation.Languages" data-search="translation.languages from to">
+<h3>translation.Languages</h3>
+<p>Languages are what a provider translates from and into. Any of From into any of To, other than a language into itself.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>from</code> <span class="required">always</span></td><td>list of string or null</td><td>Languages translated from, as tags without a region: <code>fr</code>, <code>pt</code>.</td></tr>
+<tr><td><code>to</code> <span class="required">always</span></td><td>list of string or null</td><td>Languages translated into, the same way.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-translation.Translation" data-search="translation.translation alt_texts body from language name post_id provider">
+<h3>translation.Translation</h3>
+<p>A post in another language. A field the post does not have is left out.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>alt_texts</code></td><td>list of <a href="#schema-translation.AltText">translation.AltText</a></td><td>A photo&#39;s descriptions of its pictures, by their place in it.</td></tr>
+<tr><td><code>body</code></td><td>string</td><td>The post&#39;s words, in Markdown as the post&#39;s own are.</td></tr>
+<tr><td><code>from</code> <span class="required">always</span></td><td>string</td><td>The language the post is written in, as its author said.</td></tr>
+<tr><td><code>language</code> <span class="required">always</span></td><td>string</td><td>The language it is in now, as it was asked for.</td></tr>
+<tr><td><code>name</code></td><td>string</td><td>The title of an article, a topic, a collection or a timeline.</td></tr>
+<tr><td><code>post_id</code> <span class="required">always</span></td><td>integer</td><td>The post translated.</td></tr>
+<tr><td><code>provider</code> <span class="required">always</span></td><td>string</td><td>What translated it: <code>bergamot</code> or <code>deepl</code>, to be said under it.</td></tr>
 </tbody>
 </table>
 </div>

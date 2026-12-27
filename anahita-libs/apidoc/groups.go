@@ -44,6 +44,7 @@ var Groups = []Group{
 		"timelines",
 		"like-service",
 		"link-preview-service",
+		"translation-service",
 		"hashtag-service",
 		"location-service",
 		"feed-service",

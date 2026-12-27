@@ -1,0 +1,72 @@
+package main
+
+import (
+	"log"
+	"net/http"
+	"strings"
+
+	"translation/cmd/api/handlers"
+	"translation/config"
+	"translation/data/services"
+	"translation/providers"
+
+	"anahita-libs/constants"
+	"anahita-libs/policy"
+	"anahita-libs/server"
+	"anahita-libs/sessions"
+
+	"github.com/labstack/echo/v4"
+)
+
+func main() {
+	config := config.NewConfig()
+	if err := config.Validate(); err != nil {
+		log.Fatalf("config validation failed: %v", err)
+	}
+
+	e := server.New(config.IsDev(), constants.RequestBodyMaxSizeLimit)
+
+	// Who asks, from the token. Every route needs one.
+	authorize, _ := server.SignIn(config)
+
+	// Where translations are kept. Without it each would be made again for
+	// every reader: the service does not start.
+	cache, err := sessions.NewCache(config)
+	if err != nil {
+		log.Fatalf("could not reach the cache: %v", err)
+	}
+
+	var list []providers.Provider
+	for _, name := range config.Providers {
+		switch name {
+		case "deepl":
+			list = append(list, providers.NewDeepL(config.DeepLKey, config.DeepLURL))
+		}
+	}
+	chain := providers.NewChain(list...)
+	if len(list) > 0 {
+		log.Printf("translation: providers %s", strings.Join(chain.Names(), ", "))
+	}
+
+	hEnv := &handlers.Env{
+		Config:      config,
+		Srv:         services.NewServices(config),
+		Translator:  chain,
+		Cache:       cache,
+		Limiter:     sessions.NewSession(config),
+		MembersOnly: policy.MembersOnly(),
+	}
+
+	if len(list) == 0 {
+		// No provider: every route answers 404, as where the service is
+		// not run at all.
+		authorize = func(echo.HandlerFunc) echo.HandlerFunc {
+			return func(c echo.Context) error { return c.NoContent(http.StatusNotFound) }
+		}
+	}
+
+	NewRoutes(handlers.NewHandlers(hEnv), authorize).Init(e)
+
+	// Served until told to stop, then stopped gracefully.
+	server.Run(e)
+}

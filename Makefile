@@ -7,6 +7,9 @@ MODERATION_SRV=moderation-service
 RECOMMENDATION_BINARY=app-binary
 RECOMMENDATION_VERSION=latest
 RECOMMENDATION_SRV=recommendation-service
+TRANSLATION_BINARY=app-binary
+TRANSLATION_VERSION=latest
+TRANSLATION_SRV=translation-service
 LINK_PREVIEW_BINARY=app-binary
 LINK_PREVIEW_VERSION=latest
 LINK_PREVIEW_SRV=link-preview-service
@@ -143,10 +146,11 @@ down:
 	@echo "Docker stopped!"
 
 ## build_dockerfiles: builds all dockerfile images
-build_dockerfiles: check_docker build_moderation build_recommendation build_link_preview build_syndication build_video build_export build_activitypub build_atproto build_auth build_graph build_sweeper build_actor build_like build_text build_photo build_curation build_message build_hashtag build_location build_search build_socialgraph build_notification build_file build_identity_image build_mail build_feed
+build_dockerfiles: check_docker build_moderation build_recommendation build_translation build_link_preview build_syndication build_video build_export build_activitypub build_atproto build_auth build_graph build_sweeper build_actor build_like build_text build_photo build_curation build_message build_hashtag build_location build_search build_socialgraph build_notification build_file build_identity_image build_mail build_feed
 	@echo "Building dockerfiles..."
 	docker build -f ${DOCKERFILES}/${MODERATION_SRV}.dockerfile -t ${REPOSITORY}/${MODERATION_SRV}:${MODERATION_VERSION} .
 	docker build -f ${DOCKERFILES}/${RECOMMENDATION_SRV}.dockerfile -t ${REPOSITORY}/${RECOMMENDATION_SRV}:${RECOMMENDATION_VERSION} .
+	docker build -f ${DOCKERFILES}/${TRANSLATION_SRV}.dockerfile -t ${REPOSITORY}/${TRANSLATION_SRV}:${TRANSLATION_VERSION} .
 	docker build -f ${DOCKERFILES}/${LINK_PREVIEW_SRV}.dockerfile -t ${REPOSITORY}/${LINK_PREVIEW_SRV}:${LINK_PREVIEW_VERSION} .
 	docker build -f ${DOCKERFILES}/${SYNDICATION_SRV}.dockerfile -t ${REPOSITORY}/${SYNDICATION_SRV}:${SYNDICATION_VERSION} .
 	docker build -f ${DOCKERFILES}/${SYNDICATION_WORKER}.dockerfile -t ${REPOSITORY}/${SYNDICATION_WORKER}:${SYNDICATION_VERSION} .
@@ -182,6 +186,7 @@ build_dockerfiles: check_docker build_moderation build_recommendation build_link
 push_dockerfiles: check_docker build_dockerfiles
 	docker push ${REPOSITORY}/${MODERATION_SRV}:${MODERATION_VERSION}
 	docker push ${REPOSITORY}/${RECOMMENDATION_SRV}:${RECOMMENDATION_VERSION}
+	docker push ${REPOSITORY}/${TRANSLATION_SRV}:${TRANSLATION_VERSION}
 	docker push ${REPOSITORY}/${LINK_PREVIEW_SRV}:${LINK_PREVIEW_VERSION}
 	docker push ${REPOSITORY}/${SYNDICATION_SRV}:${SYNDICATION_VERSION}
 	docker push ${REPOSITORY}/${SYNDICATION_WORKER}:${SYNDICATION_VERSION}
@@ -288,6 +293,12 @@ build_recommendation:
 	@echo "Building recommendation binary.."
 	cd ${RECOMMENDATION_SRV} && env GOOS=$(GOOS) GOARCH=$(GOARCH) CGO_ENABLED=0 go build -o ${RECOMMENDATION_BINARY} ./cmd/api
 	@echo "Recommendation binary built!"
+
+## build_translation: builds the translation binary as a linux executable
+build_translation:
+	@echo "Building translation binary.."
+	cd ${TRANSLATION_SRV} && env GOOS=$(GOOS) GOARCH=$(GOARCH) CGO_ENABLED=0 go build -o ${TRANSLATION_BINARY} ./cmd/api
+	@echo "Translation binary built!"
 
 ## build_activitypub: builds the activitypub binary as a linux executable
 build_activitypub:
@@ -396,7 +407,7 @@ build_feed:
 
 ## up_build: stops docker-compose (if running), builds all projects and starts docker compose
 # up_build: build_auth build_broker build_listener build_logger build_mail
-up_build: build_moderation build_recommendation build_link_preview build_syndication build_video build_export build_activitypub build_atproto build_auth build_graph build_actor build_like build_text build_photo build_curation build_message build_hashtag build_location build_search build_socialgraph build_notification build_file build_identity_image build_mail build_feed
+up_build: build_moderation build_recommendation build_translation build_link_preview build_syndication build_video build_export build_activitypub build_atproto build_auth build_graph build_actor build_like build_text build_photo build_curation build_message build_hashtag build_location build_search build_socialgraph build_notification build_file build_identity_image build_mail build_feed
 	@echo "Stopping docker images (if running...)"
 	docker-compose down
 	@echo "Building (when required) and starting docker images..."
@@ -605,6 +616,15 @@ video: build_video
 	docker-compose up --build -d ${VIDEO_SRV} ${VIDEO_WORKER}
 	@echo "${VIDEO_SRV} and ${VIDEO_WORKER} built and started!"
 
+## translation: stops translation-service, removes docker image, builds service, and starts it
+translation: build_translation
+	@echo "Building ${TRANSLATION_SRV} docker image..."
+	- docker-compose stop ${TRANSLATION_SRV}
+	- docker-compose rm -f ${TRANSLATION_SRV}
+	docker-compose up --build -d ${TRANSLATION_SRV}
+	docker-compose start ${TRANSLATION_SRV}
+	@echo "${TRANSLATION_SRV} built and started!"
+
 ## link_preview: stops link-preview-service, removes docker image, builds service, and starts it
 link_preview: build_link_preview
 	@echo "Building ${LINK_PREVIEW_SRV} docker image..."
@@ -748,6 +768,8 @@ clean:
 	@cd ${MODERATION_SRV} && go clean
 	@cd ${RECOMMENDATION_SRV} && rm -f ${RECOMMENDATION_BINARY}
 	@cd ${RECOMMENDATION_SRV} && go clean
+	@cd ${TRANSLATION_SRV} && rm -f ${TRANSLATION_BINARY}
+	@cd ${TRANSLATION_SRV} && go clean
 	@cd ${LINK_PREVIEW_SRV} && rm -f ${LINK_PREVIEW_BINARY}
 	@cd ${LINK_PREVIEW_SRV} && go clean
 	@cd ${SYNDICATION_SRV} && rm -f ${SYNDICATION_BINARY} ${SYNDICATION_WORKER_BINARY}
@@ -811,7 +833,7 @@ K8S_LOCAL=k8s/overlays/local
 # Always the Minikube cluster, whatever kubectl currently points at, so these
 # targets can never touch a real one.
 KUBECTL=kubectl --context minikube
-K8S_IMAGES=${MODERATION_SRV} ${RECOMMENDATION_SRV} ${LINK_PREVIEW_SRV} ${SYNDICATION_SRV} ${SYNDICATION_WORKER} ${VIDEO_SRV} ${VIDEO_WORKER} ${EXPORT_SRV} ${EXPORT_WORKER} ${ACTIVITYPUB_SRV} ${ATPROTO_SRV} ${AUTH_SRV} ${IDENTITY_IMAGE_SRV} ${FEED_SRV} ${FILE_SRV} ${GRAPH_SRV} ${ACTOR_SRV} ${HASHTAG_SRV} ${LIKE_SRV} ${LOCATION_SRV} ${MAIL_SRV} ${MIGRATION_JOB} ${NGINX_SRV} ${NOTIFICATION_SRV} ${PHOTO_SRV} ${CURATION_SRV} ${MESSAGE_SRV} ${SEARCH_SRV} ${SOCIALGRAPH_SRV} ${SWEEPER_JOB} ${TEXT_SRV}
+K8S_IMAGES=${MODERATION_SRV} ${RECOMMENDATION_SRV} ${TRANSLATION_SRV} ${LINK_PREVIEW_SRV} ${SYNDICATION_SRV} ${SYNDICATION_WORKER} ${VIDEO_SRV} ${VIDEO_WORKER} ${EXPORT_SRV} ${EXPORT_WORKER} ${ACTIVITYPUB_SRV} ${ATPROTO_SRV} ${AUTH_SRV} ${IDENTITY_IMAGE_SRV} ${FEED_SRV} ${FILE_SRV} ${GRAPH_SRV} ${ACTOR_SRV} ${HASHTAG_SRV} ${LIKE_SRV} ${LOCATION_SRV} ${MAIL_SRV} ${MIGRATION_JOB} ${NGINX_SRV} ${NOTIFICATION_SRV} ${PHOTO_SRV} ${CURATION_SRV} ${MESSAGE_SRV} ${SEARCH_SRV} ${SOCIALGRAPH_SRV} ${SWEEPER_JOB} ${TEXT_SRV}
 
 ## k8s-start: starts a local Minikube cluster with the ingress controller and cert-manager
 k8s-start:
@@ -922,6 +944,7 @@ api_docs:
 	@cd ${IDENTITY_IMAGE_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
 	@cd ${NOTIFICATION_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
 	@cd ${RECOMMENDATION_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
+	@cd ${TRANSLATION_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
 	@cd ${MODERATION_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
 	@cd ${LOCATION_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
 	@cd ${ATPROTO_SRV} && APIDOC_UPDATE=1 go test ./cmd/api/ -run TestTheAPIReference -count=1
@@ -994,6 +1017,7 @@ test: schema_test docs_check
 	@cd ${SEARCH_SRV} && go test ./...
 	@cd ${SOCIALGRAPH_SRV} && go test ./...
 	@cd ${RECOMMENDATION_SRV} && go test ./...
+	@cd ${TRANSLATION_SRV} && go test ./...
 	@cd ${LINK_PREVIEW_SRV} && go test ./...
 	@cd ${SYNDICATION_SRV} && go test ./...
 	@cd ${WEB_SHELL_SRV} && go test ./...

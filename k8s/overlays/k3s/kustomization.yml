@@ -124,6 +124,9 @@ images:
   - name: anahita/recommendation-service
     newName: ghcr.io/anahitasocial/recommendation-service
     newTag: latest
+  - name: anahita/translation-service
+    newName: ghcr.io/anahitasocial/translation-service
+    newTag: latest
   - name: anahita/search-service
     newName: ghcr.io/anahitasocial/search-service
     newTag: latest

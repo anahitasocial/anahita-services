@@ -40,6 +40,7 @@ resources:
   - services/import-export.yml
   - services/import-export-worker.yml
   - services/recommendation.yml
+  - services/translation.yml
   - services/search.yml
   - services/socialgraph.yml
   - services/text.yml

@@ -10,6 +10,16 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- translation-service: a post, a title and a photo's descriptions
+  translated into the reader's language with `POST /translations`, by
+  DeepL with a key (`TRANSLATION_PROVIDERS`, `DEEPL_API_KEY`). DeepL is
+  given only what anybody may read; a translation is kept 30 days. With
+  no provider it answers 404 ([Translating posts](docs/translation.md)).
+
 ## v1.23.0 Birth, 2026-12-26
 
 ### Upgrading

@@ -397,7 +397,17 @@ five, under Profiles.
    9. [Cards in long writing](link-previews.md#cards-in-long-writing)
    10. [Where the code is](link-previews.md#where-the-code-is)
    11. [What is not built](link-previews.md#what-is-not-built)
-6. [Hashtags and locations](hashtags.md) — how a post gets its hashtags, at most ten hashtags and five locations, and the hashtags offered while writing
+6. [Translating posts](translation.md) — a post in the reader's language: the providers, which posts may go to DeepL, and a post's own words only
+   1. [Providers](translation.md#providers)
+   2. [Which posts go where](translation.md#which-posts-go-where)
+   3. [Endpoints](translation.md#endpoints)
+   4. [A post's own words only](translation.md#a-posts-own-words-only)
+   5. [Kept, and limited](translation.md#kept-and-limited)
+   6. [Settings](translation.md#settings)
+   7. [Running it, and not running it](translation.md#running-it-and-not-running-it)
+   8. [Where the code is](translation.md#where-the-code-is)
+   9. [What is not built](translation.md#what-is-not-built)
+7. [Hashtags and locations](hashtags.md) — how a post gets its hashtags, at most ten hashtags and five locations, and the hashtags offered while writing
    1. [How a post gets its hashtags](hashtags.md#how-a-post-gets-its-hashtags)
    2. [At most ten hashtags](hashtags.md#at-most-ten-hashtags)
    3. [At most five locations](hashtags.md#at-most-five-locations)
@@ -405,7 +415,7 @@ five, under Profiles.
    5. [A hashtag's and a location's posts](hashtags.md#a-hashtags-and-a-locations-posts)
    6. [What the web app does](hashtags.md#what-the-web-app-does)
    7. [Where the code is](hashtags.md#where-the-code-is)
-7. [The language of a post](post-language.md) — what is stored, how it is chosen, and what uses it
+8. [The language of a post](post-language.md) — what is stored, how it is chosen, and what uses it
    1. [What it is for](post-language.md#what-it-is-for)
    2. [The tags](post-language.md#the-tags)
    3. [On a post](post-language.md#on-a-post)
@@ -413,7 +423,7 @@ five, under Profiles.
    5. [What the web app does](post-language.md#what-the-web-app-does)
    6. [Where the code is](post-language.md#where-the-code-is)
    7. [What is not built](post-language.md#what-is-not-built)
-8. [Content warnings](content-warnings.md) — what a post holds, said by its author: the kinds, what is stored and sent, and what the web app shows
+9. [Content warnings](content-warnings.md) — what a post holds, said by its author: the kinds, what is stored and sent, and what the web app shows
    1. [The kinds](content-warnings.md#the-kinds)
    2. [On a post](content-warnings.md#on-a-post)
    3. [A warning the administrators gave](content-warnings.md#a-warning-the-administrators-gave)
@@ -424,7 +434,7 @@ five, under Profiles.
    8. [On the fediverse and Bluesky](content-warnings.md#on-the-fediverse-and-bluesky)
    9. [Where the code is](content-warnings.md#where-the-code-is)
    10. [What is not built](content-warnings.md#what-is-not-built)
-9. [Word filters](word-filters.md) — words and phrases each person keeps that fold, blur or hide the posts they read: where they apply, how a post is matched, and what the web app does
+10. [Word filters](word-filters.md) — words and phrases each person keeps that fold, blur or hide the posts they read: where they apply, how a post is matched, and what the web app does
    1. [A filter](word-filters.md#a-filter)
    2. [Where a filter applies](word-filters.md#where-a-filter-applies)
    3. [How a post is matched](word-filters.md#how-a-post-is-matched)
@@ -433,7 +443,7 @@ five, under Profiles.
    6. [What the web app does](word-filters.md#what-the-web-app-does)
    7. [Where the code is](word-filters.md#where-the-code-is)
    8. [What is not built](word-filters.md#what-is-not-built)
-10. [Custom feeds](feeds.md) — feeds people build: what one is made of, who sees it, and what they see in it
+11. [Custom feeds](feeds.md) — feeds people build: what one is made of, who sees it, and what they see in it
    1. [The home page](feeds.md#the-home-page)
    2. [A feed is a node](feeds.md#a-feed-is-a-node)
    3. [The definition](feeds.md#the-definition)
@@ -446,7 +456,7 @@ five, under Profiles.
    10. [Endpoints](feeds.md#endpoints)
    11. [Where the code is](feeds.md#where-the-code-is)
    12. [What is not built](feeds.md#what-is-not-built)
-11. [Search](search.md) — the order results come in, old and useful counting as much as new, and how an operator tunes it
+12. [Search](search.md) — the order results come in, old and useful counting as much as new, and how an operator tunes it
    1. [Two orders](search.md#two-orders)
    2. [Most relevant](search.md#most-relevant)
    3. [Old and useful counts as much as new](search.md#old-and-useful-counts-as-much-as-new)
@@ -456,7 +466,7 @@ five, under Profiles.
    7. [Where the code is](search.md#where-the-code-is)
    8. [What is not built](search.md#what-is-not-built)
 
-12. [Articles and topics](long-posts.md) — long writing: up to 8,000 characters, each a post of its own, with drafts
+13. [Articles and topics](long-posts.md) — long writing: up to 8,000 characters, each a post of its own, with drafts
 ### Fediverse and Bluesky
 
 1. [Federation](federation.md) — taking part in the fediverse and in Bluesky: turning it on, who is on the fediverse, what they are called and what is told about them, reading Bluesky and writing to it as a connected account, and who owns what
@@ -583,7 +593,7 @@ in anahita-web. Finished plans move to [`plans/done/`](plans/done/).
 
 | Plan | Roadmap item | Status |
 | --- | --- | --- |
-| [Translating posts](plans/translation.md) | row 62 | phase 1 done 2026-12-26: Bergamot measured, about 600 MB and a quarter of a second for a post with one engine, its models MPL-2.0; next the service itself. A `translation-service` with Bergamot, run by the server, and DeepL behind one interface (settled 2026-12-20) |
+| [Translating posts](plans/translation.md) | row 62 | phases 1 and 2 done 2026-12-26: Bergamot measured, about 600 MB and a quarter of a second for a post with one engine, its models MPL-2.0; `translation-service` with DeepL, translations kept 30 days, DeepL given only what anybody may read ([Translating posts](translation.md)); next Bergamot. A `translation-service` with Bergamot, run by the server, and DeepL behind one interface (settled 2026-12-20) |
 | [Messages over TLS inside the cluster](plans/done/tls-to-the-gateway.md) | row 248 | done 2026-12-26, released in v1.23.0: the ingress controller reaches the gateway, and the gateway message-service, over mutual TLS with the installation's authority, Traefik and ingress-nginx alike; `GATEWAY_TLS`; tried on the development stack, on k3d and on banu.io |
 | [Direct messages, and being found on the fediverse](plans/done/direct-messages.md) | 123 | done 2026-12-26, released in v1.20.0 to v1.22.1: found on FediDB and its questions answered; a message-service of its own, each chat a group in waiting, with admins, an invite link and becoming a group; every message kept encrypted under its chat's key, sealed under this server's; private mentions with the fediverse and Bluesky's chat through each person's own account, one network for each chat; reactions both ways; people in a chat suggested to each other, the chat never the reason. Encrypted end to end after the mobile app (row 138); chats that mix the networks are row 230; Sup and Germ left out |
 | [A server in numbers](plans/done/server-in-numbers.md) | row 233 | done 2026-12-24: people, groups and events here and on other servers, events coming up, people active this month, what is kept and what was sent, counted every hour by the graph, in NodeInfo's `metadata.stats` and on the default Home; none on a server closed to anybody not signed in |

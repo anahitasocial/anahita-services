@@ -662,7 +662,7 @@ Every Deployment starts with one replica. The services that only answer
 requests can be given more:
 
 export, feed, identity-image, like, link-preview, location, photo, search,
-socialgraph, syndication, text, video, web-shell, the gateway, and the
+socialgraph, syndication, text, translation, video, web-shell, the gateway, and the
 three gRPC services, file-grpc, graph-grpc and mail-grpc.
 
 graph-grpc-service runs two copies from the start, with a

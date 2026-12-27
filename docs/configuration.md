@@ -39,6 +39,7 @@ On Kubernetes the same variables go in an overlay's `config.env` and
 26. [Video](#video)
 27. [Download your data](#download-your-data)
 28. [Recording timelines](#recording-timelines)
+29. [Translation](#translation)
 
 ## Shared
 
@@ -690,3 +691,13 @@ for; its maker picks its days within it. See
 | --- | --- |
 | `CURATION_RECORDING_EVERY` | How often a recorded timeline may gather again: `hourly`, `daily`, or both, joined by a comma; hourly where it may. `hourly,daily` unless said; anything else is left out, and nothing left means no recording |
 | `CURATION_RECORDING_DAYS` | How many days each Record runs at most. 10 unless said |
+
+## Translation
+
+Read by `translation-service`. What each does is in [Translating
+posts](translation.md#settings).
+
+| Variable | Value |
+| --- | --- |
+| `TRANSLATION_PROVIDERS` | The providers, in the order they are tried: `deepl`. Left out, none, and the service answers 404 |
+| `DEEPL_API_KEY` | DeepL's key, a secret. Left out, DeepL is not used |

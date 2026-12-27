@@ -164,12 +164,35 @@ What follows from it:
    goes with AGPL-3.0: the image carries the engine's JavaScript with its
    licence; the models are fetched by each server, not shipped.
 
-## To decide when it is built
+## Settled when it was built
 
-1. Whether a post from another server is sent to DeepL at all without the
-   server's operator saying so, since it was written elsewhere.
-2. Whether a server may offer both and let each reader choose, beyond one
-   being tried after the other.
+By the user, 2026-12-26:
+
+1. **A post from another server goes to DeepL** as one from here does:
+   when it is open to everybody, with no setting. It is public already,
+   and Mastodon does the same.
+2. **The operator's order decides,** not the reader:
+   `TRANSLATION_PROVIDERS` sets which provider is tried first, and the
+   translation says which one made it.
+
+## Built, phase 2
+
+What was settled while it was built, 2026-12-26:
+
+1. **A post's own words only came with phase 2,** not 3: DeepL needs it as
+   much as Bergamot. `translation-service/pieces` gives every provider the
+   same marked-up texts.
+2. **Kept in Valkey for 30 days,** as link previews are, not in a table:
+   a translation can be made again, and Mastodon keeps its translations
+   in its cache too.
+3. **Open to everybody** is what somebody not signed in may read, asked of
+   the graph (`FilterVisible`) as the reader's own reading is; on a
+   members-only server, nothing.
+4. **What is offered** is `from` and `to`, not pairs: DeepL translates any
+   of its languages into any other, and Bergamot will through English.
+5. **In the Kubernetes base from phase 2,** not phase 4: the gateway names
+   it, and nginx does not start with a name it cannot find. With no
+   provider it answers 404, so a server that sets nothing loses nothing.
 
 ## Phases
 
@@ -189,6 +212,6 @@ Language on posts (item 20, done). Nothing else.
 | Item | What | Where it stands |
 | --- | --- | --- |
 | 1 | Measuring Bergamot, and its models' licence | ✅ 2026-12-26: [Measured](#measured-2026-12-26) |
-| 2 | `translation-service`: the request, translations kept, limits, DeepL | ⬜ |
+| 2 | `translation-service`: the request, translations kept, limits, DeepL | ✅ 2026-12-26: [Translating posts](../translation.md) |
 | 3 | Bergamot: the Node helper, models, through English, a post's pieces | ⬜ |
 | 4 | The web app: Translate and Show original; the recipes | ⬜ |

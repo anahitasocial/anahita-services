@@ -935,6 +935,45 @@ services:
       anahita-network:
         ipv4_address: 172.20.1.37
 
+# translation-service - posts translated into the reader's language
+# (docs/translation.md). DeepL with a key, DEEPL_API_KEY in .env; without
+# one it runs and answers 404, and the web app shows no Translate.
+  translation-service:
+    build:
+      context: .
+      dockerfile: ./dockerfiles/translation-service.dockerfile
+    restart: always
+    ports:
+      - "8109:80"
+    depends_on:
+      - graph-grpc-service
+      - valkey
+    deploy:
+      mode: replicated
+      replicas: 1
+    environment:
+      ENV: ${ENV}
+      # Mutual TLS between the services. See docs/configuration.md, Internal calls.
+      GRPC_TLS: ${GRPC_TLS:-on}
+      SITE_READ_ACCESS: ${SITE_READ_ACCESS:-}
+      MIN_CONTENT_ACCESS: ${MIN_CONTENT_ACCESS:-}
+      SECURE_COOKIE_KEY: ${SECURE_COOKIE_KEY}
+      VALKEY_ADDR: ${VALKEY_ADDR:-valkey:6379}
+      VALKEY_TLS: ${VALKEY_TLS:-}
+      VALKEY_DB: ${VALKEY_DB:-}
+      VALKEY_PASSWORD: ""
+      GRAPH_SERVICE_ADDR: "graph-grpc-service:50051"
+      OAUTH_ISSUER: ${OAUTH_ISSUER}
+      OAUTH_JWKS_URL: ${OAUTH_JWKS_URL:-http://auth-service:80/.well-known/jwks.json}
+      # The providers, in the order they are tried, and DeepL's key.
+      TRANSLATION_PROVIDERS: ${TRANSLATION_PROVIDERS:-deepl}
+      DEEPL_API_KEY: ${DEEPL_API_KEY:-}
+    volumes:
+      - ./grpc-certs:/run/secrets/grpc:ro
+    networks:
+      anahita-network:
+        ipv4_address: 172.20.1.72
+
 # link-preview-service - previews of the links people post. The one
 # service that goes out to the internet for what somebody names: it goes
 # only to public addresses. Left out, notes have no preview cards.

@@ -27,6 +27,7 @@ use (
 	./socialgraph-service
 	./syndication-service
 	./text-service
+	./translation-service
 	./video-service
 	./web-shell
 )
