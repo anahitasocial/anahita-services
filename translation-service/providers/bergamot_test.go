@@ -284,3 +284,25 @@ func TestBergamotRefusesAFileThatUnpacksTooLarge(t *testing.T) {
 		t.Errorf("left behind: %v", left)
 	}
 }
+
+func TestBergamotTakesTheDesktopModels(t *testing.T) {
+	set := func(source, architecture, version, filter string) []record {
+		var records []record
+		for _, k := range []string{"model", "vocab", "lex"} {
+			records = append(records, record{Name: k, Version: version, FileType: k, Architecture: architecture,
+				SourceLanguage: source, TargetLanguage: "en", FilterExpression: filter})
+		}
+		return records
+	}
+	var records []record
+	records = append(records, set("ja", "base", "3.0", "env.appinfo.OS != 'Android'")...)
+	records = append(records, set("ja", "base-memory", "3.1", "env.appinfo.OS == 'Android'")...)
+	records = append(records, set("nb", "tiny", "3.0", "env.channel == 'default' || env.channel == 'nightly'")...)
+	chosen := choose(records)
+	if ja := chosen["ja-en"]; ja == nil || ja["model"].Architecture != "base" {
+		t.Errorf("Japanese into English: %+v", ja)
+	}
+	if chosen["nb-en"] != nil {
+		t.Error("a model for test builds of Firefox was taken")
+	}
+}

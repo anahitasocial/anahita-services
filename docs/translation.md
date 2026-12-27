@@ -134,7 +134,9 @@ helper in the service's image runs it (`translation-service/bergamot`):
    time they are needed, checked against the hashes Mozilla lists, packed
    and unpacked, and kept in `BERGAMOT_DIR`. A pair is about 25 MB to
    fetch and 37 MB kept. The larger model of each pair (`base-memory`) is
-   chosen where there are two.
+   chosen where there are two. Where the catalogue keeps one set for
+   desktops and one for Android (Japanese, Korean and Chinese into
+   English, English into Korean and Russian), the desktop set is taken.
 2. **Nothing from the catalogue is taken on trust.** A file is fetched
    only over HTTPS, from under the attachments' address (over HTTP only
    where `BERGAMOT_MODELS_URL` is itself HTTP, a mirror of one's own); a

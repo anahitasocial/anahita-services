@@ -141,6 +141,19 @@ type catalogue struct {
 	pairs map[string]pairFiles
 }
 
+// forUs is whether a record's filter_expression, a condition Firefox
+// evaluates, holds on a server: none, or "not on Android", which Mozilla puts
+// on the desktop models of pairs that have one for Android too (Japanese,
+// Korean and Chinese into English, English into Korean and Russian). The
+// Android models, and those for test builds of Firefox, are not ours.
+func forUs(filter string) bool {
+	switch strings.Join(strings.Fields(filter), " ") {
+	case "", "env.appinfo.OS != 'Android'", `env.appinfo.OS != "Android"`:
+		return true
+	}
+	return false
+}
+
 // A placeholder of package pieces, empty.
 var emptyPlaceholder = regexp.MustCompile(`<x i="(\d+)"></x>`)
 
@@ -191,7 +204,7 @@ func (b *Bergamot) read(ctx context.Context) (*catalogue, error) {
 		return nil, err
 	}
 	for _, r := range engines.Data {
-		if r.Name == "bergamot-translator" && r.FilterExpression == "" && major(r.Version) == engineMajor &&
+		if r.Name == "bergamot-translator" && forUs(r.FilterExpression) && major(r.Version) == engineMajor &&
 			stableVersion.MatchString(r.Version) && newer(r.Version, c.engine.Version) {
 			c.engine = r
 		}
@@ -216,7 +229,7 @@ func (b *Bergamot) read(ctx context.Context) (*catalogue, error) {
 func choose(records []record) map[string]pairFiles {
 	sets := map[string]pairFiles{} // by pair, architecture and version
 	for _, r := range records {
-		if r.FilterExpression != "" || major(r.Version) != modelsMajor || !stableVersion.MatchString(r.Version) ||
+		if !forUs(r.FilterExpression) || major(r.Version) != modelsMajor || !stableVersion.MatchString(r.Version) ||
 			!safeName.MatchString(r.SourceLanguage) || !safeName.MatchString(r.TargetLanguage) ||
 			!safeName.MatchString(r.Architecture) || !safeName.MatchString(r.FileType) {
 			continue

@@ -10,6 +10,14 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Fixed
+
+- Bergamot takes Mozilla's desktop models where the catalogue keeps one
+  set for desktops and one for Android, so Japanese, Korean and Chinese
+  translate into English, and English into Korean and Russian.
+
 ## v1.24.1 Birth, 2026-12-26
 
 ### Fixed
