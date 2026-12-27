@@ -66,6 +66,11 @@ func (h *InternalHandler) outgoing(w http.ResponseWriter, r *http.Request) {
 	if opened.ReplyTo != nil {
 		message.ReplyTo = opened.ReplyTo.ID
 	}
+	if message.Photos, err = h.outgoingPhotos(ctx, chat, m, opened.Photos); err != nil {
+		log.Println(err)
+		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
+		return
+	}
 	for _, f := range chat.Followers {
 		if f.PersonID != m.AuthorID && (f.State == constants.StateAccepted || f.State == constants.StateRequest) {
 			message.People = append(message.People, f.PersonID)
@@ -86,15 +91,16 @@ func (h *InternalHandler) outgoing(w http.ResponseWriter, r *http.Request) {
 // chat of two between its author and the one person here it names, or the
 // chat of several with exactly its people; else in a new chat, begun by
 // its author, with those named here who take part in the fediverse and
-// take messages from them, each by their own choice.
+// take messages from them, each by their own choice. Its photos, which
+// activitypub-service fetched, are made and sealed as a photo sent here is.
 func (h *InternalHandler) remoteAdd(w http.ResponseWriter, r *http.Request) {
 	var message servicecalls.RemoteMessage
-	if err := json.NewDecoder(r.Body).Decode(&message); err != nil || message.AuthorID == 0 {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, servicecalls.RemoteMessageMaxBytes)).Decode(&message); err != nil || message.AuthorID == 0 {
 		servicecalls.Answer(w, http.StatusBadRequest, 0, "malformed")
 		return
 	}
 	text := cutRunes(strings.TrimSpace(message.Text), constants.MaxRemoteLength)
-	if text == "" {
+	if text == "" && len(message.Photos) == 0 {
 		servicecalls.Answer(w, http.StatusBadRequest, 0, "empty")
 		return
 	}
@@ -104,6 +110,11 @@ func (h *InternalHandler) remoteAdd(w http.ResponseWriter, r *http.Request) {
 	chat, status := h.chatFor(ctx, message, author)
 	if status != 0 {
 		servicecalls.Answer(w, status, 0, http.StatusText(status))
+		return
+	}
+	if len(message.Photos) > 0 && h.limited(constants.RateLimitPhotos, author, ratelimit.Limit{
+		Max: constants.PhotosPerMinute, Window: constants.MessagesWindow}) {
+		servicecalls.Answer(w, http.StatusTooManyRequests, 0, "too_many")
 		return
 	}
 	if chat == nil {
@@ -117,6 +128,7 @@ func (h *InternalHandler) remoteAdd(w http.ResponseWriter, r *http.Request) {
 			servicecalls.Answer(w, status, 0, http.StatusText(status))
 			return
 		}
+		h.photosOfFirst(ctx, received, author.ID, text, message.Photos)
 		servicecalls.AnswerJSON(w, received)
 		return
 	}
@@ -162,7 +174,16 @@ func (h *InternalHandler) remoteAdd(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	body := entities.Body{Text: text}
+	kept, refs, status := h.remotePhotos(ctx, chat, author.ID, message.Photos)
+	if status != 0 {
+		servicecalls.Answer(w, status, 0, "failed")
+		return
+	}
+	if text == "" && len(kept) == 0 {
+		servicecalls.Answer(w, http.StatusBadRequest, 0, "empty")
+		return
+	}
+	body := entities.Body{Text: text, Photos: refs}
 	if message.ReplyTo > 0 {
 		if replied, err := h.Chats.Message(ctx, message.ReplyTo); err == nil && replied.ChatID == chat.ID {
 			body.ReplyTo = replied.ID
@@ -171,10 +192,43 @@ func (h *InternalHandler) remoteAdd(w http.ResponseWriter, r *http.Request) {
 	id, err := h.write(ctx, chat, author.ID, body)
 	if err != nil {
 		log.Println(err)
+		h.forgetPhotos(kept)
+		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
+		return
+	}
+	if err := h.attachRemotePhotos(ctx, chat, author.ID, id, kept, nil); err != nil {
+		log.Println(err)
+		h.forgetPhotos(kept)
+		if m, err := h.Chats.Message(ctx, id); err == nil {
+			_ = h.Chats.DeleteMessage(ctx, m)
+		}
 		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
 		return
 	}
 	servicecalls.AnswerJSON(w, servicecalls.ReceivedMessage{ID: id, ChatID: chat.ID})
+}
+
+// photosOfFirst puts the photos of a message that began a chat in it, once
+// the chat is there: its words stay if they cannot be.
+func (h *InternalHandler) photosOfFirst(ctx context.Context, received servicecalls.ReceivedMessage, authorID int64,
+	text string, photos []servicecalls.RemotePhoto) {
+	if len(photos) == 0 {
+		return
+	}
+	chat, err := h.Chats.Read(ctx, received.ChatID)
+	if err != nil {
+		log.Println(err)
+		return
+	}
+	kept, refs, status := h.remotePhotos(ctx, chat, authorID, photos)
+	if status != 0 {
+		log.Printf("chat %d: the photos of its first message not kept: %d", chat.ID, status)
+		return
+	}
+	if err := h.attachRemotePhotos(ctx, chat, authorID, received.ID, kept, &entities.Body{Text: text, Photos: refs}); err != nil {
+		log.Printf("chat %d: the photos of its first message not kept: %v", chat.ID, err)
+		h.forgetPhotos(kept)
+	}
 }
 
 // chatFor is the chat a message from another server is in, already: the

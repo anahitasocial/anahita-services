@@ -80,6 +80,9 @@ type fakeMessageCalls struct {
 	notIn    int64
 	// Each person's reaction, by message (messages_reactions_test.go).
 	reacted map[[2]int64]string
+	// The photos of messages sent from here, by token
+	// (messages_photos_test.go).
+	photos map[string][]byte
 }
 
 func (f *fakeMessageCalls) OutgoingMessage(_ context.Context, _ string, id int64) (servicecalls.OutgoingMessage, error) {
@@ -99,6 +102,13 @@ func (f *fakeMessageCalls) AddRemoteMessage(_ context.Context, _ string, m servi
 func (f *fakeMessageCalls) DeleteRemoteMessage(_ context.Context, _ string, id, author int64) error {
 	f.deleted = append(f.deleted, [2]int64{id, author})
 	return nil
+}
+func (f *fakeMessageCalls) MessagePhoto(_ context.Context, _, token string) ([]byte, string, error) {
+	photo, ok := f.photos[token]
+	if !ok {
+		return nil, "", servicecalls.ErrNotFound
+	}
+	return photo, "image/jpeg", nil
 }
 
 type messagesWorld struct {

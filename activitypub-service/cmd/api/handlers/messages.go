@@ -15,6 +15,8 @@ import (
 	"activitypub/data/repositories"
 	"activitypub/remote"
 
+	"github.com/labstack/echo/v4"
+
 	"anahita-libs/data/entities"
 	"anahita-libs/data/services"
 	"anahita-libs/federation"
@@ -38,6 +40,7 @@ type MessageCalls interface {
 	OutgoingMessage(ctx context.Context, host string, messageID int64) (servicecalls.OutgoingMessage, error)
 	AddRemoteMessage(ctx context.Context, host string, message servicecalls.RemoteMessage) (servicecalls.ReceivedMessage, error)
 	DeleteRemoteMessage(ctx context.Context, host string, messageID, authorID int64) error
+	MessagePhoto(ctx context.Context, host, token string) ([]byte, string, error)
 }
 
 // messagePeopleMax is the most people a message from elsewhere may name:
@@ -128,6 +131,12 @@ func (h *Handlers) messageSent(ctx context.Context, messageID int64) error {
 		return err
 	}
 	note.Context = note.Conversation
+	for _, photo := range m.Photos {
+		note.Attachment = append(note.Attachment, ap.MessageImage{
+			Type: "Image", MediaType: photo.Mimetype, URL: h.addresses.MessagePhoto(photo.Token),
+			Name: photo.Description, Width: photo.Width, Height: photo.Height,
+		})
+	}
 
 	// Kept before it goes: what is sent is found again by its id, and its
 	// deletion goes where it went.
@@ -304,11 +313,13 @@ func (h *Handlers) receivedMessage(ctx context.Context, from *remote.Actor, note
 		return true, err
 	}
 
+	photos := h.messagePhotos(ctx, note)
 	message := servicecalls.RemoteMessage{
 		AuthorID: author.ID,
 		People:   append(here, elsewhere...),
-		Text:     h.messageText(note),
+		Text:     h.messageText(note, len(photos)),
 		Limited:  h.Blocks != nil && h.Blocks.IsLimited(hostOf(from.ID)),
+		Photos:   photos,
 	}
 	// Its chat: the one of the message it answers, or the one its
 	// conversation is known by; else message-service finds it by its
@@ -387,9 +398,10 @@ var leadingName = regexp.MustCompile(`^@[\p{L}\p{N}_.\-]+(?:@[\p{L}\p{N}.\-]+)?[
 
 // messageText is a message from elsewhere as plain text, the way messages
 // here are written: links kept as their addresses, the names of its people
-// in front of its words dropped, and, when pictures or files came with it,
-// a line that says so and leads to it on its own server.
-func (h *Handlers) messageText(note *ap.ReceivedNote) string {
+// in front of its words dropped, and, when pictures or files came with it
+// that are not kept as its photos, a line that says so and leads to it on
+// its own server.
+func (h *Handlers) messageText(note *ap.ReceivedNote, keptPhotos int) string {
 	text := strings.TrimSpace(federation.PlainText(note.Content))
 	for {
 		cut := leadingName.ReplaceAllString(text, "")
@@ -398,7 +410,7 @@ func (h *Handlers) messageText(note *ap.ReceivedNote) string {
 		}
 		text = cut
 	}
-	if note.HasAttachments() {
+	if note.AttachmentCount() > keptPhotos {
 		page := note.Page()
 		if page == "" {
 			page = note.ID
@@ -409,7 +421,8 @@ func (h *Handlers) messageText(note *ap.ReceivedNote) string {
 }
 
 // messageAttachedLine goes before the address of a message whose pictures
-// or files are not kept: message-service keeps words alone.
+// or files are not all kept: a fifth picture, a video, a sound, a file, or
+// a picture that could not be fetched.
 const messageAttachedLine = "📎"
 
 // messageWithdrawn takes a message out that its author elsewhere took
@@ -431,4 +444,74 @@ func (h *Handlers) messageWithdrawn(ctx context.Context, author *repositories.Re
 		return true, err
 	}
 	return true, h.ChatMessages.Delete(messageID)
+}
+
+// messagePhotos fetches the pictures that came with a message, up to four,
+// as a post's pictures from elsewhere are fetched and checked, for
+// message-service to make and seal as its photos (anahita-web roadmap row
+// 250). Kept as long as the message, not REMOTE_MEDIA_DAYS: its server
+// may not answer again, and fetching again would tell it who reads it
+// when. One from a refused server, or that cannot be had, is left out.
+func (h *Handlers) messagePhotos(ctx context.Context, note *ap.ReceivedNote) []servicecalls.RemotePhoto {
+	if h.Pictures == nil {
+		return nil
+	}
+	photos := []servicecalls.RemotePhoto{}
+	for _, picture := range note.Pictures() {
+		if len(photos) == messagePhotosMax {
+			break
+		}
+		if h.Blocks != nil && h.Blocks.IsBlocked(hostOf(picture.URL)) {
+			continue
+		}
+		content, err := federation.FetchPhoto(ctx, h.Pictures, picture.URL)
+		if err != nil {
+			log.Printf("inbox: a photo of message %s not fetched: %v", note.ID, err)
+			continue
+		}
+		photos = append(photos, servicecalls.RemotePhoto{
+			Content:     content,
+			Description: federation.CutRunes(strings.TrimSpace(picture.Name), messagePhotoDescriptionMax),
+		})
+	}
+	return photos
+}
+
+const (
+	// messagePhotosMax is the most photos a message holds: Mastodon's
+	// for a private mention.
+	messagePhotosMax = 4
+	// messagePhotoDescriptionMax is the longest description a message's
+	// photo keeps: Mastodon's own.
+	messagePhotoDescriptionMax = 1500
+)
+
+// messagePhotoToken is a message photo's token: 32 random bytes, in hex.
+var messagePhotoToken = regexp.MustCompile(`^[0-9a-f]{64}$`)
+
+// MessagePhoto answers a photo of a message sent from here, by the token in
+// its address, to a server the message went to: asked of message-service,
+// which answers only while the message is. Not kept by caches between.
+func (h *Handlers) MessagePhoto(c echo.Context) error {
+	token := c.Param("token")
+	if !messagePhotoToken.MatchString(token) || !h.messaging() {
+		return c.NoContent(http.StatusNotFound)
+	}
+	if ok, _ := h.siteFederates(); !ok {
+		return c.NoContent(http.StatusNotFound)
+	}
+	content, mimetype, err := h.MessageCalls.MessagePhoto(c.Request().Context(), h.MessagesHost, token)
+	if err != nil {
+		if !errors.Is(err, servicecalls.ErrNotFound) {
+			log.Println("message photo:", err)
+		}
+		return c.NoContent(http.StatusNotFound)
+	}
+	if mimetype != "image/jpeg" && mimetype != "image/png" {
+		return c.NoContent(http.StatusNotFound)
+	}
+	header := c.Response().Header()
+	header.Set("Cache-Control", "no-store")
+	header.Set("X-Content-Type-Options", "nosniff")
+	return c.Blob(http.StatusOK, mimetype, content)
 }

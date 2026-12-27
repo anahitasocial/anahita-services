@@ -37,6 +37,19 @@ type Message struct {
 	// The chat it is in, under both names servers read it by.
 	Conversation string `json:"conversation,omitempty"`
 	Context      string `json:"context,omitempty"`
+	// Its photos (anahita-web roadmap row 250).
+	Attachment []MessageImage `json:"attachment,omitempty"`
+}
+
+// MessageImage is a photo of a message, as Mastodon reads a picture: what
+// it is, where to fetch it, its description as its name, and its size.
+type MessageImage struct {
+	Type      string `json:"type"`
+	MediaType string `json:"mediaType"`
+	URL       string `json:"url"`
+	Name      string `json:"name,omitempty"`
+	Width     int    `json:"width,omitempty"`
+	Height    int    `json:"height,omitempty"`
 }
 
 // Addressee is somebody a message goes to: the address they are known by
@@ -140,6 +153,11 @@ func (n *ReceivedNote) Mentioned() []string {
 // HasAttachments says whether something came with it besides words.
 func (n *ReceivedNote) HasAttachments() bool {
 	return len(n.attachments()) > 0
+}
+
+// AttachmentCount is how many things came with it besides words.
+func (n *ReceivedNote) AttachmentCount() int {
+	return len(n.attachments())
 }
 
 // Reactions to messages (anahita-web roadmap row 123). A reaction is a

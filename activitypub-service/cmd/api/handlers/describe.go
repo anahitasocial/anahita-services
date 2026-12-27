@@ -46,6 +46,13 @@ type NotePictureRef struct {
 	Position int `param:"position"`
 }
 
+// MessagePhotoRef names a photo of a message sent from here.
+type MessagePhotoRef struct {
+	// 32 random bytes, in hex, made for the photo the first time its
+	// message went to other servers.
+	Token string `param:"token"`
+}
+
 // LookupRequest asks for somebody on another server.
 type LookupRequest struct {
 	// Their handle (`@alice@social.example`) or the address of their

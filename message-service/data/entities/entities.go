@@ -173,9 +173,12 @@ type Photo struct {
 	// Its files' name, before the size: {Name}_{size}.sealed.
 	Name string
 	// What it is once opened: image/jpeg or image/png.
-	Mimetype  string
-	Width     int
-	Height    int
+	Mimetype string
+	Width    int
+	Height   int
+	// What other servers fetch it by, made the first time its message
+	// goes to them; "" until then.
+	Token     string
 	CreatedAt time.Time
 }
 

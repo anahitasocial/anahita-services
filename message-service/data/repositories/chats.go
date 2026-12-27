@@ -111,6 +111,9 @@ type ChatsInterface interface {
 	// DeleteMessage deletes a message, and makes the one before it the
 	// chat's newest.
 	DeleteMessage(ctx context.Context, m *entities.Message) error
+	// EditBody seals a message again, as it now is: the first message of
+	// a chat begun from another server, once its photos are in the chat.
+	EditBody(ctx context.Context, messageID int64, body []byte) error
 
 	// MessagesAfter is a page of a chat's messages, oldest first,
 	// those after afterID, and none written before since: for a download.
@@ -686,6 +689,16 @@ func (r *chats) AddMessage(ctx context.Context, m *entities.Message) (int64, err
 		return 0, err
 	}
 	return id, tx.Commit()
+}
+
+const updateBody = `
+	UPDATE messages
+	SET body = ?
+	WHERE id = ?`
+
+func (r *chats) EditBody(ctx context.Context, messageID int64, body []byte) error {
+	_, err := r.db.ExecContext(ctx, updateBody, body, messageID)
+	return err
 }
 
 const messageColumns = `

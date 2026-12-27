@@ -558,3 +558,182 @@ func TestAKeptMessagesPhotosBecomeAPhotoReply(t *testing.T) {
 		t.Errorf("words alone: %d parts, %d with images", len(plain), len(none))
 	}
 }
+
+// What a message from the fediverse needs of the fakes: messages written,
+// sealed again and deleted; photos named a message's, and their tokens.
+func (s *removable) AddMessage(_ context.Context, m *entities.Message) (int64, error) {
+	m.ID = int64(100 + len(s.messages))
+	m.CreatedAt = time.Now()
+	s.messages = append(s.messages, m)
+	return m.ID, nil
+}
+
+func (s *removable) DeleteMessage(_ context.Context, m *entities.Message) error {
+	for i, each := range s.messages {
+		if each.ID == m.ID {
+			s.messages = append(s.messages[:i], s.messages[i+1:]...)
+			break
+		}
+	}
+	return nil
+}
+
+func (s *removable) EditBody(_ context.Context, id int64, body []byte) error {
+	for _, m := range s.messages {
+		if m.ID == id {
+			m.Body = body
+		}
+	}
+	return nil
+}
+
+func (r *photoRows) Attach(_ context.Context, chatID, by, messageID int64, ids []int64) error {
+	for _, id := range ids {
+		p, ok := r.rows[id]
+		if !ok || p.ChatID != chatID || p.AddedBy != by || p.MessageID != 0 {
+			return repositories.ErrPhotoTaken
+		}
+	}
+	for _, id := range ids {
+		r.rows[id].MessageID = messageID
+	}
+	return nil
+}
+
+func (r *photoRows) EditToken(_ context.Context, id int64, token string) error {
+	if p, ok := r.rows[id]; ok && p.Token == "" {
+		p.Token = token
+	}
+	return nil
+}
+
+func (r *photoRows) ByToken(_ context.Context, token string) (*entities.Photo, error) {
+	for _, p := range r.rows {
+		if p.Token == token {
+			return p, nil
+		}
+	}
+	return nil, sql.ErrNoRows
+}
+
+// withSomebodyElsewhere makes Chrisjen somebody on another server, and the
+// chat one of several, as a chat with the fediverse is.
+func (p *photoChat) withSomebodyElsewhere() {
+	p.chats.stored.c.Direct = false
+	p.chats.stored.c.Network = constants.NetworkActivityPub
+	p.chats.stored.c.Followers[1].Remote = true
+}
+
+// THE RULES THIS GUARDS: a photo of a message going to other servers is
+// named there by a token made once; that token answers the photo, opened,
+// while its message is, and nothing after.
+func TestAMessageGoingOutNamesItsPhotosByAToken(t *testing.T) {
+	p := newPhotoChat(t, constants.NetworkActivityPub)
+	p.withSomebodyElsewhere()
+	if rec := p.add(t, bobbie, jpegPicture(t, 400, 300)); rec.Code != http.StatusCreated {
+		t.Fatalf("%d", rec.Code)
+	}
+	p.send(t, bobbie, 10, 1)
+	h := &InternalHandler{Env: p.env}
+
+	outgoing := func() servicecalls.OutgoingMessage {
+		rec := httptest.NewRecorder()
+		h.outgoing(rec, httptest.NewRequest(http.MethodGet, servicecalls.OutgoingMessagesPath+"?message=10", nil))
+		var m servicecalls.OutgoingMessage
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &m) != nil {
+			t.Fatalf("%d %s", rec.Code, rec.Body)
+		}
+		return m
+	}
+	first := outgoing()
+	if len(first.Photos) != 1 || len(first.Photos[0].Token) != 64 || first.Photos[0].Description != "Tycho Station" ||
+		first.Photos[0].Width != 400 || first.Photos[0].Mimetype != "image/jpeg" {
+		t.Fatalf("photos %+v", first.Photos)
+	}
+	if again := outgoing(); again.Photos[0].Token != first.Photos[0].Token {
+		t.Error("a new token each time")
+	}
+
+	ask := func(token string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		h.messagePhoto(rec, httptest.NewRequest(http.MethodGet, servicecalls.MessagePhotoPath+"?token="+token, nil))
+		return rec
+	}
+	token := first.Photos[0].Token
+	if rec := ask(token); rec.Code != http.StatusOK || rec.Header().Get("Content-Type") != "image/jpeg" ||
+		!bytes.HasPrefix(rec.Body.Bytes(), []byte{0xff, 0xd8}) {
+		t.Errorf("by its token: %d %q", rec.Code, rec.Header().Get("Content-Type"))
+	}
+	if rec := ask(strings.Repeat("a", 64)); rec.Code != http.StatusNotFound {
+		t.Errorf("another token: %d", rec.Code)
+	}
+	p.chats.messages = nil
+	if rec := ask(token); rec.Code != http.StatusNotFound {
+		t.Errorf("its message gone: %d", rec.Code)
+	}
+}
+
+// THE RULES THIS GUARDS: the photos of a message from elsewhere are made
+// and sealed in its chat as one sent here, sent with it, in their order,
+// with their descriptions; a message of photos alone is taken; one that
+// is not a photo is left out.
+func TestAMessageFromElsewhereKeepsItsPhotos(t *testing.T) {
+	p := newPhotoChat(t, constants.NetworkActivityPub)
+	p.withSomebodyElsewhere()
+	h := &InternalHandler{Env: p.env}
+	message := servicecalls.RemoteMessage{AuthorID: chrisj, ChatID: 5, Photos: []servicecalls.RemotePhoto{
+		{Content: jpegPicture(t, 600, 400), Description: "Ceres"},
+		{Content: []byte("not a picture")},
+		{Content: jpegPicture(t, 300, 600)},
+	}}
+	body, _ := json.Marshal(message)
+	rec := httptest.NewRecorder()
+	h.remoteAdd(rec, httptest.NewRequest(http.MethodPost, servicecalls.RemoteMessagesPath, bytes.NewReader(body)))
+	var received servicecalls.ReceivedMessage
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &received) != nil {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	m, _ := p.chats.Message(context.Background(), received.ID)
+	opened, err := seal.Open(p.key, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if opened.Text != "" || len(opened.Photos) != 2 || opened.Photos[0].Description != "Ceres" {
+		t.Fatalf("the message: %+v", opened)
+	}
+	for i, ref := range opened.Photos {
+		photo := p.rows.rows[ref.ID]
+		if photo == nil || photo.MessageID != received.ID || photo.AddedBy != chrisj {
+			t.Errorf("photo %d: %+v", i, photo)
+		}
+	}
+	if p.rows.rows[opened.Photos[1].ID].Height != 600 {
+		t.Error("not in their order")
+	}
+	if len(p.files.kept) != 2*len(constants.PhotoSizes) {
+		t.Errorf("%d files stored", len(p.files.kept))
+	}
+}
+
+// A chat begun from elsewhere has its first message's photos once it is
+// there: the message is sealed again, with them.
+func TestTheFirstMessageOfAChatBegunElsewhereHasItsPhotos(t *testing.T) {
+	p := newPhotoChat(t, constants.NetworkActivityPub)
+	p.withSomebodyElsewhere()
+	h := &InternalHandler{Env: p.env}
+	id, err := h.write(context.Background(), p.chats.stored.c, chrisj, entities.Body{Text: "From Tycho"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.photosOfFirst(context.Background(), servicecalls.ReceivedMessage{ID: id, ChatID: 5}, chrisj, "From Tycho",
+		[]servicecalls.RemotePhoto{{Content: jpegPicture(t, 400, 300), Description: "The ring"}})
+	m, _ := p.chats.Message(context.Background(), id)
+	opened, err := seal.Open(p.key, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if opened.Text != "From Tycho" || len(opened.Photos) != 1 || opened.Photos[0].Description != "The ring" ||
+		p.rows.rows[opened.Photos[0].ID].MessageID != id {
+		t.Errorf("the first message: %+v", opened)
+	}
+}

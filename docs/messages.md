@@ -218,8 +218,8 @@ A chat on Bluesky takes no photos: Bluesky's chats have no room for them.
 In a report, the photos of the messages picked are copied
 ([Reports](#reports)); a download holds them opened
 ([Downloads and purging](#downloads-and-purging)); a chat that becomes a
-group keeps them, opened ([Becoming a group](#becoming-a-group)). Not yet
-built: photos going to and coming from the fediverse (the plan, item 4).
+group keeps them, opened ([Becoming a group](#becoming-a-group)); and they
+go to and come from the fediverse ([The fediverse](#the-fediverse)).
 
 A **shared post** is named by its id. The writer must be able to see it; it
 is kept as its id and its kind, and each reader reads it through the post's
@@ -448,7 +448,16 @@ chat, and hands it what comes from there. The design is in the plan
    `Mention` for each, in reply to the message before it, and in the
    chat's `conversation`. Its words go as typed, never read as Markdown,
    with links linked, and a shared post's address when anybody may read
-   it. Deleting it sends a `Delete` to the same inboxes.
+   it. Deleting it sends a `Delete` to the same inboxes. Each photo goes
+   as an `Image` attachment, with its description as its `name`, its
+   `width` and `height`, at `/ap/message-photos/{token}`: a token of 32
+   random bytes, made for the photo the first time its message goes out
+   (`message_photos.token`). Servers fetch pictures without signing, so
+   the token is the only gate: it is sent only to the chat's people's
+   servers, and the address answers, with the largest size, opened, and
+   `Cache-Control: no-store`, only while the message is there
+   (`servicecalls.MessagePhotoPath`). Their servers keep their own copy,
+   as they keep the words.
 3. **Coming in.** A `Create` of a `Note` or a `ChatMessage` addressed to no Public and no
    followers collection, naming somebody here with the fediverse on, is a
    message. Its chat is the one of the message it answers, or the one its
@@ -456,8 +465,16 @@ chat, and hands it what comes from there. The design is in the plan
    new one, begun by its sender. Each person here takes it by their own
    choice of who may write to them; from a limited server it is always a
    request. Its words are made plain text, the names in front of them
-   dropped, up to **5,000 characters**, and cut beyond. Pictures and files
-   are not kept: a line with 📎 and the note's address says they were.
+   dropped, up to **5,000 characters**, and cut beyond. Its pictures, an
+   `Image` or anything with an image `mediaType`, up to four, are fetched
+   and checked as a post's pictures from elsewhere are (10 MB, 50 million
+   pixels, 2,048 pixels on the longest side), with their descriptions, and
+   made and sealed by message-service as a photo sent here. They are kept
+   as long as the message, not `REMOTE_MEDIA_DAYS`: its server may not
+   answer again, and fetching again would tell it who reads what when. A
+   fifth picture, a video, a sound, a file, or a picture that cannot be
+   had stays a line with 📎 and the note's address. A message of photos
+   alone is taken.
    A changed message (`Update`) stays as it first came.
 4. **Taken back there,** a message is deleted here; somebody whose
    account closed there, or who is refused here, goes with all their
@@ -651,7 +668,7 @@ messages.
 | Mentions | `message-service/cmd/api/handlers/mentions.go`; `notification-service/cmd/api/handlers/event_chat.go` |
 | Admins, followers and the invite link | `message-service/cmd/api/handlers/followers.go` |
 | A chat's photo | `message-service/cmd/api/handlers/avatar.go` |
-| Photos in messages | `message-service/cmd/api/handlers/photos.go` (`SweepPhotos`, `reportedCopies`); `moderation-service/cmd/api/handlers/reported_photos.go`; `message-service/data/repositories/photos.go`; `message-service/seal/seal.go` (`SealPhoto`); `file-grpc-service/data/services/uploads.go` (`SealedPrefix`); `migration-job/migrations/20261227000001_message_photos.sql` |
+| Photos in messages | `message-service/cmd/api/handlers/photos.go` (`SweepPhotos`, `reportedCopies`); `moderation-service/cmd/api/handlers/reported_photos.go`; `message-service/data/repositories/photos.go`; `message-service/seal/seal.go` (`SealPhoto`); `anahita-libs/federation/pictures.go` (`FetchPhoto`, for those from elsewhere); `file-grpc-service/data/services/uploads.go` (`SealedPrefix`); `migration-job/migrations/20261227000001_message_photos.sql` |
 | Becoming a group | `message-service/cmd/api/handlers/group.go`, `group_move.go`, `group_photos.go` (photos); `actor-service/cmd/api/handlers/group.go` (`from_chat`), `group_access.go`; `anahita-libs/permissions/medium.go` (`FromChat`, `IsChatArchive`); `graph-grpc-service/cmd/server/handlers/medium_thread_add.go` (`flat`, `quiet`) |
 | Sealing and the keys kept open | `message-service/seal/seal.go`; `anahita-libs/crypt/keys.go` |
 | The tables | `migration-job/migrations/20261225000001_messages.sql`, `20261225000005_chats.sql` (conversations made chats), `20261225000006_chat_avatar.sql`, `20261225000007_chat_group.sql`, `20261226000001_message_removals.sql`, `20261226000002_message_reactions.sql`; `20261225000003_abuse_report_messages.sql` (reports), `20261225000004_message_settings_downloads.sql` (the settings) |
@@ -659,6 +676,6 @@ messages.
 | Downloads | `message-service/cmd/api/handlers/internal.go` (`chatMessages`); `import-export-service/archive/messages.go`, `import-export-service/worker/messages.go` |
 | Purging | `message-service/cmd/api/handlers/events.go`; `message-service/data/repositories/chats.go` (`Purge`) |
 | Reports | `message-service/cmd/api/handlers/internal.go`; `moderation-service/cmd/api/handlers/reports.go` (`reportedMessages`) |
-| The fediverse | `message-service/cmd/api/handlers/remote.go`, `internal_remote.go`; `activitypub-service/cmd/api/handlers/messages.go`, `servers.go` (whose server keeps messages encrypted); `activitypub-service/ap/message.go`; `migration-job/migrations/20261226000003_messages_fediverse.sql`, `20261226000004_activitypub_servers.sql`, `20261226000008_messages_reactions_fediverse.sql` |
+| The fediverse | `message-service/cmd/api/handlers/remote.go`, `internal_remote.go`, `internal_remote_photos.go` (photos); `activitypub-service/cmd/api/handlers/messages.go`, `servers.go` (whose server keeps messages encrypted); `activitypub-service/ap/message.go`; `migration-job/migrations/20261226000003_messages_fediverse.sql`, `20261226000004_activitypub_servers.sql`, `20261226000008_messages_reactions_fediverse.sql` |
 | Bluesky | `message-service/cmd/api/handlers/internal_bluesky.go`, `bluesky_out.go`, `bluesky_looking.go`; `atproto-service/bsky/chat.go`; `atproto-service/cmd/api/handlers/chats_in.go`, `chats_out.go`; `migration-job/migrations/20261226000005_atproto_accounts_messages.sql`, `20261226000007_atproto_chats.sql` |
 | Whether a server has messages | `graph-grpc-service/data/actor_features/instance.go` (`ServicesOff`), `auth-service/cmd/api/handlers/node_info.go` |

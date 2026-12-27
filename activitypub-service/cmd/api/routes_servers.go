@@ -248,6 +248,21 @@ func (r *Routes) serverRoutes(api *apidoc.Router) {
 		SendsNothing(http.StatusFound, "the picture is at the address in Location").
 		Refuses(http.StatusNotFound, "there is no such picture of a post that went out")
 
+	// A photo of a message, for a server the message went to (anahita-web
+	// roadmap row 250).
+	ap_.GET("/message-photos/:token", r.handler.MessagePhoto, r.setViewer).
+		Summary("A photo of a message").
+		Describe("For a server a message went to: the photo, at its largest size, while the "+
+			"message is there. The token in the address is the only gate, for servers fetch "+
+			"pictures without signing; it is sent only to the people of its chat. Not kept by "+
+			"caches between.").
+		Viewer(apidoc.Anyone).
+		Takes(&handlers.MessagePhotoRef{}).
+		Unbound().
+		Media("image/jpeg").
+		Sends(http.StatusOK, []byte{}, "the photo: a JPEG, or a PNG with something see-through").
+		Refuses(http.StatusNotFound, "there is no such photo, or its message is gone")
+
 	ap_.GET("/notes/:uuid/video", r.handler.Video, r.setViewer).
 		Summary("The video of a post").
 		Describe("For a server that was sent the post: a redirect to the file in storage.").

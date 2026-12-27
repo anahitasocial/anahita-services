@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -311,6 +312,29 @@ func TestPhotos(t *testing.T) {
 	of, err := photos.Of(ctx, cid, []int64{first})
 	if err != nil || len(of) != 2 || of[0].Width != 800 {
 		t.Errorf("of the message: %d %v", len(of), err)
+	}
+
+	// The token other servers fetch it by: given once, the first kept.
+	token := strings.Repeat("ab", 32)
+	if err := photos.EditToken(ctx, a, token); err != nil {
+		t.Fatal(err)
+	}
+	if err := photos.EditToken(ctx, a, strings.Repeat("cd", 32)); err != nil {
+		t.Fatal(err)
+	}
+	if p, err := photos.ByToken(ctx, token); err != nil || p.ID != a || p.Token != token {
+		t.Errorf("by its token: %+v %v", p, err)
+	}
+	if _, err := photos.ByToken(ctx, strings.Repeat("cd", 32)); err != sql.ErrNoRows {
+		t.Errorf("the second token: %v", err)
+	}
+
+	// A message sealed again: its body, as given.
+	if err := chats.EditBody(ctx, first, []byte("sealed again")); err != nil {
+		t.Fatal(err)
+	}
+	if m, err := chats.Message(ctx, first); err != nil || string(m.Body) != "sealed again" {
+		t.Errorf("sealed again: %v", err)
 	}
 
 	stale, err := photos.Stale(ctx, now.Add(-24*time.Hour), 100)

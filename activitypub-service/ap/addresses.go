@@ -124,6 +124,12 @@ func (a Addresses) Picture(uuid string, position int) string {
 func (a Addresses) Message(uuid string) string { return a.Site.API("/ap/messages/" + uuid) }
 func (a Addresses) Chat(uuid string) string    { return a.Site.API("/ap/chats/" + uuid) }
 
+// MessagePhoto is a photo of a message sent from here, by its token: the
+// only address of it, and the only gate (anahita-web roadmap row 250).
+func (a Addresses) MessagePhoto(token string) string {
+	return a.Site.API("/ap/message-photos/" + token)
+}
+
 // Key is the name of a person's signing key: their address, and which key.
 func (a Addresses) Key(uuid string) string { return a.Actor(uuid) + "#main-key" }
 

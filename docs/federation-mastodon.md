@@ -115,7 +115,9 @@ there, or it came by a relay.
 
    A direct one naming somebody here is a message
    ([Messages](messages.md#the-fediverse)); its pictures, up to four in
-   Mastodon, are kept as a line with 📎 and a link, not copied in.
+   Mastodon, are kept as its photos, sealed with its words. Mastodon
+   fetches a message's photos from here without signing, by the token in
+   their address.
 
    Public may be written in full, as `as:Public` or as `Public`. Profiles
    named in the audience become quiet mentions. An unlisted post is kept here as such, out of where posts are found

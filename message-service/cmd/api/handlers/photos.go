@@ -137,15 +137,27 @@ func (h *PhotoHandler) Add(c echo.Context) error {
 		return refuse(c, status, refused)
 	}
 
-	key, err := h.Keys.Key(chat)
+	p, status, refused := h.storePhoto(ctx, chat, viewer.ID, made)
+	if status != 0 {
+		return failed(c, status, refused)
+	}
+	return c.JSON(http.StatusCreated, h.photoResponse(p, ""))
+}
+
+// storePhoto keeps a photo made for a chat, not yet sent: its row, then
+// each size sealed with the chat's key and stored. What was kept is taken
+// away again if a later part fails. It answers the photo, or the status
+// and refusal to answer with.
+func (env *Env) storePhoto(ctx context.Context, chat *entities.Chat, addedBy int64, made *made) (*entities.Photo, int, string) {
+	key, err := env.Keys.Key(chat)
 	if err != nil {
 		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
+		return nil, http.StatusInternalServerError, ""
 	}
 	name, _, _ := strings.Cut(made.filename, ".")
 	p := &entities.Photo{
 		ChatID:   chat.ID,
-		AddedBy:  viewer.ID,
+		AddedBy:  addedBy,
 		Name:     name,
 		Mimetype: made.mimetype,
 		Width:    made.width,
@@ -153,37 +165,37 @@ func (h *PhotoHandler) Add(c echo.Context) error {
 	}
 	// Kept first, for its id is part of what each size is sealed to;
 	// swept with whatever was stored if what follows fails.
-	if _, err := h.Photos.Add(ctx, p); err != nil {
+	if _, err := env.Photos.Add(ctx, p); err != nil {
 		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
+		return nil, http.StatusInternalServerError, ""
 	}
 	undo := func() {
-		_ = h.deletePhotoFiles(p)
-		_ = h.Photos.Delete(context.Background(), p.ID)
+		_ = env.deletePhotoFiles(p)
+		_ = env.Photos.Delete(context.Background(), p.ID)
 	}
 	for _, size := range constants.PhotoSizes {
 		sealed, err := seal.SealPhoto(key, chat.ID, p.ID, size.Name, made.sizes[size.Name])
 		if err != nil {
 			log.Println(err)
 			undo()
-			return c.NoContent(http.StatusInternalServerError)
+			return nil, http.StatusInternalServerError, ""
 		}
 		if len(sealed) > constants.PhotoMaxStored {
 			undo()
-			return refuse(c, http.StatusRequestEntityTooLarge, RefusedFileTooLarge)
+			return nil, http.StatusRequestEntityTooLarge, RefusedFileTooLarge
 		}
 		add := libs_services.NewFileRequest().Add
 		add.Path = photoPath(chat.ID, name, size.Name)
 		add.Content = sealed
 		add.Mimetype = "application/octet-stream"
 		add.Size = int64(len(sealed))
-		if _, err := h.Srv.FilesGRPC.Add(add); err != nil {
+		if _, err := env.Srv.FilesGRPC.Add(add); err != nil {
 			log.Println(err)
 			undo()
-			return c.NoContent(http.StatusInternalServerError)
+			return nil, http.StatusInternalServerError, ""
 		}
 	}
-	return c.JSON(http.StatusCreated, h.photoResponse(p, ""))
+	return p, 0, ""
 }
 
 // made is a photo made in every size, in the clear, before it is sealed.

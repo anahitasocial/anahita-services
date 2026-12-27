@@ -37,6 +37,12 @@ type PhotosInterface interface {
 	Stale(ctx context.Context, unsentBefore time.Time, limit int) ([]*entities.Photo, error)
 	// Delete forgets a photo, once its files are removed.
 	Delete(ctx context.Context, id int64) error
+	// EditToken gives a photo the token other servers fetch it by, if it
+	// has none yet: two copies of activitypub-service asking at once keep
+	// the first.
+	EditToken(ctx context.Context, id int64, token string) error
+	// ByToken is the photo a token names; sql.ErrNoRows when none does.
+	ByToken(ctx context.Context, token string) (*entities.Photo, error)
 }
 
 type photos struct {
@@ -56,12 +62,13 @@ const photoColumns = `
 	p.mimetype,
 	p.width,
 	p.height,
+	COALESCE(p.token, ''),
 	p.created_at`
 
 func scanPhoto(row scanner) (*entities.Photo, error) {
 	p := &entities.Photo{}
 	err := row.Scan(&p.ID, &p.ChatID, &p.MessageID, &p.AddedBy, &p.Name, &p.Mimetype,
-		&p.Width, &p.Height, &p.CreatedAt)
+		&p.Width, &p.Height, &p.Token, &p.CreatedAt)
 	return p, err
 }
 
@@ -211,4 +218,24 @@ const deletePhoto = `
 func (r *photos) Delete(ctx context.Context, id int64) error {
 	_, err := r.db.ExecContext(ctx, deletePhoto, id)
 	return err
+}
+
+const updateToken = `
+	UPDATE message_photos
+	SET token = ?
+	WHERE id = ?
+		AND token IS NULL`
+
+func (r *photos) EditToken(ctx context.Context, id int64, token string) error {
+	_, err := r.db.ExecContext(ctx, updateToken, token, id)
+	return err
+}
+
+const selectByToken = `
+	SELECT` + photoColumns + `
+	FROM message_photos p
+	WHERE p.token = ?`
+
+func (r *photos) ByToken(ctx context.Context, token string) (*entities.Photo, error) {
+	return scanPhoto(r.db.QueryRowContext(ctx, selectByToken, token))
 }

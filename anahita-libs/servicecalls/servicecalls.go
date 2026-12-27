@@ -83,6 +83,10 @@ const (
 	// its largest size, for the download, by the same rules as the
 	// messages (anahita-web row 250).
 	ChatPhotoPath = "/internal/chat-photo"
+	// MessagePhotoPath is message-service's too: a photo of a message sent
+	// to other servers, opened, at its largest size, by the token in its
+	// address there, while its message is (anahita-web row 250).
+	MessagePhotoPath = "/internal/message-photo"
 	// FederatingPath is activitypub-service's: which of some people here
 	// have turned on the fediverse, and so may be in a chat with somebody
 	// on another server (anahita-web row 123, phase 2).
@@ -275,17 +279,30 @@ type RemoteReaction struct {
 
 // OutgoingMessage is a message to send: its words, the post it shares, who
 // wrote it, the others in its chat, here and elsewhere, the message it
-// answers, and the chat's message before it, by which it is threaded.
+// answers, the chat's message before it, by which it is threaded, and its
+// photos.
 type OutgoingMessage struct {
-	ID        int64     `json:"id"`
-	ChatID    int64     `json:"chat_id"`
-	AuthorID  int64     `json:"author_id"`
-	Text      string    `json:"text"`
-	PostID    int64     `json:"post_id,omitempty"`
-	People    []int64   `json:"people"`
-	ReplyTo   int64     `json:"reply_to,omitempty"`
-	Previous  int64     `json:"previous,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
+	ID        int64           `json:"id"`
+	ChatID    int64           `json:"chat_id"`
+	AuthorID  int64           `json:"author_id"`
+	Text      string          `json:"text"`
+	PostID    int64           `json:"post_id,omitempty"`
+	People    []int64         `json:"people"`
+	ReplyTo   int64           `json:"reply_to,omitempty"`
+	Previous  int64           `json:"previous,omitempty"`
+	Photos    []OutgoingPhoto `json:"photos,omitempty"`
+	CreatedAt time.Time       `json:"created_at"`
+}
+
+// OutgoingPhoto is a photo of a message to send: the token other servers
+// fetch it by (MessagePhotoPath), what it is, its size in pixels, and its
+// description.
+type OutgoingPhoto struct {
+	Token       string `json:"token"`
+	Mimetype    string `json:"mimetype"`
+	Width       int    `json:"width"`
+	Height      int    `json:"height"`
+	Description string `json:"description,omitempty"`
 }
 
 // RemoteMessage is a message from somebody on another server: its author,
@@ -296,13 +313,26 @@ type OutgoingMessage struct {
 // from a server the installation limits: a chat it begins is a request,
 // whatever anybody's choice.
 type RemoteMessage struct {
-	AuthorID int64   `json:"author_id"`
-	People   []int64 `json:"people"`
-	ChatID   int64   `json:"chat_id,omitempty"`
-	ReplyTo  int64   `json:"reply_to,omitempty"`
-	Text     string  `json:"text"`
-	Limited  bool    `json:"limited,omitempty"`
+	AuthorID int64         `json:"author_id"`
+	People   []int64       `json:"people"`
+	ChatID   int64         `json:"chat_id,omitempty"`
+	ReplyTo  int64         `json:"reply_to,omitempty"`
+	Text     string        `json:"text"`
+	Limited  bool          `json:"limited,omitempty"`
+	Photos   []RemotePhoto `json:"photos,omitempty"`
 }
+
+// RemotePhoto is a picture that came with a message from another server,
+// fetched and checked by activitypub-service, no larger than a photo's
+// largest size: its bytes, and what its author said it shows.
+type RemotePhoto struct {
+	Content     []byte `json:"content"`
+	Description string `json:"description,omitempty"`
+}
+
+// RemoteMessageMaxBytes is the most a RemoteMessage may be: four photos
+// at their largest, written out as JSON writes bytes.
+const RemoteMessageMaxBytes = 64 << 20
 
 // ReceivedMessage is the answer: the message added, and its chat.
 type ReceivedMessage struct {
@@ -830,7 +860,20 @@ func (c *Client) ChatPhoto(ctx context.Context, host string, personID, chatID, p
 		"chat_id":   {fmt.Sprint(chatID)},
 		"photo_id":  {fmt.Sprint(photoID)},
 	}
-	address := fmt.Sprintf("%s://%s:%s%s?%s", c.scheme, host, c.port, ChatPhotoPath, query.Encode())
+	return c.photo(ctx, host, ChatPhotoPath, query)
+}
+
+// MessagePhoto asks message-service, at host, for the photo of a message
+// sent to other servers that this token names, opened, at its largest
+// size, with what it is: ErrNotFound when there is none, or its message
+// is gone.
+func (c *Client) MessagePhoto(ctx context.Context, host, token string) ([]byte, string, error) {
+	return c.photo(ctx, host, MessagePhotoPath, url.Values{"token": {token}})
+}
+
+// photo reads a photo message-service answers with.
+func (c *Client) photo(ctx context.Context, host, path string, query url.Values) ([]byte, string, error) {
+	address := fmt.Sprintf("%s://%s:%s%s?%s", c.scheme, host, c.port, path, query.Encode())
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
 	if err != nil {
 		return nil, "", err

@@ -154,9 +154,10 @@ domain, is written down for later (`docs/plans/atproto-server.md`).
    ([Messages](messages.md#the-fediverse)).
 7. **What comes in is copied in,** pictures included, into the
    installation's own storage, so that a reader's browser never asks another
-   server for them. A message's are not, for now: each is a line with 📎
-   and a link to it on its own server
-   ([Messages](messages.md#the-fediverse)). Pictures from elsewhere are removed after a while unless
+   server for them. A message's are kept sealed with its words, as long as
+   the message, up to four; what is not kept is a line with 📎 and a link
+   to it on its own server ([Messages](messages.md#the-fediverse)).
+   Pictures of posts from elsewhere are removed after a while unless
    somebody here holds to the post (see
    [Pictures that are removed](#pictures-that-are-removed)).
 8. **Each person can take a copy of everything,** with
@@ -890,6 +891,9 @@ to the largest copy kept, at a signed address in storage good for a short
 while, and makes its own copy and its own smaller sizes. The address gives
 a picture only while its post is one that goes out, which is asked each
 time: a post closed to its followers stops giving its pictures to anybody.
+A message's photos go the same way, at `/ap/message-photos/<token>`, each
+named by a token nobody could guess and answered only while the message
+is there ([Messages](messages.md#the-fediverse)).
 A photo post is heard of a moment before its pictures are listed, and is
 not sent without them: it is looked at again after two seconds, and failing
 that is found by the sweep.

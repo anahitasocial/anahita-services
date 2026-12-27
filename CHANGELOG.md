@@ -28,6 +28,11 @@ Releases before v1.0.17 are described on GitHub, under
 - A chat that becomes a group keeps its photos: a kept message with photos
   is its author's reply with pictures, no longer encrypted
   ([Becoming a group](docs/messages.md#becoming-a-group)).
+- Photos in messages go to and come from the fediverse: each goes as a
+  picture at an address only its token opens, answered while the message
+  is there; up to four that come with a message from another server are
+  kept as its photos, sealed, and the 📎 line stays for the rest
+  ([Messages](docs/messages.md#the-fediverse)).
 
 ### Fixed
 
@@ -40,7 +45,8 @@ Releases before v1.0.17 are described on GitHub, under
   file-grpc-service and message-service go together: message-service's
   photos are stored only by a file-grpc-service of this release. So do
   graph-grpc-service and message-service: a chat with photos becomes a
-  group only with a graph of this release.
+  group only with a graph of this release; and activitypub-service and
+  message-service, for photos with the fediverse.
 - moderation-service reads `DOMAIN_NAME` and `PUBLIC_API_URL`, for the
   addresses of a report's photos. The Kubernetes base and Docker Compose
   give them; a deployment of your own adds them, or administrators are

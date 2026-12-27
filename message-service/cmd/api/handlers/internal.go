@@ -35,6 +35,7 @@ func (h *InternalHandler) Routes() http.Handler {
 	// activitypub-service's, for messages with the fediverse.
 	mux.HandleFunc("GET "+servicecalls.OutgoingMessagesPath, h.outgoing)
 	mux.HandleFunc("POST "+servicecalls.RemoteMessagesPath, h.remoteAdd)
+	mux.HandleFunc("GET "+servicecalls.MessagePhotoPath, h.messagePhoto)
 	mux.HandleFunc("DELETE "+servicecalls.RemoteMessagesPath, h.remoteDelete)
 	mux.HandleFunc("GET "+servicecalls.OutgoingReactionsPath, h.outgoingReaction)
 	mux.HandleFunc("POST "+servicecalls.RemoteReactionsPath, h.remoteReactionAdd)

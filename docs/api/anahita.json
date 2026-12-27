@@ -15127,6 +15127,51 @@
         "x-viewer": "anyone"
       }
     },
+    "/ap/message-photos/{token}": {
+      "get": {
+        "description": "For a server a message went to: the photo, at its largest size, while the message is there. The token in the address is the only gate, for servers fetch pictures without signing; it is sent only to the people of its chat. Not kept by caches between.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getApMessagePhotosByToken",
+        "parameters": [
+          {
+            "description": "32 random bytes, in hex, made for the photo the first time its message went to other servers.",
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "contentEncoding": "base64",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "the photo: a JPEG, or a PNG with something see-through"
+          },
+          "404": {
+            "description": "there is no such photo, or its message is gone"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A photo of a message",
+        "tags": [
+          "activitypub-service"
+        ],
+        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).MessagePhoto",
+        "x-viewer": "anyone"
+      }
+    },
     "/ap/notes/{uuid}": {
       "get": {
         "description": "For other servers, in ActivityStreams (https://www.w3.org/TR/activitystreams-vocabulary/). A `Note`, of somebody on the fediverse, open to everybody.\n\nWho may call it: anyone, signed in or not.",

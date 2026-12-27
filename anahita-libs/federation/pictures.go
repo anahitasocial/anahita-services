@@ -461,6 +461,27 @@ func (k *Keeper) copyPostPicture(ctx context.Context, post *entities.AnahitaNode
 	}, stored
 }
 
+// FetchPhoto fetches a picture from another server and checks it as a
+// post's picture from elsewhere is checked: up to 10 MB and 50 million
+// pixels, a picture and nothing else, written out again no larger than
+// 2048 on its longest side. A message's photos (anahita-web roadmap row
+// 250), which message-service makes in its sizes and seals.
+func FetchPhoto(ctx context.Context, pictures Pictures, address string) ([]byte, error) {
+	raw, _, err := pictures.Bytes(ctx, address, postPictureMaxBytes)
+	if err != nil {
+		return nil, err
+	}
+	content, mimeType, err := images.Accept(raw, postPictureMaxBytes, postPictureMaxPixels)
+	if err != nil {
+		return nil, err
+	}
+	content, _, err = images.AsPhoto(content, mimeType)
+	if err != nil {
+		return nil, err
+	}
+	return images.FitLongest(content, postPictureMaxSide)
+}
+
 // DeletePostPictures removes what is stored of a post's pictures, once the
 // post itself is gone. `was` is the post as it was, and `files` its list.
 func (k *Keeper) DeletePostPictures(was *entities.AnahitaNode, files []*entities.PhotoFile) {
