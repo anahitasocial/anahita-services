@@ -191,7 +191,7 @@ sets it up, and there is nothing to configure:
 
 1. cert-manager creates an authority for this installation alone, a
    certificate for each gRPC service, one each for activitypub-service,
-   atproto-service, abuse-report-service and message-service, which also answer the other
+   atproto-service, moderation-service and message-service, which also answer the other
    services' calls on port 8443
    ([Internal calls](configuration.md#internal-calls)), and one that every
    other caller presents.

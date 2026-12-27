@@ -6,9 +6,9 @@ On the fediverse and Bluesky, when whoever reports something from another server
 
 How people report something, how administrators deal with it, how an
 installation sets the reasons people can choose from, and how a decision is
-appealed. It is all in abuse-report-service, under `/abuse-reports`.
+appealed. It is all in moderation-service, under `/abuse-reports`.
 
-Its routes are in the API reference: [abuse-report-service](api/index.html#abuse-report-service).
+Its routes are in the API reference: [moderation-service](api/index.html#moderation-service).
 
 ## Contents
 
@@ -62,7 +62,7 @@ into the report ([Messages](messages.md#reports)).
 | 403 | You are not signed in, or the app you use may not write for you (`account:write`) |
 | 404 | There is no such thing that you can see, or no such messages in a chat you are in |
 | 429 | More than 20 reports in the last hour |
-| 503 | The messages could not be read or kept: message-service is off, or abuse-report-service has no server key (`CRYPT_LOCAL_KEY`) |
+| 503 | The messages could not be read or kept: message-service is off, or moderation-service has no server key (`CRYPT_LOCAL_KEY`) |
 
 1. **Signed in only.**
 2. **You can only report what you can see.** Something hidden from you answers
@@ -99,7 +99,7 @@ ticked.
    sent (the server is refused here, or this server is not federating), the
    answer says so with an empty `forwarded_to`, and the reporter is told.
 
-abuse-report-service asks activitypub-service to send it, on the internal
+moderation-service asks activitypub-service to send it, on the internal
 port (`POST /internal/reports`, `servicecalls`).
 
 **To Bluesky,** where reports are made by people, not servers: offered
@@ -120,7 +120,7 @@ account, @handle. Bluesky's moderators see it is yours."
    words go as they do to the fediverse.
 4. **Recorded as `bsky.app`** in `forwarded_to`.
 
-abuse-report-service asks atproto-service to make it, on the internal port,
+moderation-service asks atproto-service to make it, on the internal port,
 with the reporter and the reason's `atproto_reason`.
 
 ## Reports from other servers
@@ -148,7 +148,7 @@ it becomes a report here as anybody's does (roadmap row 177).
 6. **Who reported, there, is not known here.** Servers send the `Flag` from
    their own actor.
 
-activitypub-service hands it to abuse-report-service on the internal port
+activitypub-service hands it to moderation-service on the internal port
 (`POST /internal/abuse-reports`, `servicecalls`).
 
 ## The reasons list
@@ -170,7 +170,7 @@ required)
 
 What a community forbids is its own business. To replace the list:
 
-1. Copy `abuse-report-service/data/reasons/reasons.json` and edit it.
+1. Copy `moderation-service/data/reasons/reasons.json` and edit it.
 2. Make the file available to the service: a volume in docker-compose, a
    ConfigMap on Kubernetes.
 3. Set `REASONS_PATH` to where it is mounted.
@@ -351,17 +351,17 @@ administrator.
 
 | What | Where |
 | --- | --- |
-| The service | `abuse-report-service/` |
-| Reporting something | `abuse-report-service/cmd/api/handlers/reports.go` (`Add`) |
-| Telling its own server | `abuse-report-service/cmd/api/handlers/reports.go` (`forward`), `activitypub-service/cmd/api/handlers/reports_out.go`, `atproto-service/cmd/api/handlers/reports_out.go`, `atproto-service/bsky/session.go` (`CreateReport`), `anahita-libs/servicecalls/servicecalls.go` (`SendReport`) |
-| Reporting messages | `abuse-report-service/cmd/api/handlers/reports.go` (`reportedMessages`), `message-service/cmd/api/handlers/internal.go`, `anahita-libs/servicecalls/servicecalls.go` (`Messages`); column `abuse_reports.messages` |
-| Reports from other servers | `activitypub-service/cmd/api/handlers/reports_in.go` (`flagged`), `abuse-report-service/cmd/api/handlers/internal.go` (`addFromServer`), `anahita-libs/servicecalls/servicecalls.go` (`AddServerReport`) |
-| The reasons list, and your own | `abuse-report-service/data/reasons/reasons.go` (`BuiltIn`, `Parse`, `Source`), `abuse-report-service/data/reasons/reasons.json`, setting `REASONS_PATH` |
-| What administrators do | `abuse-report-service/cmd/api/handlers/cases.go`, `abuse-report-service/cmd/api/permissions/permissions.go` |
-| Cases and reports | `abuse-report-service/data/repositories/cases.go`, tables `abuse_cases` and `abuse_reports` in `migration-job/schema/init.sql` |
-| Appeals | `abuse-report-service/cmd/api/handlers/appeals.go`, `abuse-report-service/data/repositories/appeals.go`, table `appeals` in `migration-job/migrations/20261224000003_appeals.sql`; tests in `appeals_test.go` and `appeals_integration_test.go` beside them; made at sign-in, `cmd/api/handlers/internal.go` (`addAppeal`) and `anahita-libs/servicecalls` (`AddAppeal`) |
-| When the reported thing is deleted | `abuse-report-service/cmd/api/handlers/events.go` (`Handle`) |
-| Blanking network addresses after 90 days | `abuse-report-service/cmd/api/main.go` (`forgetOldAddresses`) |
-| Limits: 20 reports an hour, from a person or a server, 1,000 characters | `abuse-report-service/constants/constants.go` |
-| Tests of the rules | `abuse-report-service/cmd/api/handlers/handlers_test.go`, `abuse-report-service/data/repositories/cases_integration_test.go` |
+| The service | `moderation-service/` |
+| Reporting something | `moderation-service/cmd/api/handlers/reports.go` (`Add`) |
+| Telling its own server | `moderation-service/cmd/api/handlers/reports.go` (`forward`), `activitypub-service/cmd/api/handlers/reports_out.go`, `atproto-service/cmd/api/handlers/reports_out.go`, `atproto-service/bsky/session.go` (`CreateReport`), `anahita-libs/servicecalls/servicecalls.go` (`SendReport`) |
+| Reporting messages | `moderation-service/cmd/api/handlers/reports.go` (`reportedMessages`), `message-service/cmd/api/handlers/internal.go`, `anahita-libs/servicecalls/servicecalls.go` (`Messages`); column `abuse_reports.messages` |
+| Reports from other servers | `activitypub-service/cmd/api/handlers/reports_in.go` (`flagged`), `moderation-service/cmd/api/handlers/internal.go` (`addFromServer`), `anahita-libs/servicecalls/servicecalls.go` (`AddServerReport`) |
+| The reasons list, and your own | `moderation-service/data/reasons/reasons.go` (`BuiltIn`, `Parse`, `Source`), `moderation-service/data/reasons/reasons.json`, setting `REASONS_PATH` |
+| What administrators do | `moderation-service/cmd/api/handlers/cases.go`, `moderation-service/cmd/api/permissions/permissions.go` |
+| Cases and reports | `moderation-service/data/repositories/cases.go`, tables `abuse_cases` and `abuse_reports` in `migration-job/schema/init.sql` |
+| Appeals | `moderation-service/cmd/api/handlers/appeals.go`, `moderation-service/data/repositories/appeals.go`, table `appeals` in `migration-job/migrations/20261224000003_appeals.sql`; tests in `appeals_test.go` and `appeals_integration_test.go` beside them; made at sign-in, `cmd/api/handlers/internal.go` (`addAppeal`) and `anahita-libs/servicecalls` (`AddAppeal`) |
+| When the reported thing is deleted | `moderation-service/cmd/api/handlers/events.go` (`Handle`) |
+| Blanking network addresses after 90 days | `moderation-service/cmd/api/main.go` (`forgetOldAddresses`) |
+| Limits: 20 reports an hour, from a person or a server, 1,000 characters | `moderation-service/constants/constants.go` |
+| Tests of the rules | `moderation-service/cmd/api/handlers/handlers_test.go`, `moderation-service/data/repositories/cases_integration_test.go` |
 | The web app | `src/containers/admin/Reports/`, `src/api/abuseReports.js` (anahita-web) |

@@ -20,9 +20,22 @@ Releases before v1.0.17 are described on GitHub, under
   certificates, `anahita-grpc-gateway` and `anahita-grpc-ingress`, by
   itself. A site with `GRPC_TLS=off` keeps `http`
   ([Internal calls](docs/configuration.md#internal-calls)).
+- abuse-report-service is now moderation-service, and its image
+  `anahita/moderation-service`. On Kubernetes, apply, then delete the old
+  deployment, service, certificate and secret: `kubectl -n anahita delete
+  deployment/abuse-report-service service/abuse-report-service
+  certificate/anahita-grpc-abuse-report secret/anahita-grpc-abuse-report`.
+  With Docker Compose, run `docker compose up -d --remove-orphans`. A
+  site that set `ABUSE_REPORT_INTERNAL_HOST` sets
+  `MODERATION_INTERNAL_HOST` in its place.
 
 ### Changed
 
+- The moderation log is read from moderation-service, at the same
+  addresses (`GET /moderation-log`, `/moderation-log/actors`): an
+  installation that does not run it has no log to read, though every
+  service still writes it. auth-service keeps reading a person's
+  standing at sign-in, for an appeal.
 - A scope a release adds to Anahita's own apps reaches people at their
   next refresh, within 15 minutes, with no signing in again: anahita-web
   and anahita-mobile, which skip the consent screen, are given their
@@ -214,7 +227,7 @@ Releases before v1.0.17 are described on GitHub, under
   the five before them and those between, copied into the report, sealed
   under the server's key, and read by the administrators alone.
   **Upgrading:** one migration adds `abuse_reports.messages`; give
-  abuse-report-service the same `CRYPT_LOCAL_KEY` too. On Kubernetes
+  moderation-service the same `CRYPT_LOCAL_KEY` too. On Kubernetes
   message-service has a certificate of its own, `anahita-grpc-message`,
   issued by cert-manager when `k8s/base/grpc-tls.yml` is applied; in
   docker-compose, `make up` makes the development certificate again to
@@ -289,7 +302,7 @@ Releases before v1.0.17 are described on GitHub, under
 - Signing in to an account an administrator turned off, deleted or archived
   shows the decision and its reason, once the password, the code or the
   passkey is right, and offers an appeal there: auth-service hands it to
-  abuse-report-service on its internal port. The sweeper keeps a deleted
+  moderation-service on its internal port. The sweeper keeps a deleted
   account whose appeal is open until it is answered (roadmap row 158).
 - A person whose post or reply a group's admins removed, here or on
   another server, is told: `removed_by_group`, naming the group, with the
@@ -1420,11 +1433,11 @@ Releases before v1.0.17 are described on GitHub, under
    `abuse_reports`, for where a report was sent and the server a report
    came from, run by the migration job as any upgrade's are
    ([Upgrading](docs/deploying.md#upgrading)).
-2. **abuse-report-service answers the other services on port 8443,** with
-   a certificate of its own: on Kubernetes, `anahita-grpc-abuse-report`,
+2. **moderation-service answers the other services on port 8443,** with
+   a certificate of its own: on Kubernetes, `anahita-grpc-moderation`,
    issued by cert-manager from `k8s/base/grpc-tls.yml` when it is applied;
    in docker-compose, `make up` makes the development certificate again to
-   name it. Deploy activitypub-service and abuse-report-service together.
+   name it. Deploy activitypub-service and moderation-service together.
 3. **One more migration,** `verified_domains`: a column on `nodes`, the
    domain a profile proved; a channel with a feed is marked verified by it,
    and every mark kept from the PHP application comes off. Deploy

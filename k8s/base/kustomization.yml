@@ -21,7 +21,7 @@ resources:
   - jobs/sweeper-cronjob.yml
   - jobs/file-sweeper-cronjob.yml
   - services/actor.yml
-  - services/abuse-report.yml
+  - services/moderation.yml
   - services/activitypub.yml
   - services/atproto.yml
   - services/auth.yml

@@ -6,7 +6,6 @@ type Handlers struct {
 	SignupRequests *signupRequestsHandler
 	SignupRules    *signupRulesHandler
 	// What administrators do (roadmap row 232 of anahita-web).
-	ModerationLog  *moderationLogHandler
 	Accounts       *accountsHandler
 	AuthLog        *authLogHandler
 	EmailChange    *emailChangeHandler
@@ -30,7 +29,6 @@ func NewHandlers(env *Env) *Handlers {
 		Agreements:     newAgreementsHandler(env),
 		SignupRequests: newSignupRequestsHandler(env),
 		SignupRules:    newSignupRulesHandler(env),
-		ModerationLog:  newModerationLogHandler(env),
 		Accounts:       newAccountsHandler(env),
 		AuthLog:        newAuthLogHandler(env),
 		EmailChange:    newEmailChangeHandler(env),

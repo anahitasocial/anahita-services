@@ -185,7 +185,8 @@ in the reference.
 
 ## Services an installation may not run
 
-Some services are optional: recommendations, abuse reports, link previews,
+Some services are optional: recommendations, moderation (abuse reports,
+appeals and the moderation log), link previews,
 video, data export, channels' feeds, and the two for other servers
 ([architecture.md](architecture.md)). Where one is not run, its routes are
 not there, and a client takes a `404`, or a `501` or above from the gateway,

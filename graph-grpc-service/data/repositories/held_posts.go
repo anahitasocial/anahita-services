@@ -98,7 +98,7 @@ VALUES
 }
 
 // A hold whose appeal is still open is kept until it is answered, past
-// its time (the appeals table, abuse-report-service's).
+// its time (the appeals table, moderation-service's).
 const heldPostsDue = `
 SELECT hold_id
 FROM held_posts

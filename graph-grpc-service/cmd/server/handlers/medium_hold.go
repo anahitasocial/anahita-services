@@ -77,7 +77,7 @@ func (h *mediumHandler) recountGone(node *entities.AnahitaNode, cited []int64) {
 // Release shows again a post an administrator deleted, with what it held,
 // when an appeal of it is accepted (roadmap row 158 of anahita-web): on
 // this server only, for other servers were sent the Delete. The counts
-// come back. abuse-report-service alone calls it, having checked who
+// come back. moderation-service alone calls it, having checked who
 // accepts. True when it is shown now: released, or never held and there;
 // false when it is gone.
 func (h *mediumHandler) Release(ctx context.Context, req *graphpb.MediumReleaseRequest) (*graphpb.MediumReleaseResponse, error) {

@@ -27,7 +27,7 @@ spec:
             # GRPC_TLS is on (anahita-web roadmap row 248).
             - name: https
               containerPort: 443
-            # The messages somebody reports, for abuse-report-service
+            # The messages somebody reports, for moderation-service
             # (servicecalls), never routed by the gateway.
             - name: internal
               containerPort: 8443

@@ -1067,7 +1067,7 @@ CREATE TABLE webauthn_credentials (
 -- person's complaint inside a case. A post that twenty people report is one
 -- case for an administrator to handle, not twenty.
 --
--- Owned by abuse-report-service. No foreign keys, like the rest of this
+-- Owned by moderation-service. No foreign keys, like the rest of this
 -- schema: a case must outlive the node it is about, which is the point of
 -- keeping the target's type and owner on the row.
 
@@ -1147,7 +1147,7 @@ CREATE TABLE IF NOT EXISTS abuse_reports (
 
 -- Appeals (anahita-web roadmap row 158): somebody a decision in the
 -- moderation log was about asks for it to be looked at again, once, and an
--- administrator accepts or rejects. Owned by abuse-report-service, kept for
+-- administrator accepts or rejects. Owned by moderation-service, kept for
 -- good as cases are.
 CREATE TABLE IF NOT EXISTS appeals (
     `id` bigint unsigned NOT NULL AUTO_INCREMENT,

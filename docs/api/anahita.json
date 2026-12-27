@@ -2948,691 +2948,6 @@
         ],
         "type": "object"
       },
-      "abusereport.Appeal": {
-        "description": "Appeal is an appeal as an administrator sees it: with the decision, who made it, and who appealed.",
-        "properties": {
-          "answered_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "answered_by": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "Who answered."
-          },
-          "can_answer": {
-            "description": "Whether the viewer may answer it: open, and not of their own decision while another administrator could.",
-            "type": "boolean"
-          },
-          "created_at": {
-            "description": "When it was made, and when it was answered.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "decided_by": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "The administrator who made it."
-          },
-          "decision": {
-            "$ref": "#/components/schemas/abusereport.Decision",
-            "description": "The decision appealed."
-          },
-          "id": {
-            "description": "Its id.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "note": {
-            "description": "What the administrator said with the answer.",
-            "type": "string"
-          },
-          "person": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "Who appealed."
-          },
-          "status": {
-            "description": "`open`, `accepted` or `rejected`.",
-            "type": "string"
-          },
-          "text": {
-            "description": "Their words.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "status",
-          "text",
-          "created_at",
-          "decision",
-          "can_answer"
-        ],
-        "type": "object"
-      },
-      "abusereport.AppealAnswer": {
-        "description": "AppealAnswer is an appeal as the person who made it sees it.",
-        "properties": {
-          "answered_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "created_at": {
-            "description": "When it was made, and when it was answered.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "id": {
-            "description": "Its id.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "note": {
-            "description": "What the administrator said with the answer.",
-            "type": "string"
-          },
-          "status": {
-            "description": "`open`, `accepted` or `rejected`.",
-            "type": "string"
-          },
-          "text": {
-            "description": "Their words.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "status",
-          "text",
-          "created_at"
-        ],
-        "type": "object"
-      },
-      "abusereport.Case": {
-        "description": "Case is what an administrator sees of a case in a list.",
-        "properties": {
-          "decided_at": {
-            "description": "When it was decided.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "decided_by": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "Who decided it."
-          },
-          "decision_action": {
-            "description": "What was done.",
-            "type": "string"
-          },
-          "decision_note": {
-            "description": "What the administrator noted.",
-            "type": "string"
-          },
-          "first_reported_at": {
-            "description": "When it was first reported.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "id": {
-            "description": "Its id.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "last_reported_at": {
-            "description": "When it was last reported.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "reasons": {
-            "description": "The reasons given, with how many gave each.",
-            "items": {
-              "$ref": "#/components/schemas/abusereport.ReasonCount"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "report_count": {
-            "description": "How many people reported it.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "status": {
-            "description": "`open`, `actioned` or `dismissed`.",
-            "type": "string"
-          },
-          "target": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "Target is the reported node as it is now, or absent when it is gone."
-          },
-          "target_gone": {
-            "description": "Whether what was reported is gone.",
-            "type": "boolean"
-          },
-          "target_id": {
-            "description": "The id of what was reported.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "target_owner": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "The profile it is on."
-          },
-          "target_type": {
-            "description": "What kind of node it is.",
-            "type": "string"
-          },
-          "written_by": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "Who wrote it, when it is a reply one of a channel's administrators made as the channel. Sent only here, to those who handle reports."
-          }
-        },
-        "required": [
-          "id",
-          "status",
-          "report_count",
-          "target_id",
-          "target_type",
-          "target_gone",
-          "reasons",
-          "first_reported_at",
-          "last_reported_at"
-        ],
-        "type": "object"
-      },
-      "abusereport.CaseDetail": {
-        "description": "CaseDetail is a case with its reports and the target's earlier cases.",
-        "properties": {
-          "decided_at": {
-            "description": "When it was decided.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "decided_by": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "Who decided it."
-          },
-          "decision_action": {
-            "description": "What was done.",
-            "type": "string"
-          },
-          "decision_note": {
-            "description": "What the administrator noted.",
-            "type": "string"
-          },
-          "first_reported_at": {
-            "description": "When it was first reported.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "id": {
-            "description": "Its id.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "last_reported_at": {
-            "description": "When it was last reported.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "previous": {
-            "description": "The earlier cases about the same thing.",
-            "items": {
-              "$ref": "#/components/schemas/abusereport.Case"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "reasons": {
-            "description": "The reasons given, with how many gave each.",
-            "items": {
-              "$ref": "#/components/schemas/abusereport.ReasonCount"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "report_count": {
-            "description": "How many people reported it.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "reports": {
-            "description": "Each person's report.",
-            "items": {
-              "$ref": "#/components/schemas/abusereport.Report"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "status": {
-            "description": "`open`, `actioned` or `dismissed`.",
-            "type": "string"
-          },
-          "target": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "Target is the reported node as it is now, or absent when it is gone."
-          },
-          "target_gone": {
-            "description": "Whether what was reported is gone.",
-            "type": "boolean"
-          },
-          "target_id": {
-            "description": "The id of what was reported.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "target_owner": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "The profile it is on."
-          },
-          "target_type": {
-            "description": "What kind of node it is.",
-            "type": "string"
-          },
-          "written_by": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "Who wrote it, when it is a reply one of a channel's administrators made as the channel. Sent only here, to those who handle reports."
-          }
-        },
-        "required": [
-          "id",
-          "status",
-          "report_count",
-          "target_id",
-          "target_type",
-          "target_gone",
-          "reasons",
-          "first_reported_at",
-          "last_reported_at",
-          "reports",
-          "previous"
-        ],
-        "type": "object"
-      },
-      "abusereport.CaseSummary": {
-        "description": "CaseSummary is how many cases wait to be decided, and appeals to be answered.",
-        "properties": {
-          "appeals": {
-            "description": "How many appeals are open (roadmap row 158 of anahita-web).",
-            "format": "int64",
-            "minimum": 0,
-            "type": "integer"
-          },
-          "open": {
-            "description": "How many cases are open.",
-            "format": "int64",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "open",
-          "appeals"
-        ],
-        "type": "object"
-      },
-      "abusereport.Decision": {
-        "description": "Decision is an administrator's decision as the person it was about sees it (roadmap row 158 of anahita-web): what was done and why, never who did it.",
-        "properties": {
-          "action": {
-            "description": "`post-deleted`, `warning-set`, `profile-disabled`, `profile-deleted` or `profile-archived`.",
-            "type": "string"
-          },
-          "appeal": {
-            "$ref": "#/components/schemas/abusereport.AppealAnswer",
-            "description": "Its appeal, once there is one."
-          },
-          "appeal_ends_at": {
-            "description": "Until when it can be appealed (APPEAL_DAYS).",
-            "format": "date-time",
-            "type": "string"
-          },
-          "can_appeal": {
-            "description": "Whether it can be appealed now: in time, and not appealed yet.",
-            "type": "boolean"
-          },
-          "created_at": {
-            "description": "When it was made.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "id": {
-            "description": "Its id in the moderation log.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "reason": {
-            "description": "The administrator's reason, and the rule broken, when given.",
-            "type": "string"
-          },
-          "rule": {
-            "type": "string"
-          },
-          "target": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "It as it is now, absent once it is gone."
-          },
-          "target_id": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "target_name": {
-            "type": "string"
-          },
-          "target_type": {
-            "description": "What it was done to: its type, its id, and its name then.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "action",
-          "target_type",
-          "target_id",
-          "target_name",
-          "created_at",
-          "appeal_ends_at",
-          "can_appeal"
-        ],
-        "type": "object"
-      },
-      "abusereport.MessagesPicked": {
-        "description": "MessagesPicked is the messages a person picked to report.",
-        "properties": {
-          "chat_id": {
-            "description": "The chat.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "ids": {
-            "description": "The messages, at most 10.",
-            "items": {
-              "format": "int64",
-              "type": "integer"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "chat_id",
-          "ids"
-        ],
-        "type": "object"
-      },
-      "abusereport.ProfileCase": {
-        "description": "ProfileCase is a case as a group's or an event's administrators see it (roadmap row 102, part 6b): what was reported and the reports against its rules, never who made them, nor the site's decision notes.",
-        "properties": {
-          "id": {
-            "description": "Its id.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "last_reported_at": {
-            "description": "When it was last reported.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "reports": {
-            "description": "The reports against the profile's rules, oldest first.",
-            "items": {
-              "$ref": "#/components/schemas/abusereport.ProfileReport"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "status": {
-            "description": "`open`, `actioned` or `dismissed`.",
-            "type": "string"
-          },
-          "target": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "Target is the reported node as it is now, or absent when it is gone."
-          },
-          "target_gone": {
-            "description": "Whether what was reported is gone.",
-            "type": "boolean"
-          },
-          "target_id": {
-            "description": "The id of what was reported.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "target_type": {
-            "description": "What kind of node it is.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "status",
-          "target_id",
-          "target_type",
-          "target_gone",
-          "last_reported_at",
-          "reports"
-        ],
-        "type": "object"
-      },
-      "abusereport.ProfileReport": {
-        "description": "ProfileReport is one report against a profile's rules, with nobody's name.",
-        "properties": {
-          "created_at": {
-            "description": "When it was made.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "details": {
-            "description": "What the reporter added.",
-            "type": "string"
-          },
-          "rule": {
-            "description": "The rule broken, by its title.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "rule",
-          "created_at"
-        ],
-        "type": "object"
-      },
-      "abusereport.Reason": {
-        "description": "Reason is one entry of the list a reporter chooses from, in their language.",
-        "properties": {
-          "description": {
-            "description": "What it covers.",
-            "type": "string"
-          },
-          "key": {
-            "description": "What it is called in a report.",
-            "type": "string"
-          },
-          "label": {
-            "description": "What it is called, in the language asked for.",
-            "type": "string"
-          },
-          "requires_details": {
-            "description": "Whether the reporter must say more in their own words.",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "key",
-          "label",
-          "requires_details"
-        ],
-        "type": "object"
-      },
-      "abusereport.ReasonCount": {
-        "description": "ReasonCount is how many reports in a case gave one reason.",
-        "properties": {
-          "count": {
-            "description": "How many reports gave it.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "key": {
-            "description": "The reason.",
-            "type": "string"
-          },
-          "label": {
-            "description": "What it is called.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "key",
-          "label",
-          "count"
-        ],
-        "type": "object"
-      },
-      "abusereport.Report": {
-        "description": "Report is one person's report, as an administrator sees it.",
-        "properties": {
-          "created_at": {
-            "description": "When it was made.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "details": {
-            "description": "What the reporter added.",
-            "type": "string"
-          },
-          "forwarded_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "forwarded_to": {
-            "description": "Where the reporter sent it on as well, and when: the server of what was reported, or bsky.app (roadmap row 177).",
-            "type": "string"
-          },
-          "id": {
-            "description": "Its id.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "messages": {
-            "description": "The messages reported, picked by the reporter, with the five before them, oldest first (anahita-web row 123); left out for anything else.",
-            "items": {
-              "$ref": "#/components/schemas/abusereport.ReportedMessage"
-            },
-            "type": "array"
-          },
-          "reason_key": {
-            "description": "The reason given.",
-            "type": "string"
-          },
-          "reason_label": {
-            "description": "What it is called.",
-            "type": "string"
-          },
-          "reporter": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "Who reported it."
-          },
-          "reporter_id": {
-            "description": "Their id; 0 for a report another server sent.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "reporter_server": {
-            "description": "The server that sent it, in place of a person (roadmap row 177).",
-            "type": "string"
-          },
-          "rule": {
-            "description": "With reason_key \"rule\": the rule broken, by its title, and whose rule it is, 0 for the server's.",
-            "type": "string"
-          },
-          "rule_profile": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "The group or event whose rule it is."
-          },
-          "rule_profile_id": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "updated_at": {
-            "description": "When it was last changed: a second report by the same person updates it.",
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "reporter_id",
-          "reason_key",
-          "reason_label",
-          "created_at",
-          "updated_at"
-        ],
-        "type": "object"
-      },
-      "abusereport.Reported": {
-        "description": "Reported is the answer to a report: where it was sent on as well, when the reporter asked for that, and \"\" when it was not, or could not be.",
-        "properties": {
-          "forwarded_to": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "forwarded_to"
-        ],
-        "type": "object"
-      },
-      "abusereport.ReportedMessage": {
-        "description": "ReportedMessage is one message copied into a report.",
-        "properties": {
-          "author": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "Who wrote it."
-          },
-          "author_id": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "created_at": {
-            "description": "When it was written.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "id": {
-            "description": "Its id in message-service.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "picked": {
-            "description": "Whether the reporter picked it; the others came before.",
-            "type": "boolean"
-          },
-          "post_id": {
-            "description": "The post it shared.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "text": {
-            "description": "Its words.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "author_id",
-          "picked",
-          "created_at"
-        ],
-        "type": "object"
-      },
       "activitypub.Actor": {
         "description": "Actor is somebody, as they are described to another server.",
         "properties": {
@@ -6519,88 +5834,6 @@
         ],
         "type": "object"
       },
-      "auth.ModerationLogItem": {
-        "description": "ModerationLogItem is one entry.",
-        "properties": {
-          "action": {
-            "description": "What was done: `post-deleted`, `server-limited`, and so on.",
-            "type": "string"
-          },
-          "actor": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "Their profile, while it can be read."
-          },
-          "actor_id": {
-            "description": "Who did it; 0 for the server itself.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "created_at": {
-            "description": "When.",
-            "type": "string"
-          },
-          "details": {
-            "description": "What else was kept: a reason, a case's decision, counts."
-          },
-          "id": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "kind": {
-            "description": "Its kind, as `kind` filters by.",
-            "type": "string"
-          },
-          "subject": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "Their profile, while it is there: left out once it is deleted."
-          },
-          "subject_id": {
-            "description": "Who it was about, when it was about somebody.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "target": {
-            "$ref": "#/components/schemas/auth.ModerationLogTarget",
-            "description": "What it was done to."
-          }
-        },
-        "required": [
-          "id",
-          "action",
-          "kind",
-          "actor_id",
-          "target",
-          "created_at"
-        ],
-        "type": "object"
-      },
-      "auth.ModerationLogTarget": {
-        "description": "ModerationLogTarget is what an entry was done to.",
-        "properties": {
-          "id": {
-            "description": "Its id, when it has one.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "name": {
-            "description": "Its name when it was done: a handle, a domain, a post's opening words.",
-            "type": "string"
-          },
-          "node": {
-            "$ref": "#/components/schemas/NodeItem",
-            "description": "The node, while it is there: what to lead to. Left out once it is gone, and for what is not a node."
-          },
-          "type": {
-            "description": "A node's type, or `server`, `refused-account`, `account-rule`, `invite`, `oauth-client`, `signing-key`, `case`, `signup-request`, `sign-in-entry` or `site`.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "type",
-          "name"
-        ],
-        "type": "object"
-      },
       "auth.NodeInfoDocument": {
         "description": "NodeInfoDocument is what the installation is (NodeInfo 2.1).",
         "properties": {
@@ -9138,6 +8371,773 @@
         ],
         "type": "object"
       },
+      "moderation.Appeal": {
+        "description": "Appeal is an appeal as an administrator sees it: with the decision, who made it, and who appealed.",
+        "properties": {
+          "answered_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "answered_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who answered."
+          },
+          "can_answer": {
+            "description": "Whether the viewer may answer it: open, and not of their own decision while another administrator could.",
+            "type": "boolean"
+          },
+          "created_at": {
+            "description": "When it was made, and when it was answered.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "decided_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "The administrator who made it."
+          },
+          "decision": {
+            "$ref": "#/components/schemas/moderation.Decision",
+            "description": "The decision appealed."
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "note": {
+            "description": "What the administrator said with the answer.",
+            "type": "string"
+          },
+          "person": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who appealed."
+          },
+          "status": {
+            "description": "`open`, `accepted` or `rejected`.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Their words.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "text",
+          "created_at",
+          "decision",
+          "can_answer"
+        ],
+        "type": "object"
+      },
+      "moderation.AppealAnswer": {
+        "description": "AppealAnswer is an appeal as the person who made it sees it.",
+        "properties": {
+          "answered_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "When it was made, and when it was answered.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "note": {
+            "description": "What the administrator said with the answer.",
+            "type": "string"
+          },
+          "status": {
+            "description": "`open`, `accepted` or `rejected`.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Their words.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "text",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "moderation.Case": {
+        "description": "Case is what an administrator sees of a case in a list.",
+        "properties": {
+          "decided_at": {
+            "description": "When it was decided.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "decided_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who decided it."
+          },
+          "decision_action": {
+            "description": "What was done.",
+            "type": "string"
+          },
+          "decision_note": {
+            "description": "What the administrator noted.",
+            "type": "string"
+          },
+          "first_reported_at": {
+            "description": "When it was first reported.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "last_reported_at": {
+            "description": "When it was last reported.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "reasons": {
+            "description": "The reasons given, with how many gave each.",
+            "items": {
+              "$ref": "#/components/schemas/moderation.ReasonCount"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "report_count": {
+            "description": "How many people reported it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "description": "`open`, `actioned` or `dismissed`.",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Target is the reported node as it is now, or absent when it is gone."
+          },
+          "target_gone": {
+            "description": "Whether what was reported is gone.",
+            "type": "boolean"
+          },
+          "target_id": {
+            "description": "The id of what was reported.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "target_owner": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "The profile it is on."
+          },
+          "target_type": {
+            "description": "What kind of node it is.",
+            "type": "string"
+          },
+          "written_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who wrote it, when it is a reply one of a channel's administrators made as the channel. Sent only here, to those who handle reports."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "report_count",
+          "target_id",
+          "target_type",
+          "target_gone",
+          "reasons",
+          "first_reported_at",
+          "last_reported_at"
+        ],
+        "type": "object"
+      },
+      "moderation.CaseDetail": {
+        "description": "CaseDetail is a case with its reports and the target's earlier cases.",
+        "properties": {
+          "decided_at": {
+            "description": "When it was decided.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "decided_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who decided it."
+          },
+          "decision_action": {
+            "description": "What was done.",
+            "type": "string"
+          },
+          "decision_note": {
+            "description": "What the administrator noted.",
+            "type": "string"
+          },
+          "first_reported_at": {
+            "description": "When it was first reported.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "last_reported_at": {
+            "description": "When it was last reported.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "previous": {
+            "description": "The earlier cases about the same thing.",
+            "items": {
+              "$ref": "#/components/schemas/moderation.Case"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "reasons": {
+            "description": "The reasons given, with how many gave each.",
+            "items": {
+              "$ref": "#/components/schemas/moderation.ReasonCount"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "report_count": {
+            "description": "How many people reported it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "reports": {
+            "description": "Each person's report.",
+            "items": {
+              "$ref": "#/components/schemas/moderation.Report"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "`open`, `actioned` or `dismissed`.",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Target is the reported node as it is now, or absent when it is gone."
+          },
+          "target_gone": {
+            "description": "Whether what was reported is gone.",
+            "type": "boolean"
+          },
+          "target_id": {
+            "description": "The id of what was reported.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "target_owner": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "The profile it is on."
+          },
+          "target_type": {
+            "description": "What kind of node it is.",
+            "type": "string"
+          },
+          "written_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who wrote it, when it is a reply one of a channel's administrators made as the channel. Sent only here, to those who handle reports."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "report_count",
+          "target_id",
+          "target_type",
+          "target_gone",
+          "reasons",
+          "first_reported_at",
+          "last_reported_at",
+          "reports",
+          "previous"
+        ],
+        "type": "object"
+      },
+      "moderation.CaseSummary": {
+        "description": "CaseSummary is how many cases wait to be decided, and appeals to be answered.",
+        "properties": {
+          "appeals": {
+            "description": "How many appeals are open (roadmap row 158 of anahita-web).",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "open": {
+            "description": "How many cases are open.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "appeals"
+        ],
+        "type": "object"
+      },
+      "moderation.Decision": {
+        "description": "Decision is an administrator's decision as the person it was about sees it (roadmap row 158 of anahita-web): what was done and why, never who did it.",
+        "properties": {
+          "action": {
+            "description": "`post-deleted`, `warning-set`, `profile-disabled`, `profile-deleted` or `profile-archived`.",
+            "type": "string"
+          },
+          "appeal": {
+            "$ref": "#/components/schemas/moderation.AppealAnswer",
+            "description": "Its appeal, once there is one."
+          },
+          "appeal_ends_at": {
+            "description": "Until when it can be appealed (APPEAL_DAYS).",
+            "format": "date-time",
+            "type": "string"
+          },
+          "can_appeal": {
+            "description": "Whether it can be appealed now: in time, and not appealed yet.",
+            "type": "boolean"
+          },
+          "created_at": {
+            "description": "When it was made.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id in the moderation log.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "reason": {
+            "description": "The administrator's reason, and the rule broken, when given.",
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "It as it is now, absent once it is gone."
+          },
+          "target_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "target_name": {
+            "type": "string"
+          },
+          "target_type": {
+            "description": "What it was done to: its type, its id, and its name then.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "target_type",
+          "target_id",
+          "target_name",
+          "created_at",
+          "appeal_ends_at",
+          "can_appeal"
+        ],
+        "type": "object"
+      },
+      "moderation.MessagesPicked": {
+        "description": "MessagesPicked is the messages a person picked to report.",
+        "properties": {
+          "chat_id": {
+            "description": "The chat.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "ids": {
+            "description": "The messages, at most 10.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "chat_id",
+          "ids"
+        ],
+        "type": "object"
+      },
+      "moderation.ModerationLogItem": {
+        "description": "ModerationLogItem is one entry of the moderation log.",
+        "properties": {
+          "action": {
+            "description": "What was done: `post-deleted`, `server-limited`, and so on.",
+            "type": "string"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Their profile, while it can be read."
+          },
+          "actor_id": {
+            "description": "Who did it; 0 for the server itself.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "description": "When.",
+            "type": "string"
+          },
+          "details": {
+            "description": "What else was kept: a reason, a case's decision, counts."
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "Its kind, as `kind` filters by.",
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Their profile, while it is there: left out once it is deleted."
+          },
+          "subject_id": {
+            "description": "Who it was about, when it was about somebody.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "target": {
+            "$ref": "#/components/schemas/moderation.ModerationLogTarget",
+            "description": "What it was done to."
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "kind",
+          "actor_id",
+          "target",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "moderation.ModerationLogTarget": {
+        "description": "ModerationLogTarget is what an entry was done to.",
+        "properties": {
+          "id": {
+            "description": "Its id, when it has one.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Its name when it was done: a handle, a domain, a post's opening words.",
+            "type": "string"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "The node, while it is there: what to lead to. Left out once it is gone, and for what is not a node."
+          },
+          "type": {
+            "description": "A node's type, or `server`, `refused-account`, `account-rule`, `invite`, `oauth-client`, `signing-key`, `case`, `signup-request`, `sign-in-entry` or `site`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ],
+        "type": "object"
+      },
+      "moderation.ProfileCase": {
+        "description": "ProfileCase is a case as a group's or an event's administrators see it (roadmap row 102, part 6b): what was reported and the reports against its rules, never who made them, nor the site's decision notes.",
+        "properties": {
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "last_reported_at": {
+            "description": "When it was last reported.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "reports": {
+            "description": "The reports against the profile's rules, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/moderation.ProfileReport"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "`open`, `actioned` or `dismissed`.",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Target is the reported node as it is now, or absent when it is gone."
+          },
+          "target_gone": {
+            "description": "Whether what was reported is gone.",
+            "type": "boolean"
+          },
+          "target_id": {
+            "description": "The id of what was reported.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "target_type": {
+            "description": "What kind of node it is.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "target_id",
+          "target_type",
+          "target_gone",
+          "last_reported_at",
+          "reports"
+        ],
+        "type": "object"
+      },
+      "moderation.ProfileReport": {
+        "description": "ProfileReport is one report against a profile's rules, with nobody's name.",
+        "properties": {
+          "created_at": {
+            "description": "When it was made.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "details": {
+            "description": "What the reporter added.",
+            "type": "string"
+          },
+          "rule": {
+            "description": "The rule broken, by its title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "moderation.Reason": {
+        "description": "Reason is one entry of the list a reporter chooses from, in their language.",
+        "properties": {
+          "description": {
+            "description": "What it covers.",
+            "type": "string"
+          },
+          "key": {
+            "description": "What it is called in a report.",
+            "type": "string"
+          },
+          "label": {
+            "description": "What it is called, in the language asked for.",
+            "type": "string"
+          },
+          "requires_details": {
+            "description": "Whether the reporter must say more in their own words.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "requires_details"
+        ],
+        "type": "object"
+      },
+      "moderation.ReasonCount": {
+        "description": "ReasonCount is how many reports in a case gave one reason.",
+        "properties": {
+          "count": {
+            "description": "How many reports gave it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "key": {
+            "description": "The reason.",
+            "type": "string"
+          },
+          "label": {
+            "description": "What it is called.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "count"
+        ],
+        "type": "object"
+      },
+      "moderation.Report": {
+        "description": "Report is one person's report, as an administrator sees it.",
+        "properties": {
+          "created_at": {
+            "description": "When it was made.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "details": {
+            "description": "What the reporter added.",
+            "type": "string"
+          },
+          "forwarded_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "forwarded_to": {
+            "description": "Where the reporter sent it on as well, and when: the server of what was reported, or bsky.app (roadmap row 177).",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "messages": {
+            "description": "The messages reported, picked by the reporter, with the five before them, oldest first (anahita-web row 123); left out for anything else.",
+            "items": {
+              "$ref": "#/components/schemas/moderation.ReportedMessage"
+            },
+            "type": "array"
+          },
+          "reason_key": {
+            "description": "The reason given.",
+            "type": "string"
+          },
+          "reason_label": {
+            "description": "What it is called.",
+            "type": "string"
+          },
+          "reporter": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who reported it."
+          },
+          "reporter_id": {
+            "description": "Their id; 0 for a report another server sent.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "reporter_server": {
+            "description": "The server that sent it, in place of a person (roadmap row 177).",
+            "type": "string"
+          },
+          "rule": {
+            "description": "With reason_key \"rule\": the rule broken, by its title, and whose rule it is, 0 for the server's.",
+            "type": "string"
+          },
+          "rule_profile": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "The group or event whose rule it is."
+          },
+          "rule_profile_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "updated_at": {
+            "description": "When it was last changed: a second report by the same person updates it.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reporter_id",
+          "reason_key",
+          "reason_label",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "moderation.Reported": {
+        "description": "Reported is the answer to a report: where it was sent on as well, when the reporter asked for that, and \"\" when it was not, or could not be.",
+        "properties": {
+          "forwarded_to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "forwarded_to"
+        ],
+        "type": "object"
+      },
+      "moderation.ReportedMessage": {
+        "description": "ReportedMessage is one message copied into a report.",
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who wrote it."
+          },
+          "author_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "description": "When it was written.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id in message-service.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "picked": {
+            "description": "Whether the reporter picked it; the others came before.",
+            "type": "boolean"
+          },
+          "post_id": {
+            "description": "The post it shared.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "text": {
+            "description": "Its words.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "author_id",
+          "picked",
+          "created_at"
+        ],
+        "type": "object"
+      },
       "notification.Decision": {
         "description": "Decision is what the server's administrators decided, that a notification of type `moderated` or `appeal_answered` tells of (roadmap row 158 of anahita-web). Who decided is not said.",
         "properties": {
@@ -10768,7 +10768,7 @@
                     "type": "boolean"
                   },
                   "messages": {
-                    "$ref": "#/components/schemas/abusereport.MessagesPicked",
+                    "$ref": "#/components/schemas/moderation.MessagesPicked",
                     "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one chat the reporter is in (anahita-web row 123). The five before them go with them."
                   },
                   "reason_key": {
@@ -10808,7 +10808,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/abusereport.Reported"
+                  "$ref": "#/components/schemas/moderation.Reported"
                 }
               }
             },
@@ -10818,7 +10818,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/abusereport.Reported"
+                  "$ref": "#/components/schemas/moderation.Reported"
                 }
               }
             },
@@ -10859,9 +10859,9 @@
         ],
         "summary": "Report something",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*reportsHandler).Add",
+        "x-handler": "moderation/cmd/api/handlers.(*reportsHandler).Add",
         "x-viewer": "signed_in"
       }
     },
@@ -10884,7 +10884,7 @@
                     "type": "boolean"
                   },
                   "messages": {
-                    "$ref": "#/components/schemas/abusereport.MessagesPicked",
+                    "$ref": "#/components/schemas/moderation.MessagesPicked",
                     "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one chat the reporter is in (anahita-web row 123). The five before them go with them."
                   },
                   "reason_key": {
@@ -10924,7 +10924,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/abusereport.Reported"
+                  "$ref": "#/components/schemas/moderation.Reported"
                 }
               }
             },
@@ -10934,7 +10934,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/abusereport.Reported"
+                  "$ref": "#/components/schemas/moderation.Reported"
                 }
               }
             },
@@ -10975,9 +10975,9 @@
         ],
         "summary": "Report something",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*reportsHandler).Add",
+        "x-handler": "moderation/cmd/api/handlers.(*reportsHandler).Add",
         "x-viewer": "signed_in"
       }
     },
@@ -11029,7 +11029,7 @@
                     "data": {
                       "description": "What is on this page.",
                       "items": {
-                        "$ref": "#/components/schemas/abusereport.Appeal"
+                        "$ref": "#/components/schemas/moderation.Appeal"
                       },
                       "type": [
                         "array",
@@ -11070,9 +11070,9 @@
         ],
         "summary": "Appeals",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*appealsHandler).Browse",
+        "x-handler": "moderation/cmd/api/handlers.(*appealsHandler).Browse",
         "x-viewer": "admin"
       },
       "post": {
@@ -11110,7 +11110,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/abusereport.AppealAnswer"
+                  "$ref": "#/components/schemas/moderation.AppealAnswer"
                 }
               }
             },
@@ -11155,9 +11155,9 @@
         ],
         "summary": "Appeal a decision",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*appealsHandler).Add",
+        "x-handler": "moderation/cmd/api/handlers.(*appealsHandler).Add",
         "x-viewer": "signed_in"
       }
     },
@@ -11182,7 +11182,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/abusereport.Appeal"
+                  "$ref": "#/components/schemas/moderation.Appeal"
                 }
               }
             },
@@ -11210,9 +11210,9 @@
         ],
         "summary": "One appeal",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*appealsHandler).Read",
+        "x-handler": "moderation/cmd/api/handlers.(*appealsHandler).Read",
         "x-viewer": "admin"
       }
     },
@@ -11292,9 +11292,9 @@
         ],
         "summary": "Accept an appeal",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*appealsHandler).Accept",
+        "x-handler": "moderation/cmd/api/handlers.(*appealsHandler).Accept",
         "x-viewer": "admin"
       }
     },
@@ -11374,9 +11374,9 @@
         ],
         "summary": "Reject an appeal",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*appealsHandler).Reject",
+        "x-handler": "moderation/cmd/api/handlers.(*appealsHandler).Reject",
         "x-viewer": "admin"
       }
     },
@@ -11445,7 +11445,7 @@
                     "data": {
                       "description": "What is on this page.",
                       "items": {
-                        "$ref": "#/components/schemas/abusereport.Case"
+                        "$ref": "#/components/schemas/moderation.Case"
                       },
                       "type": [
                         "array",
@@ -11486,9 +11486,9 @@
         ],
         "summary": "Cases",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*casesHandler).Browse",
+        "x-handler": "moderation/cmd/api/handlers.(*casesHandler).Browse",
         "x-viewer": "admin"
       }
     },
@@ -11501,7 +11501,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/abusereport.CaseSummary"
+                  "$ref": "#/components/schemas/moderation.CaseSummary"
                 }
               }
             },
@@ -11523,9 +11523,9 @@
         ],
         "summary": "How many cases and appeals are open",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*casesHandler).Summary",
+        "x-handler": "moderation/cmd/api/handlers.(*casesHandler).Summary",
         "x-viewer": "admin"
       }
     },
@@ -11558,7 +11558,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/abusereport.CaseDetail"
+                  "$ref": "#/components/schemas/moderation.CaseDetail"
                 }
               }
             },
@@ -11586,9 +11586,9 @@
         ],
         "summary": "One case",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*casesHandler).Read",
+        "x-handler": "moderation/cmd/api/handlers.(*casesHandler).Read",
         "x-viewer": "admin"
       }
     },
@@ -11644,9 +11644,9 @@
         ],
         "summary": "Reopen a case",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*casesHandler).Reopen",
+        "x-handler": "moderation/cmd/api/handlers.(*casesHandler).Reopen",
         "x-viewer": "admin"
       }
     },
@@ -11745,9 +11745,9 @@
         ],
         "summary": "Decide a case",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*casesHandler).Resolve",
+        "x-handler": "moderation/cmd/api/handlers.(*casesHandler).Resolve",
         "x-viewer": "admin"
       }
     },
@@ -11795,7 +11795,7 @@
                     "data": {
                       "description": "What is on this page.",
                       "items": {
-                        "$ref": "#/components/schemas/abusereport.Decision"
+                        "$ref": "#/components/schemas/moderation.Decision"
                       },
                       "type": [
                         "array",
@@ -11836,9 +11836,9 @@
         ],
         "summary": "Decisions about the viewer",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*appealsHandler).Decisions",
+        "x-handler": "moderation/cmd/api/handlers.(*appealsHandler).Decisions",
         "x-viewer": "signed_in"
       }
     },
@@ -11900,7 +11900,7 @@
                     "data": {
                       "description": "What is on this page.",
                       "items": {
-                        "$ref": "#/components/schemas/abusereport.ProfileCase"
+                        "$ref": "#/components/schemas/moderation.ProfileCase"
                       },
                       "type": [
                         "array",
@@ -11944,9 +11944,9 @@
         ],
         "summary": "A group's or an event's reports",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*casesHandler).BrowseForProfile",
+        "x-handler": "moderation/cmd/api/handlers.(*casesHandler).BrowseForProfile",
         "x-viewer": "signed_in"
       }
     },
@@ -11981,7 +11981,7 @@
                     "data": {
                       "description": "What there is.",
                       "items": {
-                        "$ref": "#/components/schemas/abusereport.Reason"
+                        "$ref": "#/components/schemas/moderation.Reason"
                       },
                       "type": [
                         "array",
@@ -12017,9 +12017,9 @@
         ],
         "summary": "What a thing may be reported for",
         "tags": [
-          "abuse-report-service"
+          "moderation-service"
         ],
-        "x-handler": "abusereport/cmd/api/handlers.(*reasonsHandler).Browse",
+        "x-handler": "moderation/cmd/api/handlers.(*reasonsHandler).Browse",
         "x-viewer": "signed_in"
       }
     },
@@ -36155,7 +36155,7 @@
                     "data": {
                       "description": "What is on this page.",
                       "items": {
-                        "$ref": "#/components/schemas/auth.ModerationLogItem"
+                        "$ref": "#/components/schemas/moderation.ModerationLogItem"
                       },
                       "type": [
                         "array",
@@ -36203,9 +36203,9 @@
         ],
         "summary": "What administrators have done",
         "tags": [
-          "auth-service"
+          "moderation-service"
         ],
-        "x-handler": "auth/cmd/api/handlers.(*moderationLogHandler).Browse",
+        "x-handler": "moderation/cmd/api/handlers.(*moderationLogHandler).Browse",
         "x-viewer": "admin"
       }
     },
@@ -36260,9 +36260,9 @@
         ],
         "summary": "Who appears in the moderation log",
         "tags": [
-          "auth-service"
+          "moderation-service"
         ],
-        "x-handler": "auth/cmd/api/handlers.(*moderationLogHandler).Actors",
+        "x-handler": "moderation/cmd/api/handlers.(*moderationLogHandler).Actors",
         "x-viewer": "admin"
       }
     },
@@ -39779,7 +39779,7 @@
         "x-viewer": "anyone"
       },
       "post": {
-        "description": "Handed to abuse-report-service, which keeps it as any appeal. One for each decision, up to 1,000 characters, within `APPEAL_DAYS` of it.\n\nWho may call it: anyone, signed in or not.",
+        "description": "Handed to moderation-service, which keeps it as any appeal. One for each decision, up to 1,000 characters, within `APPEAL_DAYS` of it.\n\nWho may call it: anyone, signed in or not.",
         "operationId": "postOauthLoginAppeal",
         "requestBody": {
           "content": {
@@ -58535,8 +58535,8 @@
       ]
     },
     {
-      "description": "Abuse reports",
-      "name": "abuse-report-service",
+      "description": "Moderation",
+      "name": "moderation-service",
       "x-federated": [
         "fediverse",
         "bluesky"
@@ -58594,7 +58594,7 @@
     {
       "name": "Run a server",
       "tags": [
-        "abuse-report-service"
+        "moderation-service"
       ]
     }
   ]

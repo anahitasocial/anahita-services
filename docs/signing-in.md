@@ -57,7 +57,7 @@ sign-in page does it instead (`/oauth/login/appeal`), with no session made:
    `APPEAL_DAYS` after the decision. Once there is an appeal, it shows the
    appeal, then the administrators' answer. A deleted account's page says
    when it will be erased; nothing is erased while its appeal is open.
-3. **The appeal** goes to abuse-report-service on its internal port
+3. **The appeal** goes to moderation-service on its internal port
    (`servicecalls.AppealsPath`), which keeps it as any appeal, by the same
    rules ([Appeals](appeals.md)).
 4. **A code** is sent to an account an administrator disabled, so that it
@@ -280,6 +280,6 @@ sent none either.
 | The form token | `auth-service/cmd/api/handlers/form_csrf.go` |
 | What an account that cannot be used is shown | `auth-service/cmd/api/handlers/oauth_appeal.go` (`barredBy`, `answerBarred`), `auth-service/data/repositories/moderation_log.go` (`Standing`) |
 | A deleted account offered its restore | `auth-service/cmd/api/handlers/oauth_restore.go` |
-| Appealing at sign-in | `auth-service/cmd/api/handlers/oauth_appeal.go` (`ReadAppeal`, `AddAppeal`), `web/templates/account_appeal.html`; in abuse-report-service, `cmd/api/handlers/internal.go` (`addAppeal`) |
+| Appealing at sign-in | `auth-service/cmd/api/handlers/oauth_appeal.go` (`ReadAppeal`, `AddAppeal`), `web/templates/account_appeal.html`; in moderation-service, `cmd/api/handlers/internal.go` (`addAppeal`) |
 | Resetting a forgotten password | `auth-service/cmd/api/handlers/password_reset_code.go`, `password_reset_code_test.go` |
 | Changing an email address | `auth-service/cmd/api/handlers/email_change.go`, `email_change_test.go` |

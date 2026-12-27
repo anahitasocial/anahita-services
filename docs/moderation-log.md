@@ -45,7 +45,7 @@ Each service writes its own entries once the change has succeeded, with
 | --- | --- |
 | graph-grpc-service | Profiles, posts, hashtags and locations, where the change is made. A purge done on request is written by the sweeper when it is done |
 | auth-service | Sign-ups, sign-up rules, invitations, OAuth clients, signing keys, sign-ins ended, everything public made for members only |
-| abuse-report-service | Report cases decided and reopened |
+| moderation-service | Report cases decided and reopened |
 | activitypub-service | Servers and accounts from other servers |
 
 A failure to write an entry is logged, and does not undo the change: the
@@ -164,6 +164,8 @@ once, as before.
 ## Reading it
 
 For administrators and super administrators, with the `actors:read` scope.
+moderation-service answers; every service writes the log itself, through
+`moderation.Log`.
 
 | Endpoint | Does |
 | --- | --- |
@@ -209,5 +211,6 @@ this was built were not recorded anywhere, and are not in the log.
 | The decisions that can be appealed, and the event | `anahita-libs/moderation/appeals.go`; `moderatedBy` in `graph-grpc-service/cmd/server/handlers/actor.go` |
 | A post held, and swept | `graph-grpc-service/cmd/server/handlers/medium_hold.go`, `graph-grpc-service/data/repositories/held_posts.go`, `graph-grpc-service/sweeper/held.go`; the table in `migration-job/migrations/20261224000002_held_posts.sql`; `APPEAL_DAYS` in `anahita-libs/constants/appeal_days.go` |
 | Telling them | `notification-service/cmd/api/handlers/event_moderation_decided.go`, `notification-service/data/repositories/decisions.go`; the emails in `auth-service/cmd/api/notifiers/moderation.go` and `auth-service/messages/moderation.go` |
-| The read routes | `auth-service/cmd/api/handlers/moderation_log.go`, `auth-service/data/repositories/moderation_log.go` |
+| The read routes | `moderation-service/cmd/api/handlers/moderation_log.go`, `moderation-service/data/repositories/moderation_log.go` |
+| A person's standing, at sign-in | `auth-service/data/repositories/moderation_log.go` |
 | The table | `migration-job/migrations/20261224000001_moderation_log.sql` |

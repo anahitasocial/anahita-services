@@ -28,10 +28,10 @@ type Config struct {
 	CryptBackend  string
 	CryptLocalKey string
 	AwsKmsKeyId   string
-	// Where abuse-report-service answers the installation's own calls, for
-	// a report another server sent (ABUSE_REPORT_INTERNAL_HOST; roadmap row
+	// Where moderation-service answers the installation's own calls, for
+	// a report another server sent (MODERATION_INTERNAL_HOST; roadmap row
 	// 177).
-	AbuseReportHost string
+	ModerationHost string
 	// Where message-service is, which keeps the messages that go to other
 	// servers and come from them (MESSAGE_INTERNAL_HOST; anahita-web
 	// roadmap row 123, phase 2).
@@ -53,9 +53,9 @@ func NewConfig() *Config {
 		AwsKmsKeyId:    os.Getenv("AWS_KMS_KEY_ID"),
 	}
 	config.HTTPSignatures = strings.ToLower(strings.TrimSpace(os.Getenv("ACTIVITYPUB_HTTP_SIGNATURES")))
-	config.AbuseReportHost = strings.TrimSpace(os.Getenv("ABUSE_REPORT_INTERNAL_HOST"))
-	if config.AbuseReportHost == "" {
-		config.AbuseReportHost = "abuse-report-service"
+	config.ModerationHost = strings.TrimSpace(os.Getenv("MODERATION_INTERNAL_HOST"))
+	if config.ModerationHost == "" {
+		config.ModerationHost = "moderation-service"
 	}
 	config.MessageHost = strings.TrimSpace(os.Getenv("MESSAGE_INTERNAL_HOST"))
 	if config.MessageHost == "" {

@@ -1411,7 +1411,7 @@ DROP TABLE people_people;
 -- person's complaint inside a case. A post that twenty people report is one
 -- case for an administrator to handle, not twenty.
 --
--- Owned by abuse-report-service. No foreign keys, like the rest of this
+-- Owned by moderation-service. No foreign keys, like the rest of this
 -- schema: a case must outlive the node it is about, which is the point of
 -- keeping the target's type and owner on the row.
 

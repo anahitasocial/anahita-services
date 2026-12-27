@@ -22,7 +22,7 @@ type InternalHandler struct {
 	*Env
 }
 
-// Routes are abuse-report-service asking for the messages somebody
+// Routes are moderation-service asking for the messages somebody
 // reports, import-export-worker for a person's chats, for their download,
 // and activitypub-service for messages with the fediverse
 // (internal_remote.go).
@@ -151,7 +151,7 @@ func (h *InternalHandler) chatMessages(w http.ResponseWriter, r *http.Request) {
 // reported answers the messages a person picked to report, up to
 // ReportBefore before the first of them, and up to ReportBetween between
 // the first and the last, opened, oldest first: what the
-// reporter reads there, and nothing more. abuse-report-service keeps the
+// reporter reads there, and nothing more. moderation-service keeps the
 // copy, so that what was reported stays when the messages are deleted.
 //
 //	200  the excerpt

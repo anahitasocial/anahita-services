@@ -112,7 +112,7 @@ on the certificates.
 `activitypub-service` and `atproto-service` answer on port 8443, which the
 gateway never routes: `import-export-worker`, to find somebody or a post on
 another server and keep it, for an import (roadmap row 124); and
-abuse-report-service, to send a report to the server of what was reported
+moderation-service, to send a report to the server of what was reported
 ([Abuse reports](abuse-reports.md#telling-its-own-server), row 177); and,
 activitypub-service alone, message-service, to ask which people here are
 on the fediverse ([Messages](messages.md#the-fediverse)); and,
@@ -120,13 +120,13 @@ atproto-service alone, message-service, to say who has Anahita open, for
 their chats on Bluesky to be read often ([Messages](messages.md#bluesky)). The
 callers find them at `ACTIVITYPUB_INTERNAL_HOST` and `ATPROTO_INTERNAL_HOST`,
 `activitypub-service` and `atproto-service` unless set.
-`abuse-report-service` answers there too: activitypub-service, with a
+`moderation-service` answers there too: activitypub-service, with a
 report another server sent
 ([Abuse reports](abuse-reports.md#reports-from-other-servers)), and
 auth-service, with an appeal made at sign-in
 ([Appealing at sign-in](signing-in.md#appealing-at-sign-in)). Both find it at
-`ABUSE_REPORT_INTERNAL_HOST`, `abuse-report-service` unless set.
-`message-service` answers there abuse-report-service, with the messages
+`MODERATION_INTERNAL_HOST`, `moderation-service` unless set.
+`message-service` answers there moderation-service, with the messages
 somebody reports ([Messages](messages.md#reports)), at
 `MESSAGE_INTERNAL_HOST`, `message-service` unless set; so does
 `import-export-worker`, for the chats in a download;
@@ -368,7 +368,7 @@ Read by auth-service.
 ## OAuth signing and encryption
 
 Read by auth-service; the four `CRYPT_` settings by activitypub-service,
-atproto-service and message-service too, and by abuse-report-service,
+atproto-service and message-service too, and by moderation-service,
 which cannot take a report of messages without them.
 
 | Variable | Value |
@@ -546,7 +546,7 @@ works: SES, Postmark, an internal MTA, or a local sink such as
 
 ## Abuse reports
 
-Read by abuse-report-service.
+Read by moderation-service.
 
 | Variable | Value |
 | --- | --- |
@@ -595,7 +595,7 @@ rebuild. The last is the weights search orders "Most relevant" by; see
 
 ## Appeals
 
-Read by graph-grpc-service, abuse-report-service and auth-service, which
+Read by graph-grpc-service, moderation-service and auth-service, which
 says on the sign-in page until when an appeal can be made (roadmap row
 158).
 

@@ -33,10 +33,10 @@ only the other services (`anahita-libs/grpctls`; see
 guard what the services answer one another on port 8443, never routed by
 the gateway (`anahita-libs/servicecalls`): activitypub-service and
 atproto-service find somebody or a post on another server for an import,
-and send a report on to another server; abuse-report-service takes a
+and send a report on to another server; moderation-service takes a
 report another server sent, and an appeal auth-service was handed at
 sign-in ([Appealing at sign-in](signing-in.md#appealing-at-sign-in));
-message-service gives abuse-report-service the messages somebody reports
+message-service gives moderation-service the messages somebody reports
 ([Messages](messages.md#reports)); and atproto-service tells text-, photo- and
 video-service how long a profile's posts may be: 300 where it has a Bluesky
 account connected ([Federation](federation.md#a-profiles-posts-held-to-300)).
@@ -77,7 +77,7 @@ react. Event names are versioned constants in `anahita-libs/event`, shaped
 | `web-shell` | 8102 | — | Sends the web app, with each page's own title, description and picture written into `index.html`, so a shared link shows as itself. On the web app's host, not the API's. Optional. See [The web shell](web-shell.md) |
 | `atproto-service` | 8106 | — | Bluesky: accounts there are looked up and followed from here, and their posts kept as they are written; for whoever connects their own Bluesky account, their public posts, replies, likes, reposts and follows are written there as them. The one service that holds a connection open to the outside. Optional. See [Bluesky](federation.md#bluesky) |
 | `activitypub-service` | 8105 | — | Makes the installation a server of the fediverse: people who choose to be found, and their posts, replies, likes, reposts and follows both ways; also the list of servers this server refuses. The one service that reads what other servers send. Optional. See [Federation](federation.md) |
-| `abuse-report-service` | 8099 | — | Reports of people and posts, and the cases administrators decide. See [Abuse reports](abuse-reports.md) |
+| `moderation-service` | 8099 | — | Reports of people and posts, the cases administrators decide, appeals, and the moderation log. See [Abuse reports](abuse-reports.md) and [Moderation log](moderation-log.md) |
 | `graph-grpc-service` | — | 50054 | Node/edge graph: actors, media, edges, traversal, trending |
 | `file-grpc-service` | — | 50055 | File storage on any S3-compatible object store; checks what each upload really is, and signs the addresses large files are sent to directly |
 | `mail-grpc-service` | — | 50056 | Email delivery over SMTP (50051 inside its container) |
@@ -101,7 +101,7 @@ Kubernetes, where the Ingress sends everything to it
 
 | Path prefix | Service |
 | --- | --- |
-| `/oauth/`, `/auth`, `/signup`, `/signup-requests`, `/signup-rules`, `/moderation-log`, `/accounts`, `/agreements`, `/onboarding`, `/password`, `/email`, `/username`, `/reauth`, `/totp`, `/webauthn`, `/invites`, `/clients`, `/auth-logs/`, `/oauth-signing-keys`, `/.well-known/`, `/nodeinfo/`, `/static/` | `auth-service` |
+| `/oauth/`, `/auth`, `/signup`, `/signup-requests`, `/signup-rules`, `/accounts`, `/agreements`, `/onboarding`, `/password`, `/email`, `/username`, `/reauth`, `/totp`, `/webauthn`, `/invites`, `/clients`, `/auth-logs/`, `/oauth-signing-keys`, `/.well-known/`, `/nodeinfo/`, `/static/` | `auth-service` |
 | `/articles/`, `/notes/`, `/topics/`, `/bookmarks/` | `text-service` |
 | `/people/`, `/groups/`, `/events/` | `actor-service` |
 | `/photos/` | `photo-service` |
@@ -121,7 +121,7 @@ Kubernetes, where the Ingress sends everything to it
 | `/channels/_connect`, `/channels/_websub/` | `syndication-service` (`/channels/_websub/` not signed in) |
 | `/channels/` | `actor-service` |
 | `/notifications/` | `notification-service` |
-| `/abuse-reports` | `abuse-report-service` |
+| `/abuse-reports`, `/moderation-log` | `moderation-service` |
 | `/socialgraph/` | `socialgraph-service` |
 | `/search/` | `search-service` |
 

@@ -326,7 +326,7 @@ messages by picking them, at most 10, all that person's: `POST
 
 1. **What goes in the report:** the messages picked, the five before the
    first of them, and those between the first and the last, up to 20, as
-   the reporter reads them. abuse-report-service asks message-service for
+   the reporter reads them. moderation-service asks message-service for
    them on port 8443, never routed by the gateway
    (`servicecalls.MessagesPath`).
 2. **Kept as a copy,** sealed under the server's key, in the report
@@ -579,6 +579,6 @@ messages.
 | The scopes | `anahita-libs/constants/oauth_scopes.go`; `migration-job/migrations/20261225000002_messages_scopes.sql` |
 | Downloads | `message-service/cmd/api/handlers/internal.go` (`chatMessages`); `import-export-service/archive/messages.go`, `import-export-service/worker/messages.go` |
 | Purging | `message-service/cmd/api/handlers/events.go`; `message-service/data/repositories/chats.go` (`Purge`) |
-| Reports | `message-service/cmd/api/handlers/internal.go`; `abuse-report-service/cmd/api/handlers/reports.go` (`reportedMessages`) |
+| Reports | `message-service/cmd/api/handlers/internal.go`; `moderation-service/cmd/api/handlers/reports.go` (`reportedMessages`) |
 | The fediverse | `message-service/cmd/api/handlers/remote.go`, `internal_remote.go`; `activitypub-service/cmd/api/handlers/messages.go`, `servers.go` (whose server keeps messages encrypted); `activitypub-service/ap/message.go`; `migration-job/migrations/20261226000003_messages_fediverse.sql`, `20261226000004_activitypub_servers.sql`, `20261226000008_messages_reactions_fediverse.sql` |
 | Whether a server has messages | `graph-grpc-service/data/actor_features/instance.go` (`ServicesOff`), `auth-service/cmd/api/handlers/node_info.go` |

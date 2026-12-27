@@ -12,7 +12,7 @@ appealed, how the person is told, how they appeal, how an appeal is
 answered, groups and other servers, and what the web app does.
 
 The routes are in the API reference:
-[abuse-report-service](api/index.html#abuse-report-service). The plan was
+[moderation-service](api/index.html#moderation-service). The plan was
 [Appealing a moderation decision](plans/done/appeals.md) (roadmap row
 158).
 
@@ -94,7 +94,7 @@ with who decided ([Who is told](moderation-log.md#who-is-told)):
    ([The sweeper](account-lifecycle.md#the-sweeper)).
 6. **At sign-in,** for somebody whose account is turned off, deleted or
    archived, who cannot sign in to appeal: auth-service hands the appeal to
-   abuse-report-service on its internal port, `POST /internal/appeals`
+   moderation-service on its internal port, `POST /internal/appeals`
    (`servicecalls.AppealsPath`), which keeps the same rules and answers 200
    with the appeal's id, 404, 409 appealed already, or 410 too late
    ([Appealing at sign-in](signing-in.md#appealing-at-sign-in)).
@@ -163,8 +163,8 @@ The web app's own docs say how (anahita-web `docs/architecture.md`).
 | --- | --- |
 | What can be appealed, the reason's limits | `anahita-libs/moderation/` (`appeals.go`, `actions.go`, `log.go`) |
 | `APPEAL_DAYS` | `anahita-libs/constants/appeal_days.go` |
-| The decisions, appealing, answering, undoing | `abuse-report-service/cmd/api/handlers/appeals.go`, `data/repositories/appeals.go` |
-| Appeals handed over at sign-in | `abuse-report-service/cmd/api/handlers/internal.go`; auth-service `cmd/api/handlers/oauth_appeal.go` |
+| The decisions, appealing, answering, undoing | `moderation-service/cmd/api/handlers/appeals.go`, `data/repositories/appeals.go` |
+| Appeals handed over at sign-in | `moderation-service/cmd/api/handlers/internal.go`; auth-service `cmd/api/handlers/oauth_appeal.go` |
 | The emails | `auth-service/cmd/api/notifiers/moderation.go` |
 | A post held, and swept | `graph-grpc-service/cmd/server/handlers/medium_hold.go`, `sweeper/held.go` |
 | Not restored by its own admins | `graph-grpc-service/cmd/server/handlers/actor.go` (`Restore`) |

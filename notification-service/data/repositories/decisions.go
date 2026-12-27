@@ -30,7 +30,7 @@ type Decision struct {
 	dbTimeout time.Duration
 }
 
-// With its appeal's answer, from abuse-report-service's table: nothing
+// With its appeal's answer, from moderation-service's table: nothing
 // when there is none.
 const readDecisions = `
 SELECT m.id, m.action, m.target_type, COALESCE(m.target_id, 0), m.target_name, m.details, m.created_at,

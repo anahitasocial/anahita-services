@@ -910,7 +910,7 @@ func (h *actorHandler) Archive(ctx context.Context, req *graphpb.ActorArchiveReq
 }
 
 // Unarchive brings back an actor an administrator archived, when an appeal
-// of it is accepted (roadmap row 158 of anahita-web): abuse-report-service
+// of it is accepted (roadmap row 158 of anahita-web): moderation-service
 // alone calls it, having checked who accepts. True when it is not archived
 // now; false when it is gone.
 func (h *actorHandler) Unarchive(ctx context.Context, req *graphpb.ActorUnarchiveRequest) (*graphpb.ActorUnarchiveResponse, error) {

@@ -55,7 +55,7 @@ var Groups = []Group{
 		"syndication-service",
 	}},
 	{"Run a server", []string{
-		"abuse-report-service",
+		"moderation-service",
 	}},
 }
 

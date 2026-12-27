@@ -1,0 +1,3499 @@
+{
+  "components": {
+    "schemas": {
+      "ActorBrief": {
+        "description": "ActorBrief is an actor named beside something else: who invited, who was invited, what they were invited to. Enough to show a picture and a name and to lead to the profile, and nothing of the profile itself.",
+        "properties": {
+          "alias": {
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
+            "type": "string"
+          },
+          "avatar_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "Its picture, in each size there is: `small`, `medium`, `large`, `square`.",
+            "type": "object"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "A profile's name, or a post's title where it has one.",
+            "type": "string"
+          },
+          "type": {
+            "description": "What kind of thing it is: `node.actor.<service>.person.v1`, `...group.v1`, `...event.v1`, or a post's kind.",
+            "type": "string"
+          },
+          "verified": {
+            "description": "Whether the profile proved it holds a domain, by a TXT record.",
+            "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it: in Unicode when each label is in one script, in punycode otherwise.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "type": "object"
+      },
+      "Audio": {
+        "description": "Audio is what an audio post plays (roadmap row 137): its one file, how long it plays, and its cover when it has one.",
+        "properties": {
+          "card": {
+            "description": "Its listening card, a path under the API: 1200 × 630, its cover or its author's photo with a play button and its length, for wherever a link to it goes (roadmap row 184 of anahita-web).",
+            "type": "string"
+          },
+          "cover": {
+            "description": "Its cover, a path under the API, when the file carried one.",
+            "type": "string"
+          },
+          "duration": {
+            "description": "How long it plays, in seconds.",
+            "type": "number"
+          },
+          "name": {
+            "description": "In an audio album (roadmap row 205 of anahita-web), its first recording's name, which `url` plays. Absent for a sound alone.",
+            "type": "string"
+          },
+          "peaks": {
+            "description": "Its waveform: 100 bars from 0 to 255, each the loudest of its part of the sound. Absent for a sound made before they were measured.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "recordings": {
+            "description": "An audio album's recordings, every one, the first among them, in order. Absent for a sound alone.",
+            "items": {
+              "$ref": "#/components/schemas/Recording"
+            },
+            "type": "array"
+          },
+          "type": {
+            "description": "The kind of file: `audio/mp4`.",
+            "type": "string"
+          },
+          "url": {
+            "description": "Where it is read from: a path under the API, answered for whoever may see the post.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "duration",
+          "url",
+          "type",
+          "card"
+        ],
+        "type": "object"
+      },
+      "Author": {
+        "description": "Author is who wrote something.",
+        "properties": {
+          "alias": {
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
+            "type": "string"
+          },
+          "avatar_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "Its picture, in each size there is: `small`, `medium`, `large`, `square`.",
+            "type": "object"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "A profile's name, or a post's title where it has one.",
+            "type": "string"
+          },
+          "type": {
+            "description": "What kind of thing it is: `node.actor.<service>.person.v1`, `...group.v1`, `...event.v1`, or a post's kind.",
+            "type": "string"
+          },
+          "verified": {
+            "description": "Whether the profile proved it holds a domain, by a TXT record.",
+            "type": "boolean"
+          },
+          "verified_domain": {
+            "description": "The domain it proved, as people read it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "CameraDetails": {
+        "description": "CameraDetails are how a photo was taken, as they are kept, shown and sent. Each is left out when it is not known.",
+        "properties": {
+          "aperture": {
+            "description": "The f-number: 2.8 is ƒ/2.8.",
+            "type": "number"
+          },
+          "flash": {
+            "description": "Whether the flash fired.",
+            "type": "boolean"
+          },
+          "focal_length": {
+            "description": "In millimetres, as the lens was set: 23, or 6.8 for a mobile's.",
+            "type": "number"
+          },
+          "focal_length_35mm": {
+            "description": "The focal length a full-frame (35 mm film) camera would need for the same view, in whole millimetres, as the camera worked it out: 35 for a Fujifilm's 23. Only cameras write it, not a lens.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "iso": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lens": {
+            "description": "The lens, as the camera names it.",
+            "type": "string"
+          },
+          "make": {
+            "description": "Who made the camera, as people write it: \"Fujifilm\", not \"FUJIFILM\".",
+            "type": "string"
+          },
+          "model": {
+            "description": "The camera, without its maker's name: \"X-T5\".",
+            "type": "string"
+          },
+          "shutter": {
+            "description": "How long the shutter was open, in seconds: \"1/250\", or \"2\" or \"0.5\" for a second or more, or half of one.",
+            "type": "string"
+          },
+          "taken_at": {
+            "description": "When it was taken, as the camera's clock said: \"2026-11-28T16:42:10\", and its offset from UTC when the camera wrote one, \"2026-11-28T16:42:10-08:00\".",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Editor": {
+        "description": "Editor is who changed something last.",
+        "properties": {
+          "alias": {
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
+            "type": "string"
+          },
+          "avatar_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "Its picture, in each size there is: `small`, `medium`, `large`, `square`.",
+            "type": "object"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "A profile's name, or a post's title where it has one.",
+            "type": "string"
+          },
+          "type": {
+            "description": "What kind of thing it is: `node.actor.<service>.person.v1`, `...group.v1`, `...event.v1`, or a post's kind.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "Event": {
+        "description": "Event is what only an event has, on the actor it is.",
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/EventAddress",
+            "description": "Where it is held, when it is somewhere. Sent to the same people as the address to join online, and for the same reason: it may be somebody's home. HasAddress says there is one all the same."
+          },
+          "cancelled_at": {
+            "description": "Set when it was called off.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "capacity": {
+            "description": "How many may be going. 0 for no limit.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ends_at": {
+            "description": "When it ends, in UTC.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "going_count": {
+            "description": "How many are going.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "has_address": {
+            "description": "Whether it has an address, said to everybody.",
+            "type": "boolean"
+          },
+          "has_online_url": {
+            "description": "Whether it has an address to join online, said to everybody.",
+            "type": "boolean"
+          },
+          "host": {
+            "$ref": "#/components/schemas/ActorBrief",
+            "description": "The group hosting it, when there is one the viewer may see."
+          },
+          "is_full": {
+            "description": "Every place is taken. Maybe is still open.",
+            "type": "boolean"
+          },
+          "maybe_count": {
+            "description": "How many may go.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "online_url": {
+            "description": "Where to join online. Sent only to whoever is going and whoever looks after the event; HasOnlineURL says there is one all the same.",
+            "type": "string"
+          },
+          "open_to_host_followers": {
+            "description": "Whether everybody who follows the host may see that it is on and answer it.",
+            "type": "boolean"
+          },
+          "starts_at": {
+            "description": "When it begins, in UTC.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "description": "upcoming, happening, past or cancelled, as of when it was sent.",
+            "type": "string"
+          },
+          "timezone_name": {
+            "description": "The zone the times were given in, as IANA names it. The times themselves are UTC.",
+            "type": "string"
+          },
+          "viewer_rsvp": {
+            "description": "What the viewer has answered: going, maybe, or left out.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "starts_at",
+          "ends_at",
+          "timezone_name",
+          "capacity",
+          "has_online_url",
+          "has_address",
+          "going_count",
+          "maybe_count",
+          "is_full",
+          "state"
+        ],
+        "type": "object"
+      },
+      "EventAddress": {
+        "description": "EventAddress is where an event is held, as it was typed: the node's own address fields. It is not a place on the server's map. Nobody else can find it, tag it or search for it.",
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "latitude": {
+            "description": "Where that is on a map, when whoever made the event asked for one and the address was found. Left out otherwise.",
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "postal_code": {
+            "type": "string"
+          },
+          "state_province": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "FeedBrief": {
+        "description": "FeedBrief is what a custom feed is beyond its name and its owner, for where one is listed among other things, as in search results: its picture and what it shows.",
+        "properties": {
+          "definition": {
+            "description": "What it shows, as its owner set it (feeds.md)."
+          },
+          "icon": {
+            "description": "The name of the icon its owner chose for it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "icon",
+          "definition"
+        ],
+        "type": "object"
+      },
+      "FilterMatch": {
+        "description": "FilterMatch is a filter that matched a post: said with the post, to the person whose filter it is alone.",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "words": {
+            "description": "The words of it the post has; none when the post was added to it.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "action",
+          "words"
+        ],
+        "type": "object"
+      },
+      "Image": {
+        "description": "Image is one size of a picture.",
+        "properties": {
+          "focal_point": {
+            "description": "Where its subject is, [x, y], each from -1 to 1, across and up, as Mastodon's focalPoint: whatever cuts the picture to a shape of its own keeps it in view (roadmap row 136 of anahita-web). Left out for the middle.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "size": {
+            "$ref": "#/components/schemas/ImageSize",
+            "description": "How big it is."
+          },
+          "url": {
+            "description": "Where it is read from.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "size"
+        ],
+        "type": "object"
+      },
+      "ImageSize": {
+        "description": "ImageSize is how big an image is.",
+        "properties": {
+          "height": {
+            "description": "In pixels.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "width": {
+            "description": "In pixels.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "width",
+          "height"
+        ],
+        "type": "object"
+      },
+      "LinkPreview": {
+        "description": "LinkPreview is the card a note carries for a link in it: what the page was called and was about when the note was written.",
+        "properties": {
+          "description": {
+            "description": "What the page says of itself.",
+            "type": "string"
+          },
+          "image": {
+            "description": "Where its picture is read from, on this installation: a path under the API. Never the other site's own address for it.",
+            "type": "string"
+          },
+          "site_name": {
+            "description": "The site it is on, as it calls itself.",
+            "type": "string"
+          },
+          "title": {
+            "description": "What the page is called.",
+            "type": "string"
+          },
+          "url": {
+            "description": "The link.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "title"
+        ],
+        "type": "object"
+      },
+      "MediaRemoved": {
+        "description": "MediaRemoved is what a post from another server says of pictures that are no longer stored here: how many there were, what each showed, and whether they can still be had from where they came from.",
+        "properties": {
+          "alts": {
+            "description": "What each showed, as its author said; \"\" where nothing was said.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "count": {
+            "description": "How many pictures there were.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "gone": {
+            "description": "They are not where they came from any more either: the post was taken away there, or its server is gone.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "count",
+          "alts"
+        ],
+        "type": "object"
+      },
+      "NodeAuthorized": {
+        "description": "NodeAuthorized is what the viewer may do with what it is sent with, as the server's own rules answer. edit, delete and administration are always there. The rest are left out when not worked out for this answer, so that a client can tell \"no\" from \"not answered here\" (see entities.AnahitaNodeAuthorized); composers is left out when empty too, since every person and group answer works it out.",
+        "properties": {
+          "add_follower": {
+            "description": "On a profile: whether the viewer may add a follower to it.",
+            "type": "boolean"
+          },
+          "administration": {
+            "description": "Whether the viewer may look after it: on a profile, its settings.",
+            "type": "boolean"
+          },
+          "asks": {
+            "description": "On a profile: the kinds of collection (`collection`, `timeline`) whose collections there the viewer may ask to add posts to, each waiting for approval. Left out when none.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "audiences": {
+            "description": "On a person or group: who a new post there may be shown to. On a post: who it may be changed to be shown to, for somebody who may edit it. Widest first; left out otherwise.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "block_from_owner": {
+            "description": "On a post or a reply in a group or an event: whether the viewer may block its writer from there, as the group.",
+            "type": "boolean"
+          },
+          "comment": {
+            "description": "Whether the viewer may reply to it.",
+            "type": "boolean"
+          },
+          "composers": {
+            "description": "On a profile: the kinds of post the viewer may make on it.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "delete": {
+            "description": "Whether the viewer may delete it.",
+            "type": "boolean"
+          },
+          "download": {
+            "description": "On a post that holds a file: whether the viewer may download it.",
+            "type": "boolean"
+          },
+          "edit": {
+            "description": "Whether the viewer may change it.",
+            "type": "boolean"
+          },
+          "hide": {
+            "description": "On a reply: whether the viewer may hide it from its thread.",
+            "type": "boolean"
+          },
+          "invite": {
+            "description": "Whether the viewer may invite people to follow this actor.",
+            "type": "boolean"
+          },
+          "like": {
+            "description": "Whether the viewer may like it.",
+            "type": "boolean"
+          },
+          "pin": {
+            "description": "On a post: whether the viewer may pin it to the profile it is on.",
+            "type": "boolean"
+          },
+          "quote": {
+            "description": "On a post: whether the viewer may quote it.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "edit",
+          "delete",
+          "administration"
+        ],
+        "type": "object"
+      },
+      "NodeItem": {
+        "description": "NodeItem is a post, a reply, a profile or anything else there is, as a list or a read sends it: what it is not is left out.",
+        "properties": {
+          "access": {
+            "description": "Who may see it: `public`, `registered`, `followers`, `leaders`, `mutuals`, `admins` or `myself` (permissions.md).",
+            "type": "string"
+          },
+          "alias": {
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
+            "type": "string"
+          },
+          "audio": {
+            "$ref": "#/components/schemas/Audio",
+            "description": "What an audio post plays."
+          },
+          "author": {
+            "$ref": "#/components/schemas/Author",
+            "description": "Related Entities"
+          },
+          "authorized": {
+            "$ref": "#/components/schemas/NodeAuthorized",
+            "description": "What the viewer may do with the item. feed-service fills in comment and like, which the feed's buttons read; nothing else here computes it."
+          },
+          "avatar_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "Media URLs",
+            "type": "object"
+          },
+          "body": {
+            "description": "A profile's description, or a custom feed's. Left out on a post, whose words are its content.",
+            "type": "string"
+          },
+          "comment_count": {
+            "description": "How many replies are under it. A post in a feed said nothing of this, so its interactions counted its replies as none.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "content": {
+            "description": "A post's words, as Markdown.",
+            "type": "string"
+          },
+          "cover_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "A profile's cover picture, in each size there is: `medium`, `large`.",
+            "type": "object"
+          },
+          "created_at": {
+            "description": "When it was made.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "editor": {
+            "$ref": "#/components/schemas/Editor",
+            "description": "Who changed it last. Never on a channel's post, which its admins change as the channel."
+          },
+          "event": {
+            "$ref": "#/components/schemas/Event",
+            "description": "On an event: when it is and how many are going. Left out on anything else, and where whoever sent the node did not attach it."
+          },
+          "feed": {
+            "$ref": "#/components/schemas/FeedBrief",
+            "description": "On a custom feed: its picture and what it shows. Left out on anything else."
+          },
+          "files": {
+            "description": "The images of a photo post, in order. The first is the one portrait_urls shows.",
+            "items": {
+              "$ref": "#/components/schemas/PhotoFile"
+            },
+            "type": "array"
+          },
+          "filtered": {
+            "description": "The viewer's word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.",
+            "items": {
+              "$ref": "#/components/schemas/FilterMatch"
+            },
+            "type": "array"
+          },
+          "follower_count": {
+            "description": "How many follow it, on a profile.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "is_admined_by_viewer": {
+            "description": "On a profile: whether the viewer is one of its administrators.",
+            "type": "boolean"
+          },
+          "is_blocked_by_viewer": {
+            "description": "On a profile: whether the viewer has blocked it.",
+            "type": "boolean"
+          },
+          "is_following_viewer": {
+            "description": "On a profile: whether it follows the viewer.",
+            "type": "boolean"
+          },
+          "is_leading_viewer": {
+            "description": "On a profile: whether the viewer follows it.",
+            "type": "boolean"
+          },
+          "is_liked_by_viewer": {
+            "description": "Whether the viewer likes it.",
+            "type": "boolean"
+          },
+          "is_reposted_by_viewer": {
+            "description": "Whether the viewer has reposted it.",
+            "type": "boolean"
+          },
+          "is_saved_by_viewer": {
+            "description": "Whether the viewer has saved it. Sent to them alone, like the rest of what is said here about the viewer.",
+            "type": "boolean"
+          },
+          "is_subscribed_by_viewer": {
+            "description": "Set by the subscribe and unsubscribe handlers, which answer with the node they acted on. The mapper had no field for it, so mapping their response would have silently dropped the one thing it reports.",
+            "type": "boolean"
+          },
+          "language": {
+            "description": "The language it is written in, as its author said (`en`, `fa`).",
+            "type": "string"
+          },
+          "likes_count": {
+            "description": "How many like it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "link_preview": {
+            "$ref": "#/components/schemas/LinkPreview",
+            "description": "On a note that carries one: the preview of a link in it."
+          },
+          "media_removed": {
+            "$ref": "#/components/schemas/MediaRemoved",
+            "description": "On a photo post from another server whose pictures are no longer stored here."
+          },
+          "mimetype": {
+            "description": "The kind of file it holds, where it holds one.",
+            "type": "string"
+          },
+          "name": {
+            "description": "A profile's name, a custom feed's or a hashtag's. Left out on a post, which has a title instead.",
+            "type": "string"
+          },
+          "origin_domain": {
+            "description": "The server it came from, when it came from another.",
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Owner",
+            "description": "The profile it is on."
+          },
+          "parent": {
+            "$ref": "#/components/schemas/Parent",
+            "description": "What it answers, on a reply; what it reposts, on a repost."
+          },
+          "pinned": {
+            "description": "Pinned to the profile it is on, which it then leads.",
+            "type": "boolean"
+          },
+          "portrait_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "A photo post's first picture, in each size there is: `square`, `small`, `medium`, `large`, `original`.",
+            "type": "object"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/QuoteEmbed",
+            "description": "On a note that quotes a post: that post, or why it is not shown."
+          },
+          "quote_count": {
+            "description": "How many notes quote it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "quote_id": {
+            "description": "The id of the post it quotes, on a note that quotes one.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "repost_count": {
+            "description": "How many have reposted it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "root": {
+            "$ref": "#/components/schemas/Parent",
+            "description": "On a reply: the post at the top of its thread, with the profile the thread is on."
+          },
+          "root_id": {
+            "description": "Set on a reply: the post at the top of its thread. Its parent, what it directly answers, is sent whole as `parent`.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "thread": {
+            "description": "A note that opens a chain of its writer's replies, in a list (anahita-web row 126): how many notes the chain has, the first counted, and the second, as a list item. Left out for any other.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "thread_next": {
+            "$ref": "#/components/schemas/NodeItem"
+          },
+          "title": {
+            "description": "A post's title, where it has one.",
+            "type": "string"
+          },
+          "type": {
+            "description": "What kind of thing it is: `node.medium.text-service.note.v1` for a note, `node.actor.actor-service.person.v1` for a person, and so on.",
+            "type": "string"
+          },
+          "uri": {
+            "description": "What it is called on the server it came from, and that server, when it came from another. Left out of everything made here.",
+            "type": "string"
+          },
+          "verified": {
+            "description": "Kept from earlier versions of Anahita; on a profile, that it proved a domain (roadmap row 63 of anahita-web), on a post nothing.",
+            "type": "boolean"
+          },
+          "video": {
+            "$ref": "#/components/schemas/Video",
+            "description": "What a video post plays."
+          },
+          "warning": {
+            "$ref": "#/components/schemas/Warning",
+            "description": "A post's content warning, when it has one."
+          },
+          "written_by": {
+            "$ref": "#/components/schemas/Author",
+            "description": "Which of a channel's admins wrote it, sent to its admins and the server's administrators only: everybody else sees the channel alone."
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "type": "object"
+      },
+      "Owner": {
+        "description": "Owner is the profile something is on.",
+        "properties": {
+          "alias": {
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
+            "type": "string"
+          },
+          "avatar_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "Its picture, in each size there is: `small`, `medium`, `large`, `square`.",
+            "type": "object"
+          },
+          "body": {
+            "description": "Its description.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "is_following_viewer": {
+            "description": "Whether the owner follows the viewer.",
+            "type": "boolean"
+          },
+          "is_leading_viewer": {
+            "description": "Whether the viewer follows the owner: with is_following_viewer, what the Follow item in a post's menu says (Unfollow, Follow, Follow back).",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "A profile's name, or a post's title where it has one.",
+            "type": "string"
+          },
+          "type": {
+            "description": "What kind of thing it is: `node.actor.<service>.person.v1`, `...group.v1`, `...event.v1`, or a post's kind.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "type": "object"
+      },
+      "Pagination": {
+        "description": "Pagination is where a page is among everything there is to list.",
+        "properties": {
+          "has_more": {
+            "description": "Whether there is a page after this one, for a list not counted (the home feed, a profile's): set only there, and left out of the others.",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "The most a page holds: what was asked for as `limit`.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "offset": {
+            "description": "How many come before this page: what was asked for as `start`.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total": {
+            "description": "How many there are in all. 0 for a list too costly to count, which says `has_more` instead.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "offset",
+          "limit",
+          "total"
+        ],
+        "type": "object"
+      },
+      "Parent": {
+        "description": "Parent is a post another one hangs from: what a reply answers, what a repost reposts, or the post at the top of a thread.",
+        "properties": {
+          "access": {
+            "description": "Who may see it. Said so that a repost can be shared as what it reposts.",
+            "type": "string"
+          },
+          "alias": {
+            "description": "A profile's handle (`ana`, or `ana@social.example` for somebody on another server), or a hashtag's name.",
+            "type": "string"
+          },
+          "audio": {
+            "$ref": "#/components/schemas/Audio"
+          },
+          "author": {
+            "$ref": "#/components/schemas/Author",
+            "description": "Who wrote it."
+          },
+          "authorized": {
+            "$ref": "#/components/schemas/NodeAuthorized",
+            "description": "What the viewer may do with it."
+          },
+          "body": {
+            "description": "A profile's description. Left out on a post, whose words are its content.",
+            "type": "string"
+          },
+          "content": {
+            "description": "A post's words, as Markdown.",
+            "type": "string"
+          },
+          "cover_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "A profile's cover picture, in each size there is.",
+            "type": "object"
+          },
+          "created_at": {
+            "description": "When it was written, so that a reposted post can be shown as itself.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "files": {
+            "description": "The pictures of a photo post, in order.",
+            "items": {
+              "$ref": "#/components/schemas/PhotoFile"
+            },
+            "type": "array"
+          },
+          "filtered": {
+            "description": "The viewer's word filters it matches where it is read, each with the words of it the post has: folded, its pictures blurred, or, for Hide, left out before it is sent (roadmap row 211 of anahita-web). Sent to the viewer alone.",
+            "items": {
+              "$ref": "#/components/schemas/FilterMatch"
+            },
+            "type": "array"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "is_liked_by_viewer": {
+            "description": "Whether the viewer likes it.",
+            "type": "boolean"
+          },
+          "is_reposted_by_viewer": {
+            "description": "Whether the viewer has reposted it.",
+            "type": "boolean"
+          },
+          "is_saved_by_viewer": {
+            "description": "Whether the viewer has saved it. Sent to them alone, like the rest of what is said here about the viewer.",
+            "type": "boolean"
+          },
+          "link_preview": {
+            "$ref": "#/components/schemas/LinkPreview",
+            "description": "The preview of a link in it."
+          },
+          "name": {
+            "description": "A profile's name. Left out on a post, which has a title instead.",
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Owner",
+            "description": "The profile it is on."
+          },
+          "portrait_urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "A photo post's first picture, in each size there is.",
+            "type": "object"
+          },
+          "title": {
+            "description": "A post's title, where it has one.",
+            "type": "string"
+          },
+          "type": {
+            "description": "What kind of thing it is: `node.actor.<service>.person.v1`, `...group.v1`, `...event.v1`, or a post's kind.",
+            "type": "string"
+          },
+          "video": {
+            "$ref": "#/components/schemas/Video",
+            "description": "What a video post plays."
+          },
+          "warning": {
+            "$ref": "#/components/schemas/Warning",
+            "description": "A post's content warning, when it has one, so that a repost or a quote of it is shown behind the warning too."
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "type": "object"
+      },
+      "PhotoFile": {
+        "description": "PhotoFile is one image of a photo post.",
+        "properties": {
+          "alt_text": {
+            "description": "What the image shows, for people who cannot see it. Always sent, empty when there is none, so a client can tell \"none\" from \"not told\".",
+            "type": "string"
+          },
+          "camera": {
+            "$ref": "#/components/schemas/CameraDetails",
+            "description": "How it was taken (roadmap row 192 of anahita-web): the camera and lens, focal length, aperture, shutter, ISO, flash and when. Only while its author shares them, or as the server it came from sent them; left out otherwise, and when it says nothing."
+          },
+          "height": {
+            "description": "Of the image as uploaded, in pixels.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "description": "What an edit names the image by. The stored name, which is already in every address below.",
+            "type": "string"
+          },
+          "position": {
+            "description": "Where it comes among the post's pictures, from 0.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "urls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Image"
+            },
+            "description": "Each stored size, as portrait_urls is for the first image.",
+            "type": "object"
+          },
+          "width": {
+            "description": "Of the image as uploaded. Left out for an image stored before these were recorded.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "alt_text"
+        ],
+        "type": "object"
+      },
+      "QuoteEmbed": {
+        "description": "QuoteEmbed is what a note that quotes a post carries about it: the post, when this viewer may see it, or why it is not shown.",
+        "properties": {
+          "post": {
+            "$ref": "#/components/schemas/Parent",
+            "description": "The quoted post, with its author, the profile it is on and its date."
+          },
+          "state": {
+            "description": "\"unavailable\" when the viewer may not see the quoted post or it is gone; \"detached\" when its author took it out of this quote. Left out when the post is there.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Recording": {
+        "description": "Recording is one recording of an audio album.",
+        "properties": {
+          "cover": {
+            "description": "The picture its own file carried, a path under the API, shown beside its name and behind the play button while it plays (roadmap row 226 of anahita-web). Absent for none.",
+            "type": "string"
+          },
+          "duration": {
+            "description": "How long it plays, in seconds.",
+            "type": "number"
+          },
+          "name": {
+            "description": "Its name: as its uploader gave it, or its file's title or name.",
+            "type": "string"
+          },
+          "peaks": {
+            "description": "Its waveform, as `peaks` is.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "url": {
+            "description": "Where it is read from, a path under the API, as `url` is.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "duration",
+          "url"
+        ],
+        "type": "object"
+      },
+      "Refusal": {
+        "description": "Refusal is why a request was refused, where the answer says: most refusals have no body, and some send this.",
+        "properties": {
+          "description": {
+            "description": "The same in words, for whoever is building a client.",
+            "type": "string"
+          },
+          "error": {
+            "description": "Why, as a code a client can tell apart: `language_invalid`, `quote_not_allowed` and so on. Each route lists its own.",
+            "type": "string"
+          },
+          "reason": {
+            "description": "What lies behind it, where one code has several causes: why a post may not be quoted, for one.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "Video": {
+        "description": "Video is what a video post plays: its sizes, largest first, and the still shown before it does.",
+        "properties": {
+          "captions": {
+            "description": "Its captions or subtitles, in the order they are offered.",
+            "items": {
+              "$ref": "#/components/schemas/VideoCaptions"
+            },
+            "type": "array"
+          },
+          "duration": {
+            "description": "How long it plays, in seconds.",
+            "type": "number"
+          },
+          "files": {
+            "description": "Each size it can be played in, the largest first.",
+            "items": {
+              "$ref": "#/components/schemas/VideoFile"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "height": {
+            "description": "In pixels.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "loop": {
+            "description": "A GIF or an animated PNG: played silently, on a loop.",
+            "type": "boolean"
+          },
+          "poster": {
+            "description": "The picture shown before it plays: a path under the API.",
+            "type": "string"
+          },
+          "width": {
+            "description": "In pixels: its shape, which a player can be laid out by before it loads.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "duration",
+          "width",
+          "height",
+          "files"
+        ],
+        "type": "object"
+      },
+      "VideoCaptions": {
+        "description": "VideoCaptions is a track of a video's words, captions or subtitles, made elsewhere and shown by the browser's own controls (roadmap row 231 of anahita-web).",
+        "properties": {
+          "label": {
+            "description": "What its file named it, when it did (`English SDH`).",
+            "type": "string"
+          },
+          "lang": {
+            "description": "Its language, BCP 47 (`en`, `pt-BR`); absent when nobody said.",
+            "type": "string"
+          },
+          "url": {
+            "description": "Where it is read from, as WebVTT: a path under the API, answered with the file itself for whoever may see the post. Named for its file, so that a track changed after posting has a new one.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "VideoFile": {
+        "description": "VideoFile is one size of a video.",
+        "properties": {
+          "height": {
+            "description": "In pixels.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "description": "The kind of file: `video/mp4`.",
+            "type": "string"
+          },
+          "url": {
+            "description": "Where it is read from: a path under the API, the same for as long as the post is there, answered for whoever may see the post.",
+            "type": "string"
+          },
+          "width": {
+            "description": "In pixels.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "height",
+          "width",
+          "url",
+          "type"
+        ],
+        "type": "object"
+      },
+      "Warning": {
+        "description": "Warning is a post's content warning (anahita-services row 122): what it holds, so that a reader is shown it behind the warning until they choose to see it.",
+        "properties": {
+          "by_moderator": {
+            "description": "That a moderator gave it, which its author may then not take off.",
+            "type": "boolean"
+          },
+          "kind": {
+            "description": "Its kind: \"adult\", \"suggestive\", \"graphic\", \"nudity\", \"other\" or \"ai\" (Made with AI).",
+            "type": "string"
+          },
+          "text": {
+            "description": "An Other warning's words, as its author wrote them. Left out for the other kinds, which are said in the reader's own language.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "moderation.Appeal": {
+        "description": "Appeal is an appeal as an administrator sees it: with the decision, who made it, and who appealed.",
+        "properties": {
+          "answered_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "answered_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who answered."
+          },
+          "can_answer": {
+            "description": "Whether the viewer may answer it: open, and not of their own decision while another administrator could.",
+            "type": "boolean"
+          },
+          "created_at": {
+            "description": "When it was made, and when it was answered.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "decided_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "The administrator who made it."
+          },
+          "decision": {
+            "$ref": "#/components/schemas/moderation.Decision",
+            "description": "The decision appealed."
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "note": {
+            "description": "What the administrator said with the answer.",
+            "type": "string"
+          },
+          "person": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who appealed."
+          },
+          "status": {
+            "description": "`open`, `accepted` or `rejected`.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Their words.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "text",
+          "created_at",
+          "decision",
+          "can_answer"
+        ],
+        "type": "object"
+      },
+      "moderation.AppealAnswer": {
+        "description": "AppealAnswer is an appeal as the person who made it sees it.",
+        "properties": {
+          "answered_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "When it was made, and when it was answered.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "note": {
+            "description": "What the administrator said with the answer.",
+            "type": "string"
+          },
+          "status": {
+            "description": "`open`, `accepted` or `rejected`.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Their words.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "text",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "moderation.Case": {
+        "description": "Case is what an administrator sees of a case in a list.",
+        "properties": {
+          "decided_at": {
+            "description": "When it was decided.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "decided_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who decided it."
+          },
+          "decision_action": {
+            "description": "What was done.",
+            "type": "string"
+          },
+          "decision_note": {
+            "description": "What the administrator noted.",
+            "type": "string"
+          },
+          "first_reported_at": {
+            "description": "When it was first reported.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "last_reported_at": {
+            "description": "When it was last reported.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "reasons": {
+            "description": "The reasons given, with how many gave each.",
+            "items": {
+              "$ref": "#/components/schemas/moderation.ReasonCount"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "report_count": {
+            "description": "How many people reported it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "description": "`open`, `actioned` or `dismissed`.",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Target is the reported node as it is now, or absent when it is gone."
+          },
+          "target_gone": {
+            "description": "Whether what was reported is gone.",
+            "type": "boolean"
+          },
+          "target_id": {
+            "description": "The id of what was reported.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "target_owner": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "The profile it is on."
+          },
+          "target_type": {
+            "description": "What kind of node it is.",
+            "type": "string"
+          },
+          "written_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who wrote it, when it is a reply one of a channel's administrators made as the channel. Sent only here, to those who handle reports."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "report_count",
+          "target_id",
+          "target_type",
+          "target_gone",
+          "reasons",
+          "first_reported_at",
+          "last_reported_at"
+        ],
+        "type": "object"
+      },
+      "moderation.CaseDetail": {
+        "description": "CaseDetail is a case with its reports and the target's earlier cases.",
+        "properties": {
+          "decided_at": {
+            "description": "When it was decided.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "decided_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who decided it."
+          },
+          "decision_action": {
+            "description": "What was done.",
+            "type": "string"
+          },
+          "decision_note": {
+            "description": "What the administrator noted.",
+            "type": "string"
+          },
+          "first_reported_at": {
+            "description": "When it was first reported.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "last_reported_at": {
+            "description": "When it was last reported.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "previous": {
+            "description": "The earlier cases about the same thing.",
+            "items": {
+              "$ref": "#/components/schemas/moderation.Case"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "reasons": {
+            "description": "The reasons given, with how many gave each.",
+            "items": {
+              "$ref": "#/components/schemas/moderation.ReasonCount"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "report_count": {
+            "description": "How many people reported it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "reports": {
+            "description": "Each person's report.",
+            "items": {
+              "$ref": "#/components/schemas/moderation.Report"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "`open`, `actioned` or `dismissed`.",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Target is the reported node as it is now, or absent when it is gone."
+          },
+          "target_gone": {
+            "description": "Whether what was reported is gone.",
+            "type": "boolean"
+          },
+          "target_id": {
+            "description": "The id of what was reported.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "target_owner": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "The profile it is on."
+          },
+          "target_type": {
+            "description": "What kind of node it is.",
+            "type": "string"
+          },
+          "written_by": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who wrote it, when it is a reply one of a channel's administrators made as the channel. Sent only here, to those who handle reports."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "report_count",
+          "target_id",
+          "target_type",
+          "target_gone",
+          "reasons",
+          "first_reported_at",
+          "last_reported_at",
+          "reports",
+          "previous"
+        ],
+        "type": "object"
+      },
+      "moderation.CaseSummary": {
+        "description": "CaseSummary is how many cases wait to be decided, and appeals to be answered.",
+        "properties": {
+          "appeals": {
+            "description": "How many appeals are open (roadmap row 158 of anahita-web).",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "open": {
+            "description": "How many cases are open.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "appeals"
+        ],
+        "type": "object"
+      },
+      "moderation.Decision": {
+        "description": "Decision is an administrator's decision as the person it was about sees it (roadmap row 158 of anahita-web): what was done and why, never who did it.",
+        "properties": {
+          "action": {
+            "description": "`post-deleted`, `warning-set`, `profile-disabled`, `profile-deleted` or `profile-archived`.",
+            "type": "string"
+          },
+          "appeal": {
+            "$ref": "#/components/schemas/moderation.AppealAnswer",
+            "description": "Its appeal, once there is one."
+          },
+          "appeal_ends_at": {
+            "description": "Until when it can be appealed (APPEAL_DAYS).",
+            "format": "date-time",
+            "type": "string"
+          },
+          "can_appeal": {
+            "description": "Whether it can be appealed now: in time, and not appealed yet.",
+            "type": "boolean"
+          },
+          "created_at": {
+            "description": "When it was made.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id in the moderation log.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "reason": {
+            "description": "The administrator's reason, and the rule broken, when given.",
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "It as it is now, absent once it is gone."
+          },
+          "target_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "target_name": {
+            "type": "string"
+          },
+          "target_type": {
+            "description": "What it was done to: its type, its id, and its name then.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "target_type",
+          "target_id",
+          "target_name",
+          "created_at",
+          "appeal_ends_at",
+          "can_appeal"
+        ],
+        "type": "object"
+      },
+      "moderation.MessagesPicked": {
+        "description": "MessagesPicked is the messages a person picked to report.",
+        "properties": {
+          "chat_id": {
+            "description": "The chat.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "ids": {
+            "description": "The messages, at most 10.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "chat_id",
+          "ids"
+        ],
+        "type": "object"
+      },
+      "moderation.ModerationLogItem": {
+        "description": "ModerationLogItem is one entry of the moderation log.",
+        "properties": {
+          "action": {
+            "description": "What was done: `post-deleted`, `server-limited`, and so on.",
+            "type": "string"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Their profile, while it can be read."
+          },
+          "actor_id": {
+            "description": "Who did it; 0 for the server itself.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "description": "When.",
+            "type": "string"
+          },
+          "details": {
+            "description": "What else was kept: a reason, a case's decision, counts."
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "Its kind, as `kind` filters by.",
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Their profile, while it is there: left out once it is deleted."
+          },
+          "subject_id": {
+            "description": "Who it was about, when it was about somebody.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "target": {
+            "$ref": "#/components/schemas/moderation.ModerationLogTarget",
+            "description": "What it was done to."
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "kind",
+          "actor_id",
+          "target",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "moderation.ModerationLogTarget": {
+        "description": "ModerationLogTarget is what an entry was done to.",
+        "properties": {
+          "id": {
+            "description": "Its id, when it has one.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Its name when it was done: a handle, a domain, a post's opening words.",
+            "type": "string"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "The node, while it is there: what to lead to. Left out once it is gone, and for what is not a node."
+          },
+          "type": {
+            "description": "A node's type, or `server`, `refused-account`, `account-rule`, `invite`, `oauth-client`, `signing-key`, `case`, `signup-request`, `sign-in-entry` or `site`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ],
+        "type": "object"
+      },
+      "moderation.ProfileCase": {
+        "description": "ProfileCase is a case as a group's or an event's administrators see it (roadmap row 102, part 6b): what was reported and the reports against its rules, never who made them, nor the site's decision notes.",
+        "properties": {
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "last_reported_at": {
+            "description": "When it was last reported.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "reports": {
+            "description": "The reports against the profile's rules, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/moderation.ProfileReport"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "`open`, `actioned` or `dismissed`.",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Target is the reported node as it is now, or absent when it is gone."
+          },
+          "target_gone": {
+            "description": "Whether what was reported is gone.",
+            "type": "boolean"
+          },
+          "target_id": {
+            "description": "The id of what was reported.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "target_type": {
+            "description": "What kind of node it is.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "target_id",
+          "target_type",
+          "target_gone",
+          "last_reported_at",
+          "reports"
+        ],
+        "type": "object"
+      },
+      "moderation.ProfileReport": {
+        "description": "ProfileReport is one report against a profile's rules, with nobody's name.",
+        "properties": {
+          "created_at": {
+            "description": "When it was made.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "details": {
+            "description": "What the reporter added.",
+            "type": "string"
+          },
+          "rule": {
+            "description": "The rule broken, by its title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "moderation.Reason": {
+        "description": "Reason is one entry of the list a reporter chooses from, in their language.",
+        "properties": {
+          "description": {
+            "description": "What it covers.",
+            "type": "string"
+          },
+          "key": {
+            "description": "What it is called in a report.",
+            "type": "string"
+          },
+          "label": {
+            "description": "What it is called, in the language asked for.",
+            "type": "string"
+          },
+          "requires_details": {
+            "description": "Whether the reporter must say more in their own words.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "requires_details"
+        ],
+        "type": "object"
+      },
+      "moderation.ReasonCount": {
+        "description": "ReasonCount is how many reports in a case gave one reason.",
+        "properties": {
+          "count": {
+            "description": "How many reports gave it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "key": {
+            "description": "The reason.",
+            "type": "string"
+          },
+          "label": {
+            "description": "What it is called.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "count"
+        ],
+        "type": "object"
+      },
+      "moderation.Report": {
+        "description": "Report is one person's report, as an administrator sees it.",
+        "properties": {
+          "created_at": {
+            "description": "When it was made.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "details": {
+            "description": "What the reporter added.",
+            "type": "string"
+          },
+          "forwarded_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "forwarded_to": {
+            "description": "Where the reporter sent it on as well, and when: the server of what was reported, or bsky.app (roadmap row 177).",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "messages": {
+            "description": "The messages reported, picked by the reporter, with the five before them, oldest first (anahita-web row 123); left out for anything else.",
+            "items": {
+              "$ref": "#/components/schemas/moderation.ReportedMessage"
+            },
+            "type": "array"
+          },
+          "reason_key": {
+            "description": "The reason given.",
+            "type": "string"
+          },
+          "reason_label": {
+            "description": "What it is called.",
+            "type": "string"
+          },
+          "reporter": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who reported it."
+          },
+          "reporter_id": {
+            "description": "Their id; 0 for a report another server sent.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "reporter_server": {
+            "description": "The server that sent it, in place of a person (roadmap row 177).",
+            "type": "string"
+          },
+          "rule": {
+            "description": "With reason_key \"rule\": the rule broken, by its title, and whose rule it is, 0 for the server's.",
+            "type": "string"
+          },
+          "rule_profile": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "The group or event whose rule it is."
+          },
+          "rule_profile_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "updated_at": {
+            "description": "When it was last changed: a second report by the same person updates it.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reporter_id",
+          "reason_key",
+          "reason_label",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "moderation.Reported": {
+        "description": "Reported is the answer to a report: where it was sent on as well, when the reporter asked for that, and \"\" when it was not, or could not be.",
+        "properties": {
+          "forwarded_to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "forwarded_to"
+        ],
+        "type": "object"
+      },
+      "moderation.ReportedMessage": {
+        "description": "ReportedMessage is one message copied into a report.",
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/NodeItem",
+            "description": "Who wrote it."
+          },
+          "author_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "description": "When it was written.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Its id in message-service.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "picked": {
+            "description": "Whether the reporter picked it; the others came before.",
+            "type": "boolean"
+          },
+          "post_id": {
+            "description": "The post it shared.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "text": {
+            "description": "Its words.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "author_id",
+          "picked",
+          "created_at"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "description": "An access token from auth-service (docs/oauth.md).",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Reporting a post, a reply or a profile, the administrators' queue of what was reported, appeals of their decisions, and the moderation log of what they have done. Optional: an installation may not run it (abuse-reports.md).",
+    "license": {
+      "identifier": "Apache-2.0",
+      "name": "Apache License 2.0"
+    },
+    "title": "Moderation",
+    "version": "dev"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/abuse-reports": {
+      "post": {
+        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id). With `forward`, a post or a profile from another server on the fediverse is reported there too, by this server, as a `Flag` with the reason in English and the reporter's words, never their name; one from Bluesky, to Bluesky's moderators from the reporter's own connected account, which they see (`forwarded_to` is then `bsky.app`). With `messages`, the target is a person on this server and the messages are theirs, at most 10 picked in a conversation the viewer is in: those and the five before them are copied into the report, sealed under the server's key, for the administrators alone ([Messages](messages.md)).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "operationId": "postAbuseReports",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "details": {
+                    "description": "What the reporter adds in their own words. Needed where the reason says so.",
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "forward": {
+                    "description": "Forward sends it on as well, to the server of the post or profile reported, when it is from another server (roadmap row 177).",
+                    "type": "boolean"
+                  },
+                  "messages": {
+                    "$ref": "#/components/schemas/moderation.MessagesPicked",
+                    "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one chat the reporter is in (anahita-web row 123). The five before them go with them."
+                  },
+                  "reason_key": {
+                    "description": "Why, by the reason's key (GET /abuse-reports/reasons).",
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "With reason_key \"rule\": the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the server's, or the group or event the reported thing belongs to (roadmap row 102, part 6).",
+                    "maxLength": 100,
+                    "type": "string"
+                  },
+                  "rule_profile_id": {
+                    "format": "int64",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "target_id": {
+                    "description": "The id of what is reported: a post, a reply, a profile.",
+                    "format": "int64",
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "target_id",
+                  "reason_key"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/moderation.Reported"
+                }
+              }
+            },
+            "description": "the viewer had reported it already; their report was updated"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/moderation.Reported"
+                }
+              }
+            },
+            "description": "reported; `forwarded_to` is where it was sent on as well, with `forward`, and empty when it was not, or could not be"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`own_content`, it is the viewer's own; `reason_not_applicable`, the reason is not for this kind of thing; `details_required`, the reason needs the reporter's own words; `rule_required`, `rule` is empty; `rule_not_applicable`, it is not one of that profile's rules, or the thing is not in that profile; `forward_not_possible`, it is not from another server; `messages_not_applicable`, messages with a target that is not a person here, or with `forward`; `messages_not_theirs`, the messages picked are not all the target's; or not well formed, without a body"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such thing that the viewer can see, or no such messages in a conversation the viewer is in"
+          },
+          "429": {
+            "description": "too many reports in the last hour"
+          },
+          "503": {
+            "description": "the messages could not be read or kept: message-service is off, or no server key is given"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "account:write"
+            ]
+          }
+        ],
+        "summary": "Report something",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*reportsHandler).Add",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/abuse-reports/": {
+      "post": {
+        "description": "Nobody is told: the person reported never learns of the report or who made it, and administrators find it in their queue. A thing the viewer cannot see answers exactly as one that does not exist, so that reporting is no way to find out what is hidden. Twenty reports an hour at most. With `reason_key` `rule`, it breaks one of the rules everybody ticked, named by its title in `rule`: the server's (`rule_profile_id` 0, from `GET /site`) or those of the group or event it is in, or is (its id). With `forward`, a post or a profile from another server on the fediverse is reported there too, by this server, as a `Flag` with the reason in English and the reporter's words, never their name; one from Bluesky, to Bluesky's moderators from the reporter's own connected account, which they see (`forwarded_to` is then `bsky.app`). With `messages`, the target is a person on this server and the messages are theirs, at most 10 picked in a conversation the viewer is in: those and the five before them are copied into the report, sealed under the server's key, for the administrators alone ([Messages](messages.md)).\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "operationId": "postAbuseReports2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "details": {
+                    "description": "What the reporter adds in their own words. Needed where the reason says so.",
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "forward": {
+                    "description": "Forward sends it on as well, to the server of the post or profile reported, when it is from another server (roadmap row 177).",
+                    "type": "boolean"
+                  },
+                  "messages": {
+                    "$ref": "#/components/schemas/moderation.MessagesPicked",
+                    "description": "The messages reported, with a person as the target: the ones picked, all theirs, in one chat the reporter is in (anahita-web row 123). The five before them go with them."
+                  },
+                  "reason_key": {
+                    "description": "Why, by the reason's key (GET /abuse-reports/reasons).",
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "rule": {
+                    "description": "With reason_key \"rule\": the rule broken, by its title as the reporter read it, and whose rule it is: 0 for the server's, or the group or event the reported thing belongs to (roadmap row 102, part 6).",
+                    "maxLength": 100,
+                    "type": "string"
+                  },
+                  "rule_profile_id": {
+                    "format": "int64",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "target_id": {
+                    "description": "The id of what is reported: a post, a reply, a profile.",
+                    "format": "int64",
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "target_id",
+                  "reason_key"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/moderation.Reported"
+                }
+              }
+            },
+            "description": "the viewer had reported it already; their report was updated"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/moderation.Reported"
+                }
+              }
+            },
+            "description": "reported; `forwarded_to` is where it was sent on as well, with `forward`, and empty when it was not, or could not be"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`own_content`, it is the viewer's own; `reason_not_applicable`, the reason is not for this kind of thing; `details_required`, the reason needs the reporter's own words; `rule_required`, `rule` is empty; `rule_not_applicable`, it is not one of that profile's rules, or the thing is not in that profile; `forward_not_possible`, it is not from another server; `messages_not_applicable`, messages with a target that is not a person here, or with `forward`; `messages_not_theirs`, the messages picked are not all the target's; or not well formed, without a body"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such thing that the viewer can see, or no such messages in a conversation the viewer is in"
+          },
+          "429": {
+            "description": "too many reports in the last hour"
+          },
+          "503": {
+            "description": "the messages could not be read or kept: message-service is off, or no server key is given"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "account:write"
+            ]
+          }
+        ],
+        "summary": "Report something",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*reportsHandler).Add",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/abuse-reports/appeals": {
+      "get": {
+        "description": "The appeals of one status, newest first, each with its decision, who made it, and who appealed.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getAbuseReportsAppeals",
+        "parameters": [
+          {
+            "description": "Which: `open` (the default), `accepted` or `rejected`.",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "open",
+                "accepted",
+                "rejected"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many to pass over.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The most to send: 20 unless asked, 100 at most.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/moderation.Appeal"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "Appeals",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*appealsHandler).Browse",
+        "x-viewer": "admin"
+      },
+      "post": {
+        "description": "Once for each decision, within `APPEAL_DAYS` of it, in up to 1,000 characters. By the person it was about, or for a group, an event or a channel, by one of its admins. The administrators find it beside the reports; an administrator does not answer an appeal of their own decision while there is another.\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "operationId": "postAbuseReportsAppeals",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "log_id": {
+                    "description": "The decision, by its id in the moderation log.",
+                    "format": "int64",
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "text": {
+                    "description": "Why, in their own words.",
+                    "maxLength": 1000,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "log_id",
+                  "text"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/moderation.AppealAnswer"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`appeal_closed`, the time to appeal is over; or not well formed, without words"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such decision about the viewer, or it cannot be appealed: removal as spam"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`appealed_already`"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "account:write"
+            ]
+          }
+        ],
+        "summary": "Appeal a decision",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*appealsHandler).Add",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/abuse-reports/appeals/{id}": {
+      "get": {
+        "description": "Who may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getAbuseReportsAppealsById",
+        "parameters": [
+          {
+            "description": "The appeal's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/moderation.Appeal"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such appeal"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "One appeal",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*appealsHandler).Read",
+        "x-viewer": "admin"
+      }
+    },
+    "/abuse-reports/appeals/{id}/accept": {
+      "post": {
+        "description": "Undoes the decision, then records the appeal accepted: a post deleted is shown again, on this server only, for other servers were sent the Delete; a warning is taken off, and other servers are sent the edit; a profile turned off is turned on, one deleted is restored, one archived is brought back. Whoever appealed is told, with the note.\n\nWho may call it: an administrator, with a token that carries `actors:write`.",
+        "operationId": "postAbuseReportsAppealsByIdAccept",
+        "parameters": [
+          {
+            "description": "The appeal's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "note": {
+                    "description": "What the person who appealed is told, with the answer.",
+                    "maxLength": 2000,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "accepted, and the decision undone"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`own_appeal`, the viewer appealed, as a group's admin; `own_decision`, the viewer made the decision, and another administrator answers it"
+          },
+          "404": {
+            "description": "there is no such appeal"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`answered_already`; or `gone`, what the decision was about is no longer there to bring back"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:write"
+            ]
+          }
+        ],
+        "summary": "Accept an appeal",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*appealsHandler).Accept",
+        "x-viewer": "admin"
+      }
+    },
+    "/abuse-reports/appeals/{id}/reject": {
+      "post": {
+        "description": "The decision stands. Whoever appealed is told, with the note.\n\nWho may call it: an administrator, with a token that carries `actors:write`.",
+        "operationId": "postAbuseReportsAppealsByIdReject",
+        "parameters": [
+          {
+            "description": "The appeal's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "note": {
+                    "description": "What the person who appealed is told, with the answer.",
+                    "maxLength": 2000,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "rejected"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`own_appeal`, the viewer appealed, as a group's admin; `own_decision`, the viewer made the decision, and another administrator answers it"
+          },
+          "404": {
+            "description": "there is no such appeal"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`answered_already`"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:write"
+            ]
+          }
+        ],
+        "summary": "Reject an appeal",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*appealsHandler).Reject",
+        "x-viewer": "admin"
+      }
+    },
+    "/abuse-reports/cases": {
+      "get": {
+        "description": "What was reported, one case for each thing, however many reported it.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getAbuseReportsCases",
+        "parameters": [
+          {
+            "description": "Which cases: `open` (the default), `actioned` or `dismissed`.",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "open",
+                "actioned",
+                "dismissed"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only cases with a report that gave this reason, by its key.",
+            "in": "query",
+            "name": "reason",
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many to pass over.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The most to send: 20 unless asked, 100 at most.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The language to word the reasons in. Accept-Language when left out.",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/moderation.Case"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "Cases",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*casesHandler).Browse",
+        "x-viewer": "admin"
+      }
+    },
+    "/abuse-reports/cases/summary": {
+      "get": {
+        "description": "Who may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getAbuseReportsCasesSummary",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/moderation.CaseSummary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "How many cases and appeals are open",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*casesHandler).Summary",
+        "x-viewer": "admin"
+      }
+    },
+    "/abuse-reports/cases/{id}": {
+      "get": {
+        "description": "With each report, and the earlier cases about the same thing.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getAbuseReportsCasesById",
+        "parameters": [
+          {
+            "description": "The case's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The language to word the reasons in. Accept-Language when left out.",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/moderation.CaseDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such case"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "One case",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*casesHandler).Read",
+        "x-viewer": "admin"
+      }
+    },
+    "/abuse-reports/cases/{id}/reopen": {
+      "post": {
+        "description": "Who may call it: an administrator, with a token that carries `actors:write`.",
+        "operationId": "postAbuseReportsCasesByIdReopen",
+        "parameters": [
+          {
+            "description": "The case's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "open again"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such case"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`already_open`; or `newer_case_open`, a later case about the same thing is open"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:write"
+            ]
+          }
+        ],
+        "summary": "Reopen a case",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*casesHandler).Reopen",
+        "x-viewer": "admin"
+      }
+    },
+    "/abuse-reports/cases/{id}/resolve": {
+      "post": {
+        "description": "Who may call it: an administrator, with a token that carries `actors:write`.",
+        "operationId": "postAbuseReportsCasesByIdResolve",
+        "parameters": [
+          {
+            "description": "The case's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "action": {
+                    "description": "What was done: `none`, `deleted`, `disabled`, `archived`, `blocked`, `removed_as_spam`, `refused`, `warned` or `other`.",
+                    "enum": [
+                      "none",
+                      "deleted",
+                      "disabled",
+                      "archived",
+                      "blocked",
+                      "removed_as_spam",
+                      "refused",
+                      "warned",
+                      "other"
+                    ],
+                    "type": "string"
+                  },
+                  "note": {
+                    "description": "What the administrator wants remembered of it.",
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  "status": {
+                    "description": "`actioned`, something was done; or `dismissed`, nothing needed doing.",
+                    "enum": [
+                      "actioned",
+                      "dismissed"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "decided"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such case"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`already_decided`"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:write"
+            ]
+          }
+        ],
+        "summary": "Decide a case",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*casesHandler).Resolve",
+        "x-viewer": "admin"
+      }
+    },
+    "/abuse-reports/decisions": {
+      "get": {
+        "description": "The administrators' decisions that can be appealed, newest first: a post deleted or given a warning, a profile disabled, deleted or archived. The viewer's own, and those about the groups, events and channels they administer, or one of these alone with `profile_id`. Each with the reason, until when it can be appealed (`APPEAL_DAYS`), and its appeal. Never who decided.\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "operationId": "getAbuseReportsDecisions",
+        "parameters": [
+          {
+            "description": "A group's, an event's or a channel's id, for its decisions alone. Left out, the viewer's own and those of every profile they administer.",
+            "in": "query",
+            "name": "profile_id",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to pass over.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The most to send: 20 unless asked, 100 at most.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/moderation.Decision"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "with `profile_id`, the viewer is not one of its admins"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "account:write"
+            ]
+          }
+        ],
+        "summary": "Decisions about the viewer",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*appealsHandler).Decisions",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/abuse-reports/profiles/{id}/cases": {
+      "get": {
+        "description": "The cases with a report against a group's or an event's rules, newest first, each with those reports: the rule, the reporter's words and when, never who made them. For its administrators and the server's. They act on what was reported where it is, by deleting or hiding it, which closes its case; deciding the case stays with the server's administrators.\n\nWho may call it: somebody signed in, with a token that carries `actors:read`.",
+        "operationId": "getAbuseReportsProfilesByIdCases",
+        "parameters": [
+          {
+            "description": "The group's or the event's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Which cases: `open` (the default), `actioned` or `dismissed`.",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "open",
+                "actioned",
+                "dismissed"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many to pass over.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The most to send: 20 unless asked, 100 at most.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/moderation.ProfileCase"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer administers neither it nor the server"
+          },
+          "404": {
+            "description": "there is no such group or event"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "A group's or an event's reports",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*casesHandler).BrowseForProfile",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/abuse-reports/reasons": {
+      "get": {
+        "description": "The installation's list, worded in the language asked for.\n\nWho may call it: somebody signed in, with a token that carries `account:write`.",
+        "operationId": "getAbuseReportsReasons",
+        "parameters": [
+          {
+            "description": "Only the reasons for this kind of node: `node.medium.text-service.note.v1` and so on. All of them when left out.",
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The language to word them in. Accept-Language when left out.",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What there is.",
+                      "items": {
+                        "$ref": "#/components/schemas/moderation.Reason"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "account:write"
+            ]
+          }
+        ],
+        "summary": "What a thing may be reported for",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*reasonsHandler).Browse",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/moderation-log": {
+      "get": {
+        "description": "Newest first. Each entry says who did what to what, about whom, and when. What it was done to keeps its name from then; `target.node` is there while it is.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getModerationLog",
+        "parameters": [
+          {
+            "description": "Who did it: a person's id.",
+            "in": "query",
+            "name": "actor_id",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "A kind of action: `profiles`, `posts`, `reports`, `signups`, `servers` or `server`.",
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Who it was about: a person's id.",
+            "in": "query",
+            "name": "subject_id",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many, 20 unless asked; 100 at most.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Where the page starts.",
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/moderation.ModerationLogItem"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`kind_unknown`"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "What administrators have done",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*moderationLogHandler).Browse",
+        "x-viewer": "admin"
+      }
+    },
+    "/moderation-log/actors": {
+      "get": {
+        "description": "The administrators who have done something in it, the most recent first: for choosing whose actions to read.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getModerationLogActors",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "description": "What is on this page.",
+                      "items": {
+                        "$ref": "#/components/schemas/NodeItem"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination",
+                      "description": "Where this page is among everything there is."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "Who appears in the moderation log",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*moderationLogHandler).Actors",
+        "x-viewer": "admin"
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "An installation's API",
+      "url": "https://{host}",
+      "variables": {
+        "host": {
+          "default": "api.example.org",
+          "description": "Where the installation's API is"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "description": "Moderation",
+      "name": "moderation-service",
+      "x-federated": [
+        "fediverse",
+        "bluesky"
+      ]
+    }
+  ]
+}

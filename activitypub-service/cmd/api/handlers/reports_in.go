@@ -28,7 +28,7 @@ const flagMaxObjects = 20
 // for the profile every time. Addresses that are not this server's are
 // ignored: what is on another server is that server's to decide.
 //
-// At most 20 an hour from one server (abuse-report-service counts them):
+// At most 20 an hour from one server (moderation-service counts them):
 // past that a Flag is taken and dropped, and the log says so.
 func (h *Handlers) flagged(ctx context.Context, from *remote.Actor, body []byte) error {
 	if h.Reports == nil {

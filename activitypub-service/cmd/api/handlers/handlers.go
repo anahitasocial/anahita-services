@@ -120,7 +120,7 @@ type Env struct {
 	// federated with (roadmap row 209). The same Blocks as above when
 	// running.
 	Allows federation.AllowsInterface
-	// Where a report another server sent goes: abuse-report-service, at
+	// Where a report another server sent goes: moderation-service, at
 	// ReportsHost (roadmap row 177). Nil takes none, in tests.
 	Reports     ServerReports
 	ReportsHost string

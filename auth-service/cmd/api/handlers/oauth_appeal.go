@@ -195,7 +195,7 @@ func (h *oauthHandler) ReadAppeal(c echo.Context) error {
 	return h.renderTemplate(c, "account_appeal.html", h.appealContext(c, user, standing, "", ""))
 }
 
-// AddAppeal appeals the decision, through abuse-report-service on the
+// AddAppeal appeals the decision, through moderation-service on the
 // internal port, and shows the appeal.
 //
 //	POST /oauth/login/appeal   text
@@ -221,7 +221,7 @@ func (h *oauthHandler) AddAppeal(c echo.Context) error {
 	}
 
 	if h.Srv.Appeals == nil {
-		log.Println("appeal: no client for abuse-report-service")
+		log.Println("appeal: no client for moderation-service")
 		return h.renderTemplate(c, "account_appeal.html",
 			h.appealContext(c, user, standing, text, "Could not send your appeal. Please try again."))
 	}
@@ -246,5 +246,5 @@ func (h *oauthHandler) AddAppeal(c echo.Context) error {
 }
 
 // appealTextMax is as much as somebody appealing may write, as
-// abuse-report-service keeps.
+// moderation-service keeps.
 const appealTextMax = 1000

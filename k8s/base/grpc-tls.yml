@@ -166,21 +166,21 @@ spec:
     name: anahita-grpc
     kind: Issuer
 ---
-# abuse-report-service answers on port 8443 activitypub-service, with a
+# moderation-service answers on port 8443 activitypub-service, with a
 # report another server sent (roadmap row 177), and auth-service, with an
 # appeal made at sign-in (anahita-web row 158); and it calls the gRPC
 # services: its certificate serves both ways.
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: anahita-grpc-abuse-report
+  name: anahita-grpc-moderation
 spec:
-  secretName: anahita-grpc-abuse-report
-  commonName: abuse-report-service
+  secretName: anahita-grpc-moderation
+  commonName: moderation-service
   dnsNames:
-    - abuse-report-service
-    - abuse-report-service.anahita.svc
-    - abuse-report-service.anahita.svc.cluster.local
+    - moderation-service
+    - moderation-service.anahita.svc
+    - moderation-service.anahita.svc.cluster.local
   usages:
     - server auth
     - client auth

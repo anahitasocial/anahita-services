@@ -71,11 +71,11 @@ type Config struct {
 	// drop SVG and relative addresses.
 	SiteLogoURL string
 
-	// AbuseReportHost is abuse-report-service on the internal port
+	// ModerationHost is moderation-service on the internal port
 	// (anahita-libs/servicecalls), handed an appeal made at sign-in to an
 	// account an administrator disabled or deleted (anahita-web row 158).
-	// ABUSE_REPORT_INTERNAL_HOST, abuse-report-service unless set.
-	AbuseReportHost string
+	// MODERATION_INTERNAL_HOST, moderation-service unless set.
+	ModerationHost string
 
 	// InstanceName and InstanceDescription are what this installation
 	// says it is to OTHER SERVERS, published as metadata.nodeName and
@@ -252,7 +252,7 @@ func NewConfig() *Config {
 		SystemEmail:      os.Getenv("SYSTEM_EMAIL"),
 		SiteName:         os.Getenv("SITE_NAME"),
 		SiteLogoURL:      os.Getenv("SITE_LOGO_URL"),
-		AbuseReportHost:  getenv.String("ABUSE_REPORT_INTERNAL_HOST", "abuse-report-service"),
+		ModerationHost:   getenv.String("MODERATION_INTERNAL_HOST", "moderation-service"),
 
 		InstanceName:        os.Getenv("ANAHITA_INSTANCE_NAME"),
 		InstanceDescription: os.Getenv("ANAHITA_INSTANCE_DESCRIPTION"),

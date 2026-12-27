@@ -122,7 +122,7 @@ func TestAnAppealsAnswerIsToldToWhoeverAppealed(t *testing.T) {
 			Repos: &repositories.Repositories{Notifications: kept},
 		}}
 		p.Name = event.EventAppealAnswered
-		p.SourceService = "abuse-report-service"
+		p.SourceService = "moderation-service"
 		p.ObjectType = moderation.TargetAppeal
 		p.ObjectID = 4
 		if err := h.HandleEvents(p); err != nil {

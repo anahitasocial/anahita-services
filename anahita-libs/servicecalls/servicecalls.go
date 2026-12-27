@@ -1,14 +1,14 @@
 // Package servicecalls is the installation's services calling each other
 // over HTTP, where there is no gRPC: import-export-worker asking
 // activitypub-service and atproto-service to find a person or a post on
-// another server and keep it (roadmap row 124), abuse-report-service
+// another server and keep it (roadmap row 124), moderation-service
 // asking them to send a report on to that server (row 177), and
-// activitypub-service telling abuse-report-service of a report another
+// activitypub-service telling moderation-service of a report another
 // server sent here (row 177), the services that take posts asking
 // atproto-service how long a profile's posts may be (anahita-web row 224),
-// auth-service handing abuse-report-service an appeal made at sign-in
+// auth-service handing moderation-service an appeal made at sign-in
 // to an account that cannot be used (anahita-web row 158), and
-// abuse-report-service asking message-service for the messages somebody
+// moderation-service asking message-service for the messages somebody
 // reports (anahita-web row 123), and import-export-worker asking it for a
 // person's chats, for their download; and, for messages with the
 // fediverse, activitypub-service and message-service asking each other
@@ -53,10 +53,10 @@ const (
 	// installation's name, atproto-service a report from the reporter's
 	// Bluesky account.
 	ReportsPath = "/internal/reports"
-	// AbuseReportsPath is abuse-report-service's: a report from another
+	// AbuseReportsPath is moderation-service's: a report from another
 	// server, about something here, added as anybody's is (row 177).
 	AbuseReportsPath = "/internal/abuse-reports"
-	// AppealsPath is abuse-report-service's too: an appeal of a decision
+	// AppealsPath is moderation-service's too: an appeal of a decision
 	// about a person who cannot sign in, disabled or deleted by an
 	// administrator, made on the sign-in page (anahita-web row 158).
 	AppealsPath = "/internal/appeals"
@@ -582,7 +582,7 @@ func AnswerSent(w http.ResponseWriter, to string) {
 	_ = json.NewEncoder(w).Encode(Sent{To: to})
 }
 
-// AddServerReport asks abuse-report-service, at host, to add a report from
+// AddServerReport asks moderation-service, at host, to add a report from
 // another server; the case it joined.
 func (c *Client) AddServerReport(ctx context.Context, host string, report ServerReport) (int64, error) {
 	body, err := json.Marshal(report)
@@ -617,7 +617,7 @@ func (c *Client) AddServerReport(ctx context.Context, host string, report Server
 	}
 }
 
-// AddAppeal asks abuse-report-service, at host, to file an appeal made at
+// AddAppeal asks moderation-service, at host, to file an appeal made at
 // sign-in; the appeal's id.
 func (c *Client) AddAppeal(ctx context.Context, host string, appeal Appeal) (int64, error) {
 	body, err := json.Marshal(appeal)

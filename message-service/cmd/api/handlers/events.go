@@ -26,7 +26,7 @@ var RemotePurgedTopic = fmt.Sprintf(event.EventFormatNodeActorPurged, "activityp
 // Handle takes a purged person out of every chat, deletes every
 // message they wrote and their settings, and deletes each chat
 // with nobody left in it, its key with it. A copy in a report stays, in
-// abuse-report-service: a case outlives what it was about.
+// moderation-service: a case outlives what it was about.
 func (h *EventsHandler) Handle(payload *event.EventPayload) error {
 	if payload == nil || payload.ObjectID == 0 || (payload.Name != PurgedTopic && payload.Name != RemotePurgedTopic) {
 		return nil

@@ -8,7 +8,7 @@ import (
 	"anahita-libs/servicecalls"
 )
 
-// AppealsInterface hands abuse-report-service an appeal made at sign-in
+// AppealsInterface hands moderation-service an appeal made at sign-in
 // (anahita-web row 158): by somebody whose account an administrator
 // disabled or deleted, who cannot sign in to appeal as others do.
 type AppealsInterface interface {
@@ -22,7 +22,7 @@ type appeals struct {
 	host   string
 }
 
-// NewAppeals calls abuse-report-service at host, on the internal port.
+// NewAppeals calls moderation-service at host, on the internal port.
 func NewAppeals(host string) (AppealsInterface, error) {
 	client, err := servicecalls.NewClient(10 * time.Second)
 	if err != nil {

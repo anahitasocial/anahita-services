@@ -8,7 +8,7 @@ import (
 	"anahita-libs/servicecalls"
 )
 
-// fakeReports is abuse-report-service: it keeps what it was told, and says
+// fakeReports is moderation-service: it keeps what it was told, and says
 // too many once told so.
 type fakeReports struct {
 	host    string
@@ -34,7 +34,7 @@ func flagWorld() (*inboxWorld, *fakeReports) {
 	w := notesWorld()
 	_ = w.h.HandleEvent(made(noteID))
 	reports := &fakeReports{}
-	w.h.Reports, w.h.ReportsHost = reports, "abuse-report-service"
+	w.h.Reports, w.h.ReportsHost = reports, "moderation-service"
 	return w, reports
 }
 
@@ -47,7 +47,7 @@ func TestAFlagReportsThePostsItNamesHere(t *testing.T) {
 	if rec.Code >= 300 {
 		t.Fatalf("%d", rec.Code)
 	}
-	if reports.host != "abuse-report-service" || len(reports.added) != 1 {
+	if reports.host != "moderation-service" || len(reports.added) != 1 {
 		t.Fatalf("told %q %+v", reports.host, reports.added)
 	}
 	if got := reports.added[0]; got.TargetID != noteID || got.Server != "mastodon.example" || got.Content != "Spam" {

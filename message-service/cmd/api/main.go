@@ -73,7 +73,7 @@ func main() {
 		}
 	}()
 
-	// The messages somebody reports, for abuse-report-service, on a port
+	// The messages somebody reports, for moderation-service, on a port
 	// the gateway never routes.
 	go func() {
 		if err := servicecalls.Serve(h.Internal.Routes()); err != nil {

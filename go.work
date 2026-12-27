@@ -1,7 +1,6 @@
 go 1.27.3
 
 use (
-	./abuse-report-service
 	./activitypub-service
 	./actor-service
 	./anahita-libs
@@ -19,6 +18,7 @@ use (
 	./location-service
 	./mail-grpc-service
 	./message-service
+	./moderation-service
 	./notification-service
 	./photo-service
 	./recommendation-service

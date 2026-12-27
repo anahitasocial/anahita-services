@@ -178,7 +178,7 @@ func (r *Routes) signInRoutes(api *apidoc.Router) {
 
 	oauth.POST("/login/appeal", h.OAuth.AddAppeal).
 		Summary("Appeal a decision at sign-in").
-		Describe("Handed to abuse-report-service, which keeps it as any appeal. One for each "+
+		Describe("Handed to moderation-service, which keeps it as any appeal. One for each "+
 			"decision, up to 1,000 characters, within `APPEAL_DAYS` of it.").
 		Viewer(apidoc.Anyone).
 		Media("text/html").

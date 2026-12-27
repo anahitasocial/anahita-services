@@ -188,10 +188,10 @@ make auth
 `make auth` stops that service, removes its image, builds the binary again,
 and starts the service again. The service targets are:
 
-`abuse_report`, `activitypub`, `atproto`, `actor`, `auth`, `curation`, `export`, `feed`, `file`, `graph`,
+`activitypub`, `atproto`, `actor`, `auth`, `curation`, `export`, `feed`, `file`, `graph`,
 `hashtag`, `identity_image`, `like`, `link_preview`, `location`, `mail`,
-`nginx`, `notification`, `photo`, `recommendation`, `search`, `socialgraph`,
-`text`, `video`, `web_shell`
+`message`, `moderation`, `nginx`, `notification`, `photo`, `recommendation`,
+`search`, `socialgraph`, `text`, `video`, `web_shell`
 
 Each has a matching `build_*` target that only compiles the Linux binary.
 `make migration` runs the migration job on its own.
@@ -268,7 +268,7 @@ docker rm -fv anahita-test
 | --- | --- |
 | `ACCESS_TEST_DSN` | `graph-grpc-service`: who can see what, a collection's posts, drafts and suggestions, purging, relationships. Run with `-p 1`, and without `-v` |
 | `AUTH_TEST_DSN` | `auth-service`: codes |
-| `ABUSE_TEST_DSN` | `abuse-report-service`: cases |
+| `ABUSE_TEST_DSN` | `moderation-service`: cases |
 | `RECOMMENDATION_TEST_DSN` | `recommendation-service`: the signals |
 | `VIDEO_TEST_DSN` | `video-service`: uploads |
 | `EXPORT_TEST_DSN` | `import-export-service`: exports |

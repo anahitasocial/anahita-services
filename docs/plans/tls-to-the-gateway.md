@@ -36,7 +36,7 @@ transit all the way.
 | 2 | The ingress controller | The gateway (nginx) | Plain HTTP | Mutual TLS, the installation's authority |
 | 3 | The gateway | message-service | Plain HTTP | Mutual TLS, the installation's authority |
 | 4 | message-service | MySQL, Valkey, RabbitMQ | TLS, outside development | The same |
-| 5 | message-service | activitypub-service, atproto-service, abuse-report-service, import-export-worker | Mutual TLS on port 8443 (`servicecalls`) | The same |
+| 5 | message-service | activitypub-service, atproto-service, moderation-service, import-export-worker | Mutual TLS on port 8443 (`servicecalls`) | The same |
 
 Events about chats (hop 4, RabbitMQ) carry ids only, never words.
 

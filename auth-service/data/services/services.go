@@ -8,11 +8,11 @@ import (
 )
 
 func NewServices(config *config.Config) *Services {
-	appeals, err := NewAppeals(config.AbuseReportHost)
+	appeals, err := NewAppeals(config.ModerationHost)
 	if err != nil {
 		// Without it, an appeal at sign-in says it could not be sent;
 		// everything else works.
-		log.Println("appeals: no client for abuse-report-service:", err)
+		log.Println("appeals: no client for moderation-service:", err)
 	}
 	return &Services{
 		Appeals:         appeals,
@@ -54,7 +54,7 @@ type Services struct {
 	// row 232 of anahita-web).
 	GraphNodeGRPC services.GraphNodeGRPCInterface
 
-	// Appeals hands abuse-report-service an appeal made at sign-in
+	// Appeals hands moderation-service an appeal made at sign-in
 	// (anahita-web row 158), on the internal port.
 	Appeals AppealsInterface
 }

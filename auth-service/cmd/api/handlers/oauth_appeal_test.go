@@ -15,7 +15,7 @@ import (
 	"anahita-libs/servicecalls"
 )
 
-// fakeAppealsService is abuse-report-service on the internal port: one
+// fakeAppealsService is moderation-service on the internal port: one
 // appeal a decision.
 type fakeAppealsService struct {
 	filed []servicecalls.Appeal
@@ -170,7 +170,7 @@ func TestNothingIsOfferedWhenTheLogCannotBeRead(t *testing.T) {
 	}
 }
 
-// The appeal goes to abuse-report-service, and the page shows it; the
+// The appeal goes to moderation-service, and the page shows it; the
 // step is over.
 func TestAppealingAtSignIn(t *testing.T) {
 	f := newCodeFlow(t, disabledUser(t))

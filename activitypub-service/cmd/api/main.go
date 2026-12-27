@@ -153,14 +153,14 @@ func main() {
 	}
 	env.Queue = queue
 
-	// A report another server sent goes to abuse-report-service, on its
+	// A report another server sent goes to moderation-service, on its
 	// internal port (roadmap row 177).
 	// And messages with the fediverse go to message-service, and come from
 	// it (anahita-web roadmap row 123, phase 2).
 	if calls, err := servicecalls.NewClient(30 * time.Second); err != nil {
 		log.Println("reports and messages from other servers will not be taken:", err)
 	} else {
-		env.Reports, env.ReportsHost = calls, config.AbuseReportHost
+		env.Reports, env.ReportsHost = calls, config.ModerationHost
 		env.ChatMessages, env.MessageCalls, env.MessagesHost = repositories.NewMessages(db), calls, config.MessageHost
 		env.Servers = repositories.NewServers(db)
 	}

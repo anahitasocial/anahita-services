@@ -841,12 +841,12 @@ services:
       anahita-network:
         ipv4_address: 172.20.1.29
 
-# abuse-report-service - reports of people and posts, and the cases
+# moderation-service - reports of people and posts, and the cases
 # administrators decide
-  abuse-report-service:
+  moderation-service:
     build:
       context: .
-      dockerfile: ./dockerfiles/abuse-report-service.dockerfile
+      dockerfile: ./dockerfiles/moderation-service.dockerfile
     restart: always
     ports:
       - "8099:80"
