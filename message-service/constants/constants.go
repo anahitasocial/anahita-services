@@ -193,6 +193,8 @@ const (
 	PhotoMaxStored = 4*1024*1024 - 64*1024
 	// The longest side of the largest size.
 	PhotoMaxSide = 2048
+	// The largest size kept, what a download holds.
+	PhotoLargest = "original"
 	// The longest description: Mastodon's, so that it goes whole.
 	MaxPhotoDescription = 1500
 	// How long a photo added and never sent is kept.

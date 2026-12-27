@@ -209,9 +209,10 @@ but a chat's first message has none, for a photo is added to a chat there
 is. A description is up to 1,500 characters, sealed in the message's body.
 A chat on Bluesky takes no photos: Bluesky's chats have no room for them.
 In a report, the photos of the messages picked are copied
-([Reports](#reports)). Not yet built: photos going to and coming from the
-fediverse, in downloads, and in a chat that becomes a group (the plan,
-items 4 and 5).
+([Reports](#reports)); a download holds them opened
+([Downloads and purging](#downloads-and-purging)). Not yet built: photos
+going to and coming from the fediverse, and in a chat that becomes a group
+(the plan, items 4 and 5).
 
 A **shared post** is named by its id. The writer must be able to see it; it
 is kept as its id and its kind, and each reader reads it through the post's
@@ -402,7 +403,11 @@ messages by picking them, at most 10, all that person's: `POST
    chose not to". The import-export worker asks message-service for them
    on port 8443 (`servicecalls.ChatsPath`,
    `ChatMessagesPath`); they are opened there, and are not
-   encrypted in the archive, which is the person's own copy.
+   encrypted in the archive, which is the person's own copy. A message's
+   photos go with it, by the same rule, at the largest size kept, opened
+   by message-service one at a time (`ChatPhotoPath`), in
+   `media/messages/<chat id>/`. A photo that cannot be had is left out
+   and counted in `README.txt`, as a post's is.
 2. **Purging an account** ([Account lifecycle](account-lifecycle.md))
    deletes every message it wrote, for everybody, takes it out of every
    chat, and deletes its settings. A chat with nobody left

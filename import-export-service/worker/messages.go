@@ -53,6 +53,12 @@ func (m *MessageSource) ChatMessages(personID, chatID, afterID int64) ([]service
 	return m.Calls.ChatMessages(ctx, m.Host, personID, chatID, afterID, archive.PageSize)
 }
 
+func (m *MessageSource) ChatPhoto(personID, chatID, photoID int64) ([]byte, string, error) {
+	ctx, cancel := m.context()
+	defer cancel()
+	return m.Calls.ChatPhoto(ctx, m.Host, personID, chatID, photoID)
+}
+
 func (m *MessageSource) Nodes(personID int64, ids []int64) (map[int64]*entities.AnahitaNode, error) {
 	nodes, err := m.Graph.BatchRead(&services.GraphNodeBatchReadRequest{IDs: ids, Viewer: as(personID), AccessCheck: true})
 	if err != nil {

@@ -283,24 +283,28 @@ func (h *PhotoHandler) Read(c echo.Context) error {
 		return c.NoContent(http.StatusNotModified)
 	}
 
-	read := libs_services.NewFileRequest().Read
-	read.Path = photoPath(chat.ID, p.Name, req.Size)
-	file, err := h.Srv.FilesGRPC.Read(read)
+	plain, err := h.openPhoto(chat, p, req.Size)
 	if err != nil {
-		log.Printf("photo %d, %s: %v", p.ID, req.Size, err)
+		log.Println(err)
 		return c.NoContent(http.StatusNotFound)
 	}
-	key, err := h.Keys.Key(chat)
-	if err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
-	}
-	plain, err := seal.OpenPhoto(key, chat.ID, p.ID, req.Size, file.Content)
-	if err != nil {
-		log.Println(err)
-		return c.NoContent(http.StatusInternalServerError)
-	}
 	return c.Blob(http.StatusOK, p.Mimetype, plain)
+}
+
+// openPhoto reads one size of a photo from the store, and opens it with
+// its chat's key.
+func (env *Env) openPhoto(chat *entities.Chat, p *entities.Photo, size string) ([]byte, error) {
+	read := libs_services.NewFileRequest().Read
+	read.Path = photoPath(chat.ID, p.Name, size)
+	file, err := env.Srv.FilesGRPC.Read(read)
+	if err != nil {
+		return nil, fmt.Errorf("photo %d, %s: %w", p.ID, size, err)
+	}
+	key, err := env.Keys.Key(chat)
+	if err != nil {
+		return nil, err
+	}
+	return seal.OpenPhoto(key, chat.ID, p.ID, size, file.Content)
 }
 
 // maySee says whether the viewer may see a photo of a chat they are in.
@@ -513,19 +517,9 @@ func (r *reportedCopies) copy(p *entities.Photo, messageID int64, n int) (string
 		r.folder = servicecalls.ReportedPhotosPrefix + hex.EncodeToString(folder) + "/"
 		r.key, r.sealed = key, sealed
 	}
-	read := libs_services.NewFileRequest().Read
-	read.Path = photoPath(r.chat.ID, p.Name, ReportedSize)
-	file, err := r.env.Srv.FilesGRPC.Read(read)
+	plain, err := r.env.openPhoto(r.chat, p, ReportedSize)
 	if err != nil {
-		return "", fmt.Errorf("photo %d, to report: %w", p.ID, err)
-	}
-	chatKey, err := r.env.Keys.Key(r.chat)
-	if err != nil {
-		return "", err
-	}
-	plain, err := seal.OpenPhoto(chatKey, r.chat.ID, p.ID, ReportedSize, file.Content)
-	if err != nil {
-		return "", err
+		return "", fmt.Errorf("to report: %w", err)
 	}
 	path := fmt.Sprintf("%s%d_%d.%s", r.folder, messageID, n, constants.PhotoExtension)
 	sealed, err := r.key.Seal(plain, servicecalls.ReportedPhotoBound(path))

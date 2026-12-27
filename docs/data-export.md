@@ -71,6 +71,7 @@ Where the request came from, its address and browser, is kept on the row.
 | `media/<post id>/` | Each post's pictures at the largest size kept, a video at its largest size, an article's cover |
 | `media/profile/` | The avatar and the cover |
 | `data/chats.json`, `data/messages.ndjson` | The chats they are in, with who else is in each, and their messages, one on each line, oldest first: their own, and somebody else's only where that person lets theirs go in other people's downloads; of anybody else, only who wrote one and when (`withheld`). A post shared is named where they may see it. Only when there are any ([Messages](messages.md#downloads-and-purging)) |
+| `media/messages/<chat id>/` | The photos of those messages, at the largest size kept, named `<message id>_<n>.jpg` or `.png`; each message's `photos` names its own, with their descriptions |
 
 Every name and every post is somebody's text, and is written into the page
 as text: the page is made with a template that escapes all of it.

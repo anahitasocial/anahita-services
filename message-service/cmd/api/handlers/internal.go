@@ -31,6 +31,7 @@ func (h *InternalHandler) Routes() http.Handler {
 	mux.HandleFunc("POST "+servicecalls.MessagesPath, h.reported)
 	mux.HandleFunc("GET "+servicecalls.ChatsPath, h.chats)
 	mux.HandleFunc("GET "+servicecalls.ChatMessagesPath, h.chatMessages)
+	mux.HandleFunc("GET "+servicecalls.ChatPhotoPath, h.chatPhoto)
 	// activitypub-service's, for messages with the fediverse.
 	mux.HandleFunc("GET "+servicecalls.OutgoingMessagesPath, h.outgoing)
 	mux.HandleFunc("POST "+servicecalls.RemoteMessagesPath, h.remoteAdd)
@@ -124,13 +125,14 @@ func (h *InternalHandler) chatMessages(w http.ResponseWriter, r *http.Request) {
 	hidden := h.hidden(c, person)
 
 	answer := make([]servicecalls.ExcerptMessage, 0, len(page))
+	opened := []*MessageResponse{}
 	for _, m := range page {
 		if hidden[m.AuthorID] {
 			continue
 		}
 		// A notice is nobody's words, and is left out.
-		opened := h.open(c, m)
-		if opened == nil || opened.Notice != "" {
+		r := h.open(c, m)
+		if r == nil || r.Notice != "" {
 			continue
 		}
 		item := servicecalls.ExcerptMessage{ID: m.ID, AuthorID: m.AuthorID, CreatedAt: m.CreatedAt}
@@ -139,13 +141,78 @@ func (h *InternalHandler) chatMessages(w http.ResponseWriter, r *http.Request) {
 			answer = append(answer, item)
 			continue
 		}
-		item.Text = opened.Text
-		if opened.Post != nil {
-			item.PostID = opened.Post.ID
+		item.Text = r.Text
+		if r.Post != nil {
+			item.PostID = r.Post.ID
 		}
 		answer = append(answer, item)
+		opened = append(opened, r)
+	}
+	// Their photos, by id, to be read one at a time (chatPhoto).
+	h.withPhotos(ctx, c, opened)
+	photos := map[int64][]servicecalls.ExcerptPhoto{}
+	for _, r := range opened {
+		for _, p := range r.Photos {
+			photos[r.ID] = append(photos[r.ID], servicecalls.ExcerptPhoto{
+				ID: p.ID, Width: p.Width, Height: p.Height, Description: p.Description})
+		}
+	}
+	for i := range answer {
+		answer[i].Photos = photos[answer[i].ID]
 	}
 	servicecalls.AnswerJSON(w, answer)
+}
+
+// chatPhoto answers one photo of a message, opened, at its largest size,
+// for a person's download, by the rules chatMessages keeps: a message
+// they may read, their own, or of somebody who lets theirs go in other
+// people's downloads.
+//
+//	200  the photo
+//	404  not theirs to have
+func (h *InternalHandler) chatPhoto(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	person := &an_entities.Viewer{ID: number(r, "person_id")}
+	if person.ID == 0 {
+		servicecalls.Answer(w, http.StatusBadRequest, 0, "malformed")
+		return
+	}
+	c, follower, _ := h.chat(ctx, number(r, "chat_id"), person)
+	if c == nil || follower.State != constants.StateAccepted {
+		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+		return
+	}
+	p, err := h.Photos.Read(ctx, number(r, "photo_id"))
+	if err != nil || p.ChatID != c.ID || p.MessageID == 0 || !h.maySee(ctx, c, p, person) {
+		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+		return
+	}
+	m, err := h.Chats.Message(ctx, p.MessageID)
+	if err != nil {
+		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+		return
+	}
+	if m.AuthorID != person.ID {
+		allowed, err := h.Settings.InDownloads(ctx, []int64{m.AuthorID})
+		if err != nil {
+			log.Println(err)
+			servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
+			return
+		}
+		if !allowed[m.AuthorID] {
+			servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+			return
+		}
+	}
+	plain, err := h.openPhoto(c, p, constants.PhotoLargest)
+	if err != nil {
+		log.Println(err)
+		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+		return
+	}
+	w.Header().Set("Content-Type", p.Mimetype)
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(plain)
 }
 
 // reported answers the messages a person picked to report, up to

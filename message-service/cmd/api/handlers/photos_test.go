@@ -429,3 +429,47 @@ func TestAReportCopiesThePickedMessagesPhotos(t *testing.T) {
 		t.Error("opened as another report's")
 	}
 }
+
+// THE RULE THIS GUARDS: a download holds the photos of one's own
+// messages, and of somebody else's only by their choice, as their words;
+// never of a message one removed.
+func TestADownloadHoldsPhotosByTheMessagesRules(t *testing.T) {
+	p := newPhotoChat(t, constants.NetworkActivityPub)
+	for _, by := range []int64{bobbie, chrisj} {
+		if rec := p.add(t, by, jpegPicture(t, 400, 300)); rec.Code != http.StatusCreated {
+			t.Fatalf("%d", rec.Code)
+		}
+	}
+	p.send(t, bobbie, 10, 1)
+	p.send(t, chrisj, 11, 2)
+	settings := &choices{in: map[int64]bool{}}
+	p.env.Settings = settings
+	h := &InternalHandler{Env: p.env}
+	ask := func(person, photo int64) int {
+		rec := httptest.NewRecorder()
+		h.chatPhoto(rec, httptest.NewRequest(http.MethodGet,
+			fmt.Sprintf("%s?person_id=%d&chat_id=5&photo_id=%d", servicecalls.ChatPhotoPath, person, photo), nil))
+		if rec.Code == http.StatusOK && !bytes.HasPrefix(rec.Body.Bytes(), []byte{0xff, 0xd8}) {
+			t.Errorf("photo %d for %d: not the photo", photo, person)
+		}
+		return rec.Code
+	}
+
+	if code := ask(bobbie, 1); code != http.StatusOK {
+		t.Errorf("her own: %d", code)
+	}
+	if code := ask(bobbie, 2); code != http.StatusNotFound {
+		t.Errorf("Chrisjen's, who did not say so: %d", code)
+	}
+	settings.in[chrisj] = true
+	if code := ask(bobbie, 2); code != http.StatusOK {
+		t.Errorf("Chrisjen's, who lets them go: %d", code)
+	}
+	p.chats.removed[11] = true
+	if code := ask(bobbie, 2); code != http.StatusNotFound {
+		t.Errorf("one she removed: %d", code)
+	}
+	if code := ask(moss, 1); code != http.StatusNotFound {
+		t.Errorf("somebody not in the chat: %d", code)
+	}
+}

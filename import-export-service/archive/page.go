@@ -345,6 +345,7 @@ var pageTemplate = template.Must(template.New("index").Funcs(template.FuncMap{
       {{.Message.Text}}
       {{if .Message.Post}}<br><a href="{{.Message.Post.URL}}">{{if .Message.Post.Name}}{{.Message.Post.Name}}{{else}}A post{{end}}</a>{{end}}
       {{if .Message.SharedHidden}}<br><span class="muted">A post you can't see</span>{{end}}</p>
+    {{range .Message.Photos}}<img src="{{.Path}}" alt="{{.Description}}" loading="lazy">{{end}}
     {{else}}
     <p class="muted">Not included: {{.Withheld}} {{if eq .Withheld 1}}message{{else}}messages{{end}} from {{template "author" .Author}}, who chose not to</p>
     {{end}}
@@ -379,5 +380,7 @@ func messageFiles(page *pageData) string {
   data/messages.ndjson the %d messages in them, one on each line: yours,
                        and those of the people who let theirs go in other
                        people's downloads; of anybody else, only that a
-                       message was there`, len(page.Chats), page.Summary.Messages)
+                       message was there
+  media/messages/      the photos in those messages, in a folder for each
+                       chat`, len(page.Chats), page.Summary.Messages)
 }

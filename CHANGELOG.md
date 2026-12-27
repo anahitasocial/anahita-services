@@ -22,6 +22,9 @@ Releases before v1.0.17 are described on GitHub, under
 - A report of messages keeps a copy of the photos of the messages picked,
   at their medium size, for administrators to see, as long as the report
   is kept ([Reports](docs/messages.md#reports)).
+- Download your data holds the photos of your messages, opened, at the
+  largest size kept, and of other people's where they let their messages
+  go in downloads ([Download your data](docs/data-export.md)).
 
 ### Fixed
 

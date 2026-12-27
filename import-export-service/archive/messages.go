@@ -3,6 +3,7 @@ package archive
 import (
 	"archive/zip"
 	"encoding/json"
+	"fmt"
 	"strings"
 	"time"
 
@@ -22,6 +23,9 @@ type MessageSource interface {
 	// person lets theirs go in other people's downloads, withheld
 	// otherwise.
 	ChatMessages(personID, chatID, afterID int64) ([]servicecalls.ExcerptMessage, error)
+	// ChatPhoto is a photo of one of those messages, opened, at its
+	// largest size, and what it is (anahita-web row 250).
+	ChatPhoto(personID, chatID, photoID int64) ([]byte, string, error)
 	// Nodes reads people and posts as the person may see them.
 	Nodes(personID int64, ids []int64) (map[int64]*entities.AnahitaNode, error)
 }
@@ -46,10 +50,26 @@ type Message struct {
 	// they may not, or it is gone.
 	Post         *Ref `json:"post,omitempty"`
 	SharedHidden bool `json:"shared_post_not_seen,omitempty"`
+	// Its photos, in the archive under media/messages/, each with what it
+	// shows in words.
+	Photos []*MessagePhoto `json:"photos,omitempty"`
 	// Its author keeps their messages out of other people's downloads:
 	// only that it was there, who wrote it and when.
 	Withheld  bool      `json:"withheld,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
+}
+
+// MessagePhoto is a photo of a message, where it is in the archive.
+type MessagePhoto struct {
+	Path        string `json:"path"`
+	Description string `json:"description,omitempty"`
+}
+
+// pendingPhoto is a photo to put in the archive, once the messages are
+// written: a zip is written one entry at a time.
+type pendingPhoto struct {
+	chatID, photoID int64
+	photo           *MessagePhoto
 }
 
 // MessageLine is a message on the page, or a run of one person's messages
@@ -94,10 +114,10 @@ func (b *Builder) writeMessages(z *zip.Writer, personID int64, page *pageData, s
 		return err
 	}
 
-	out, err := z.Create("data/messages.ndjson")
-	if err != nil {
-		return err
-	}
+	// Kept, and written once the photos are in: a photo's name in a
+	// message is only known once it is read.
+	var messages []*Message
+	var photos []pendingPhoto
 	for _, c := range all {
 		chat := &Chat{ID: c.ID, Network: c.Network, CreatedAt: c.CreatedAt.UTC()}
 		for _, id := range c.People {
@@ -136,13 +156,15 @@ func (b *Builder) writeMessages(z *zip.Writer, personID int64, page *pageData, s
 					message.Post = posts[m.PostID]
 					message.SharedHidden = message.Post == nil
 				}
-				line, err := json.Marshal(message)
-				if err != nil {
-					return err
+				for n, p := range m.Photos {
+					photo := &MessagePhoto{
+						Path:        fmt.Sprintf("media/messages/%d/%d_%d.jpg", c.ID, m.ID, n+1),
+						Description: p.Description,
+					}
+					message.Photos = append(message.Photos, photo)
+					photos = append(photos, pendingPhoto{chatID: c.ID, photoID: p.ID, photo: photo})
 				}
-				if _, err := out.Write(append(line, '\n')); err != nil {
-					return err
-				}
+				messages = append(messages, message)
 				chat.add(message)
 				summary.Messages++
 			}
@@ -152,7 +174,60 @@ func (b *Builder) writeMessages(z *zip.Writer, personID int64, page *pageData, s
 		}
 		page.Chats = append(page.Chats, chat)
 	}
+	if err := b.writeMessagePhotos(z, personID, photos, summary); err != nil {
+		return err
+	}
+	out, err := z.Create("data/messages.ndjson")
+	if err != nil {
+		return err
+	}
+	for _, message := range messages {
+		kept := message.Photos[:0]
+		for _, photo := range message.Photos {
+			if photo.Path != "" {
+				kept = append(kept, photo)
+			}
+		}
+		message.Photos = kept
+		line, err := json.Marshal(message)
+		if err != nil {
+			return err
+		}
+		if _, err := out.Write(append(line, '\n')); err != nil {
+			return err
+		}
+	}
 	return writeJSON(z, "data/chats.json", page.Chats)
+}
+
+// writeMessagePhotos puts the photos of the messages in the archive. One
+// message-service cannot give is left out, and counted, as a post's
+// missing picture is. A PNG keeps its own name, which the page shows it
+// by.
+func (b *Builder) writeMessagePhotos(z *zip.Writer, personID int64, photos []pendingPhoto, summary *Summary) error {
+	for _, p := range photos {
+		if b.stopped() {
+			return ErrStopped
+		}
+		content, mimetype, err := b.Messages.ChatPhoto(personID, p.chatID, p.photoID)
+		if err != nil {
+			summary.Missing++
+			p.photo.Path = ""
+			continue
+		}
+		if mimetype == "image/png" {
+			p.photo.Path = strings.TrimSuffix(p.photo.Path, ".jpg") + ".png"
+		}
+		out, err := z.Create(p.photo.Path)
+		if err != nil {
+			return err
+		}
+		if _, err := out.Write(content); err != nil {
+			return err
+		}
+		summary.Files++
+	}
+	return nil
 }
 
 // add puts a message on the page: a message left out joins the run before

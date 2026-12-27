@@ -79,6 +79,10 @@ const (
 	// first, opened, with those of anybody who keeps theirs out of other
 	// people's downloads withheld.
 	ChatMessagesPath = "/internal/chat-messages"
+	// ChatPhotoPath is one photo of a message in one of them, opened, at
+	// its largest size, for the download, by the same rules as the
+	// messages (anahita-web row 250).
+	ChatPhotoPath = "/internal/chat-photo"
 	// FederatingPath is activitypub-service's: which of some people here
 	// have turned on the fediverse, and so may be in a chat with somebody
 	// on another server (anahita-web row 123, phase 2).
@@ -362,6 +366,9 @@ const ReportedPhotosPrefix = "assets/v1/moderation-service/reported/"
 
 // ExcerptPhoto is a photo of a message given to another service.
 type ExcerptPhoto struct {
+	// Its id in message-service: in a download, what ChatPhoto reads it
+	// by.
+	ID int64 `json:"id,omitempty"`
 	// Where its copy is, sealed with Key under ReportedPhotosPrefix; ""
 	// when it was not copied.
 	Path string `json:"path,omitempty"`
@@ -812,6 +819,40 @@ func (c *Client) ChatMessages(ctx context.Context, host string, personID, chatID
 	}
 	list := []ExcerptMessage{}
 	return list, c.get(ctx, host, ChatMessagesPath, query, &list)
+}
+
+// ChatPhoto asks message-service, at host, for a photo of a message in a
+// chat a person is in, for their download: the photo, opened, and what it
+// is. ErrNotFound when it is not theirs to have.
+func (c *Client) ChatPhoto(ctx context.Context, host string, personID, chatID, photoID int64) ([]byte, string, error) {
+	query := url.Values{
+		"person_id": {fmt.Sprint(personID)},
+		"chat_id":   {fmt.Sprint(chatID)},
+		"photo_id":  {fmt.Sprint(photoID)},
+	}
+	address := fmt.Sprintf("%s://%s:%s%s?%s", c.scheme, host, c.port, ChatPhotoPath, query.Encode())
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
+	if err != nil {
+		return nil, "", err
+	}
+	res, err := c.http.Do(req)
+	if err != nil {
+		return nil, "", fmt.Errorf("%w: %v", ErrFailed, err)
+	}
+	defer res.Body.Close()
+	switch res.StatusCode {
+	case http.StatusOK:
+	case http.StatusNotFound:
+		return nil, "", ErrNotFound
+	default:
+		return nil, "", fmt.Errorf("%w: %s", ErrFailed, res.Status)
+	}
+	// A photo's largest size is under 4 MB, as the file service keeps it.
+	content, err := io.ReadAll(io.LimitReader(res.Body, 8<<20))
+	if err != nil {
+		return nil, "", fmt.Errorf("%w: %v", ErrFailed, err)
+	}
+	return content, res.Header.Get("Content-Type"), nil
 }
 
 // get asks for something and reads the answer into into.

@@ -14,7 +14,7 @@ How messages work today is in [Messages](../messages.md).
 | 2 | message-service: photos made, sealed, stored and served | ✅ 2026-12-27; tried on the development stack |
 | 3 | file-grpc-service: a place for sealed files | ✅ 2026-12-27 |
 | 4 | activitypub-service: photos in and out, deleted with their message | ⬜ |
-| 5 | Download, reports, purging and a chat that becomes a group | ➡️ reports and purging ✅ 2026-12-27, the medium size kept (decided that day); downloads and groups next |
+| 5 | Download, reports, purging and a chat that becomes a group | ➡️ reports and purging ✅ 2026-12-27, the medium size kept (decided that day); downloads ✅ 2026-12-27; groups next |
 | 6 | The web app: attach, show, the light box | ⬜ |
 | 7 | Tried with Mastodon and GoToSocial in the federation lab | ⬜ |
 | 8 | Docs and changelogs | ⬜ |

@@ -30,11 +30,24 @@ func (fakeMessages) ChatMessages(personID, chatID, afterID int64) ([]servicecall
 	}
 	at := time.Date(2026, 12, 25, 9, 0, 0, 0, time.UTC)
 	return []servicecalls.ExcerptMessage{
-		{ID: 1, AuthorID: 5, Text: "Beans <b>today</b>?", CreatedAt: at},
+		{ID: 1, AuthorID: 5, Text: "Beans <b>today</b>?", CreatedAt: at, Photos: []servicecalls.ExcerptPhoto{
+			{ID: 7, Description: "The galley on the Rocinante"}, {ID: 8}, {ID: 9},
+		}},
 		{ID: 2, AuthorID: 20, Withheld: true, CreatedAt: at},
 		{ID: 3, AuthorID: 20, Withheld: true, CreatedAt: at},
 		{ID: 4, AuthorID: 5, PostID: 99, CreatedAt: at},
 	}, nil
+}
+
+// ChatPhoto: 7 a JPEG, 8 a PNG, 9 one message-service could not give.
+func (fakeMessages) ChatPhoto(personID, chatID, photoID int64) ([]byte, string, error) {
+	switch photoID {
+	case 7:
+		return []byte("\xff\xd8 the galley"), "image/jpeg", nil
+	case 8:
+		return []byte("\x89PNG a chart"), "image/png", nil
+	}
+	return nil, "", servicecalls.ErrNotFound
 }
 
 func (fakeMessages) Nodes(personID int64, ids []int64) (map[int64]*entities.AnahitaNode, error) {
@@ -108,6 +121,27 @@ func TestADownloadHoldsChatsWithOthersLeftOut(t *testing.T) {
 	}
 	if !strings.Contains(entries["README.txt"], "data/messages.ndjson") {
 		t.Error("README.txt does not name the messages")
+	}
+
+	// Her photos, as they are, beside the message that holds them; one
+	// that could not be had left out, and counted.
+	if entries["media/messages/1/1_1.jpg"] != "\xff\xd8 the galley" || entries["media/messages/1/1_2.png"] != "\x89PNG a chart" {
+		t.Errorf("the photos: %q, %q", entries["media/messages/1/1_1.jpg"], entries["media/messages/1/1_2.png"])
+	}
+	if _, ok := entries["media/messages/1/1_3.jpg"]; ok || summary.Missing != 1 {
+		t.Errorf("the photo not had: %d missing", summary.Missing)
+	}
+	var first Message
+	_ = json.Unmarshal([]byte(lines[0]), &first)
+	if len(first.Photos) != 2 || first.Photos[0].Path != "media/messages/1/1_1.jpg" ||
+		first.Photos[0].Description != "The galley on the Rocinante" || first.Photos[1].Path != "media/messages/1/1_2.png" {
+		t.Errorf("the message's photos: %+v", first.Photos)
+	}
+	if !strings.Contains(page, `<img src="media/messages/1/1_1.jpg" alt="The galley on the Rocinante"`) {
+		t.Error("the page does not show the photo")
+	}
+	if !strings.Contains(entries["README.txt"], "media/messages/") {
+		t.Error("README.txt does not name the photos")
 	}
 }
 
