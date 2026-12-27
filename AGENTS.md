@@ -209,6 +209,12 @@ check what is found against the code and the logs before acting on it.
    none). `make docs_check` names a page that does not, and
    `scripts/check_docs_federated.py` lists the pages that are not about a
    feature (2026-12-11).
+7. Thank those who inspire us. When a design or a feature takes
+   inspiration from another person's or project's work, name them and thank
+   them in the docs: a line where the feature is described, and in the
+   README's "With thanks" (made when first needed). Sincere and specific;
+   in the docs, not code comments; and a credit, once given, is never
+   removed (2026-12-27).
 
 ## Steps, in docs people follow
 
