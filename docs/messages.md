@@ -184,8 +184,9 @@ until then, and is nothing in the graph
    no pictures, so the photos of a first message are a reply of its
    author's just under it. On a server that offers no photo posts
    (`instance.json`), the words are kept and the photos go with the chat.
-   Notices, and the messages of anybody who took theirs out or left, are
-   not kept. The topic is its followers' alone and answered by nobody: who may
+   A message that was a voice note alone has no words to keep, and is
+   not kept. Notices, and the messages of anybody who took theirs out or
+   left, are not kept. The topic is its followers' alone and answered by nobody: who may
    see it, open replies or reply cannot be changed, by anybody (403,
    `kept_for_its_followers`). The graph writes up to 500 at a time, all or
    none (`MediaGRPC.AddArchive`), and tells nobody; if a part cannot be
@@ -194,8 +195,8 @@ until then, and is nothing in the graph
 ## What a message holds
 
 Words, up to 1,000 characters, a post shared, up to four photos, or some
-of each. No videos or sounds; a link is a link, with no preview, which
-would have the server visit what a private message holds.
+of each; or a voice note, alone. No videos; a link is a link, with no
+preview, which would have the server visit what a private message holds.
 
 A **photo** is added to the chat first, `POST
 /messages/chats/{id}/photos` with the picture in the form's `photo` field,
@@ -220,6 +221,29 @@ In a report, the photos of the messages picked are copied
 ([Downloads and purging](#downloads-and-purging)); a chat that becomes a
 group keeps them, opened ([Becoming a group](#becoming-a-group)); and they
 go to and come from the fediverse ([The fediverse](#the-fediverse)).
+
+A **voice note** is recorded in the app, never chosen from a file, up to
+five minutes, and is a message by itself: no words, photos or post beside
+it, though it may answer another message (roadmap row 256 of anahita-web;
+[the plan](plans/voice-notes.md)). It is added to the chat first, `POST
+/messages/chats/{id}/voice-notes` with the recording in the form's
+`voice_note` field, up to 10 MB, and named in the message that sends it,
+`voice_note: {id}`. message-service makes every recording, WebM with Opus
+from Chrome and Firefox or MP4 with AAC from Safari, into one format: AAC
+in an M4A, mono, 32 kbit/s at 24 kHz, a conversation's quality and not
+music's, its loudness evened out. ffmpeg runs in message-service's own
+image, as an unprivileged user and with none of the service's settings,
+so the recording is never in the clear outside it. One with no sound is
+refused (`voice_note_unreadable`), and so is one longer than five minutes
+and a second (`voice_note_too_long`). Its waveform, 48 bars from 0 to
+255, is measured as it is made. A message's `voice_note` has its `id`,
+its `duration` in seconds, its `peaks` and its `url`, `GET
+/messages/chats/{id}/voice-notes/{voice_note_id}`, which answers a part
+when asked (`Range`), as Safari asks before it plays. Who hears it, how
+long it is kept and how it is swept are a photo's rules: its sender alone
+until it is sent, then whoever may read its message. A chat on Bluesky
+takes none. A voice note goes in reports and downloads as photos do; a
+chat that becomes a group leaves it out, for a reply holds no sound.
 
 A **shared post** is named by its id. The writer must be able to see it; it
 is kept as its id and its kind, and each reader reads it through the post's
@@ -262,6 +286,9 @@ the database cannot be read:
    a size for somebody who may see it, and sends it with
    `Cache-Control: private`. Its size in pixels is kept in the clear, in
    `message_photos`, so that a message keeps its place before it arrives.
+   A **voice note** is sealed the same way, one file, bound to its chat
+   and itself, under `assets/v1/message-service/voice-notes/{chat id}/`;
+   its length and waveform are in the clear, in `message_voice_notes`.
 4. **Once nobody is in a chat,** it is deleted with its key and its
    messages. A backup taken before then holds its messages, but not the
    key to them unless it holds the server's key too: keep `CRYPT_LOCAL_KEY`
@@ -393,6 +420,11 @@ messages by picking them, at most 10, all that person's: `POST
    only counted, for they are not what was reported. A copy goes when its
    report keeps it no longer: reported again with other messages, a report
    that could not be made, or a reporter purged.
+   **A voice note** of a message picked is copied whole, the same way, in
+   the same folder; administrators hear it at `GET
+   /abuse-reports/cases/{id}/reports/{report_id}/messages/{message_id}/voice-note`.
+   That of a message around them is only said to be there, with its
+   length.
 4. **Only the administrators read it,** in the case, with who wrote each
    message and which were picked. That is all anybody sees of a
    chat: nobody browses chats.
@@ -414,7 +446,10 @@ messages by picking them, at most 10, all that person's: `POST
    photos go with it, by the same rule, at the largest size kept, opened
    by message-service one at a time (`ChatPhotoPath`), in
    `media/messages/<chat id>/`. A photo that cannot be had is left out
-   and counted in `README.txt`, as a post's is.
+   and counted in `README.txt`, as a post's is. A voice note goes the same
+   way (`ChatVoiceNotePath`), as `media/messages/<chat id>/<message
+   id>.m4a`, with its length in `data/messages.ndjson` and a player on the
+   archive's page.
 2. **Purging an account** ([Account lifecycle](account-lifecycle.md))
    deletes every message it wrote, for everybody, takes it out of every
    chat, and deletes its settings. A chat with nobody left
@@ -457,7 +492,10 @@ chat, and hands it what comes from there. The design is in the plan
    servers, and the address answers, with the largest size, opened, and
    `Cache-Control: no-store`, only while the message is there
    (`servicecalls.MessagePhotoPath`). Their servers keep their own copy,
-   as they keep the words.
+   as they keep the words. A voice note goes the same way, as a
+   `Document` attachment with the media type `audio/mp4`, as Mastodon
+   sends a sound, at `/ap/message-voice-notes/{token}`
+   (`message_voice_notes.token`, `servicecalls.MessageVoiceNotePath`).
 3. **Coming in.** A `Create` of a `Note` or a `ChatMessage` addressed to no Public and no
    followers collection, naming somebody here with the fediverse on, is a
    message. Its chat is the one of the message it answers, or the one its
@@ -471,10 +509,12 @@ chat, and hands it what comes from there. The design is in the plan
    pixels, 2,048 pixels on the longest side), with their descriptions, and
    made and sealed by message-service as a photo sent here. They are kept
    as long as the message, not `REMOTE_MEDIA_DAYS`: its server may not
-   answer again, and fetching again would tell it who reads what when. A
-   fifth picture, a video, a sound, a file, or a picture that cannot be
-   had stays a line with 📎 and the note's address. A message of photos
-   alone is taken.
+   answer again, and fetching again would tell it who reads what when. Its
+   first sound, an `Audio` or anything with an audio `mediaType`, up to 10
+   MB, is fetched too, and made into a voice note as a recording sent here
+   is. A fifth picture, a video, a second sound, a file, or a picture or
+   sound that cannot be had or made stays a line with 📎 and the note's
+   address. A message of photos alone, or of a sound alone, is taken.
    A changed message (`Update`) stays as it first came.
 4. **Taken back there,** a message is deleted here; somebody whose
    account closed there, or who is refused here, goes with all their
@@ -627,6 +667,8 @@ that it shows none on a server older than them.
 | A chat's photo | 10 MB, and 50 million pixels |
 | A message's photos | 4, each 10 MB and 50 million pixels at most, each description 1,500 characters |
 | Photos added | 30 a minute, for each person |
+| A voice note | 5 minutes, one in a message and nothing beside it; a recording up to 10 MB |
+| Voice notes added | 10 a minute, for each person |
 | A message | 1,000 characters; one from another server, 5,000 |
 | Chats begun, people added, and chats asked to join | 20 an hour together, for each person |
 | Messages written | 30 a minute, for each person |
@@ -669,11 +711,12 @@ messages.
 | Admins, followers and the invite link | `message-service/cmd/api/handlers/followers.go` |
 | A chat's photo | `message-service/cmd/api/handlers/avatar.go` |
 | Photos in messages | `message-service/cmd/api/handlers/photos.go` (`SweepPhotos`, `reportedCopies`); `moderation-service/cmd/api/handlers/reported_photos.go`; `message-service/data/repositories/photos.go`; `message-service/seal/seal.go` (`SealPhoto`); `anahita-libs/federation/pictures.go` (`FetchPhoto`, for those from elsewhere); `file-grpc-service/data/services/uploads.go` (`SealedPrefix`); `migration-job/migrations/20261227000001_message_photos.sql` |
+| Voice notes in messages | `message-service/cmd/api/handlers/voice_notes.go`, `internal_remote_photos.go` (the fediverse); `message-service/voice/voice.go` (ffmpeg); `anahita-libs/videos/sound.go` (`AudioContainer`, `PeaksOf`); `message-service/data/repositories/voice_notes.go`; `message-service/seal/seal.go` (`SealVoiceNote`); `moderation-service/cmd/api/handlers/reported_photos.go` (`VoiceNoteRead`); `file-grpc-service/data/services/uploads.go` (`SealedVoiceNotesPrefix`); `dockerfiles/message-service.dockerfile`; `migration-job/migrations/20261228000001_message_voice_notes.sql` |
 | Becoming a group | `message-service/cmd/api/handlers/group.go`, `group_move.go`, `group_photos.go` (photos); `actor-service/cmd/api/handlers/group.go` (`from_chat`), `group_access.go`; `anahita-libs/permissions/medium.go` (`FromChat`, `IsChatArchive`); `graph-grpc-service/cmd/server/handlers/medium_thread_add.go` (`flat`, `quiet`) |
 | Sealing and the keys kept open | `message-service/seal/seal.go`; `anahita-libs/crypt/keys.go` |
 | The tables | `migration-job/migrations/20261225000001_messages.sql`, `20261225000005_chats.sql` (conversations made chats), `20261225000006_chat_avatar.sql`, `20261225000007_chat_group.sql`, `20261226000001_message_removals.sql`, `20261226000002_message_reactions.sql`; `20261225000003_abuse_report_messages.sql` (reports), `20261225000004_message_settings_downloads.sql` (the settings) |
 | The scopes | `anahita-libs/constants/oauth_scopes.go`; `migration-job/migrations/20261225000002_messages_scopes.sql` |
-| Downloads | `message-service/cmd/api/handlers/internal.go` (`chatMessages`); `import-export-service/archive/messages.go`, `import-export-service/worker/messages.go` |
+| Downloads | `message-service/cmd/api/handlers/internal.go` (`chatMessages`, `chatPhoto`, `chatVoiceNote`); `import-export-service/archive/messages.go`, `import-export-service/worker/messages.go` |
 | Purging | `message-service/cmd/api/handlers/events.go`; `message-service/data/repositories/chats.go` (`Purge`) |
 | Reports | `message-service/cmd/api/handlers/internal.go`; `moderation-service/cmd/api/handlers/reports.go` (`reportedMessages`) |
 | The fediverse | `message-service/cmd/api/handlers/remote.go`, `internal_remote.go`, `internal_remote_photos.go` (photos); `activitypub-service/cmd/api/handlers/messages.go`, `servers.go` (whose server keeps messages encrypted); `activitypub-service/ap/message.go`; `migration-job/migrations/20261226000003_messages_fediverse.sql`, `20261226000004_activitypub_servers.sql`, `20261226000008_messages_reactions_fediverse.sql` |

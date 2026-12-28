@@ -10,6 +10,41 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- Voice notes in messages, in message-service's API: one recording in a
+  message, up to five minutes, recorded in the app and never chosen from
+  a file. Every recording is made into one format, AAC in an M4A at
+  32 kbit/s, a conversation's quality, with its waveform, then sealed
+  with the chat's key and read only through message-service
+  ([Messages](docs/messages.md#what-a-message-holds)). Not in chats on
+  Bluesky.
+- A report of messages keeps a copy of the voice note of a message
+  picked, for administrators to hear on the case's page
+  ([Reports](docs/messages.md#reports)).
+- Download your data holds the voice notes of your messages, as M4A
+  files, by the rules a message's words keep
+  ([Download your data](docs/data-export.md)).
+- Voice notes go to and come from the fediverse: each goes as a sound at
+  an address only its token opens, and the first sound that comes with a
+  message from another server is made into a voice note. One that cannot
+  be made leaves the 📎 line with the note's address. Tried with
+  GoToSocial both ways, deletions too
+  ([Messages](docs/messages.md#the-fediverse)).
+
+### Upgrading
+
+- A new table, `message_voice_notes`, which migration-job makes by
+  itself. message-service's image now holds ffmpeg, which makes the
+  voice notes. file-grpc-service and message-service go together: voice
+  notes are stored only by a file-grpc-service of this release. So do
+  activitypub-service and message-service, for voice notes with the
+  fediverse, and moderation-service and message-service, for a report's
+  copies, and the import-export worker and message-service, for
+  downloads.
+
 ## v1.27.0 Birth, 2026-12-27
 
 ### Added

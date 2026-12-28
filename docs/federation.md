@@ -893,7 +893,9 @@ a picture only while its post is one that goes out, which is asked each
 time: a post closed to its followers stops giving its pictures to anybody.
 A message's photos go the same way, at `/ap/message-photos/<token>`, each
 named by a token nobody could guess and answered only while the message
-is there ([Messages](messages.md#the-fediverse)).
+is there ([Messages](messages.md#the-fediverse)), and so does a voice note,
+an M4A at `/ap/message-voice-notes/<token>`, listed as a `Document` with
+the media type `audio/mp4`.
 A photo post is heard of a moment before its pictures are listed, and is
 not sent without them: it is looked at again after two seconds, and failing
 that is found by the sweep.
