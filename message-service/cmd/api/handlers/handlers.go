@@ -134,6 +134,8 @@ const (
 	// Somebody on Bluesky is in a chat of two with the viewer alone: a
 	// group with people there is made in Bluesky's app.
 	RefusedBlueskyAlone = "bluesky_alone"
+	// A timer for vanishing messages that is not one of those offered.
+	RefusedVanish = "vanish"
 )
 
 var refusedDescriptions = map[string]string{
@@ -150,6 +152,7 @@ var refusedDescriptions = map[string]string{
 	RefusedBlueskyAccount: "writing in a chat on Bluesky needs a Bluesky account connected with an app password that allows direct messages",
 	RefusedNotSent:        "the message could not reach the other network, and was not kept",
 	RefusedBlueskyAlone:   "somebody on Bluesky is written to in a chat of two, with nobody else",
+	RefusedVanish:         "a chat's timer is 0 (off), 86400 (a day), 604800 (a week) or 2419200 (four weeks)",
 }
 
 func refuse(c echo.Context, status int, code string) error {
@@ -295,17 +298,19 @@ func (env *Env) open(c *entities.Chat, m *entities.Message) *MessageResponse {
 		return nil
 	}
 	return &MessageResponse{
-		ID:        m.ID,
-		ChatID:    m.ChatID,
-		AuthorID:  m.AuthorID,
-		Text:      body.Text,
-		Post:      body.Post,
-		Notice:    body.Notice,
-		Keep:      body.Keep,
-		CreatedAt: m.CreatedAt,
-		ReplyTo:   replyOf(body),
-		Photos:    photoRefs(body),
-		VoiceNote: voiceNoteRef(body),
+		ID:          m.ID,
+		ChatID:      m.ChatID,
+		AuthorID:    m.AuthorID,
+		Text:        body.Text,
+		Post:        body.Post,
+		Notice:      body.Notice,
+		Keep:        body.Keep,
+		VanishAfter: body.VanishAfter,
+		CreatedAt:   m.CreatedAt,
+		VanishAt:    vanishAt(m),
+		ReplyTo:     replyOf(body),
+		Photos:      photoRefs(body),
+		VoiceNote:   voiceNoteRef(body),
 	}
 }
 
@@ -358,12 +363,13 @@ func (env *Env) response(ctx context.Context, c *entities.Chat, viewer *an_entit
 	people seenPeople) *ChatResponse {
 	follower := c.Follower(viewer.ID)
 	r := &ChatResponse{
-		ID:        c.ID,
-		Network:   c.Network,
-		Direct:    c.Direct,
-		Name:      c.Name,
-		CreatedAt: c.CreatedAt,
-		Followers: []*FollowerResponse{},
+		ID:          c.ID,
+		Network:     c.Network,
+		Direct:      c.Direct,
+		Name:        c.Name,
+		VanishAfter: c.VanishAfter,
+		CreatedAt:   c.CreatedAt,
+		Followers:   []*FollowerResponse{},
 	}
 	if follower != nil {
 		r.State = follower.State

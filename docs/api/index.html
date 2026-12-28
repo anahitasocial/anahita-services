@@ -70,7 +70,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
-<li><a href="#message-service">Messages</a> <span class="count">37</span></li>
+<li><a href="#message-service">Messages</a> <span class="count">38</span></li>
 <li><a href="#recommendation-service">Recommendations</a> <span class="count">9</span></li>
 <li><a href="#import-export-service">Data exports and imports</a> <span class="count">10</span></li>
 </ul>
@@ -7728,6 +7728,40 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </tbody>
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).MarkRead</code></p>
+</details>
+<details class="route" id="putMessagesChatsByIdVanish" data-search="put /messages/chats/{id}/vanish set a chat&#39;s timer for vanishing messages either of two in a chat of two, an admin in a larger one: `after`, in seconds, 0 (off), 86400 (a day), 604800 (a week) or 2419200 (four weeks). a message sent while it is set vanishes that long after, for everybody: shown to nobody from then, and deleted within minutes, on the fediverse too when it was written here. what was sent before keeps the time it had. a change says so in the chat, as the notice `vanish`. never in a chat on bluesky.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method put">PUT</span> <code class="path">/messages/chats/{id}/vanish</code> <span class="summary">Set a chat&#39;s timer for vanishing messages</span></summary>
+<div class="description"><p>Either of two in a chat of two, an admin in a larger one: <code>after</code>, in seconds, 0 (off), 86400 (a day), 604800 (a week) or 2419200 (four weeks). A message sent while it is set vanishes that long after, for everybody: shown to nobody from then, and deleted within minutes, on the fediverse too when it was written here. What was sent before keeps the time it had. A change says so in the chat, as the notice <code>vanish</code>. Never in a chat on Bluesky.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>after</code> <span class="required">always</span></td><td>integer</td><td>In seconds: 0 (off), 86400 (a day), 604800 (a week) or 2419200 (four weeks).</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-message.ChatResponse">message.ChatResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer is not one of its admins, in a chat of more than two</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>bluesky<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>vanish<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).VanishEdit</code></p>
 </details>
 <details class="route" id="postMessagesChatsByIdVoiceNotes" data-search="post /messages/chats/{id}/voice-notes add a voice note, to send a recording in the form&#39;s `voice_note` field, up to 10 mb and five minutes, as a browser records it (webm with opus, or mp4 with aac) or in any common sound format, for a message the viewer is about to send in the chat: made into one m4a, mono, with its waveform, kept encrypted under the chat&#39;s key, and named in the message&#39;s `voice_note`. heard by its sender alone until then; removed after a day if never sent. not in a chat on bluesky, which takes none. 10 a minute.
 
@@ -19624,7 +19658,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.ChatResponse" data-search="message.chatresponse avatar_urls created_at direct followers group id invite_code last_message name network read_message_id role state unread updated_at">
+<div class="route schema" id="schema-message.ChatResponse" data-search="message.chatresponse avatar_urls created_at direct followers group id invite_code last_message name network read_message_id role state unread updated_at vanish_after">
 <h3>message.ChatResponse</h3>
 <p>A chat, as the viewer sees it.</p>
 <table>
@@ -19645,6 +19679,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tr><td><code>state</code> <span class="required">always</span></td><td>string</td><td>Where the viewer stands in it: <code>accepted</code>, or <code>request</code>, waiting for them to accept.</td></tr>
 <tr><td><code>unread</code> <span class="required">always</span></td><td>boolean</td><td>Whether it has a message from somebody else the viewer has not read.</td></tr>
 <tr><td><code>updated_at</code></td><td>time</td><td>When its newest message was written.</td></tr>
+<tr><td><code>vanish_after</code> <span class="required">always</span></td><td>integer</td><td>Its timer, in seconds: a message sent while it is set vanishes that long after it was sent, for everybody; 0 for off. Never on Bluesky.</td></tr>
 </tbody>
 </table>
 </div>
@@ -19708,7 +19743,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.MessageResponse" data-search="message.messageresponse author_id chat_id created_at id keep language notice photos post reactions reply_to text voice_note">
+<div class="route schema" id="schema-message.MessageResponse" data-search="message.messageresponse author_id chat_id created_at id keep language notice photos post reactions reply_to text vanish_after vanish_at voice_note">
 <h3>message.MessageResponse</h3>
 <p>One message.</p>
 <table>
@@ -19726,6 +19761,8 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tr><td><code>reactions</code></td><td>list of <a href="#schema-message.ReactionResponse">message.ReactionResponse</a></td><td>Who reacted, and with what: one emoji each, the earliest first.</td></tr>
 <tr><td><code>reply_to</code></td><td><a href="#schema-message.QuoteResponse">message.QuoteResponse</a></td><td>The message it answers, as the viewer may still read it.</td></tr>
 <tr><td><code>text</code> <span class="required">always</span></td><td>string</td><td>Its words; links in them are links, with no preview.</td></tr>
+<tr><td><code>vanish_after</code></td><td>integer</td><td>With the notice <code>vanish</code>, the chat&#39;s timer then, in seconds; 0 for off.</td></tr>
+<tr><td><code>vanish_at</code></td><td>time</td><td>When it vanishes, by its chat&#39;s timer when it was sent; left out for never.</td></tr>
 <tr><td><code>voice_note</code></td><td><a href="#schema-message.VoiceNoteResponse">message.VoiceNoteResponse</a></td><td>Its voice note. In a chat&#39;s newest message, in the list of chats, by id alone.</td></tr>
 </tbody>
 </table>

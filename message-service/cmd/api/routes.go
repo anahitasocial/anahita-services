@@ -100,6 +100,22 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Refuses(http.StatusForbidden, "the viewer is not one of its admins").
 		Refuses(http.StatusNotFound, "the viewer is not in it")
 
+	g.PUT("/chats/:id/vanish", h.Chat.VanishEdit, canWrite).
+		Summary("Set a chat's timer for vanishing messages").
+		Describe("Either of two in a chat of two, an admin in a larger one: `after`, in seconds, 0 (off), "+
+			"86400 (a day), 604800 (a week) or 2419200 (four weeks). A message sent while it is set vanishes "+
+			"that long after, for everybody: shown to nobody from then, and deleted within minutes, on the "+
+			"fediverse too when it was written here. What was sent before keeps the time it had. "+
+			"A change says so in the chat, as the notice `vanish`. Never in a chat on Bluesky.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.VanishEditRequest{}).
+		Sends(http.StatusOK, handlers.ChatResponse{}).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedBluesky).
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedVanish).
+		Refuses(http.StatusForbidden, "the viewer is not one of its admins, in a chat of more than two").
+		Refuses(http.StatusNotFound, "the viewer is not in it")
+
 	g.POST("/chats/:id/avatar", h.Chat.AvatarAdd, canWrite).
 		Summary("Give a chat a photo").
 		Describe("An admin's, in a chat of three or more, in place of any it had: a picture "+

@@ -15,7 +15,7 @@ write to somebody is their own choice; anybody else's message waits as a
 request. Every message is kept encrypted, under a key of its chat's own.
 This page covers who may message whom, chats and requests, admins and the
 invite link, becoming a group, what a message holds, how it is kept,
-reading and leaving, mentions, blocks, reports, downloads, the fediverse,
+reading and leaving, vanishing messages, mentions, blocks, reports, downloads, the fediverse,
 Bluesky, a server without messages, the settings, and where the code is.
 
 The routes are in the API reference:
@@ -31,16 +31,17 @@ The routes are in the API reference:
 5. [What a message holds](#what-a-message-holds)
 6. [Kept encrypted](#kept-encrypted)
 7. [Reading, leaving and deleting](#reading-leaving-and-deleting)
-8. [Mentions](#mentions)
-9. [Blocks](#blocks)
-10. [Translating](#translating)
-11. [Reports](#reports)
-12. [Downloads and purging](#downloads-and-purging)
-13. [The fediverse](#the-fediverse)
-14. [Bluesky](#bluesky)
-15. [A server without messages](#a-server-without-messages)
-16. [Limits and settings](#limits-and-settings)
-17. [Where the code is](#where-the-code-is)
+8. [Vanishing messages](#vanishing-messages)
+9. [Mentions](#mentions)
+10. [Blocks](#blocks)
+11. [Translating](#translating)
+12. [Reports](#reports)
+13. [Downloads and purging](#downloads-and-purging)
+14. [The fediverse](#the-fediverse)
+15. [Bluesky](#bluesky)
+16. [A server without messages](#a-server-without-messages)
+17. [Limits and settings](#limits-and-settings)
+18. [Where the code is](#where-the-code-is)
 
 ## Who may message whom
 
@@ -359,6 +360,41 @@ network itself, the mesh carries this instead.
    `message_removals`, which goes with the message, the chat or the
    person.
 
+## Vanishing messages
+
+A chat may have a timer: a message sent while it is set vanishes that
+long after it was sent, for everybody (roadmap row 132,
+[the plan](plans/old-posts.md#vanishing-messages)). Off for every chat
+until somebody in it sets it.
+
+| Timer (`after`, seconds) | A message vanishes |
+| --- | --- |
+| 0 | Never: off |
+| 86400 | A day after it was sent |
+| 604800 | A week after |
+| 2419200 | Four weeks after |
+
+1. **Who sets it** (`PUT /messages/chats/{id}/vanish`): either of two in
+   a chat of two, an admin in a larger one, in it either way. A change
+   says so in the chat, as the notice `vanish` with the timer now; a
+   notice itself never vanishes. Never in a chat on Bluesky, which has no
+   such thing (`bluesky`).
+2. **New messages only.** Each message takes its time when it is sent, or
+   when it arrives from another server: `vanish_at`, from the chat's
+   timer then. A timer set, changed or turned off later changes nothing
+   sent before it. A message says when it vanishes (`vanish_at`), and a
+   chat its timer (`vanish_after`).
+3. **Past its time** a message is shown to nobody, at once: not in the
+   chat, as its newest message, as unread, quoted, reacted to, or in a
+   download.
+4. **The sweep** deletes it within ten minutes, as its author's Delete
+   would, with its photos, voice note, reactions and removals: message-service,
+   every ten minutes, 500 at a time. One written here goes from the
+   fediverse too (`message.chat.deleted.v1`); one from another server is
+   deleted here only, its own server keeping what it keeps.
+5. **A report's copy stays,** as it does when a message is deleted by
+   hand: a case outlives what it was about ([Reports](#reports)).
+
 ## Mentions
 
 In a chat of several, `@alias` mentions somebody in it, as a post does
@@ -673,6 +709,7 @@ that it shows none on a server older than them.
 | A message | 1,000 characters; one from another server, 5,000 |
 | Chats begun, people added, and chats asked to join | 20 an hour together, for each person |
 | Messages written | 30 a minute, for each person |
+| A chat's timer | Off, a day, a week or four weeks ([Vanishing messages](#vanishing-messages)) |
 
 Each person's settings, `GET` and `PUT /messages/settings`: `allow`, who
 may message them ([Who may message whom](#who-may-message-whom)), and

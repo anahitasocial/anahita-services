@@ -23,9 +23,19 @@ Releases before v1.0.17 are described on GitHub, under
   (`GET` and `PATCH /people/:id/old-posts`;
   [Deleting old posts](docs/account-lifecycle.md#deleting-old-posts)).
 
+- Vanishing messages: a chat may have a timer, off, a day, a week or four
+  weeks, set by either of two in a chat of two or by an admin in a larger
+  one. A message sent while it is set is shown to nobody once its time
+  has come, and deleted within ten minutes, on the fediverse too when it
+  was written here. Never in Bluesky chats (`PUT
+  /messages/chats/{id}/vanish`;
+  [Vanishing messages](docs/messages.md#vanishing-messages)).
+
 ### Upgrading
 
 - A migration adds the table `old_posts`; the migration job runs it.
+- A migration adds `chats.vanish_after` and `messages.vanish_at`, with
+  an index; the migration job runs it.
 
 ## v1.27.1 Birth, 2026-12-27
 

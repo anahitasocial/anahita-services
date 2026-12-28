@@ -2923,6 +2923,10 @@ CREATE TABLE chats (
     `group_asked_by` bigint unsigned DEFAULT NULL,
     `group_asked_at` datetime DEFAULT NULL,
     `group_keep` tinyint(1) NOT NULL DEFAULT 0,
+    -- Its timer, in seconds: a message sent while it is set goes that
+    -- long after it was sent (roadmap row 132 of anahita-web); 0 for off.
+    -- Never on Bluesky.
+    `vanish_after` int unsigned NOT NULL DEFAULT 0,
     -- Its newest message, for the list of chats and what is unread.
     `last_message_id` bigint unsigned NOT NULL DEFAULT 0,
     `last_message_at` datetime DEFAULT NULL,
@@ -2970,9 +2974,13 @@ CREATE TABLE messages (
     -- Its words and the post it shares, if any, sealed.
     `body` blob NOT NULL,
     `created_at` datetime NOT NULL,
+    -- When it goes, by its chat's timer when it was sent or arrived; NULL
+    -- for never. Past it, it is shown to nobody, and the sweep deletes it.
+    `vanish_at` datetime DEFAULT NULL,
     PRIMARY KEY (`id`),
     KEY `idx_messages_chat` (`chat_id`, `id`),
-    KEY `idx_messages_author` (`author_id`)
+    KEY `idx_messages_author` (`author_id`),
+    KEY `idx_messages_vanish` (`vanish_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- Messages somebody removed from their own view of a chat: somebody

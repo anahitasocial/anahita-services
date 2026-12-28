@@ -90,7 +90,33 @@ const (
 	NoticeGroupAsked = "group_asked"
 	// Somebody stopped it.
 	NoticeGroupStopped = "group_stopped"
+	// Somebody set the chat's timer, or turned it off (roadmap row 132 of
+	// anahita-web); the Body's VanishAfter says to what.
+	NoticeVanish = "vanish"
 )
+
+// Vanishing messages (roadmap row 132 of anahita-web): the timers a chat
+// may have, in seconds: off, a day, a week and four weeks.
+var VanishChoices = []int64{0, 24 * 60 * 60, 7 * 24 * 60 * 60, 28 * 24 * 60 * 60}
+
+const (
+	// VanishSweepEvery is how often the messages past their time are
+	// deleted; until then they are shown to nobody.
+	VanishSweepEvery = 10 * time.Minute
+	// VanishSweepBatch is the most one sweep deletes; the rest go in the
+	// next.
+	VanishSweepBatch = 500
+)
+
+// IsVanishChoice is whether seconds is one of the timers offered.
+func IsVanishChoice(seconds int64) bool {
+	for _, each := range VanishChoices {
+		if each == seconds {
+			return true
+		}
+	}
+	return false
+}
 
 // AvatarSize is one size a chat's photo is stored in: as wide as Width,
 // and square when Square.

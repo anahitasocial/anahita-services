@@ -213,6 +213,7 @@ func (h *MessageHandler) Add(c echo.Context) error {
 		Text:      body.Text,
 		Post:      body.Post,
 		CreatedAt: m.CreatedAt,
+		VanishAt:  vanishAt(m),
 		ReplyTo:   replyOf(body),
 		Photos:    photoRefs(body),
 		VoiceNote: voiceNoteRef(body),

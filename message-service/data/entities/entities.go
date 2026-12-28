@@ -34,6 +34,9 @@ type Chat struct {
 	GroupAskedBy int64
 	GroupAskedAt time.Time
 	GroupKeep    bool
+	// Its timer, in seconds: a message sent while it is set vanishes that
+	// long after (roadmap row 132 of anahita-web); 0 for off.
+	VanishAfter int64
 	// Its newest message; 0 and zero before the first.
 	LastMessageID int64
 	LastMessageAt time.Time
@@ -136,6 +139,12 @@ type Message struct {
 	Seal      string
 	Body      []byte
 	CreatedAt time.Time
+	// When it vanishes, by its chat's timer when it was added; zero for
+	// never.
+	VanishAt time.Time
+	// Lasting, when adding it, keeps it whatever the chat's timer: a
+	// notice, which tells of the chat and not of anybody's words.
+	Lasting bool
 }
 
 // Body is what a message says, sealed as one: its words, and the post it
@@ -148,6 +157,8 @@ type Body struct {
 	Notice string `json:"notice,omitempty"`
 	// With NoticeGroupAsked, whether the messages are kept.
 	Keep bool `json:"keep,omitempty"`
+	// With NoticeVanish, the chat's timer now, in seconds; 0 for off.
+	VanishAfter int64 `json:"vanish_after,omitempty"`
 	// The message this one answers, in the same chat: quoted above it,
 	// as each reader may still read it.
 	ReplyTo int64 `json:"reply_to,omitempty"`

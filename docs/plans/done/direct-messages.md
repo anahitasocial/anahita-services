@@ -200,7 +200,9 @@ code and in what people read, and the people in it are its
     5. **Disappearing messages, later,** designed with deleting old posts
        (2026-12-25): the chat holds the timer, not each message;
        a message past it is no longer shown, and one sweep a day deletes
-       what has passed, messages and old posts alike.
+       what has passed, messages and old posts alike. Built on 2026-12-27
+       as vanishing messages, each service sweeping its own every ten
+       minutes ([Vanishing messages](../../messages.md#vanishing-messages)).
 11. **Told.** By the count of unread chats on Messages, and only there: a
     new message is not a notification, so nothing is said twice, and who
     messages whom stays out of the notifications (2026-12-25).

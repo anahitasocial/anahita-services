@@ -6,7 +6,7 @@ Old posts asked for on 2026-11-07, from FediDB's list of features
 messages joined the row on 2026-12-27, as the direct messages plan said
 they would ([direct-messages.md](done/direct-messages.md), Part 3, item
 10.5). Its decisions settled on 2026-12-27. Old posts built in services
-and web on 2026-12-27.
+and web on 2026-12-27; vanishing messages in services the same day.
 
 ## Contents
 
@@ -28,7 +28,7 @@ and web on 2026-12-27.
 | 1. Plan, both parts | ✅ |
 | 2. Old posts: services | ✅ |
 | 3. Old posts: web | ✅ |
-| 4. Vanishing messages: services | ⬜ |
+| 4. Vanishing messages: services | ✅ |
 | 5. Vanishing messages: web | ⬜ |
 
 ## Why
@@ -154,9 +154,12 @@ Decided on 2026-12-27.
    card says it before it is turned on.
 2. **Messages:** `chats.vanish_after` (seconds, 0 for off) and
    `messages.vanish_at` (NULL for never), with an index on `vanish_at`. The
-   timer is set with the chat's other fields, by `PATCH` on the chat, and
-   each message's `vanish_at` is in its answer, so the app can count it
-   down. A message past `vanish_at` is left out of every read.
+   timer has a route of its own, `PUT /messages/chats/{id}/vanish`
+   `{ after }`, for the name's `PATCH` is an admin's alone and a chat of
+   two has none; a change writes the notice `vanish` in the chat, which
+   never vanishes itself. Each message's `vanish_at` is in its answer. A
+   message past `vanish_at` is left out of every read, and of the count of
+   what is unread.
 3. One migration for each, in `init.sql` and `upgrade.sql` too.
 
 ## Out of scope

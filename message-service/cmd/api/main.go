@@ -76,6 +76,7 @@ func main() {
 
 	// The photos that are nobody's any more, swept every ten minutes.
 	go handlers.SweepPhotos(context.Background(), env)
+	go handlers.SweepVanished(context.Background(), env)
 
 	NewRoutes(h, authorize).Init(e)
 

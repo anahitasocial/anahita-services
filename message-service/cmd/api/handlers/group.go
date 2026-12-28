@@ -117,7 +117,7 @@ func (env *Env) notice(ctx context.Context, chat *entities.Chat, by int64, body 
 		var sealed []byte
 		sealed, err = seal.Seal(key, chat.ID, by, body)
 		if err == nil {
-			m := &entities.Message{ChatID: chat.ID, AuthorID: by, Seal: constants.SealChat, Body: sealed}
+			m := &entities.Message{ChatID: chat.ID, AuthorID: by, Seal: constants.SealChat, Body: sealed, Lasting: true}
 			if _, err = env.Chats.AddMessage(ctx, m); err == nil {
 				_ = env.Chats.MarkRead(ctx, chat.ID, by, m.ID)
 			}

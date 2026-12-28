@@ -111,6 +111,12 @@ type ChatsInterface interface {
 	// DeleteMessage deletes a message, and makes the one before it the
 	// chat's newest.
 	DeleteMessage(ctx context.Context, m *entities.Message) error
+	// EditVanish sets a chat's timer, in seconds (roadmap row 132 of
+	// anahita-web); 0 turns it off. What was sent before keeps its time.
+	EditVanish(ctx context.Context, chatID, seconds int64) error
+	// Vanished are up to limit of the messages whose time has come by
+	// then, the first to go first: for the sweep, which deletes them.
+	Vanished(ctx context.Context, before time.Time, limit uint64) ([]*entities.Message, error)
 	// EditBody seals a message again, as it now is: the first message of
 	// a chat begun from another server, once its photos are in the chat.
 	EditBody(ctx context.Context, messageID int64, body []byte) error
@@ -278,6 +284,7 @@ const chatColumns = `
 	COALESCE(c.group_asked_by, 0),
 	c.group_asked_at,
 	c.group_keep,
+	c.vanish_after,
 	c.last_message_id,
 	c.last_message_at,
 	c.created_at`
@@ -348,7 +355,8 @@ func (r *chats) Count(ctx context.Context, personID int64, state string) (uint64
 // the requests waiting.
 const selectUnread = `
 	SELECT
-		COALESCE(SUM(m.state = ? AND c.last_message_id > m.last_read_id AND last.author_id <> m.person_id), 0),
+		COALESCE(SUM(m.state = ? AND c.last_message_id > m.last_read_id AND last.author_id <> m.person_id
+			AND (last.vanish_at IS NULL OR last.vanish_at > UTC_TIMESTAMP())), 0),
 		COALESCE(SUM(m.state = ?), 0)
 	FROM chat_followers m
 	JOIN chats c ON c.id = m.chat_id
@@ -645,9 +653,16 @@ func (r *chats) Delete(ctx context.Context, chatID int64) error {
 
 const insertMessage = `
 	INSERT INTO messages
-		(chat_id, author_id, seal, body, created_at)
+		(chat_id, author_id, seal, body, created_at, vanish_at)
 	VALUES
-		(?, ?, ?, ?, ?)`
+		(?, ?, ?, ?, ?, ?)`
+
+// selectVanishAfter is a chat's timer, read as a message is added to it.
+const selectVanishAfter = `
+	SELECT
+		vanish_after
+	FROM chats
+	WHERE id = ?`
 
 const updateLastMessage = `
 	UPDATE chats
@@ -665,7 +680,21 @@ func addMessage(ctx context.Context, db execer, m *entities.Message) (int64, err
 	if m.CreatedAt.IsZero() {
 		m.CreatedAt = time.Now().UTC()
 	}
-	result, err := db.ExecContext(ctx, insertMessage, m.ChatID, m.AuthorID, m.Seal, m.Body, m.CreatedAt)
+	// Its time to vanish, from the chat's timer now: one set or changed
+	// later changes nothing sent before. A notice lasts.
+	var vanishAt any
+	if !m.Lasting {
+		var after int64
+		err := db.QueryRowContext(ctx, selectVanishAfter, m.ChatID).Scan(&after)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return 0, err
+		}
+		if after > 0 {
+			m.VanishAt = m.CreatedAt.UTC().Add(time.Duration(after) * time.Second)
+			vanishAt = m.VanishAt
+		}
+	}
+	result, err := db.ExecContext(ctx, insertMessage, m.ChatID, m.AuthorID, m.Seal, m.Body, m.CreatedAt, vanishAt)
 	if err != nil {
 		return 0, err
 	}
@@ -707,7 +736,14 @@ const messageColumns = `
 	author_id,
 	seal,
 	body,
-	created_at`
+	created_at,
+	vanish_at`
+
+// shown leaves out the messages past their time (roadmap row 132 of
+// anahita-web): shown to nobody from then, whether or not the sweep has
+// deleted them yet.
+const shown = `
+		AND (vanish_at IS NULL OR vanish_at > UTC_TIMESTAMP())`
 
 // from is since as the database compares it: the zero time, a chat's
 // beginning, as the first moment it can hold.
@@ -723,7 +759,7 @@ const selectMessages = `
 	FROM messages
 	WHERE chat_id = ?
 		AND (? = 0 OR id < ?)
-		AND created_at >= ?
+		AND created_at >= ?` + shown + `
 		AND NOT EXISTS (
 			SELECT 1
 			FROM message_removals r
@@ -758,7 +794,7 @@ func (r *chats) MessagesFor(ctx context.Context, personID, chatID, beforeID int6
 const selectMessage = `
 	SELECT` + messageColumns + `
 	FROM messages
-	WHERE id = ?`
+	WHERE id = ?` + shown
 
 func (r *chats) Message(ctx context.Context, id int64) (*entities.Message, error) {
 	return scanMessage(r.db.QueryRowContext(ctx, selectMessage, id))
@@ -891,7 +927,7 @@ const selectMessagesIn = `
 			WHERE r.person_id = ?
 				AND r.message_id = messages.id
 		)
-		AND chat_id = ?
+		AND chat_id = ?` + shown + `
 		AND id IN (%s)`
 
 func (r *chats) MessagesIn(ctx context.Context, personID, chatID int64, ids []int64) ([]*entities.Message, error) {
@@ -1005,7 +1041,7 @@ const selectMessagesAfter = `
 	FROM messages
 	WHERE chat_id = ?
 		AND id > ?
-		AND created_at >= ?
+		AND created_at >= ?` + shown + `
 		AND NOT EXISTS (
 			SELECT 1
 			FROM message_removals r
@@ -1171,7 +1207,7 @@ func scanChat(row scanner) (*entities.Chat, error) {
 	c := &entities.Chat{}
 	var lastAt, askedAt sql.NullTime
 	err := row.Scan(&c.ID, &c.Network, &c.Direct, &c.Name, &c.AvatarFilename, &c.SealedKey, &c.KeyVersion, &c.StartedBy,
-		&c.InviteCode, &c.InviteBy, &c.GroupAskedBy, &askedAt, &c.GroupKeep,
+		&c.InviteCode, &c.InviteBy, &c.GroupAskedBy, &askedAt, &c.GroupKeep, &c.VanishAfter,
 		&c.LastMessageID, &lastAt, &c.CreatedAt)
 	if err != nil {
 		return nil, err
@@ -1183,10 +1219,12 @@ func scanChat(row scanner) (*entities.Chat, error) {
 
 func scanMessage(row scanner) (*entities.Message, error) {
 	m := &entities.Message{}
-	err := row.Scan(&m.ID, &m.ChatID, &m.AuthorID, &m.Seal, &m.Body, &m.CreatedAt)
+	var vanishAt sql.NullTime
+	err := row.Scan(&m.ID, &m.ChatID, &m.AuthorID, &m.Seal, &m.Body, &m.CreatedAt, &vanishAt)
 	if err != nil {
 		return nil, err
 	}
+	m.VanishAt = vanishAt.Time
 	return m, nil
 }
 
@@ -1204,4 +1242,43 @@ func unique(ids []int64) []int64 {
 		}
 	}
 	return out
+}
+
+const updateVanish = `
+	UPDATE chats
+	SET vanish_after = ?
+	WHERE id = ?`
+
+// EditVanish sets a chat's timer, in seconds; 0 turns it off. The
+// messages sent before keep the time they had.
+func (r *chats) EditVanish(ctx context.Context, chatID, seconds int64) error {
+	_, err := r.db.ExecContext(ctx, updateVanish, seconds, chatID)
+	return err
+}
+
+// selectVanished are the messages past their time, the first to go first.
+const selectVanished = `
+	SELECT` + messageColumns + `
+	FROM messages
+	WHERE vanish_at <= ?
+	ORDER BY vanish_at, id
+	LIMIT ?`
+
+// Vanished are up to limit of the messages whose time has come by then.
+func (r *chats) Vanished(ctx context.Context, before time.Time, limit uint64) ([]*entities.Message, error) {
+	rows, err := r.db.QueryContext(ctx, selectVanished, before.UTC(), limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	list := []*entities.Message{}
+	for rows.Next() {
+		m, err := scanMessage(rows)
+		if err != nil {
+			return nil, err
+		}
+		list = append(list, m)
+	}
+	return list, rows.Err()
 }

@@ -173,6 +173,11 @@
             "description": "When its newest message was written.",
             "format": "date-time",
             "type": "string"
+          },
+          "vanish_after": {
+            "description": "Its timer, in seconds: a message sent while it is set vanishes that long after it was sent, for everybody; 0 for off. Never on Bluesky.",
+            "format": "int64",
+            "type": "integer"
           }
         },
         "required": [
@@ -182,6 +187,7 @@
           "state",
           "role",
           "followers",
+          "vanish_after",
           "unread",
           "read_message_id",
           "created_at"
@@ -392,6 +398,16 @@
           },
           "text": {
             "description": "Its words; links in them are links, with no preview.",
+            "type": "string"
+          },
+          "vanish_after": {
+            "description": "With the notice `vanish`, the chat's timer then, in seconds; 0 for off.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "vanish_at": {
+            "description": "When it vanishes, by its chat's timer when it was sent; left out for never.",
+            "format": "date-time",
             "type": "string"
           },
           "voice_note": {
@@ -3047,6 +3063,101 @@
           "message-service"
         ],
         "x-handler": "message/cmd/api/handlers.(*ChatHandler).MarkRead",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/messages/chats/{id}/vanish": {
+      "put": {
+        "description": "Either of two in a chat of two, an admin in a larger one: `after`, in seconds, 0 (off), 86400 (a day), 604800 (a week) or 2419200 (four weeks). A message sent while it is set vanishes that long after, for everybody: shown to nobody from then, and deleted within minutes, on the fediverse too when it was written here. What was sent before keeps the time it had. A change says so in the chat, as the notice `vanish`. Never in a chat on Bluesky.\n\nWho may call it: somebody signed in, with a token that carries `messages:write`.",
+        "operationId": "putMessagesChatsByIdVanish",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "after": {
+                    "description": "In seconds: 0 (off), 86400 (a day), 604800 (a week) or 2419200 (four weeks).",
+                    "format": "int64",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "after"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message.ChatResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer is not one of its admins, in a chat of more than two"
+          },
+          "404": {
+            "description": "the viewer is not in it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "bluesky"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "vanish"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "messages:write"
+            ]
+          }
+        ],
+        "summary": "Set a chat's timer for vanishing messages",
+        "tags": [
+          "message-service"
+        ],
+        "x-handler": "message/cmd/api/handlers.(*ChatHandler).VanishEdit",
         "x-viewer": "signed_in"
       }
     },

@@ -42,6 +42,14 @@ type ChatEditRequest struct {
 	Name *string `json:"name" validate:"required"`
 }
 
+// VanishEditRequest sets a chat's timer for vanishing messages.
+type VanishEditRequest struct {
+	ID int64 `param:"id" validate:"required,numeric,min=1"`
+	// In seconds: 0 (off), 86400 (a day), 604800 (a week) or 2419200
+	// (four weeks).
+	After *int64 `json:"after" validate:"required"`
+}
+
 // FollowersAddRequest adds people to a chat, or accepts those asking to
 // join it.
 type FollowersAddRequest struct {
@@ -237,6 +245,9 @@ type ChatResponse struct {
 	Followers []*FollowerResponse `json:"followers"`
 	// Its invite link's code, for its admins, when it has one.
 	InviteCode string `json:"invite_code,omitempty"`
+	// Its timer, in seconds: a message sent while it is set vanishes that
+	// long after it was sent, for everybody; 0 for off. Never on Bluesky.
+	VanishAfter int64 `json:"vanish_after"`
 	// Where it stands in becoming a group; left out when nobody asked.
 	Group *GroupResponse `json:"group,omitempty"`
 	// Whether it has a message from somebody else the viewer has not read.
@@ -315,9 +326,15 @@ type MessageResponse struct {
 	// did it: `group_asked`, an admin asked to make it a group, with
 	// `keep`, whether its messages are kept; `group_stopped`, somebody
 	// stopped it.
-	Notice    string    `json:"notice,omitempty"`
-	Keep      bool      `json:"keep,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
+	Notice string `json:"notice,omitempty"`
+	Keep   bool   `json:"keep,omitempty"`
+	// With the notice `vanish`, the chat's timer then, in seconds; 0 for
+	// off.
+	VanishAfter int64     `json:"vanish_after,omitempty"`
+	CreatedAt   time.Time `json:"created_at"`
+	// When it vanishes, by its chat's timer when it was sent; left out for
+	// never.
+	VanishAt *time.Time `json:"vanish_at,omitempty"`
 	// The message it answers, as the viewer may still read it.
 	ReplyTo *QuoteResponse `json:"reply_to,omitempty"`
 	// Who reacted, and with what: one emoji each, the earliest first.
