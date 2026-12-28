@@ -39,11 +39,16 @@ Decided on 2026-12-27.
    recording is never in the clear outside it: ffmpeg is in its image.
 5. **One format everywhere:** what a browser records (WebM with Opus in
    Chrome and Firefox, MP4 with AAC in Safari) or another server sends is
-   made into AAC in an M4A, mono, at 32 kbit/s and 24 kHz, a
+   made into AAC in an M4A, mono, at 32 kbit/s and 44.1 kHz, a
    conversation's quality and not music's, labelled an M4A in its
    first bytes, as an audio post is (`video-service/encode`), so that
    Mastodon takes it for a sound. Its waveform, 48 bars from 0 to 255, is
-   measured as it is made, for the player.
+   measured as it is made, for the player. These are Signal's settings
+   for a voice message on Android (AAC-LC, mono, 32 kbit/s, 44.1 kHz,
+   `AudioCodec.java`); WhatsApp and Instagram do not publish theirs. On
+   2026-12-27 we tried 24 kHz against 44.1 kHz and heard no difference in a
+   voice, so we kept the common rate; and stereo at 64 kbit/s, as the post
+   composer records, which gave a voice nothing for twice the size.
 6. **Bluesky chats stay text only:** their format has no room for a sound.
 7. **The fediverse:** a voice note goes as a `Document` attachment with
    the media type `audio/mp4`, as Mastodon sends a sound, at an address

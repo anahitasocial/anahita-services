@@ -230,8 +230,9 @@ it, though it may answer another message (roadmap row 256 of anahita-web;
 `voice_note` field, up to 10 MB, and named in the message that sends it,
 `voice_note: {id}`. message-service makes every recording, WebM with Opus
 from Chrome and Firefox or MP4 with AAC from Safari, into one format: AAC
-in an M4A, mono, 32 kbit/s at 24 kHz, a conversation's quality and not
-music's, its loudness evened out. ffmpeg runs in message-service's own
+in an M4A, mono, 32 kbit/s at 44.1 kHz, as Signal makes its voice
+messages, a conversation's quality and not music's, its loudness evened
+out: our thanks to Signal, whose open code showed us these settings. ffmpeg runs in message-service's own
 image, as an unprivileged user and with none of the service's settings,
 so the recording is never in the clear outside it. One with no sound is
 refused (`voice_note_unreadable`), and so is one longer than five minutes

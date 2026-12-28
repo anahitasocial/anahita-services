@@ -35,8 +35,11 @@ var (
 // not music's (2026-12-27), and small, 1.2 MB for five minutes.
 const Bitrate = "32k"
 
-// Rate is the sample rate it is made at: plenty for a voice.
-const Rate = "24000"
+// Rate is the sample rate it is made at: Signal's, the usual rate for
+// sound, which every player and server takes as a matter of course. Tried
+// against 24 kHz on 2026-12-27: at 32 kbit/s a voice sounds the same at
+// either, so the common one.
+const Rate = "44100"
 
 // peakRate is how many samples a second the waveform is measured from.
 const peakRate = 2000

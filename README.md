@@ -101,6 +101,12 @@ checked ours against. It is open source under the AGPL-3.0, as Anahita is,
 and it is made with real care for the people who share their pictures there.
 We are grateful for it.
 
+Signal, the private messenger made by the Signal Foundation and its
+contributors, keeps its code open, and so showed us how a voice message is
+made: AAC, mono, at 32 kbit/s and 44.1 kHz, small enough to send anywhere
+and clear enough for a voice. Our voice notes are made the same way
+([Messages](docs/messages.md#what-a-message-holds)). Thank you.
+
 ## Licences
 
 | What | Licence |
