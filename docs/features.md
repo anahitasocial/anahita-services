@@ -121,6 +121,7 @@ is gathered at the end, [for planning](#not-built).
 | Emoji reactions | no | |
 | Downvotes | no | |
 | Direct messages | yes | Between people on this server, with the fediverse, as private mentions, and with Bluesky, through each person's own connected account, in chats of up to ten begun here ([Messages](messages.md)) |
+| Vanishing messages | yes | Each chat's own timer, Off, 1 day, 1 week or 4 weeks, for the messages sent after it; not in Bluesky chats ([Vanishing messages](messages.md#vanishing-messages)) |
 | Approve followers manually | yes | Follow requests |
 | Follow hashtags | yes | And locations |
 | Lists | planned | Kept for later: [Lists of profiles](plans/lists.md), shared across Anahita servers and Bluesky (row 189). Custom feeds hold up to 100 chosen profiles until then ([Custom feeds](feeds.md)) |
@@ -224,10 +225,9 @@ Every **no** and **planned** above, gathered for planning.
 **Planned,** each with its plan:
 
 1. An official mobile app, Anahita Mobile
-2. Vanishing messages: [Deleting old posts, and vanishing messages](plans/old-posts.md)
-3. Lists of profiles: [Lists](plans/lists.md)
-4. Podcast feeds: [Podcasts](plans/podcasts.md)
-5. Signing in with an organisation's accounts:
+2. Lists of profiles: [Lists](plans/lists.md)
+3. Podcast feeds: [Podcasts](plans/podcasts.md)
+4. Signing in with an organisation's accounts:
    [Signing in with an organisation's accounts](plans/organisation-sign-in.md)
 
 **Decided against, or put off, with why:**

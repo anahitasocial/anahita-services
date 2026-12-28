@@ -264,7 +264,7 @@ files stay in storage.
 ### Deleting old posts
 
 A person may choose to have their old posts deleted, under Settings › Your
-data (roadmap row 132, [the plan](plans/old-posts.md)). It is off for
+data (roadmap row 132, [the plan](plans/done/old-posts.md)). It is off for
 everybody until they turn it on, and no setting of an operator turns it on.
 
 | Choice | What it means |

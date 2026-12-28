@@ -364,7 +364,7 @@ network itself, the mesh carries this instead.
 
 A chat may have a timer: a message sent while it is set vanishes that
 long after it was sent, for everybody (roadmap row 132,
-[the plan](plans/old-posts.md#vanishing-messages)). Off for every chat
+[the plan](plans/done/old-posts.md#vanishing-messages)). Off for every chat
 until somebody in it sets it.
 
 | Timer (`after`, seconds) | A message vanishes |

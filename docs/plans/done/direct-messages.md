@@ -195,7 +195,7 @@ code and in what people read, and the people in it are its
        in a report stays, as a case outlives what it was about.
     3. **No archive:** leaving a chat takes it out of one's list.
     4. **No deletion by age yet.** When deleting old posts automatically
-       is built ([Deleting old posts](../old-posts.md)), messages join it,
+       is built ([Deleting old posts](old-posts.md)), messages join it,
        kept unless the person says otherwise.
     5. **Disappearing messages, later,** designed with deleting old posts
        (2026-12-25): the chat holds the timer, not each message;

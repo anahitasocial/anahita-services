@@ -2,11 +2,12 @@
 
 Old posts asked for on 2026-11-07, from FediDB's list of features
 ("Automatically delete old posts", answered "no" in
-[features.md](../features.md)), and planned the same day. Vanishing
+[features.md](../../features.md)), and planned the same day. Vanishing
 messages joined the row on 2026-12-27, as the direct messages plan said
-they would ([direct-messages.md](done/direct-messages.md), Part 3, item
+they would ([direct-messages.md](direct-messages.md), Part 3, item
 10.5). Its decisions settled on 2026-12-27. Old posts built in services
-and web on 2026-12-27; vanishing messages in services the same day.
+and web on 2026-12-27; vanishing messages in services and web the same
+day. Done 2026-12-27.
 
 ## Contents
 
@@ -29,7 +30,7 @@ and web on 2026-12-27; vanishing messages in services the same day.
 | 2. Old posts: services | ✅ |
 | 3. Old posts: web | ✅ |
 | 4. Vanishing messages: services | ✅ |
-| 5. Vanishing messages: web | ⬜ |
+| 5. Vanishing messages: web | ✅ |
 
 ## Why
 
@@ -46,7 +47,7 @@ expect it of messages.
    for being old unless its author, or a chat's own people, asked: old and
    useful counts as much as new, and an operator never deletes people's
    posts or messages by a setting
-   ([remote-content-limits.md](remote-content-limits.md)).
+   ([remote-content-limits.md](../remote-content-limits.md)).
 2. **A delete like any other.** Each post goes the way a person's own
    Delete takes it, so that the fediverse is sent its `Delete`, Bluesky's
    record is removed, and its files go with it. A message of ours goes the
@@ -118,7 +119,7 @@ Decided on 2026-12-27.
    server keeps what it keeps. Bluesky chats offer no timer: Bluesky has
    none, and a message there cannot be deleted for everybody.
 6. **A report's copy stays.** A case outlives what it was about, as with
-   a purged account ([direct-messages.md](done/direct-messages.md), item
+   a purged account ([direct-messages.md](direct-messages.md), item
    10.2).
 
 ## Where it runs
@@ -190,7 +191,7 @@ About three to four sessions in all.
 
 ## Documentation
 
-1. anahita-services: [features.md](../features.md) (FediDB's answer to
+1. anahita-services: [features.md](../../features.md) (FediDB's answer to
    "yes"), `docs/account-lifecycle.md` (what the sweeper does),
    `docs/messages.md` (the timer), `docs/architecture.md` (the
    account-sweeper's ten minutes, not hourly), the API reference,
