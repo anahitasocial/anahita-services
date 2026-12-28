@@ -53,6 +53,13 @@ type MessagePhotoRef struct {
 	Token string `param:"token"`
 }
 
+// MessageVoiceNoteRef names the voice note of a message sent from here.
+type MessageVoiceNoteRef struct {
+	// 32 random bytes, in hex, made for the voice note the first time its
+	// message went to other servers.
+	Token string `param:"token"`
+}
+
 // LookupRequest asks for somebody on another server.
 type LookupRequest struct {
 	// Their handle (`@alice@social.example`) or the address of their

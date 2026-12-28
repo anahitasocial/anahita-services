@@ -59,6 +59,12 @@ func (m *MessageSource) ChatPhoto(personID, chatID, photoID int64) ([]byte, stri
 	return m.Calls.ChatPhoto(ctx, m.Host, personID, chatID, photoID)
 }
 
+func (m *MessageSource) ChatVoiceNote(personID, chatID, voiceNoteID int64) ([]byte, string, error) {
+	ctx, cancel := m.context()
+	defer cancel()
+	return m.Calls.ChatVoiceNote(ctx, m.Host, personID, chatID, voiceNoteID)
+}
+
 func (m *MessageSource) Nodes(personID int64, ids []int64) (map[int64]*entities.AnahitaNode, error) {
 	nodes, err := m.Graph.BatchRead(&services.GraphNodeBatchReadRequest{IDs: ids, Viewer: as(personID), AccessCheck: true})
 	if err != nil {

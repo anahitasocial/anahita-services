@@ -169,6 +169,9 @@ const (
 	// Photos added, a minute: as many as messages.
 	PhotosPerMinute = 30
 	RateLimitPhotos = "message_photos"
+	// Voice notes added, a minute (anahita-web row 256).
+	VoiceNotesPerMinute = 10
+	RateLimitVoiceNotes = "message_voice_notes"
 
 	ChatsWindow    = time.Hour
 	MessagesWindow = time.Minute
@@ -201,6 +204,25 @@ const (
 	PhotoUnsentFor = 24 * time.Hour
 	// How often what is no longer anybody's is swept.
 	PhotoSweepEvery = 10 * time.Minute
+)
+
+// Voice notes in messages (anahita-web roadmap row 256;
+// plans/voice-notes.md): one M4A each, sealed with the chat's key before it
+// is stored, swept with the photos.
+const (
+	// Its folder: assets/v1/message-service/voice-notes/{chat id}/, sealed
+	// as the photos' is (file-grpc-service, SealedVoiceNotesPrefix).
+	VoiceNoteFolder = "assets/v1/message-service/voice-notes/%d/"
+	// The longest voice note, in seconds; a second more is let by, for
+	// how a recording ends.
+	VoiceNoteMaxSeconds = 300
+	// The largest recording taken: what the gateway takes, and twice what a
+	// browser records in five minutes.
+	VoiceNoteMaxBytes = 10 * 1024 * 1024
+	// What it is once opened.
+	VoiceNoteMimetype = "audio/mp4"
+	// How many bars its waveform has.
+	VoiceNotePeaks = 48
 )
 
 // PhotoSize is one size a photo in a message is stored in: its longest

@@ -83,10 +83,17 @@ const (
 	// its largest size, for the download, by the same rules as the
 	// messages (anahita-web row 250).
 	ChatPhotoPath = "/internal/chat-photo"
+	// ChatVoiceNotePath is the voice note of a message in one of them,
+	// opened, for the download, by the same rules (anahita-web row 256).
+	ChatVoiceNotePath = "/internal/chat-voice-note"
 	// MessagePhotoPath is message-service's too: a photo of a message sent
 	// to other servers, opened, at its largest size, by the token in its
 	// address there, while its message is (anahita-web row 250).
 	MessagePhotoPath = "/internal/message-photo"
+	// MessageVoiceNotePath is message-service's too: the voice note of a
+	// message sent to other servers, opened, by the token in its address
+	// there, while its message is (anahita-web row 256).
+	MessageVoiceNotePath = "/internal/message-voice-note"
 	// FederatingPath is activitypub-service's: which of some people here
 	// have turned on the fediverse, and so may be in a chat with somebody
 	// on another server (anahita-web row 123, phase 2).
@@ -282,16 +289,25 @@ type RemoteReaction struct {
 // answers, the chat's message before it, by which it is threaded, and its
 // photos.
 type OutgoingMessage struct {
-	ID        int64           `json:"id"`
-	ChatID    int64           `json:"chat_id"`
-	AuthorID  int64           `json:"author_id"`
-	Text      string          `json:"text"`
-	PostID    int64           `json:"post_id,omitempty"`
-	People    []int64         `json:"people"`
-	ReplyTo   int64           `json:"reply_to,omitempty"`
-	Previous  int64           `json:"previous,omitempty"`
-	Photos    []OutgoingPhoto `json:"photos,omitempty"`
-	CreatedAt time.Time       `json:"created_at"`
+	ID       int64           `json:"id"`
+	ChatID   int64           `json:"chat_id"`
+	AuthorID int64           `json:"author_id"`
+	Text     string          `json:"text"`
+	PostID   int64           `json:"post_id,omitempty"`
+	People   []int64         `json:"people"`
+	ReplyTo  int64           `json:"reply_to,omitempty"`
+	Previous int64           `json:"previous,omitempty"`
+	Photos   []OutgoingPhoto `json:"photos,omitempty"`
+	// Its voice note, if it is one (anahita-web row 256).
+	VoiceNote *OutgoingVoiceNote `json:"voice_note,omitempty"`
+	CreatedAt time.Time          `json:"created_at"`
+}
+
+// OutgoingVoiceNote is the voice note of a message to send: the token other
+// servers fetch it by (MessageVoiceNotePath), and its length in seconds.
+type OutgoingVoiceNote struct {
+	Token    string  `json:"token"`
+	Duration float64 `json:"duration"`
 }
 
 // OutgoingPhoto is a photo of a message to send: the token other servers
@@ -320,7 +336,24 @@ type RemoteMessage struct {
 	Text     string        `json:"text"`
 	Limited  bool          `json:"limited,omitempty"`
 	Photos   []RemotePhoto `json:"photos,omitempty"`
+	// The sound that came with it, fetched by activitypub-service, for
+	// message-service to make into a voice note (anahita-web row 256).
+	VoiceNote *RemoteVoiceNote `json:"voice_note,omitempty"`
 }
+
+// RemoteVoiceNote is a sound that came with a message from another server:
+// its bytes, as its server sent them, up to VoiceNoteMaxBytes.
+type RemoteVoiceNote struct {
+	Content []byte `json:"content"`
+	// The line the message's words end with when it cannot be made into a
+	// voice note, too long or no sound: the 📎 line, with the note's
+	// address, as for anything else not kept.
+	Unmade string `json:"unmade,omitempty"`
+}
+
+// VoiceNoteMaxBytes is the largest sound fetched with a message from
+// another server: a voice note's largest recording.
+const VoiceNoteMaxBytes = 10 << 20
 
 // RemotePhoto is a picture that came with a message from another server,
 // fetched and checked by activitypub-service, no larger than a photo's
@@ -331,7 +364,7 @@ type RemotePhoto struct {
 }
 
 // RemoteMessageMaxBytes is the most a RemoteMessage may be: four photos
-// at their largest, written out as JSON writes bytes.
+// at their largest and a sound, written out as JSON writes bytes.
 const RemoteMessageMaxBytes = 64 << 20
 
 // ReceivedMessage is the answer: the message added, and its chat.
@@ -387,6 +420,26 @@ type ExcerptMessage struct {
 	// the reporter picked are copied, each in its medium size, sealed, to
 	// Path; the others' are counted, with no Path.
 	Photos []ExcerptPhoto `json:"photos,omitempty"`
+	// Its voice note (anahita-web row 256). In a report, that of a
+	// message the reporter picked is copied, sealed, to its Path, as a
+	// photo is.
+	VoiceNote *ExcerptVoiceNote `json:"voice_note,omitempty"`
+}
+
+// ExcerptVoiceNote is the voice note of a message given to another
+// service.
+type ExcerptVoiceNote struct {
+	// Its id in message-service: in a download, what ChatVoiceNote reads
+	// it by.
+	ID int64 `json:"id,omitempty"`
+	// How long it plays, in whole seconds, and its waveform, as a
+	// message's.
+	Duration int   `json:"duration"`
+	Peaks    []int `json:"peaks,omitempty"`
+	// Where its copy is, sealed with Key under ReportedPhotosPrefix, as
+	// ExcerptPhoto's; "" when it was not copied.
+	Path string `json:"path,omitempty"`
+	Key  string `json:"key,omitempty"`
 }
 
 // ReportedPhotosPrefix is where the copies of the photos in a report are
@@ -863,6 +916,18 @@ func (c *Client) ChatPhoto(ctx context.Context, host string, personID, chatID, p
 	return c.photo(ctx, host, ChatPhotoPath, query)
 }
 
+// ChatVoiceNote asks message-service, at host, for the voice note of a
+// message in a chat a person is in, for their download, by the rules
+// ChatPhoto keeps. ErrNotFound when it is not theirs to have.
+func (c *Client) ChatVoiceNote(ctx context.Context, host string, personID, chatID, voiceNoteID int64) ([]byte, string, error) {
+	query := url.Values{
+		"person_id":     {fmt.Sprint(personID)},
+		"chat_id":       {fmt.Sprint(chatID)},
+		"voice_note_id": {fmt.Sprint(voiceNoteID)},
+	}
+	return c.photo(ctx, host, ChatVoiceNotePath, query)
+}
+
 // MessagePhoto asks message-service, at host, for the photo of a message
 // sent to other servers that this token names, opened, at its largest
 // size, with what it is: ErrNotFound when there is none, or its message
@@ -871,7 +936,14 @@ func (c *Client) MessagePhoto(ctx context.Context, host, token string) ([]byte, 
 	return c.photo(ctx, host, MessagePhotoPath, url.Values{"token": {token}})
 }
 
-// photo reads a photo message-service answers with.
+// MessageVoiceNote asks message-service, at host, for the voice note of a
+// message sent to other servers that this token names, opened, with what
+// it is: ErrNotFound when there is none, or its message is gone.
+func (c *Client) MessageVoiceNote(ctx context.Context, host, token string) ([]byte, string, error) {
+	return c.photo(ctx, host, MessageVoiceNotePath, url.Values{"token": {token}})
+}
+
+// photo reads a photo, or a voice note, message-service answers with.
 func (c *Client) photo(ctx context.Context, host, path string, query url.Values) ([]byte, string, error) {
 	address := fmt.Sprintf("%s://%s:%s%s?%s", c.scheme, host, c.port, path, query.Encode())
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
@@ -890,7 +962,8 @@ func (c *Client) photo(ctx context.Context, host, path string, query url.Values)
 	default:
 		return nil, "", fmt.Errorf("%w: %s", ErrFailed, res.Status)
 	}
-	// A photo's largest size is under 4 MB, as the file service keeps it.
+	// A photo's largest size, and a voice note, are under 4 MB, as the
+	// file service keeps them.
 	content, err := io.ReadAll(io.LimitReader(res.Body, 8<<20))
 	if err != nil {
 		return nil, "", fmt.Errorf("%w: %v", ErrFailed, err)

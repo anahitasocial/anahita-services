@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log"
+	"math"
 	"net/http"
 	"sort"
 	"strconv"
@@ -32,10 +33,12 @@ func (h *InternalHandler) Routes() http.Handler {
 	mux.HandleFunc("GET "+servicecalls.ChatsPath, h.chats)
 	mux.HandleFunc("GET "+servicecalls.ChatMessagesPath, h.chatMessages)
 	mux.HandleFunc("GET "+servicecalls.ChatPhotoPath, h.chatPhoto)
+	mux.HandleFunc("GET "+servicecalls.ChatVoiceNotePath, h.chatVoiceNote)
 	// activitypub-service's, for messages with the fediverse.
 	mux.HandleFunc("GET "+servicecalls.OutgoingMessagesPath, h.outgoing)
 	mux.HandleFunc("POST "+servicecalls.RemoteMessagesPath, h.remoteAdd)
 	mux.HandleFunc("GET "+servicecalls.MessagePhotoPath, h.messagePhoto)
+	mux.HandleFunc("GET "+servicecalls.MessageVoiceNotePath, h.messageVoiceNote)
 	mux.HandleFunc("DELETE "+servicecalls.RemoteMessagesPath, h.remoteDelete)
 	mux.HandleFunc("GET "+servicecalls.OutgoingReactionsPath, h.outgoingReaction)
 	mux.HandleFunc("POST "+servicecalls.RemoteReactionsPath, h.remoteReactionAdd)
@@ -151,15 +154,21 @@ func (h *InternalHandler) chatMessages(w http.ResponseWriter, r *http.Request) {
 	}
 	// Their photos, by id, to be read one at a time (chatPhoto).
 	h.withPhotos(ctx, c, opened)
+	h.withVoiceNotes(ctx, c, opened)
 	photos := map[int64][]servicecalls.ExcerptPhoto{}
+	sounds := map[int64]*servicecalls.ExcerptVoiceNote{}
 	for _, r := range opened {
 		for _, p := range r.Photos {
 			photos[r.ID] = append(photos[r.ID], servicecalls.ExcerptPhoto{
 				ID: p.ID, Width: p.Width, Height: p.Height, Description: p.Description})
 		}
+		if r.VoiceNote != nil {
+			sounds[r.ID] = &servicecalls.ExcerptVoiceNote{ID: r.VoiceNote.ID, Duration: int(math.Round(r.VoiceNote.Duration))}
+		}
 	}
 	for i := range answer {
 		answer[i].Photos = photos[answer[i].ID]
+		answer[i].VoiceNote = sounds[answer[i].ID]
 	}
 	servicecalls.AnswerJSON(w, answer)
 }
@@ -188,22 +197,9 @@ func (h *InternalHandler) chatPhoto(w http.ResponseWriter, r *http.Request) {
 		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
 		return
 	}
-	m, err := h.Chats.Message(ctx, p.MessageID)
-	if err != nil {
-		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+	if status := h.inDownload(ctx, p.MessageID, person); status != http.StatusOK {
+		servicecalls.Answer(w, status, 0, downloadRefusal(status))
 		return
-	}
-	if m.AuthorID != person.ID {
-		allowed, err := h.Settings.InDownloads(ctx, []int64{m.AuthorID})
-		if err != nil {
-			log.Println(err)
-			servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
-			return
-		}
-		if !allowed[m.AuthorID] {
-			servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
-			return
-		}
 	}
 	plain, err := h.openPhoto(c, p, constants.PhotoLargest)
 	if err != nil {
@@ -214,6 +210,73 @@ func (h *InternalHandler) chatPhoto(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", p.Mimetype)
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(plain)
+}
+
+// chatVoiceNote answers the voice note of a message, opened, for a
+// person's download, by the rules chatPhoto keeps.
+//
+//	200  the voice note, an M4A
+//	404  not theirs to have
+func (h *InternalHandler) chatVoiceNote(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	person := &an_entities.Viewer{ID: number(r, "person_id")}
+	if person.ID == 0 {
+		servicecalls.Answer(w, http.StatusBadRequest, 0, "malformed")
+		return
+	}
+	c, follower, _ := h.chat(ctx, number(r, "chat_id"), person)
+	if c == nil || follower.State != constants.StateAccepted {
+		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+		return
+	}
+	v, err := h.VoiceNotes.Read(ctx, number(r, "voice_note_id"))
+	if err != nil || v.ChatID != c.ID || v.MessageID == 0 || !h.mayRead(ctx, c, v.MessageID, v.AddedBy, person) {
+		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+		return
+	}
+	if status := h.inDownload(ctx, v.MessageID, person); status != http.StatusOK {
+		servicecalls.Answer(w, status, 0, downloadRefusal(status))
+		return
+	}
+	plain, err := h.openVoiceNote(c, v)
+	if err != nil {
+		log.Println(err)
+		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+		return
+	}
+	w.Header().Set("Content-Type", constants.VoiceNoteMimetype)
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(plain)
+}
+
+// inDownload says whether what a message holds may go in a person's
+// download: theirs, or of somebody who lets theirs go in other people's.
+// 200 when it may, 404 when not.
+func (h *InternalHandler) inDownload(ctx context.Context, messageID int64, person *an_entities.Viewer) int {
+	m, err := h.Chats.Message(ctx, messageID)
+	if err != nil {
+		return http.StatusNotFound
+	}
+	if m.AuthorID == person.ID {
+		return http.StatusOK
+	}
+	allowed, err := h.Settings.InDownloads(ctx, []int64{m.AuthorID})
+	if err != nil {
+		log.Println(err)
+		return http.StatusInternalServerError
+	}
+	if !allowed[m.AuthorID] {
+		return http.StatusNotFound
+	}
+	return http.StatusOK
+}
+
+// downloadRefusal is the reason inDownload's status is given with.
+func downloadRefusal(status int) string {
+	if status == http.StatusNotFound {
+		return "not_found"
+	}
+	return "failed"
 }
 
 // reported answers the messages a person picked to report, up to
@@ -341,6 +404,13 @@ func (h *InternalHandler) excerpt(ctx context.Context, asked servicecalls.Messag
 			return none, http.StatusInternalServerError, "failed"
 		}
 		item.Photos = photos
+		sound, err := copies.voiceNote(ctx, m.ID, opened.VoiceNote, picked[m.ID])
+		if err != nil {
+			log.Println(err)
+			copies.undo()
+			return none, http.StatusInternalServerError, "failed"
+		}
+		item.VoiceNote = sound
 		excerpt.Messages = append(excerpt.Messages, item)
 	}
 	return excerpt, http.StatusOK, ""

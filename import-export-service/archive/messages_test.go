@@ -36,6 +36,8 @@ func (fakeMessages) ChatMessages(personID, chatID, afterID int64) ([]servicecall
 		{ID: 2, AuthorID: 20, Withheld: true, CreatedAt: at},
 		{ID: 3, AuthorID: 20, Withheld: true, CreatedAt: at},
 		{ID: 4, AuthorID: 5, PostID: 99, CreatedAt: at},
+		{ID: 5, AuthorID: 5, CreatedAt: at, VoiceNote: &servicecalls.ExcerptVoiceNote{ID: 3, Duration: 12}},
+		{ID: 6, AuthorID: 5, CreatedAt: at, VoiceNote: &servicecalls.ExcerptVoiceNote{ID: 4, Duration: 2}},
 	}, nil
 }
 
@@ -46,6 +48,14 @@ func (fakeMessages) ChatPhoto(personID, chatID, photoID int64) ([]byte, string, 
 		return []byte("\xff\xd8 the galley"), "image/jpeg", nil
 	case 8:
 		return []byte("\x89PNG a chart"), "image/png", nil
+	}
+	return nil, "", servicecalls.ErrNotFound
+}
+
+// ChatVoiceNote: 3 one to have, 4 one message-service could not give.
+func (fakeMessages) ChatVoiceNote(personID, chatID, voiceNoteID int64) ([]byte, string, error) {
+	if voiceNoteID == 3 {
+		return []byte("....ftypM4A from Ceres"), "audio/mp4", nil
 	}
 	return nil, "", servicecalls.ErrNotFound
 }
@@ -83,11 +93,11 @@ func TestADownloadHoldsChatsWithOthersLeftOut(t *testing.T) {
 		entries[f.Name] = out.String()
 	}
 
-	if summary.Messages != 4 {
+	if summary.Messages != 6 {
 		t.Errorf("%d messages", summary.Messages)
 	}
 	lines := strings.Split(strings.TrimSpace(entries["data/messages.ndjson"]), "\n")
-	if len(lines) != 4 {
+	if len(lines) != 6 {
 		t.Fatalf("messages.ndjson: %q", entries["data/messages.ndjson"])
 	}
 	var withheld Message
@@ -128,7 +138,7 @@ func TestADownloadHoldsChatsWithOthersLeftOut(t *testing.T) {
 	if entries["media/messages/1/1_1.jpg"] != "\xff\xd8 the galley" || entries["media/messages/1/1_2.png"] != "\x89PNG a chart" {
 		t.Errorf("the photos: %q, %q", entries["media/messages/1/1_1.jpg"], entries["media/messages/1/1_2.png"])
 	}
-	if _, ok := entries["media/messages/1/1_3.jpg"]; ok || summary.Missing != 1 {
+	if _, ok := entries["media/messages/1/1_3.jpg"]; ok || summary.Missing != 2 {
 		t.Errorf("the photo not had: %d missing", summary.Missing)
 	}
 	var first Message
@@ -142,6 +152,24 @@ func TestADownloadHoldsChatsWithOthersLeftOut(t *testing.T) {
 	}
 	if !strings.Contains(entries["README.txt"], "media/messages/") {
 		t.Error("README.txt does not name the photos")
+	}
+
+	// Her voice notes, an M4A beside the message, played on the page; one
+	// that could not be had left out of the message, and counted above.
+	if entries["media/messages/1/5.m4a"] != "....ftypM4A from Ceres" {
+		t.Errorf("the voice note: %q", entries["media/messages/1/5.m4a"])
+	}
+	var sound, lost Message
+	_ = json.Unmarshal([]byte(lines[4]), &sound)
+	_ = json.Unmarshal([]byte(lines[5]), &lost)
+	if sound.VoiceNote == nil || sound.VoiceNote.Path != "media/messages/1/5.m4a" || sound.VoiceNote.Duration != 12 || lost.VoiceNote != nil {
+		t.Errorf("the messages' voice notes: %+v, %+v", sound.VoiceNote, lost.VoiceNote)
+	}
+	if _, ok := entries["media/messages/1/6.m4a"]; ok {
+		t.Error("a voice note not had is in the archive")
+	}
+	if !strings.Contains(page, `<audio src="media/messages/1/5.m4a" controls`) {
+		t.Error("the page does not play the voice note")
 	}
 }
 

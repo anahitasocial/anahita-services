@@ -97,7 +97,7 @@ func TestSealedFilesAreStoredOnlyInTheirOwnPlace(t *testing.T) {
 	storage := &Storage{config: config.Storage{AllowedTypes: config.DefaultAllowedTypes}}
 	sealed := []byte("\x8a\x1f sealed bytes <script>alert(1)</script>")
 
-	for _, path := range []string{SealedPrefix + "7/abc_medium.sealed", ReportedPrefix + "9f3a/12_0.sealed"} {
+	for _, path := range []string{SealedPrefix + "7/abc_medium.sealed", SealedVoiceNotesPrefix + "7/abc.sealed", ReportedPrefix + "9f3a/12_0.sealed"} {
 		if got, err := storage.typeFor(path, sealed); err != nil || got != rawContentType {
 			t.Errorf("%s: %q, %v; want %q", path, got, err, rawContentType)
 		}

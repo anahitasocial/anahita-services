@@ -112,6 +112,28 @@ type MessageFields struct {
 	// writer with POST /messages/chats/{id}/photos and not yet sent. A
 	// message may be photos alone. Not in a chat's first message.
 	Photos []PhotoField `json:"photos" validate:"omitempty"`
+	// Its voice note, added to the chat by the writer with POST
+	// /messages/chats/{id}/voice-notes and not yet sent: a message with
+	// one has no words, photos or post. Not in a chat's first message.
+	VoiceNote *VoiceNoteField `json:"voice_note" validate:"omitempty"`
+}
+
+// VoiceNoteField is the voice note a message sends.
+type VoiceNoteField struct {
+	ID int64 `json:"id" validate:"required,numeric,min=1"`
+}
+
+// VoiceNoteResponse is a voice note in a message.
+type VoiceNoteResponse struct {
+	ID int64 `json:"id"`
+	// Its length, in seconds.
+	Duration float64 `json:"duration,omitempty"`
+	// Its waveform: 48 numbers from 0 to 255, the loudest at 255.
+	Peaks []int `json:"peaks,omitempty"`
+	// Its address at message-service, which opens it, an M4A, for whoever
+	// may read its message, a part of it when asked (Range). Read with the
+	// viewer's own sign-in.
+	URL string `json:"url,omitempty"`
 }
 
 // PhotoField is a photo a message sends, and what it shows, in words.
@@ -303,6 +325,9 @@ type MessageResponse struct {
 	// Its photos, in order. In a chat's newest message, in the list of
 	// chats, by id alone.
 	Photos []PhotoResponse `json:"photos,omitempty"`
+	// Its voice note. In a chat's newest message, in the list of chats, by
+	// id alone.
+	VoiceNote *VoiceNoteResponse `json:"voice_note,omitempty"`
 	// The language its words are in, as a language tag without a region,
 	// where the server can tell for sure and translates from it: somebody
 	// else's message alone. An app offers Translate under one in another
@@ -321,8 +346,10 @@ type QuoteResponse struct {
 	// Whether it shares a post.
 	Post bool `json:"post,omitempty"`
 	// How many photos it has.
-	Photos int  `json:"photos,omitempty"`
-	Gone   bool `json:"gone,omitempty"`
+	Photos int `json:"photos,omitempty"`
+	// Whether it is a voice note.
+	VoiceNote bool `json:"voice_note,omitempty"`
+	Gone      bool `json:"gone,omitempty"`
 }
 
 // ReactionResponse is somebody's reaction to a message.

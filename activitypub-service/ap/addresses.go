@@ -130,6 +130,12 @@ func (a Addresses) MessagePhoto(token string) string {
 	return a.Site.API("/ap/message-photos/" + token)
 }
 
+// MessageVoiceNote is the voice note of a message sent from here, by its
+// token, as MessagePhoto is a photo (anahita-web roadmap row 256).
+func (a Addresses) MessageVoiceNote(token string) string {
+	return a.Site.API("/ap/message-voice-notes/" + token)
+}
+
 // Key is the name of a person's signing key: their address, and which key.
 func (a Addresses) Key(uuid string) string { return a.Actor(uuid) + "#main-key" }
 

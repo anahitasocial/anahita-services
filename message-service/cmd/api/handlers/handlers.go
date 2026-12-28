@@ -35,6 +35,8 @@ type Env struct {
 	Settings repositories.SettingsInterface
 	// The photos in messages (photos.go).
 	Photos repositories.PhotosInterface
+	// The voice notes in messages (anahita-web row 256).
+	VoiceNotes repositories.VoiceNotesInterface
 	// The API's own address, which a photo's sizes are read at
 	// (site.Addresses.APIURL); "" in a test.
 	API string
@@ -64,11 +66,12 @@ type Env struct {
 }
 
 type Handlers struct {
-	Chat     *ChatHandler
-	Message  *MessageHandler
-	Reaction *ReactionHandler
-	Photo    *PhotoHandler
-	Settings *SettingsHandler
+	Chat      *ChatHandler
+	Message   *MessageHandler
+	Reaction  *ReactionHandler
+	Photo     *PhotoHandler
+	VoiceNote *VoiceNoteHandler
+	Settings  *SettingsHandler
 	// Whether the viewer may write to somebody.
 	Person *PersonHandler
 	// What the installation's own services ask, on servicecalls.Port.
@@ -79,14 +82,15 @@ type Handlers struct {
 
 func NewHandlers(env *Env) *Handlers {
 	return &Handlers{
-		Chat:     &ChatHandler{Env: env},
-		Message:  &MessageHandler{Env: env},
-		Reaction: &ReactionHandler{Env: env},
-		Photo:    &PhotoHandler{Env: env},
-		Settings: &SettingsHandler{Env: env},
-		Person:   &PersonHandler{Env: env},
-		Internal: &InternalHandler{Env: env},
-		Events:   &EventsHandler{Env: env},
+		Chat:      &ChatHandler{Env: env},
+		Message:   &MessageHandler{Env: env},
+		Reaction:  &ReactionHandler{Env: env},
+		Photo:     &PhotoHandler{Env: env},
+		VoiceNote: &VoiceNoteHandler{Env: env},
+		Settings:  &SettingsHandler{Env: env},
+		Person:    &PersonHandler{Env: env},
+		Internal:  &InternalHandler{Env: env},
+		Events:    &EventsHandler{Env: env},
 	}
 }
 
@@ -167,11 +171,12 @@ func (env *Env) limited(scope string, viewer *an_entities.Viewer, limit ratelimi
 
 // body checks and reads what a message says: its words, and the post it
 // shares, which the viewer must be able to see. "" and nil, or a refusal.
-// Its photos are checked apart (photosFor), for they are the chat's; here
-// only whether it has any, for then it needs no words.
+// Its photos and voice note are checked apart (photosFor, voiceNoteFor),
+// for they are the chat's; here only whether it has any, for then it needs
+// no words.
 func (env *Env) body(fields MessageFields, viewer *an_entities.Viewer) (entities.Body, string) {
 	length := utf8.RuneCountInString(fields.Text)
-	if length > constants.MaxLength || (length == 0 && fields.Post == nil && len(fields.Photos) == 0) {
+	if length > constants.MaxLength || (length == 0 && fields.Post == nil && len(fields.Photos) == 0 && fields.VoiceNote == nil) {
 		return entities.Body{}, RefusedLength
 	}
 	body := entities.Body{Text: fields.Text}
@@ -300,6 +305,7 @@ func (env *Env) open(c *entities.Chat, m *entities.Message) *MessageResponse {
 		CreatedAt: m.CreatedAt,
 		ReplyTo:   replyOf(body),
 		Photos:    photoRefs(body),
+		VoiceNote: voiceNoteRef(body),
 	}
 }
 

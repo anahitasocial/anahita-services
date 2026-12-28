@@ -156,6 +156,18 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusOK, []byte{}, "the photo: a JPEG, or a PNG with something see-through").
 		Refuses(http.StatusNotFound, "there is no such case, report, message or copied photo")
 
+	reports.GET("/cases/:id/reports/:report_id/messages/:message_id/voice-note", r.handler.Cases.VoiceNoteRead).
+		Summary("A voice note in a reported message").
+		Describe("The copy a report keeps of the voice note in a message its reporter picked, "+
+			"opened: there as long as the report is, whatever became of the message "+
+			"(anahita-web row 256). Not kept by the browser.").
+		Viewer(apidoc.Admin).
+		Scope(readCases).
+		Takes(&handlers.ReportedVoiceNoteRead{}).
+		Media("audio/mp4").
+		Sends(http.StatusOK, []byte{}, "the voice note: an M4A").
+		Refuses(http.StatusNotFound, "there is no such case, report, message or copied voice note")
+
 	reports.POST("/cases/:id/resolve", r.handler.Cases.Resolve).
 		Summary("Decide a case").
 		Viewer(apidoc.Admin).

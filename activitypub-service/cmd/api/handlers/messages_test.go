@@ -83,6 +83,8 @@ type fakeMessageCalls struct {
 	// The photos of messages sent from here, by token
 	// (messages_photos_test.go).
 	photos map[string][]byte
+	// The voice notes of messages sent from here, by token.
+	voiceNotes map[string][]byte
 }
 
 func (f *fakeMessageCalls) OutgoingMessage(_ context.Context, _ string, id int64) (servicecalls.OutgoingMessage, error) {
@@ -109,6 +111,13 @@ func (f *fakeMessageCalls) MessagePhoto(_ context.Context, _, token string) ([]b
 		return nil, "", servicecalls.ErrNotFound
 	}
 	return photo, "image/jpeg", nil
+}
+func (f *fakeMessageCalls) MessageVoiceNote(_ context.Context, _, token string) ([]byte, string, error) {
+	sound, ok := f.voiceNotes[token]
+	if !ok {
+		return nil, "", servicecalls.ErrNotFound
+	}
+	return sound, "audio/mp4", nil
 }
 
 type messagesWorld struct {

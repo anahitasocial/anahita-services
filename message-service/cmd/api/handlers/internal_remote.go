@@ -71,6 +71,11 @@ func (h *InternalHandler) outgoing(w http.ResponseWriter, r *http.Request) {
 		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
 		return
 	}
+	if message.VoiceNote, err = h.outgoingVoiceNote(ctx, chat, m, opened.VoiceNote); err != nil {
+		log.Println(err)
+		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
+		return
+	}
 	for _, f := range chat.Followers {
 		if f.PersonID != m.AuthorID && (f.State == constants.StateAccepted || f.State == constants.StateRequest) {
 			message.People = append(message.People, f.PersonID)
@@ -100,7 +105,7 @@ func (h *InternalHandler) remoteAdd(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	text := cutRunes(strings.TrimSpace(message.Text), constants.MaxRemoteLength)
-	if text == "" && len(message.Photos) == 0 {
+	if text == "" && len(message.Photos) == 0 && message.VoiceNote == nil {
 		servicecalls.Answer(w, http.StatusBadRequest, 0, "empty")
 		return
 	}
@@ -128,7 +133,7 @@ func (h *InternalHandler) remoteAdd(w http.ResponseWriter, r *http.Request) {
 			servicecalls.Answer(w, status, 0, http.StatusText(status))
 			return
 		}
-		h.photosOfFirst(ctx, received, author.ID, text, message.Photos)
+		h.photosOfFirst(ctx, received, author.ID, text, message.Photos, message.VoiceNote)
 		servicecalls.AnswerJSON(w, received)
 		return
 	}
@@ -179,11 +184,16 @@ func (h *InternalHandler) remoteAdd(w http.ResponseWriter, r *http.Request) {
 		servicecalls.Answer(w, status, 0, "failed")
 		return
 	}
-	if text == "" && len(kept) == 0 {
+	voiceNote := h.remoteVoiceNote(ctx, chat, author.ID, message.VoiceNote)
+	text = unmade(text, message.VoiceNote, voiceNote)
+	if text == "" && len(kept) == 0 && voiceNote == nil {
 		servicecalls.Answer(w, http.StatusBadRequest, 0, "empty")
 		return
 	}
 	body := entities.Body{Text: text, Photos: refs}
+	if voiceNote != nil {
+		body.VoiceNote = voiceNote.ID
+	}
 	if message.ReplyTo > 0 {
 		if replied, err := h.Chats.Message(ctx, message.ReplyTo); err == nil && replied.ChatID == chat.ID {
 			body.ReplyTo = replied.ID
@@ -193,12 +203,18 @@ func (h *InternalHandler) remoteAdd(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		log.Println(err)
 		h.forgetPhotos(kept)
+		h.forgetVoiceNote(voiceNote)
 		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
 		return
 	}
-	if err := h.attachRemotePhotos(ctx, chat, author.ID, id, kept, nil); err != nil {
+	err = h.attachRemotePhotos(ctx, chat, author.ID, id, kept, nil)
+	if err == nil && voiceNote != nil {
+		err = h.VoiceNotes.Attach(ctx, chat.ID, author.ID, id, voiceNote.ID)
+	}
+	if err != nil {
 		log.Println(err)
 		h.forgetPhotos(kept)
+		h.forgetVoiceNote(voiceNote)
 		if m, err := h.Chats.Message(ctx, id); err == nil {
 			_ = h.Chats.DeleteMessage(ctx, m)
 		}
@@ -208,11 +224,20 @@ func (h *InternalHandler) remoteAdd(w http.ResponseWriter, r *http.Request) {
 	servicecalls.AnswerJSON(w, servicecalls.ReceivedMessage{ID: id, ChatID: chat.ID})
 }
 
-// photosOfFirst puts the photos of a message that began a chat in it, once
-// the chat is there: its words stay if they cannot be.
+// unmade is a message's words, with the line its sender's server gave for
+// a sound that could not be made into a voice note after them.
+func unmade(text string, sound *servicecalls.RemoteVoiceNote, made *entities.VoiceNote) string {
+	if sound == nil || made != nil || sound.Unmade == "" {
+		return text
+	}
+	return cutRunes(strings.TrimSpace(text+"\n\n"+sound.Unmade), constants.MaxRemoteLength)
+}
+
+// photosOfFirst puts the photos and the voice note of a message that began
+// a chat in it, once the chat is there: its words stay if they cannot be.
 func (h *InternalHandler) photosOfFirst(ctx context.Context, received servicecalls.ReceivedMessage, authorID int64,
-	text string, photos []servicecalls.RemotePhoto) {
-	if len(photos) == 0 {
+	text string, photos []servicecalls.RemotePhoto, sound *servicecalls.RemoteVoiceNote) {
+	if len(photos) == 0 && sound == nil {
 		return
 	}
 	chat, err := h.Chats.Read(ctx, received.ChatID)
@@ -225,9 +250,27 @@ func (h *InternalHandler) photosOfFirst(ctx context.Context, received servicecal
 		log.Printf("chat %d: the photos of its first message not kept: %d", chat.ID, status)
 		return
 	}
-	if err := h.attachRemotePhotos(ctx, chat, authorID, received.ID, kept, &entities.Body{Text: text, Photos: refs}); err != nil {
-		log.Printf("chat %d: the photos of its first message not kept: %v", chat.ID, err)
+	voiceNote := h.remoteVoiceNote(ctx, chat, authorID, sound)
+	whole := unmade(text, sound, voiceNote)
+	if len(kept) == 0 && voiceNote == nil && whole == text {
+		return
+	}
+	text = whole
+	body := entities.Body{Text: text, Photos: refs}
+	if voiceNote != nil {
+		body.VoiceNote = voiceNote.ID
+	}
+	err = h.resealFirst(ctx, chat, authorID, received.ID, body)
+	if err == nil {
+		err = h.attachRemotePhotos(ctx, chat, authorID, received.ID, kept, nil)
+	}
+	if err == nil && voiceNote != nil {
+		err = h.VoiceNotes.Attach(ctx, chat.ID, authorID, received.ID, voiceNote.ID)
+	}
+	if err != nil {
+		log.Printf("chat %d: the photos or voice note of its first message not kept: %v", chat.ID, err)
 		h.forgetPhotos(kept)
+		h.forgetVoiceNote(voiceNote)
 	}
 }
 

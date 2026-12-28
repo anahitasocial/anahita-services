@@ -726,7 +726,7 @@ func TestTheFirstMessageOfAChatBegunElsewhereHasItsPhotos(t *testing.T) {
 		t.Fatal(err)
 	}
 	h.photosOfFirst(context.Background(), servicecalls.ReceivedMessage{ID: id, ChatID: 5}, chrisj, "From Tycho",
-		[]servicecalls.RemotePhoto{{Content: jpegPicture(t, 400, 300), Description: "The ring"}})
+		[]servicecalls.RemotePhoto{{Content: jpegPicture(t, 400, 300), Description: "The ring"}}, nil)
 	m, _ := p.chats.Message(context.Background(), id)
 	opened, err := seal.Open(p.key, m)
 	if err != nil {

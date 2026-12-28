@@ -211,6 +211,7 @@ func (env *Env) decorate(ctx context.Context, chat *entities.Chat, viewer *an_en
 		return
 	}
 	env.withPhotos(ctx, chat, data)
+	env.withVoiceNotes(ctx, chat, data)
 	key, err := env.Keys.Key(chat)
 	if err != nil {
 		log.Println(err)
@@ -272,7 +273,7 @@ func (env *Env) decorate(ctx context.Context, chat *entities.Chat, viewer *an_en
 		if utf8.RuneCountInString(text) > QuoteLength {
 			text = string([]rune(text)[:QuoteLength])
 		}
-		found[m.ID] = &QuoteResponse{ID: m.ID, AuthorID: m.AuthorID, Text: text, Post: body.Post != nil, Photos: len(body.Photos)}
+		found[m.ID] = &QuoteResponse{ID: m.ID, AuthorID: m.AuthorID, Text: text, Post: body.Post != nil, Photos: len(body.Photos), VoiceNote: body.VoiceNote > 0}
 	}
 	for _, r := range data {
 		if r.ReplyTo == nil {

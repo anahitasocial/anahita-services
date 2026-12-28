@@ -224,11 +224,12 @@ func (s *Storage) put(file *filepb.File) error {
 }
 
 // typeFor is what a file is stored as: what its bytes say, as admit
-// decides; or, under SealedPrefix or ReportedPrefix alone,
-// application/octet-stream, for a sealed photo's bytes say nothing, and it
-// is never given to a browser.
+// decides; or, under SealedPrefix, SealedVoiceNotesPrefix or ReportedPrefix
+// alone, application/octet-stream, for a sealed photo's or voice note's
+// bytes say nothing, and it is never given to a browser.
 func (s *Storage) typeFor(path string, content []byte) (string, error) {
-	sealed := strings.HasPrefix(path, SealedPrefix) || strings.HasPrefix(path, ReportedPrefix)
+	sealed := strings.HasPrefix(path, SealedPrefix) || strings.HasPrefix(path, SealedVoiceNotesPrefix) ||
+		strings.HasPrefix(path, ReportedPrefix)
 	if sealed && !strings.Contains(path, "..") {
 		return rawContentType, nil
 	}

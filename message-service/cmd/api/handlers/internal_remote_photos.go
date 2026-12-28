@@ -170,23 +170,29 @@ func (env *Env) forgetPhotos(list []*entities.Photo) {
 	}
 }
 
+// resealFirst seals again the first message of a chat begun from
+// elsewhere, with its photos and voice note: the chat, and its key, were
+// not there until it was written.
+func (env *Env) resealFirst(ctx context.Context, chat *entities.Chat, authorID, messageID int64, body entities.Body) error {
+	key, err := env.Keys.Key(chat)
+	if err != nil {
+		return err
+	}
+	sealed, err := seal.Seal(key, chat.ID, authorID, body)
+	if err != nil {
+		return err
+	}
+	return env.Chats.EditBody(ctx, messageID, sealed)
+}
+
 // attachRemotePhotos names a message from elsewhere as its photos'. The
-// first message of a chat it began is sealed again, with them: the chat,
-// and its key, were not there until it was written.
+// first message of a chat it began is sealed again, with them (reseal).
 func (env *Env) attachRemotePhotos(ctx context.Context, chat *entities.Chat, authorID, messageID int64, kept []*entities.Photo, reseal *entities.Body) error {
 	if len(kept) == 0 {
 		return nil
 	}
 	if reseal != nil {
-		key, err := env.Keys.Key(chat)
-		if err != nil {
-			return err
-		}
-		sealed, err := seal.Seal(key, chat.ID, authorID, *reseal)
-		if err != nil {
-			return err
-		}
-		if err := env.Chats.EditBody(ctx, messageID, sealed); err != nil {
+		if err := env.resealFirst(ctx, chat, authorID, messageID, *reseal); err != nil {
 			return err
 		}
 	}
@@ -195,4 +201,113 @@ func (env *Env) attachRemotePhotos(ctx context.Context, chat *entities.Chat, aut
 		ids = append(ids, p.ID)
 	}
 	return env.Photos.Attach(ctx, chat.ID, authorID, messageID, ids)
+}
+
+// outgoingVoiceNote is a message's voice note as it goes to other servers,
+// with its token, made the first time it goes (anahita-web row 256).
+func (env *Env) outgoingVoiceNote(ctx context.Context, chat *entities.Chat, m *entities.Message, ref *VoiceNoteResponse) (*servicecalls.OutgoingVoiceNote, error) {
+	if ref == nil {
+		return nil, nil
+	}
+	v, err := env.VoiceNotes.Read(ctx, ref.ID)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && (v.ChatID != chat.ID || v.MessageID != m.ID)) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if v.Token == "" {
+		token, err := newToken()
+		if err != nil {
+			return nil, err
+		}
+		if err := env.VoiceNotes.EditToken(ctx, v.ID, token); err != nil {
+			return nil, err
+		}
+		// Read again: another copy may have given it one first.
+		if v, err = env.VoiceNotes.Read(ctx, v.ID); err != nil {
+			return nil, err
+		}
+	}
+	return &servicecalls.OutgoingVoiceNote{Token: v.Token, Duration: float64(v.DurationMS) / 1000}, nil
+}
+
+// messageVoiceNote answers, opened, the voice note a token names, for
+// another server its message went to, as messagePhoto answers a photo.
+func (h *InternalHandler) messageVoiceNote(w http.ResponseWriter, r *http.Request) {
+	token := r.URL.Query().Get("token")
+	if !tokenShape.MatchString(token) {
+		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+		return
+	}
+	ctx := r.Context()
+	v, err := h.VoiceNotes.ByToken(ctx, token)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && v.MessageID == 0) {
+		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+		return
+	}
+	if err != nil {
+		log.Println(err)
+		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
+		return
+	}
+	m, err := h.Chats.Message(ctx, v.MessageID)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && m.ChatID != v.ChatID) {
+		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+		return
+	}
+	if err != nil {
+		log.Println(err)
+		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
+		return
+	}
+	chat, err := h.Chats.Read(ctx, v.ChatID)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && !chat.Remote()) {
+		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+		return
+	}
+	if err != nil {
+		log.Println(err)
+		servicecalls.Answer(w, http.StatusInternalServerError, 0, "failed")
+		return
+	}
+	content, err := h.openVoiceNote(chat, v)
+	if err != nil {
+		log.Println(err)
+		servicecalls.Answer(w, http.StatusNotFound, 0, "not_found")
+		return
+	}
+	w.Header().Set("Content-Type", constants.VoiceNoteMimetype)
+	_, _ = w.Write(content)
+}
+
+// remoteVoiceNote is the sound that came with a message from another
+// server, made into a voice note and sealed in its chat, not yet sent; nil
+// when there is none, or it cannot be made or kept, which leaves the
+// message its words and photos.
+func (env *Env) remoteVoiceNote(ctx context.Context, chat *entities.Chat, authorID int64, sound *servicecalls.RemoteVoiceNote) *entities.VoiceNote {
+	if sound == nil || len(sound.Content) == 0 || env.VoiceNotes == nil {
+		return nil
+	}
+	made, status, refused := makeVoiceNote(ctx, sound.Content)
+	if status != 0 {
+		log.Printf("chat %d: a sound from elsewhere not taken: %d %s", chat.ID, status, refused)
+		return nil
+	}
+	v, status, refused := env.storeVoiceNote(ctx, chat, authorID, made)
+	if status != 0 {
+		log.Printf("chat %d: a sound from elsewhere not kept: %d %s", chat.ID, status, refused)
+		return nil
+	}
+	return v
+}
+
+// forgetVoiceNote removes a voice note kept for a message that was not
+// written.
+func (env *Env) forgetVoiceNote(v *entities.VoiceNote) {
+	if v == nil {
+		return
+	}
+	_ = env.deleteVoiceNoteFile(v)
+	_ = env.VoiceNotes.Delete(context.Background(), v.ID)
 }

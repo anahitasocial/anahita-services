@@ -3345,6 +3345,51 @@
         "x-viewer": "anyone"
       }
     },
+    "/ap/message-voice-notes/{token}": {
+      "get": {
+        "description": "For a server a message went to: the voice note, an M4A, while the message is there. The token in the address is the only gate, as for a message's photos; it is sent only to the people of its chat. Not kept by caches between.\n\nWho may call it: anyone, signed in or not.",
+        "operationId": "getApMessageVoiceNotesByToken",
+        "parameters": [
+          {
+            "description": "32 random bytes, in hex, made for the voice note the first time its message went to other servers.",
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "audio/mp4": {
+                "schema": {
+                  "contentEncoding": "base64",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "the voice note: AAC in an M4A"
+          },
+          "404": {
+            "description": "there is no such voice note, or its message is gone"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A voice note of a message",
+        "tags": [
+          "activitypub-service"
+        ],
+        "x-handler": "activitypub/cmd/api/handlers.(*Handlers).MessageVoiceNote",
+        "x-viewer": "anyone"
+      }
+    },
     "/ap/notes/{uuid}": {
       "get": {
         "description": "For other servers, in ActivityStreams (https://www.w3.org/TR/activitystreams-vocabulary/). A `Note`, of somebody on the fediverse, open to everybody.\n\nWho may call it: anyone, signed in or not.",

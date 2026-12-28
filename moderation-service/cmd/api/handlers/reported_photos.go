@@ -15,9 +15,10 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-// The photos in a report (anahita-web row 250; docs/messages.md#reports):
-// message-service copies those of the messages picked, medium, each
-// sealed with a key of the report's own under
+// The photos in a report (anahita-web row 250; docs/messages.md#reports),
+// and the voice notes (row 256): message-service copies those of the
+// messages picked, a photo medium, each sealed with a key of the report's
+// own under
 // servicecalls.ReportedPhotosPrefix. They stay as long as the report:
 // removed when it is made again with others, when it cannot be made, and
 // when its reporter is purged.
@@ -34,7 +35,19 @@ type ReportedPhotoRead struct {
 	N int `param:"n"`
 }
 
-// copiedPhotos is where the photos of these messages were copied.
+// ReportedVoiceNoteRead is the voice note of a message copied into a
+// report.
+type ReportedVoiceNoteRead struct {
+	// The case's id.
+	ID int64 `param:"id"`
+	// The report's id, in that case.
+	ReportID int64 `param:"report_id"`
+	// The message's id, in that report.
+	MessageID int64 `param:"message_id"`
+}
+
+// copiedPhotos is where the photos and voice notes of these messages were
+// copied.
 func copiedPhotos(messages []servicecalls.ExcerptMessage) []string {
 	paths := []string{}
 	for _, m := range messages {
@@ -42,6 +55,9 @@ func copiedPhotos(messages []servicecalls.ExcerptMessage) []string {
 			if p.Path != "" {
 				paths = append(paths, p.Path)
 			}
+		}
+		if m.VoiceNote != nil && m.VoiceNote.Path != "" {
+			paths = append(paths, m.VoiceNote.Path)
 		}
 	}
 	return paths
@@ -100,10 +116,14 @@ func (env *Env) deleteReportedPhotos(paths []string) {
 	}
 }
 
-// photoURLs gives each copied photo of a report's messages its address,
-// at this service.
+// photoURLs gives each copied photo and voice note of a report's messages
+// its address, at this service.
 func (env *Env) photoURLs(caseID, reportID int64, messages []responses.ReportedMessage) {
 	for i := range messages {
+		if v := messages[i].VoiceNote; v != nil && v.Copied {
+			v.URL = fmt.Sprintf("%s/abuse-reports/cases/%d/reports/%d/messages/%d/voice-note",
+				env.API, caseID, reportID, messages[i].ID)
+		}
 		for n := range messages[i].Photos {
 			if messages[i].Photos[n].Copied {
 				messages[i].Photos[n].URL = fmt.Sprintf("%s/abuse-reports/cases/%d/reports/%d/messages/%d/photos/%d",
@@ -116,62 +136,98 @@ func (env *Env) photoURLs(caseID, reportID int64, messages []responses.ReportedM
 // PhotoRead sends a photo copied into a report, opened, to an
 // administrator who may read the case.
 func (h *casesHandler) PhotoRead(c echo.Context) error {
+	n, err := strconv.Atoi(c.Param("n"))
+	if err != nil || n < 0 {
+		return c.NoContent(http.StatusBadRequest)
+	}
+	mimetype := "image/jpeg"
+	plain, status := h.readCopy(c, func(messages []servicecalls.ExcerptMessage, messageID int64) (string, string) {
+		photo := photoIn(messages, messageID, n)
+		if photo == nil {
+			return "", ""
+		}
+		if photo.Mimetype == "image/png" {
+			mimetype = photo.Mimetype
+		}
+		return photo.Path, photo.Key
+	})
+	if status != http.StatusOK {
+		return c.NoContent(status)
+	}
+	return c.Blob(http.StatusOK, mimetype, plain)
+}
+
+// VoiceNoteRead sends the voice note copied into a report, opened, an
+// M4A, to an administrator who may read the case.
+func (h *casesHandler) VoiceNoteRead(c echo.Context) error {
+	plain, status := h.readCopy(c, func(messages []servicecalls.ExcerptMessage, messageID int64) (string, string) {
+		for _, m := range messages {
+			if m.ID == messageID && m.VoiceNote != nil && m.VoiceNote.Path != "" {
+				return m.VoiceNote.Path, m.VoiceNote.Key
+			}
+		}
+		return "", ""
+	})
+	if status != http.StatusOK {
+		return c.NoContent(status)
+	}
+	return c.Blob(http.StatusOK, "audio/mp4", plain)
+}
+
+// readCopy opens a copy a report keeps, for an administrator who may read
+// the case: the one find names among its messages, by where it is kept
+// and its sealed key. Not kept by the browser.
+func (h *casesHandler) readCopy(c echo.Context, find func([]servicecalls.ExcerptMessage, int64) (string, string)) ([]byte, int) {
 	if err := h.Perms.CanBrowseCases(getViewer(c)); err != nil {
-		return c.NoContent(http.StatusForbidden)
+		return nil, http.StatusForbidden
 	}
 	if h.Seal == nil {
-		return c.NoContent(http.StatusNotFound)
+		return nil, http.StatusNotFound
 	}
 	item, status := h.readCase(c)
 	if item == nil {
-		return c.NoContent(status)
+		return nil, status
 	}
 	reportID, err1 := strconv.ParseInt(c.Param("report_id"), 10, 64)
 	messageID, err2 := strconv.ParseInt(c.Param("message_id"), 10, 64)
-	n, err3 := strconv.Atoi(c.Param("n"))
-	if err1 != nil || err2 != nil || err3 != nil || n < 0 {
-		return c.NoContent(http.StatusBadRequest)
+	if err1 != nil || err2 != nil {
+		return nil, http.StatusBadRequest
 	}
 	reports, err := h.Repos.Cases.BrowseReports(item.ID)
 	if err != nil {
-		log.Println("abuse report photo:", err)
-		return c.NoContent(http.StatusInternalServerError)
+		log.Println("abuse report copy:", err)
+		return nil, http.StatusInternalServerError
 	}
-	var photo *servicecalls.ExcerptPhoto
+	path, sealedKey := "", ""
 	for _, report := range reports {
-		if report.ID != reportID {
-			continue
+		if report.ID == reportID {
+			path, sealedKey = find(h.openMessages(report), messageID)
 		}
-		photo = photoIn(h.openMessages(report), messageID, n)
 	}
-	if photo == nil {
-		return c.NoContent(http.StatusNotFound)
+	if path == "" {
+		return nil, http.StatusNotFound
 	}
 
 	read := libs_services.NewFileRequest().Read
-	read.Path = photo.Path
+	read.Path = path
 	file, err := h.Srv.FilesGRPC.Read(read)
 	if err != nil {
-		log.Printf("abuse report photo %s: %v", photo.Path, err)
-		return c.NoContent(http.StatusNotFound)
+		log.Printf("abuse report copy %s: %v", path, err)
+		return nil, http.StatusNotFound
 	}
-	key, err := crypt.OpenDataKey(h.Seal, photo.Key)
+	key, err := crypt.OpenDataKey(h.Seal, sealedKey)
 	if err != nil {
-		log.Printf("abuse report photo %s: %v", photo.Path, err)
-		return c.NoContent(http.StatusInternalServerError)
+		log.Printf("abuse report copy %s: %v", path, err)
+		return nil, http.StatusInternalServerError
 	}
-	plain, err := key.Open(file.Content, servicecalls.ReportedPhotoBound(photo.Path))
+	plain, err := key.Open(file.Content, servicecalls.ReportedPhotoBound(path))
 	if err != nil {
-		log.Printf("abuse report photo %s: %v", photo.Path, err)
-		return c.NoContent(http.StatusInternalServerError)
+		log.Printf("abuse report copy %s: %v", path, err)
+		return nil, http.StatusInternalServerError
 	}
 	c.Response().Header().Set("Cache-Control", "private, no-store")
 	c.Response().Header().Set("X-Content-Type-Options", "nosniff")
-	mimetype := photo.Mimetype
-	if mimetype != "image/png" {
-		mimetype = "image/jpeg"
-	}
-	return c.Blob(http.StatusOK, mimetype, plain)
+	return plain, http.StatusOK
 }
 
 // photoIn is a message's photo that was copied, nil when there is none.
@@ -183,4 +239,3 @@ func photoIn(messages []servicecalls.ExcerptMessage, messageID int64, n int) *se
 	}
 	return nil
 }
-

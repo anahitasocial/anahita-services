@@ -2005,6 +2005,10 @@
           "text": {
             "description": "Its words.",
             "type": "string"
+          },
+          "voice_note": {
+            "$ref": "#/components/schemas/moderation.ReportedVoiceNote",
+            "description": "Its voice note (anahita-web row 256): that of a message picked, copied into the report, with its address; the others' only said to be there."
           }
         },
         "required": [
@@ -2038,6 +2042,35 @@
           }
         },
         "required": [
+          "copied"
+        ],
+        "type": "object"
+      },
+      "moderation.ReportedVoiceNote": {
+        "description": "ReportedVoiceNote is the voice note of a message in a report.",
+        "properties": {
+          "copied": {
+            "description": "Whether the report keeps a copy of it, an M4A read at URL.",
+            "type": "boolean"
+          },
+          "duration": {
+            "description": "How long it plays, in seconds, and its waveform: numbers from 0 to 255, the loudest at 255.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "peaks": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "duration",
           "copied"
         ],
         "type": "object"
@@ -3047,6 +3080,82 @@
           "moderation-service"
         ],
         "x-handler": "moderation/cmd/api/handlers.(*casesHandler).PhotoRead",
+        "x-viewer": "admin"
+      }
+    },
+    "/abuse-reports/cases/{id}/reports/{report_id}/messages/{message_id}/voice-note": {
+      "get": {
+        "description": "The copy a report keeps of the voice note in a message its reporter picked, opened: there as long as the report is, whatever became of the message (anahita-web row 256). Not kept by the browser.\n\nWho may call it: an administrator, with a token that carries `actors:read`.",
+        "operationId": "getAbuseReportsCasesByIdReportsByReportIdMessagesByMessageIdVoiceNote",
+        "parameters": [
+          {
+            "description": "The case's id.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The report's id, in that case.",
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The message's id, in that report.",
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "audio/mp4": {
+                "schema": {
+                  "contentEncoding": "base64",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "the voice note: an M4A"
+          },
+          "400": {
+            "description": "the request is not well formed, or a value in it is not one it may be"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "the viewer may not do this"
+          },
+          "404": {
+            "description": "there is no such case, report, message or copied voice note"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "actors:read"
+            ]
+          }
+        ],
+        "summary": "A voice note in a reported message",
+        "tags": [
+          "moderation-service"
+        ],
+        "x-handler": "moderation/cmd/api/handlers.(*casesHandler).VoiceNoteRead",
         "x-viewer": "admin"
       }
     },

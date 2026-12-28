@@ -668,6 +668,21 @@ func (n *ReceivedNote) Pictures() []Attachment {
 	return pictures
 }
 
+// Sounds are the sounds that came with a post or a message, at addresses
+// that can be fetched: a voice note from elsewhere (anahita-web row 256).
+func (n *ReceivedNote) Sounds() []Attachment {
+	var sounds []Attachment
+	for _, each := range n.attachments() {
+		media := strings.ToLower(each.MediaType)
+		if !(strings.HasPrefix(media, "audio/") || (each.Type == "Audio" && media == "")) ||
+			!strings.HasPrefix(each.URL, "https://") || len(each.URL) > 2000 {
+			continue
+		}
+		sounds = append(sounds, each)
+	}
+	return sounds
+}
+
 // HasVideo says whether a video or a sound came with a post.
 func (n *ReceivedNote) HasVideo() bool {
 	for _, each := range n.attachments() {

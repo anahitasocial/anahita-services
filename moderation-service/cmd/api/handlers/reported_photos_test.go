@@ -43,6 +43,8 @@ type copyingMessages struct {
 	files  *storedFiles
 	author int64
 	made   int
+	// Whether the messages are voice notes, not photos.
+	voice bool
 }
 
 func (m *copyingMessages) Messages(_ context.Context, _ string, asked servicecalls.MessagesAsked) (servicecalls.Excerpt, error) {
@@ -50,6 +52,16 @@ func (m *copyingMessages) Messages(_ context.Context, _ string, asked servicecal
 	sealedKey, key, err := crypt.NewDataKey(m.server)
 	if err != nil {
 		return servicecalls.Excerpt{}, err
+	}
+	if m.voice {
+		path := fmt.Sprintf("%sfolder%d/2.m4a", servicecalls.ReportedPhotosPrefix, m.made)
+		sealed, _ := key.Seal([]byte("....ftypM4A what Ada said"), servicecalls.ReportedPhotoBound(path))
+		m.files.kept[path] = sealed
+		return servicecalls.Excerpt{AuthorID: m.author, Messages: []servicecalls.ExcerptMessage{
+			{ID: 1, AuthorID: graceID, CreatedAt: time.Now(), VoiceNote: &servicecalls.ExcerptVoiceNote{Duration: 3}},
+			{ID: 2, AuthorID: adaID, Picked: true, CreatedAt: time.Now(),
+				VoiceNote: &servicecalls.ExcerptVoiceNote{Duration: 41, Path: path, Key: sealedKey}},
+		}}, nil
 	}
 	path := fmt.Sprintf("%sfolder%d/2_0.sealed", servicecalls.ReportedPhotosPrefix, m.made)
 	sealed, _ := key.Seal([]byte("\xff\xd8 the photo Ada sent"), servicecalls.ReportedPhotoBound(path))
@@ -165,4 +177,61 @@ func TestReportedPhotosGoWithTheirReport(t *testing.T) {
 
 func photoPath(p map[string]string) string {
 	return fmt.Sprintf("/abuse-reports/cases/%s/reports/%s/messages/%s/photos/%s", p["id"], p["report_id"], p["message_id"], p["n"])
+}
+
+// THE RULE THIS GUARDS: an administrator hears the voice note a report
+// copied, opened, at an address of this service's, as a photo is seen;
+// one around it only said to be there; and the copy goes with its report.
+func TestAnAdministratorHearsTheReportedVoiceNote(t *testing.T) {
+	f, messages, files := photosFixture(t)
+	messages.voice = true
+	if status := f.reportMessages(adaID, 5, 2); status != http.StatusCreated {
+		t.Fatalf("status %d", status)
+	}
+	rec := f.call(http.MethodGet, "/abuse-reports/cases/1", "", admin(), map[string]string{"id": "1"}, f.h.Cases.Read)
+	wantStatus(t, rec, http.StatusOK)
+	var detail struct {
+		Reports []struct {
+			Messages []struct {
+				VoiceNote *struct {
+					Duration int    `json:"duration"`
+					Copied   bool   `json:"copied"`
+					URL      string `json:"url"`
+				} `json:"voice_note"`
+			} `json:"messages"`
+		} `json:"reports"`
+	}
+	_ = json.Unmarshal(rec.Body.Bytes(), &detail)
+	got := detail.Reports[0].Messages
+	if v := got[0].VoiceNote; v == nil || v.Copied || v.URL != "" || v.Duration != 3 {
+		t.Errorf("the voice note around it: %+v", v)
+	}
+	want := "https://api.social.example/abuse-reports/cases/1/reports/1/messages/2/voice-note"
+	if v := got[1].VoiceNote; v == nil || !v.Copied || v.URL != want || v.Duration != 41 {
+		t.Errorf("the one picked: %+v", v)
+	}
+
+	params := map[string]string{"id": "1", "report_id": "1", "message_id": "2"}
+	path := "/abuse-reports/cases/1/reports/1/messages/2/voice-note"
+	rec = f.call(http.MethodGet, path, "", admin(), params, f.h.Cases.VoiceNoteRead)
+	wantStatus(t, rec, http.StatusOK)
+	if rec.Body.String() != "....ftypM4A what Ada said" || rec.Header().Get("Content-Type") != "audio/mp4" ||
+		rec.Header().Get("Cache-Control") != "private, no-store" {
+		t.Errorf("sent %q, %q", rec.Body.String(), rec.Header().Get("Content-Type"))
+	}
+	if rec := f.call(http.MethodGet, path, "", member(graceID), params, f.h.Cases.VoiceNoteRead); rec.Code != http.StatusForbidden {
+		t.Errorf("the reporter: %d", rec.Code)
+	}
+	other := map[string]string{"id": "1", "report_id": "1", "message_id": "1"}
+	if rec := f.call(http.MethodGet, path, "", admin(), other, f.h.Cases.VoiceNoteRead); rec.Code != http.StatusNotFound {
+		t.Errorf("the one not copied: %d", rec.Code)
+	}
+
+	payload := &event.EventPayload{Name: "node.actor.person-service.person.purged.v1", ObjectID: graceID}
+	if err := f.h.Events.Handle(payload); err != nil {
+		t.Fatal(err)
+	}
+	if len(files.kept) != 0 {
+		t.Errorf("after the purge, kept %v", files.kept)
+	}
 }

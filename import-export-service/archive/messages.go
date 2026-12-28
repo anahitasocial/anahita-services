@@ -26,6 +26,9 @@ type MessageSource interface {
 	// ChatPhoto is a photo of one of those messages, opened, at its
 	// largest size, and what it is (anahita-web row 250).
 	ChatPhoto(personID, chatID, photoID int64) ([]byte, string, error)
+	// ChatVoiceNote is the voice note of one of them, opened, an M4A
+	// (anahita-web row 256).
+	ChatVoiceNote(personID, chatID, voiceNoteID int64) ([]byte, string, error)
 	// Nodes reads people and posts as the person may see them.
 	Nodes(personID int64, ids []int64) (map[int64]*entities.AnahitaNode, error)
 }
@@ -53,6 +56,8 @@ type Message struct {
 	// Its photos, in the archive under media/messages/, each with what it
 	// shows in words.
 	Photos []*MessagePhoto `json:"photos,omitempty"`
+	// Its voice note, in the archive under media/messages/.
+	VoiceNote *MessageVoiceNote `json:"voice_note,omitempty"`
 	// Its author keeps their messages out of other people's downloads:
 	// only that it was there, who wrote it and when.
 	Withheld  bool      `json:"withheld,omitempty"`
@@ -63,6 +68,20 @@ type Message struct {
 type MessagePhoto struct {
 	Path        string `json:"path"`
 	Description string `json:"description,omitempty"`
+}
+
+// MessageVoiceNote is the voice note of a message, where it is in the
+// archive, and how long it plays, in seconds.
+type MessageVoiceNote struct {
+	Path     string `json:"path"`
+	Duration int    `json:"duration"`
+}
+
+// pendingVoiceNote is a voice note to put in the archive, as a
+// pendingPhoto is.
+type pendingVoiceNote struct {
+	chatID, voiceNoteID int64
+	message             *Message
 }
 
 // pendingPhoto is a photo to put in the archive, once the messages are
@@ -118,6 +137,7 @@ func (b *Builder) writeMessages(z *zip.Writer, personID int64, page *pageData, s
 	// message is only known once it is read.
 	var messages []*Message
 	var photos []pendingPhoto
+	var sounds []pendingVoiceNote
 	for _, c := range all {
 		chat := &Chat{ID: c.ID, Network: c.Network, CreatedAt: c.CreatedAt.UTC()}
 		for _, id := range c.People {
@@ -164,6 +184,13 @@ func (b *Builder) writeMessages(z *zip.Writer, personID int64, page *pageData, s
 					message.Photos = append(message.Photos, photo)
 					photos = append(photos, pendingPhoto{chatID: c.ID, photoID: p.ID, photo: photo})
 				}
+				if v := m.VoiceNote; v != nil {
+					message.VoiceNote = &MessageVoiceNote{
+						Path:     fmt.Sprintf("media/messages/%d/%d.m4a", c.ID, m.ID),
+						Duration: v.Duration,
+					}
+					sounds = append(sounds, pendingVoiceNote{chatID: c.ID, voiceNoteID: v.ID, message: message})
+				}
 				messages = append(messages, message)
 				chat.add(message)
 				summary.Messages++
@@ -175,6 +202,9 @@ func (b *Builder) writeMessages(z *zip.Writer, personID int64, page *pageData, s
 		page.Chats = append(page.Chats, chat)
 	}
 	if err := b.writeMessagePhotos(z, personID, photos, summary); err != nil {
+		return err
+	}
+	if err := b.writeMessageVoiceNotes(z, personID, sounds, summary); err != nil {
 		return err
 	}
 	out, err := z.Create("data/messages.ndjson")
@@ -219,6 +249,32 @@ func (b *Builder) writeMessagePhotos(z *zip.Writer, personID int64, photos []pen
 			p.photo.Path = strings.TrimSuffix(p.photo.Path, ".jpg") + ".png"
 		}
 		out, err := z.Create(p.photo.Path)
+		if err != nil {
+			return err
+		}
+		if _, err := out.Write(content); err != nil {
+			return err
+		}
+		summary.Files++
+	}
+	return nil
+}
+
+// writeMessageVoiceNotes puts the voice notes of the messages in the
+// archive; one message-service cannot give is left out, and counted, as a
+// photo is.
+func (b *Builder) writeMessageVoiceNotes(z *zip.Writer, personID int64, sounds []pendingVoiceNote, summary *Summary) error {
+	for _, v := range sounds {
+		if b.stopped() {
+			return ErrStopped
+		}
+		content, _, err := b.Messages.ChatVoiceNote(personID, v.chatID, v.voiceNoteID)
+		if err != nil {
+			summary.Missing++
+			v.message.VoiceNote = nil
+			continue
+		}
+		out, err := z.Create(v.message.VoiceNote.Path)
 		if err != nil {
 			return err
 		}

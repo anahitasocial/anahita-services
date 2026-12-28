@@ -158,6 +158,27 @@ func OpenPhoto(key *crypt.DataKey, chatID, photoID int64, size string, sealed []
 	return plain, nil
 }
 
+// voiceNoteBound is what a voice note is sealed to, so that it cannot be
+// moved to another chat or voice note (anahita-web row 256).
+func voiceNoteBound(chatID, voiceNoteID int64) []byte {
+	return fmt.Appendf(nil, "anahita voice note\x00chat:%d\x00voice note:%d", chatID, voiceNoteID)
+}
+
+// SealVoiceNote seals a voice note in a chat.
+func SealVoiceNote(key *crypt.DataKey, chatID, voiceNoteID int64, content []byte) ([]byte, error) {
+	return key.Seal(content, voiceNoteBound(chatID, voiceNoteID))
+}
+
+// OpenVoiceNote opens what SealVoiceNote sealed for the same chat and voice
+// note.
+func OpenVoiceNote(key *crypt.DataKey, chatID, voiceNoteID int64, sealed []byte) ([]byte, error) {
+	plain, err := key.Open(sealed, voiceNoteBound(chatID, voiceNoteID))
+	if err != nil {
+		return nil, fmt.Errorf("voice note %d: %w", voiceNoteID, err)
+	}
+	return plain, nil
+}
+
 // Open opens what Seal sealed for the same chat and author.
 func Open(key *crypt.DataKey, m *entities.Message) (entities.Body, error) {
 	var body entities.Body

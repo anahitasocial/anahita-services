@@ -153,6 +153,9 @@ type Body struct {
 	ReplyTo int64 `json:"reply_to,omitempty"`
 	// Its photos, in order, each with what it shows in words.
 	Photos []PhotoRef `json:"photos,omitempty"`
+	// Its voice note, by its id in message_voice_notes: a message that has
+	// one has nothing else (anahita-web row 256).
+	VoiceNote int64 `json:"voice_note,omitempty"`
 }
 
 // PhotoRef is a photo a message holds, by its id in message_photos, and
@@ -176,6 +179,26 @@ type Photo struct {
 	Mimetype string
 	Width    int
 	Height   int
+	// What other servers fetch it by, made the first time its message
+	// goes to them; "" until then.
+	Token     string
+	CreatedAt time.Time
+}
+
+// VoiceNote is a voice note added to a chat: one M4A, sealed under
+// constants.VoiceNoteFolder, and named by its message once that is sent.
+type VoiceNote struct {
+	ID     int64
+	ChatID int64
+	// 0 until its message is sent.
+	MessageID int64
+	AddedBy   int64
+	// Its file's name: {Name}.sealed.
+	Name string
+	// Its length, in milliseconds.
+	DurationMS int
+	// Its waveform, constants.VoiceNotePeaks numbers from 0 to 255.
+	Peaks []int
 	// What other servers fetch it by, made the first time its message
 	// goes to them; "" until then.
 	Token     string

@@ -41,6 +41,7 @@ type MessageCalls interface {
 	AddRemoteMessage(ctx context.Context, host string, message servicecalls.RemoteMessage) (servicecalls.ReceivedMessage, error)
 	DeleteRemoteMessage(ctx context.Context, host string, messageID, authorID int64) error
 	MessagePhoto(ctx context.Context, host, token string) ([]byte, string, error)
+	MessageVoiceNote(ctx context.Context, host, token string) ([]byte, string, error)
 }
 
 // messagePeopleMax is the most people a message from elsewhere may name:
@@ -135,6 +136,13 @@ func (h *Handlers) messageSent(ctx context.Context, messageID int64) error {
 		note.Attachment = append(note.Attachment, ap.MessageImage{
 			Type: "Image", MediaType: photo.Mimetype, URL: h.addresses.MessagePhoto(photo.Token),
 			Name: photo.Description, Width: photo.Width, Height: photo.Height,
+		})
+	}
+	// A voice note as a sound, a Document as Mastodon sends one, in an M4A
+	// it reads as a sound by its first bytes (anahita-web row 256).
+	if m.VoiceNote != nil {
+		note.Attachment = append(note.Attachment, ap.MessageImage{
+			Type: "Document", MediaType: "audio/mp4", URL: h.addresses.MessageVoiceNote(m.VoiceNote.Token),
 		})
 	}
 
@@ -314,12 +322,18 @@ func (h *Handlers) receivedMessage(ctx context.Context, from *remote.Actor, note
 	}
 
 	photos := h.messagePhotos(ctx, note)
+	sound := h.messageSound(ctx, note)
+	kept := len(photos)
+	if sound != nil {
+		kept++
+	}
 	message := servicecalls.RemoteMessage{
-		AuthorID: author.ID,
-		People:   append(here, elsewhere...),
-		Text:     h.messageText(note, len(photos)),
-		Limited:  h.Blocks != nil && h.Blocks.IsLimited(hostOf(from.ID)),
-		Photos:   photos,
+		AuthorID:  author.ID,
+		People:    append(here, elsewhere...),
+		Text:      h.messageText(note, kept),
+		Limited:   h.Blocks != nil && h.Blocks.IsLimited(hostOf(from.ID)),
+		Photos:    photos,
+		VoiceNote: sound,
 	}
 	// Its chat: the one of the message it answers, or the one its
 	// conversation is known by; else message-service finds it by its
@@ -411,13 +425,18 @@ func (h *Handlers) messageText(note *ap.ReceivedNote, keptPhotos int) string {
 		text = cut
 	}
 	if note.AttachmentCount() > keptPhotos {
-		page := note.Page()
-		if page == "" {
-			page = note.ID
-		}
-		text = strings.TrimSpace(text + "\n\n" + messageAttachedLine + " " + page)
+		text = strings.TrimSpace(text + "\n\n" + attachedLine(note))
 	}
 	return text
+}
+
+// attachedLine is the 📎 line, with the note's address.
+func attachedLine(note *ap.ReceivedNote) string {
+	page := note.Page()
+	if page == "" {
+		page = note.ID
+	}
+	return messageAttachedLine + " " + page
 }
 
 // messageAttachedLine goes before the address of a message whose pictures
@@ -477,6 +496,28 @@ func (h *Handlers) messagePhotos(ctx context.Context, note *ap.ReceivedNote) []s
 	return photos
 }
 
+// messageSound fetches the one sound that came with a message, as it is,
+// for message-service to make into a voice note (anahita-web row 256):
+// kept as long as the message, as its photos are. Up to a voice note's
+// largest recording; message-service refuses one longer than five
+// minutes, or with no sound, and puts the 📎 line it is given in its place.
+// None from a refused server.
+func (h *Handlers) messageSound(ctx context.Context, note *ap.ReceivedNote) *servicecalls.RemoteVoiceNote {
+	if h.Pictures == nil {
+		return nil
+	}
+	sounds := note.Sounds()
+	if len(sounds) == 0 || (h.Blocks != nil && h.Blocks.IsBlocked(hostOf(sounds[0].URL))) {
+		return nil
+	}
+	content, _, err := h.Pictures.Bytes(ctx, sounds[0].URL, servicecalls.VoiceNoteMaxBytes)
+	if err != nil {
+		log.Printf("inbox: the sound of message %s not fetched: %v", note.ID, err)
+		return nil
+	}
+	return &servicecalls.RemoteVoiceNote{Content: content, Unmade: attachedLine(note)}
+}
+
 const (
 	// messagePhotosMax is the most photos a message holds: Mastodon's
 	// for a private mention.
@@ -508,6 +549,33 @@ func (h *Handlers) MessagePhoto(c echo.Context) error {
 		return c.NoContent(http.StatusNotFound)
 	}
 	if mimetype != "image/jpeg" && mimetype != "image/png" {
+		return c.NoContent(http.StatusNotFound)
+	}
+	header := c.Response().Header()
+	header.Set("Cache-Control", "no-store")
+	header.Set("X-Content-Type-Options", "nosniff")
+	return c.Blob(http.StatusOK, mimetype, content)
+}
+
+// MessageVoiceNote answers the voice note of a message sent from here, by
+// the token in its address, as MessagePhoto answers a photo (anahita-web
+// row 256).
+func (h *Handlers) MessageVoiceNote(c echo.Context) error {
+	token := c.Param("token")
+	if !messagePhotoToken.MatchString(token) || !h.messaging() {
+		return c.NoContent(http.StatusNotFound)
+	}
+	if ok, _ := h.siteFederates(); !ok {
+		return c.NoContent(http.StatusNotFound)
+	}
+	content, mimetype, err := h.MessageCalls.MessageVoiceNote(c.Request().Context(), h.MessagesHost, token)
+	if err != nil {
+		if !errors.Is(err, servicecalls.ErrNotFound) {
+			log.Println("message voice note:", err)
+		}
+		return c.NoContent(http.StatusNotFound)
+	}
+	if mimetype != "audio/mp4" {
 		return c.NoContent(http.StatusNotFound)
 	}
 	header := c.Response().Header()

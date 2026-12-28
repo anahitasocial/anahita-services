@@ -151,6 +151,21 @@ type ReportedMessage struct {
 	// into the report at their medium size, each with its address; the
 	// others' only counted, with none.
 	Photos []ReportedPhoto `json:"photos,omitempty"`
+	// Its voice note (anahita-web row 256): that of a message picked,
+	// copied into the report, with its address; the others' only said to
+	// be there.
+	VoiceNote *ReportedVoiceNote `json:"voice_note,omitempty"`
+}
+
+// ReportedVoiceNote is the voice note of a message in a report.
+type ReportedVoiceNote struct {
+	// How long it plays, in seconds, and its waveform: numbers from 0 to
+	// 255, the loudest at 255.
+	Duration int   `json:"duration"`
+	Peaks    []int `json:"peaks,omitempty"`
+	// Whether the report keeps a copy of it, an M4A read at URL.
+	Copied bool   `json:"copied"`
+	URL    string `json:"url,omitempty"`
 }
 
 // ReportedPhoto is a photo of a message in a report.
@@ -320,9 +335,17 @@ func (m *Mapper) Messages(list []servicecalls.ExcerptMessage) []ReportedMessage 
 			Picked:    item.Picked,
 			CreatedAt: item.CreatedAt,
 			Photos:    reportedPhotos(item.Photos),
+			VoiceNote: reportedVoiceNote(item.VoiceNote),
 		})
 	}
 	return mapped
+}
+
+func reportedVoiceNote(v *servicecalls.ExcerptVoiceNote) *ReportedVoiceNote {
+	if v == nil {
+		return nil
+	}
+	return &ReportedVoiceNote{Duration: v.Duration, Peaks: v.Peaks, Copied: v.Path != ""}
 }
 
 func reportedPhotos(list []servicecalls.ExcerptPhoto) []ReportedPhoto {

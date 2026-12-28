@@ -355,7 +355,8 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 	g.POST("/chats/:id/messages", h.Message.Add, canWrite).
 		Summary("Write in a chat").
 		Describe("Words, up to 1,000 characters, a post shared, up to four photos added to the chat "+
-			"first (`photos`, each with a `description`), or some of each; `reply_to` quotes a "+
+			"first (`photos`, each with a `description`), or some of each; or a voice note added "+
+			"first (`voice_note`), alone; `reply_to` quotes a "+
 			"message of the chat above it. Answering a request accepts it. In a chat of two, a "+
 			"block either way refuses it. In a chat of several, `@alias` of somebody in it tells "+
 			"them, never the words. In a chat on Bluesky it goes there at once, as the viewer's "+
@@ -366,7 +367,7 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusBadGateway, responses.Refusal{}, handlers.RefusedNotSent).
 		Takes(&handlers.MessageAddRequest{}).
 		Sends(http.StatusCreated, handlers.MessageResponse{}).
-		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedLength, handlers.RefusedPost, handlers.RefusedReply, handlers.RefusedPhotos).
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedLength, handlers.RefusedPost, handlers.RefusedReply, handlers.RefusedPhotos, handlers.RefusedVoiceNote).
 		Sends(http.StatusForbidden, responses.Refusal{}, handlers.RefusedCannotMessage).
 		Refuses(http.StatusNotFound, "the viewer is not in it").
 		Refuses(http.StatusTooManyRequests, "the viewer wrote 30 messages in the last minute")
@@ -404,6 +405,41 @@ func (r *Routes) Init(e *echo.Echo) *apidoc.Service {
 		Sends(http.StatusOK, []byte{}, "the photo: a JPEG, or a PNG with something see-through").
 		SendsNothing(http.StatusNotModified, "the browser has it already").
 		Refuses(http.StatusNotFound, "there is no such photo the viewer may see")
+
+	// --- Voice notes in messages ---
+
+	g.POST("/chats/:id/voice-notes", h.VoiceNote.Add, canWrite).
+		Summary("Add a voice note, to send").
+		Describe("A recording in the form's `voice_note` field, up to 10 MB and five minutes, as a "+
+			"browser records it (WebM with Opus, or MP4 with AAC) or in any common sound format, for a "+
+			"message the viewer is about to send in the chat: made into one M4A, mono, with its "+
+			"waveform, kept encrypted under the chat's key, and named in the message's `voice_note`. "+
+			"Heard by its sender alone until then; removed after a day if never sent. Not in a chat on "+
+			"Bluesky, which takes none. 10 a minute.").
+		Viewer(apidoc.SignedIn).
+		Scope(write).
+		Takes(&handlers.VoiceNoteAddRequest{}).
+		Sends(http.StatusCreated, handlers.VoiceNoteResponse{}).
+		Sends(http.StatusBadRequest, responses.Refusal{}, handlers.RefusedFileRequired, handlers.RefusedVoiceNoteUnreadable).
+		Sends(http.StatusRequestEntityTooLarge, responses.Refusal{}, handlers.RefusedFileTooLarge).
+		Sends(http.StatusUnprocessableEntity, responses.Refusal{}, handlers.RefusedVoiceNoteUnreadable, handlers.RefusedVoiceNoteTooLong).
+		Sends(http.StatusConflict, responses.Refusal{}, handlers.RefusedVoiceNote).
+		Refuses(http.StatusNotFound, "the viewer is not in it").
+		Refuses(http.StatusTooManyRequests, "the viewer added 10 voice notes in the last minute")
+
+	g.GET("/chats/:id/voice-notes/:voice_note_id", h.VoiceNote.Read, canRead).
+		Summary("A voice note in a message").
+		Describe("The M4A, opened for somebody who may read its message, as a photo is; a part of it "+
+			"when asked with Range, as a browser asks before it plays. Kept by the browser for a day, "+
+			"for the viewer alone.").
+		Viewer(apidoc.SignedIn).
+		Scope(read).
+		Takes(&handlers.VoiceNoteReadRequest{}).
+		Media("audio/mp4").
+		Sends(http.StatusOK, []byte{}, "the voice note: AAC in an M4A").
+		Sends(http.StatusPartialContent, []byte{}, "the part asked for").
+		SendsNothing(http.StatusNotModified, "the browser has it already").
+		Refuses(http.StatusNotFound, "there is no such voice note the viewer may hear")
 
 	g.DELETE("/chats/:id/messages/:message_id", h.Message.Delete, canWrite).
 		Summary("Delete a message").

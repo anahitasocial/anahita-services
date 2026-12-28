@@ -70,7 +70,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <li><a href="#socialgraph-service">Following, blocking and muting</a> <span class="count">25</span></li>
 <li><a href="#identity-image-service">Profile and cover photos</a> <span class="count">8</span></li>
 <li><a href="#notification-service">Notifications</a> <span class="count">9</span></li>
-<li><a href="#message-service">Messages</a> <span class="count">35</span></li>
+<li><a href="#message-service">Messages</a> <span class="count">37</span></li>
 <li><a href="#recommendation-service">Recommendations</a> <span class="count">9</span></li>
 <li><a href="#import-export-service">Data exports and imports</a> <span class="count">10</span></li>
 </ul>
@@ -92,17 +92,17 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Fediverse and Bluesky</p>
 <ul>
-<li><a href="#activitypub-service">The fediverse</a> <span class="count">48</span></li>
+<li><a href="#activitypub-service">The fediverse</a> <span class="count">49</span></li>
 <li><a href="#atproto-service">Bluesky</a> <span class="count">12</span></li>
 <li><a href="#syndication-service">Channels</a> <span class="count">19</span></li>
 </ul>
 <p class="group">Run a server</p>
 <ul>
-<li><a href="#moderation-service">Moderation</a> <span class="count">18</span></li>
+<li><a href="#moderation-service">Moderation</a> <span class="count">19</span></li>
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">267</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">270</span></li>
 </ul>
 </nav>
 <main>
@@ -6863,6 +6863,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td><code>post</code></td><td><a href="#schema-message.PostRef">message.PostRef</a></td><td>A post shared, which the writer may see: each reader sees it as they may, never a copy.</td></tr>
 <tr><td><code>reply_to</code></td><td>integer</td><td>The message this one answers, in the same chat, which the writer reads: quoted above it. At least 1.</td></tr>
 <tr><td><code>text</code></td><td>string</td><td>Its words, up to 1,000 characters. May be left out when it shares a post.</td></tr>
+<tr><td><code>voice_note</code></td><td><a href="#schema-message.VoiceNoteField">message.VoiceNoteField</a></td><td>Its voice note, added to the chat by the writer with POST /messages/chats/{id}/voice-notes and not yet sent: a message with one has no words, photos or post. Not in a chat&#39;s first message.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -7389,11 +7390,11 @@ who may call it: somebody signed in, with a token that carries `messages:read`."
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*MessageHandler).Browse</code></p>
 </details>
-<details class="route" id="postMessagesChatsByIdMessages" data-search="post /messages/chats/{id}/messages write in a chat words, up to 1,000 characters, a post shared, up to four photos added to the chat first (`photos`, each with a `description`), or some of each; `reply_to` quotes a message of the chat above it. answering a request accepts it. in a chat of two, a block either way refuses it. in a chat of several, `@alias` of somebody in it tells them, never the words. in a chat on bluesky it goes there at once, as the viewer&#39;s own bluesky account, and is kept only once it is there. 30 a minute.
+<details class="route" id="postMessagesChatsByIdMessages" data-search="post /messages/chats/{id}/messages write in a chat words, up to 1,000 characters, a post shared, up to four photos added to the chat first (`photos`, each with a `description`), or some of each; or a voice note added first (`voice_note`), alone; `reply_to` quotes a message of the chat above it. answering a request accepts it. in a chat of two, a block either way refuses it. in a chat of several, `@alias` of somebody in it tells them, never the words. in a chat on bluesky it goes there at once, as the viewer&#39;s own bluesky account, and is kept only once it is there. 30 a minute.
 
 who may call it: somebody signed in, with a token that carries `messages:write`.">
 <summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/messages</code> <span class="summary">Write in a chat</span></summary>
-<div class="description"><p>Words, up to 1,000 characters, a post shared, up to four photos added to the chat first (<code>photos</code>, each with a <code>description</code>), or some of each; <code>reply_to</code> quotes a message of the chat above it. Answering a request accepts it. In a chat of two, a block either way refuses it. In a chat of several, <code>@alias</code> of somebody in it tells them, never the words. In a chat on Bluesky it goes there at once, as the viewer&#39;s own Bluesky account, and is kept only once it is there. 30 a minute.</p></div>
+<div class="description"><p>Words, up to 1,000 characters, a post shared, up to four photos added to the chat first (<code>photos</code>, each with a <code>description</code>), or some of each; or a voice note added first (<code>voice_note</code>), alone; <code>reply_to</code> quotes a message of the chat above it. Answering a request accepts it. In a chat of two, a block either way refuses it. In a chat of several, <code>@alias</code> of somebody in it tells them, never the words. In a chat on Bluesky it goes there at once, as the viewer&#39;s own Bluesky account, and is kept only once it is there. 30 a minute.</p></div>
 <p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
 <h4>Takes</h4>
 <table>
@@ -7410,6 +7411,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td><code>post</code></td><td><a href="#schema-message.PostRef">message.PostRef</a></td><td>A post shared, which the writer may see: each reader sees it as they may, never a copy.</td></tr>
 <tr><td><code>reply_to</code></td><td>integer</td><td>The message this one answers, in the same chat, which the writer reads: quoted above it. At least 1.</td></tr>
 <tr><td><code>text</code></td><td>string</td><td>Its words, up to 1,000 characters. May be left out when it shares a post.</td></tr>
+<tr><td><code>voice_note</code></td><td><a href="#schema-message.VoiceNoteField">message.VoiceNoteField</a></td><td>Its voice note, added to the chat by the writer with POST /messages/chats/{id}/voice-notes and not yet sent: a message with one has no words, photos or post. Not in a chat&#39;s first message.</td></tr>
 </tbody>
 </table>
 <h4>Answers</h4>
@@ -7421,7 +7423,7 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 <tr><td class="status s4">403</td><td>cannot_message<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
 <tr><td class="status s4">409</td><td>bluesky_account<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
-<tr><td class="status s4">422</td><td>length; post_not_found; reply_not_found; photos<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>length; post_not_found; reply_not_found; photos; voice_note<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 <tr><td class="status s4">429</td><td>the viewer wrote 30 messages in the last minute</td></tr>
 <tr><td class="status s5">502</td><td>not_sent<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
 </tbody>
@@ -7666,6 +7668,63 @@ who may call it: somebody signed in, with a token that carries `messages:write`.
 </tbody>
 </table>
 <p class="handler">Answered by <code>message/cmd/api/handlers.(*ChatHandler).MarkRead</code></p>
+</details>
+<details class="route" id="postMessagesChatsByIdVoiceNotes" data-search="post /messages/chats/{id}/voice-notes add a voice note, to send a recording in the form&#39;s `voice_note` field, up to 10 mb and five minutes, as a browser records it (webm with opus, or mp4 with aac) or in any common sound format, for a message the viewer is about to send in the chat: made into one m4a, mono, with its waveform, kept encrypted under the chat&#39;s key, and named in the message&#39;s `voice_note`. heard by its sender alone until then; removed after a day if never sent. not in a chat on bluesky, which takes none. 10 a minute.
+
+who may call it: somebody signed in, with a token that carries `messages:write`.">
+<summary><span class="method post">POST</span> <code class="path">/messages/chats/{id}/voice-notes</code> <span class="summary">Add a voice note, to send</span></summary>
+<div class="description"><p>A recording in the form&#39;s <code>voice_note</code> field, up to 10 MB and five minutes, as a browser records it (WebM with Opus, or MP4 with AAC) or in any common sound format, for a message the viewer is about to send in the chat: made into one M4A, mono, with its waveform, kept encrypted under the chat&#39;s key, and named in the message&#39;s <code>voice_note</code>. Heard by its sender alone until then; removed after a day if never sent. Not in a chat on Bluesky, which takes none. 10 a minute.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:write</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">201</td><td>Created<div class="body"><a href="#schema-message.VoiceNoteResponse">message.VoiceNoteResponse</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td>file_required; voice_note_unreadable<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>the viewer is not in it</td></tr>
+<tr><td class="status s4">409</td><td>voice_note<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">413</td><td>file_too_large<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">422</td><td>voice_note_unreadable; voice_note_too_long<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">429</td><td>the viewer added 10 voice notes in the last minute</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*VoiceNoteHandler).Add</code></p>
+</details>
+<details class="route" id="getMessagesChatsByIdVoiceNotesByVoiceNoteId" data-search="get /messages/chats/{id}/voice-notes/{voice_note_id} a voice note in a message the m4a, opened for somebody who may read its message, as a photo is; a part of it when asked with range, as a browser asks before it plays. kept by the browser for a day, for the viewer alone.
+
+who may call it: somebody signed in, with a token that carries `messages:read`.">
+<summary><span class="method get">GET</span> <code class="path">/messages/chats/{id}/voice-notes/{voice_note_id}</code> <span class="summary">A voice note in a message</span></summary>
+<div class="description"><p>The M4A, opened for somebody who may read its message, as a photo is; a part of it when asked with Range, as a browser asks before it plays. Kept by the browser for a day, for the viewer alone.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in, with <code>messages:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+<tr><td><code>voice_note_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td> At least 1.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>the voice note: AAC in an M4A<div class="body">string <span class="media">audio/mp4</span></div></td></tr>
+<tr><td class="status s2">206</td><td>the part asked for<div class="body">string <span class="media">audio/mp4</span></div></td></tr>
+<tr><td class="status s3">304</td><td>the browser has it already</td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>there is no such voice note the viewer may hear</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>message/cmd/api/handlers.(*VoiceNoteHandler).Read</code></p>
 </details>
 <details class="route" id="getMessagesInvitesByCode" data-search="get /messages/invites/{code} what an invite link shows the chat&#39;s name, if any, and how many are in it, never who; and where the viewer stands. its id only once they are in it.
 
@@ -14825,6 +14884,28 @@ who may call it: anyone, signed in or not.">
 </table>
 <p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).MessagePhoto</code></p>
 </details>
+<details class="route" id="getApMessageVoiceNotesByToken" data-search="get /ap/message-voice-notes/{token} a voice note of a message for a server a message went to: the voice note, an m4a, while the message is there. the token in the address is the only gate, as for a message&#39;s photos; it is sent only to the people of its chat. not kept by caches between.
+
+who may call it: anyone, signed in or not.">
+<summary><span class="method get">GET</span> <code class="path">/ap/message-voice-notes/{token}</code> <span class="summary">A voice note of a message</span></summary>
+<div class="description"><p>For a server a message went to: the voice note, an M4A, while the message is there. The token in the address is the only gate, as for a message&#39;s photos; it is sent only to the people of its chat. Not kept by caches between.</p></div>
+<p class="who"><strong>Who:</strong> anyone, signed in or not</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>token</code> <span class="required">required</span></td><td>path</td><td>string</td><td>32 random bytes, in hex, made for the voice note the first time its message went to other servers.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>the voice note: AAC in an M4A<div class="body">string <span class="media">audio/mp4</span></div></td></tr>
+<tr><td class="status s4">404</td><td>there is no such voice note, or its message is gone</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>activitypub/cmd/api/handlers.(*Handlers).MessageVoiceNote</code></p>
+</details>
 <details class="route" id="getApNotesByUuid" data-search="get /ap/notes/{uuid} a post, as other servers see it for other servers, in activitystreams (https://www.w3.org/tr/activitystreams-vocabulary/). a `note`, of somebody on the fediverse, open to everybody.
 
 who may call it: anyone, signed in or not.">
@@ -16359,6 +16440,33 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>moderation/cmd/api/handlers.(*casesHandler).PhotoRead</code></p>
+</details>
+<details class="route" id="getAbuseReportsCasesByIdReportsByReportIdMessagesByMessageIdVoiceNote" data-search="get /abuse-reports/cases/{id}/reports/{report_id}/messages/{message_id}/voice-note a voice note in a reported message the copy a report keeps of the voice note in a message its reporter picked, opened: there as long as the report is, whatever became of the message (anahita-web row 256). not kept by the browser.
+
+who may call it: an administrator, with a token that carries `actors:read`.">
+<summary><span class="method get">GET</span> <code class="path">/abuse-reports/cases/{id}/reports/{report_id}/messages/{message_id}/voice-note</code> <span class="summary">A voice note in a reported message</span></summary>
+<div class="description"><p>The copy a report keeps of the voice note in a message its reporter picked, opened: there as long as the report is, whatever became of the message (anahita-web row 256). Not kept by the browser.</p></div>
+<p class="who"><strong>Who:</strong> an administrator, with <code>actors:read</code></p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The case&#39;s id.</td></tr>
+<tr><td><code>report_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The report&#39;s id, in that case.</td></tr>
+<tr><td><code>message_id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The message&#39;s id, in that report.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>the voice note: an M4A<div class="body">string <span class="media">audio/mp4</span></div></td></tr>
+<tr><td class="status s4">400</td><td>the request is not well formed, or a value in it is not one it may be</td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>the viewer may not do this</td></tr>
+<tr><td class="status s4">404</td><td>there is no such case, report, message or copied voice note</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>moderation/cmd/api/handlers.(*casesHandler).VoiceNoteRead</code></p>
 </details>
 <details class="route" id="postAbuseReportsCasesByIdResolve" data-search="post /abuse-reports/cases/{id}/resolve decide a case who may call it: an administrator, with a token that carries `actors:write`.">
 <summary><span class="method post">POST</span> <code class="path">/abuse-reports/cases/{id}/resolve</code> <span class="summary">Decide a case</span></summary>
@@ -19526,7 +19634,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.MessageResponse" data-search="message.messageresponse author_id chat_id created_at id keep language notice photos post reactions reply_to text">
+<div class="route schema" id="schema-message.MessageResponse" data-search="message.messageresponse author_id chat_id created_at id keep language notice photos post reactions reply_to text voice_note">
 <h3>message.MessageResponse</h3>
 <p>One message.</p>
 <table>
@@ -19544,6 +19652,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tr><td><code>reactions</code></td><td>list of <a href="#schema-message.ReactionResponse">message.ReactionResponse</a></td><td>Who reacted, and with what: one emoji each, the earliest first.</td></tr>
 <tr><td><code>reply_to</code></td><td><a href="#schema-message.QuoteResponse">message.QuoteResponse</a></td><td>The message it answers, as the viewer may still read it.</td></tr>
 <tr><td><code>text</code> <span class="required">always</span></td><td>string</td><td>Its words; links in them are links, with no preview.</td></tr>
+<tr><td><code>voice_note</code></td><td><a href="#schema-message.VoiceNoteResponse">message.VoiceNoteResponse</a></td><td>Its voice note. In a chat&#39;s newest message, in the list of chats, by id alone.</td></tr>
 </tbody>
 </table>
 </div>
@@ -19617,7 +19726,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-message.QuoteResponse" data-search="message.quoteresponse author_id gone id photos post text">
+<div class="route schema" id="schema-message.QuoteResponse" data-search="message.quoteresponse author_id gone id photos post text voice_note">
 <h3>message.QuoteResponse</h3>
 <p>The message another answers: who wrote it and the start of what it says, up to 200 characters, for an app to cut shorter; or, when the viewer cannot read it any more, deleted, removed, or written before they joined, <code>gone</code> alone.</p>
 <table>
@@ -19629,6 +19738,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tr><td><code>photos</code></td><td>integer</td><td>How many photos it has.</td></tr>
 <tr><td><code>post</code></td><td>boolean</td><td>Whether it shares a post.</td></tr>
 <tr><td><code>text</code></td><td>string</td><td></td></tr>
+<tr><td><code>voice_note</code></td><td>boolean</td><td>Whether it is a voice note.</td></tr>
 </tbody>
 </table>
 </div>
@@ -19675,6 +19785,29 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tr><td><code>asking</code> <span class="required">always</span></td><td>integer</td><td>People asking to join, by its invite link, the chats they are an admin of. At least 0.</td></tr>
 <tr><td><code>chats</code> <span class="required">always</span></td><td>integer</td><td>Chats with a message they have not read. At least 0.</td></tr>
 <tr><td><code>requests</code> <span class="required">always</span></td><td>integer</td><td>Requests waiting for them to accept or decline. At least 0.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.VoiceNoteField" data-search="message.voicenotefield id">
+<h3>message.VoiceNoteField</h3>
+<p>The voice note a message sends.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-message.VoiceNoteResponse" data-search="message.voicenoteresponse duration id peaks url">
+<h3>message.VoiceNoteResponse</h3>
+<p>A voice note in a message.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>duration</code></td><td>number</td><td>Its length, in seconds.</td></tr>
+<tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td></td></tr>
+<tr><td><code>peaks</code></td><td>list of integer</td><td>Its waveform: 48 numbers from 0 to 255, the loudest at 255.</td></tr>
+<tr><td><code>url</code></td><td>string</td><td>Its address at message-service, which opens it, an M4A, for whoever may read its message, a part of it when asked (Range). Read with the viewer&#39;s own sign-in.</td></tr>
 </tbody>
 </table>
 </div>
@@ -19928,7 +20061,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 </tbody>
 </table>
 </div>
-<div class="route schema" id="schema-moderation.ReportedMessage" data-search="moderation.reportedmessage author author_id created_at id photos picked post_id text">
+<div class="route schema" id="schema-moderation.ReportedMessage" data-search="moderation.reportedmessage author author_id created_at id photos picked post_id text voice_note">
 <h3>moderation.ReportedMessage</h3>
 <p>One message copied into a report.</p>
 <table>
@@ -19942,6 +20075,7 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tr><td><code>picked</code> <span class="required">always</span></td><td>boolean</td><td>Whether the reporter picked it; the others came before.</td></tr>
 <tr><td><code>post_id</code></td><td>integer</td><td>The post it shared.</td></tr>
 <tr><td><code>text</code></td><td>string</td><td>Its words.</td></tr>
+<tr><td><code>voice_note</code></td><td><a href="#schema-moderation.ReportedVoiceNote">moderation.ReportedVoiceNote</a></td><td>Its voice note (anahita-web row 256): that of a message picked, copied into the report, with its address; the others&#39; only said to be there.</td></tr>
 </tbody>
 </table>
 </div>
@@ -19956,6 +20090,19 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tr><td><code>height</code></td><td>integer</td><td></td></tr>
 <tr><td><code>url</code></td><td>string</td><td></td></tr>
 <tr><td><code>width</code></td><td>integer</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-moderation.ReportedVoiceNote" data-search="moderation.reportedvoicenote copied duration peaks url">
+<h3>moderation.ReportedVoiceNote</h3>
+<p>The voice note of a message in a report.</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>copied</code> <span class="required">always</span></td><td>boolean</td><td>Whether the report keeps a copy of it, an M4A read at URL.</td></tr>
+<tr><td><code>duration</code> <span class="required">always</span></td><td>integer</td><td>How long it plays, in seconds, and its waveform: numbers from 0 to 255, the loudest at 255.</td></tr>
+<tr><td><code>peaks</code></td><td>list of integer</td><td></td></tr>
+<tr><td><code>url</code></td><td>string</td><td></td></tr>
 </tbody>
 </table>
 </div>

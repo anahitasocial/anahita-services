@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math"
 	"net/http"
 	"strings"
 	"time"
@@ -321,10 +322,17 @@ func (env *Env) openPhoto(chat *entities.Chat, p *entities.Photo, size string) (
 
 // maySee says whether the viewer may see a photo of a chat they are in.
 func (env *Env) maySee(ctx context.Context, chat *entities.Chat, p *entities.Photo, viewer *an_entities.Viewer) bool {
-	if p.MessageID == 0 {
-		return p.AddedBy == viewer.ID
+	return env.mayRead(ctx, chat, p.MessageID, p.AddedBy, viewer)
+}
+
+// mayRead says whether the viewer may read what a message of a chat they
+// are in holds, a photo or a voice note: as they may read the message, or,
+// before it is sent (messageID 0), if they added it.
+func (env *Env) mayRead(ctx context.Context, chat *entities.Chat, messageID, addedBy int64, viewer *an_entities.Viewer) bool {
+	if messageID == 0 {
+		return addedBy == viewer.ID
 	}
-	found, err := env.Chats.MessagesIn(ctx, viewer.ID, chat.ID, []int64{p.MessageID})
+	found, err := env.Chats.MessagesIn(ctx, viewer.ID, chat.ID, []int64{messageID})
 	if err != nil {
 		log.Println(err)
 		return false
@@ -421,6 +429,9 @@ func SweepPhotos(ctx context.Context, env *Env) {
 	defer ticker.Stop()
 	for {
 		sweepPhotos(ctx, env.Photos, env.deletePhotoFiles)
+		if env.VoiceNotes != nil {
+			sweepVoiceNotes(ctx, env.VoiceNotes, env.deleteVoiceNoteFile)
+		}
 		select {
 		case <-ctx.Done():
 			return
@@ -462,14 +473,15 @@ func photoIDs(refs []entities.PhotoRef) []int64 {
 	return ids
 }
 
-// reportedCopies copies the photos of the messages somebody reports into
-// the report (docs/messages.md#reports): those of a message picked, each
-// in its medium size, opened with the chat's key and sealed again with a
-// key of the report's own, under servicecalls.ReportedPhotosPrefix. So
-// they stay as long as the report, whatever becomes of the message and
-// its chat; moderation-service, which holds the server's key too, opens
-// them for the administrators. The photos of the messages around them are
-// only counted: they are not what was reported.
+// reportedCopies copies the photos and voice notes of the messages
+// somebody reports into the report (docs/messages.md#reports): those of a
+// message picked, a photo in its medium size, opened with the chat's key
+// and sealed again with a key of the report's own, under
+// servicecalls.ReportedPhotosPrefix. So they stay as long as the report,
+// whatever becomes of the message and its chat; moderation-service, which
+// holds the server's key too, opens them for the administrators. Those of
+// the messages around them are only counted: they are not what was
+// reported.
 type reportedCopies struct {
 	env  *Env
 	chat *entities.Chat
@@ -517,6 +529,47 @@ func (r *reportedCopies) of(ctx context.Context, messageID int64, refs []PhotoRe
 }
 
 func (r *reportedCopies) copy(p *entities.Photo, messageID int64, n int) (string, error) {
+	plain, err := r.env.openPhoto(r.chat, p, ReportedSize)
+	if err != nil {
+		return "", fmt.Errorf("to report: %w", err)
+	}
+	return r.store(fmt.Sprintf("%d_%d.%s", messageID, n, constants.PhotoExtension), plain)
+}
+
+// voiceNote is the voice note of a message in the report: that of a
+// message picked copied as its photos are, whole, for it is small; that
+// of the others only said to be there, with how long it plays.
+func (r *reportedCopies) voiceNote(ctx context.Context, messageID int64, ref *VoiceNoteResponse, picked bool) (*servicecalls.ExcerptVoiceNote, error) {
+	if ref == nil {
+		return nil, nil
+	}
+	rows, err := r.env.VoiceNotes.Of(ctx, r.chat.ID, []int64{messageID})
+	if err != nil {
+		return nil, err
+	}
+	for _, v := range rows {
+		if v.ID != ref.ID {
+			continue
+		}
+		item := &servicecalls.ExcerptVoiceNote{Duration: int(math.Round(float64(v.DurationMS) / 1000)), Peaks: v.Peaks}
+		if picked {
+			plain, err := r.env.openVoiceNote(r.chat, v)
+			if err != nil {
+				return nil, fmt.Errorf("to report: %w", err)
+			}
+			if item.Path, err = r.store(fmt.Sprintf("%d.m4a", messageID), plain); err != nil {
+				return nil, err
+			}
+			item.Key = r.sealed
+		}
+		return item, nil
+	}
+	return nil, nil
+}
+
+// store seals a copy with the report's key, made at its first, bound to
+// where it is kept in the report's folder.
+func (r *reportedCopies) store(name string, plain []byte) (string, error) {
 	if r.key == nil {
 		folder := make([]byte, 16)
 		if _, err := rand.Read(folder); err != nil {
@@ -529,11 +582,7 @@ func (r *reportedCopies) copy(p *entities.Photo, messageID int64, n int) (string
 		r.folder = servicecalls.ReportedPhotosPrefix + hex.EncodeToString(folder) + "/"
 		r.key, r.sealed = key, sealed
 	}
-	plain, err := r.env.openPhoto(r.chat, p, ReportedSize)
-	if err != nil {
-		return "", fmt.Errorf("to report: %w", err)
-	}
-	path := fmt.Sprintf("%s%d_%d.%s", r.folder, messageID, n, constants.PhotoExtension)
+	path := r.folder + name
 	sealed, err := r.key.Seal(plain, servicecalls.ReportedPhotoBound(path))
 	if err != nil {
 		return "", err

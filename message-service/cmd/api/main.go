@@ -55,14 +55,15 @@ func main() {
 	}
 
 	env := &handlers.Env{
-		Config:   config,
-		Srv:      services.NewServices(config),
-		Chats:    repositories.NewChats(db),
-		Settings: repositories.NewSettings(db),
-		Photos:   repositories.NewPhotos(db),
-		API:      site.FromEnv().APIURL,
-		Keys:     seal.NewKeyring(serverKey),
-		Limiter:  sessions.NewSession(config),
+		Config:     config,
+		Srv:        services.NewServices(config),
+		Chats:      repositories.NewChats(db),
+		Settings:   repositories.NewSettings(db),
+		Photos:     repositories.NewPhotos(db),
+		VoiceNotes: repositories.NewVoiceNotes(db),
+		API:        site.FromEnv().APIURL,
+		Keys:       seal.NewKeyring(serverKey),
+		Limiter:    sessions.NewSession(config),
 		// translation-service, for a message in another language.
 		Translator: calls,
 		// Connected when it first has something to tell.

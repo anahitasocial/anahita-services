@@ -99,6 +99,15 @@ func (h *MessageHandler) Add(c echo.Context) error {
 		return refuse(c, http.StatusUnprocessableEntity, refused)
 	}
 	body.Photos = photos
+	voiceNote, refused, err := h.voiceNoteFor(ctx, chat, viewer, req.MessageFields)
+	if err != nil {
+		log.Println(err)
+		return c.NoContent(http.StatusInternalServerError)
+	}
+	if refused != "" {
+		return refuse(c, http.StatusUnprocessableEntity, refused)
+	}
+	body.VoiceNote = voiceNote
 
 	if chat.Direct {
 		for _, other := range chat.Followers {
@@ -170,6 +179,19 @@ func (h *MessageHandler) Add(c echo.Context) error {
 			return c.NoContent(http.StatusInternalServerError)
 		}
 	}
+	// Its voice note names it; one sent meanwhile takes this one back.
+	if voiceNote > 0 {
+		if err := h.VoiceNotes.Attach(ctx, chat.ID, viewer.ID, m.ID, voiceNote); err != nil {
+			if err := h.Chats.DeleteMessage(ctx, m); err != nil {
+				log.Printf("message: taking back %d, its voice note taken: %v", m.ID, err)
+			}
+			if errors.Is(err, repositories.ErrVoiceNoteTaken) {
+				return refuse(c, http.StatusUnprocessableEntity, RefusedVoiceNote)
+			}
+			log.Println(err)
+			return c.NoContent(http.StatusInternalServerError)
+		}
+	}
 	// On Bluesky, as the author's own account; kept here only once it is
 	// there.
 	if onBluesky(chat) {
@@ -193,6 +215,7 @@ func (h *MessageHandler) Add(c echo.Context) error {
 		CreatedAt: m.CreatedAt,
 		ReplyTo:   replyOf(body),
 		Photos:    photoRefs(body),
+		VoiceNote: voiceNoteRef(body),
 	}
 	h.decorate(ctx, chat, viewer, []*MessageResponse{resp})
 	return c.JSON(http.StatusCreated, resp)

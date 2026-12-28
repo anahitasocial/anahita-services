@@ -263,6 +263,20 @@ func (r *Routes) serverRoutes(api *apidoc.Router) {
 		Sends(http.StatusOK, []byte{}, "the photo: a JPEG, or a PNG with something see-through").
 		Refuses(http.StatusNotFound, "there is no such photo, or its message is gone")
 
+	// The voice note of a message, for a server the message went to
+	// (anahita-web roadmap row 256).
+	ap_.GET("/message-voice-notes/:token", r.handler.MessageVoiceNote, r.setViewer).
+		Summary("A voice note of a message").
+		Describe("For a server a message went to: the voice note, an M4A, while the message is "+
+			"there. The token in the address is the only gate, as for a message's photos; it is "+
+			"sent only to the people of its chat. Not kept by caches between.").
+		Viewer(apidoc.Anyone).
+		Takes(&handlers.MessageVoiceNoteRef{}).
+		Unbound().
+		Media("audio/mp4").
+		Sends(http.StatusOK, []byte{}, "the voice note: AAC in an M4A").
+		Refuses(http.StatusNotFound, "there is no such voice note, or its message is gone")
+
 	ap_.GET("/notes/:uuid/video", r.handler.Video, r.setViewer).
 		Summary("The video of a post").
 		Describe("For a server that was sent the post: a redirect to the file in storage.").

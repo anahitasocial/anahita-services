@@ -51,6 +51,10 @@ const (
 	// looked at, as every file's are. Never given to a browser: they are
 	// opened, and sent, by message-service alone.
 	SealedPrefix = "assets/v1/message-service/photos/"
+	// SealedVoiceNotesPrefix is where it keeps the voice notes in messages,
+	// sealed in the same way (anahita-web roadmap row 256): the same rules
+	// as SealedPrefix.
+	SealedVoiceNotesPrefix = "assets/v1/message-service/voice-notes/"
 	// ReportedPrefix is where moderation-service keeps a report's copy of
 	// the photos in the messages reported, sealed as they are
 	// (servicecalls.ReportedPhotosPrefix): the same rules as SealedPrefix.
