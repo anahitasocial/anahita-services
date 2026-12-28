@@ -16,7 +16,7 @@ How messages work today is in [Messages](../messages.md).
 | 4 | activitypub-service: photos in and out, deleted with their message | ✅ 2026-12-27; tried on the development stack, by its token; with other servers in item 7 |
 | 5 | Download, reports, purging and a chat that becomes a group | ✅ 2026-12-27: reports (the medium size kept, decided that day), purging, downloads, and groups |
 | 6 | The web app: attach, show, the light box | ✅ 2026-12-27; looked at in headless Chrome at both sizes on the development stack |
-| 7 | Tried with Mastodon and GoToSocial in the federation lab | ⬜ |
+| 7 | Tried with Mastodon and GoToSocial in the federation lab | ➡️ GoToSocial ✅ 2026-12-27, everything below; Mastodon once released, from banu.io, as messages were |
 | 8 | Docs and changelogs | ⬜ |
 
 ## What is settled
@@ -188,6 +188,26 @@ for the server names its public address, which on a development stack is
 another site than the app's, and the browser would not send the sign-in
 there. An administrator's case shows the messages of a report, which it
 did not before, with the copies of their photos.
+
+## Tried with GoToSocial
+
+In the federation lab, 2026-12-27, with GoToSocial 0.22.2 and a person
+there of our own making:
+
+1. **Out:** a message with two photos, one described, reached them as a
+   direct message with both, fetched once each by their tokens and kept
+   by GoToSocial at 2048 by 1365, the description with the first. No 📎
+   line was added to its words.
+2. **In:** their reply, with a PNG and a JPEG, one described, came here
+   as a message with two photos, threaded to ours, the PNG kept as a
+   JPEG as a post's is, its description kept, the mention taken out of
+   its words. The web app drew both at both sizes.
+3. **Deletions:** theirs deleted there was deleted here; ours deleted here
+   was gone from GoToSocial, and its photo's token answered 404 at once.
+   The photos' rows went with the next sweep.
+
+Mastodon cannot run in the lab. It is tried from banu.io once released,
+as messages were (Direct messages, phase 4).
 
 ## Order
 
