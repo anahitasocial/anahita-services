@@ -4,7 +4,7 @@ Asked for on 2026-12-26, while trying direct messages with Mastodon (row
 123, phase 2): Mastodon sends pictures in private mentions, and Anahita
 shows each as a line with 📎 and a link. A message may now carry photos,
 sent and received. Roadmap row 250 of anahita-web; planned on 2026-12-27.
-How messages work today is in [Messages](../messages.md).
+How messages work today is in [Messages](../../messages.md).
 
 ## Status
 
@@ -16,8 +16,8 @@ How messages work today is in [Messages](../messages.md).
 | 4 | activitypub-service: photos in and out, deleted with their message | ✅ 2026-12-27; tried on the development stack, by its token; with other servers in item 7 |
 | 5 | Download, reports, purging and a chat that becomes a group | ✅ 2026-12-27: reports (the medium size kept, decided that day), purging, downloads, and groups |
 | 6 | The web app: attach, show, the light box | ✅ 2026-12-27; looked at in headless Chrome at both sizes on the development stack |
-| 7 | Tried with Mastodon and GoToSocial in the federation lab | ➡️ GoToSocial ✅ 2026-12-27, everything below; Mastodon once released, from banu.io, as messages were |
-| 8 | Docs and changelogs | ✅ 2026-12-27; both changelogs, the Upgrading note, the API reference and [Direct messages](done/direct-messages.md) Part 3, item 14, and Part 5, item 5 |
+| 7 | Tried with Mastodon and GoToSocial in the federation lab | ✅ GoToSocial 2026-12-27 in the federation lab, everything below; Mastodon 2026-12-27 from banu.io, once released in v1.27.0 |
+| 8 | Docs and changelogs | ✅ 2026-12-27; both changelogs, the Upgrading note, the API reference and [Direct messages](direct-messages.md) Part 3, item 14, and Part 5, item 5 |
 
 ## What is settled
 
@@ -45,7 +45,7 @@ Decided on 2026-12-27.
    with a new key of its own; the server keeps what it cannot read, and the
    photo's key travels inside the encrypted message, as Signal and WhatsApp
    do it. Nothing is built for it now. Part 5, item 5, of
-   [Direct messages](done/direct-messages.md) ("Text and links only")
+   [Direct messages](direct-messages.md) ("Text and links only")
    changes to say so.
 
 ## How it works
@@ -53,7 +53,7 @@ Decided on 2026-12-27.
 ### Sealed by us, not by the store
 
 Each size of a photo is sealed with its chat's key, the key that seals the
-chat's messages ([Kept encrypted](../messages.md#kept-encrypted)), before
+chat's messages ([Kept encrypted](../../messages.md#kept-encrypted)), before
 it is stored. AES-256-GCM, as for a message, with its own associated data,
 so that a sealed photo cannot be moved to another chat, photo or size:
 
@@ -217,10 +217,10 @@ as messages were (Direct messages, phase 4).
    GoToSocial in the federation lab (item 7).
 3. Item 6 in anahita-web, looked at in headless Chrome at desktop and
    mobile sizes.
-4. Docs in both repositories: [Messages](../messages.md),
-   [Federation](../federation.md), [Mastodon](../federation-mastodon.md),
-   [Configuration](../configuration.md#storage), the API reference, and
-   [Direct messages](done/direct-messages.md) Part 5, item 5.
+4. Docs in both repositories: [Messages](../../messages.md),
+   [Federation](../../federation.md), [Mastodon](../../federation-mastodon.md),
+   [Configuration](../../configuration.md#storage), the API reference, and
+   [Direct messages](direct-messages.md) Part 5, item 5.
 
 Two or three sessions. A services release with an Upgrading note (a new
 table), then the web release.

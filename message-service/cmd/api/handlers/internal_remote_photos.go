@@ -16,7 +16,7 @@ import (
 	"message/seal"
 )
 
-// Photos in messages with the fediverse (plans/photos-in-messages.md,
+// Photos in messages with the fediverse (plans/done/photos-in-messages.md,
 // item 4). Going out, each photo is an Image of the Note, at an address of
 // this server's with a token nobody could guess: Mastodon fetches pictures
 // without signing, so the token is the only gate, and the address answers

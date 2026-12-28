@@ -178,7 +178,7 @@ const (
 )
 
 // Photos in messages (anahita-web roadmap row 250;
-// plans/photos-in-messages.md): a post's limits and sizes, each size sealed
+// plans/done/photos-in-messages.md): a post's limits and sizes, each size sealed
 // with the chat's key before it is stored.
 const (
 	// Its sizes' folder: assets/v1/message-service/photos/{chat id}/. The
@@ -207,7 +207,7 @@ const (
 )
 
 // Voice notes in messages (anahita-web roadmap row 256;
-// plans/voice-notes.md): one M4A each, sealed with the chat's key before it
+// plans/done/voice-notes.md): one M4A each, sealed with the chat's key before it
 // is stored, swept with the photos.
 const (
 	// Its folder: assets/v1/message-service/voice-notes/{chat id}/, sealed

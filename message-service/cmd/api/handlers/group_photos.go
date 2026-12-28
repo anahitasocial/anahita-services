@@ -14,7 +14,7 @@ import (
 	"message/data/entities"
 )
 
-// A chat's photos as it becomes a group (plans/photos-in-messages.md, item
+// A chat's photos as it becomes a group (plans/done/photos-in-messages.md, item
 // 5): each message kept that has photos becomes a photo post, a reply its
 // author owns, as a reply with pictures is. The group's posts are not
 // sealed: each size is opened with the chat's key and stored where

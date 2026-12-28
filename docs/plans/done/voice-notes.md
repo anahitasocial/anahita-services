@@ -3,7 +3,7 @@
 Asked for on 2026-12-27, once photos went into messages: a message may be
 a voice note, recorded in the app, made the way photos in messages are
 made ([Photos in messages](photos-in-messages.md)). Roadmap row 256 of
-anahita-web. How messages work today is in [Messages](../messages.md).
+anahita-web. How messages work today is in [Messages](../../messages.md).
 
 ## Status
 
@@ -13,14 +13,15 @@ anahita-web. How messages work today is in [Messages](../messages.md).
 | 2 | Downloads, reports and a chat that becomes a group | ✅ |
 | 3 | activitypub-service: voice notes in and out | ✅ |
 | 4 | The web app: record, send, play | ✅ |
-| 5 | Tried with GoToSocial in the federation lab; Mastodon from banu.io | ➡️ |
+| 5 | Tried with GoToSocial in the federation lab; Mastodon from banu.io | ✅ |
 | 6 | Docs and changelogs | ✅ |
 
 Item 5, 2026-12-27: with GoToSocial in the federation lab, a voice note
 went out as a sound attachment, fetched once by its token, and one Bobbie
 sent back, an MP3, came in as a voice note, made into our M4A; deleted
-on either side, it was gone on the other. Mastodon waits for banu.io, with
-the photos of row 250.
+on either side, it was gone on the other. The same day, once v1.27.1 was
+released, we tried voice notes and photos with Mastodon from banu.io, and
+both worked.
 
 ## What is settled
 

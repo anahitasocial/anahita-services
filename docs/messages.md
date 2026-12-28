@@ -202,7 +202,7 @@ A **photo** is added to the chat first, `POST
 /messages/chats/{id}/photos` with the picture in the form's `photo` field,
 and named in the message that sends it, `photos: [{id, description}]`
 (roadmap row 250 of anahita-web;
-[the plan](plans/photos-in-messages.md)). It is checked and made as a
+[the plan](plans/done/photos-in-messages.md)). It is checked and made as a
 post's photo is ([Photos](photos.md)): up to 10 MB and 50 million pixels,
 in the same seven sizes, from a 640 square to 2,048 pixels on its longest
 side, with the camera's details left behind. Each size is sealed with the
@@ -225,7 +225,7 @@ go to and come from the fediverse ([The fediverse](#the-fediverse)).
 A **voice note** is recorded in the app, never chosen from a file, up to
 five minutes, and is a message by itself: no words, photos or post beside
 it, though it may answer another message (roadmap row 256 of anahita-web;
-[the plan](plans/voice-notes.md)). It is added to the chat first, `POST
+[the plan](plans/done/voice-notes.md)). It is added to the chat first, `POST
 /messages/chats/{id}/voice-notes` with the recording in the form's
 `voice_note` field, up to 10 MB, and named in the message that sends it,
 `voice_note: {id}`. message-service makes every recording, WebM with Opus

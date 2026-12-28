@@ -27,7 +27,7 @@ import (
 )
 
 // Voice notes in messages (anahita-web roadmap row 256;
-// plans/voice-notes.md). A recording is added to a chat first, made into
+// plans/done/voice-notes.md). A recording is added to a chat first, made into
 // one M4A, sealed with the chat's key and stored; the message that sends it
 // names it after, and holds nothing else. As with photos, nothing of it is
 // ever in the store in the clear, and message-service opens it for whoever

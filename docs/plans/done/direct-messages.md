@@ -232,7 +232,7 @@ code and in what people read, and the people in it are its
     preview: a preview would have the server visit what a private message
     holds. Since 2026-12-27 a message may also carry up to four photos,
     sealed as its words are, except on Bluesky
-    ([Photos in messages](../photos-in-messages.md)); still no videos or
+    ([Photos in messages](photos-in-messages.md)); still no videos or
     sounds.
 15. **Sharing a post.** A post's Share menu has Send, to a chat or to
     somebody, with a line of one's own if one likes. The message holds
@@ -546,7 +546,7 @@ cannot read.
    has it by then, as [Post-quantum](../../post-quantum.md) has it for the
    rest.
 5. **Photos made and encrypted on the device** (changed 2026-12-27,
-   [Photos in messages](../photos-in-messages.md)): the device makes the
+   [Photos in messages](photos-in-messages.md)): the device makes the
    sizes, drops the camera's details and encrypts each photo with a new
    key of its own; the server keeps what it cannot read, and the photo's
    key travels inside the encrypted message. Still no videos or sounds.

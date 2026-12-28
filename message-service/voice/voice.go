@@ -1,5 +1,5 @@
 // Package voice makes a voice note (anahita-web roadmap row 256;
-// plans/voice-notes.md): what a browser records, WebM with Opus or MP4
+// plans/done/voice-notes.md): what a browser records, WebM with Opus or MP4
 // with AAC, or a sound another server sends, made into the one file
 // message-service keeps, AAC in an M4A, mono, at 32 kbit/s, labelled an
 // M4A in its first bytes as an audio post is (video-service/encode), so

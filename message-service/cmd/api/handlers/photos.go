@@ -31,7 +31,7 @@ import (
 )
 
 // Photos in messages (anahita-web roadmap row 250;
-// plans/photos-in-messages.md). A photo is added to a chat first, made in
+// plans/done/photos-in-messages.md). A photo is added to a chat first, made in
 // a post's sizes, each sealed with the chat's key and stored; the message
 // that sends it names it after. Nothing of it is ever in the store in the
 // clear, and no address to the store is given out: message-service opens
