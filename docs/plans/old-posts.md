@@ -6,7 +6,7 @@ Old posts asked for on 2026-11-07, from FediDB's list of features
 messages joined the row on 2026-12-27, as the direct messages plan said
 they would ([direct-messages.md](done/direct-messages.md), Part 3, item
 10.5). Its decisions settled on 2026-12-27. Old posts built in services
-on 2026-12-27.
+and web on 2026-12-27.
 
 ## Contents
 
@@ -27,7 +27,7 @@ on 2026-12-27.
 | --- | --- |
 | 1. Plan, both parts | ✅ |
 | 2. Old posts: services | ✅ |
-| 3. Old posts: web | ⬜ |
+| 3. Old posts: web | ✅ |
 | 4. Vanishing messages: services | ⬜ |
 | 5. Vanishing messages: web | ⬜ |
 

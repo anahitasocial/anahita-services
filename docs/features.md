@@ -67,7 +67,7 @@ is gathered at the end, [for planning](#not-built).
 | Post language | yes | [The language of a post](post-language.md) |
 | Pin posts to a profile | yes | |
 | Local-only posts | yes | Anything not public stays on the server |
-| Automatically delete old posts | planned | Each person's own choice, off until they turn it on: [Deleting old posts, and vanishing messages](plans/old-posts.md) (row 132) |
+| Automatically delete old posts | yes | Each person's own choice under Settings › Your data, off until they turn it on ([Deleting old posts](account-lifecycle.md#deleting-old-posts)) |
 | Long-form articles | yes | Articles, and topics |
 | Hashtags | yes | [Hashtags and locations](hashtags.md) |
 | Link previews | yes | [Link previews](link-previews.md) |
@@ -224,7 +224,7 @@ Every **no** and **planned** above, gathered for planning.
 **Planned,** each with its plan:
 
 1. An official mobile app, Anahita Mobile
-2. Deleting old posts automatically, and vanishing messages: [Deleting old posts, and vanishing messages](plans/old-posts.md)
+2. Vanishing messages: [Deleting old posts, and vanishing messages](plans/old-posts.md)
 3. Lists of profiles: [Lists](plans/lists.md)
 4. Podcast feeds: [Podcasts](plans/podcasts.md)
 5. Signing in with an organisation's accounts:
