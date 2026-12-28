@@ -59,7 +59,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 <p class="group">Profiles</p>
 <ul>
 <li><a href="#profiles">Profiles</a> <span class="count">1</span></li>
-<li><a href="#people">People</a> <span class="count">32</span></li>
+<li><a href="#people">People</a> <span class="count">34</span></li>
 <li><a href="#groups">Groups</a> <span class="count">26</span></li>
 <li><a href="#events">Events</a> <span class="count">28</span></li>
 <li><a href="#channels">Channels</a> <span class="count">21</span></li>
@@ -102,7 +102,7 @@ h4 { margin: 16px 0 0; font-size: 13px; color: var(--muted); font-weight: normal
 </ul>
 <p class="group">Reference</p>
 <ul>
-<li><a href="#schemas">Shapes</a> <span class="count">270</span></li>
+<li><a href="#schemas">Shapes</a> <span class="count">271</span></li>
 </ul>
 </nav>
 <main>
@@ -334,6 +334,66 @@ who may call it: somebody signed in.">
 </tbody>
 </table>
 <p class="handler">Answered by <code>actor/cmd/api/handlers.(*personHandler).EditContentPreferences</code></p>
+</details>
+<details class="route" id="getPeopleByIdOldPosts" data-search="get /people/{id}/old-posts a person&#39;s choice to delete their old posts off for everybody until they turn it on: posts older than `after_days` go, as their own delete would take them, but what they keep. `would_delete` is how many of their posts it takes by this time tomorrow. given `after_days`, with `keep` and `min_interactions`, that choice is counted instead, and nothing is saved. the viewer&#39;s own alone.
+
+who may call it: somebody signed in.">
+<summary><span class="method get">GET</span> <code class="path">/people/{id}/old-posts</code> <span class="summary">A person&#39;s choice to delete their old posts</span></summary>
+<div class="description"><p>Off for everybody until they turn it on: posts older than <code>after_days</code> go, as their own Delete would take them, but what they keep. <code>would_delete</code> is how many of their posts it takes by this time tomorrow. Given <code>after_days</code>, with <code>keep</code> and <code>min_interactions</code>, that choice is counted instead, and nothing is saved. The viewer&#39;s own alone.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The person&#39;s id: the viewer&#39;s own.</td></tr>
+<tr><td><code>after_days</code></td><td>query</td><td>integer</td><td>A choice to count: days, as in the change.</td></tr>
+<tr><td><code>keep</code></td><td>query</td><td>list of string</td><td>What it keeps: any of <code>pinned</code>, <code>saved</code>, <code>articles</code>, <code>interactions</code>.</td></tr>
+<tr><td><code>min_interactions</code></td><td>query</td><td>integer</td><td>The likes and reposts together that keep a post.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-actor.OldPosts">actor.OldPosts</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>old_posts_invalid</code>, or not well formed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>it is not the viewer&#39;s own</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>actor/cmd/api/handlers.(*personHandler).ReadOldPosts</code></p>
+</details>
+<details class="route" id="patchPeopleByIdOldPosts" data-search="patch /people/{id}/old-posts change a person&#39;s choice to delete their old posts the whole choice: what `keep` leaves out is not kept. a choice that takes other posts than before starts a day later (`starts_at`); `after_days` 0 turns it off.
+
+who may call it: somebody signed in.">
+<summary><span class="method patch">PATCH</span> <code class="path">/people/{id}/old-posts</code> <span class="summary">Change a person&#39;s choice to delete their old posts</span></summary>
+<div class="description"><p>The whole choice: what <code>keep</code> leaves out is not kept. A choice that takes other posts than before starts a day later (<code>starts_at</code>); <code>after_days</code> 0 turns it off.</p></div>
+<p class="who"><strong>Who:</strong> somebody signed in</p>
+<h4>Takes</h4>
+<table>
+<thead><tr><th>Name</th><th>In</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> <span class="required">required</span></td><td>path</td><td>integer</td><td>The person&#39;s id: the viewer&#39;s own.</td></tr>
+</tbody>
+</table>
+<h4>Takes, as <code>application/json</code></h4>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>after_days</code></td><td>integer</td><td>Posts older than this many days go: 30, 90, 180, 365 or 730; 0 for off.</td></tr>
+<tr><td><code>keep</code></td><td>list of string</td><td>What is kept, whatever its age: any of <code>pinned</code>, <code>saved</code>, <code>articles</code> and <code>interactions</code>.</td></tr>
+<tr><td><code>min_interactions</code></td><td>integer</td><td>With <code>interactions</code> kept, the likes and reposts together that keep a post, 1 to 10000; 10 when left out.</td></tr>
+</tbody>
+</table>
+<h4>Answers</h4>
+<table class="answers">
+<tbody>
+<tr><td class="status s2">200</td><td>OK<div class="body"><a href="#schema-actor.OldPosts">actor.OldPosts</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">400</td><td><code>old_posts_invalid</code>, or not well formed<div class="body"><a href="#schema-Refusal">Refusal</a> <span class="media">application/json</span></div></td></tr>
+<tr><td class="status s4">401</td><td>no token, or one that has expired</td></tr>
+<tr><td class="status s4">403</td><td>it is not the viewer&#39;s own</td></tr>
+</tbody>
+</table>
+<p class="handler">Answered by <code>actor/cmd/api/handlers.(*personHandler).EditOldPosts</code></p>
 </details>
 <details class="route" id="patchPeopleByIdQuotePolicy" data-search="patch /people/{id}/quote-policy change who may quote a person&#39;s posts for the posts that do not say.
 
@@ -18377,6 +18437,20 @@ who may call it: an administrator, with a token that carries `actors:read`.">
 <tr><td><code>alias</code> <span class="required">always</span></td><td>string</td><td>Its alias, as it is kept.</td></tr>
 <tr><td><code>id</code> <span class="required">always</span></td><td>integer</td><td>Its id.</td></tr>
 <tr><td><code>kind</code> <span class="required">always</span></td><td>string</td><td>&#34;people&#34;, &#34;groups&#34; or &#34;events&#34;: the profile&#39;s own address begins so.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="route schema" id="schema-actor.OldPosts" data-search="actor.oldposts after_days keep min_interactions starts_at would_delete">
+<h3>actor.OldPosts</h3>
+<p>A person&#39;s choice to delete their old posts (roadmap row 132 of anahita-web).</p>
+<table>
+<thead><tr><th>Field</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>after_days</code> <span class="required">always</span></td><td>integer</td><td>Posts older than this many days go; 0 for off.</td></tr>
+<tr><td><code>keep</code> <span class="required">always</span></td><td>list of string or null</td><td>What is kept, whatever its age: any of <code>pinned</code>, <code>saved</code>, <code>articles</code> and <code>interactions</code>.</td></tr>
+<tr><td><code>min_interactions</code> <span class="required">always</span></td><td>integer</td><td>The likes and reposts together that keep a post, when <code>interactions</code> is kept.</td></tr>
+<tr><td><code>starts_at</code> <span class="required">always</span></td><td>time or null</td><td>When it starts to delete: a day after it was turned on or changed. Null when off.</td></tr>
+<tr><td><code>would_delete</code> <span class="required">always</span></td><td>integer</td><td>How many of their posts it takes by this time tomorrow: their posts, the notes of their threads and their replies. Of the choice asked about, when one was.</td></tr>
 </tbody>
 </table>
 </div>

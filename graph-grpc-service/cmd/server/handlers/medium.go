@@ -10,6 +10,7 @@ import (
 	"context"
 	"fmt"
 	"graph/data/validators"
+	"graph/deletion"
 	"graph/requests"
 	"log"
 	"strings"
@@ -415,37 +416,22 @@ func (h *mediumHandler) Delete(ctx context.Context, req *graphpb.MediumDeleteReq
 		return nil, err
 	}
 
-	// A reply that has been answered is emptied and kept, so what was said
-	// under it still hangs from something. Anything else goes, with
-	// everything under it: a post takes its whole thread.
-	answered := false
-	if node.RootID > 0 {
-		if answered, err = h.env.Repos.Replies.HasReplies(node.ID); err != nil {
-			return nil, err
-		}
-	}
-
-	// What it cites, read while its edges are still there: they go with it.
-	cited := h.citedBy(node.ID)
-
 	// An administrator deleting what is not theirs holds it, with its
 	// thread, until the time to appeal ends (roadmap row 158).
 	if h.holds(req.Viewer, node) {
-		return h.hold(node, req.Viewer, viewer, cited, answered)
+		answered := false
+		if node.RootID > 0 {
+			if answered, err = h.env.Repos.Replies.HasReplies(node.ID); err != nil {
+				return nil, err
+			}
+		}
+		return h.hold(node, req.Viewer, viewer, h.citedBy(node.ID), answered)
 	}
 
 	// What went, each said to have gone below: a post's thread goes with
 	// it, and each of its parts may have gone to Bluesky or the fediverse
 	// as a post of its own, to be taken back there too.
-	gone := []*entities.AnahitaNode{node}
-	if answered {
-		err = h.env.Repos.Replies.Tombstone(node.ID, viewer.ID)
-	} else {
-		var deleted []*entities.AnahitaNode
-		if deleted, err = h.env.Repos.Nodes.DeleteSubtree(node.ID); len(deleted) > 0 {
-			gone = deleted
-		}
-	}
+	gone, err := deletion.Delete(h.env.Repos, node, viewer.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -456,58 +442,16 @@ func (h *mediumHandler) Delete(ctx context.Context, req *graphpb.MediumDeleteReq
 		go h.removedByGroup(req.Viewer, node)
 	}
 
-	h.recountGone(node, cited)
-
-	// The list of a photo post's images goes with the post, and with each
-	// photo post of its thread. The stored images themselves are removed by
-	// the service that asked for this, or by the nightly sweep.
-	ids := make([]int64, 0, len(gone))
-	for _, each := range gone {
-		ids = append(ids, each.ID)
-	}
-	if err := h.env.Repos.PhotoFiles.DeleteForNodes(ids); err != nil {
-		log.Printf("deleting the image lists of %v failed: %v", ids, err)
-	}
-
 	// One event for each, the post first.
 	go h.publishDeleted(gone, node.Owner, viewer)
 
 	return &graphpb.MediumDeleteResponse{}, nil
 }
 
-// publishDeleted says of each node that it was deleted. A node read whole
-// knows its owner; one read with its thread has only the owner's id and
-// type, and owner is the post's, read whole, for when it has neither.
+// publishDeleted says of each node that it was deleted
+// (deletion.Published).
 func (h *mediumHandler) publishDeleted(gone []*entities.AnahitaNode, owner *entities.AnahitaNode, viewer *entities.Viewer) {
-	for _, each := range gone {
-		types := strings.Split(each.Type, ".")
-		if len(types) < 4 || each.Service == "" {
-			continue
-		}
-		targetID, targetType := each.OwnerID, each.OwnerType
-		if each.Owner != nil {
-			targetID, targetType = each.Owner.ID, each.Owner.Type
-		}
-		if targetID == 0 && owner != nil {
-			targetID, targetType = owner.ID, owner.Type
-		}
-		entityName := types[3]
-		srvName := strings.Split(each.Service, "-")[0]
-		routing_key := fmt.Sprintf(event.EventFormatNodeMediumDeleted, srvName, entityName)
-		payload := &event.EventPayload{
-			Name:             routing_key,
-			SourceService:    each.Service,
-			SubjectID:        viewer.ID,
-			SubjectType:      constants.NodeActorPersonEntityType,
-			ObjectID:         each.ID,
-			ObjectType:       each.Type,
-			TargetID:         targetID,
-			TargetType:       targetType,
-			ViewerID:         viewer.ID,
-			ViewerPersonType: viewer.PersonType,
-		}
-		h.env.Publisher.Publish(payload, routing_key)
-	}
+	deletion.Published(h.env.Publisher, gone, owner, viewer)
 }
 
 // recountCitedBy puts right the citation counts of what a post cites, after
@@ -519,23 +463,10 @@ func (h *mediumHandler) recountCitedBy(citingID int64) {
 
 // citedBy is what a post cites, or nothing when it cannot be read.
 func (h *mediumHandler) citedBy(citingID int64) []int64 {
-	if h.env.Repos.Citations == nil {
-		return nil
-	}
-	cited, err := h.env.Repos.Citations.CitedBy(citingID)
-	if err != nil {
-		log.Printf("reading what %d cites failed: %v", citingID, err)
-		return nil
-	}
-	return cited
+	return deletion.CitedBy(h.env.Repos, citingID)
 }
 
 // recount puts right the citation counts of what was cited.
 func (h *mediumHandler) recount(cited []int64) {
-	if h.env.Repos.Citations == nil || len(cited) == 0 {
-		return
-	}
-	if err := h.env.Repos.Citations.Recount(cited); err != nil {
-		log.Printf("counting the citations of %v failed: %v", cited, err)
-	}
+	deletion.RecountCited(h.env.Repos, cited)
 }

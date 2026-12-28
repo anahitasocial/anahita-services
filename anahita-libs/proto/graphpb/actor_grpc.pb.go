@@ -47,6 +47,8 @@ const (
 	ActorService_EditContentPreferences_FullMethodName = "/graph.ActorService/EditContentPreferences"
 	ActorService_ReadWordFilters_FullMethodName        = "/graph.ActorService/ReadWordFilters"
 	ActorService_EditWordFilters_FullMethodName        = "/graph.ActorService/EditWordFilters"
+	ActorService_ReadOldPosts_FullMethodName           = "/graph.ActorService/ReadOldPosts"
+	ActorService_EditOldPosts_FullMethodName           = "/graph.ActorService/EditOldPosts"
 	ActorService_Ping_FullMethodName                   = "/graph.ActorService/Ping"
 )
 
@@ -102,6 +104,8 @@ type ActorServiceClient interface {
 	EditContentPreferences(ctx context.Context, in *ContentPreferencesEditRequest, opts ...grpc.CallOption) (*ContentPreferences, error)
 	ReadWordFilters(ctx context.Context, in *WordFiltersReadRequest, opts ...grpc.CallOption) (*WordFilters, error)
 	EditWordFilters(ctx context.Context, in *WordFiltersEditRequest, opts ...grpc.CallOption) (*WordFilters, error)
+	ReadOldPosts(ctx context.Context, in *OldPostsReadRequest, opts ...grpc.CallOption) (*OldPosts, error)
+	EditOldPosts(ctx context.Context, in *OldPostsEditRequest, opts ...grpc.CallOption) (*OldPosts, error)
 	Ping(ctx context.Context, in *ActorPingRequest, opts ...grpc.CallOption) (*ActorPingResponse, error)
 }
 
@@ -393,6 +397,26 @@ func (c *actorServiceClient) EditWordFilters(ctx context.Context, in *WordFilter
 	return out, nil
 }
 
+func (c *actorServiceClient) ReadOldPosts(ctx context.Context, in *OldPostsReadRequest, opts ...grpc.CallOption) (*OldPosts, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OldPosts)
+	err := c.cc.Invoke(ctx, ActorService_ReadOldPosts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *actorServiceClient) EditOldPosts(ctx context.Context, in *OldPostsEditRequest, opts ...grpc.CallOption) (*OldPosts, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OldPosts)
+	err := c.cc.Invoke(ctx, ActorService_EditOldPosts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *actorServiceClient) Ping(ctx context.Context, in *ActorPingRequest, opts ...grpc.CallOption) (*ActorPingResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ActorPingResponse)
@@ -455,6 +479,8 @@ type ActorServiceServer interface {
 	EditContentPreferences(context.Context, *ContentPreferencesEditRequest) (*ContentPreferences, error)
 	ReadWordFilters(context.Context, *WordFiltersReadRequest) (*WordFilters, error)
 	EditWordFilters(context.Context, *WordFiltersEditRequest) (*WordFilters, error)
+	ReadOldPosts(context.Context, *OldPostsReadRequest) (*OldPosts, error)
+	EditOldPosts(context.Context, *OldPostsEditRequest) (*OldPosts, error)
 	Ping(context.Context, *ActorPingRequest) (*ActorPingResponse, error)
 	mustEmbedUnimplementedActorServiceServer()
 }
@@ -549,6 +575,12 @@ func (UnimplementedActorServiceServer) ReadWordFilters(context.Context, *WordFil
 }
 func (UnimplementedActorServiceServer) EditWordFilters(context.Context, *WordFiltersEditRequest) (*WordFilters, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method EditWordFilters not implemented")
+}
+func (UnimplementedActorServiceServer) ReadOldPosts(context.Context, *OldPostsReadRequest) (*OldPosts, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReadOldPosts not implemented")
+}
+func (UnimplementedActorServiceServer) EditOldPosts(context.Context, *OldPostsEditRequest) (*OldPosts, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EditOldPosts not implemented")
 }
 func (UnimplementedActorServiceServer) Ping(context.Context, *ActorPingRequest) (*ActorPingResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Ping not implemented")
@@ -1078,6 +1110,42 @@ func _ActorService_EditWordFilters_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ActorService_ReadOldPosts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OldPostsReadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActorServiceServer).ReadOldPosts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActorService_ReadOldPosts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActorServiceServer).ReadOldPosts(ctx, req.(*OldPostsReadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ActorService_EditOldPosts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OldPostsEditRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActorServiceServer).EditOldPosts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActorService_EditOldPosts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActorServiceServer).EditOldPosts(ctx, req.(*OldPostsEditRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ActorService_Ping_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ActorPingRequest)
 	if err := dec(in); err != nil {
@@ -1214,6 +1282,14 @@ var ActorService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "EditWordFilters",
 			Handler:    _ActorService_EditWordFilters_Handler,
+		},
+		{
+			MethodName: "ReadOldPosts",
+			Handler:    _ActorService_ReadOldPosts_Handler,
+		},
+		{
+			MethodName: "EditOldPosts",
+			Handler:    _ActorService_EditOldPosts_Handler,
 		},
 		{
 			MethodName: "Ping",

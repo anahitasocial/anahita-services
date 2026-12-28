@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"time"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -82,6 +83,11 @@ type ActorsGRPCInterface interface {
 	EditContentPreferences(personID int64, choices map[string]string) (map[string]string, error)
 	ReadWordFilters(personID int64) ([]entities.WordFilter, error)
 	EditWordFilters(personID int64, filters []entities.WordFilter) ([]entities.WordFilter, error)
+	// A person's choice to delete their old posts (roadmap row 132 of
+	// anahita-web), with how many of their posts it takes tomorrow. With
+	// a choice to try, that one is counted, and nothing is saved.
+	ReadOldPosts(personID int64, trying *entities.OldPosts) (entities.OldPosts, int64, error)
+	EditOldPosts(personID int64, choice entities.OldPosts) (entities.OldPosts, int64, error)
 
 	// ReadPurgeBatch reports how far a RequestPurge has got. A batch id
 	// nobody was given comes back with a total of zero.
@@ -861,4 +867,79 @@ func (srv *ActorsGRPC) EditWordFilters(personID int64, filters []entities.WordFi
 		return nil, err
 	}
 	return WordFiltersFromGrpc(resp.GetFilters()), nil
+}
+
+// ReadOldPosts is a person's choice to delete their old posts, and how
+// many of their posts it takes tomorrow; with trying, that choice's count,
+// the one saved left as it is.
+func (srv *ActorsGRPC) ReadOldPosts(personID int64, trying *entities.OldPosts) (entities.OldPosts, int64, error) {
+	client, err := srv.getClient()
+	if err != nil {
+		return entities.OldPosts{}, 0, err
+	}
+	if client == nil {
+		return entities.OldPosts{}, 0, errors.New("the graph service is not configured")
+	}
+	req := &graphpb.OldPostsReadRequest{PersonId: personID}
+	if trying != nil {
+		req.Trying = OldPostsToProto(*trying)
+	}
+	resp, err := client.ReadOldPosts(context.Background(), req)
+	if err != nil {
+		return entities.OldPosts{}, 0, err
+	}
+	return OldPostsFromProto(resp), resp.GetWouldDelete(), nil
+}
+
+// EditOldPosts saves a person's choice to delete their old posts, and is
+// what it is now, with its count.
+func (srv *ActorsGRPC) EditOldPosts(personID int64, choice entities.OldPosts) (entities.OldPosts, int64, error) {
+	client, err := srv.getClient()
+	if err != nil {
+		return entities.OldPosts{}, 0, err
+	}
+	if client == nil {
+		return entities.OldPosts{}, 0, errors.New("the graph service is not configured")
+	}
+	resp, err := client.EditOldPosts(context.Background(), &graphpb.OldPostsEditRequest{
+		PersonId: personID,
+		Choice:   OldPostsToProto(choice),
+	})
+	if err != nil {
+		return entities.OldPosts{}, 0, err
+	}
+	return OldPostsFromProto(resp), resp.GetWouldDelete(), nil
+}
+
+// OldPostsToProto is a choice as the graph service takes it.
+func OldPostsToProto(o entities.OldPosts) *graphpb.OldPosts {
+	out := &graphpb.OldPosts{
+		AfterDays:       o.AfterDays,
+		KeepPinned:      o.KeepPinned,
+		KeepSaved:       o.KeepSaved,
+		KeepArticles:    o.KeepArticles,
+		MinInteractions: o.MinInteractions,
+	}
+	if !o.StartsAt.IsZero() {
+		out.StartsAt = o.StartsAt.Unix()
+	}
+	return out
+}
+
+// OldPostsFromProto is a choice as the graph service gives it.
+func OldPostsFromProto(p *graphpb.OldPosts) entities.OldPosts {
+	if p == nil {
+		return entities.DefaultOldPosts()
+	}
+	out := entities.OldPosts{
+		AfterDays:       p.GetAfterDays(),
+		KeepPinned:      p.GetKeepPinned(),
+		KeepSaved:       p.GetKeepSaved(),
+		KeepArticles:    p.GetKeepArticles(),
+		MinInteractions: p.GetMinInteractions(),
+	}
+	if p.GetStartsAt() > 0 {
+		out.StartsAt = time.Unix(p.GetStartsAt(), 0).UTC()
+	}
+	return out
 }

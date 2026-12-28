@@ -4873,6 +4873,52 @@
         ],
         "type": "object"
       },
+      "actor.OldPosts": {
+        "description": "OldPosts is a person's choice to delete their old posts (roadmap row 132 of anahita-web).",
+        "properties": {
+          "after_days": {
+            "description": "Posts older than this many days go; 0 for off.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "keep": {
+            "description": "What is kept, whatever its age: any of `pinned`, `saved`, `articles` and `interactions`.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "min_interactions": {
+            "description": "The likes and reposts together that keep a post, when `interactions` is kept.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "starts_at": {
+            "description": "When it starts to delete: a day after it was turned on or changed. Null when off.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "would_delete": {
+            "description": "How many of their posts it takes by this time tomorrow: their posts, the notes of their threads and their replies. Of the choice asked about, when one was.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "after_days",
+          "keep",
+          "min_interactions",
+          "starts_at",
+          "would_delete"
+        ],
+        "type": "object"
+      },
       "actor.PersonDeletionCounts": {
         "description": "PersonDeletionCounts is what deleting a person would take with it, for the Danger zone.",
         "properties": {
@@ -44266,6 +44312,176 @@
         ],
         "x-handler": "actor/cmd/api/handlers.(*personHandler).EditGraphAccess",
         "x-shared": "profiles",
+        "x-viewer": "signed_in"
+      }
+    },
+    "/people/{id}/old-posts": {
+      "get": {
+        "description": "Off for everybody until they turn it on: posts older than `after_days` go, as their own Delete would take them, but what they keep. `would_delete` is how many of their posts it takes by this time tomorrow. Given `after_days`, with `keep` and `min_interactions`, that choice is counted instead, and nothing is saved. The viewer's own alone.\n\nWho may call it: somebody signed in.",
+        "operationId": "getPeopleByIdOldPosts",
+        "parameters": [
+          {
+            "description": "The person's id: the viewer's own.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "A choice to count: days, as in the change.",
+            "in": "query",
+            "name": "after_days",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "What it keeps: any of `pinned`, `saved`, `articles`, `interactions`.",
+            "in": "query",
+            "name": "keep",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The likes and reposts together that keep a post.",
+            "in": "query",
+            "name": "min_interactions",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/actor.OldPosts"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`old_posts_invalid`, or not well formed"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "it is not the viewer's own"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A person's choice to delete their old posts",
+        "tags": [
+          "people"
+        ],
+        "x-handler": "actor/cmd/api/handlers.(*personHandler).ReadOldPosts",
+        "x-viewer": "signed_in"
+      },
+      "patch": {
+        "description": "The whole choice: what `keep` leaves out is not kept. A choice that takes other posts than before starts a day later (`starts_at`); `after_days` 0 turns it off.\n\nWho may call it: somebody signed in.",
+        "operationId": "patchPeopleByIdOldPosts",
+        "parameters": [
+          {
+            "description": "The person's id: the viewer's own.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "after_days": {
+                    "description": "Posts older than this many days go: 30, 90, 180, 365 or 730; 0 for off.",
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "keep": {
+                    "description": "What is kept, whatever its age: any of `pinned`, `saved`, `articles` and `interactions`.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "min_interactions": {
+                    "description": "With `interactions` kept, the likes and reposts together that keep a post, 1 to 10000; 10 when left out.",
+                    "format": "int64",
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/actor.OldPosts"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            },
+            "description": "`old_posts_invalid`, or not well formed"
+          },
+          "401": {
+            "description": "no token, or one that has expired"
+          },
+          "403": {
+            "description": "it is not the viewer's own"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a person's choice to delete their old posts",
+        "tags": [
+          "people"
+        ],
+        "x-handler": "actor/cmd/api/handlers.(*personHandler).EditOldPosts",
         "x-viewer": "signed_in"
       }
     },

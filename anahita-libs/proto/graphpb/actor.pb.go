@@ -3371,6 +3371,210 @@ func (x *ContentPreferencesEditRequest) GetChoices() map[string]string {
 	return nil
 }
 
+// A person's choice to delete their old posts (roadmap row 132): posts
+// older than after_days go (0 for off), but what is kept. starts_at is
+// when the sweeper may begin (Unix seconds, 0 for not yet chosen), a day
+// after it was turned on or changed; would_delete is how many of their
+// posts the choice takes tomorrow.
+type OldPosts struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	AfterDays       int64                  `protobuf:"varint,1,opt,name=after_days,json=afterDays,proto3" json:"after_days,omitempty"`
+	KeepPinned      bool                   `protobuf:"varint,2,opt,name=keep_pinned,json=keepPinned,proto3" json:"keep_pinned,omitempty"`
+	KeepSaved       bool                   `protobuf:"varint,3,opt,name=keep_saved,json=keepSaved,proto3" json:"keep_saved,omitempty"`
+	KeepArticles    bool                   `protobuf:"varint,4,opt,name=keep_articles,json=keepArticles,proto3" json:"keep_articles,omitempty"`
+	MinInteractions int64                  `protobuf:"varint,5,opt,name=min_interactions,json=minInteractions,proto3" json:"min_interactions,omitempty"`
+	StartsAt        int64                  `protobuf:"varint,6,opt,name=starts_at,json=startsAt,proto3" json:"starts_at,omitempty"`
+	WouldDelete     int64                  `protobuf:"varint,7,opt,name=would_delete,json=wouldDelete,proto3" json:"would_delete,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *OldPosts) Reset() {
+	*x = OldPosts{}
+	mi := &file_proto_graphpb_actor_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OldPosts) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OldPosts) ProtoMessage() {}
+
+func (x *OldPosts) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_graphpb_actor_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OldPosts.ProtoReflect.Descriptor instead.
+func (*OldPosts) Descriptor() ([]byte, []int) {
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *OldPosts) GetAfterDays() int64 {
+	if x != nil {
+		return x.AfterDays
+	}
+	return 0
+}
+
+func (x *OldPosts) GetKeepPinned() bool {
+	if x != nil {
+		return x.KeepPinned
+	}
+	return false
+}
+
+func (x *OldPosts) GetKeepSaved() bool {
+	if x != nil {
+		return x.KeepSaved
+	}
+	return false
+}
+
+func (x *OldPosts) GetKeepArticles() bool {
+	if x != nil {
+		return x.KeepArticles
+	}
+	return false
+}
+
+func (x *OldPosts) GetMinInteractions() int64 {
+	if x != nil {
+		return x.MinInteractions
+	}
+	return 0
+}
+
+func (x *OldPosts) GetStartsAt() int64 {
+	if x != nil {
+		return x.StartsAt
+	}
+	return 0
+}
+
+func (x *OldPosts) GetWouldDelete() int64 {
+	if x != nil {
+		return x.WouldDelete
+	}
+	return 0
+}
+
+// Reads a person's choice. With a choice to try, it is counted in place of
+// the one saved, and nothing is saved.
+type OldPostsReadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PersonId      int64                  `protobuf:"varint,1,opt,name=person_id,json=personId,proto3" json:"person_id,omitempty"`
+	Trying        *OldPosts              `protobuf:"bytes,2,opt,name=trying,proto3" json:"trying,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OldPostsReadRequest) Reset() {
+	*x = OldPostsReadRequest{}
+	mi := &file_proto_graphpb_actor_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OldPostsReadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OldPostsReadRequest) ProtoMessage() {}
+
+func (x *OldPostsReadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_graphpb_actor_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OldPostsReadRequest.ProtoReflect.Descriptor instead.
+func (*OldPostsReadRequest) Descriptor() ([]byte, []int) {
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *OldPostsReadRequest) GetPersonId() int64 {
+	if x != nil {
+		return x.PersonId
+	}
+	return 0
+}
+
+func (x *OldPostsReadRequest) GetTrying() *OldPosts {
+	if x != nil {
+		return x.Trying
+	}
+	return nil
+}
+
+// Saves a person's choice; changed, it starts a day later.
+type OldPostsEditRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PersonId      int64                  `protobuf:"varint,1,opt,name=person_id,json=personId,proto3" json:"person_id,omitempty"`
+	Choice        *OldPosts              `protobuf:"bytes,2,opt,name=choice,proto3" json:"choice,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OldPostsEditRequest) Reset() {
+	*x = OldPostsEditRequest{}
+	mi := &file_proto_graphpb_actor_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OldPostsEditRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OldPostsEditRequest) ProtoMessage() {}
+
+func (x *OldPostsEditRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_graphpb_actor_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OldPostsEditRequest.ProtoReflect.Descriptor instead.
+func (*OldPostsEditRequest) Descriptor() ([]byte, []int) {
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *OldPostsEditRequest) GetPersonId() int64 {
+	if x != nil {
+		return x.PersonId
+	}
+	return 0
+}
+
+func (x *OldPostsEditRequest) GetChoice() *OldPosts {
+	if x != nil {
+		return x.Choice
+	}
+	return nil
+}
+
 // A person's word filters (roadmap row 211 of anahita-web): what each is
 // called, its words, where it applies, what it does, when it ends (Unix
 // seconds, 0 for never) and the posts added to it.
@@ -3384,7 +3588,7 @@ type WordFilterWord struct {
 
 func (x *WordFilterWord) Reset() {
 	*x = WordFilterWord{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[57]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3396,7 +3600,7 @@ func (x *WordFilterWord) String() string {
 func (*WordFilterWord) ProtoMessage() {}
 
 func (x *WordFilterWord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[57]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3409,7 +3613,7 @@ func (x *WordFilterWord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WordFilterWord.ProtoReflect.Descriptor instead.
 func (*WordFilterWord) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{57}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *WordFilterWord) GetText() string {
@@ -3441,7 +3645,7 @@ type WordFilter struct {
 
 func (x *WordFilter) Reset() {
 	*x = WordFilter{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[58]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3453,7 +3657,7 @@ func (x *WordFilter) String() string {
 func (*WordFilter) ProtoMessage() {}
 
 func (x *WordFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[58]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3466,7 +3670,7 @@ func (x *WordFilter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WordFilter.ProtoReflect.Descriptor instead.
 func (*WordFilter) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{58}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *WordFilter) GetId() int64 {
@@ -3527,7 +3731,7 @@ type WordFilters struct {
 
 func (x *WordFilters) Reset() {
 	*x = WordFilters{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[59]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3539,7 +3743,7 @@ func (x *WordFilters) String() string {
 func (*WordFilters) ProtoMessage() {}
 
 func (x *WordFilters) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[59]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3552,7 +3756,7 @@ func (x *WordFilters) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WordFilters.ProtoReflect.Descriptor instead.
 func (*WordFilters) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{59}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *WordFilters) GetFilters() []*WordFilter {
@@ -3571,7 +3775,7 @@ type WordFiltersReadRequest struct {
 
 func (x *WordFiltersReadRequest) Reset() {
 	*x = WordFiltersReadRequest{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[60]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3583,7 +3787,7 @@ func (x *WordFiltersReadRequest) String() string {
 func (*WordFiltersReadRequest) ProtoMessage() {}
 
 func (x *WordFiltersReadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[60]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3596,7 +3800,7 @@ func (x *WordFiltersReadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WordFiltersReadRequest.ProtoReflect.Descriptor instead.
 func (*WordFiltersReadRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{60}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *WordFiltersReadRequest) GetPersonId() int64 {
@@ -3617,7 +3821,7 @@ type WordFiltersEditRequest struct {
 
 func (x *WordFiltersEditRequest) Reset() {
 	*x = WordFiltersEditRequest{}
-	mi := &file_proto_graphpb_actor_proto_msgTypes[61]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3629,7 +3833,7 @@ func (x *WordFiltersEditRequest) String() string {
 func (*WordFiltersEditRequest) ProtoMessage() {}
 
 func (x *WordFiltersEditRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_graphpb_actor_proto_msgTypes[61]
+	mi := &file_proto_graphpb_actor_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3642,7 +3846,7 @@ func (x *WordFiltersEditRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WordFiltersEditRequest.ProtoReflect.Descriptor instead.
 func (*WordFiltersEditRequest) Descriptor() ([]byte, []int) {
-	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{61}
+	return file_proto_graphpb_actor_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *WordFiltersEditRequest) GetPersonId() int64 {
@@ -3882,7 +4086,24 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\achoices\x18\x02 \x03(\v21.graph.ContentPreferencesEditRequest.ChoicesEntryR\achoices\x1a:\n" +
 	"\fChoicesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"C\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xf9\x01\n" +
+	"\bOldPosts\x12\x1d\n" +
+	"\n" +
+	"after_days\x18\x01 \x01(\x03R\tafterDays\x12\x1f\n" +
+	"\vkeep_pinned\x18\x02 \x01(\bR\n" +
+	"keepPinned\x12\x1d\n" +
+	"\n" +
+	"keep_saved\x18\x03 \x01(\bR\tkeepSaved\x12#\n" +
+	"\rkeep_articles\x18\x04 \x01(\bR\fkeepArticles\x12)\n" +
+	"\x10min_interactions\x18\x05 \x01(\x03R\x0fminInteractions\x12\x1b\n" +
+	"\tstarts_at\x18\x06 \x01(\x03R\bstartsAt\x12!\n" +
+	"\fwould_delete\x18\a \x01(\x03R\vwouldDelete\"[\n" +
+	"\x13OldPostsReadRequest\x12\x1b\n" +
+	"\tperson_id\x18\x01 \x01(\x03R\bpersonId\x12'\n" +
+	"\x06trying\x18\x02 \x01(\v2\x0f.graph.OldPostsR\x06trying\"[\n" +
+	"\x13OldPostsEditRequest\x12\x1b\n" +
+	"\tperson_id\x18\x01 \x01(\x03R\bpersonId\x12'\n" +
+	"\x06choice\x18\x02 \x01(\v2\x0f.graph.OldPostsR\x06choice\"C\n" +
 	"\x0eWordFilterWord\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\x12\x1d\n" +
 	"\n" +
@@ -3902,7 +4123,7 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\tperson_id\x18\x01 \x01(\x03R\bpersonId\"b\n" +
 	"\x16WordFiltersEditRequest\x12\x1b\n" +
 	"\tperson_id\x18\x01 \x01(\x03R\bpersonId\x12+\n" +
-	"\afilters\x18\x02 \x03(\v2\x11.graph.WordFilterR\afilters2\xe6\x11\n" +
+	"\afilters\x18\x02 \x03(\v2\x11.graph.WordFilterR\afilters2\xe4\x12\n" +
 	"\fActorService\x12>\n" +
 	"\x05Count\x12\x18.graph.ActorCountRequest\x1a\x19.graph.ActorCountResponse\"\x00\x12A\n" +
 	"\x06Browse\x12\x19.graph.ActorBrowseRequest\x1a\x1a.graph.ActorBrowseResponse\"\x00\x12;\n" +
@@ -3932,7 +4153,9 @@ const file_proto_graphpb_actor_proto_rawDesc = "" +
 	"\x16ReadContentPreferences\x12$.graph.ContentPreferencesReadRequest\x1a\x19.graph.ContentPreferences\"\x00\x12[\n" +
 	"\x16EditContentPreferences\x12$.graph.ContentPreferencesEditRequest\x1a\x19.graph.ContentPreferences\"\x00\x12F\n" +
 	"\x0fReadWordFilters\x12\x1d.graph.WordFiltersReadRequest\x1a\x12.graph.WordFilters\"\x00\x12F\n" +
-	"\x0fEditWordFilters\x12\x1d.graph.WordFiltersEditRequest\x1a\x12.graph.WordFilters\"\x00\x12;\n" +
+	"\x0fEditWordFilters\x12\x1d.graph.WordFiltersEditRequest\x1a\x12.graph.WordFilters\"\x00\x12=\n" +
+	"\fReadOldPosts\x12\x1a.graph.OldPostsReadRequest\x1a\x0f.graph.OldPosts\"\x00\x12=\n" +
+	"\fEditOldPosts\x12\x1a.graph.OldPostsEditRequest\x1a\x0f.graph.OldPosts\"\x00\x12;\n" +
 	"\x04Ping\x12\x17.graph.ActorPingRequest\x1a\x18.graph.ActorPingResponse\"\x00B\n" +
 	"Z\b/graphpbb\x06proto3"
 
@@ -3948,7 +4171,7 @@ func file_proto_graphpb_actor_proto_rawDescGZIP() []byte {
 	return file_proto_graphpb_actor_proto_rawDescData
 }
 
-var file_proto_graphpb_actor_proto_msgTypes = make([]protoimpl.MessageInfo, 64)
+var file_proto_graphpb_actor_proto_msgTypes = make([]protoimpl.MessageInfo, 67)
 var file_proto_graphpb_actor_proto_goTypes = []any{
 	(*Actors)(nil),                          // 0: graph.Actors
 	(*ActorCountRequest)(nil),               // 1: graph.ActorCountRequest
@@ -4007,118 +4230,127 @@ var file_proto_graphpb_actor_proto_goTypes = []any{
 	(*ContentPreferences)(nil),              // 54: graph.ContentPreferences
 	(*ContentPreferencesReadRequest)(nil),   // 55: graph.ContentPreferencesReadRequest
 	(*ContentPreferencesEditRequest)(nil),   // 56: graph.ContentPreferencesEditRequest
-	(*WordFilterWord)(nil),                  // 57: graph.WordFilterWord
-	(*WordFilter)(nil),                      // 58: graph.WordFilter
-	(*WordFilters)(nil),                     // 59: graph.WordFilters
-	(*WordFiltersReadRequest)(nil),          // 60: graph.WordFiltersReadRequest
-	(*WordFiltersEditRequest)(nil),          // 61: graph.WordFiltersEditRequest
-	nil,                                     // 62: graph.ContentPreferences.ChoicesEntry
-	nil,                                     // 63: graph.ContentPreferencesEditRequest.ChoicesEntry
-	(*Node)(nil),                            // 64: graph.Node
-	(*Viewer)(nil),                          // 65: graph.Viewer
+	(*OldPosts)(nil),                        // 57: graph.OldPosts
+	(*OldPostsReadRequest)(nil),             // 58: graph.OldPostsReadRequest
+	(*OldPostsEditRequest)(nil),             // 59: graph.OldPostsEditRequest
+	(*WordFilterWord)(nil),                  // 60: graph.WordFilterWord
+	(*WordFilter)(nil),                      // 61: graph.WordFilter
+	(*WordFilters)(nil),                     // 62: graph.WordFilters
+	(*WordFiltersReadRequest)(nil),          // 63: graph.WordFiltersReadRequest
+	(*WordFiltersEditRequest)(nil),          // 64: graph.WordFiltersEditRequest
+	nil,                                     // 65: graph.ContentPreferences.ChoicesEntry
+	nil,                                     // 66: graph.ContentPreferencesEditRequest.ChoicesEntry
+	(*Node)(nil),                            // 67: graph.Node
+	(*Viewer)(nil),                          // 68: graph.Viewer
 }
 var file_proto_graphpb_actor_proto_depIdxs = []int32{
-	64, // 0: graph.Actors.actors:type_name -> graph.Node
-	65, // 1: graph.ActorCountRequest.viewer:type_name -> graph.Viewer
-	65, // 2: graph.ActorBrowseRequest.viewer:type_name -> graph.Viewer
-	64, // 3: graph.ActorBrowseResponse.actors:type_name -> graph.Node
-	65, // 4: graph.ActorReadRequest.viewer:type_name -> graph.Viewer
-	64, // 5: graph.ActorReadResponse.actor:type_name -> graph.Node
-	65, // 6: graph.ActorBatchReadRequest.viewer:type_name -> graph.Viewer
-	64, // 7: graph.ActorBatchReadResponse.actors:type_name -> graph.Node
-	64, // 8: graph.ActorEditRequest.actor:type_name -> graph.Node
-	65, // 9: graph.ActorEditRequest.viewer:type_name -> graph.Viewer
-	64, // 10: graph.ActorEditResponse.actor:type_name -> graph.Node
-	64, // 11: graph.ActorAddRequest.actor:type_name -> graph.Node
-	65, // 12: graph.ActorAddRequest.viewer:type_name -> graph.Viewer
-	64, // 13: graph.ActorAddResponse.actor:type_name -> graph.Node
-	65, // 14: graph.ActorDeleteRequest.viewer:type_name -> graph.Viewer
-	65, // 15: graph.ActorRestoreRequest.viewer:type_name -> graph.Viewer
-	64, // 16: graph.ActorDeleteResponse.actor:type_name -> graph.Node
-	65, // 17: graph.ActorDeletionCountsRequest.viewer:type_name -> graph.Viewer
-	65, // 18: graph.ActorPurgeBatchRequest.viewer:type_name -> graph.Viewer
+	67, // 0: graph.Actors.actors:type_name -> graph.Node
+	68, // 1: graph.ActorCountRequest.viewer:type_name -> graph.Viewer
+	68, // 2: graph.ActorBrowseRequest.viewer:type_name -> graph.Viewer
+	67, // 3: graph.ActorBrowseResponse.actors:type_name -> graph.Node
+	68, // 4: graph.ActorReadRequest.viewer:type_name -> graph.Viewer
+	67, // 5: graph.ActorReadResponse.actor:type_name -> graph.Node
+	68, // 6: graph.ActorBatchReadRequest.viewer:type_name -> graph.Viewer
+	67, // 7: graph.ActorBatchReadResponse.actors:type_name -> graph.Node
+	67, // 8: graph.ActorEditRequest.actor:type_name -> graph.Node
+	68, // 9: graph.ActorEditRequest.viewer:type_name -> graph.Viewer
+	67, // 10: graph.ActorEditResponse.actor:type_name -> graph.Node
+	67, // 11: graph.ActorAddRequest.actor:type_name -> graph.Node
+	68, // 12: graph.ActorAddRequest.viewer:type_name -> graph.Viewer
+	67, // 13: graph.ActorAddResponse.actor:type_name -> graph.Node
+	68, // 14: graph.ActorDeleteRequest.viewer:type_name -> graph.Viewer
+	68, // 15: graph.ActorRestoreRequest.viewer:type_name -> graph.Viewer
+	67, // 16: graph.ActorDeleteResponse.actor:type_name -> graph.Node
+	68, // 17: graph.ActorDeletionCountsRequest.viewer:type_name -> graph.Viewer
+	68, // 18: graph.ActorPurgeBatchRequest.viewer:type_name -> graph.Viewer
 	20, // 19: graph.ActorPurgeBatchResponse.refused:type_name -> graph.ActorPurgeRefusal
 	23, // 20: graph.ActorPurgeBatchReadResponse.items:type_name -> graph.ActorPurgeItem
-	65, // 21: graph.MakePublicRegisteredRequest.viewer:type_name -> graph.Viewer
-	65, // 22: graph.ActorArchiveRequest.viewer:type_name -> graph.Viewer
-	65, // 23: graph.ActorUnarchiveRequest.viewer:type_name -> graph.Viewer
-	65, // 24: graph.ActorEditEnabledRequest.viewer:type_name -> graph.Viewer
-	65, // 25: graph.ActorEditPersonTypeRequest.viewer:type_name -> graph.Viewer
-	65, // 26: graph.ActorEditFeaturedRequest.viewer:type_name -> graph.Viewer
+	68, // 21: graph.MakePublicRegisteredRequest.viewer:type_name -> graph.Viewer
+	68, // 22: graph.ActorArchiveRequest.viewer:type_name -> graph.Viewer
+	68, // 23: graph.ActorUnarchiveRequest.viewer:type_name -> graph.Viewer
+	68, // 24: graph.ActorEditEnabledRequest.viewer:type_name -> graph.Viewer
+	68, // 25: graph.ActorEditPersonTypeRequest.viewer:type_name -> graph.Viewer
+	68, // 26: graph.ActorEditFeaturedRequest.viewer:type_name -> graph.Viewer
 	46, // 27: graph.ProfileRules.items:type_name -> graph.ProfileRule
 	47, // 28: graph.RulesReadResponse.rules:type_name -> graph.ProfileRules
 	46, // 29: graph.RulesEditRequest.items:type_name -> graph.ProfileRule
-	65, // 30: graph.RulesEditRequest.viewer:type_name -> graph.Viewer
+	68, // 30: graph.RulesEditRequest.viewer:type_name -> graph.Viewer
 	47, // 31: graph.RulesEditResponse.rules:type_name -> graph.ProfileRules
-	65, // 32: graph.RulesAgreeRequest.viewer:type_name -> graph.Viewer
-	62, // 33: graph.ContentPreferences.choices:type_name -> graph.ContentPreferences.ChoicesEntry
-	63, // 34: graph.ContentPreferencesEditRequest.choices:type_name -> graph.ContentPreferencesEditRequest.ChoicesEntry
-	57, // 35: graph.WordFilter.words:type_name -> graph.WordFilterWord
-	58, // 36: graph.WordFilters.filters:type_name -> graph.WordFilter
-	58, // 37: graph.WordFiltersEditRequest.filters:type_name -> graph.WordFilter
-	1,  // 38: graph.ActorService.Count:input_type -> graph.ActorCountRequest
-	3,  // 39: graph.ActorService.Browse:input_type -> graph.ActorBrowseRequest
-	5,  // 40: graph.ActorService.Read:input_type -> graph.ActorReadRequest
-	7,  // 41: graph.ActorService.BatchRead:input_type -> graph.ActorBatchReadRequest
-	9,  // 42: graph.ActorService.Edit:input_type -> graph.ActorEditRequest
-	11, // 43: graph.ActorService.Add:input_type -> graph.ActorAddRequest
-	13, // 44: graph.ActorService.Delete:input_type -> graph.ActorDeleteRequest
-	14, // 45: graph.ActorService.Restore:input_type -> graph.ActorRestoreRequest
-	17, // 46: graph.ActorService.DeletionCounts:input_type -> graph.ActorDeletionCountsRequest
-	19, // 47: graph.ActorService.RequestPurge:input_type -> graph.ActorPurgeBatchRequest
-	22, // 48: graph.ActorService.ReadPurgeBatch:input_type -> graph.ActorPurgeBatchReadRequest
-	25, // 49: graph.ActorService.PublicAccessCounts:input_type -> graph.PublicAccessCountsRequest
-	27, // 50: graph.ActorService.MakePublicRegistered:input_type -> graph.MakePublicRegisteredRequest
-	28, // 51: graph.ActorService.Archive:input_type -> graph.ActorArchiveRequest
-	30, // 52: graph.ActorService.Unarchive:input_type -> graph.ActorUnarchiveRequest
-	32, // 53: graph.ActorService.EditEnabled:input_type -> graph.ActorEditEnabledRequest
-	36, // 54: graph.ActorService.EditFeatured:input_type -> graph.ActorEditFeaturedRequest
-	37, // 55: graph.ActorService.EditDiscoverable:input_type -> graph.ActorEditDiscoverableRequest
-	39, // 56: graph.ActorService.EditVerifiedDomain:input_type -> graph.ActorEditVerifiedDomainRequest
-	34, // 57: graph.ActorService.EditPersonType:input_type -> graph.ActorEditPersonTypeRequest
-	42, // 58: graph.ActorService.TouchLastVisit:input_type -> graph.ActorTouchLastVisitRequest
-	48, // 59: graph.ActorService.ReadRules:input_type -> graph.RulesReadRequest
-	50, // 60: graph.ActorService.EditRules:input_type -> graph.RulesEditRequest
-	52, // 61: graph.ActorService.AgreeRules:input_type -> graph.RulesAgreeRequest
-	55, // 62: graph.ActorService.ReadContentPreferences:input_type -> graph.ContentPreferencesReadRequest
-	56, // 63: graph.ActorService.EditContentPreferences:input_type -> graph.ContentPreferencesEditRequest
-	60, // 64: graph.ActorService.ReadWordFilters:input_type -> graph.WordFiltersReadRequest
-	61, // 65: graph.ActorService.EditWordFilters:input_type -> graph.WordFiltersEditRequest
-	44, // 66: graph.ActorService.Ping:input_type -> graph.ActorPingRequest
-	2,  // 67: graph.ActorService.Count:output_type -> graph.ActorCountResponse
-	4,  // 68: graph.ActorService.Browse:output_type -> graph.ActorBrowseResponse
-	6,  // 69: graph.ActorService.Read:output_type -> graph.ActorReadResponse
-	8,  // 70: graph.ActorService.BatchRead:output_type -> graph.ActorBatchReadResponse
-	10, // 71: graph.ActorService.Edit:output_type -> graph.ActorEditResponse
-	12, // 72: graph.ActorService.Add:output_type -> graph.ActorAddResponse
-	16, // 73: graph.ActorService.Delete:output_type -> graph.ActorDeleteResponse
-	15, // 74: graph.ActorService.Restore:output_type -> graph.ActorRestoreResponse
-	18, // 75: graph.ActorService.DeletionCounts:output_type -> graph.ActorDeletionCountsResponse
-	21, // 76: graph.ActorService.RequestPurge:output_type -> graph.ActorPurgeBatchResponse
-	24, // 77: graph.ActorService.ReadPurgeBatch:output_type -> graph.ActorPurgeBatchReadResponse
-	26, // 78: graph.ActorService.PublicAccessCounts:output_type -> graph.PublicAccessCountsResponse
-	26, // 79: graph.ActorService.MakePublicRegistered:output_type -> graph.PublicAccessCountsResponse
-	29, // 80: graph.ActorService.Archive:output_type -> graph.ActorArchiveResponse
-	31, // 81: graph.ActorService.Unarchive:output_type -> graph.ActorUnarchiveResponse
-	33, // 82: graph.ActorService.EditEnabled:output_type -> graph.ActorEditEnabledResponse
-	41, // 83: graph.ActorService.EditFeatured:output_type -> graph.ActorEditFeaturedResponse
-	38, // 84: graph.ActorService.EditDiscoverable:output_type -> graph.ActorEditDiscoverableResponse
-	40, // 85: graph.ActorService.EditVerifiedDomain:output_type -> graph.ActorEditVerifiedDomainResponse
-	35, // 86: graph.ActorService.EditPersonType:output_type -> graph.ActorEditPersonTypeResponse
-	43, // 87: graph.ActorService.TouchLastVisit:output_type -> graph.ActorTouchLastVisitResponse
-	49, // 88: graph.ActorService.ReadRules:output_type -> graph.RulesReadResponse
-	51, // 89: graph.ActorService.EditRules:output_type -> graph.RulesEditResponse
-	53, // 90: graph.ActorService.AgreeRules:output_type -> graph.RulesAgreeResponse
-	54, // 91: graph.ActorService.ReadContentPreferences:output_type -> graph.ContentPreferences
-	54, // 92: graph.ActorService.EditContentPreferences:output_type -> graph.ContentPreferences
-	59, // 93: graph.ActorService.ReadWordFilters:output_type -> graph.WordFilters
-	59, // 94: graph.ActorService.EditWordFilters:output_type -> graph.WordFilters
-	45, // 95: graph.ActorService.Ping:output_type -> graph.ActorPingResponse
-	67, // [67:96] is the sub-list for method output_type
-	38, // [38:67] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	68, // 32: graph.RulesAgreeRequest.viewer:type_name -> graph.Viewer
+	65, // 33: graph.ContentPreferences.choices:type_name -> graph.ContentPreferences.ChoicesEntry
+	66, // 34: graph.ContentPreferencesEditRequest.choices:type_name -> graph.ContentPreferencesEditRequest.ChoicesEntry
+	57, // 35: graph.OldPostsReadRequest.trying:type_name -> graph.OldPosts
+	57, // 36: graph.OldPostsEditRequest.choice:type_name -> graph.OldPosts
+	60, // 37: graph.WordFilter.words:type_name -> graph.WordFilterWord
+	61, // 38: graph.WordFilters.filters:type_name -> graph.WordFilter
+	61, // 39: graph.WordFiltersEditRequest.filters:type_name -> graph.WordFilter
+	1,  // 40: graph.ActorService.Count:input_type -> graph.ActorCountRequest
+	3,  // 41: graph.ActorService.Browse:input_type -> graph.ActorBrowseRequest
+	5,  // 42: graph.ActorService.Read:input_type -> graph.ActorReadRequest
+	7,  // 43: graph.ActorService.BatchRead:input_type -> graph.ActorBatchReadRequest
+	9,  // 44: graph.ActorService.Edit:input_type -> graph.ActorEditRequest
+	11, // 45: graph.ActorService.Add:input_type -> graph.ActorAddRequest
+	13, // 46: graph.ActorService.Delete:input_type -> graph.ActorDeleteRequest
+	14, // 47: graph.ActorService.Restore:input_type -> graph.ActorRestoreRequest
+	17, // 48: graph.ActorService.DeletionCounts:input_type -> graph.ActorDeletionCountsRequest
+	19, // 49: graph.ActorService.RequestPurge:input_type -> graph.ActorPurgeBatchRequest
+	22, // 50: graph.ActorService.ReadPurgeBatch:input_type -> graph.ActorPurgeBatchReadRequest
+	25, // 51: graph.ActorService.PublicAccessCounts:input_type -> graph.PublicAccessCountsRequest
+	27, // 52: graph.ActorService.MakePublicRegistered:input_type -> graph.MakePublicRegisteredRequest
+	28, // 53: graph.ActorService.Archive:input_type -> graph.ActorArchiveRequest
+	30, // 54: graph.ActorService.Unarchive:input_type -> graph.ActorUnarchiveRequest
+	32, // 55: graph.ActorService.EditEnabled:input_type -> graph.ActorEditEnabledRequest
+	36, // 56: graph.ActorService.EditFeatured:input_type -> graph.ActorEditFeaturedRequest
+	37, // 57: graph.ActorService.EditDiscoverable:input_type -> graph.ActorEditDiscoverableRequest
+	39, // 58: graph.ActorService.EditVerifiedDomain:input_type -> graph.ActorEditVerifiedDomainRequest
+	34, // 59: graph.ActorService.EditPersonType:input_type -> graph.ActorEditPersonTypeRequest
+	42, // 60: graph.ActorService.TouchLastVisit:input_type -> graph.ActorTouchLastVisitRequest
+	48, // 61: graph.ActorService.ReadRules:input_type -> graph.RulesReadRequest
+	50, // 62: graph.ActorService.EditRules:input_type -> graph.RulesEditRequest
+	52, // 63: graph.ActorService.AgreeRules:input_type -> graph.RulesAgreeRequest
+	55, // 64: graph.ActorService.ReadContentPreferences:input_type -> graph.ContentPreferencesReadRequest
+	56, // 65: graph.ActorService.EditContentPreferences:input_type -> graph.ContentPreferencesEditRequest
+	63, // 66: graph.ActorService.ReadWordFilters:input_type -> graph.WordFiltersReadRequest
+	64, // 67: graph.ActorService.EditWordFilters:input_type -> graph.WordFiltersEditRequest
+	58, // 68: graph.ActorService.ReadOldPosts:input_type -> graph.OldPostsReadRequest
+	59, // 69: graph.ActorService.EditOldPosts:input_type -> graph.OldPostsEditRequest
+	44, // 70: graph.ActorService.Ping:input_type -> graph.ActorPingRequest
+	2,  // 71: graph.ActorService.Count:output_type -> graph.ActorCountResponse
+	4,  // 72: graph.ActorService.Browse:output_type -> graph.ActorBrowseResponse
+	6,  // 73: graph.ActorService.Read:output_type -> graph.ActorReadResponse
+	8,  // 74: graph.ActorService.BatchRead:output_type -> graph.ActorBatchReadResponse
+	10, // 75: graph.ActorService.Edit:output_type -> graph.ActorEditResponse
+	12, // 76: graph.ActorService.Add:output_type -> graph.ActorAddResponse
+	16, // 77: graph.ActorService.Delete:output_type -> graph.ActorDeleteResponse
+	15, // 78: graph.ActorService.Restore:output_type -> graph.ActorRestoreResponse
+	18, // 79: graph.ActorService.DeletionCounts:output_type -> graph.ActorDeletionCountsResponse
+	21, // 80: graph.ActorService.RequestPurge:output_type -> graph.ActorPurgeBatchResponse
+	24, // 81: graph.ActorService.ReadPurgeBatch:output_type -> graph.ActorPurgeBatchReadResponse
+	26, // 82: graph.ActorService.PublicAccessCounts:output_type -> graph.PublicAccessCountsResponse
+	26, // 83: graph.ActorService.MakePublicRegistered:output_type -> graph.PublicAccessCountsResponse
+	29, // 84: graph.ActorService.Archive:output_type -> graph.ActorArchiveResponse
+	31, // 85: graph.ActorService.Unarchive:output_type -> graph.ActorUnarchiveResponse
+	33, // 86: graph.ActorService.EditEnabled:output_type -> graph.ActorEditEnabledResponse
+	41, // 87: graph.ActorService.EditFeatured:output_type -> graph.ActorEditFeaturedResponse
+	38, // 88: graph.ActorService.EditDiscoverable:output_type -> graph.ActorEditDiscoverableResponse
+	40, // 89: graph.ActorService.EditVerifiedDomain:output_type -> graph.ActorEditVerifiedDomainResponse
+	35, // 90: graph.ActorService.EditPersonType:output_type -> graph.ActorEditPersonTypeResponse
+	43, // 91: graph.ActorService.TouchLastVisit:output_type -> graph.ActorTouchLastVisitResponse
+	49, // 92: graph.ActorService.ReadRules:output_type -> graph.RulesReadResponse
+	51, // 93: graph.ActorService.EditRules:output_type -> graph.RulesEditResponse
+	53, // 94: graph.ActorService.AgreeRules:output_type -> graph.RulesAgreeResponse
+	54, // 95: graph.ActorService.ReadContentPreferences:output_type -> graph.ContentPreferences
+	54, // 96: graph.ActorService.EditContentPreferences:output_type -> graph.ContentPreferences
+	62, // 97: graph.ActorService.ReadWordFilters:output_type -> graph.WordFilters
+	62, // 98: graph.ActorService.EditWordFilters:output_type -> graph.WordFilters
+	57, // 99: graph.ActorService.ReadOldPosts:output_type -> graph.OldPosts
+	57, // 100: graph.ActorService.EditOldPosts:output_type -> graph.OldPosts
+	45, // 101: graph.ActorService.Ping:output_type -> graph.ActorPingResponse
+	71, // [71:102] is the sub-list for method output_type
+	40, // [40:71] is the sub-list for method input_type
+	40, // [40:40] is the sub-list for extension type_name
+	40, // [40:40] is the sub-list for extension extendee
+	0,  // [0:40] is the sub-list for field type_name
 }
 
 func init() { file_proto_graphpb_actor_proto_init() }
@@ -4134,7 +4366,7 @@ func file_proto_graphpb_actor_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_graphpb_actor_proto_rawDesc), len(file_proto_graphpb_actor_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   64,
+			NumMessages:   67,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

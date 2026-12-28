@@ -2,13 +2,13 @@ package handlers
 
 import (
 	"context"
-	"log"
 	"time"
 
 	"anahita-libs/constants"
 	"anahita-libs/data/entities"
 	"anahita-libs/moderation"
 	"anahita-libs/proto/graphpb"
+	"graph/deletion"
 	"graph/moderated"
 )
 
@@ -57,21 +57,7 @@ func (h *mediumHandler) hold(node *entities.AnahitaNode, by *graphpb.Viewer, vie
 // its thread's replies, the quotes of what it quoted, and the citers of
 // what it cited.
 func (h *mediumHandler) recountGone(node *entities.AnahitaNode, cited []int64) {
-	if node.RootID > 0 {
-		if err := h.env.Repos.Replies.Recount(node.RootID, node.ParentID); err != nil {
-			log.Printf("counting the replies of %d failed: %v", node.RootID, err)
-		}
-	}
-
-	// One quote fewer of what it quoted.
-	if node.QuoteID > 0 {
-		if err := h.env.Repos.Quotes.Recount(node.QuoteID); err != nil {
-			log.Printf("counting the quotes of %d failed: %v", node.QuoteID, err)
-		}
-	}
-
-	// And one citer fewer, perhaps, of what it cited.
-	h.recount(cited)
+	deletion.Recount(h.env.Repos, node, cited)
 }
 
 // Release shows again a post an administrator deleted, with what it held,

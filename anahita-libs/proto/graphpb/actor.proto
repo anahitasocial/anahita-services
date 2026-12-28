@@ -500,6 +500,34 @@ message ContentPreferencesEditRequest {
     map<string, string> choices = 2;
 }
 
+// A person's choice to delete their old posts (roadmap row 132): posts
+// older than after_days go (0 for off), but what is kept. starts_at is
+// when the sweeper may begin (Unix seconds, 0 for not yet chosen), a day
+// after it was turned on or changed; would_delete is how many of their
+// posts the choice takes tomorrow.
+message OldPosts {
+    int64 after_days = 1;
+    bool keep_pinned = 2;
+    bool keep_saved = 3;
+    bool keep_articles = 4;
+    int64 min_interactions = 5;
+    int64 starts_at = 6;
+    int64 would_delete = 7;
+}
+
+// Reads a person's choice. With a choice to try, it is counted in place of
+// the one saved, and nothing is saved.
+message OldPostsReadRequest {
+    int64 person_id = 1;
+    OldPosts trying = 2;
+}
+
+// Saves a person's choice; changed, it starts a day later.
+message OldPostsEditRequest {
+    int64 person_id = 1;
+    OldPosts choice = 2;
+}
+
 // A person's word filters (roadmap row 211 of anahita-web): what each is
 // called, its words, where it applies, what it does, when it ends (Unix
 // seconds, 0 for never) and the posts added to it.
@@ -581,5 +609,7 @@ service ActorService {
     rpc EditContentPreferences(ContentPreferencesEditRequest) returns (ContentPreferences) {}
     rpc ReadWordFilters(WordFiltersReadRequest) returns (WordFilters) {}
     rpc EditWordFilters(WordFiltersEditRequest) returns (WordFilters) {}
+    rpc ReadOldPosts(OldPostsReadRequest) returns (OldPosts) {}
+    rpc EditOldPosts(OldPostsEditRequest) returns (OldPosts) {}
     rpc Ping(ActorPingRequest) returns (ActorPingResponse) {}
 }

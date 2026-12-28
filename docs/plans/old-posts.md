@@ -5,7 +5,8 @@ Old posts asked for on 2026-11-07, from FediDB's list of features
 [features.md](../features.md)), and planned the same day. Vanishing
 messages joined the row on 2026-12-27, as the direct messages plan said
 they would ([direct-messages.md](done/direct-messages.md), Part 3, item
-10.5). Its decisions settled on 2026-12-27. Not built.
+10.5). Its decisions settled on 2026-12-27. Old posts built in services
+on 2026-12-27.
 
 ## Contents
 
@@ -25,7 +26,7 @@ they would ([direct-messages.md](done/direct-messages.md), Part 3, item
 | Item | Status |
 | --- | --- |
 | 1. Plan, both parts | ✅ |
-| 2. Old posts: services | ⬜ |
+| 2. Old posts: services | ✅ |
 | 3. Old posts: web | ⬜ |
 | 4. Vanishing messages: services | ⬜ |
 | 5. Vanishing messages: web | ⬜ |
@@ -80,14 +81,18 @@ posts** (not under Access, which is who can see a profile):
 
 ### What is deleted, and what is not
 
-1. **Deleted:** notes, photos, videos and topics on their own profile, and
-   their replies anywhere, older than the age chosen, but what is kept.
-2. **Not deleted:** what they posted in a group or an event, which is part
-   of what that group or event keeps; they can delete those by hand, as
-   now.
+1. **Deleted:** notes, photos, videos, sounds and topics on their own
+   profile, and articles unless kept, and their replies in other people's
+   threads, older than the age chosen, but what is kept. Never collections
+   or timelines, which are curated, not said.
+2. **Not deleted:** what they posted in a group or an event, or replied
+   there, which is part of what that group or event keeps; they can delete
+   those by hand, as now.
 3. **Their age** is when the post was made, not when it was last edited.
-4. **A thread** loses its notes one by one as each passes the age, the first
-   one first.
+4. **A thread of their own** goes whole, once every note of theirs in it
+   is past the age and none of them is kept, as their Delete of its first
+   note takes it (2026-12-27). Its notes are replies to one another, so the
+   first one cannot go alone, as planned at first, without taking the rest.
 
 ## Vanishing messages
 
@@ -122,8 +127,12 @@ Decided on 2026-12-27.
    `account-sweeper` CronJob, every ten minutes, under its lock: for each
    person who has it on, a few hundred posts at a time, oldest first, so
    that a long backlog is worked off over several runs and never holds up
-   the server. Each delete publishes the event a person's own does, which
-   the activitypub and atproto services already follow.
+   the server: 100 people a run, the one longest waiting first, 200 posts
+   of each and 1,000 in all. Each post goes through the person's own
+   Delete, shared as graph-grpc-service's `deletion` package, and publishes
+   its events, which the activitypub and atproto services follow; its
+   stored files go in the nightly file sweep. Without a message queue the
+   sweeper deletes no old posts, for other servers would not be told.
 2. **Messages:** in message-service's own sweep, every ten minutes beside
    `SweepPhotos` (one replica), a few hundred at a time, oldest first. Each
    message of ours goes through `DeleteMessage` and the
@@ -132,12 +141,17 @@ Decided on 2026-12-27.
 
 ## Storage and the API
 
-1. **Old posts:** columns on a person's node: `delete_posts_after` (days, 0
-   for off), `delete_posts_keep` (the exceptions, as a set),
-   `delete_posts_min_interactions` and `delete_posts_from`, the day it may
-   start. `GET` and `PATCH /people/:id/old-posts` `{ after_days, keep:
-   [...], min_interactions }`; the `GET` answers with `would_delete`, how
-   many posts the next run would take.
+1. **Old posts:** a table of their own, `old_posts`, one row for each
+   person who has chosen, as `word_filters` is, not columns on every node:
+   `after_days` (0 for off), `keep_pinned`, `keep_saved`,
+   `keep_articles`, `min_interactions` (0 for none kept by it),
+   `starts_at` and `swept_at`. `GET` and `PATCH /people/:id/old-posts`
+   `{ after_days, keep: [pinned, saved, articles, interactions],
+   min_interactions }`, by actor-service, with `ReadOldPosts` and
+   `EditOldPosts` of graph-grpc-service. Both answer with `starts_at` and
+   `would_delete`, how many posts go by this time tomorrow; the `GET`,
+   given `after_days`, counts that choice without saving it, so that the
+   card says it before it is turned on.
 2. **Messages:** `chats.vanish_after` (seconds, 0 for off) and
    `messages.vanish_at` (NULL for never), with an index on `vanish_at`. The
    timer is set with the chat's other fields, by `PATCH` on the chat, and

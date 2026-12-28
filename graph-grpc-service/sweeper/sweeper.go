@@ -115,6 +115,9 @@ func Run(db *sql.DB, repos *repositories.Repositories, publisher *event.Publishe
 	// Posts an administrator deleted, their time to appeal over.
 	Held(repos)
 
+	// Posts their authors asked to be deleted once old (roadmap row 132).
+	OldPosts(repos, publisher)
+
 	// The days a deleted profile can be brought back: ACCOUNT_GRACE_DAYS,
 	// the number auth-service tells people (anahita-libs/constants).
 	cutoff := time.Now().UTC().AddDate(0, 0, -constants.AccountGraceDays())

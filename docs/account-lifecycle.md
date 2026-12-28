@@ -244,7 +244,8 @@ was interrupted, removes the hashtags and locations no post carries any
 more, which is most of what a purge leaves behind
 ([When one is no longer used](hashtags.md#when-one-is-no-longer-used)), and
 deletes the posts an administrator deleted whose time to appeal is over
-([A post held](moderation-log.md#a-post-held)).
+([A post held](moderation-log.md#a-post-held)). It deletes the old posts of
+people who asked for that ([Deleting old posts](#deleting-old-posts)).
 
 - On Kubernetes it is a CronJob, every ten minutes, and never two at once.
 - With docker-compose it is not started by `make up`. Run it with
@@ -259,6 +260,43 @@ carries on from that list. An account of any size finishes.
 Uploaded files are removed only where `FILE_SERVICE_ADDR` is set, for both the
 sweeper and graph-grpc-service. Without it the database is cleared and the
 files stay in storage.
+
+### Deleting old posts
+
+A person may choose to have their old posts deleted, under Settings › Your
+data (roadmap row 132, [the plan](plans/old-posts.md)). It is off for
+everybody until they turn it on, and no setting of an operator turns it on.
+
+| Choice | What it means |
+| --- | --- |
+| `after_days` | Posts older than 30, 90, 180, 365 or 730 days go; 0 is off |
+| `pinned` kept | Their pinned posts stay |
+| `saved` kept | Posts they saved themselves stay |
+| `articles` kept | Their articles stay |
+| `interactions` kept | Posts with at least `min_interactions` likes and reposts together stay, 10 at first |
+
+1. **What goes:** their notes, photos, videos, sounds and topics on their
+   own profile, and articles unless kept; their replies in other people's
+   threads. Never collections or timelines, and never what they posted in
+   a group or an event, or replied there.
+2. **A thread of their own** goes whole, once every note of theirs in it
+   is past the age and none of them is kept, as their Delete of its first
+   note takes it, with the replies under it.
+3. **Not before a day has passed.** Turned on, or changed to take other
+   posts, it starts a day later (`starts_at`). `GET
+   /people/:id/old-posts` says how many posts go by this time tomorrow
+   (`would_delete`), for the choice saved or one asked about.
+4. **As their own Delete.** Each post goes the way a person's Delete takes
+   it (graph-grpc-service `deletion`), and its events tell the
+   activitypub and atproto services to take it back on the fediverse and
+   Bluesky. The nightly file sweep removes its stored files.
+5. **A little at a time.** Each run takes up to 100 people, the one
+   longest waiting first, and at most 200 posts of each and 1,000 in all,
+   oldest first. Without a message queue to tell other servers, it
+   deletes nothing.
+
+The choices are kept in `old_posts`, one row for each person who has
+chosen, and go when their account is purged.
 
 ### The file sweep
 

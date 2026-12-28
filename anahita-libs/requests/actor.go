@@ -345,6 +345,37 @@ type PersonEditContentPreferencesRequest struct {
 	Choices map[string]string `json:"choices" validate:"required"`
 }
 
+// PersonOldPostsRequest reads a person's choice to delete their old posts
+// (roadmap row 132 of anahita-web): the viewer's own. Given an age, that
+// choice is counted instead, so that the count is seen before it is saved,
+// and nothing is saved.
+type PersonOldPostsRequest struct {
+	// The person's id: the viewer's own.
+	ID int64 `param:"id" validate:"required,numeric"`
+	// A choice to count: days, as in the change.
+	AfterDays int64 `query:"after_days"`
+	// What it keeps: any of `pinned`, `saved`, `articles`, `interactions`.
+	Keep []string `query:"keep"`
+	// The likes and reposts together that keep a post.
+	MinInteractions int64 `query:"min_interactions"`
+}
+
+// PersonEditOldPostsRequest saves a person's choice to delete their old
+// posts. Changed, it starts a day later.
+type PersonEditOldPostsRequest struct {
+	// The person's id: the viewer's own.
+	ID int64 `param:"id" validate:"required,numeric"`
+	// Posts older than this many days go: 30, 90, 180, 365 or 730; 0 for
+	// off.
+	AfterDays int64 `json:"after_days"`
+	// What is kept, whatever its age: any of `pinned`, `saved`,
+	// `articles` and `interactions`.
+	Keep []string `json:"keep"`
+	// With `interactions` kept, the likes and reposts together that keep a
+	// post, 1 to 10000; 10 when left out.
+	MinInteractions int64 `json:"min_interactions"`
+}
+
 // PersonWordFiltersRequest names whose word filters are read: the viewer's
 // own (roadmap row 211 of anahita-web).
 type PersonWordFiltersRequest struct {

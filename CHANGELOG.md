@@ -10,6 +10,23 @@ made.
 Releases before v1.0.17 are described on GitHub, under
 [Releases](https://github.com/anahitasocial/anahita-services/releases).
 
+## Embryo
+
+### Added
+
+- Deleting one's old posts: each person may choose to have posts older
+  than a month, three months, six months, a year or two years deleted,
+  keeping pinned posts, posts they saved, articles and posts with at
+  least 10 likes and reposts, as they choose. Off for everybody; it starts
+  a day after it is turned on or changed, and the sweeper deletes each
+  post as its author's Delete would, on the fediverse and Bluesky too
+  (`GET` and `PATCH /people/:id/old-posts`;
+  [Deleting old posts](docs/account-lifecycle.md#deleting-old-posts)).
+
+### Upgrading
+
+- A migration adds the table `old_posts`; the migration job runs it.
+
 ## v1.27.1 Birth, 2026-12-27
 
 ### Added

@@ -155,6 +155,29 @@ func (r *Routes) peopleRoutes(api *apidoc.Router, s *shared) {
 			"`content_preference_invalid`, or not well formed").
 		Refuses(http.StatusForbidden, "they are not the viewer's own")
 
+	// --- Old posts (roadmap row 132 of anahita-web) ---
+	people.GET("/:id/old-posts", r.handler.Person.ReadOldPosts, r.authorize).
+		Summary("A person's choice to delete their old posts").
+		Describe("Off for everybody until they turn it on: posts older than `after_days` go, as their own Delete "+
+			"would take them, but what they keep. `would_delete` is how many of their posts it takes by this time "+
+			"tomorrow. Given `after_days`, with `keep` and `min_interactions`, that choice is counted instead, "+
+			"and nothing is saved. The viewer's own alone.").
+		Viewer(apidoc.SignedIn).
+		Takes(&requests.PersonOldPostsRequest{}).
+		Sends(http.StatusOK, responses.OldPosts{}).
+		Sends(http.StatusBadRequest, libs_responses.Refusal{}, "`old_posts_invalid`, or not well formed").
+		Refuses(http.StatusForbidden, "it is not the viewer's own")
+
+	people.PATCH("/:id/old-posts", r.handler.Person.EditOldPosts, r.authorize).
+		Summary("Change a person's choice to delete their old posts").
+		Describe("The whole choice: what `keep` leaves out is not kept. A choice that takes other posts "+
+			"than before starts a day later (`starts_at`); `after_days` 0 turns it off.").
+		Viewer(apidoc.SignedIn).
+		Takes(&requests.PersonEditOldPostsRequest{}).
+		Sends(http.StatusOK, responses.OldPosts{}).
+		Sends(http.StatusBadRequest, libs_responses.Refusal{}, "`old_posts_invalid`, or not well formed").
+		Refuses(http.StatusForbidden, "it is not the viewer's own")
+
 	// --- Word filters (roadmap row 211 of anahita-web) ---
 	people.GET("/:id/word-filters", r.handler.Person.BrowseWordFilters, r.authorize).
 		Summary("A person's word filters").

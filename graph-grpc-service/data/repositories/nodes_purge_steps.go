@@ -576,6 +576,13 @@ DELETE FROM word_filters
 WHERE person_id = ?
 LIMIT ?`
 
+	// Their choice to delete their old posts (roadmap row 132 of
+	// anahita-web).
+	const deleteOldPosts = `
+DELETE FROM old_posts
+WHERE person_id = ?
+LIMIT ?`
+
 	// The servers they blocked for themselves (roadmap row 152).
 	const deleteServerBlocks = `
 DELETE FROM person_domain_blocks
@@ -586,6 +593,7 @@ LIMIT ?`
 		deleteSearchPreferences,
 		deleteContentPreferences,
 		deletePersonWordFilters,
+		deleteOldPosts,
 		deleteServerBlocks,
 		deleteEdgesFromActor,
 		deleteEdgesToActor,
