@@ -18,7 +18,8 @@ Releases before v1.0.17 are described on GitHub, under
   checked and made as a post's photos are, each size sealed with the
   chat's key before it is stored and read only through message-service
   ([Messages](docs/messages.md#what-a-message-holds)). Not in chats on
-  Bluesky. The web app's side, and photos with the fediverse, are to come.
+  Bluesky, whose chats have no room for them. Tried with GoToSocial both
+  ways, deletions too.
 - A report of messages keeps a copy of the photos of the messages picked,
   at their medium size, for administrators to see, as long as the report
   is kept ([Reports](docs/messages.md#reports)).

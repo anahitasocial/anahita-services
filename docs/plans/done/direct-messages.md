@@ -230,7 +230,10 @@ code and in what people read, and the people in it are its
 14. **Text and links only,** and kept that way (2026-12-25): no
     pictures, videos or sounds in a message. A link is a link, with no
     preview: a preview would have the server visit what a private message
-    holds.
+    holds. Since 2026-12-27 a message may also carry up to four photos,
+    sealed as its words are, except on Bluesky
+    ([Photos in messages](../photos-in-messages.md)); still no videos or
+    sounds.
 15. **Sharing a post.** A post's Share menu has Send, to a chat or to
     somebody, with a line of one's own if one likes. The message holds
     the post's address; the app shows it as the post's card, its author,
@@ -542,8 +545,11 @@ cannot read.
    (`MLS_128_MLKEM768X25519_CHACHA20POLY1305_SHA384_MLDSA44`), if OpenMLS
    has it by then, as [Post-quantum](../../post-quantum.md) has it for the
    rest.
-5. **Text and links only,** as in [Part 3](#part-3-messages): nothing
-   attached, so nothing to encrypt beside the messages.
+5. **Photos made and encrypted on the device** (changed 2026-12-27,
+   [Photos in messages](../photos-in-messages.md)): the device makes the
+   sizes, drops the camera's details and encrypts each photo with a new
+   key of its own; the server keeps what it cannot read, and the photo's
+   key travels inside the encrypted message. Still no videos or sounds.
 6. **No falling back.** When somebody in a chat cannot have
    encryption end to end (their server does not have it), the
    chat says so and asks before it sends without it.

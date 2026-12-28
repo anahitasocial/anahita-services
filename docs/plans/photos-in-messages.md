@@ -17,7 +17,7 @@ How messages work today is in [Messages](../messages.md).
 | 5 | Download, reports, purging and a chat that becomes a group | ✅ 2026-12-27: reports (the medium size kept, decided that day), purging, downloads, and groups |
 | 6 | The web app: attach, show, the light box | ✅ 2026-12-27; looked at in headless Chrome at both sizes on the development stack |
 | 7 | Tried with Mastodon and GoToSocial in the federation lab | ➡️ GoToSocial ✅ 2026-12-27, everything below; Mastodon once released, from banu.io, as messages were |
-| 8 | Docs and changelogs | ⬜ |
+| 8 | Docs and changelogs | ✅ 2026-12-27; both changelogs, the Upgrading note, the API reference and [Direct messages](done/direct-messages.md) Part 3, item 14, and Part 5, item 5 |
 
 ## What is settled
 
