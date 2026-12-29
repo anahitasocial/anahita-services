@@ -172,7 +172,7 @@ is gathered at the end, [for planning](#not-built).
 | Trending content | yes | [Hashtags and locations](hashtags.md#trending) |
 | Profile directory | yes | |
 | Local timeline | yes | A custom feed of Everyone, Posted: On this server, shared with whoever the server wants to show it to ([Custom feeds](feeds.md)) |
-| Federated timeline | no | |
+| Federated timeline | yes | Explore › Posts: public posts by people who chose to be discovered, from this server and the others it knows, newest first, with at least `EXPLORE_POSTS_MIN_REACTIONS` reactions from people here, `1` unless set, `0` for all ([Feeds, Explore](feeds.md#explore)) |
 | RSS feeds | yes | Profiles, hashtags, locations and shared custom feeds, the newest 20 public posts ([Web shell](web-shell.md#rss-feeds)) |
 | Relay support | no | |
 
@@ -249,7 +249,7 @@ Every **no** and **planned** above, gathered for planning.
 5. **Interactions:** emoji reactions; downvotes.
 6. **Privacy and safety:** requiring signed fetches (row 157, kept for
    later).
-7. **Discovery:** a federated timeline; relays.
+7. **Discovery:** relays.
 8. **Federation:** object integrity proofs; Diaspora; nomadic identity; Webmentions; ActivityPub's
    client-to-server API.
 9. **Apps:** push notifications; webhooks.

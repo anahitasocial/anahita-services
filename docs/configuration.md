@@ -555,7 +555,7 @@ a profile here. See [People](people.md#the-api).
 | Variable | Value |
 | --- | --- |
 | `EXPLORE_PROFILES_MIN_FOLLOWERS` | Optional, read by actor-service. How many followers a person, group or channel here needs to be on Explore, beside being filled in. `3` when unset; `0` for a new and small server. Profiles from other servers and events are asked for no count |
-| `EXPLORE_POSTS_MIN_REACTIONS` | Optional, read by feed-service. How many likes, replies and reposts from people other than its author, that this server knows of, a post needs to be on the Posts tab. `1` when unset; `0` lets in everything written here, for a new and small server; at most `1000` |
+| `EXPLORE_POSTS_MIN_REACTIONS` | Optional, read by feed-service. How many likes, replies and reposts from people other than its author, that this server knows of, a post needs to be on the Posts tab. `1` when unset; `0` lets in every public post by people who chose to be discovered, here and from other servers, so that the tab is the server's federated timeline, for a new and small server; at most `1000` |
 
 ## Mail
 
