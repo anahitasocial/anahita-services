@@ -24,6 +24,33 @@ On 2026-11-30:
    for them."
 4. **Later,** not now.
 
+On 2026-12-29, thinking through how people outside could follow
+Anahita's feeds, and how lists and feeds meet on the home page:
+
+5. **Feeds and lists are nodes, never profiles.** A list is a set of
+   profiles: who. A feed is a definition that filters posts, and may one
+   day rank them: what. Neither owns a post; a post is on a profile only
+   if that profile owns it or reposted it.
+6. **Subscribed to, not followed.** Following is for profiles, and is a
+   relationship: the profile knows, may approve, and is told on the
+   fediverse. Subscribing to a feed or a list is reading it: nobody is
+   told and nothing is sent, as with RSS, or with saving a feed on
+   Bluesky.
+7. **The home page:** Following, always first, then one mixed set of tabs,
+   feeds and lists in the person's order, pinned from what they subscribe
+   to. Subscribing and pinning are two things, as Bluesky has them: many
+   subscriptions, a few tabs. A list's tab is the posts of its profiles,
+   newest first; a list is also a feed's source.
+8. **Both go to Bluesky, neither to the fediverse.** A feed goes out as an
+   `app.bsky.feed.generator`, its posts answered by atproto-service, of the
+   posts with an `at://` address; a list as below. ActivityPub has no type
+   for either, and a profile made to boost a feed's matches would be a bot
+   reposting strangers, which neither network welcomes. RSS serves the
+   rest. If ActivityPub gains a type for feeds or lists, we take it up
+   then.
+9. **Channels stay as they are:** profiles that own their posts, which may
+   repost by hand.
+
 ## Proposed
 
 Claude Code's, on 2026-11-30, for when it is begun:
@@ -34,8 +61,8 @@ Claude Code's, on 2026-11-30, for when it is begun:
    following; a list's page with its profiles and a Posts tab; a list as a
    custom feed's source (`sources.lists`); Mastodon's lists CSV, in and out
    (rows 124 and 142).
-3. **Shared:** an audience as a feed's, found, copied, and followed, changes
-   and all.
+3. **Shared:** an audience as a feed's, found, copied, and subscribed to,
+   changes and all.
 4. **To and from AT Protocol:** a list goes out as `app.bsky.graph.list`
    with an `app.bsky.graph.listitem` for each profile, through its owner's
    connected Bluesky account, by a switch on each list, "Also on Bluesky",
